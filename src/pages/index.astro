@@ -1,14 +1,14 @@
 ---
-// Portada: qué es la web, el mapa de los temas y las cifras del temario.
+// Portada: qué es la web, el mapa de los temas y las cifras del temario. Como en las webs hermanas,
+// la barra lateral muestra el primer tema (N-capas), sin ninguna sección marcada.
 import Layout from '../layouts/Layout.astro';
 import MapaTemas from '../components/MapaTemas.astro';
 import { TOTALES } from '../data/temario';
 ---
 
-<Layout>
+<Layout tema="n-capas">
   <section class="franja">
     <div class="contenedor">
-      <p class="etiqueta">Curso gratis en español</p>
       <h1>Dibuja el sistema <em>entre todos</em></h1>
       <p class="bajada">Construyes una plataforma de pedidos de comida y la rehaces una y otra vez: en capas, Clean, Hexagonal, con DDD, como monolito modular, con eventos y como microservicios. Ves qué duele en cada una y por qué existe la siguiente.</p>
       <div class="botones">
@@ -29,7 +29,6 @@ import { TOTALES } from '../data/temario';
 <style>
   .franja { padding: 18px var(--margen) 56px; }
   .contenedor { max-width: 1120px; }
-  .etiqueta { margin: 0 0 10px; font-size: .9rem; font-weight: 700; color: var(--naranja); }
   h1 { font-size: clamp(40px, 5vw, 64px); max-width: 16ch; }
   h1 em { font-style: normal; color: var(--naranja); }
   .bajada { color: var(--texto-2); max-width: 62ch; margin: 16px 0 0; font-size: 1.06rem; }

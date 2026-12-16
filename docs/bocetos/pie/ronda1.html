@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · pie de página</title>
+<meta name="description" content="Cinco propuestas de pie de página para un curso web de arquitectura de software, con la misma estructura que sus webs hermanas y un adorno propio en cada una.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--hund:rgba(255,255,255,.04);--borde:rgba(255,255,255,.12);--bf:rgba(255,255,255,.55);--tx:#fafafa;--tx2:#e4e4e7;--tx3:#b0b0b8;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--ro:#ff7ac6;--am:#ffd23f;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+.pagina{max-width:1180px;margin:0 auto;padding:36px 24px 80px}
+.pagina>h1{font:700 2.6rem/1.1 var(--ft);margin:0}
+.intro{color:var(--tx2);max-width:78ch}
+.intro b{color:var(--tx)}
+.alt{margin-top:44px}
+.alt h2{font:700 1.7rem var(--ft);margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+.alt h2 span{font:600 .9rem var(--fm);color:var(--na)}
+.alt p.que{margin:0 0 12px;color:var(--tx2);max-width:84ch}
+.alt p.que b{color:var(--tx)}
+/* Maqueta: el final de una página y su pie */
+.maq{border:1px solid var(--borde);border-radius:12px;overflow:hidden;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;padding:22px 40px 26px}
+.maq .fin-pag{height:40px;max-width:640px;border-radius:8px;background:var(--sup);border:1px solid var(--borde);opacity:.6}
+/* Estructura común, como en las webs hermanas */
+.pie-filas{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;padding-top:16px}
+.pie-lema{margin:0;color:var(--tx3);font-size:.9rem;max-width:70ch}
+.pie-lema b{color:var(--tx);font:700 1.02rem var(--ft)}
+.pie-lema b span{color:var(--na)}
+.pie-autor{margin:6px 0 0;display:flex;align-items:center;gap:8px;color:var(--tx3);font-size:.9rem}
+.gh{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;border:1px solid var(--borde);color:var(--tx2)}
+.gh svg{width:16px;height:16px;fill:currentColor}
+.gh:hover{color:var(--tx);border-color:var(--bf)}
+.pie-enlaces{display:flex;gap:18px;font-size:.9rem}
+.pie-enlaces a{color:var(--tx2);text-decoration:none;border-bottom:1px dashed var(--bf)}
+.pie-enlaces a:hover{color:var(--tx)}
+
+/* 1 · Diagrama C4 que cierra el recorrido */
+.c4{display:flex;align-items:center;margin-top:40px}
+.c4::before,.c4::after{content:'';flex:1;min-width:20px;border-top:1px dashed rgba(255,255,255,.25)}
+.c4 svg{flex:none;width:min(640px,100%);height:auto;margin:0 14px}
+.c4 text{font-family:var(--fx);fill:var(--tx)}
+.c4 .k{fill:color-mix(in srgb,var(--c) 16%,#0b0b0c);stroke:var(--c);stroke-width:2}
+.c4 .n{font:700 15px var(--ft)}
+.c4 .s{font-size:10px;fill:var(--tx3)}
+.c4 .fl{stroke:var(--tx2);stroke-width:1.6}
+.firma-persona{display:inline-flex;align-items:center;gap:6px;color:var(--tx)}
+.firma-persona svg{width:16px;height:18px}
+
+/* 2 · Cajetín de plano */
+.cajetin{margin-top:40px;display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr;border:1.5px solid var(--bf);border-radius:4px;font-size:.78rem}
+.cajetin div{padding:6px 10px;border-left:1px solid var(--borde)}
+.cajetin div:first-child{border-left:0}
+.cajetin small{display:block;font:600 .64rem var(--fm);color:var(--tx3);text-transform:uppercase;letter-spacing:.08em}
+.cajetin b{font:700 1rem var(--ft)}
+.cajetin .na{color:var(--na)}
+
+/* 3 · Tira de mosaico */
+.tira{display:flex;gap:5px;margin-top:40px;justify-content:center}
+.tira i{width:14px;height:14px;border-radius:3.5px;background:#26262a;flex:none}
+.tira i.e{background:var(--c)}
+.nota-firma{display:inline-block;background:var(--li);color:#141414;font:700 1rem var(--ft);padding:2px 10px 1px;border-radius:2px;transform:rotate(-2deg);box-shadow:2px 3px 0 rgba(0,0,0,.45)}
+
+/* 4 · Registro de decisión (ADR) */
+.adr{margin-top:40px;display:flex;align-items:center;gap:14px;font:.8rem var(--fm);color:var(--tx3)}
+.adr::before,.adr::after{content:'';flex:1;min-width:20px;border-top:1px solid var(--borde)}
+.adr b{color:var(--li);font-weight:600}
+.adr em{font-style:normal;color:var(--az)}
+.firma-codigo{font:.86rem var(--fm);color:var(--tx2)}
+.firma-codigo .k{color:#ff7a5c}.firma-codigo .t{color:#6fb0ff}.firma-codigo .s{color:var(--li)}
+
+/* 5 · Bandeja de la pizarra */
+.bandeja{margin-top:44px;position:relative;height:30px;border-radius:6px;background:linear-gradient(#1c1c1f,#141416);border:1px solid var(--borde);box-shadow:inset 0 3px 6px rgba(0,0,0,.5)}
+.bandeja .plum{position:absolute;top:8px;height:13px;border-radius:7px 3px 3px 7px;background:#e9e9ec}
+.bandeja .plum::before{content:'';position:absolute;left:-7px;top:3px;width:9px;height:7px;border-radius:4px 0 0 4px;background:var(--c)}
+.bandeja .plum::after{content:'';position:absolute;right:0;top:0;bottom:0;width:30%;border-radius:0 3px 3px 0;background:var(--c)}
+.bandeja .borrador{position:absolute;top:4px;right:40px;width:96px;height:21px;border-radius:4px;background:#3a3a40;border-bottom:5px solid #9a9aa3}
+.firma-mano{font:700 1.3rem var(--ft);color:var(--tx);transform:rotate(-2deg);display:inline-block}
+.firma-mano::before{content:'— ';color:var(--na)}
+.pie-final{margin-top:50px;color:var(--tx3);font-size:.9rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <filter id="mano"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+</svg>
+<div class="pagina">
+  <h1>Pie de página: cinco propuestas</h1>
+  <p class="intro">Misma estructura que domina-git, domina-patrones y domina-web: arriba, <b>un adorno propio</b>; debajo, el <b>lema</b> de la web con la nota de que el progreso se guarda en el navegador, <b>«Creado por @renzoov»</b> con su firma temática y el ícono de GitHub; a la derecha, el enlace al <b>tema actual</b> y <b>«Reportar un problema»</b>. Cambian el adorno y la firma.</p>
+  <div id="alts"></div>
+  <p class="pie-final">Elige uno (o una mezcla) y lo llevo a la web.</p>
+</div>
+<script>
+const LEMA = '<p class="pie-lema"><b>domina<span>-</span>arquitectura</b> · Arquitectura de software en español, gratis y paso a paso. Tu progreso se guarda solo en este navegador.</p>';
+const GH = '<a class="gh" href="#" title="Código en GitHub"><svg><use href="#gh"/></svg></a>';
+const ENL = '<nav class="pie-enlaces"><a href="#">Tema N-capas</a><a href="#">Reportar un problema</a></nav>';
+const persona = '<svg viewBox="0 0 16 18"><circle cx="8" cy="5" r="4" fill="none" stroke="#ff4d2e" stroke-width="1.8"/><path d="M1 17c0-4 3-6 7-6s7 2 7 6" fill="none" stroke="#ff4d2e" stroke-width="1.8"/></svg>';
+const caja = (x, c, n, s) => `<g style="--c:${c}"><rect class="k" x="${x}" y="8" width="118" height="46" rx="6" filter="url(#mano)"/><text class="n" x="${x + 12}" y="28">${n}</text><text class="s" x="${x + 12}" y="44">${s}</text></g>`;
+const flecha = (x) => `<line class="fl" x1="${x}" y1="31" x2="${x + 26}" y2="31" marker-end="url(#pf)"/>`;
+const tira = () => { const c = ['#ff4d2e','#4d9bff','#c8f560','#ff7ac6','#ffd23f']; let h = ''; for (let i = 0; i < 46; i++) { const e = [2,5,9,14,15,20,23,27,31,32,36,40,43].includes(i); h += `<i class="${e ? 'e' : ''}" style="--c:${c[i % 5]}"></i>`; } return h; };
+const ALTS = [
+  { titulo: 'El recorrido de una petición', que: 'Un <b>diagrama C4 pequeño</b> con trazo de pizarra cierra cada página: el cliente, la API, Pedidos y la base de datos, unidos por flechas. Es el sistema que se construye en toda la web. La firma lleva el ícono de <b>persona</b> de C4.',
+    adorno: `<div class="c4" aria-hidden="true"><svg viewBox="0 0 590 62"><defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e4e4e7"/></marker></defs>${caja(2,'#ff7ac6','Cliente','app en React')}${flecha(124)}${caja(156,'#4d9bff','API','Express')}${flecha(278)}${caja(310,'#ff4d2e','Pedidos','el núcleo')}${flecha(432)}${caja(464,'#c8f560','PostgreSQL','fin del recorrido')}</svg></div>`,
+    firma: `<span class="firma-persona">${persona}@renzoov</span>` },
+  { titulo: 'Cajetín de plano', que: 'El <b>cajetín</b> que llevan los planos de arquitectura en la esquina: proyecto, quién lo dibujó, escala, hoja y revisión. Aquí la hoja cambia según la página y la revisión es la versión del sistema.',
+    adorno: `<div class="cajetin" aria-hidden="true"><div><small>Proyecto</small><b>Plataforma de pedidos</b></div><div><small>Dibujó</small><b class="na">@renzoov</b></div><div><small>Escala</small><b>1 : 1</b></div><div><small>Hoja</small><b>Tema 01 de 13</b></div><div><small>Revisión</small><b>v1</b></div></div>`,
+    firma: '<span class="firma-persona">@renzoov</span>' },
+  { titulo: 'Tira de mosaico', que: 'Una <b>fila de módulos del logo</b>, apagados y algunos encendidos en los colores de los barrios, cruza el pie. La firma va en una <b>nota adhesiva</b> lima, como las notas de las rutas de arriba.',
+    adorno: `<div class="tira" aria-hidden="true">${tira()}</div>`,
+    firma: '<span class="nota-firma">@renzoov</span>' },
+  { titulo: 'Registro de decisión', que: 'Una línea con el formato de un <b>registro de decisión de arquitectura</b> (ADR), que se enseña en la ruta 1: estado aceptado, la decisión y quién la tomó. La firma está escrita como <b>código TypeScript</b>.',
+    adorno: '<p class="adr" aria-hidden="true"><span>ADR-001 · Estado: <b>Aceptada</b> · Decisión: <em>aprender construyendo</em> · fin del documento</span></p>',
+    firma: '<span class="firma-codigo"><span class="k">new</span> <span class="t">Arquitecto</span>(<span class="s">"@renzoov"</span>)</span>' },
+  { titulo: 'Bandeja de la pizarra', que: 'La <b>bandeja de la pizarra</b>: cuatro plumones con los colores de la paleta y un borrador. Es el final natural de una pizarra y la firma va <b>escrita a mano</b>, con la letra de los títulos.',
+    adorno: `<div class="bandeja" aria-hidden="true"><span class="plum" style="--c:#ff4d2e;left:60px;width:104px"></span><span class="plum" style="--c:#4d9bff;left:196px;width:96px;transform:rotate(-3deg)"></span><span class="plum" style="--c:#c8f560;left:330px;width:104px"></span><span class="plum" style="--c:#ff7ac6;left:470px;width:100px;transform:rotate(2deg)"></span><span class="borrador"></span></div>`,
+    firma: '<span class="firma-mano">@renzoov</span>' },
+];
+const cont = document.getElementById('alts');
+ALTS.forEach((a, i) => {
+  const s = document.createElement('section'); s.className = 'alt';
+  s.innerHTML = `<h2><span>${i + 1}</span>${a.titulo}</h2><p class="que">${a.que}</p><div class="maq"><div class="fin-pag"></div><footer>${a.adorno}<div class="pie-filas"><div>${LEMA}<p class="pie-autor">Creado por ${a.firma} ${GH}</p></div>${ENL}</div></footer></div>`;
+  cont.appendChild(s);
+});
+</script>
+</body>
+</html>

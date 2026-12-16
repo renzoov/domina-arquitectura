@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · pie de página, ronda 2</title>
+<meta name="description" content="Ocho propuestas de pie de página para un curso web de arquitectura de software, cada una con un adorno propio y la firma del autor animada.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--hund:rgba(255,255,255,.04);--borde:rgba(255,255,255,.12);--bf:rgba(255,255,255,.55);--tx:#fafafa;--tx2:#e4e4e7;--tx3:#b0b0b8;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--ro:#ff7ac6;--am:#ffd23f;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+.pagina{max-width:1180px;margin:0 auto;padding:36px 24px 80px}
+.pagina>h1{font:700 2.6rem/1.1 var(--ft);margin:0}
+.intro{color:var(--tx2);max-width:78ch}
+.intro b{color:var(--tx)}
+.ronda1{font-size:.9rem;color:var(--tx3)}
+.ronda1 a{color:var(--tx2)}
+.alt{margin-top:44px}
+.alt h2{font:700 1.7rem var(--ft);margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+.alt h2 span{font:600 .9rem var(--fm);color:var(--na)}
+.alt p.que{margin:0 0 12px;color:var(--tx2);max-width:84ch}
+.alt p.que b{color:var(--tx)}
+.maq{border:1px solid var(--borde);border-radius:12px;overflow:hidden;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;padding:22px 40px 26px;position:relative}
+.maq .fin-pag{height:40px;max-width:640px;border-radius:8px;background:var(--sup);border:1px solid var(--borde);opacity:.6}
+.pie-filas{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;padding-top:16px}
+.pie-lema{margin:0;color:var(--tx3);font-size:.9rem;max-width:70ch}
+.pie-lema b{color:var(--tx);font:700 1.02rem var(--ft)}
+.pie-lema b span{color:var(--na)}
+.pie-autor{margin:8px 0 0;display:flex;align-items:center;gap:10px;color:var(--tx3);font-size:.9rem;min-height:34px}
+.gh{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;border:1px solid var(--borde);color:var(--tx2)}
+.gh svg{width:16px;height:16px;fill:currentColor}
+.pie-enlaces{display:flex;gap:18px;font-size:.9rem}
+.pie-enlaces a{color:var(--tx2);text-decoration:none;border-bottom:1px dashed var(--bf)}
+.repetir{margin-left:6px;border:1px solid var(--borde);background:none;color:var(--tx3);border-radius:6px;font:.72rem var(--fx);padding:2px 8px;cursor:pointer}
+.repetir:hover{color:var(--tx);border-color:var(--bf)}
+.linea{display:flex;align-items:center;gap:14px;margin-top:40px}
+.linea::before,.linea::after{content:'';flex:1;min-width:20px;border-top:1px dashed rgba(255,255,255,.25)}
+
+/* A · Cursor de compañero: como en una pizarra colaborativa, un cursor con su nombre se pasea */
+.a-notas{display:flex;gap:16px;justify-content:center;margin-top:40px}
+.a-notas i{width:70px;height:26px;border-radius:2px;background:var(--c);opacity:.85;transform:rotate(var(--r));box-shadow:2px 3px 0 rgba(0,0,0,.4)}
+.cursor{position:relative;display:inline-flex;align-items:flex-start;gap:2px;animation:pasea 7s ease-in-out infinite}
+.cursor svg{width:16px;height:18px;flex:none;margin-top:-4px;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.5))}
+.cursor b{background:var(--na);color:#fff;font:700 .84rem var(--fx);padding:1px 8px 2px;border-radius:0 8px 8px 8px}
+@keyframes pasea{0%,100%{transform:translate(0,0)}20%{transform:translate(18px,-6px)}40%{transform:translate(6px,4px)}60%{transform:translate(26px,2px)}80%{transform:translate(10px,-4px)}}
+
+/* B · Plumón que escribe */
+.b-bandeja{margin-top:44px;position:relative;height:30px;border-radius:6px;background:linear-gradient(#1c1c1f,#141416);border:1px solid var(--borde);box-shadow:inset 0 3px 6px rgba(0,0,0,.5)}
+.b-bandeja .plum{position:absolute;top:8px;height:13px;border-radius:7px 3px 3px 7px;background:#e9e9ec}
+.b-bandeja .plum::before{content:'';position:absolute;left:-7px;top:3px;width:9px;height:7px;border-radius:4px 0 0 4px;background:var(--c)}
+.b-bandeja .plum::after{content:'';position:absolute;right:0;top:0;bottom:0;width:30%;border-radius:0 3px 3px 0;background:var(--c)}
+.b-firma{width:150px;height:40px;overflow:visible}
+.b-firma text{font:700 30px var(--ft);fill:transparent;stroke:var(--na);stroke-width:1.2;stroke-dasharray:420;stroke-dashoffset:420;animation:escribe 3.2s ease forwards,rellena .8s 2.6s forwards}
+.b-firma path{fill:none;stroke:var(--li);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:160;stroke-dashoffset:160;animation:subraya .7s 2.9s ease-out forwards}
+@keyframes escribe{to{stroke-dashoffset:0}}
+@keyframes rellena{to{fill:var(--tx);stroke:transparent}}
+@keyframes subraya{to{stroke-dashoffset:0}}
+
+/* C · El pedido que llega: un punto recorre el diagrama y enciende la firma al llegar */
+.c-svg{display:block;width:100%;max-width:640px;height:auto;margin:36px auto 0}
+.c-svg text{font-family:var(--fx);fill:var(--tx)}
+.c-svg .k{fill:color-mix(in srgb,var(--c) 16%,#0b0b0c);stroke:var(--c);stroke-width:2}
+.c-svg .n{font:700 15px var(--ft)}
+.c-svg .s{font-size:10px;fill:var(--tx3)}
+.c-svg .fl{stroke:rgba(255,255,255,.45);stroke-width:1.6;stroke-dasharray:5 4}
+.c-firma{display:inline-block;padding:1px 10px;border-radius:6px;border:1.5px solid var(--li);color:var(--tx);font-weight:700;animation:llega 5s infinite}
+@keyframes llega{0%,78%{box-shadow:none;background:transparent;color:var(--tx2)}84%{box-shadow:0 0 0 4px color-mix(in srgb,var(--li) 35%,transparent);background:color-mix(in srgb,var(--li) 25%,transparent);color:var(--tx)}100%{box-shadow:none;background:transparent}}
+
+/* D · Mosaico que se enciende letra por letra */
+.d-tira{display:flex;gap:5px;margin-top:40px;justify-content:center}
+.d-tira i{width:14px;height:14px;border-radius:3.5px;background:#26262a;flex:none;animation:enciende 4s infinite;animation-delay:calc(var(--i) * 80ms)}
+@keyframes enciende{0%,100%{background:#26262a}10%,22%{background:var(--c)}35%{background:#26262a}}
+.d-firma{display:inline-flex;gap:3px}
+.d-firma span{display:inline-grid;place-items:center;width:20px;height:24px;border-radius:4px;background:#26262a;color:#0b0b0c;font:700 .9rem var(--fm);animation:letra 4s infinite;animation-delay:calc(var(--i) * 120ms)}
+@keyframes letra{0%,8%{background:#26262a;color:#26262a}16%,70%{background:var(--c);color:#0b0b0c}85%,100%{background:#26262a;color:#26262a}}
+
+/* E · Código que se teclea */
+.e-adr{font:.8rem var(--fm);color:var(--tx3)}
+.e-adr b{color:var(--li);font-weight:600}
+.e-adr em{font-style:normal;color:var(--az)}
+.e-firma{font:.88rem var(--fm);color:var(--tx2);display:inline-flex;align-items:center}
+.e-firma .txt{display:inline-block;overflow:hidden;white-space:nowrap;width:0;animation:teclea 5s steps(25) infinite}
+.e-firma .k{color:#ff7a5c}.e-firma .t{color:#6fb0ff}.e-firma .s{color:var(--li)}
+.e-firma .cur{display:inline-block;width:8px;height:1.1em;background:var(--na);margin-left:1px;animation:parpadea .8s steps(1) infinite}
+@keyframes teclea{0%{width:0}50%,85%{width:25ch}100%{width:0}}
+@keyframes parpadea{50%{opacity:0}}
+
+/* F · Cajetín con sello */
+.f-cajetin{margin-top:40px;display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1.3fr;border:1.5px solid var(--bf);border-radius:4px;font-size:.78rem;position:relative}
+.f-cajetin div{padding:6px 10px;border-left:1px solid var(--borde)}
+.f-cajetin div:first-child{border-left:0}
+.f-cajetin small{display:block;font:600 .64rem var(--fm);color:var(--tx3);text-transform:uppercase;letter-spacing:.08em}
+.f-cajetin b{font:700 1rem var(--ft)}
+.sello{display:inline-block;border:2.5px solid var(--na);color:var(--na);border-radius:6px;padding:0 8px;font:700 .95rem var(--ft);transform:rotate(-8deg);animation:sella 5s infinite}
+@keyframes sella{0%,10%{opacity:0;transform:rotate(-8deg) scale(2.4)}16%{opacity:1;transform:rotate(-8deg) scale(.92)}20%,85%{opacity:1;transform:rotate(-8deg) scale(1)}100%{opacity:0;transform:rotate(-8deg) scale(1)}}
+
+/* G · Nota adhesiva al viento */
+.g-notas{display:flex;gap:14px;justify-content:center;margin-top:40px}
+.g-notas span{padding:4px 12px;border-radius:2px;color:#141414;font:700 .9rem var(--ft);background:var(--c);transform:rotate(var(--r));box-shadow:2px 3px 0 rgba(0,0,0,.4);transform-origin:50% 0;animation:viento 3.4s ease-in-out infinite;animation-delay:var(--d)}
+.g-firma{display:inline-block;padding:2px 12px 1px;border-radius:2px;background:var(--li);color:#141414;font:700 1.05rem var(--ft);box-shadow:2px 3px 0 rgba(0,0,0,.45);transform-origin:50% 0;animation:viento 3s ease-in-out infinite}
+@keyframes viento{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(1px)}}
+
+/* H · Capas que se apilan */
+.h-capas{margin-top:40px;display:grid;gap:4px;max-width:520px;margin-inline:auto}
+.h-capas i{height:9px;border-radius:3px;background:var(--c);opacity:.85;animation:apila 4.5s infinite;animation-delay:var(--d);transform-origin:left}
+@keyframes apila{0%,6%{transform:scaleX(0)}20%,80%{transform:scaleX(1)}95%,100%{transform:scaleX(0)}}
+.h-firma{display:inline-flex}
+.h-firma span{display:inline-block;font:700 1.05rem var(--ft);color:var(--tx);animation:cae 4.5s infinite;animation-delay:calc(var(--i) * 90ms)}
+.h-firma span:nth-child(5n+1){color:var(--na)}.h-firma span:nth-child(5n+2){color:var(--az)}.h-firma span:nth-child(5n+3){color:var(--li)}.h-firma span:nth-child(5n+4){color:var(--ro)}.h-firma span:nth-child(5n){color:var(--am)}
+@keyframes cae{0%{transform:translateY(-18px);opacity:0}12%,80%{transform:translateY(0);opacity:1}95%,100%{transform:translateY(0);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}.b-firma text{fill:var(--tx);stroke:none}.b-firma path{stroke-dashoffset:0}.e-firma .txt{width:25ch}.d-firma span{background:var(--c);color:#0b0b0c}}
+.pie-final{margin-top:50px;color:var(--tx3);font-size:.9rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <filter id="mano"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+</svg>
+<div class="pagina">
+  <h1>Pie de página: ocho propuestas con la firma animada</h1>
+  <p class="intro">La estructura sigue siendo la de las otras webs: adorno, lema, <b>«Creado por @renzoov»</b> con GitHub, y a la derecha el tema actual y «Reportar un problema». En todas, <b>@renzoov está animado</b>, cada vez de una forma distinta y ligada a la pizarra o a la arquitectura. Con «menos movimiento» activado en el sistema, la firma queda quieta.</p>
+  <p class="ronda1"><a href="ronda1.html">Ver la ronda 1 del pie</a></p>
+  <div id="alts"></div>
+  <p class="pie-final">Elige uno (o una mezcla) y lo llevo a la web.</p>
+</div>
+<script>
+const LEMA = '<p class="pie-lema"><b>domina<span>-</span>arquitectura</b> · Arquitectura de software en español, gratis y paso a paso. Tu progreso se guarda solo en este navegador.</p>';
+const GH = '<a class="gh" href="#" title="Código en GitHub"><svg><use href="#gh"/></svg></a>';
+const ENL = '<nav class="pie-enlaces"><a href="#">Tema N-capas</a><a href="#">Reportar un problema</a></nav>';
+const COL = ['#ff4d2e','#4d9bff','#c8f560','#ff7ac6','#ffd23f'];
+const letras = (cl) => [...'@renzoov'].map((c,i)=>`<span style="--i:${i};--c:${COL[i%5]}">${c}</span>`).join('');
+const caja = (x, c, n, s) => `<g style="--c:${c}"><rect class="k" x="${x}" y="8" width="118" height="46" rx="6" filter="url(#mano)"/><text class="n" x="${x + 12}" y="28">${n}</text><text class="s" x="${x + 12}" y="44">${s}</text></g>`;
+const ALTS = [
+  { titulo:'Cursor de compañero', que:'Como en una <b>pizarra colaborativa</b>: unas notas pegadas y, junto a «Creado por», <b>un cursor con la etiqueta @renzoov</b> que se pasea despacio, como si el autor estuviera dibujando contigo.',
+    adorno:`<div class="a-notas" aria-hidden="true">${COL.map((c,i)=>`<i style="--c:${c};--r:${[-3,2,-1,3,-2][i]}deg"></i>`).join('')}</div>`,
+    firma:`<span class="cursor"><svg viewBox="0 0 16 18"><path d="M1 1l13 7-6 1.5L5 16z" fill="#ff4d2e" stroke="#fff" stroke-width="1.2"/></svg><b>@renzoov</b></span>` },
+  { titulo:'Plumón que escribe', que:'La <b>bandeja de la pizarra</b> con sus plumones. La firma <b>se escribe a mano con plumón naranja</b>, se rellena y al final se subraya en lima.',
+    adorno:`<div class="b-bandeja" aria-hidden="true">${COL.slice(0,4).map((c,i)=>`<span class="plum" style="--c:${c};left:${60+i*140}px;width:${[104,96,104,100][i]}px;transform:rotate(${[0,-3,0,2][i]}deg)"></span>`).join('')}</div>`,
+    firma:`<svg class="b-firma" viewBox="0 0 150 40" role="img" aria-label="@renzoov"><text x="2" y="28">@renzoov</text><path d="M4 36 C40 31 90 39 140 33"/></svg>`, repetir:true },
+  { titulo:'El pedido que llega', que:'El <b>recorrido de una petición</b> en C4. Un punto naranja viaja del cliente a la base de datos y, <b>cuando llega, la firma se enciende</b>: «PedidoEntregado».',
+    adorno:`<svg class="c-svg" viewBox="0 0 600 62" aria-hidden="true">${caja(2,'#ff7ac6','Cliente','app en React')}${caja(160,'#4d9bff','API','Express')}${caja(318,'#ff4d2e','Pedidos','el núcleo')}${caja(476,'#c8f560','PostgreSQL','fin del recorrido')}<path id="ruta" class="fl" d="M120 31 H160 M278 31 H318 M436 31 H476"/><circle r="6" fill="#fff" stroke="#ff4d2e" stroke-width="3"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.78;1" calcMode="linear" path="M60 31 H535"/></circle></svg>`,
+    firma:'<span class="c-firma">@renzoov</span>' },
+  { titulo:'Mosaico que se enciende', que:'La <b>tira de módulos del logo</b> se enciende como una ola, y la firma se arma <b>letra por letra en casillas del mosaico</b>, cada una de un color de la paleta.',
+    adorno:`<div class="d-tira" aria-hidden="true">${Array.from({length:46},(_,i)=>`<i style="--i:${i};--c:${COL[i%5]}"></i>`).join('')}</div>`,
+    firma:`<span class="d-firma" aria-label="@renzoov">${letras()}</span>` },
+  { titulo:'Código que se teclea', que:'Una línea con forma de <b>registro de decisión (ADR)</b>, y la firma <b>se teclea como código TypeScript</b> con un cursor que parpadea; luego se borra y vuelve a empezar.',
+    adorno:'<p class="linea e-adr" aria-hidden="true"><span>ADR-001 · Estado: <b>Aceptada</b> · Decisión: <em>aprender construyendo</em> · fin del documento</span></p>',
+    firma:'<span class="e-firma" aria-label="@renzoov"><span class="txt"><span class="k">new</span> <span class="t">Arquitecto</span>(<span class="s">"@renzoov"</span>)</span><span class="cur"></span></span>' },
+  { titulo:'Cajetín con sello', que:'El <b>cajetín de los planos</b>, y en la casilla de aprobación <b>cae un sello</b> con la firma, como cuando se aprueba un plano.',
+    adorno:'<div class="f-cajetin" aria-hidden="true"><div><small>Proyecto</small><b>Plataforma de pedidos</b></div><div><small>Escala</small><b>1 : 1</b></div><div><small>Hoja</small><b>Tema 01 de 13</b></div><div><small>Revisión</small><b>v1</b></div><div><small>Aprobó</small><b>—</b></div></div>',
+    firma:'<span class="sello">@renzoov</span>' },
+  { titulo:'Notas al viento', que:'Una fila de <b>notas adhesivas con los barrios</b> que se mecen, y la firma en <b>una nota lima que se balancea</b>, como las notas de las rutas de arriba.',
+    adorno:`<div class="g-notas" aria-hidden="true">${['Capas','Dominio','Eventos','Escala','Cierre'].map((n,i)=>`<span style="--c:${COL[i]};--r:${[-3,2,-1,3,-2][i]}deg;--d:${i*-.6}s">${n}</span>`).join('')}</div>`,
+    firma:'<span class="g-firma">@renzoov</span>' },
+  { titulo:'Capas que se apilan', que:'Unas <b>capas de colores que se dibujan una sobre otra</b>, como el primer diagrama de la ruta, y las <b>letras de la firma caen y se apilan</b> en su sitio.',
+    adorno:`<div class="h-capas" aria-hidden="true">${COL.map((c,i)=>`<i style="--c:${c};--d:${i*.15}s;width:${100-i*8}%"></i>`).join('')}</div>`,
+    firma:`<span class="h-firma" aria-label="@renzoov">${letras()}</span>` },
+];
+const cont = document.getElementById('alts');
+ALTS.forEach((a, i) => {
+  const s = document.createElement('section'); s.className = 'alt';
+  s.innerHTML = `<h2><span>${String.fromCharCode(65 + i)}</span>${a.titulo}</h2><p class="que">${a.que}</p><div class="maq"><div class="fin-pag"></div><footer>${a.adorno}<div class="pie-filas"><div>${LEMA}<p class="pie-autor">Creado por <span class="firma">${a.firma}</span> ${GH}${a.repetir ? '<button class="repetir">Repetir</button>' : ''}</p></div>${ENL}</div></footer></div>`;
+  cont.appendChild(s);
+  const r = s.querySelector('.repetir');
+  if (r) r.addEventListener('click', () => { const f = s.querySelector('.firma'); f.innerHTML = a.firma; });
+});
+</script>
+</body>
+</html>

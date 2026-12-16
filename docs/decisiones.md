@@ -139,6 +139,8 @@ Reglas:
 - **Con esto el diseño queda cerrado:** boceto 14, paleta R y logo 27 (mosaico).
 - **Estructura y navegación (2026-12-15), igual que domina-git, domina-patrones y domina-web:** barra lateral de alto completo con el **logo arriba** y las **secciones del tema** (la actual, abierta con sus lecciones); a su derecha, la cabecera con las rutas **pegadas al extremo derecho**, y el contenido **alineado a la izquierda, no centrado**. **Sin buscador en la cabecera.** La portada no tiene barra lateral: la cabecera lleva el logo a la izquierda.
 - **Rutas en la cabecera: F · Notas adhesivas** (`docs/bocetos/navegacion/`, tras dos rondas). El tema anterior, el actual (más grande) y el siguiente como notas de pizarra del color de su barrio, y un botón «Todas (14)» que abre las 14 notas. En el móvil solo quedan la actual y «Todas». La primera versión (los 13 temas en la barra lateral y el contenido centrado) se descartó.
+- **Portada (2026-12-15):** como en las webs hermanas, muestra la barra lateral del primer tema (N-capas) sin ninguna sección marcada. Sin la etiqueta «Curso gratis en español».
+- **Pie de página (2026-12-15)** (`docs/bocetos/pie/`, tras dos rondas): la estructura de las webs hermanas (adorno, lema con la nota de que el progreso se guarda en el navegador, «Creado por @renzoov» con GitHub, y a la derecha el tema actual y «Reportar un problema»). Adorno de la propuesta A (una fila de cinco notas adhesivas con los colores de la paleta) y firma de la F: **@renzoov animado, cae como el sello que aprueba un plano**; con «menos movimiento», queda quieto.
   3. **Logo, favicon e imagen para redes**, también con alternativas.
 
 ## Fuentes y método para el temario

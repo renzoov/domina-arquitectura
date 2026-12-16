@@ -7,6 +7,7 @@ import Base from './Base.astro';
 import Lateral from '../components/Lateral.astro';
 import Logo from '../components/Logo.astro';
 import NotasRutas from '../components/NotasRutas.astro';
+import Pie from '../components/Pie.astro';
 import { temaPorSlug } from '../data/temario';
 import { NOMBRE } from '../data/sitio';
 
@@ -28,6 +29,7 @@ const t = tema ? temaPorSlug(tema) : undefined;
         <NotasRutas tema={tema} />
       </header>
       <main id="contenido"><slot /></main>
+      <Pie tema={t} />
     </div>
   </div>
 </Base>
@@ -41,6 +43,7 @@ const t = tema ? temaPorSlug(tema) : undefined;
   .marca { display: flex; align-items: center; gap: 11px; text-decoration: none; font: 700 1.2rem var(--fuente-titulo); }
   .marca b { color: var(--naranja); }
   main { min-width: 0; }
+  .zona { min-height: 100vh; }
   @media (max-width: 900px) {
     .marco { grid-template-columns: minmax(0, 1fr); }
     .cabecera { padding-top: 14px; min-height: 0; }

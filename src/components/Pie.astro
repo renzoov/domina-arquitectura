@@ -1,0 +1,64 @@
+---
+// Pie de página (docs/bocetos/pie, ronda 2): la estructura de las webs hermanas con diseño propio.
+// Adorno de la A (una fila de notas adhesivas pegadas en la pizarra) y firma de la F (@renzoov cae como
+// el sello que aprueba un plano). Con «menos movimiento», el sello queda quieto.
+import { REPO, REPORTAR } from '../data/sitio';
+import type { Tema } from '../data/temario';
+
+interface Props { tema?: Tema }
+const { tema } = Astro.props;
+const NOTAS = [
+  { c: 'var(--naranja)', r: -3 }, { c: 'var(--azul)', r: 2 }, { c: 'var(--lima)', r: -1 }, { c: 'var(--rosa)', r: 3 }, { c: 'var(--amarillo)', r: -2 },
+];
+---
+
+<footer class="pie">
+  <div class="notas" aria-hidden="true">
+    {NOTAS.map((n) => <i style={`--c:${n.c};--r:${n.r}deg`}></i>)}
+  </div>
+  <div class="filas">
+    <div>
+      <p class="lema"><b>domina<span>-</span>arquitectura</b> · Arquitectura de software en español, gratis y paso a paso. Tu progreso se guarda solo en este navegador.</p>
+      <p class="autor">
+        Creado por <span class="sello">@renzoov</span>
+        <a class="github" href={REPO} target="_blank" rel="noopener noreferrer" title="Código en GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
+          <span class="solo-lector">Código del sitio en GitHub (se abre en otra pestaña)</span>
+        </a>
+      </p>
+    </div>
+    <nav class="enlaces" aria-label="Enlaces del pie">
+      {tema && <a href={`/${tema.slug}`}>{tema.n == null ? 'Ramal' : 'Tema'} {tema.corto}</a>}
+      <a href={REPORTAR} target="_blank" rel="noopener noreferrer">Reportar un problema<span class="solo-lector"> (se abre en otra pestaña, en GitHub)</span></a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .pie { margin-top: auto; padding: 0 var(--margen) 28px; }
+  .notas { display: flex; justify-content: center; gap: 16px; margin-top: 48px; }
+  .notas i { width: 70px; height: 26px; border-radius: 2px; background: var(--c); opacity: .85; transform: rotate(var(--r)); box-shadow: 2px 3px 0 rgba(0, 0, 0, .4); }
+  .filas { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-top: 18px; }
+  .lema { margin: 0; max-width: 70ch; font-size: .9rem; color: var(--texto-3); }
+  .lema b { font: 700 1.02rem var(--fuente-titulo); color: var(--texto); }
+  .lema b span { color: var(--naranja); }
+  .autor { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 8px 0 0; font-size: .9rem; color: var(--texto-3); }
+  .sello {
+    display: inline-block; padding: 0 8px; border: 2.5px solid var(--naranja); border-radius: 6px;
+    font: 700 .95rem var(--fuente-titulo); color: var(--naranja); transform: rotate(-8deg); animation: sella 5s infinite;
+  }
+  @keyframes sella {
+    0%, 10% { opacity: 0; transform: rotate(-8deg) scale(2.4); }
+    16% { opacity: 1; transform: rotate(-8deg) scale(.92); }
+    20%, 85% { opacity: 1; transform: rotate(-8deg) scale(1); }
+    100% { opacity: 0; transform: rotate(-8deg) scale(1); }
+  }
+  .github { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--borde); border-radius: 7px; color: var(--texto-2); }
+  .github:hover { color: var(--texto); border-color: var(--borde-fuerte); }
+  .github svg { width: 16px; height: 16px; fill: currentColor; }
+  .enlaces { display: flex; gap: 18px; flex-wrap: wrap; font-size: .9rem; }
+  .enlaces a { color: var(--texto-2); text-decoration: none; border-bottom: 1px dashed var(--borde-fuerte); }
+  .enlaces a:hover { color: var(--texto); border-bottom-color: var(--texto); }
+  @media (max-width: 600px) { .notas i { width: 46px; height: 20px; } .notas { gap: 10px; } }
+  @media (prefers-reduced-motion: reduce) { .sello { animation: none; opacity: 1; } }
+</style>
