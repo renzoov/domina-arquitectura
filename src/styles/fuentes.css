@@ -1,0 +1,16 @@
+/*
+ * Tipografías del diseño, servidas desde /fuentes (copias del subconjunto latino de @fontsource,
+ * licencia SIL OFL 1.1 junto a cada archivo). Ese subconjunto ya trae las letras del español.
+ *
+ * font-display: block evita el parpadeo: el navegador espera a la fuente en lugar de pintar
+ * primero otra y cambiarla después. Las más usadas se precargan en Base.astro, así que la espera
+ * es casi nula, y con el caché largo de public/_headers las páginas siguientes ya las tienen.
+ */
+@font-face { font-family: 'Kalam'; font-style: normal; font-weight: 400; font-display: block; src: url('/fuentes/kalam-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Kalam'; font-style: normal; font-weight: 700; font-display: block; src: url('/fuentes/kalam-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 400; font-display: block; src: url('/fuentes/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 700; font-display: block; src: url('/fuentes/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: italic; font-weight: 400; font-display: block; src: url('/fuentes/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Victor Mono'; font-style: normal; font-weight: 400; font-display: block; src: url('/fuentes/victor-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Victor Mono'; font-style: normal; font-weight: 600; font-display: block; src: url('/fuentes/victor-mono-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Victor Mono'; font-style: italic; font-weight: 400; font-display: block; src: url('/fuentes/victor-mono-latin-400-italic.woff2') format('woff2'); }

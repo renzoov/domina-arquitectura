@@ -1,15 +1,11 @@
 ---
 // Documento base: <head> con metadatos, favicon, imagen para redes y tipografías.
-import '@fontsource/kalam/400.css';
-import '@fontsource/kalam/700.css';
-import '@fontsource/atkinson-hyperlegible/400.css';
-import '@fontsource/atkinson-hyperlegible/700.css';
-import '@fontsource/atkinson-hyperlegible/400-italic.css';
-import '@fontsource/victor-mono/400.css';
-import '@fontsource/victor-mono/600.css';
-import '@fontsource/victor-mono/400-italic.css';
+// Las fuentes se precargan para que no haya parpadeo al entrar ni al cambiar de página (ver fuentes.css).
+import '../styles/fuentes.css';
 import '../styles/global.css';
 import { SITIO, NOMBRE, DESCRIPCION } from '../data/sitio';
+
+const PRECARGA = ['kalam-latin-700-normal', 'atkinson-hyperlegible-latin-400-normal', 'atkinson-hyperlegible-latin-700-normal', 'victor-mono-latin-600-normal'];
 
 interface Props { titulo?: string; descripcion?: string }
 const { titulo, descripcion = DESCRIPCION } = Astro.props;
@@ -22,6 +18,7 @@ const url = new URL(Astro.url.pathname, SITIO).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {PRECARGA.map((f) => <link rel="preload" href={`/fuentes/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={url} />
