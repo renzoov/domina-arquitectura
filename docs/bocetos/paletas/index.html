@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · paletas de la pizarra digital</title>
+<meta name="claude:search" content="Galería de ocho paletas de color en modo oscuro para el diseño de pizarra digital de un curso web de arquitectura de software. Cada tarjeta muestra una miniatura en vivo de la portada o la lección con su paleta, sus muestras de color y un enlace para abrirla.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f1012; color: #e9e8e4; font: 16px/1.55 system-ui, sans-serif; padding: 36px clamp(16px, 4vw, 56px) 70px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .intro { color: #a9a9a4; max-width: 80ch; margin: 0 0 18px; }
+  .controles { display: flex; gap: 8px; margin-bottom: 28px; align-items: center; flex-wrap: wrap; }
+  .controles span { color: #8a8a85; font-size: .9rem; margin-right: 4px; }
+  .controles button { font: inherit; font-size: .9rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: none; color: #e9e8e4; cursor: pointer; }
+  .controles button[aria-pressed="true"] { background: #e9e8e4; color: #0f1012; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 26px; }
+  .tarjeta { background: #17181b; border: 1px solid rgba(255,255,255,.09); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .vista { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; background: #000; }
+  .vista iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .info h2 { margin: 0; font-size: 1.12rem; }
+  .info h2 span { color: #8a8a85; font-weight: 500; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .info p { margin: 0; color: #a9a9a4; font-size: .92rem; }
+  .muestras { display: flex; gap: 5px; }
+  .muestras i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255,255,255,.15); }
+  .ficha { font-size: .8rem; color: #8a8a85; }
+  .enlaces { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .enlaces a { color: #0f1012; background: #e9e8e4; text-decoration: none; font-weight: 700; padding: 6px 14px; border-radius: 6px; font-size: .9rem; }
+  .enlaces a + a { background: none; color: #e9e8e4; border: 1px solid rgba(255,255,255,.25); }
+</style>
+</head>
+<body>
+<h1>Pizarra digital · negro y naranja + 8 combinaciones</h1>
+<p class="intro">El boceto que elegiste (14 · Pizarra digital) con el fondo negro y el naranja de la paleta I, y ocho combinaciones de colores de apoyo (Q a X). Cada grupo del mapa, cada anillo del diagrama y cada parte del código tiene su propio color vivo, y los grises de texto son más claros. Todo lo demás es igual: tipografías (Kalam, Atkinson Hyperlegible, Victor Mono), trazo a mano y estructura. Cambia las miniaturas entre portada y lección, y abre cada una para verla completa. <a href="../index.html" style="color:#a5d8ff">← Volver a los bocetos</a></p>
+<div class="controles" role="group" aria-label="Qué mostrar en las miniaturas"><span>Miniaturas:</span><button type="button" data-vista="portada" aria-pressed="true">Portada</button><button type="button" data-vista="leccion" aria-pressed="false">Lección</button></div>
+<div class="rejilla" id="rejilla"></div>
+<script>
+  const BOCETOS = [["Q", "Turquesa y amarillo", "El naranja con su opuesto, el turquesa, y un amarillo para lo destacado. La más vibrante.", ["#0b0b0c", "#ff4d2e", "#2ee6d6", "#ffd23f", "#b69cff", "#7cf29a"]], ["R", "Azul eléctrico y lima", "Naranja, azul eléctrico y verde lima: mucha energía y muy buen contraste entre sí.", ["#0b0b0c", "#ff4d2e", "#4d9bff", "#c8f560", "#ff7ac6", "#ffd23f"]], ["S", "Menta, cielo y rosa", "Tonos claros y luminosos (menta, celeste, rosa, crema) que suavizan al naranja sin apagarlo.", ["#0b0b0c", "#ff4d2e", "#6ff2c6", "#8fd3ff", "#ffa3c7", "#ffe08a"]], ["T", "Cian y magenta", "Naranja con cian y magenta, un toque de neón pero equilibrado con lima y amarillo.", ["#0b0b0c", "#ff4d2e", "#22d3ee", "#f472b6", "#a3e635", "#fde047"]], ["U", "Violeta y verde agua", "Violeta suave y verde agua junto al naranja: moderna y elegante.", ["#0b0b0c", "#ff4d2e", "#8b7bff", "#2dd4bf", "#fbbf24", "#f9a8d4"]], ["V", "Tropical", "Amarillo, rosa, verde y azul cálidos alrededor del naranja: alegre y llena de color.", ["#0b0b0c", "#ff4d2e", "#ffcf3f", "#ff6fa5", "#3ddc97", "#4cc9f0"]], ["W", "Azul acero y crema", "Más sobria pero viva: azul acero, crema, verde y lila claros, como un editor de código moderno.", ["#0b0b0c", "#ff4d2e", "#6cb6ff", "#f2e6c9", "#9be9a8", "#d2a8ff"]], ["X", "Lima y violeta", "Lima y violeta como colores de apoyo, con celeste y rosa claro: contraste fuerte y divertido.", ["#0b0b0c", "#ff4d2e", "#b6f36a", "#a78bfa", "#7dd3fc", "#fda4af"]]];
+  const rejilla = document.getElementById('rejilla');
+  const pintar = (vista) => {
+    rejilla.innerHTML = BOCETOS.map(([archivo, nombre, texto, colores]) => `
+      <article class="tarjeta">
+        <div class="vista"><iframe src="${archivo}.html?vista=${vista}" title="Vista previa: ${nombre}" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="info">
+          <h2><span>${archivo}</span>${nombre}</h2>
+          <p>${texto}</p>
+          <div class="muestras">${colores.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('')}</div>
+          
+          <div class="enlaces"><a href="${archivo}.html">Abrir portada ›</a><a href="${archivo}.html?vista=leccion">Abrir lección ›</a></div>
+        </div>
+      </article>`).join('');
+    escalar();
+  };
+  const escalar = () => document.querySelectorAll('.vista').forEach((v) => { v.querySelector('iframe').style.transform = `scale(${v.clientWidth / 1440})`; });
+  addEventListener('resize', escalar);
+  document.querySelectorAll('.controles button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.controles button').forEach((o) => o.setAttribute('aria-pressed', o === b));
+    pintar(b.dataset.vista);
+  }));
+  pintar('portada');
+</script>
+</body>
+</html>

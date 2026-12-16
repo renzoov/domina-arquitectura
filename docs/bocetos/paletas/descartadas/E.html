@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paleta E · Alto contraste · domina-arquitectura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../comun/comun.css">
+<style>
+  /* Pizarra digital, paleta E · Alto contraste: Casi negro con trazos blancos y cian intenso: la más legible y nítida. */
+  :root { --fondo: #121214; --lateral: #141416; --superficie: #1b1b1f; --superficie-2: #25252a; --texto: #ffffff; --texto-2: #d4d4d8; --texto-3: #9a9aa2; --acento: #4dd4ff; --sobre-acento: #04161c; --l1: #4dd4ff; --l2: #ff7aa2; --l3: #ffe14d; --l4: #6ef0a0; --oro: #ffe14d; --nota: #33301d; --punto: rgba(255,255,255,.08); --borde: rgba(255,255,255,.1); --borde-fuerte: #ffffff8c; --hundido: rgba(255,255,255,.03); --ok: #6ef0a0; --mal: #ff7aa2; --codigo-fondo: color-mix(in srgb,#121214 80%,black); --k: #4dd4ff; --t: #ff7aa2; --s: #6ef0a0; --c: #9a9aa2; --radio: 10px; --radio-chico: 8px; --titulo-espaciado: 0; --fuente-titulo: 'Kalam', sans-serif; --fuente-texto: 'Atkinson Hyperlegible', sans-serif; --fuente-mono: 'Victor Mono', monospace; }
+  body{background-image:radial-gradient(var(--punto) 1px,transparent 1px);background-size:22px 22px}
+.hero h1{font-weight:700}.manzana-caja{stroke-width:2!important;stroke:var(--texto)!important;filter:url(#rugoso)}
+.manzana:nth-child(3n+2) .manzana-caja{fill:color-mix(in srgb,var(--l1) 18%,transparent)!important}.manzana:nth-child(3n) .manzana-caja{fill:color-mix(in srgb,var(--l3) 16%,transparent)!important}.manzana:nth-child(3n+1) .manzana-caja{fill:color-mix(in srgb,var(--l4) 16%,transparent)!important}
+.manzana.prox{opacity:.55}.manzana-txt,.barrio-txt{font-family:'Kalam'!important;font-size:16px!important}.barrio{stroke:var(--borde-fuerte)!important}
+.creo{background:var(--nota)!important;border:0!important;transform:rotate(-.8deg)}.mapa{background:transparent}
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>window.BOCETO = {"mapa": "barrios", "lema": "Diagramas que se entienden", "titular": "Dibuja el sistema <em>entre todos</em>", "logo": "<svg viewBox=\"0 0 40 40\"><rect x=\"3\" y=\"5\" width=\"15\" height=\"12\" rx=\"3\" fill=\"color-mix(in srgb,var(--l1) 30%,transparent)\" stroke=\"var(--texto)\" stroke-width=\"2\"/><rect x=\"22\" y=\"23\" width=\"15\" height=\"12\" rx=\"3\" fill=\"color-mix(in srgb,var(--l3) 30%,transparent)\" stroke=\"var(--texto)\" stroke-width=\"2\"/><path d=\"M11 17c0 8 4 12 11 12\" fill=\"none\" stroke=\"var(--acento)\" stroke-width=\"2.4\"/></svg>"};</script>
+<script src="../../comun/comun.js"></script>
+</body>
+</html>

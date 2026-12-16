@@ -213,13 +213,13 @@
       const W = 1100, H = 380, s = svg(W, H);
       const BARRIOS = [['Capas y fronteras', [0, 1, 2, 3, 4]], ['Dominio', [5, 6]], ['Eventos', [7, 8, 9]], ['Escala', [10, 11]], ['Cierre', [12]]];
       let x = 20;
-      BARRIOS.forEach(([nombre, ids]) => {
+      BARRIOS.forEach(([nombre, ids], bi) => {
         const cols = Math.ceil(ids.length / 2), w = cols * 112 + 14;
         el(s, 'rect', { x, y: 30, width: w, height: 320, class: 'barrio' });
         el(s, 'text', { x: x + 12, y: 52, class: 'barrio-txt' }, nombre);
         ids.forEach((id, k) => {
           const t = TEMAS[id], cx = x + 10 + Math.floor(k / 2) * 112, cy = 70 + (k % 2) * 136;
-          const g = el(s, 'g', { class: `manzana clic ${t.ok ? 'disp' : 'prox'}` });
+          const g = el(s, 'g', { class: `manzana clic b${bi} ${t.ok ? 'disp' : 'prox'}` });
           el(g, 'rect', { x: cx, y: cy, width: 102, height: 122, class: 'manzana-caja' });
           el(g, 'text', { x: cx + 10, y: cy + 24, class: 'manzana-n' }, t.n);
           t.c.split(' ').forEach((p, j) => el(g, 'text', { x: cx + 10, y: cy + 54 + j * 17, class: 'manzana-txt' }, p));

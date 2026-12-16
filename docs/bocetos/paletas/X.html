@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paleta X · Lima y violeta · domina-arquitectura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Pizarra digital, paleta X · Lima y violeta: Lima y violeta como colores de apoyo, con celeste y rosa claro: contraste fuerte y divertido. */
+  :root { --fondo: #0b0b0c; --lateral: #0f0f10; --superficie: #161618; --superficie-2: #202023; --hundido: rgba(255,255,255,.04); --borde: rgba(255,255,255,.12); --borde-fuerte: rgba(255,255,255,.55); --texto: #fafafa; --texto-2: #e4e4e7; --texto-3: #b0b0b8; --acento: #ff4d2e; --sobre-acento: #ffffff; --l1: #ff4d2e; --oro: #a78bfa; --ok: #7cf29a; --mal: #ff6b6b; --codigo-fondo: #111113; --c: #a1a1aa; --radio: 10px; --radio-chico: 8px; --titulo-espaciado: 0; --l2: #b6f36a; --l3: #a78bfa; --l4: #7dd3fc; --l5: #fda4af; --k: #c4b5fd; --t: #7dd3fc; --s: #b6f36a; --fuente-titulo: 'Kalam', sans-serif; --fuente-texto: 'Atkinson Hyperlegible', sans-serif; --fuente-mono: 'Victor Mono', monospace; }
+  body{background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
+.hero h1{font-weight:700}.mapa{background:transparent}
+.manzana-caja{stroke-width:2!important;filter:url(#rugoso)}
+.manzana.b0 .manzana-caja{fill:color-mix(in srgb,var(--l1) 16%,#0b0b0c)!important;stroke:var(--l1)!important}.manzana.b0 .manzana-n{fill:var(--l1)!important}
+.manzana.b1 .manzana-caja{fill:color-mix(in srgb,var(--l2) 16%,#0b0b0c)!important;stroke:var(--l2)!important}.manzana.b1 .manzana-n{fill:var(--l2)!important}
+.manzana.b2 .manzana-caja{fill:color-mix(in srgb,var(--l3) 16%,#0b0b0c)!important;stroke:var(--l3)!important}.manzana.b2 .manzana-n{fill:var(--l3)!important}
+.manzana.b3 .manzana-caja{fill:color-mix(in srgb,var(--l4) 16%,#0b0b0c)!important;stroke:var(--l4)!important}.manzana.b3 .manzana-n{fill:var(--l4)!important}
+.manzana.b4 .manzana-caja{fill:color-mix(in srgb,var(--l5) 16%,#0b0b0c)!important;stroke:var(--l5)!important}.manzana.b4 .manzana-n{fill:var(--l5)!important}
+.manzana.prox .manzana-caja{stroke-dasharray:6 5;stroke-width:1.6!important}
+.manzana.disp .manzana-caja{stroke-width:3!important;fill:color-mix(in srgb,var(--l1) 30%,#0b0b0c)!important}.manzana-txt{fill:#fafafa!important}.manzana.prox .manzana-txt{fill:#e4e4e7!important}.manzana-v{fill:#b0b0b8!important}
+.manzana-txt,.barrio-txt{font-family:'Kalam'!important;font-size:16px!important}.barrio{stroke:rgba(255,255,255,.28)!important}.barrio-txt{fill:#c9c9d0!important}
+.diagrama circle.anillo-relleno{opacity:1}.anillo{stroke-width:2!important}
+.diagrama circle:nth-of-type(1){fill:color-mix(in srgb,var(--l4) 20%,#161618)}.diagrama circle:nth-of-type(2){stroke:var(--l4)}
+.diagrama circle:nth-of-type(3){fill:color-mix(in srgb,var(--l3) 22%,#161618)}.diagrama circle:nth-of-type(4){stroke:var(--l3)}
+.diagrama circle:nth-of-type(5){fill:color-mix(in srgb,var(--l2) 24%,#161618)}.diagrama circle:nth-of-type(6){stroke:var(--l2)}
+.diagrama circle:nth-of-type(7){fill:color-mix(in srgb,var(--l1) 34%,#161618)}.diagrama circle:nth-of-type(8){stroke:var(--l1)}
+.diagrama .peticion{fill:#fff;stroke:var(--acento);stroke-width:3}
+.creo{background:color-mix(in srgb,var(--oro) 16%,#0b0b0c)!important;border:0!important;transform:rotate(-.8deg)}
+.ojo{border-left-color:var(--l3)!important;background:color-mix(in srgb,var(--l3) 10%,transparent)!important}
+.codigo .c{color:#a1a1aa!important}
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>window.BOCETO = {"mapa": "barrios", "lema": "Diagramas que se entienden", "titular": "Dibuja el sistema <em>entre todos</em>", "logo": "<svg viewBox=\"0 0 40 40\"><rect x=\"3\" y=\"5\" width=\"15\" height=\"12\" rx=\"3\" fill=\"color-mix(in srgb,var(--l2) 30%,transparent)\" stroke=\"var(--l2)\" stroke-width=\"2\"/><rect x=\"22\" y=\"23\" width=\"15\" height=\"12\" rx=\"3\" fill=\"color-mix(in srgb,var(--l3) 30%,transparent)\" stroke=\"var(--l3)\" stroke-width=\"2\"/><path d=\"M11 17c0 8 4 12 11 12\" fill=\"none\" stroke=\"var(--acento)\" stroke-width=\"2.4\"/></svg>"};</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>
