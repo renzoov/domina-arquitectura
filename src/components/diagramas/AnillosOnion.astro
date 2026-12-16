@@ -1,0 +1,101 @@
+---
+// Los anillos de Onion Architecture (mismo estilo que CirculosClean): el modelo de dominio en el centro,
+// servicios de dominio y de aplicación alrededor (el núcleo) y, en el borde, infraestructura, interfaz y pruebas.
+// `resaltar` apaga los demás anillos para hablar de uno solo; `leyenda={false}` deja solo los anillos.
+type Anillo = 'borde' | 'aplicacion' | 'servicios' | 'modelo';
+interface Props { resaltar?: Anillo; leyenda?: boolean; titulo?: string }
+const { resaltar, leyenda = true, titulo = 'Los anillos de Onion Architecture' } = Astro.props;
+
+const ANILLOS: { id: Anillo; n: string; c: string; r: number; que: string; ej: string }[] = [
+  { id: 'borde', n: 'Infraestructura · UI · Pruebas', c: 'var(--rosa)', r: 230, que: 'El borde: implementa las interfaces del núcleo y lo usa.', ej: 'Hono · Drizzle · pruebas' },
+  { id: 'aplicacion', n: 'Servicios de aplicación', c: 'var(--lima)', r: 170, que: 'Orquestan los casos de uso: cargan, piden al dominio, guardan.', ej: 'RealizarPedido · CancelarPedido' },
+  { id: 'servicios', n: 'Servicios de dominio', c: 'var(--amarillo)', r: 115, que: 'Reglas del negocio que no son de una sola entidad.', ej: 'CalculadoraDeEnvio · Cupones' },
+  { id: 'modelo', n: 'Modelo de dominio', c: 'var(--naranja)', r: 57, que: 'Entidades y value objects con sus reglas. No depende de nada.', ej: 'Pedido · Dinero' },
+];
+const uid = 'ao' + Math.random().toString(36).slice(2, 7);
+const W = leyenda ? 860 : 500, H = 530, cx = 250, cy = 255;
+const partir = (t: string, n: number) => t.split(' ').reduce<string[]>((ls, p) => {
+  const u = ls[ls.length - 1]!;
+  if ((u + ' ' + p).trim().length > n) ls.push(p); else ls[ls.length - 1] = (u + ' ' + p).trim();
+  return ls;
+}, ['']);
+const apagado = (id: Anillo) => (resaltar && resaltar !== id ? 'apagado' : '');
+// Flechas a 45°, cruzando cada frontera hacia adentro.
+const cruces = [170, 115, 57].map((r) => {
+  const k = Math.SQRT1_2;
+  return { x1: cx + (r + 30) * k, y1: cy + (r + 30) * k, x2: cx + (r - 3) * k, y2: cy + (r - 3) * k };
+});
+const desc = ANILLOS.map((a) => `${a.n}: ${a.que} En el sistema de pedidos: ${a.ej.replaceAll(' · ', ', ')}.`).join(' ');
+---
+
+<figure class="diagrama anonion" data-resaltar={resaltar ?? ''}>
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <span class="solo-lector" id={`${uid}-d`}>Cuatro anillos concéntricos, de afuera hacia adentro. Los tres de adentro forman el núcleo de la aplicación. {desc} Las dependencias del código apuntan siempre hacia adentro.</span>
+    <svg viewBox={`0 0 ${W} ${H}`} style={leyenda ? "min-width:640px" : "min-width:300px;max-width:440px;margin:0 auto"} role="img" aria-labelledby={`${uid}-t ${uid}-d`}>
+      <defs>
+        <marker id={`${uid}-punta`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--texto)" /></marker>
+        {ANILLOS.slice(0, 3).map((a) => {
+          const rr = a.r - 24;
+          return <path id={`${uid}-arco-${a.id}`} d={`M ${cx - rr} ${cy} A ${rr} ${rr} 0 0 1 ${cx + rr} ${cy}`} fill="none" />;
+        })}
+      </defs>
+
+      {ANILLOS.map((a) => (
+        <g class={`anillo ${apagado(a.id)}`} data-a={a.id}>
+          <circle cx={cx} cy={cy} r={a.r} style={`--k:${a.c}`} />
+          {a.id === 'modelo'
+            ? <text class="nom" x={cx} y={cy + 6} text-anchor="middle">{a.n}</text>
+            : <text class="nom"><textPath href={`#${uid}-arco-${a.id}`} startOffset="50%" text-anchor="middle">{a.n}</textPath></text>}
+        </g>
+      ))}
+
+      {cruces.map((f) => <line class="flecha" x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} marker-end={`url(#${uid}-punta)`} />)}
+      <text class="regla" x={cx} y={cy + 262} text-anchor="middle">las dependencias apuntan hacia adentro</text>
+
+      {leyenda && ANILLOS.map((a, i) => {
+        const y = 60 + i * 118;
+        return (
+          <g class={`ley ${apagado(a.id)}`} data-a={a.id} tabindex="0" role="button" aria-label={`Resaltar ${a.n}`}>
+            <rect class="toque" x="526" y={y - 34} width="330" height="104" />
+            <rect x="530" y={y - 26} width="6" height="86" rx="3" fill={a.c} />
+            <text class="ley-t" x="548" y={y - 2} fill={a.c}>{a.n}</text>
+            {partir(a.que, 40).map((l, k) => <text class="ley-s" x="548" y={y + 18 + k * 16}>{l}</text>)}
+            <text class="ej" x="548" y={y + 54}>{a.ej}</text>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+  {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>
+
+<script>
+  // Tocar un anillo o su leyenda lo resalta; tocarlo otra vez vuelve al dibujo completo.
+  document.querySelectorAll<HTMLElement>('.anonion').forEach((fig) => {
+    const fijo = fig.dataset.resaltar ?? '';
+    let actual = fijo;
+    const pintar = () => fig.querySelectorAll<SVGGElement>('[data-a]').forEach((g) => g.classList.toggle('apagado', !!actual && g.dataset.a !== actual));
+    fig.querySelectorAll<SVGGElement>('.ley, .anillo').forEach((g) => {
+      const elegir = (e: Event) => { e.stopPropagation(); actual = actual === g.dataset.a ? fijo : g.dataset.a ?? ''; pintar(); };
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(e); } });
+    });
+  });
+</script>
+
+<style>
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .anillo circle { fill: color-mix(in srgb, var(--k) 16%, var(--superficie)); stroke: var(--k); stroke-width: 2.5; }
+  .nom { font: 700 17px var(--fuente-titulo); }
+  .flecha { stroke: var(--texto); stroke-width: 2.6; }
+  .regla { font: 700 16px var(--fuente-titulo); fill: var(--amarillo); }
+  .ley-t { font: 700 20px var(--fuente-titulo); }
+  .ley-s { font-size: 13px; fill: var(--texto-2); }
+  .ej { font: 600 12.5px var(--fuente-mono); fill: var(--c-tipo); }
+  .apagado { opacity: .3; }
+  .anillo, .ley { cursor: pointer; outline: none; }
+  .anillo .nom { pointer-events: none; }
+  .ley .toque { fill: transparent; }
+  .ley:focus-visible .toque { stroke: var(--texto-2); stroke-dasharray: 4 4; }
+</style>

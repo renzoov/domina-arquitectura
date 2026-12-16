@@ -1,0 +1,97 @@
+---
+minutos: 6
+resumen: "En 2008, Jeffrey Palermo señaló el problema de N-capas: cada capa depende de la de abajo, y la de abajo es la base de datos. Su respuesta fue dibujar las capas como anillos de una cebolla, con el dominio en el medio."
+autoria: palermo-onion
+preguntas:
+  - pregunta: "¿Qué problema de N-capas señaló Palermo?"
+    opciones:
+      - texto: "Que cada capa depende de la de abajo y, al final, todo depende de la infraestructura de datos."
+        bien: true
+      - texto: "Que N-capas tiene demasiadas pruebas."
+      - texto: "Que las capas no tienen nombre."
+    explica: "Palermo insiste en que las dependencias transitivas también son dependencias: si el negocio depende de datos, la interfaz también."
+  - pregunta: "¿Qué hay en el centro de la cebolla?"
+    opciones:
+      - texto: "El modelo de dominio."
+        bien: true
+      - texto: "La base de datos."
+      - texto: "La interfaz de usuario."
+    explica: "La base de datos deja de ser el centro y pasa al borde, como algo externo."
+  - pregunta: "¿Palermo presentó Onion como una idea completamente nueva?"
+    opciones:
+      - texto: "No: dijo que no era del todo nueva y la relacionó con Hexagonal, pero la propuso como un patrón con nombre."
+        bien: true
+      - texto: "Sí, sin antecedentes."
+      - texto: "Dijo que era una copia de Clean."
+    explica: "Clean llegó después (2012). Palermo reconoció a Hexagonal como antecedente."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import AnillosOnion from '../../../../components/diagramas/AnillosOnion.astro';
+
+## El problema
+
+Vuelve un momento al tema de N-capas. Presentación arriba, negocio en el medio, datos abajo. Cada capa depende de la de abajo. Parece ordenado, pero hay una trampa: **las dependencias se heredan**. Si el negocio depende de la capa de datos, y la presentación depende del negocio, la presentación también depende de los datos. **Todo** el sistema termina apoyado en la base.
+
+## La idea
+
+Jeffrey Palermo publicó *The Onion Architecture* en julio de 2008 con esa observación: en N-capas, el negocio queda acoplado a la infraestructura. Su propuesta fue cambiar el dibujo: las capas pasan a ser **anillos**, con el **modelo de dominio en el medio** y la infraestructura **afuera**. Y una regla: **el código solo puede depender de anillos más centrales**.
+
+<AnillosOnion titulo="La cebolla de Palermo, con el sistema de pedidos">
+  Toca la descripción de cada anillo para resaltarlo. Los tres de adentro forman el núcleo; el de afuera es el borde, donde están la base, la web y las pruebas.
+</AnillosOnion>
+
+### Lo que cambia respecto de N-capas
+
+<Pizarra
+  titulo="La base de datos: del fondo al borde"
+  alto={300}
+  vistas={[
+    { id: 'capas', nombre: 'N-capas', texto: 'Los datos están <strong>abajo</strong>: todo depende de ellos, aunque sea por herencia.' },
+    { id: 'onion', nombre: 'Onion', texto: 'Los datos están en el <strong>borde</strong>: implementan interfaces que define el núcleo.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 250, y: 20, w: 300, h: 60, nombre: 'Presentación', color: 'azul', vistas: ['capas'] },
+    { id: 'n', x: 250, y: 110, w: 300, h: 60, nombre: 'Negocio', color: 'lima', vistas: ['capas'] },
+    { id: 'd', x: 250, y: 200, w: 300, h: 60, nombre: 'Datos', color: 'rosa', vistas: ['capas'] },
+    { id: 'nu', x: 290, y: 110, w: 220, h: 80, nombre: 'Núcleo', sub: 'dominio + interfaces', color: 'naranja', vistas: ['onion'] },
+    { id: 'ui', x: 20, y: 120, w: 180, h: 60, nombre: 'Web', sub: 'borde', color: 'rosa', vistas: ['onion'] },
+    { id: 'db', x: 600, y: 120, w: 180, h: 60, nombre: 'Datos', sub: 'borde', color: 'rosa', vistas: ['onion'] },
+  ]}
+  flechas={[
+    { de: 'p', a: 'n', vistas: ['capas'] }, { de: 'n', a: 'd', vistas: ['capas'] },
+    { de: 'ui', a: 'nu', vistas: ['onion'] }, { de: 'db', a: 'nu', color: 'ok', vistas: ['onion'] },
+  ]}
+/>
+
+### No era del todo nueva
+
+Palermo mismo lo dijo: la idea no era completamente nueva. La relacionó con Hexagonal, de Cockburn, con quien compartía la premisa de **sacar la infraestructura afuera y escribir adaptadores**. Lo que aportó fue un **nombre** y un dibujo de **anillos dentro de la aplicación**.
+
+## En el código
+
+En N-capas, la cadena de `import` llegaba hasta la base:
+
+```ts title="N-capas: la presentación depende de los datos, aunque no lo importe"
+// presentacion/pedidos.controlador.ts → negocio/pedidos.servicio.ts → datos/pedidos.repositorio.ts → pg
+```
+
+En Onion, la cadena se corta en el núcleo:
+
+```ts title="Onion: el núcleo define la interfaz; la infraestructura la implementa"
+// nucleo/dominio/repositorio-de-pedidos.ts   (interfaz)
+// infraestructura/repositorio-de-pedidos-postgres.ts  → importa el núcleo y pg
+```
+
+<Ojo>
+  - **Las dependencias transitivas cuentan.** Que un archivo no importe `pg` no lo hace independiente si importa algo que sí.
+  - **Onion no elimina las capas:** las reordena alrededor del dominio.
+</Ojo>
+
+<Resumen>
+  - Palermo (2008) vio que en N-capas **todo termina dependiendo de los datos**.
+  - Onion dibuja las capas como **anillos** con el **modelo de dominio en el medio**.
+  - Regla: el código solo depende de **anillos más centrales**.
+  - Reconoció a **Hexagonal** como antecedente y le dio a la idea un nombre propio.
+</Resumen>

@@ -1,0 +1,97 @@
+---
+minutos: 5
+resumen: "Cambiaste el framework web, agregaste una CLI y probaste todo sin servidor, sin tocar la aplicación. Eso demuestra que la frontera es real, y también muestra lo que costó conseguirlo."
+preguntas:
+  - pregunta: "¿Qué demuestran los cambios de esta sección?"
+    opciones:
+      - texto: "Que la aplicación no depende de quién la maneja: tres actores distintos la usan sin que cambie."
+        bien: true
+      - texto: "Que Hono es mejor que Express."
+      - texto: "Que las pruebas no son necesarias."
+    explica: "La frontera se demuestra cambiando lo de afuera sin tocar lo de adentro."
+  - pregunta: "¿Qué costo tuvo conseguir esa independencia?"
+    opciones:
+      - texto: "Interfaces de puertos, traducción en los adaptadores y un arranque que arma las piezas."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Duplicar la base de datos."
+    explica: "No es gratis: hay más archivos y más traducción. Vale la pena si los cambios de afuera son probables."
+  - pregunta: "¿Cuándo no valdría la pena todo esto?"
+    opciones:
+      - texto: "Cuando la aplicación es pequeña, de un solo actor y sin perspectiva de cambiar sus herramientas."
+        bien: true
+      - texto: "Nunca: siempre vale la pena."
+      - texto: "Solo cuando se usa Express."
+    explica: "La flexibilidad tiene precio. Si nadie la va a usar, es costo sin beneficio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Hiciste tres cambios grandes en esta sección. Es fácil quedarse con «qué bien funcionó» y olvidar la pregunta importante: **¿qué prueba exactamente esto, y qué costó?** Sin esa reflexión, la próxima vez aplicarás el patrón por costumbre y no por necesidad.
+
+## La idea
+
+Los tres cambios demuestran **la misma propiedad**: la aplicación **no depende de quién la maneja**.
+
+<Pizarra
+  titulo="Tres actores, una aplicación intacta"
+  alto={300}
+  pista="Toca cada cambio para ver qué tocó."
+  cajas={[
+    { id: 'hx', x: 290, y: 30, w: 300, h: 240, forma: 'hexagono', nombre: 'La aplicación', sub: '0 archivos cambiados', color: 'lima' },
+    { id: 'n', x: 350, y: 125, w: 180, h: 50, nombre: 'GestionarPedidos', color: 'lima' },
+    { id: 'a', x: 20, y: 30, w: 210, h: 60, nombre: 'Express → Hono', sub: '1 adaptador + 1 línea', color: 'azul', info: 'Un adaptador nuevo y una línea en el arranque. Las pruebas de extremo a extremo siguen pasando.' },
+    { id: 'b', x: 20, y: 120, w: 210, h: 60, nombre: '+ Línea de comandos', sub: '1 adaptador nuevo', color: 'azul', info: 'Un adaptador nuevo y un archivo de arranque. Las reglas son las mismas que en la web.' },
+    { id: 'c', x: 20, y: 210, w: 210, h: 60, nombre: 'Pruebas por el puerto', sub: 'dobles en memoria', color: 'amarillo', info: 'Una función que arma la aplicación con dobles. Cientos de pruebas en segundos.' },
+    { id: 'k', x: 620, y: 90, w: 170, h: 120, forma: 'nota', nombre: 'El precio', lineas: ['interfaces', 'traducciones', 'arranque'], color: 'amarillo' },
+  ]}
+  flechas={[{ de: 'a', a: 'n' }, { de: 'b', a: 'n' }, { de: 'c', a: 'n' }]}
+/>
+
+### Lo que costó
+
+La independencia no fue gratis:
+
+- **Interfaces** para cada puerto de entrada y de salida.
+- **Traducción** en cada adaptador (peticiones, respuestas, errores).
+- Un **arranque** que arma todo a mano.
+- **Dobles de prueba** que hay que mantener fieles a los adaptadores reales.
+
+### Cuándo vale la pena
+
+| Vale la pena si… | Quizá no, si… |
+| --- | --- |
+| Hay varios actores (web, móvil, CLI, otros sistemas) | Hay un solo actor y siempre lo habrá |
+| Las herramientas pueden cambiar | La herramienta está fija por años |
+| Las reglas son ricas y hay que probarlas mucho | Es un CRUD sin reglas |
+| El sistema vivirá años | Es un prototipo de una semana |
+
+En la última sección de este tema verás con más detalle cuándo **no** usar Hexagonal.
+
+## En el código
+
+El resumen de la sección, en un `git diff --stat` imaginario:
+
+```arbol title="Cambios de la sección"
+adaptadores/conductores/http/rutas-hono-de-pedidos.ts   | 40 +++   (nuevo)
+adaptadores/conductores/http/rutas-express-de-pedidos.ts | 38 ---   (borrado)
+adaptadores/conductores/cli/comandos-cli-de-pedidos.ts   | 30 +++   (nuevo)
+arranque/servidor.ts  arranque/cli.ts                    | 20 +-
+pruebas/preparar.ts                                      | 25 +++
+aplicacion/                                              |  0
+```
+
+<Ojo>
+  - **No uses esta demostración para justificar Hexagonal en todo.** Demuestra que funciona, no que siempre convenga.
+  - **La frontera se mantiene con disciplina.** Una sola importación de Hono dentro de `aplicacion/` y la demostración deja de valer.
+</Ojo>
+
+<Resumen>
+  - Los tres cambios prueban que la aplicación **no depende de quién la maneja**.
+  - **Cero archivos** de la aplicación cambiaron.
+  - El precio: **interfaces, traducciones, arranque y dobles** que mantener.
+  - Vale la pena con **varios actores, herramientas cambiantes y reglas ricas**.
+</Resumen>

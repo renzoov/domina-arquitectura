@@ -1,0 +1,119 @@
+---
+minutos: 8
+resumen: "Escribes un adaptador nuevo con Hono para el mismo puerto, cambias una línea del arranque y todas las pruebas de la aplicación siguen en verde. Ni un archivo de aplicacion/ se modifica."
+preguntas:
+  - pregunta: "¿Qué archivos cambian al pasar de Express a Hono?"
+    opciones:
+      - texto: "Un adaptador nuevo en conductores/http y el arranque. Nada en aplicacion/."
+        bien: true
+      - texto: "Todos los casos de uso."
+      - texto: "Las entidades y los puertos."
+    explica: "Es la promesa del patrón: el puerto de entrada es el mismo, solo cambia quién lo usa."
+  - pregunta: "¿Por qué se puede reutilizar aCodigoHttp?"
+    opciones:
+      - texto: "Porque no depende de Express: solo traduce errores de la aplicación a números."
+        bien: true
+      - texto: "Porque Hono es un fork de Express."
+      - texto: "Porque está en el dominio."
+    explica: "Lo que no depende del framework sobrevive al cambio. Por eso conviene separarlo."
+  - pregunta: "¿Cómo compruebas que el cambio no rompió nada?"
+    opciones:
+      - texto: "Corriendo las mismas pruebas de la aplicación y las de extremo a extremo contra el servidor nuevo."
+        bien: true
+      - texto: "Mirando que compile."
+      - texto: "Preguntando al equipo."
+    explica: "Las pruebas de la aplicación ni se enteran. Las de extremo a extremo hablan HTTP y valen para los dos servidores."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Supón que el equipo decide pasar a **Hono**: es más liviano, corre igual en Node, en Bun o en el borde (*edge*), y tiene tipos mejores. En un proyecto en capas sin fronteras, eso significaría tocar decenas de archivos donde se usa `req` y `res`. ¿Cuánto cuesta aquí?
+
+## La idea
+
+Escribes un **adaptador nuevo** para el **mismo puerto** y cambias **una línea** del arranque. La aplicación no se entera.
+
+<Pizarra
+  titulo="Desconectar un adaptador y conectar otro"
+  alto={300}
+  vistas={[
+    { id: 'antes', nombre: 'Con Express', texto: 'El adaptador de Express usa <code>GestionarPedidos</code>.' },
+    { id: 'despues', nombre: 'Con Hono', texto: 'El adaptador de Hono usa el <strong>mismo puerto</strong>. Dentro del hexágono no cambió ni un archivo.' },
+  ]}
+  cajas={[
+    { id: 'hx', x: 290, y: 20, w: 300, h: 260, forma: 'hexagono', nombre: 'La aplicación', sub: 'sin cambios', color: 'lima' },
+    { id: 'p', x: 340, y: 120, w: 200, h: 60, nombre: 'GestionarPedidos', sub: 'puerto de entrada', color: 'lima' },
+    { id: 'ex', x: 30, y: 120, w: 200, h: 60, nombre: 'Rutas Express', sub: 'adaptador', color: 'azul', vistas: ['antes'] },
+    { id: 'ex2', x: 30, y: 210, w: 200, h: 50, nombre: 'Rutas Express', sub: 'se puede borrar', color: 'gris', vistas: ['despues'] },
+    { id: 'ho', x: 30, y: 120, w: 200, h: 60, nombre: 'Rutas Hono', sub: 'adaptador nuevo', color: 'azul', vistas: ['despues'] },
+    { id: 'db', x: 640, y: 100, w: 140, h: 100, nombre: 'PostgreSQL', forma: 'cilindro', color: 'rosa' },
+  ]}
+  flechas={[
+    { de: 'ex', a: 'p', vistas: ['antes'] },
+    { de: 'ho', a: 'p', vistas: ['despues'] },
+    { de: 'db', a: 'p', color: 'ok' },
+  ]}
+/>
+
+### Los pasos
+
+1. **Instala Hono** (y `@hono/node-server` para correrlo en Node).
+2. **Escribe `rutas-hono-de-pedidos.ts`**: las mismas rutas, con la API de Hono, llamando al mismo puerto.
+3. **Reutiliza `aCodigoHttp`** para los errores.
+4. **Cambia el arranque** para crear el servidor de Hono.
+5. **Corre las pruebas.** Las de la aplicación ni cambian; las de extremo a extremo hablan HTTP y valen igual.
+6. **Borra el adaptador de Express** cuando estés seguro.
+
+### Lo que demuestra
+
+| Carpeta | Archivos cambiados |
+| --- | --- |
+| `aplicacion/dominio` | 0 |
+| `aplicacion/casos-de-uso` | 0 |
+| `aplicacion/puertos` | 0 |
+| `adaptadores/conducidos` | 0 |
+| `adaptadores/conductores/http` | 1 nuevo (y 1 borrado) |
+| `main.ts` | 1 línea |
+
+## En el código
+
+```ts title="adaptadores/conductores/http/rutas-hono-de-pedidos.ts"
+import { Hono } from 'hono';
+import type { GestionarPedidos } from '../../../aplicacion/puertos/entrada/gestionar-pedidos';
+import { aCodigoHttp } from './errores-http';
+
+export function rutasHonoDePedidos(gestionar: GestionarPedidos) {
+  const app = new Hono<{ Variables: { clienteId: string } }>();
+
+  app.post('/pedidos/:id/cancelar', async (c) => {
+    await gestionar.cancelar(c.req.param('id'), c.get('clienteId'));
+    return c.body(null, 204);
+  });
+
+  app.onError((e, c) => {
+    const { estado, mensaje } = aCodigoHttp(e);
+    return c.json({ error: mensaje }, estado);
+  });
+  return app;
+}
+```
+
+```ts title="main.ts (la línea que cambia)"
+// antes: crearServidorExpress(gestionar).listen(config.PUERTO);
+serve({ fetch: crearAppHono(gestionar).fetch, port: config.PUERTO });
+```
+
+<Ojo>
+  - **Si tuviste que tocar un caso de uso**, había algo de Express adentro. Es la mejor señal de dónde estaba la fuga.
+  - **No cambies las rutas ni el formato de las respuestas a la vez.** Un cambio de framework no debería ser visible para el cliente.
+</Ojo>
+
+<Resumen>
+  - Cambiar de framework es **un adaptador nuevo para el mismo puerto** y **una línea** en el arranque.
+  - **Ningún archivo de la aplicación** cambia.
+  - Lo que no depende del framework (como `aCodigoHttp`) **se reutiliza**.
+  - Las pruebas de extremo a extremo confirman que el cliente no nota el cambio.
+</Resumen>

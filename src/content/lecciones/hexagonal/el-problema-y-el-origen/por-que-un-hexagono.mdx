@@ -1,0 +1,101 @@
+---
+minutos: 5
+resumen: "El hexágono no tiene seis lados por ninguna razón profunda: Cockburn quería una figura con lugar para dibujar varios puertos, sin la idea de arriba y abajo que traen las capas."
+autoria: cockburn-hexagonal
+preguntas:
+  - pregunta: "¿Por qué Cockburn eligió un hexágono?"
+    opciones:
+      - texto: "Para tener espacio donde dibujar varios puertos y romper con el dibujo de capas; el número seis no importa."
+        bien: true
+      - texto: "Porque una aplicación siempre tiene seis puertos."
+      - texto: "Porque representa seis capas."
+    explica: "Él mismo dice que el hexágono no es un hexágono porque el seis sea importante."
+  - pregunta: "¿Cuántos puertos suele tener una aplicación, según Cockburn?"
+    opciones:
+      - texto: "Pocos: dos, tres o cuatro."
+        bien: true
+      - texto: "Exactamente seis."
+      - texto: "Uno por cada clase."
+    explica: "Cuenta que lo más que había encontrado eran cuatro. Lo que importa es que haya un número definido de conversaciones."
+  - pregunta: "¿Qué problema del dibujo de capas evita el hexágono?"
+    opciones:
+      - texto: "La idea de que hay algo «arriba» y algo «abajo», como si la base fuera el fundamento."
+        bien: true
+      - texto: "Que las capas sean difíciles de dibujar."
+      - texto: "Que las capas no tengan colores."
+    explica: "En capas, la base de datos queda abajo, como cimiento. En el hexágono, la base es un adaptador más, afuera."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import HexagonoClasico from '../../../../components/diagramas/HexagonoClasico.astro';
+
+## El problema
+
+Si alguien te dice «arquitectura hexagonal», es natural preguntar: ¿por qué seis? ¿Hay seis capas, seis tipos de adaptador, seis puertos obligatorios? Equipos enteros han intentado «llenar los seis lados» y terminaron inventando puertos que no necesitaban.
+
+## La idea
+
+Cockburn lo aclara en su artículo: **el hexágono no es un hexágono porque el seis importe**. Lo eligió por dos razones prácticas:
+
+1. **Lugar para varios puertos.** Un rectángulo invita a dibujar arriba y abajo; una figura con más lados deja espacio para dibujar varias conversaciones alrededor.
+2. **Romper con las capas.** Quería que nadie viera un «arriba» y un «abajo». Por eso también se llama **Puertos y adaptadores**, el nombre que describe lo que de verdad importa.
+
+<HexagonoClasico titulo="El dibujo que todos reconocen">
+  Los rectángulos azules son adaptadores; los óvalos, actores; las marcas verdes en el borde de la aplicación, sus puertos. Ninguna cuenta llega a seis.
+</HexagonoClasico>
+
+Y esto es lo que importa del dibujo, pieza por pieza:
+
+<Pizarra
+  titulo="Lo que importa del dibujo"
+  alto={320}
+  pista="Toca cada parte del dibujo."
+  cajas={[
+    { id: 'app', x: 250, y: 40, w: 300, h: 240, forma: 'hexagono', nombre: 'La aplicación', sub: 'la forma no importa', color: 'lima' },
+    { id: 'p1', x: 268, y: 110, w: 110, h: 44, nombre: 'pedidos', color: 'lima', info: '<strong>Un puerto:</strong> una conversación con propósito, como «hacer y cancelar pedidos». Esto es lo que cuenta, no los lados.' },
+    { id: 'p2', x: 268, y: 180, w: 110, h: 44, nombre: 'consultas', color: 'lima', info: '<strong>Otro puerto:</strong> «consultar pedidos». Cockburn dice que en la práctica hay dos, tres o cuatro.' },
+    { id: 'p3', x: 422, y: 110, w: 110, h: 44, nombre: 'guardar', color: 'lima', info: '<strong>Puerto de salida:</strong> lo que la aplicación necesita de afuera.' },
+    { id: 'p4', x: 422, y: 180, w: 110, h: 44, nombre: 'cobrar', color: 'lima', info: '<strong>Puerto de salida:</strong> cobrar el pedido. Si no hay más conversaciones, no hay más puertos.' },
+    { id: 'a1', x: 20, y: 110, w: 170, h: 44, nombre: 'HTTP', color: 'azul' },
+    { id: 'a2', x: 20, y: 180, w: 170, h: 44, nombre: 'Línea de comandos', color: 'azul' },
+    { id: 'a3', x: 610, y: 110, w: 170, h: 44, nombre: 'PostgreSQL', color: 'rosa' },
+    { id: 'a4', x: 610, y: 180, w: 170, h: 44, nombre: 'Pasarela de pago', color: 'rosa' },
+  ]}
+  flechas={[{ de: 'a1', a: 'p1' }, { de: 'a2', a: 'p2' }, { de: 'p3', a: 'a3', tipo: 'datos' }, { de: 'p4', a: 'a4', tipo: 'datos' }]}
+  textos={[{ x: 400, y: 312, t: 'cuatro puertos en un hexágono: está bien', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
+
+### Cuántos puertos
+
+Cockburn cuenta que una aplicación suele tener **pocos**: dos, tres o cuatro, y que cuatro era lo más que había visto. No hay que buscar seis. Un puerto es una **conversación con propósito**, no una tecnología ni una clase.
+
+### El otro nombre
+
+*Ports and Adapters* (puertos y adaptadores) dice lo esencial sin geometría. En este tema vas a ver los dos nombres; significan lo mismo.
+
+## En el código
+
+En la estructura de carpetas, la forma desaparece: solo quedan los puertos y sus adaptadores.
+
+```arbol title="api/src/aplicacion/puertos/"
+entrada/
+  gestionar-pedidos.ts     realizar y cancelar
+  consultar-pedidos.ts     ver el estado y listar
+salida/
+  repositorio-de-pedidos.ts
+  cobrador.ts
+  notificador.ts
+```
+
+<Ojo>
+  - **No inventes puertos para completar el dibujo.** Si la aplicación tiene tres conversaciones, tiene tres puertos.
+  - **Un puerto no es un lado del hexágono ni una tecnología.** «HTTP» no es un puerto; es un adaptador.
+</Ojo>
+
+<Resumen>
+  - El hexágono **no tiene seis lados por una razón**: es espacio para dibujar varios puertos.
+  - También sirve para **romper con el arriba y abajo** de las capas.
+  - Una aplicación suele tener **pocos puertos** (dos, tres o cuatro).
+  - El nombre que describe la idea es **Puertos y adaptadores**.
+</Resumen>

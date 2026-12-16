@@ -1,0 +1,94 @@
+---
+minutos: 5
+resumen: "Los tres anillos internos forman el núcleo de la aplicación: un paquete con su propio contrato público (servicios de aplicación e interfaces) que compila y se prueba sin la infraestructura."
+autoria: palermo-reglas
+preguntas:
+  - pregunta: "¿Qué forma el núcleo en Onion?"
+    opciones:
+      - texto: "El modelo de dominio, los servicios de dominio y los servicios de aplicación."
+        bien: true
+      - texto: "Solo la base de datos."
+      - texto: "Los controladores y las vistas."
+    explica: "Son los tres anillos internos. El borde queda afuera."
+  - pregunta: "¿Qué expone el núcleo hacia el borde?"
+    opciones:
+      - texto: "Los servicios de aplicación (para usarlos) y las interfaces (para implementarlas)."
+        bien: true
+      - texto: "Todas sus clases internas."
+      - texto: "Nada."
+    explica: "Es su contrato: lo demás puede cambiar sin avisar al borde."
+  - pregunta: "¿Cómo se hace cumplir que el núcleo no dependa del borde?"
+    opciones:
+      - texto: "Haciéndolo un paquete aparte sin dependencias técnicas y con una prueba de arquitectura."
+        bien: true
+      - texto: "Con un comentario en el código."
+      - texto: "No se puede."
+    explica: "Un paquete separado vuelve la regla imposible de romper sin darse cuenta."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Si el borde puede importar **cualquier** clase del núcleo, termina usando detalles internos: crea entidades directamente, llama a servicios de dominio saltándose la orquestación. El núcleo queda «abierto» y cualquier cambio interno rompe el borde.
+
+## La idea
+
+Los tres anillos internos forman **el núcleo**: un paquete con un **contrato público** pequeño:
+
+- Los **servicios de aplicación**, que el borde **usa**.
+- Las **interfaces**, que el borde **implementa**.
+- Los tipos de **peticiones y respuestas**.
+
+Todo lo demás es interno.
+
+<Pizarra
+  titulo="El contrato del núcleo"
+  alto={300}
+  pista="Toca cada parte del núcleo."
+  cajas={[
+    { id: 'nu', x: 200, y: 20, w: 400, h: 260, forma: 'grupo', nombre: '@pedidos/nucleo', color: 'naranja' },
+    { id: 'pub', x: 230, y: 60, w: 340, h: 70, nombre: 'Contrato público', sub: 'index.ts', lineas: ['servicios de aplicación · interfaces · tipos'], color: 'lima', info: 'Lo único que el borde puede importar. Cambiarlo es un cambio que se nota.' },
+    { id: 'int', x: 230, y: 160, w: 340, h: 90, nombre: 'Interno', lineas: ['modelo de dominio', 'servicios de dominio'], color: 'gris', info: 'Se puede reorganizar con libertad: el borde no lo ve.' },
+    { id: 'ui', x: 20, y: 70, w: 150, h: 50, nombre: 'Interfaz', color: 'rosa' },
+    { id: 'inf', x: 630, y: 70, w: 150, h: 50, nombre: 'Infraestructura', color: 'rosa' },
+  ]}
+  flechas={[{ de: 'ui', a: 'pub' }, { de: 'inf', a: 'pub', color: 'ok' }]}
+/>
+
+### Por qué un paquete
+
+Con un paquete aparte (en el monorepo, `packages/nucleo`):
+
+- **Compila solo**, sin las dependencias del borde (la regla 4).
+- Su `index.ts` define **qué es público**.
+- Una prueba de arquitectura impide que el borde importe rutas internas.
+
+## En el código
+
+```ts title="packages/nucleo/src/index.ts (el contrato)"
+// Lo que el borde usa
+export { RealizarPedido, CancelarPedido, VerPedido } from './aplicacion';
+export type { PeticionRealizar, RespuestaRealizar } from './aplicacion/tipos';
+// Lo que el borde implementa
+export type { RepositorioDePedidos, CatalogoDeRestaurantes, Distancias, RepositorioDeCupones } from './aplicacion/interfaces';
+// Errores que el borde traduce
+export { ErrorDeNegocio, NoSePuedeCancelar, CuponInvalido } from './dominio/errores';
+```
+
+```json title="packages/nucleo/package.json"
+{ "name": "@pedidos/nucleo", "exports": { ".": "./src/index.ts" }, "dependencies": {} }
+```
+
+<Ojo>
+  - **`exports` en el package.json** impide importar `@pedidos/nucleo/src/dominio/...` desde afuera.
+  - **No exportes las entidades «por si acaso».** Si el borde las necesita, quizá le falta un tipo de respuesta.
+</Ojo>
+
+<Resumen>
+  - Los tres anillos internos son **el núcleo**.
+  - Expone un **contrato pequeño**: servicios de aplicación, interfaces, tipos y errores.
+  - Como **paquete aparte**, compila solo y protege su interior.
+  - El interior se puede **reorganizar** sin romper el borde.
+</Resumen>

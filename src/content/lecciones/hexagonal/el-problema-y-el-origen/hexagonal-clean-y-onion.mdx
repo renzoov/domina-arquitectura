@@ -1,0 +1,96 @@
+---
+minutos: 5
+resumen: "Hexagonal (2005), Onion (2008) y Clean (2012) son tres dibujos de una misma idea: el negocio en el centro y la tecnología afuera, dependiendo de él. Qué aporta cada uno."
+preguntas:
+  - pregunta: "¿En qué orden aparecieron las tres?"
+    opciones:
+      - texto: "Hexagonal (2005), Onion (2008), Clean (2012)."
+        bien: true
+      - texto: "Clean, Onion, Hexagonal."
+      - texto: "Las tres en 2012."
+    explica: "Cockburn publicó Hexagonal en 2005, Palermo Onion en 2008 y Martin juntó las ideas en Clean en 2012."
+  - pregunta: "¿Qué tienen en común las tres?"
+    opciones:
+      - texto: "El negocio en el centro y la infraestructura afuera, dependiendo de él a través de interfaces."
+        bien: true
+      - texto: "Las tres usan seis capas."
+      - texto: "Las tres exigen microservicios."
+    explica: "Es la idea compartida. Cambian el dibujo, el vocabulario y el énfasis."
+  - pregunta: "¿Cuál es el énfasis propio de Hexagonal?"
+    opciones:
+      - texto: "Las conversaciones (puertos) y la diferencia entre quien maneja la aplicación y quien es manejado."
+        bien: true
+      - texto: "Los anillos del modelo del dominio."
+      - texto: "Los presentadores."
+    explica: "Onion se centra en el modelo del dominio en anillos; Clean en la regla de dependencias y los casos de uso; Hexagonal en los puertos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import TresArquitecturas from '../../../../components/diagramas/TresArquitecturas.astro';
+
+## El problema
+
+Ya viste Clean y en el tema siguiente verás Onion. Si las tres dicen «el negocio en el centro», ¿por qué hay tres nombres? ¿Hay que elegir una? ¿Son incompatibles? En los equipos esto genera discusiones largas sobre detalles de dibujo.
+
+## La idea
+
+Son **una familia**: tres formas de dibujar la misma idea, en tres momentos distintos.
+
+<Pizarra
+  titulo="Una idea, tres dibujos"
+  alto={300}
+  pista="Toca cada arquitectura para ver su énfasis."
+  cajas={[
+    { id: 'h', x: 20, y: 40, w: 230, h: 120, nombre: 'Hexagonal', sub: 'Cockburn, 2005', lineas: ['puertos y adaptadores', 'quién maneja y quién', 'es manejado'], color: 'lima', info: '<strong>Hexagonal:</strong> pone el foco en las <strong>conversaciones</strong> de la aplicación con el exterior. No dice nada de capas internas.' },
+    { id: 'o', x: 285, y: 40, w: 230, h: 120, nombre: 'Onion', sub: 'Palermo, 2008', lineas: ['anillos', 'el modelo del dominio', 'en el centro'], color: 'rosa', info: '<strong>Onion:</strong> agrega <strong>anillos dentro</strong> de la aplicación: modelo del dominio, servicios del dominio, servicios de la aplicación.' },
+    { id: 'c', x: 550, y: 40, w: 230, h: 120, nombre: 'Clean', sub: 'Martin, 2012', lineas: ['cuatro círculos', 'la regla de', 'dependencias'], color: 'naranja', info: '<strong>Clean:</strong> junta las dos anteriores (y otras) bajo <strong>una regla con nombre</strong>, con casos de uso y presentadores.' },
+    { id: 'idea', x: 200, y: 220, w: 400, h: 60, nombre: 'El negocio en el centro', sub: 'la tecnología afuera, dependiendo de él', color: 'amarillo', grueso: true },
+  ]}
+  flechas={[{ de: 'h', a: 'idea', tipo: 'datos' }, { de: 'o', a: 'idea', tipo: 'datos' }, { de: 'c', a: 'idea', tipo: 'datos' }]}
+/>
+
+Y así se ven los tres dibujos, uno al lado del otro:
+
+<TresArquitecturas />
+
+### Lo que aporta cada una
+
+| | Hexagonal | Onion | Clean |
+| --- | --- | --- | --- |
+| Año | 2005 | 2008 | 2012 |
+| Dibujo | Un hexágono con puertos | Anillos de cebolla | Cuatro círculos |
+| Adentro | «La aplicación», sin capas obligatorias | Anillos del dominio | Entidades y casos de uso |
+| Énfasis | Las conversaciones y sus dos lados | El modelo del dominio | La regla de dependencias |
+
+### Se pueden combinar
+
+Muchos sistemas usan el vocabulario de Hexagonal para las **fronteras** (puertos, adaptadores primarios y secundarios) y el de Clean u Onion para el **interior** (entidades, casos de uso, servicios del dominio). No es mezclar mal: es usar la herramienta que mejor explica cada parte.
+
+### En esta web
+
+- Ya viste [Clean](/clean): su comparación con estas dos está en la última sección.
+- En este tema, Hexagonal.
+- Después viene [Onion](/onion), que mira el interior de la aplicación en anillos.
+
+## En el código
+
+La misma interfaz, con los nombres de cada una:
+
+```arbol title="La misma pieza, tres nombres"
+Clean        aplicacion/puertos.ts          RepositorioDePedidos   (gateway)
+Hexagonal    puertos/salida/…              RepositorioDePedidos   (puerto secundario)
+Onion        dominio/interfaces.ts          IRepositorioDePedidos  (en el núcleo)
+```
+
+<Ojo>
+  - **No pierdas tiempo decidiendo «cuál es la correcta».** Elige el vocabulario que tu equipo entiende y respeta la regla común.
+  - **Lo que las hace iguales es la dirección de las dependencias**, no el dibujo.
+</Ojo>
+
+<Resumen>
+  - **Hexagonal (2005), Onion (2008) y Clean (2012)** son una misma familia.
+  - Comparten la idea: **el negocio en el centro**, la tecnología afuera, dependiendo de él.
+  - Hexagonal se centra en los **puertos**; Onion en el **modelo del dominio**; Clean en la **regla de dependencias**.
+  - Se pueden **combinar**: Hexagonal para las fronteras, Clean u Onion para el interior.
+</Resumen>

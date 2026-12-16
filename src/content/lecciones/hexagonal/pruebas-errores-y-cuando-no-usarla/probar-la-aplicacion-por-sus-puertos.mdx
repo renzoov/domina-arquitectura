@@ -1,0 +1,98 @@
+---
+minutos: 7
+resumen: "La mayoría de las pruebas entra por los puertos de entrada y observa los de salida. Describen comportamiento («cancelar avisa al restaurante»), no clases, y sobreviven a cualquier reorganización interna."
+autoria: cockburn-pruebas
+preguntas:
+  - pregunta: "¿Por dónde entra una prueba de la aplicación?"
+    opciones:
+      - texto: "Por un puerto de entrada, igual que la web o la CLI."
+        bien: true
+      - texto: "Por un método privado de la entidad."
+      - texto: "Por la base de datos."
+    explica: "Así la prueba usa la aplicación como la usaría cualquier actor primario."
+  - pregunta: "¿Cómo comprueba una prueba que se avisó al restaurante?"
+    opciones:
+      - texto: "Mirando el doble del puerto de salida Notificador (un espía que registra los avisos)."
+        bien: true
+      - texto: "Leyendo el correo del restaurante."
+      - texto: "Inspeccionando variables internas del caso de uso."
+    explica: "Los puertos de salida son el otro borde observable de la aplicación."
+  - pregunta: "¿Qué pasa con estas pruebas si divides un caso de uso en dos clases?"
+    opciones:
+      - texto: "Siguen pasando: no conocen las clases internas, solo los puertos."
+        bien: true
+      - texto: "Hay que reescribirlas todas."
+      - texto: "Fallan hasta que se borren."
+    explica: "Es la gran ventaja de probar por los bordes: el interior se puede reorganizar con libertad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un proyecto típico tiene una prueba por clase: `Pedido.test.ts`, `CancelarPedido.test.ts`, `GestionDePedidos.test.ts`, cada una con sus *mocks*. Cuando reorganizas el interior (divides un caso de uso, mueves una regla a la entidad), se rompen decenas de pruebas aunque el comportamiento sea el mismo. Las pruebas se vuelven un freno.
+
+## La idea
+
+Pruebas la aplicación **por sus bordes**: entras por un **puerto de entrada** y observas los **puertos de salida**. La prueba describe **comportamiento**, no estructura.
+
+<Pizarra
+  titulo="Los dos bordes que mira una prueba"
+  alto={300}
+  pista="Toca cada borde."
+  cajas={[
+    { id: 'hx', x: 250, y: 20, w: 300, h: 260, forma: 'hexagono', nombre: 'La aplicación', sub: 'caja negra para la prueba', color: 'lima' },
+    { id: 'in', x: 20, y: 120, w: 190, h: 60, nombre: 'La prueba llama', sub: 'gestionar.cancelar(...)', color: 'amarillo', info: '<strong>Borde de entrada:</strong> la prueba usa el puerto <code>GestionarPedidos</code>, como la web.' },
+    { id: 'o1', x: 590, y: 60, w: 190, h: 56, nombre: 'Repositorio', sub: 'en memoria: ¿se guardó?', color: 'gris', info: '<strong>Borde de salida:</strong> la prueba lee el estado guardado.' },
+    { id: 'o2', x: 590, y: 180, w: 190, h: 56, nombre: 'Notificador', sub: 'espía: ¿se avisó?', color: 'gris', info: '<strong>Borde de salida:</strong> la prueba comprueba los avisos registrados.' },
+    { id: 'x', x: 330, y: 130, w: 140, h: 50, nombre: '¿clases?', sub: 'no importa', color: 'gris' },
+  ]}
+  flechas={[{ de: 'in', a: 'x' }, { de: 'x', a: 'o1', tipo: 'datos' }, { de: 'x', a: 'o2', tipo: 'datos' }]}
+/>
+
+### Cómo se escribe
+
+1. **Prepara** la aplicación con dobles en el lado derecho (la función `prepararAplicacion`).
+2. **Actúa** por un puerto de entrada.
+3. **Comprueba** lo que devolvió el puerto y lo que quedó en los dobles de salida.
+
+### ¿Y las pruebas de la entidad?
+
+Siguen siendo útiles para reglas con muchos casos (cálculos de dinero, transiciones de estado). La proporción cambia: **la mayoría por los puertos**, unas cuantas de la entidad donde la lógica es densa.
+
+## En el código
+
+```ts title="pruebas/realizar-pedido.test.ts"
+describe('Realizar un pedido', () => {
+  it('cobra el total y avisa al restaurante', async () => {
+    const { gestionar, cobrador, notificador } = prepararAplicacion();
+
+    const { pedidoId, totalCentavos } = await gestionar.realizar({
+      clienteId: 'c-1', restauranteId: 'r-1', platos: [{ platoId: 'lomo', cantidad: 2 }],
+    });
+
+    expect(totalCentavos).toBe(2_450);
+    expect(cobrador.cobros).toEqual([{ pedidoId, monto: Dinero.centavos(2_450) }]);
+    expect(notificador.nuevos).toEqual([pedidoId]);
+  });
+
+  it('no cobra si el restaurante está cerrado', async () => {
+    const { gestionar, cobrador } = prepararAplicacion({ hora: '23:30' });
+    await expect(gestionar.realizar(unPedidoValido())).rejects.toThrow(RestauranteCerrado);
+    expect(cobrador.cobros).toEqual([]);
+  });
+});
+```
+
+<Ojo>
+  - **No uses *mocks* que verifican cada llamada interna.** Atan la prueba a la implementación; prefiere dobles con estado (en memoria, espías).
+  - **Una prueba por comportamiento,** no por método. El nombre de la prueba debería leerse como una regla del negocio.
+</Ojo>
+
+<Resumen>
+  - Las pruebas entran por un **puerto de entrada** y observan los **puertos de salida**.
+  - Describen **comportamiento**, no clases.
+  - **Sobreviven** a las reorganizaciones internas.
+  - Las pruebas de entidad quedan para la **lógica densa**.
+</Resumen>

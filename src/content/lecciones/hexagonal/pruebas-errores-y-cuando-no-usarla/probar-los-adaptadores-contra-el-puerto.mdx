@@ -1,0 +1,107 @@
+---
+minutos: 6
+resumen: "Los adaptadores se prueban aparte, con la herramienta real: el repositorio contra PostgreSQL en un contenedor y el adaptador HTTP con peticiones de verdad. Las pruebas de contrato confirman que cumplen el puerto."
+preguntas:
+  - pregunta: "¿Cómo se prueba el adaptador de PostgreSQL?"
+    opciones:
+      - texto: "Contra una base PostgreSQL real (por ejemplo, en un contenedor), con las pruebas de contrato del puerto."
+        bien: true
+      - texto: "Con un mock de Drizzle."
+      - texto: "No se prueba."
+    explica: "Un mock de la librería no detecta errores de SQL ni de esquema. Hay que probar contra la herramienta real."
+  - pregunta: "¿Qué prueba el adaptador HTTP?"
+    opciones:
+      - texto: "Que traduce bien: rutas, cuerpos, códigos de estado y errores, con una aplicación doble detrás."
+        bien: true
+      - texto: "Las reglas del negocio."
+      - texto: "La velocidad de la red."
+    explica: "Las reglas ya se probaron por el puerto. Aquí se prueba solo la traducción."
+  - pregunta: "¿Por qué no se hacen mocks de las librerías externas (Drizzle, el SDK de pagos)?"
+    opciones:
+      - texto: "Porque no son tuyas: un mock repite lo que crees que hacen, no lo que hacen."
+        bien: true
+      - texto: "Porque son lentas."
+      - texto: "Porque TypeScript no lo permite."
+    explica: "Para lo que no controlas, prueba la integración real; para lo tuyo, usa puertos y dobles."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Las pruebas por el puerto usan dobles en memoria. Muy bien para las reglas, pero ¿quién prueba que el SQL del repositorio es correcto, que la migración creó la columna o que el adaptador HTTP devuelve `409` y no `500`? Si nadie, los errores aparecen en producción.
+
+## La idea
+
+Cada adaptador se prueba **aparte**, con **la herramienta real**, y solo en **lo que traduce**:
+
+<Pizarra
+  titulo="Qué prueba cada tipo de prueba"
+  alto={310}
+  vistas={[
+    { id: 'sec', nombre: 'Adaptador secundario', texto: 'El repositorio se prueba contra <strong>PostgreSQL real</strong> en un contenedor, con las mismas pruebas de contrato que el de memoria.' },
+    { id: 'pri', nombre: 'Adaptador primario', texto: 'Las rutas de Hono se prueban con peticiones reales y una <strong>aplicación doble</strong> detrás: solo se prueba la traducción.' },
+  ]}
+  cajas={[
+    { id: 'c', x: 40, y: 120, w: 200, h: 70, nombre: 'Pruebas de contrato', sub: 'del puerto', color: 'amarillo', vistas: ['sec'] },
+    { id: 'r', x: 300, y: 120, w: 200, h: 70, nombre: 'Repo Postgres', sub: 'adaptador real', color: 'rosa', vistas: ['sec'] },
+    { id: 'db', x: 580, y: 100, w: 180, h: 110, nombre: 'PostgreSQL', sub: 'contenedor', forma: 'cilindro', color: 'rosa', vistas: ['sec'] },
+    { id: 't', x: 40, y: 120, w: 200, h: 70, nombre: 'Peticiones HTTP', sub: 'app.request(...)', color: 'amarillo', vistas: ['pri'] },
+    { id: 'h', x: 300, y: 120, w: 200, h: 70, nombre: 'Rutas Hono', sub: 'adaptador real', color: 'azul', vistas: ['pri'] },
+    { id: 'd', x: 580, y: 120, w: 180, h: 70, nombre: 'Aplicación doble', sub: 'responde lo que pidas', color: 'gris', vistas: ['pri'] },
+  ]}
+  flechas={[
+    { de: 'c', a: 'r', vistas: ['sec'] }, { de: 'r', a: 'db', tipo: 'datos', vistas: ['sec'] },
+    { de: 't', a: 'h', vistas: ['pri'] }, { de: 'h', a: 'd', vistas: ['pri'] },
+  ]}
+/>
+
+### No hagas *mocks* de lo que no es tuyo
+
+Un *mock* de Drizzle o del SDK de pagos repite **lo que crees** que hacen, no lo que hacen. Para las herramientas externas, la regla es:
+
+- **Lo tuyo** (la aplicación) se prueba con **dobles de tus puertos**.
+- **Lo ajeno** (la base, el proveedor) se prueba con **integración real**, solo en el adaptador.
+
+### Cuántas pruebas de cada tipo
+
+| Tipo | Cantidad | Velocidad |
+| --- | --- | --- |
+| Por los puertos (aplicación) | Muchas | Milisegundos |
+| De contrato y de adaptadores | Algunas por adaptador | Segundos |
+| De extremo a extremo | Pocas, los caminos críticos | Lentas |
+
+## En el código
+
+```ts title="pruebas/integracion/repositorio-de-pedidos-postgres.test.ts"
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+
+describe('RepositorioDePedidosPostgres', () => {
+  let contenedor: StartedPostgreSqlContainer;
+  beforeAll(async () => { contenedor = await new PostgreSqlContainer('postgres:17').start(); await migrar(contenedor.getConnectionUri()); }, 60_000);
+  afterAll(() => contenedor.stop());
+
+  contratoRepositorioDePedidos(async () => new RepositorioDePedidosPostgres(conectar(contenedor.getConnectionUri())));
+});
+```
+
+```ts title="pruebas/adaptadores/rutas-hono.test.ts"
+it('traduce NoSePuedeCancelar a 409', async () => {
+  const gestionar: GestionarPedidos = { realizar: vi.fn(), cancelar: vi.fn().mockRejectedValue(new NoSePuedeCancelar('p-7', 'en_cocina')) };
+  const res = await crearAppHono(gestionar).request('/pedidos/p-7/cancelar', { method: 'POST' });
+  expect(res.status).toBe(409);
+});
+```
+
+<Ojo>
+  - **Las pruebas de adaptadores no repiten las reglas.** Si una prueba HTTP comprueba que no se cancela en cocina, está probando dos veces lo mismo.
+  - **El contenedor tarda en arrancar:** comparte uno por archivo, no uno por prueba.
+</Ojo>
+
+<Resumen>
+  - Cada adaptador se prueba **aparte**, con la **herramienta real**.
+  - Los secundarios, con las **pruebas de contrato** del puerto.
+  - Los primarios, con peticiones reales y una **aplicación doble** detrás.
+  - **No hagas *mocks* de lo que no es tuyo.**
+</Resumen>

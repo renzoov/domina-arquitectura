@@ -1,0 +1,113 @@
+---
+minutos: 6
+resumen: "En N-capas la base está abajo y todo se apoya en ella. En Hexagonal no hay arriba ni abajo: hay adentro (la aplicación) y afuera (todo lo demás, a los dos lados)."
+autoria: cockburn-hexagonal
+preguntas:
+  - pregunta: "En Hexagonal, ¿dónde está la base de datos?"
+    opciones:
+      - texto: "Afuera, como un adaptador más, del lado de lo que la aplicación maneja."
+        bien: true
+      - texto: "Abajo de todo, como fundamento."
+      - texto: "Dentro de la aplicación."
+    explica: "La base deja de ser el cimiento: es un detalle externo, al mismo nivel que la interfaz."
+  - pregunta: "¿Qué consecuencia tiene pensar «adentro y afuera» en lugar de «arriba y abajo»?"
+    opciones:
+      - texto: "Que la interfaz y la base quedan como cosas externas del mismo tipo, y el negocio no depende de ninguna."
+        bien: true
+      - texto: "Que hay más capas."
+      - texto: "Que la base se vuelve más importante."
+    explica: "Las dos son externas. Cambia el sentido de la conversación (una maneja, la otra es manejada), pero ninguna está «debajo» del negocio."
+  - pregunta: "¿Qué lado del hexágono se dibuja habitualmente a la izquierda?"
+    opciones:
+      - texto: "El de quienes manejan la aplicación (usuarios, pruebas, otros programas)."
+        bien: true
+      - texto: "El de la base de datos."
+      - texto: "No hay convención."
+    explica: "Cockburn dibuja los puertos primarios a la izquierda o arriba, y los secundarios a la derecha o abajo."
+---
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Durante el tema de N-capas, la base de datos estuvo **abajo**. Todo se construía encima de ella: primero las tablas, después el negocio, al final la presentación. En la sección 8 viste lo que eso provoca: el negocio termina hablando el idioma de las tablas, porque lo que está abajo marca la forma de lo que tiene encima.
+
+Clean dio vuelta la dependencia, pero el dibujo de círculos todavía tiene un «centro» y un «borde» que se parecen a capas. ¿Cómo dejar de pensar que algo está **debajo** del negocio?
+
+## La idea
+
+Hexagonal cambia el eje: no hay arriba ni abajo. Hay **adentro**, la aplicación, y **afuera**, todo lo demás. Y afuera tiene **dos lados**: a la izquierda quienes **manejan** la aplicación, a la derecha lo que la aplicación **maneja**.
+
+<Pizarra
+  titulo="De arriba y abajo a adentro y afuera"
+  alto={330}
+  vistas={[
+    { id: 'capas', nombre: 'N-capas', texto: 'La base está <strong>abajo</strong>: todo se apoya en ella, y el negocio se le parece.' },
+    { id: 'hex', nombre: 'Hexagonal', texto: 'La base está <strong>afuera</strong>, a la derecha, igual que la interfaz está afuera, a la izquierda. El negocio no se apoya en nada.' },
+  ]}
+  cajas={[
+    { id: 'c1', x: 250, y: 10, w: 300, h: 60, nombre: 'Presentación', color: 'azul', vistas: ['capas'] },
+    { id: 'c2', x: 250, y: 88, w: 300, h: 60, nombre: 'Negocio', color: 'lima', vistas: ['capas'] },
+    { id: 'c3', x: 250, y: 166, w: 300, h: 60, nombre: 'Datos', color: 'rosa', vistas: ['capas'] },
+    { id: 'c4', x: 320, y: 270, w: 160, h: 50, nombre: 'PostgreSQL', color: 'amarillo', vistas: ['capas'] },
+    { id: 'hx', x: 260, y: 40, w: 280, h: 250, forma: 'hexagono', nombre: 'adentro', sub: 'la aplicación', color: 'lima', vistas: ['hex'] },
+    { id: 'n', x: 330, y: 135, w: 140, h: 60, nombre: 'Negocio', color: 'lima', vistas: ['hex'] },
+    { id: 'izq', x: 20, y: 60, w: 190, h: 210, forma: 'grupo', nombre: 'afuera: maneja', color: 'azul', vistas: ['hex'] },
+    { id: 'i1', x: 35, y: 110, w: 160, h: 46, nombre: 'Interfaz web', color: 'azul', vistas: ['hex'] },
+    { id: 'i2', x: 35, y: 190, w: 160, h: 46, nombre: 'Pruebas', color: 'amarillo', vistas: ['hex'] },
+    { id: 'der', x: 590, y: 60, w: 190, h: 210, forma: 'grupo', nombre: 'afuera: es manejado', color: 'rosa', vistas: ['hex'] },
+    { id: 'd1', x: 605, y: 110, w: 160, h: 46, nombre: 'PostgreSQL', color: 'rosa', vistas: ['hex'] },
+    { id: 'd2', x: 605, y: 190, w: 160, h: 46, nombre: 'Correo', color: 'rosa', vistas: ['hex'] },
+  ]}
+  flechas={[
+    { de: 'c1', a: 'c2', vistas: ['capas'] }, { de: 'c2', a: 'c3', vistas: ['capas'] }, { de: 'c3', a: 'c4', tipo: 'datos', vistas: ['capas'] },
+    { de: 'i1', a: 'n', vistas: ['hex'] }, { de: 'i2', a: 'n', vistas: ['hex'] },
+    { de: 'd1', a: 'n', color: 'ok', vistas: ['hex'] }, { de: 'd2', a: 'n', color: 'ok', vistas: ['hex'] },
+  ]}
+/>
+
+### Las flechas en Hexagonal
+
+Mira el dibujo de la derecha: **todas las flechas de dependencia apuntan hacia adentro**, también las de PostgreSQL y el correo. La aplicación define qué necesita (un puerto) y el adaptador de la base lo implementa. Es la misma inversión de dependencias de Clean, dibujada sin capas.
+
+### Los dos lados no son simétricos en todo
+
+Cockburn suele dibujar los puertos **primarios** (los que usan los actores que manejan) a la izquierda o arriba, y los **secundarios** a la derecha o abajo. La diferencia está en **quién inicia** la conversación:
+
+- A la izquierda, **el actor llama** a la aplicación: «haz este pedido».
+- A la derecha, **la aplicación llama** al actor: «guarda esto», «cobra esto».
+
+En los dos casos, el código de la aplicación **no conoce** al adaptador.
+
+## En el código
+
+El negocio sin «abajo»: recibe lo que necesita y no sabe qué hay detrás.
+
+```ts title="aplicacion/cancelar-pedido.ts"
+export class CancelarPedido implements GestionarPedidos {
+  constructor(private readonly pedidos: RepositorioDePedidos) {}  // puerto de salida: afuera, a la derecha
+
+  async cancelar(pedidoId: string, clienteId: string): Promise<void> {
+    const pedido = await this.pedidos.buscarPorId(pedidoId);
+    // …
+  }
+}
+```
+
+<EnElFrontend>
+  En la app del cliente, el lado izquierdo son los componentes de React (el usuario maneja la app a través de ellos) y el lado derecho son la API y el almacenamiento del navegador.
+</EnElFrontend>
+
+<Ojo>
+  - **«Afuera» no quiere decir «menos importante».** Sin base de datos no hay sistema; quiere decir que el negocio no depende de ella.
+  - **No dibujes la base debajo del hexágono** por costumbre: vuelve la idea de cimiento.
+</Ojo>
+
+<Resumen>
+  - En Hexagonal no hay arriba ni abajo: hay **adentro** (la aplicación) y **afuera**.
+  - Afuera tiene **dos lados**: quien **maneja** la aplicación y lo que la aplicación **maneja**.
+  - **Todas las dependencias apuntan hacia adentro**, también las de la base.
+  - La diferencia entre los lados es **quién inicia** la conversación.
+</Resumen>

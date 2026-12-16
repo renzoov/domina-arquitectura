@@ -1,0 +1,105 @@
+---
+minutos: 6
+resumen: "Alistair Cockburn describió en 2005 un problema que ya conoces: la lógica del negocio se mete en la interfaz y queda atada a la base de datos. Su respuesta fueron los puertos y adaptadores."
+autoria: cockburn-hexagonal
+preguntas:
+  - pregunta: "¿Qué problema describió Cockburn en 2005?"
+    opciones:
+      - texto: "La lógica del negocio infiltrada en el código de la interfaz y atada a la base de datos u otros servicios externos."
+        bien: true
+      - texto: "La lentitud de las bases de datos relacionales."
+      - texto: "La falta de microservicios."
+    explica: "Cockburn vio que los dos problemas tenían la misma causa: la lógica enredada con la interacción con el exterior."
+  - pregunta: "¿Cuál es la intención del patrón, según su artículo?"
+    opciones:
+      - texto: "Que la aplicación pueda ser manejada por igual por usuarios, programas, pruebas automáticas o scripts, y probarse aislada de sus dispositivos y bases de datos."
+        bien: true
+      - texto: "Que la aplicación use seis servicios."
+      - texto: "Que la interfaz gráfica quede en el centro."
+    explica: "Es la frase de intención del artículo: cualquier actor puede manejar la aplicación, y se puede desarrollar y probar sin la base real."
+  - pregunta: "¿Por qué Cockburn dice que los dos problemas (interfaz y base) son el mismo?"
+    opciones:
+      - texto: "Porque en los dos la lógica del negocio está enredada con la forma de hablar con algo externo."
+        bien: true
+      - texto: "Porque la interfaz y la base son el mismo programa."
+      - texto: "Porque los dos se arreglan con más capas."
+    explica: "De un lado es la interfaz, del otro la base, pero la enfermedad es la misma: no hay frontera entre la lógica y el exterior."
+---
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Antes de dibujar hexágonos, Cockburn contó una historia que seguramente ya viviste. Una aplicación empieza con su interfaz. Con el tiempo, las reglas del negocio se meten en las pantallas: validaciones en el formulario, cálculos en el botón. Para probarlas hay que **hacer clic**. Y del otro lado pasa lo mismo: la lógica se ata a **una base de datos concreta**, y sin ella no se puede ni arrancar.
+
+En el sistema de pedidos sería algo así: el cálculo del total en el componente de React, la regla de cancelación en una consulta SQL. Para probar «no se cancela si está en cocina» necesitas un navegador **y** PostgreSQL.
+
+## La idea
+
+Cockburn escribió el artículo *Hexagonal Architecture* (fechado en septiembre de 2005) con una observación: los dos problemas son **el mismo**. La lógica del negocio está **enredada** con la forma de hablar con lo externo, sea una pantalla o una base. La solución también es una sola: poner una **frontera** entre la aplicación y todo lo demás.
+
+<Recorrido
+  titulo="Del enredo a la aplicación aislada"
+  cajas={[
+    { id: 'ui', nombre: 'Interfaz', color: 'azul', sub: 'pantallas, formularios' },
+    { id: 'app', nombre: 'Aplicación', color: 'lima', sub: 'lógica del negocio' },
+    { id: 'db', nombre: 'Base de datos', color: 'rosa', sub: 'PostgreSQL' },
+    { id: 'test', nombre: 'Pruebas', color: 'amarillo', sub: 'automáticas' },
+  ]}
+  pasos={[
+    { en: 'ui', ficha: 'error', marca: 'reglas aquí', texto: 'Las reglas se meten en la interfaz: para probarlas hay que hacer clic.' },
+    { en: 'db', ficha: 'error', marca: 'reglas aquí', texto: 'Del otro lado, la lógica se ata a una base concreta: sin ella, nada arranca.' },
+    { en: 'app', marca: 'frontera', texto: 'Cockburn propone sacar la lógica a una <strong>aplicación</strong> con fronteras claras: puertos.' },
+    { en: 'ui', ficha: 'respuesta', marca: 'adaptador', texto: 'La interfaz pasa a ser un <strong>adaptador</strong> que habla con un puerto.' },
+    { en: 'db', ficha: 'respuesta', marca: 'adaptador', texto: 'La base también: un adaptador que implementa lo que la aplicación necesita.' },
+    { en: 'test', ficha: 'respuesta', marca: '✓ sin UI ni base', texto: 'Ahora una prueba automática maneja la aplicación igual que un usuario, sin pantalla y sin base real.' },
+  ]}
+/>
+
+### La intención, en una frase
+
+El artículo resume el objetivo así (traducido): que la aplicación pueda ser **manejada por igual** por usuarios, programas, pruebas automáticas o scripts, y que se pueda **desarrollar y probar aislada** de sus dispositivos y bases de datos.
+
+Fíjate en dos cosas:
+
+1. **Los usuarios no son especiales.** Una persona con un navegador, un script de lotes y una prueba son la misma clase de actor.
+2. **La base de datos tampoco.** Puede ser PostgreSQL o una versión en memoria; la aplicación no lo nota.
+
+### Por qué te suena
+
+Porque es lo mismo que Martin juntó en Clean en 2012, citando precisamente a Hexagonal como antecedente. Lo que vas a ver en este tema no es nuevo para ti: es la **fuente**, con su vocabulario original.
+
+## En el código
+
+El enredo que describe Cockburn, en una sola función:
+
+```ts title="Contraejemplo: la regla atada a la interfaz y a la base"
+app.post('/pedidos/:id/cancelar', async (req, res) => {
+  const fila = await db.query('select estado from pedidos where id = $1', [req.params.id]);
+  if (fila.rows[0].estado !== 'pendiente') {                   // la regla, aquí
+    return res.status(409).send('<p>No se puede cancelar</p>');  // y la respuesta HTML, junto
+  }
+  await db.query("update pedidos set estado = 'cancelado' where id = $1", [req.params.id]);
+  res.redirect('/mis-pedidos');
+});
+```
+
+Para probar la regla hay que levantar Express y PostgreSQL. Con puertos, la regla vive en la aplicación y la prueba la llama directamente.
+
+<EnElFrontend>
+  En el frontend el enredo es la regla dentro del componente: el botón «Cancelar» que decide solo si se puede cancelar, con un `fetch` en el mismo archivo. La idea de Cockburn aplica igual.
+</EnElFrontend>
+
+<Ojo>
+  - **El hexágono no es lo importante.** La idea es la frontera entre la aplicación y lo externo; el dibujo vino después.
+  - **No es un patrón solo para bases de datos.** Aplica a cualquier cosa externa: interfaz, pagos, correo, otros sistemas.
+</Ojo>
+
+<Resumen>
+  - Cockburn (2005) vio que la lógica se enreda con la **interfaz** y con la **base de datos**, y que es el mismo problema.
+  - La solución: una **aplicación** aislada, con **puertos** hacia afuera.
+  - La intención: que usuarios, programas, pruebas o scripts la manejen **por igual**.
+  - Clean, siete años después, citó a Hexagonal como uno de sus antecedentes.
+</Resumen>

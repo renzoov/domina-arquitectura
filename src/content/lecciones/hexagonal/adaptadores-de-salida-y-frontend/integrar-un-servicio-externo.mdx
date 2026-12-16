@@ -1,0 +1,109 @@
+---
+minutos: 7
+resumen: "Para estimar el tiempo de entrega usas un servicio de mapas externo. El adaptador traduce su API, maneja tiempos de espera y fallos, y protege a la aplicación de sus cambios: es una capa anticorrupción."
+preguntas:
+  - pregunta: "¿Qué protege el adaptador de un servicio externo?"
+    opciones:
+      - texto: "A la aplicación de la forma, los errores y los cambios de la API externa."
+        bien: true
+      - texto: "Al servicio externo de la aplicación."
+      - texto: "A la base de datos."
+    explica: "Si la API cambia, solo cambia el adaptador. La aplicación sigue hablando su idioma."
+  - pregunta: "¿Qué debería hacer el adaptador si el servicio de mapas tarda demasiado?"
+    opciones:
+      - texto: "Cortar con un tiempo de espera y devolver un resultado que la aplicación sepa manejar (por ejemplo, una estimación por defecto o un error propio)."
+        bien: true
+      - texto: "Esperar para siempre."
+      - texto: "Hacer que la entidad Pedido reintente."
+    explica: "Los tiempos de espera y los reintentos son detalles técnicos. Se resuelven en el adaptador."
+  - pregunta: "¿Cómo se llama a esta protección en DDD?"
+    opciones:
+      - texto: "Capa anticorrupción."
+        bien: true
+      - texto: "Capa de presentación."
+      - texto: "Agregado."
+    explica: "Lo verás en el tema de DDD: una traducción que evita que el modelo externo «corrompa» el propio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El cliente quiere saber **cuánto tarda** su pedido. Para estimarlo usas un servicio de mapas externo que calcula la distancia entre el restaurante y la dirección. Su API devuelve un JSON enorme, en metros y segundos, con nombres en inglés, y a veces tarda cinco segundos o responde `503`. Si ese JSON entra a la aplicación, tus reglas dependen de un proveedor que no controlas.
+
+## La idea
+
+Un **puerto de salida** en el idioma de la aplicación (`EstimadorDeEntrega`) y un **adaptador** que hace todo el trabajo sucio: traducir, cortar a tiempo, reintentar y ofrecer una respuesta sensata si el servicio falla.
+
+<Recorrido
+  titulo="Pedir una estimación a un servicio que falla"
+  cajas={[
+    { id: 'cu', nombre: 'VerPedido', color: 'lima', sub: 'caso de uso' },
+    { id: 'ad', nombre: 'Adaptador', color: 'rosa', sub: 'por mapas' },
+    { id: 'ext', nombre: 'Mapas', color: 'gris', sub: 'servicio externo' },
+  ]}
+  pasos={[
+    { en: 'cu', texto: 'El caso de uso pide <code>estimar(origen, destino)</code> por el puerto.' },
+    { en: 'ad', texto: 'El adaptador arma la petición en el formato del proveedor.' },
+    { en: 'ext', ficha: 'error', marca: 'lento', texto: 'El servicio no responde a tiempo.' },
+    { en: 'ad', texto: 'El adaptador corta a los 2 segundos y reintenta una vez.' },
+    { en: 'ad', marca: 'respaldo', texto: 'Sigue fallando: devuelve una estimación de respaldo (30 a 45 min) marcada como aproximada.' },
+    { en: 'cu', ficha: 'respuesta', marca: '✓ sigue', texto: 'La aplicación muestra la estimación. No sabe nada de HTTP, segundos ni códigos 503.' },
+  ]}
+/>
+
+### Lo que hace el adaptador
+
+| Problema del servicio externo | Respuesta del adaptador |
+| --- | --- |
+| JSON enorme en inglés, en metros y segundos | Traduce a `{ minimo, maximo, aproximada }` en minutos |
+| Tarda demasiado | Tiempo de espera de 2 s |
+| Falla de vez en cuando | Un reintento |
+| Está caído | Estimación de respaldo |
+| Cambia de versión | Solo cambia el adaptador |
+
+### Una capa anticorrupción
+
+En DDD, esta traducción se llama **capa anticorrupción**: evita que el modelo del proveedor «corrompa» el tuyo. En Hexagonal sale sola: es lo que hace cualquier adaptador secundario bien escrito.
+
+## En el código
+
+```ts title="aplicacion/puertos/salida/estimador-de-entrega.ts"
+export interface Estimacion { minimo: number; maximo: number; aproximada: boolean }   // minutos
+
+export interface EstimadorDeEntrega {
+  estimar(origen: Ubicacion, destino: Ubicacion): Promise<Estimacion>;
+}
+```
+
+```ts title="adaptadores/conducidos/mapas/estimador-por-mapas.ts"
+export class EstimadorPorMapas implements EstimadorDeEntrega {
+  constructor(private readonly url: string, private readonly clave: string) {}
+
+  async estimar(origen: Ubicacion, destino: Ubicacion): Promise<Estimacion> {
+    for (let intento = 0; intento < 2; intento++) {
+      try {
+        const r = await fetch(`${this.url}/route?from=${origen}&to=${destino}&key=${this.clave}`, { signal: AbortSignal.timeout(2000) });
+        if (!r.ok) continue;
+        const { routes } = await r.json();
+        const minutos = Math.round(routes[0].duration_seconds / 60) + 15;   // + preparación
+        return { minimo: minutos, maximo: minutos + 10, aproximada: false };
+      } catch { /* tiempo agotado: reintenta */ }
+    }
+    return { minimo: 30, maximo: 45, aproximada: true };                  // respaldo
+  }
+}
+```
+
+<Ojo>
+  - **No pases el JSON del proveedor «por comodidad»** a la aplicación. El día que cambie, cambia todo.
+  - **El respaldo es una decisión del negocio:** acuerda con el equipo qué mostrar si el servicio cae.
+</Ojo>
+
+<Resumen>
+  - Un servicio externo se integra con un **puerto de salida** y un **adaptador**.
+  - El adaptador **traduce**, corta con **tiempos de espera**, **reintenta** y ofrece un **respaldo**.
+  - La aplicación no conoce la API del proveedor: es una **capa anticorrupción**.
+  - Si el proveedor cambia, **solo cambia el adaptador**.
+</Resumen>

@@ -1,0 +1,96 @@
+---
+minutos: 6
+resumen: "Hexagonal cuesta interfaces, traducciones y dobles. Si la aplicación tiene un solo actor, casi no tiene reglas o vivirá poco, ese costo no se recupera. Señales para decidir y alternativas más simples."
+preguntas:
+  - pregunta: "¿En cuál de estos casos Hexagonal probablemente sobra?"
+    opciones:
+      - texto: "Un panel interno con un solo actor, sin reglas, que lee y escribe tablas."
+        bien: true
+      - texto: "Un sistema con web, app móvil, CLI y varios proveedores externos."
+      - texto: "Un sistema con reglas complejas que hay que probar mucho."
+    explica: "Sin varios actores, sin herramientas cambiantes y sin reglas, la flexibilidad no se usa."
+  - pregunta: "¿Qué alternativa más simple tienes si Hexagonal sobra?"
+    opciones:
+      - texto: "N-capas bien hecho, o un vertical slice por funcionalidad."
+        bien: true
+      - texto: "Microservicios."
+      - texto: "No usar ninguna estructura."
+    explica: "Lo verás en el tema de Vertical Slice. N-capas, ya lo conoces."
+  - pregunta: "¿Se puede aplicar Hexagonal solo en una parte del sistema?"
+    opciones:
+      - texto: "Sí: puertos solo donde hay variación real (por ejemplo, pagos), y lo demás más directo."
+        bien: true
+      - texto: "No: o todo o nada."
+      - texto: "Solo en el frontend."
+    explica: "Es lo más común en la práctica: la frontera donde duele, no en todas partes."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Después de un tema entero sobre Hexagonal, es fácil pensar que todo proyecto la necesita. Pero cada puerto es una interfaz que mantener, cada adaptador una traducción, cada doble algo que mantener fiel. En un proyecto que no aprovecha esa flexibilidad, todo eso es **costo sin beneficio**.
+
+## La idea
+
+Hexagonal paga cuando hay **variación real** en los bordes: varios actores, herramientas que cambian, reglas que probar mucho. Si no la hay, una estructura más simple es mejor.
+
+<Pizarra
+  titulo="¿Te conviene Hexagonal?"
+  alto={320}
+  pista="Toca cada señal."
+  cajas={[
+    { id: 's1', x: 20, y: 20, w: 360, h: 56, nombre: 'Varios actores', sub: 'web, móvil, CLI, otros sistemas', color: 'ok', info: '<strong>A favor:</strong> los puertos de entrada se reutilizan entre actores.' },
+    { id: 's2', x: 20, y: 90, w: 360, h: 56, nombre: 'Herramientas que pueden cambiar', sub: 'base, proveedor de pagos, correo', color: 'ok', info: '<strong>A favor:</strong> cambiar es otro adaptador.' },
+    { id: 's3', x: 20, y: 160, w: 360, h: 56, nombre: 'Reglas ricas', sub: 'que hay que probar mucho', color: 'ok', info: '<strong>A favor:</strong> se prueban por los puertos en milisegundos.' },
+    { id: 's4', x: 20, y: 230, w: 360, h: 56, nombre: 'Vivirá años', sub: 'y lo mantendrá un equipo', color: 'ok', info: '<strong>A favor:</strong> el costo inicial se reparte en mucho tiempo.' },
+    { id: 'n1', x: 420, y: 20, w: 360, h: 56, nombre: 'Un solo actor', sub: 'y siempre lo será', color: 'mal', info: '<strong>En contra:</strong> los puertos de entrada no se reutilizan.' },
+    { id: 'n2', x: 420, y: 90, w: 360, h: 56, nombre: 'CRUD sin reglas', sub: 'leer y escribir tablas', color: 'mal', info: '<strong>En contra:</strong> el hexágono quedaría vacío.' },
+    { id: 'n3', x: 420, y: 160, w: 360, h: 56, nombre: 'Prototipo', sub: 'que vive semanas', color: 'mal', info: '<strong>En contra:</strong> el costo no se recupera.' },
+    { id: 'n4', x: 420, y: 230, w: 360, h: 56, nombre: 'Equipo nuevo en el patrón', sub: 'y sin tiempo para aprender', color: 'mal', info: '<strong>En contra:</strong> mal aplicado, suma complejidad sin proteger nada.' },
+  ]}
+  textos={[{ x: 200, y: 312, t: 'a favor', mano: true, color: 'ok', ancla: 'middle' }, { x: 600, y: 312, t: 'en contra', mano: true, color: 'mal', ancla: 'middle' }]}
+/>
+
+### Hexagonal a medias, a propósito
+
+No es todo o nada. Lo más común es poner **puertos solo donde hay variación**:
+
+- **Pagos**, detrás de un puerto (el proveedor cambia, y hay que probar rechazos).
+- **Notificaciones**, detrás de un puerto (consola en desarrollo, correo en producción).
+- **El resto**, más directo: un servicio con Drizzle, sin repositorio intermedio, si nadie lo va a cambiar.
+
+### Las alternativas
+
+| Situación | Alternativa |
+| --- | --- |
+| Aplicación pequeña con un actor | N-capas bien hecho |
+| Muchas funcionalidades independientes | Vertical Slice (el tema que viene después de Onion) |
+| Prototipo | Lo más simple que funcione, sabiendo que se va a reescribir |
+
+## En el código
+
+Un panel interno donde Hexagonal sobra:
+
+```ts title="Suficiente: una ruta que lee y escribe con Drizzle"
+app.get('/admin/restaurantes', async (c) => c.json(await db.select().from(restaurantes)));
+app.patch('/admin/restaurantes/:id', async (c) => {
+  await db.update(restaurantes).set(await c.req.json()).where(eq(restaurantes.id, c.req.param('id')));
+  return c.body(null, 204);
+});
+```
+
+Si mañana aparecen reglas («no se cierra un restaurante con pedidos en curso»), ese es el momento de sacar la lógica a la aplicación y poner un puerto.
+
+<Ojo>
+  - **No uses Hexagonal para parecer profesional.** La arquitectura correcta es la que resuelve tus problemas actuales y probables.
+  - **Empezar simple no impide crecer:** con pruebas, sacar un puerto más tarde es una refactorización de un día.
+</Ojo>
+
+<Resumen>
+  - Hexagonal paga con **varios actores, herramientas cambiantes, reglas ricas y vida larga**.
+  - Sobra en **CRUD, prototipos** y aplicaciones de **un solo actor**.
+  - Se puede aplicar **a medias**: puertos solo donde hay variación.
+  - Alternativas: **N-capas** o **Vertical Slice**.
+</Resumen>

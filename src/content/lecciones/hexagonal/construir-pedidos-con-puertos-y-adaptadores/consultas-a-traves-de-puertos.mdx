@@ -1,0 +1,113 @@
+---
+minutos: 6
+resumen: "Las consultas también pasan por puertos: uno de entrada para pedir los datos y uno de salida, de solo lectura, que devuelve modelos planos pensados para la pantalla, sin cargar entidades."
+preguntas:
+  - pregunta: "¿Por qué una consulta puede tener su propio puerto de salida, distinto del repositorio?"
+    opciones:
+      - texto: "Porque leer para mostrar necesita datos planos y rápidos, no entidades completas con sus reglas."
+        bien: true
+      - texto: "Porque las consultas no pueden usar la base."
+      - texto: "Porque Hexagonal prohíbe los repositorios."
+    explica: "El repositorio carga entidades para cambiarlas. Una consulta solo muestra: le basta un modelo de lectura."
+  - pregunta: "¿Qué devuelve un puerto de consulta?"
+    opciones:
+      - texto: "Modelos de lectura planos (por ejemplo, ResumenDePedido)."
+        bien: true
+      - texto: "Entidades Pedido completas."
+      - texto: "Filas crudas con nombres de columnas."
+    explica: "Son tipos de la aplicación pensados para mostrar. No tienen reglas ni nombres de la base."
+  - pregunta: "¿Rompe la frontera que el adaptador de consulta use SQL con un join?"
+    opciones:
+      - texto: "No: el SQL vive en el adaptador; la aplicación solo conoce la interfaz del puerto."
+        bien: true
+      - texto: "Sí: todo SQL está prohibido."
+      - texto: "Sí: los join solo se permiten en el dominio."
+    explica: "Optimizar la lectura es trabajo del adaptador. La frontera se mantiene mientras el puerto hable el idioma de la aplicación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Mis pedidos» muestra los últimos cincuenta pedidos del cliente con el nombre del restaurante. Si lo haces con el repositorio, cargas cincuenta entidades `Pedido` completas, con todas sus líneas, solo para mostrar cuatro campos. Y además necesitas el nombre del restaurante, que no es parte del pedido.
+
+## La idea
+
+Las consultas también pasan por puertos, pero con un **puerto de salida de solo lectura**, pensado para mostrar:
+
+- **Entrada:** `ConsultarPedidos` (`ver`, `listar`).
+- **Salida:** `LecturaDePedidos`, que devuelve **modelos de lectura** planos.
+
+<Pizarra
+  titulo="Dos caminos de salida: cambiar o mostrar"
+  alto={300}
+  vistas={[
+    { id: 'esc', nombre: 'Para cambiar', texto: 'Cancelar carga la <strong>entidad completa</strong> por el repositorio, porque necesita sus reglas.' },
+    { id: 'lec', nombre: 'Para mostrar', texto: 'Listar usa un puerto de <strong>solo lectura</strong> que devuelve datos planos. El adaptador lo resuelve con una consulta optimizada.' },
+  ]}
+  cajas={[
+    { id: 'hx', x: 150, y: 10, w: 400, h: 280, forma: 'hexagono', nombre: 'La aplicación', color: 'lima' },
+    { id: 'cu1', x: 230, y: 80, w: 160, h: 50, nombre: 'CancelarPedido', color: 'lima', vistas: ['esc'] },
+    { id: 'ent', x: 230, y: 180, w: 160, h: 50, nombre: 'Pedido', sub: 'entidad', color: 'naranja', vistas: ['esc'] },
+    { id: 'rep', x: 400, y: 120, w: 130, h: 56, nombre: 'Repositorio', sub: 'puerto', color: 'lima', vistas: ['esc'] },
+    { id: 'cu2', x: 230, y: 120, w: 160, h: 50, nombre: 'ListarPedidos', color: 'lima', vistas: ['lec'] },
+    { id: 'lec', x: 400, y: 120, w: 130, h: 56, nombre: 'Lectura', sub: 'LecturaDePedidos', color: 'lima', vistas: ['lec'] },
+    { id: 'a1', x: 600, y: 110, w: 180, h: 76, nombre: 'Repo Postgres', sub: 'carga el agregado', color: 'rosa', vistas: ['esc'] },
+    { id: 'a2', x: 600, y: 110, w: 180, h: 76, nombre: 'Lectura Postgres', sub: 'select con join', color: 'rosa', vistas: ['lec'] },
+  ]}
+  flechas={[
+    { de: 'cu1', a: 'rep', vistas: ['esc'] }, { de: 'cu1', a: 'ent', vistas: ['esc'] }, { de: 'a1', a: 'rep', color: 'ok', vistas: ['esc'] },
+    { de: 'cu2', a: 'lec', vistas: ['lec'] }, { de: 'a2', a: 'lec', color: 'ok', vistas: ['lec'] },
+  ]}
+/>
+
+### Modelos de lectura
+
+Un modelo de lectura es un tipo de la aplicación pensado para **mostrar**:
+
+- Tiene solo los campos que la pantalla necesita.
+- Puede juntar datos de varias entidades (el pedido y el nombre del restaurante).
+- No tiene métodos ni reglas.
+
+Es la misma idea que viste en Clean con `ConsultaDePedidos` y que el tema de CQRS lleva mucho más lejos.
+
+### La frontera sigue en pie
+
+El adaptador puede usar un `join`, seleccionar columnas o incluso una vista de la base. Todo eso queda **afuera**. La aplicación solo conoce la interfaz y el tipo que devuelve.
+
+## En el código
+
+```ts title="aplicacion/puertos/salida/lectura-de-pedidos.ts"
+export interface ResumenDePedido {
+  id: string;
+  restaurante: string;
+  realizadoEn: Date;
+  totalCentavos: number;
+  estado: 'pendiente' | 'en_cocina' | 'entregado' | 'cancelado';
+}
+
+export interface LecturaDePedidos {
+  delCliente(clienteId: string, limite: number): Promise<ResumenDePedido[]>;
+}
+```
+
+```ts title="aplicacion/consulta-de-pedidos-app.ts"
+export class ConsultaDePedidosApp implements ConsultarPedidos {
+  constructor(private readonly lectura: LecturaDePedidos, private readonly verPedido: VerPedido) {}
+  listar(clienteId: string) { return this.lectura.delCliente(clienteId, 50); }
+  ver(pedidoId: string, clienteId: string) { return this.verPedido.ejecutar({ pedidoId, clienteId }); }
+}
+```
+
+<Ojo>
+  - **No uses el puerto de lectura para cambiar datos.** Si una operación modifica algo, pasa por el repositorio y la entidad.
+  - **No devuelvas filas crudas** con nombres de columnas: el adaptador las traduce al modelo de lectura.
+</Ojo>
+
+<Resumen>
+  - Las consultas también pasan por **puertos**: uno de entrada y uno de salida de **solo lectura**.
+  - Devuelven **modelos de lectura** planos, pensados para mostrar.
+  - El adaptador puede **optimizar** con SQL; la aplicación no lo nota.
+  - Para **cambiar**, entidad y repositorio; para **mostrar**, modelo de lectura.
+</Resumen>

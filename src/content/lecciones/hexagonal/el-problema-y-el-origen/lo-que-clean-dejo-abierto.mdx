@@ -1,0 +1,126 @@
+---
+minutos: 6
+resumen: "Clean ordenó las dependencias en círculos, pero dejó preguntas: ¿por qué la web y la base están en el mismo anillo si una usa la aplicación y la otra es usada por ella? Hexagonal responde con puertos."
+preguntas:
+  - pregunta: "¿Qué pregunta deja abierta el dibujo de Clean?"
+    opciones:
+      - texto: "Por qué la web (que usa la aplicación) y la base de datos (que la aplicación usa) están en el mismo anillo, sin distinguir el sentido de la conversación."
+        bien: true
+      - texto: "Cómo se escriben las entidades."
+      - texto: "Qué base de datos conviene usar."
+    explica: "Clean pone a Express y a PostgreSQL en el mismo círculo externo. Hexagonal distingue a quien maneja la aplicación de quien es manejado por ella."
+  - pregunta: "¿Qué cambia en el código al pasar de Clean a Hexagonal en el sistema de pedidos?"
+    opciones:
+      - texto: "Casi nada: la mayoría del cambio es de vocabulario y de cómo se agrupan las piezas."
+        bien: true
+      - texto: "Hay que reescribir todo el núcleo."
+      - texto: "Desaparecen los casos de uso."
+    explica: "Las dos arquitecturas comparten la idea central. El código cambia poco; cambian los nombres y el énfasis."
+  - pregunta: "¿Qué pone Hexagonal en el centro de la explicación?"
+    opciones:
+      - texto: "Las conversaciones de la aplicación con el exterior: los puertos."
+        bien: true
+      - texto: "Las capas técnicas."
+      - texto: "Los microservicios."
+    explica: "Hexagonal mira cada frontera como una conversación con propósito: un puerto, y un adaptador por cada tecnología."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import HexagonoClasico from '../../../../components/diagramas/HexagonoClasico.astro';
+
+## El problema
+
+En el tema de Clean dejaste el sistema de pedidos con cuatro círculos y una regla: las dependencias apuntan hacia adentro. Funciona. Pero al mirar el círculo de afuera aparece algo raro: **Express y PostgreSQL están en el mismo anillo**. Uno le pide cosas a la aplicación («haz este pedido»); al otro se las pide la aplicación («guarda este pedido»). Son conversaciones en sentidos opuestos, y el dibujo las trata igual.
+
+Y hay más preguntas que los círculos no contestan solos:
+
+- ¿Las **pruebas** dónde van? Hablan con los casos de uso igual que el controlador.
+- Si agrego una **línea de comandos**, ¿es otra capa? ¿Otro círculo?
+- ¿Cuántos «lados» tiene la aplicación?
+
+## La idea
+
+Hexagonal llega antes que Clean (2005) y se fija justo en eso: **las conversaciones** de la aplicación con el exterior. Cada conversación es un **puerto**; cada tecnología que la habla es un **adaptador**. Y separa con claridad a los que **manejan** la aplicación de los que **son manejados** por ella.
+
+<Pizarra
+  titulo="El mismo sistema, mirado de dos formas"
+  alto={330}
+  vistas={[
+    { id: 'clean', nombre: 'Círculos de Clean', texto: 'Express, PostgreSQL y el proveedor de pagos comparten el anillo de afuera: el dibujo no dice quién le habla a quién.' },
+    { id: 'hex', nombre: 'Puertos de Hexagonal', texto: 'A la izquierda, quienes <strong>manejan</strong> la aplicación; a la derecha, lo que la aplicación <strong>maneja</strong>. Cada uno entra por un puerto.' },
+  ]}
+  cajas={[
+    { id: 'anillo', x: 200, y: 20, w: 400, h: 290, forma: 'grupo', nombre: 'frameworks y drivers', color: 'rosa', vistas: ['clean'] },
+    { id: 'centro', x: 300, y: 120, w: 200, h: 90, nombre: 'Casos de uso', sub: 'y entidades', color: 'lima', vistas: ['clean'] },
+    { id: 'e1', x: 220, y: 55, w: 160, h: 46, nombre: 'Express', color: 'azul', vistas: ['clean'] },
+    { id: 'e2', x: 420, y: 55, w: 160, h: 46, nombre: 'PostgreSQL', color: 'azul', vistas: ['clean'] },
+    { id: 'e3', x: 220, y: 240, w: 160, h: 46, nombre: 'Pruebas', color: 'azul', vistas: ['clean'] },
+    { id: 'e4', x: 420, y: 240, w: 160, h: 46, nombre: 'Pagos', color: 'azul', vistas: ['clean'] },
+    { id: 'hexa', x: 250, y: 40, w: 300, h: 250, forma: 'hexagono', nombre: 'La aplicación', color: 'lima', vistas: ['hex'] },
+    { id: 'nuc', x: 320, y: 135, w: 160, h: 60, nombre: 'Casos de uso', sub: 'y dominio', color: 'lima', vistas: ['hex'] },
+    { id: 'h1', x: 20, y: 70, w: 160, h: 50, nombre: 'Express', sub: 'maneja', color: 'azul', vistas: ['hex'] },
+    { id: 'h2', x: 20, y: 210, w: 160, h: 50, nombre: 'Pruebas', sub: 'maneja', color: 'amarillo', vistas: ['hex'] },
+    { id: 'h3', x: 620, y: 70, w: 160, h: 50, nombre: 'PostgreSQL', sub: 'es manejada', color: 'rosa', vistas: ['hex'] },
+    { id: 'h4', x: 620, y: 210, w: 160, h: 50, nombre: 'Pagos', sub: 'es manejado', color: 'rosa', vistas: ['hex'] },
+  ]}
+  flechas={[
+    { de: 'h1', a: 'nuc', vistas: ['hex'] },
+    { de: 'h2', a: 'nuc', vistas: ['hex'] },
+    { de: 'nuc', a: 'h3', tipo: 'datos', vistas: ['hex'] },
+    { de: 'nuc', a: 'h4', tipo: 'datos', vistas: ['hex'] },
+  ]}
+/>
+
+Este es el dibujo con el que vas a reconocer a Hexagonal en cualquier parte. Toca cada anillo o su descripción para resaltarlo:
+
+<HexagonoClasico />
+
+### No es otra arquitectura, es otro énfasis
+
+Hexagonal y Clean comparten la idea de fondo: **el negocio en el centro y la tecnología afuera, dependiendo de él**. Lo que cambia es la pregunta que hacen:
+
+| | Clean | Hexagonal |
+| --- | --- | --- |
+| Pregunta | ¿Hacia dónde apuntan las dependencias? | ¿Con quién conversa la aplicación y por dónde? |
+| Unidad | Círculos (capas concéntricas) | Puertos (conversaciones) |
+| Lo de afuera | Un anillo para todo | Dos lados: quien maneja y quien es manejado |
+
+### Lo que vas a hacer en este tema
+
+Tomas el sistema de pedidos de Clean y lo reorganizas alrededor de **puertos**. Después lo demuestras: cambias **Express por Hono**, agregas una **línea de comandos** y conectas adaptadores distintos según el entorno, todo sin tocar el núcleo.
+
+## En el código
+
+El núcleo de Clean ya casi es hexagonal. Lo que cambia primero es dónde viven las interfaces:
+
+```arbol title="Clean"
+aplicacion/
+  puertos.ts          todas las interfaces juntas
+  cancelar-pedido.ts
+adaptadores/
+  http/  postgres/
+```
+
+```arbol title="Hexagonal"
+aplicacion/
+  puertos/
+    entrada/          lo que la aplicación ofrece
+    salida/           lo que la aplicación necesita
+  cancelar-pedido.ts
+adaptadores/
+  conductores/        http/  cli/
+  conducidos/         postgres/  pagos/  notificaciones/
+```
+
+<Ojo>
+  - **Hexagonal no reemplaza a Clean ni la contradice.** Son dos dibujos de la misma idea, con énfasis distintos.
+  - **El cambio no es solo de nombres**: separar entrada y salida te obliga a pensar quién inicia cada conversación.
+</Ojo>
+
+<Resumen>
+  - El dibujo de Clean pone a la web y a la base en el **mismo anillo**, aunque conversan en sentidos opuestos.
+  - Hexagonal organiza la aplicación alrededor de **puertos**: conversaciones con propósito.
+  - Distingue a quienes **manejan** la aplicación de lo que la aplicación **maneja**.
+  - En el código, el cambio es pequeño; en la forma de pensar las fronteras, grande.
+</Resumen>

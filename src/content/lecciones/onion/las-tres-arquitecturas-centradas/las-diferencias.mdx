@@ -1,0 +1,90 @@
+---
+minutos: 6
+resumen: "Las diferencias reales son tres: el vocabulario, el énfasis (fronteras, modelo de dominio o regla de dependencias) y cuántas capas internas proponen. Ninguna cambia la regla de fondo."
+preguntas:
+  - pregunta: "¿Cuál es el énfasis de Onion?"
+    opciones:
+      - texto: "El modelo de dominio en el centro y los anillos del interior."
+        bien: true
+      - texto: "Los actores que manejan la aplicación."
+      - texto: "Los presentadores."
+    explica: "Hexagonal enfatiza las fronteras; Clean, la regla de dependencias y los casos de uso."
+  - pregunta: "¿Cuántas capas internas propone Hexagonal?"
+    opciones:
+      - texto: "Ninguna obligatoria: trata la aplicación como un todo."
+        bien: true
+      - texto: "Cuatro."
+      - texto: "Seis."
+    explica: "Hexagonal se ocupa de la frontera; el interior queda libre."
+  - pregunta: "¿Qué tiene Clean que las otras dos no nombran?"
+    opciones:
+      - texto: "Presentadores y modelos de petición y respuesta en las fronteras."
+        bien: true
+      - texto: "Interfaces."
+      - texto: "Un dominio."
+    explica: "Clean detalla cómo cruzan los datos la frontera."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Si las tres dicen lo mismo, ¿por qué existen tres? Hay diferencias, pero no son las que suelen discutirse («¿se llama puerto o interfaz?»). Conviene saber cuáles son reales.
+
+## La idea
+
+Tres diferencias reales:
+
+<Pizarra
+  titulo="Tres ejes en los que se diferencian"
+  alto={310}
+  vistas={[
+    { id: 'voc', nombre: 'Vocabulario', texto: 'Las mismas piezas con <strong>otros nombres</strong>: puerto, interfaz, gateway.' },
+    { id: 'enf', nombre: 'Énfasis', texto: 'Cada una <strong>mira primero</strong> algo distinto: fronteras, modelo o regla.' },
+    { id: 'cap', nombre: 'Capas internas', texto: 'Cuántas capas proponen <strong>dentro</strong> del núcleo: ninguna, tres o dos.' },
+  ]}
+  cajas={[
+    { id: 'h', x: 20, y: 30, w: 240, h: 250, forma: 'grupo', nombre: 'Hexagonal', color: 'lima' },
+    { id: 'o', x: 280, y: 30, w: 240, h: 250, forma: 'grupo', nombre: 'Onion', color: 'rosa' },
+    { id: 'c', x: 540, y: 30, w: 240, h: 250, forma: 'grupo', nombre: 'Clean', color: 'naranja' },
+    { id: 'hv', x: 40, y: 100, w: 200, h: 140, forma: 'nota', nombre: 'puertos', lineas: ['adaptadores', 'conductores', 'conducidos'], color: 'lima', vistas: ['voc'] },
+    { id: 'ov', x: 300, y: 100, w: 200, h: 140, forma: 'nota', nombre: 'interfaces', lineas: ['servicios de dominio', 'servicios de aplicación', 'borde'], color: 'rosa', vistas: ['voc'] },
+    { id: 'cv', x: 560, y: 100, w: 200, h: 140, forma: 'nota', nombre: 'gateways', lineas: ['casos de uso', 'presentadores', 'entidades'], color: 'naranja', vistas: ['voc'] },
+    { id: 'he', x: 40, y: 100, w: 200, h: 140, forma: 'nota', nombre: 'las fronteras', lineas: ['quién maneja y', 'quién es manejado'], color: 'lima', vistas: ['enf'] },
+    { id: 'oe', x: 300, y: 100, w: 200, h: 140, forma: 'nota', nombre: 'el modelo', lineas: ['objetos con reglas', 'en el centro'], color: 'rosa', vistas: ['enf'] },
+    { id: 'ce', x: 560, y: 100, w: 200, h: 140, forma: 'nota', nombre: 'la regla', lineas: ['dependencias', 'hacia adentro'], color: 'naranja', vistas: ['enf'] },
+    { id: 'hc', x: 40, y: 100, w: 200, h: 140, forma: 'nota', nombre: '0 capas', lineas: ['la aplicación', 'es un todo'], color: 'lima', vistas: ['cap'] },
+    { id: 'oc', x: 300, y: 100, w: 200, h: 140, forma: 'nota', nombre: '3 anillos', lineas: ['modelo, servicios', 'de dominio y de app'], color: 'rosa', vistas: ['cap'] },
+    { id: 'cc', x: 560, y: 100, w: 200, h: 140, forma: 'nota', nombre: '2 círculos', lineas: ['entidades y', 'casos de uso'], color: 'naranja', vistas: ['cap'] },
+  ]}
+/>
+
+### Lo que no es una diferencia
+
+- **La dirección de las dependencias:** igual en las tres.
+- **Dónde está la base:** afuera en las tres.
+- **Usar interfaces para invertir dependencias:** las tres lo hacen.
+- **Poder probar el núcleo sin infraestructura:** las tres lo prometen.
+
+## En el código
+
+La única diferencia que se nota en el código es **cuántas carpetas tiene el núcleo**:
+
+```arbol title="El interior según cada una"
+Hexagonal   aplicacion/                  (libre por dentro)
+Clean       entidades/  casos-de-uso/
+Onion       dominio/modelo/  dominio/servicios/  aplicacion/
+```
+
+<Ojo>
+  - **Más capas no es mejor.** El anillo de servicios de dominio de Onion solo vale si tienes reglas que cruzan entidades.
+  - **No mezcles vocabularios en un mismo documento** sin decirlo: confunde más que cualquier diferencia real.
+</Ojo>
+
+<Resumen>
+  - Se diferencian en **vocabulario**, **énfasis** y **capas internas**.
+  - Hexagonal: **fronteras**. Onion: **modelo de dominio**. Clean: **la regla**.
+  - **No** se diferencian en la dirección de las dependencias ni en dónde está la base.
+  - En el código, cambia sobre todo **la división del núcleo**.
+</Resumen>

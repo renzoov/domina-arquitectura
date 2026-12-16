@@ -1,0 +1,92 @@
+---
+minutos: 5
+resumen: "Elige por lo que necesitas explicar: Hexagonal si lo central son los actores y adaptadores, Onion si el modelo de dominio es rico, Clean si el equipo necesita una regla simple y casos de uso claros."
+preguntas:
+  - pregunta: "Si tu sistema tiene muchos actores y proveedores externos, ¿qué vocabulario conviene?"
+    opciones:
+      - texto: "Hexagonal."
+        bien: true
+      - texto: "Onion."
+      - texto: "Ninguno."
+    explica: "Hexagonal explica mejor quién maneja y quién es manejado."
+  - pregunta: "Si tu negocio tiene muchas reglas que cruzan entidades, ¿qué aporta más?"
+    opciones:
+      - texto: "Onion, con su anillo de servicios de dominio."
+        bien: true
+      - texto: "Hexagonal."
+      - texto: "N-capas."
+    explica: "Los servicios de dominio dan un lugar claro a esas reglas."
+  - pregunta: "¿Es un error cambiar de vocabulario a mitad de proyecto?"
+    opciones:
+      - texto: "No, si se documenta en un ADR y el código no necesita cambiar."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo si se usa Clean."
+    explica: "Como el código es casi el mismo, cambiar de vocabulario es barato si queda escrito."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Vas a empezar un proyecto nuevo y alguien pregunta: «¿Hexagonal, Onion o Clean?». Contestar «da igual» no ayuda, aunque en el fondo sea casi cierto. Hace falta un criterio.
+
+## La idea
+
+Elige por **lo que más necesitas explicar** en tu sistema:
+
+<Pizarra
+  titulo="¿Qué necesitas explicar?"
+  alto={300}
+  encontrar={{ pregunta: 'Un sistema con web, app móvil, CLI, tres proveedores de pago y dos de correo. ¿Qué vocabulario explica mejor su estructura?', bien: '¡Bien! Con tantos actores y proveedores, puertos y adaptadores es lo más claro.', mal: 'Podría servir, pero lo que domina aquí son los actores y proveedores externos.' }}
+  cajas={[
+    { id: 'h', x: 20, y: 60, w: 240, h: 180, nombre: 'Hexagonal', lineas: ['muchos actores', 'muchos proveedores', 'cambios de adaptador'], color: 'lima', correcta: true },
+    { id: 'o', x: 280, y: 60, w: 240, h: 180, nombre: 'Onion', lineas: ['modelo de dominio rico', 'reglas entre entidades', 'cerca de DDD'], color: 'rosa', correcta: false },
+    { id: 'c', x: 540, y: 60, w: 240, h: 180, nombre: 'Clean', lineas: ['equipo que viene de', 'N-capas, casos de uso', 'claros, una regla'], color: 'naranja', correcta: false },
+  ]}
+/>
+
+### Una guía rápida
+
+| Si tu sistema… | Empieza por |
+| --- | --- |
+| Tiene muchos actores y proveedores | Hexagonal |
+| Tiene un dominio rico con reglas entre entidades | Onion |
+| Tiene un equipo que necesita una regla simple y casos de uso claros | Clean |
+| Tiene un poco de todo | La combinación: frontera de Hexagonal, interior de Onion |
+
+### Lo importante es escribirlo
+
+Sea cual sea la elección, **escríbela en un ADR**: qué vocabulario usan, qué significa cada carpeta y qué reglas de dependencia se comprueban. Eso evita la mitad de las discusiones futuras.
+
+## En el código
+
+```md title="docs/decisiones/0021-vocabulario-de-arquitectura.md"
+# Vocabulario de arquitectura del sistema de pedidos
+
+Estado: aceptada
+
+## Contexto
+El equipo usa términos de Hexagonal, Onion y Clean mezclados.
+
+## Decisión
+Frontera con vocabulario de Hexagonal (adaptadores conductores y conducidos).
+Interior con vocabulario de Onion (modelo, servicios de dominio, servicios de aplicación).
+
+## Consecuencias
+- Las carpetas siguen esos nombres.
+- dependency-cruiser comprueba las reglas por anillo.
+```
+
+<Ojo>
+  - **No elijas por moda** ni por el último libro que leyó alguien del equipo.
+  - **Cambiar de vocabulario es barato** si el código respeta la regla común: casi no cambia.
+</Ojo>
+
+<Resumen>
+  - **Hexagonal** si dominan los actores y proveedores.
+  - **Onion** si el modelo de dominio es rico.
+  - **Clean** si el equipo necesita una regla simple y casos de uso claros.
+  - Lo importante es **escribir la decisión** en un ADR.
+</Resumen>

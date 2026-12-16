@@ -1,0 +1,84 @@
+---
+minutos: 7
+resumen: "Puertos con nombres de la tecnología, reglas en los adaptadores, un puerto por clase, entidades que cruzan el puerto de entrada y adaptadores que se llaman entre sí. Cómo reconocer cada error y cómo corregirlo."
+preguntas:
+  - pregunta: "¿Cuál es la señal de que las reglas se escaparon a los adaptadores?"
+    opciones:
+      - texto: "Hay if sobre el estado del pedido en los controladores o en los repositorios."
+        bien: true
+      - texto: "Hay muchos adaptadores."
+      - texto: "Los puertos tienen nombres en español."
+    explica: "El adaptador traduce; si decide, la regla está fuera del hexágono."
+  - pregunta: "¿Qué problema tiene un puerto llamado PostgresPedidosPort?"
+    opciones:
+      - texto: "Lleva la tecnología en el nombre: el puerto debería describir el propósito."
+        bien: true
+      - texto: "Es demasiado corto."
+      - texto: "Ninguno."
+    explica: "Si mañana el adaptador es en memoria, el nombre del puerto miente."
+  - pregunta: "¿Qué pasa si el puerto de entrada devuelve la entidad Pedido?"
+    opciones:
+      - texto: "El adaptador podría cambiar el pedido sin pasar por los casos de uso, saltándose reglas y avisos."
+        bien: true
+      - texto: "Es más rápido y no hay riesgo."
+      - texto: "No compila."
+    explica: "Por el puerto de entrada salen datos planos, no objetos con comportamiento."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Hexagonal es fácil de dibujar y fácil de malentender. Los errores no rompen el programa: lo hacen más complicado sin darte los beneficios. Un equipo puede tener carpetas `puertos/` y `adaptadores/` y aun así tener toda la lógica en los controladores.
+
+## La idea
+
+Cinco errores aparecen una y otra vez. Cada uno tiene una **señal** visible en el código y una **corrección**.
+
+<Pizarra
+  titulo="Cinco errores comunes"
+  alto={330}
+  pista="Toca cada error para ver su señal y su corrección."
+  cajas={[
+    { id: 'e1', x: 20, y: 20, w: 240, h: 80, nombre: 'Reglas afuera', sub: 'el hexágono vacío', color: 'mal', info: '<strong>Señal:</strong> <code>if (pedido.estado === ...)</code> en controladores o repositorios. <strong>Corrección:</strong> mover la regla a la entidad o al caso de uso.' },
+    { id: 'e2', x: 280, y: 20, w: 240, h: 80, nombre: 'Puertos técnicos', sub: 'PostgresPort, StripeService', color: 'mal', info: '<strong>Señal:</strong> el nombre o los tipos del puerto son del proveedor. <strong>Corrección:</strong> renombrar por el propósito y traducir en el adaptador.' },
+    { id: 'e3', x: 540, y: 20, w: 240, h: 80, nombre: 'Un puerto por clase', sub: 'IAlgo para todo', color: 'mal', info: '<strong>Señal:</strong> interfaces con una sola implementación que nunca cambiará y nada externo detrás. <strong>Corrección:</strong> puertos solo en las fronteras con el exterior.' },
+    { id: 'e4', x: 150, y: 140, w: 240, h: 80, nombre: 'Entidades por la entrada', sub: 'el adaptador las cambia', color: 'mal', info: '<strong>Señal:</strong> el puerto de entrada devuelve <code>Pedido</code>. <strong>Corrección:</strong> devolver datos planos o un modelo de lectura.' },
+    { id: 'e5', x: 410, y: 140, w: 240, h: 80, nombre: 'Adaptadores enredados', sub: 'HTTP importa Postgres', color: 'mal', info: '<strong>Señal:</strong> un adaptador importa a otro. <strong>Corrección:</strong> que pasen por la aplicación; agregar la regla de dependency-cruiser.' },
+    { id: 'ok', x: 200, y: 255, w: 400, h: 60, nombre: 'Todos se detectan leyendo los import', sub: 'y casi todos, con una prueba de arquitectura', color: 'ok' },
+  ]}
+/>
+
+### Un error más sutil: el puerto «espejo» de la tabla
+
+Un `RepositorioDePedidos` con `actualizarEstado(id, estado)`, `actualizarTotal(id, total)` y `insertarLinea(...)` es un **espejo de la tabla**: deja que el caso de uso cambie columnas sueltas, saltándose la entidad. El puerto correcto tiene `buscarPorId` y `guardar(pedido)`: la entidad decide los cambios y el repositorio solo los persiste.
+
+## En el código
+
+```ts title="Error: regla en el adaptador"
+r.post('/pedidos/:id/cancelar', async (req, res) => {
+  const pedido = await repo.buscarPorId(req.params.id);
+  if (pedido!.estado === 'en_cocina') return res.status(409).end();   // la regla, afuera
+  // …
+});
+```
+
+```ts title="Corrección: el adaptador solo traduce"
+r.post('/pedidos/:id/cancelar', async (req, res, next) => {
+  try { await gestionar.cancelar(req.params.id, req.clienteId); res.status(204).end(); }
+  catch (e) { next(e); }   // NoSePuedeCancelar → 409, en la traducción de errores
+});
+```
+
+<Ojo>
+  - **Tener las carpetas no es tener la arquitectura.** Lo que cuenta es hacia dónde apuntan los `import` y dónde están las reglas.
+  - **Corrige de a un error por vez,** con las pruebas por el puerto protegiendo cada cambio.
+</Ojo>
+
+<Resumen>
+  - **Reglas afuera:** el hexágono queda vacío. Muévelas adentro.
+  - **Puertos técnicos:** nómbralos por su propósito.
+  - **Un puerto por clase:** puertos solo en las fronteras con el exterior.
+  - **Entidades por la entrada** y **adaptadores enredados:** rompen la protección del núcleo.
+</Resumen>

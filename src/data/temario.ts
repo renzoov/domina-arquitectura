@@ -37,8 +37,8 @@ export const BARRIOS = [
 const EXTRA: Record<string, { corto: string; barrio: number; disponible?: boolean; version?: string }> = {
   'n-capas': { corto: 'N-capas', barrio: 0, disponible: true },
   clean: { corto: 'Clean', barrio: 0, disponible: true },
-  hexagonal: { corto: 'Hexagonal', barrio: 0 },
-  onion: { corto: 'Onion', barrio: 0 },
+  hexagonal: { corto: 'Hexagonal', barrio: 0, disponible: true },
+  onion: { corto: 'Onion', barrio: 0, disponible: true },
   'vertical-slice': { corto: 'Vertical Slice', barrio: 0 },
   ddd: { corto: 'DDD', barrio: 1 },
   'monolito-modular': { corto: 'Monolito modular', barrio: 1 },

@@ -1,0 +1,104 @@
+---
+minutos: 5
+resumen: "No hay que elegir entre Hexagonal y Clean: protegen lo mismo. Hexagonal da el mejor vocabulario para las fronteras; Clean, para el interior. Muchos equipos usan los dos a la vez."
+preguntas:
+  - pregunta: "¿En qué se diferencian Hexagonal y Clean en la práctica?"
+    opciones:
+      - texto: "Sobre todo en vocabulario y énfasis: Hexagonal habla de puertos y lados; Clean, de círculos y casos de uso."
+        bien: true
+      - texto: "En que una prohíbe las pruebas."
+      - texto: "En que Clean no usa interfaces."
+    explica: "Las dos protegen el negocio con dependencias hacia adentro. El código resultante es muy parecido."
+  - pregunta: "¿Cuándo conviene el vocabulario de Hexagonal?"
+    opciones:
+      - texto: "Cuando hay muchos actores y adaptadores, y quieres hablar con claridad de quién maneja a quién."
+        bien: true
+      - texto: "Cuando no hay base de datos."
+      - texto: "Nunca."
+    explica: "Puertos de entrada y salida, adaptadores primarios y secundarios: es ideal para discutir fronteras."
+  - pregunta: "¿Se pueden usar las dos juntas?"
+    opciones:
+      - texto: "Sí: Hexagonal para las fronteras y Clean para organizar entidades y casos de uso adentro."
+        bien: true
+      - texto: "No: son incompatibles."
+      - texto: "Solo en microservicios."
+    explica: "Es lo que hiciste en este tema: el núcleo de Clean, detrás de puertos de Hexagonal."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Al terminar este tema es natural preguntar: ¿entonces uso Hexagonal o Clean? En los equipos, la pregunta se vuelve una discusión sobre nombres de carpetas y dibujos, mientras el código de verdad se parece mucho.
+
+## La idea
+
+No hay que elegir: **protegen lo mismo**, con vocabularios distintos. Lo útil es saber **qué vocabulario explica mejor cada parte**.
+
+<Pizarra
+  titulo="Cada una explica mejor una parte"
+  alto={300}
+  vistas={[
+    { id: 'hex', nombre: 'Hexagonal', texto: 'Mejor para hablar de las <strong>fronteras</strong>: quién maneja la aplicación, qué necesita y con qué adaptador.' },
+    { id: 'cln', nombre: 'Clean', texto: 'Mejor para organizar el <strong>interior</strong>: entidades, casos de uso, y la regla de dependencias entre ellos.' },
+    { id: 'jun', nombre: 'Juntas', texto: 'Lo que hiciste en este tema: <strong>el interior de Clean</strong> detrás de <strong>los puertos de Hexagonal</strong>.' },
+  ]}
+  cajas={[
+    { id: 'hx', x: 220, y: 20, w: 360, h: 260, forma: 'hexagono', nombre: 'Puertos y adaptadores', color: 'lima', vistas: ['hex', 'jun'] },
+    { id: 'pi', x: 20, y: 120, w: 160, h: 56, nombre: 'Conductores', color: 'azul', vistas: ['hex', 'jun'] },
+    { id: 'pd', x: 620, y: 120, w: 160, h: 56, nombre: 'Conducidos', color: 'rosa', vistas: ['hex', 'jun'] },
+    { id: 'ap', x: 320, y: 125, w: 160, h: 56, nombre: 'La aplicación', color: 'lima', vistas: ['hex'] },
+    { id: 'cu', x: 320, y: 90, w: 160, h: 50, nombre: 'Casos de uso', color: 'lima', vistas: ['cln', 'jun'] },
+    { id: 'en', x: 320, y: 170, w: 160, h: 50, nombre: 'Entidades', color: 'naranja', vistas: ['cln', 'jun'] },
+  ]}
+  flechas={[
+    { de: 'pi', a: 'ap', vistas: ['hex'] }, { de: 'pd', a: 'ap', color: 'ok', vistas: ['hex'] },
+    { de: 'pi', a: 'cu', vistas: ['jun'] }, { de: 'pd', a: 'cu', color: 'ok', vistas: ['jun'] },
+    { de: 'cu', a: 'en', vistas: ['cln', 'jun'] },
+  ]}
+/>
+
+### Cómo decidir el vocabulario
+
+| Si tu equipo… | Usa sobre todo… |
+| --- | --- |
+| Tiene muchos actores (web, móvil, CLI, otros sistemas) | El de Hexagonal |
+| Discute mucho sobre dónde va cada regla | El de Clean (entidades vs. casos de uso) |
+| Viene de N-capas y piensa en capas | Clean primero, Hexagonal para las fronteras |
+| Quiere probar por los bordes | El de Hexagonal (puertos de entrada y salida) |
+
+### Lo que no cambia
+
+Elijas el vocabulario que elijas:
+
+- **Las dependencias apuntan hacia adentro.**
+- **El negocio no conoce la tecnología.**
+- **Los adaptadores traducen, no deciden.**
+
+## En el código
+
+El mismo archivo, descrito con los dos vocabularios:
+
+```arbol title="api/src/"
+aplicacion/
+  dominio/              Clean: entidades          · Hexagonal: la aplicación
+  casos-de-uso/         Clean: casos de uso        · Hexagonal: la aplicación
+  puertos/entrada/      Clean: input boundaries    · Hexagonal: puertos primarios
+  puertos/salida/       Clean: gateways            · Hexagonal: puertos secundarios
+adaptadores/
+  conductores/          Clean: controladores       · Hexagonal: adaptadores primarios
+  conducidos/           Clean: gateways concretos  · Hexagonal: adaptadores secundarios
+```
+
+<Ojo>
+  - **No conviertas la elección en un debate de identidad.** El código bueno en una suele ser bueno en la otra.
+  - **Elige un vocabulario por proyecto** y escríbelo en una decisión de arquitectura, para que todos hablen igual.
+</Ojo>
+
+<Resumen>
+  - Hexagonal y Clean **protegen lo mismo** con vocabularios distintos.
+  - Hexagonal explica mejor las **fronteras**; Clean, el **interior**.
+  - Se pueden usar **juntas**, como en este tema.
+  - Lo que no cambia: **dependencias hacia adentro** y **adaptadores que traducen**.
+</Resumen>

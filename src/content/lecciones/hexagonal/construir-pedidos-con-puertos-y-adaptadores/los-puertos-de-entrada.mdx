@@ -1,0 +1,120 @@
+---
+minutos: 7
+resumen: "Los puertos de entrada del sistema de pedidos son dos conversaciones: gestionar pedidos y consultarlos. Los define la aplicación, con sus propios tipos, y los implementa una clase que delega en los casos de uso."
+preguntas:
+  - pregunta: "¿Cuántos puertos de entrada tiene el sistema de pedidos en este tema?"
+    opciones:
+      - texto: "Dos: GestionarPedidos y ConsultarPedidos."
+        bien: true
+      - texto: "Uno por cada ruta HTTP."
+      - texto: "Ninguno: los controladores llaman directo a la base."
+    explica: "Se agrupan por conversación: cambiar el estado de los pedidos y consultarlos."
+  - pregunta: "¿Qué tipos usan los métodos de un puerto de entrada?"
+    opciones:
+      - texto: "Tipos de la aplicación: peticiones y respuestas propias, sin req, res ni JSON crudo."
+        bien: true
+      - texto: "Los objetos Request y Response de Express."
+      - texto: "Filas de la base de datos."
+    explica: "Si el puerto recibe req, solo un adaptador de Express podría usarlo."
+  - pregunta: "¿Quién implementa GestionarPedidos?"
+    opciones:
+      - texto: "Una clase de la aplicación que delega en los casos de uso RealizarPedido y CancelarPedido."
+        bien: true
+      - texto: "El controlador de Express."
+      - texto: "El repositorio de PostgreSQL."
+    explica: "La aplicación implementa sus puertos de entrada. Los adaptadores primarios los usan."
+---
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En Clean, el controlador de Express importaba las clases de los casos de uso directamente: `new RealizarPedido(...)` o un caso de uso recibido por el constructor, con su método `ejecutar`. Funciona, pero el controlador conoce **cada clase concreta** y su forma de llamarla. Si sumas una línea de comandos y unas pruebas, todos repiten ese conocimiento.
+
+## La idea
+
+Defines lo que la aplicación **ofrece** como **puertos de entrada**, agrupados por conversación. En el sistema de pedidos hay dos:
+
+- **`GestionarPedidos`**: realizar y cancelar (cambian el estado).
+- **`ConsultarPedidos`**: ver un pedido y listar los del cliente (solo leen).
+
+<Pizarra
+  titulo="Los puertos de entrada del sistema de pedidos"
+  alto={320}
+  pista="Toca cada puerto para ver sus operaciones y quién lo implementa."
+  cajas={[
+    { id: 'hx', x: 250, y: 10, w: 420, h: 300, forma: 'hexagono', nombre: 'La aplicación', color: 'lima' },
+    { id: 'g', x: 340, y: 70, w: 250, h: 60, nombre: 'GestionarPedidos', sub: 'lo implementa GestionDePedidos', color: 'lima', info: '<code>realizar(peticion)</code> y <code>cancelar(pedidoId, clienteId)</code>. Cambian el estado. Lo implementa <code>GestionDePedidos</code>, que delega en <code>RealizarPedido</code> y <code>CancelarPedido</code>.' },
+    { id: 'c', x: 340, y: 190, w: 250, h: 60, nombre: 'ConsultarPedidos', sub: 'lo implementa ConsultaDePedidosApp', color: 'lima', info: '<code>ver(pedidoId, clienteId)</code> y <code>listar(clienteId)</code>. Solo leen. Lo implementa <code>ConsultaDePedidosApp</code>.' },
+    { id: 'h', x: 20, y: 135, w: 180, h: 50, nombre: 'HTTP', color: 'azul' },
+    { id: 'l', x: 20, y: 40, w: 180, h: 50, nombre: 'Línea de comandos', color: 'azul' },
+    { id: 't', x: 20, y: 230, w: 180, h: 50, nombre: 'Pruebas', color: 'amarillo' },
+  ]}
+  flechas={[
+    { de: 'h', a: 'g' }, { de: 'h', a: 'c' }, { de: 'l', a: 'g' }, { de: 't', a: 'g' }, { de: 't', a: 'c' }
+  ]}
+/>
+
+### Peticiones y respuestas propias
+
+Los métodos del puerto usan **tipos de la aplicación**. Los adaptadores traducen hacia ellos:
+
+- Nada de `req`, `res`, `Context` de Hono ni argumentos de la línea de comandos.
+- Datos simples (`string`, `number`, objetos planos), no entidades: el adaptador no debería poder llamar a `pedido.cancelar()` saltándose el caso de uso.
+
+### ¿Un puerto por caso de uso o uno por conversación?
+
+Las dos opciones son válidas:
+
+| | Un puerto por caso de uso | Un puerto por conversación |
+| --- | --- | --- |
+| Ejemplo | `RealizarPedidoPuerto`, `CancelarPedidoPuerto` | `GestionarPedidos` |
+| Ventaja | Cada adaptador depende solo de lo que usa | Menos archivos, se lee como un menú |
+| Riesgo | Muchas interfaces de un método | El puerto crece demasiado |
+
+En este proyecto usas uno por conversación (como Cockburn: pocos puertos). Si un puerto pasa de cinco o seis métodos, divídelo.
+
+## En el código
+
+```ts title="aplicacion/puertos/entrada/gestionar-pedidos.ts"
+export interface PeticionRealizar {
+  clienteId: string;
+  restauranteId: string;
+  platos: { platoId: string; cantidad: number }[];
+}
+
+export interface GestionarPedidos {
+  realizar(p: PeticionRealizar): Promise<{ pedidoId: string; totalCentavos: number }>;
+  cancelar(pedidoId: string, clienteId: string): Promise<void>;
+}
+```
+
+```ts title="aplicacion/gestion-de-pedidos.ts"
+export class GestionDePedidos implements GestionarPedidos {
+  constructor(
+    private readonly realizarPedido: RealizarPedido,
+    private readonly cancelarPedido: CancelarPedido,
+  ) {}
+
+  realizar(p: PeticionRealizar) { return this.realizarPedido.ejecutar(p); }
+  cancelar(pedidoId: string, clienteId: string) { return this.cancelarPedido.ejecutar({ pedidoId, clienteId }); }
+}
+```
+
+<EnElFrontend>
+  En la app del cliente, el puerto de entrada es lo que los componentes pueden pedir: `agregarAlCarrito`, `hacerPedido`, `seguirPedido`. Un hook como `usePedidos()` puede exponerlo sin que el componente sepa cómo funciona.
+</EnElFrontend>
+
+<Ojo>
+  - **No devuelvas entidades por el puerto de entrada.** El adaptador podría cambiarlas sin pasar por los casos de uso.
+  - **La clase que implementa el puerto no debe tener reglas.** Solo delega; las reglas siguen en los casos de uso y en el dominio.
+</Ojo>
+
+<Resumen>
+  - El sistema de pedidos ofrece dos puertos de entrada: **`GestionarPedidos`** y **`ConsultarPedidos`**.
+  - Usan **tipos propios** de la aplicación, nunca objetos del framework ni entidades.
+  - Los implementa una clase de la aplicación que **delega en los casos de uso**.
+  - Un puerto por conversación es lo habitual; **divídelo** si crece demasiado.
+</Resumen>

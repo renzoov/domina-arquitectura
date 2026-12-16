@@ -1,0 +1,114 @@
+---
+minutos: 6
+resumen: "Los puertos de entrada (driving) son lo que la aplicación ofrece y alguien de afuera usa. Los de salida (driven) son lo que la aplicación necesita y alguien de afuera implementa."
+autoria: cockburn-actores
+preguntas:
+  - pregunta: "¿Qué describe un puerto de entrada?"
+    opciones:
+      - texto: "Lo que la aplicación ofrece: las operaciones que alguien de afuera le puede pedir."
+        bien: true
+      - texto: "Lo que la aplicación necesita de la base."
+      - texto: "El puerto TCP donde escucha el servidor."
+    explica: "Es el lado «driving»: el actor externo maneja la aplicación a través de él."
+  - pregunta: "¿Quién implementa un puerto de salida?"
+    opciones:
+      - texto: "Un adaptador de afuera, como el repositorio de PostgreSQL."
+        bien: true
+      - texto: "El caso de uso."
+      - texto: "El controlador HTTP."
+    explica: "La aplicación define el puerto de salida y lo usa; el adaptador lo implementa."
+  - pregunta: "¿Quién implementa un puerto de entrada?"
+    opciones:
+      - texto: "La propia aplicación (normalmente, los casos de uso)."
+        bien: true
+      - texto: "El adaptador de la base de datos."
+      - texto: "Nadie: es solo documentación."
+    explica: "El adaptador de entrada (por ejemplo, el controlador) lo usa; la aplicación lo implementa."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En Clean, `aplicacion/puertos.ts` tenía todo mezclado: `RepositorioDePedidos` (que la aplicación usa) al lado de lo que la aplicación ofrece al controlador (que muchas veces ni tenía interfaz). Al leer el archivo no se sabía qué conversación empezaba afuera y cuál adentro.
+
+## La idea
+
+Hexagonal separa los puertos por **quién empieza la conversación**:
+
+- **Puertos de entrada** (*driving*, conductores): lo que la aplicación **ofrece**. Alguien de afuera los **usa**; la aplicación los **implementa**.
+- **Puertos de salida** (*driven*, conducidos): lo que la aplicación **necesita**. La aplicación los **usa**; alguien de afuera los **implementa**.
+
+<Pizarra
+  titulo="Quién usa y quién implementa cada puerto"
+  alto={300}
+  vistas={[
+    { id: 'in', nombre: 'Entrada (driving)', texto: 'El controlador <strong>usa</strong> el puerto de entrada; el caso de uso lo <strong>implementa</strong>. La conversación empieza afuera.' },
+    { id: 'out', nombre: 'Salida (driven)', texto: 'El caso de uso <strong>usa</strong> el puerto de salida; el adaptador de PostgreSQL lo <strong>implementa</strong>. La conversación empieza adentro.' },
+  ]}
+  cajas={[
+    { id: 'hx', x: 190, y: 10, w: 420, h: 280, forma: 'hexagono', nombre: 'La aplicación', color: 'lima' },
+    { id: 'pe', x: 218, y: 124, w: 170, h: 58, nombre: 'GestionarPedidos', sub: 'puerto de entrada', color: 'lima' },
+    { id: 'ps', x: 396, y: 124, w: 196, h: 58, nombre: 'RepositorioDePedidos', sub: 'puerto de salida', color: 'lima' },
+    { id: 'cu', x: 315, y: 210, w: 170, h: 50, nombre: 'CancelarPedido', color: 'lima' },
+    { id: 'ctl', x: 10, y: 124, w: 165, h: 58, nombre: 'Controlador', sub: 'adaptador de entrada', color: 'azul' },
+    { id: 'pg', x: 625, y: 124, w: 165, h: 58, nombre: 'Repo Postgres', sub: 'adaptador de salida', color: 'rosa' },
+  ]}
+  flechas={[
+    { de: 'ctl', a: 'pe', vistas: ['in'] },
+    { de: 'cu', a: 'pe', color: 'ok', vistas: ['in'] },
+    { de: 'cu', a: 'ps', vistas: ['out'] },
+    { de: 'pg', a: 'ps', color: 'ok', vistas: ['out'] },
+  ]}
+  textos={[{ x: 20, y: 290, t: 'flecha blanca: usa', color: 'texto', mano: true }, { x: 780, y: 290, t: 'flecha verde: implementa', color: 'ok', mano: true, ancla: 'end' }]}
+/>
+
+### Las dependencias, en los dos casos
+
+En los dos casos **la flecha de dependencia apunta hacia adentro**:
+
+- El controlador depende del puerto de entrada (lo importa para llamarlo).
+- El adaptador de PostgreSQL depende del puerto de salida (lo importa para implementarlo).
+
+Lo que cambia es el **sentido de la llamada**: a la izquierda, de afuera hacia adentro; a la derecha, de adentro hacia afuera.
+
+### En el sistema de pedidos
+
+| Puerto | Tipo | Lo usa | Lo implementa |
+| --- | --- | --- | --- |
+| `GestionarPedidos` | Entrada | Controlador HTTP, CLI, pruebas | Casos de uso |
+| `ConsultarPedidos` | Entrada | Controlador HTTP, pruebas | Casos de uso de lectura |
+| `RepositorioDePedidos` | Salida | Casos de uso | PostgreSQL, en memoria |
+| `Cobrador` | Salida | `RealizarPedido` | Pasarela real, simulada |
+| `Notificador` | Salida | Casos de uso | Correo, consola |
+
+## En el código
+
+```ts title="puertos/entrada/gestionar-pedidos.ts"
+// Lo que la aplicación ofrece. Lo implementan los casos de uso.
+export interface GestionarPedidos {
+  realizar(peticion: PeticionRealizar): Promise<{ pedidoId: string; totalCentavos: number }>;
+  cancelar(pedidoId: string, clienteId: string): Promise<void>;
+}
+```
+
+```ts title="puertos/salida/repositorio-de-pedidos.ts"
+// Lo que la aplicación necesita. Lo implementan los adaptadores.
+export interface RepositorioDePedidos {
+  buscarPorId(id: string): Promise<Pedido | null>;
+  guardar(pedido: Pedido): Promise<void>;
+}
+```
+
+<Ojo>
+  - **«Entrada» y «salida» no hablan de datos**, sino de quién empieza la conversación. Un puerto de salida también devuelve datos (`buscarPorId`).
+  - **Las dependencias apuntan hacia adentro en los dos lados.** Lo que se invierte en la salida es la llamada, no la dependencia.
+</Ojo>
+
+<Resumen>
+  - **Entrada (driving):** lo que la aplicación **ofrece**; lo usa un adaptador, lo implementa la aplicación.
+  - **Salida (driven):** lo que la aplicación **necesita**; lo usa la aplicación, lo implementa un adaptador.
+  - La diferencia es **quién empieza la conversación**.
+  - En los dos lados, **las dependencias apuntan hacia adentro**.
+</Resumen>

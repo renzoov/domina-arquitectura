@@ -1,0 +1,94 @@
+---
+minutos: 6
+resumen: "Para probar los servicios de aplicación, cada interfaz del núcleo tiene un doble: repositorios en memoria, distancias fijas y un reloj fijo. Viven junto a las pruebas del núcleo y cumplen el mismo contrato que la infraestructura real."
+preguntas:
+  - pregunta: "¿Dónde viven los dobles de las interfaces del núcleo?"
+    opciones:
+      - texto: "Junto a las pruebas del núcleo, sin dependencias técnicas."
+        bien: true
+      - texto: "En la infraestructura de producción."
+      - texto: "En el modelo de dominio."
+    explica: "Así el núcleo se prueba solo, sin instalar Drizzle ni la API de mapas."
+  - pregunta: "¿Qué tipo de doble conviene para Distancias?"
+    opciones:
+      - texto: "Uno fijo y configurable: devuelve los kilómetros que la prueba le indique."
+        bien: true
+      - texto: "Uno que llame a la API real."
+      - texto: "Un mock que verifique cada llamada."
+    explica: "La prueba controla el dato y comprueba el efecto en el envío."
+  - pregunta: "¿Cómo te aseguras de que el doble se parece a la implementación real?"
+    opciones:
+      - texto: "Con pruebas de contrato que corren contra los dos."
+        bien: true
+      - texto: "Copiando el código de la real."
+      - texto: "No hace falta."
+    explica: "Si el doble se comporta distinto, las pruebas del núcleo mienten."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+`RealizarPedido` necesita cuatro interfaces. Para probarlo, ¿armas cuatro *mocks* con `vi.fn()` en cada prueba? Las pruebas se llenan de configuración y quedan atadas a cada llamada interna.
+
+## La idea
+
+Cada interfaz del núcleo tiene un **doble con estado**, escrito una vez y reutilizado:
+
+| Interfaz | Doble | Cómo se usa |
+| --- | --- | --- |
+| `RepositorioDePedidos` | `PedidosEnMemoria` | Guarda y devuelve copias |
+| `RepositorioDeCupones` | `CuponesEnMemoria` | Se carga con cupones y cuenta usos de verdad |
+| `Distancias` | `DistanciasFijas` | Devuelve los km que la prueba pida |
+| `Reloj` | `RelojFijo` | Una fecha fija |
+
+<Recorrido
+  titulo="Una prueba con dobles: cupón usado dos veces"
+  cajas={[
+    { id: 't', nombre: 'La prueba', color: 'amarillo', sub: 'Vitest' },
+    { id: 'sa', nombre: 'RealizarPedido', color: 'lima', sub: 'real' },
+    { id: 'cu', nombre: 'Cupones', color: 'gris', sub: 'doble en memoria' },
+  ]}
+  pasos={[
+    { en: 't', texto: 'Prepara la aplicación con dobles y carga el cupón <code>HOLA5</code>.' },
+    { en: 'sa', marca: '1.º pedido', texto: 'Primer pedido con el cupón: se aplica el descuento.' },
+    { en: 'cu', marca: 'usos: 1', texto: 'El doble registra el uso, igual que la tabla real.' },
+    { en: 'sa', ficha: 'error', marca: '2.º pedido', texto: 'Segundo pedido con el mismo cupón: <code>CuponRechazado(&quot;ya_usado&quot;)</code>.' },
+    { en: 't', ficha: 'respuesta', marca: '✓', texto: 'La prueba comprueba el error. Ningún <code>vi.fn()</code>, ninguna base.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="nucleo/pruebas/dobles/cupones-en-memoria.ts"
+export class CuponesEnMemoria implements RepositorioDeCupones {
+  private readonly cupones = new Map<string, Cupon>();
+  private readonly usos: { codigo: string; clienteId: string }[] = [];
+
+  con(...cs: Cupon[]) { cs.forEach((c) => this.cupones.set(c.codigo, c)); return this; }
+  async buscar(codigo: string) { return this.cupones.get(codigo) ?? null; }
+  async usosDe(codigo: string, clienteId: string) { return this.usos.filter((u) => u.codigo === codigo && u.clienteId === clienteId).length; }
+  async registrarUso(codigo: string, clienteId: string) { this.usos.push({ codigo, clienteId }); }
+}
+```
+
+```ts title="nucleo/pruebas/realizar-pedido.test.ts"
+it('no deja usar el mismo cupón dos veces', async () => {
+  const { realizar } = prepararNucleo({ cupones: new CuponesEnMemoria().con(hola5) });
+  await realizar.ejecutar(unPedido({ cupon: 'HOLA5' }));
+  await expect(realizar.ejecutar(unPedido({ cupon: 'HOLA5' }))).rejects.toThrow(new CuponRechazado('ya_usado'));
+});
+```
+
+<Ojo>
+  - **Los dobles con estado envejecen mejor que los *mocks*:** no dependen del orden de las llamadas.
+  - **Corre las pruebas de contrato** contra `CuponesEnMemoria` y `RepositorioDeCuponesDrizzle`, como viste en Hexagonal.
+</Ojo>
+
+<Resumen>
+  - Cada interfaz del núcleo tiene un **doble con estado**.
+  - Los dobles viven **con las pruebas del núcleo**, sin dependencias técnicas.
+  - Las pruebas quedan **cortas y legibles**.
+  - Las **pruebas de contrato** mantienen al doble fiel a la implementación real.
+</Resumen>

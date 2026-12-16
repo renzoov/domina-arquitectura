@@ -1,0 +1,109 @@
+---
+minutos: 6
+resumen: "El arranque lee la configuración y decide qué adaptador conectar a cada puerto: reales en producción, simulados en desarrollo, en memoria en las pruebas. Un solo archivo concentra todas esas decisiones."
+preguntas:
+  - pregunta: "¿Dónde se decide qué adaptador usar en cada entorno?"
+    opciones:
+      - texto: "En el arranque, a partir de la configuración."
+        bien: true
+      - texto: "En cada caso de uso con un if."
+      - texto: "En la entidad Pedido."
+    explica: "Concentrar la decisión en el arranque evita que la aplicación conozca los entornos."
+  - pregunta: "¿Qué debería pasar si en producción falta la clave de la pasarela?"
+    opciones:
+      - texto: "El arranque debe fallar al iniciar, en lugar de usar el cobrador simulado en silencio."
+        bien: true
+      - texto: "Usar el simulado."
+      - texto: "Cobrar sin clave."
+    explica: "Un simulado en producción sería un error grave y silencioso. Mejor fallar rápido."
+  - pregunta: "¿Qué ventaja tiene que el arranque arme todo en un solo lugar?"
+    opciones:
+      - texto: "Que se ve de un vistazo qué adaptador va con cada puerto en cada entorno."
+        bien: true
+      - texto: "Que el programa corre más rápido."
+      - texto: "Que no hacen falta pruebas."
+    explica: "Es el único lugar que conoce las clases concretas. Leerlo te dice cómo está armado el sistema."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Ya tienes varios adaptadores por puerto: PostgreSQL y memoria, pasarela real y simulada, correo y consola. Si la elección se reparte por el código («si estamos en desarrollo, usa la consola»), la aplicación termina sabiendo en qué entorno corre, y nadie sabe con certeza qué está conectado en producción.
+
+## La idea
+
+**El arranque** lee la configuración y elige el adaptador de cada puerto. Es el **único lugar** que conoce los entornos y las clases concretas.
+
+<Pizarra
+  titulo="El mismo puerto, otro adaptador en cada entorno"
+  alto={290}
+  vistas={[
+    { id: 'prod', nombre: 'Producción', texto: 'Todo real. Si falta una clave, el arranque <strong>falla</strong> en vez de usar un simulado.' },
+    { id: 'dev', nombre: 'Desarrollo', texto: 'Base real en un contenedor, pagos simulados y avisos por consola.' },
+    { id: 'test', nombre: 'Pruebas', texto: 'Todo en memoria o simulado. Sin red ni disco.' },
+  ]}
+  cajas={[
+    { id: 'p1', x: 30, y: 30, w: 230, h: 50, nombre: 'RepositorioDePedidos', color: 'lima' },
+    { id: 'p2', x: 30, y: 120, w: 230, h: 50, nombre: 'Cobrador', color: 'lima' },
+    { id: 'p3', x: 30, y: 210, w: 230, h: 50, nombre: 'Notificador', color: 'lima' },
+    { id: 'a1', x: 500, y: 30, w: 270, h: 50, nombre: 'PostgreSQL', color: 'rosa', vistas: ['prod', 'dev'] },
+    { id: 'a2', x: 500, y: 120, w: 270, h: 50, nombre: 'Pasarela real', color: 'rosa', vistas: ['prod'] },
+    { id: 'a3', x: 500, y: 210, w: 270, h: 50, nombre: 'Correo + push', color: 'rosa', vistas: ['prod'] },
+    { id: 'b2', x: 500, y: 120, w: 270, h: 50, nombre: 'Cobrador simulado', color: 'gris', vistas: ['dev', 'test'] },
+    { id: 'b3', x: 500, y: 210, w: 270, h: 50, nombre: 'Por consola', color: 'gris', vistas: ['dev'] },
+    { id: 'c1', x: 500, y: 30, w: 270, h: 50, nombre: 'En memoria', color: 'gris', vistas: ['test'] },
+    { id: 'c3', x: 500, y: 210, w: 270, h: 50, nombre: 'Espía', color: 'gris', vistas: ['test'] },
+  ]}
+  flechas={[
+    { de: 'a1', a: 'p1', color: 'ok', vistas: ['prod', 'dev'] }, { de: 'a2', a: 'p2', color: 'ok', vistas: ['prod'] }, { de: 'a3', a: 'p3', color: 'ok', vistas: ['prod'] },
+    { de: 'b2', a: 'p2', color: 'ok', vistas: ['dev', 'test'] }, { de: 'b3', a: 'p3', color: 'ok', vistas: ['dev'] },
+    { de: 'c1', a: 'p1', color: 'ok', vistas: ['test'] }, { de: 'c3', a: 'p3', color: 'ok', vistas: ['test'] },
+  ]}
+/>
+
+### Reglas del arranque
+
+1. **Lee y valida la configuración** al empezar (lo viste en Clean con Zod).
+2. **Elige cada adaptador** con una función pequeña por puerto.
+3. **Falla rápido** si producción no tiene lo que necesita. Nunca caigas en silencio a un simulado.
+4. **Nada de entornos dentro de `aplicacion/`.**
+
+## En el código
+
+```ts title="arranque/elegir-adaptadores.ts"
+export function elegirCobrador(config: Config): Cobrador {
+  if (config.PAGOS === 'real') return new CobradorDeLaPasarela(config.PAGOS_CLAVE);
+  if (config.ENTORNO === 'produccion') throw new Error('En producción el cobrador debe ser real');
+  return new CobradorSimulado();
+}
+
+export function elegirNotificador(config: Config): Notificador {
+  if (config.ENTORNO !== 'produccion') return new NotificadorPorConsola();
+  return new RepartidorDeAvisos([new NotificadorPorCorreo(config.SMTP_URL), new NotificadorPush(config.FCM_CLAVE)]);
+}
+```
+
+```ts title="arranque/armar-aplicacion.ts"
+export function armarAplicacion(config: Config) {
+  const pedidos = new RepositorioDePedidosPostgres(conectar(config.DATABASE_URL));
+  const gestionar = new GestionDePedidos(
+    new RealizarPedido(/* … */ pedidos, elegirCobrador(config)),
+    new CancelarPedido(pedidos, elegirNotificador(config)),
+  );
+  return { gestionar };
+}
+```
+
+<Ojo>
+  - **Un `if (process.env.NODE_ENV)` en un caso de uso** es la señal de que la elección se escapó del arranque.
+  - **Registra al iniciar qué adaptador se eligió para cada puerto.** En un incidente, es lo primero que querrás saber.
+</Ojo>
+
+<Resumen>
+  - **El arranque** elige el adaptador de cada puerto según la configuración.
+  - Es el **único lugar** que conoce entornos y clases concretas.
+  - En producción, **falla rápido** si falta algo; nunca uses un simulado en silencio.
+  - La aplicación **no sabe** en qué entorno corre.
+</Resumen>

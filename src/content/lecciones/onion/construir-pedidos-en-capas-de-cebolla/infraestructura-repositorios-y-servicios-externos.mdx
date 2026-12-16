@@ -1,0 +1,100 @@
+---
+minutos: 6
+resumen: "En el borde, la infraestructura implementa las interfaces del núcleo: repositorios de pedidos y cupones con Drizzle, y distancias con una API de mapas. Importan el núcleo; el núcleo no los conoce."
+preguntas:
+  - pregunta: "¿Qué importa RepositorioDeCuponesDrizzle?"
+    opciones:
+      - texto: "La interfaz y los tipos de @pedidos/nucleo, además de Drizzle."
+        bien: true
+      - texto: "Nada del núcleo."
+      - texto: "Los controladores."
+    explica: "La flecha va del borde al núcleo: el adaptador importa la interfaz para implementarla."
+  - pregunta: "¿Cómo se cuentan los usos de un cupón?"
+    opciones:
+      - texto: "El adaptador hace una consulta (count) sobre la tabla de usos y devuelve un número."
+        bien: true
+      - texto: "El validador recorre todos los pedidos."
+      - texto: "El cliente lo informa."
+    explica: "Es trabajo de infraestructura: el núcleo solo recibe un número."
+  - pregunta: "¿Qué hace DistanciasPorMapas si la API no responde?"
+    opciones:
+      - texto: "Usa un respaldo (por ejemplo, la distancia en línea recta multiplicada por un factor) o lanza un error propio del núcleo."
+        bien: true
+      - texto: "Devuelve cero sin avisar."
+      - texto: "Bloquea el servidor."
+    explica: "Un cero silencioso daría envíos gratis. El adaptador debe fallar de forma explícita o usar un respaldo acordado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El núcleo define `RepositorioDeCupones` y `Distancias`, pero no hace nada con ellas. Alguien tiene que hablar con PostgreSQL y con la API de mapas, y traducir sus formatos. Y tiene que hacerlo **sin** que el núcleo se entere.
+
+## La idea
+
+La **infraestructura** está en el borde e **implementa** las interfaces del núcleo:
+
+<Pizarra
+  titulo="La infraestructura implementa, el núcleo define"
+  alto={320}
+  pista="Toca cada implementación."
+  cajas={[
+    { id: 'nu', x: 20, y: 20, w: 330, h: 280, forma: 'grupo', nombre: '@pedidos/nucleo', color: 'lima' },
+    { id: 'i1', x: 40, y: 60, w: 290, h: 50, nombre: 'RepositorioDePedidos', color: 'amarillo' },
+    { id: 'i2', x: 40, y: 130, w: 290, h: 50, nombre: 'RepositorioDeCupones', color: 'amarillo' },
+    { id: 'i3', x: 40, y: 200, w: 290, h: 50, nombre: 'Distancias', color: 'amarillo' },
+    { id: 'b1', x: 430, y: 60, w: 350, h: 50, nombre: 'RepositorioDePedidosDrizzle', color: 'rosa', info: 'Guarda el pedido con sus líneas, envío y descuento en una transacción.' },
+    { id: 'b2', x: 430, y: 130, w: 350, h: 50, nombre: 'RepositorioDeCuponesDrizzle', color: 'rosa', info: 'Busca cupones y cuenta usos con <code>count(*)</code> en <code>usos_de_cupon</code>.' },
+    { id: 'b3', x: 430, y: 200, w: 350, h: 50, nombre: 'DistanciasPorMapas', color: 'rosa', info: 'Llama a la API de mapas con tiempo de espera; traduce metros a kilómetros.' },
+  ]}
+  flechas={[{ de: 'b1', a: 'i1', color: 'ok' }, { de: 'b2', a: 'i2', color: 'ok' }, { de: 'b3', a: 'i3', color: 'ok' }]}
+  textos={[{ x: 590, y: 290, t: 'el borde importa al núcleo', mano: true, color: 'ok', ancla: 'middle' }]}
+/>
+
+### Lo que hace la infraestructura
+
+- **Traduce** entre las entidades del núcleo y las filas, y entre los formatos del proveedor y los tipos del núcleo.
+- **Maneja lo técnico**: transacciones, tiempos de espera, reintentos.
+- **No decide reglas**: contar usos sí; decidir si el cupón vale, no.
+
+## En el código
+
+```ts title="api/src/infraestructura/repositorio-de-cupones-drizzle.ts"
+import type { RepositorioDeCupones } from '@pedidos/nucleo';
+import { Cupon, Dinero } from '@pedidos/nucleo';
+import { and, count, eq } from 'drizzle-orm';
+import { cupones, usosDeCupon } from './esquema';
+
+export class RepositorioDeCuponesDrizzle implements RepositorioDeCupones {
+  constructor(private readonly db: Db) {}
+
+  async buscar(codigo: string) {
+    const [f] = await this.db.select().from(cupones).where(eq(cupones.codigo, codigo));
+    return f ? Cupon.crear({ codigo: f.codigo, descuento: Dinero.centavos(f.descuentoCentavos), minimo: Dinero.centavos(f.minimoCentavos), venceEl: f.venceEl }) : null;
+  }
+
+  async usosDe(codigo: string, clienteId: string) {
+    const [{ n }] = await this.db.select({ n: count() }).from(usosDeCupon)
+      .where(and(eq(usosDeCupon.codigo, codigo), eq(usosDeCupon.clienteId, clienteId)));
+    return n;
+  }
+
+  async registrarUso(codigo: string, clienteId: string, pedidoId: string) {
+    await this.db.insert(usosDeCupon).values({ codigo, clienteId, pedidoId });
+  }
+}
+```
+
+<Ojo>
+  - **Una restricción única en la base** (`codigo + cliente_id`) protege la regla «una vez» incluso si dos pedidos llegan a la vez. La regla está en el dominio; la base agrega una red de seguridad.
+  - **Nunca devuelvas un cero silencioso** si la API de mapas falla: serían envíos gratis.
+</Ojo>
+
+<Resumen>
+  - La **infraestructura** implementa las interfaces del núcleo.
+  - **Importa el núcleo**; el núcleo no la conoce.
+  - Traduce formatos y maneja lo técnico; **no decide reglas**.
+  - La base puede agregar **restricciones** como red de seguridad.
+</Resumen>

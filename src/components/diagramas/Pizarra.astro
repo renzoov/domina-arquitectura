@@ -6,7 +6,7 @@
 //   · `encontrar` → ejercicio: tocar la flecha (o caja) correcta; las demás dicen por qué no.
 // Al tocar una caja con explicación, se resaltan sus flechas.
 type Color = 'naranja' | 'azul' | 'lima' | 'rosa' | 'amarillo' | 'mal' | 'ok' | 'texto' | 'gris';
-type Forma = 'caja' | 'cilindro' | 'nota' | 'grupo' | 'persona';
+type Forma = 'caja' | 'cilindro' | 'nota' | 'grupo' | 'persona' | 'hexagono';
 interface Caja {
   id: string; x: number; y: number; w: number; h: number; nombre: string; sub?: string;
   lineas?: string[]; color?: Color; forma?: Forma; info?: string; vistas?: string[]; grueso?: boolean; correcta?: boolean;
@@ -72,7 +72,7 @@ const lineas = flechas.map((f, i) => {
 const interactivo = cajas.some((c) => c.info) || flechas.some((f) => f.info) || !!encontrar;
 const textoPista = pista ?? (encontrar ? encontrar.pregunta : cajas.some((c) => c.info) ? 'Toca una caja para ver qué hace.' : flechas.some((f) => f.info) ? 'Toca una flecha para ver qué significa.' : '');
 const descripcion = desc ?? [
-  ...cajas.filter((c) => c.forma !== 'grupo').map((c) => `${c.nombre}${c.sub ? ` (${c.sub})` : ''}.`),
+  ...cajas.filter((c) => c.forma !== 'grupo' && c.forma !== 'hexagono').map((c) => `${c.nombre}${c.sub ? ` (${c.sub})` : ''}.`),
   ...flechas.filter((f) => f.de && f.a).map((f) => `${porId[f.de!]?.nombre} → ${porId[f.a!]?.nombre}${f.texto ? `: ${f.texto}` : ''}.`),
 ].join(' ');
 const COLORES: Color[] = ['texto', 'lima', 'mal', 'azul', 'naranja', 'rosa', 'amarillo', 'ok', 'gris'];
@@ -96,6 +96,17 @@ const COLORES: Color[] = ['texto', 'lima', 'mal', 'azul', 'naranja', 'rosa', 'am
         ))}
       </defs>
 
+      {cajas.filter((c) => c.forma === 'hexagono').map((c) => {
+        const m = c.w * 0.22;
+        const p = [[c.x + m, c.y], [c.x + c.w - m, c.y], [c.x + c.w, c.y + c.h / 2], [c.x + c.w - m, c.y + c.h], [c.x + m, c.y + c.h], [c.x, c.y + c.h / 2]].map((q) => q.join(',')).join(' ');
+        return (
+          <g class={`hexagono ${oculto(c.vistas)}`} data-vistas={enVista(c.vistas)} style={`--k:${COL[c.color ?? 'lima']}`}>
+            <polygon points={p} />
+            <text class="hex-t" x={c.x + c.w / 2} y={c.y + 26} text-anchor="middle">{c.nombre}</text>
+            {c.sub && <text class="sub" x={c.x + c.w / 2} y={c.y + 43} text-anchor="middle">{c.sub}</text>}
+          </g>
+        );
+      })}
       {cajas.filter((c) => c.forma === 'grupo').map((c) => (
         <g class={`grupo ${oculto(c.vistas)}`} data-vistas={enVista(c.vistas)} style={`--k:${COL[c.color ?? 'gris']}`}>
           <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="14" />
@@ -117,7 +128,7 @@ const COLORES: Color[] = ['texto', 'lima', 'mal', 'azul', 'naranja', 'rosa', 'am
         </g>
       ))}
 
-      {cajas.filter((c) => c.forma !== 'grupo').map((c) => {
+      {cajas.filter((c) => c.forma !== 'grupo' && c.forma !== 'hexagono').map((c) => {
         const k = COL[c.color ?? 'azul'];
         const forma = c.forma ?? 'caja';
         const conLineas = c.lineas?.length ?? 0;
@@ -253,6 +264,8 @@ const COLORES: Color[] = ['texto', 'lima', 'mal', 'azul', 'naranja', 'rosa', 'am
   .oscuro { fill: #151515 !important; }
   .grupo rect { fill: none; stroke: var(--k); stroke-width: 2; stroke-dasharray: 8 6; }
   .grupo-t { font: 700 16px var(--fuente-titulo); fill: var(--k); }
+  .hexagono polygon { fill: color-mix(in srgb, var(--k) 7%, transparent); stroke: var(--k); stroke-width: 2.5; stroke-linejoin: round; }
+  .hexagono .hex-t { font: 700 18px var(--fuente-titulo); fill: var(--k); }
   .linea { fill: none; stroke: var(--k); stroke-width: 2.4; }
   .t-datos .linea, .t-mal .linea { stroke-dasharray: 7 5; }
   .toque { fill: none; stroke: transparent; stroke-width: 18; }

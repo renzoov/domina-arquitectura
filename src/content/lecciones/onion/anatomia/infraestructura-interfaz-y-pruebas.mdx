@@ -1,0 +1,75 @@
+---
+minutos: 6
+resumen: "En el anillo de afuera, Palermo pone juntas tres cosas: la infraestructura, la interfaz de usuario y las pruebas. Las tres dependen del núcleo y ninguna es el centro de nada."
+autoria: palermo-onion
+preguntas:
+  - pregunta: "¿Qué tres cosas pone Palermo en el anillo exterior?"
+    opciones:
+      - texto: "La interfaz de usuario, la infraestructura y las pruebas."
+        bien: true
+      - texto: "El dominio, los servicios y la base."
+      - texto: "Solo la base de datos."
+    explica: "Las tres son externas al núcleo y dependen de él."
+  - pregunta: "¿Por qué las pruebas están en el borde?"
+    opciones:
+      - texto: "Porque usan el núcleo desde afuera, igual que la interfaz."
+        bien: true
+      - texto: "Porque son menos importantes."
+      - texto: "Porque Palermo no las usaba."
+    explica: "Es la misma idea que el actor «pruebas» de Hexagonal."
+  - pregunta: "¿Qué dice Palermo de la base de datos?"
+    opciones:
+      - texto: "Que no es el centro: es externa."
+        bien: true
+      - texto: "Que es el centro de la aplicación."
+      - texto: "Que debe estar en el modelo de dominio."
+    explica: "Es una de sus frases más citadas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import AnillosOnion from '../../../../components/diagramas/AnillosOnion.astro';
+
+## El problema
+
+En N-capas, la interfaz está arriba y la base abajo: parecen cosas opuestas. Y las pruebas ni aparecen en el dibujo. Eso lleva a tratarlas distinto: la base es «el fundamento», la interfaz «lo de arriba» y las pruebas «algo aparte».
+
+## La idea
+
+Palermo pone las tres **en el mismo anillo**, el de afuera: **interfaz de usuario, infraestructura y pruebas**. Las tres hacen lo mismo: **usan el núcleo desde afuera** o **implementan sus interfaces**. Y lo dice sin rodeos: la base de datos **no es el centro**; es externa.
+
+<AnillosOnion resaltar="borde" titulo="El borde: interfaz, infraestructura y pruebas" />
+
+### Qué hay en el borde del sistema de pedidos
+
+| Parte del borde | Qué hace | Ejemplos |
+| --- | --- | --- |
+| Interfaz | Usa los servicios de aplicación | Rutas de Hono, CLI |
+| Infraestructura | Implementa las interfaces del núcleo | Repositorios con Drizzle, distancias con la API de mapas |
+| Pruebas | Usan el núcleo con dobles | Vitest, repositorios en memoria |
+| Composición | Arma todo al arrancar | `main.ts` |
+
+### Por qué juntas
+
+Porque **ninguna es más central que otra**. Cambiar Hono por otro framework, Drizzle por otro ORM o Vitest por otro runner no toca el núcleo. Es la misma idea que los dos lados del hexágono, dibujada como un anillo.
+
+## En el código
+
+```arbol title="El borde, en carpetas"
+borde/
+  interfaz/          rutas-hono.ts  cli.ts
+  infraestructura/   repositorio-de-pedidos-drizzle.ts  distancias-por-mapas.ts
+  main.ts
+pruebas/             realizar-pedido.test.ts  dobles/
+```
+
+<Ojo>
+  - **«Infraestructura» no es un cajón de sastre.** Si aparece una regla del negocio ahí, sácala al núcleo.
+  - **Las pruebas no deben depender de la infraestructura real** salvo las de integración, que prueban justamente eso.
+</Ojo>
+
+<Resumen>
+  - El anillo de afuera junta **interfaz, infraestructura y pruebas**.
+  - Las tres **dependen del núcleo**; ninguna es el centro.
+  - **La base de datos es externa**, como la web.
+  - Es la misma idea que los **dos lados** del hexágono.
+</Resumen>

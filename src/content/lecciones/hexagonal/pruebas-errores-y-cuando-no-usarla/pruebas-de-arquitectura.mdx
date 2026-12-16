@@ -1,0 +1,100 @@
+---
+minutos: 6
+resumen: "La frontera del hexágono se escribe como reglas de dependency-cruiser: la aplicación no importa adaptadores ni librerías técnicas, y los adaptadores no se importan entre sí. Corre en cada cambio."
+preguntas:
+  - pregunta: "¿Qué regla protege el centro del hexágono?"
+    opciones:
+      - texto: "Nada dentro de aplicacion/ puede importar adaptadores/ ni librerías técnicas como express, hono o drizzle."
+        bien: true
+      - texto: "Los adaptadores no pueden importar la aplicación."
+      - texto: "Nadie puede importar el dominio."
+    explica: "Es la regla esencial: todo apunta hacia adentro, nada sale del hexágono."
+  - pregunta: "¿Por qué prohibir que un adaptador importe a otro?"
+    opciones:
+      - texto: "Para que cada adaptador se pueda cambiar solo, sin arrastrar a los demás."
+        bien: true
+      - texto: "Porque es más lento."
+      - texto: "Porque TypeScript no lo permite."
+    explica: "Si el adaptador HTTP importa el de PostgreSQL, cambiar la base obliga a tocar la web."
+  - pregunta: "¿Quién es el único que puede importar todo?"
+    opciones:
+      - texto: "El arranque (arranque/ o main.ts)."
+        bien: true
+      - texto: "El dominio."
+      - texto: "Cualquier adaptador."
+    explica: "El arranque conecta las piezas. Por eso nadie lo importa a él y él puede importar a todos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La frontera del hexágono se rompe con **una sola línea**: un `import { Context } from 'hono'` en un caso de uso, «solo para tipar algo». Nadie lo nota en la revisión. Seis meses después, cambiar de framework ya no es «un adaptador y una línea».
+
+## La idea
+
+Escribes la frontera como **reglas automáticas**, igual que en N-capas y en Clean, con dependency-cruiser. Lo que cambia es **qué se prohíbe**:
+
+<Pizarra
+  titulo="Las reglas del hexágono"
+  alto={310}
+  encontrar={{ pregunta: 'Toca la flecha que rompe la frontera del hexágono.', bien: '¡Exacto! Un caso de uso que importa Hono saca la aplicación de su frontera. La regla lo detecta.', mal: 'Esa dependencia está permitida: apunta hacia adentro o la hace el arranque.' }}
+  cajas={[
+    { id: 'hx', x: 250, y: 20, w: 300, h: 230, forma: 'hexagono', nombre: 'aplicacion/', color: 'lima' },
+    { id: 'cu', x: 320, y: 110, w: 160, h: 50, nombre: 'Casos de uso', color: 'lima' },
+    { id: 'pri', x: 20, y: 110, w: 170, h: 50, nombre: 'conductores/', color: 'azul' },
+    { id: 'sec', x: 610, y: 110, w: 170, h: 50, nombre: 'conducidos/', color: 'rosa' },
+    { id: 'hono', x: 20, y: 20, w: 170, h: 50, nombre: 'hono', sub: 'librería', color: 'gris' },
+    { id: 'main', x: 320, y: 265, w: 160, h: 40, nombre: 'arranque/', color: 'amarillo' },
+  ]}
+  flechas={[
+    { de: 'pri', a: 'cu', correcta: false },
+    { de: 'sec', a: 'cu', color: 'ok', correcta: false },
+    { de: 'cu', a: 'hono', tipo: 'mal', color: 'mal', correcta: true },
+    { de: 'main', a: 'pri', tipo: 'datos', correcta: false },
+    { de: 'main', a: 'sec', tipo: 'datos', correcta: false },
+  ]}
+/>
+
+### Las cinco reglas
+
+1. **`aplicacion/` no importa `adaptadores/`** ni `arranque/`.
+2. **`aplicacion/` no importa librerías técnicas** (`express`, `hono`, `drizzle-orm`, `pg`, SDKs).
+3. **Un adaptador no importa a otro** (`conductores/` ↔ `conducidos/`, y entre carpetas del mismo lado).
+4. **Nadie importa `arranque/`.**
+5. **Sin ciclos.**
+
+## En el código
+
+```js title=".dependency-cruiser.cjs"
+module.exports = {
+  forbidden: [
+    { name: 'aplicacion-no-sale', severity: 'error',
+      from: { path: '^src/aplicacion' }, to: { path: '^src/(adaptadores|arranque)' } },
+    { name: 'aplicacion-sin-librerias-tecnicas', severity: 'error',
+      from: { path: '^src/aplicacion' }, to: { dependencyTypes: ['npm'] } },
+    { name: 'adaptadores-independientes', severity: 'error',
+      from: { path: '^src/adaptadores/([^/]+)/([^/]+)' }, to: { path: '^src/adaptadores/', pathNot: '^src/adaptadores/$1/$2' } },
+    { name: 'nadie-importa-el-arranque', severity: 'error',
+      from: { pathNot: '^src/arranque' }, to: { path: '^src/arranque' } },
+    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
+  ],
+};
+```
+
+```json title="package.json"
+{ "scripts": { "arquitectura": "depcruise src --config .dependency-cruiser.cjs" } }
+```
+
+<Ojo>
+  - **«Sin librerías npm» en la aplicación es estricto a propósito.** Si necesitas una librería pura (por ejemplo, para fechas), agrégala como excepción con nombre.
+  - **Corre la regla en la integración continua**, no solo en tu máquina.
+</Ojo>
+
+<Resumen>
+  - La frontera del hexágono se escribe como **reglas de dependency-cruiser**.
+  - La aplicación **no importa adaptadores ni librerías técnicas**.
+  - Los adaptadores **no se importan entre sí**.
+  - Solo el **arranque** importa a todos, y nadie lo importa a él.
+</Resumen>

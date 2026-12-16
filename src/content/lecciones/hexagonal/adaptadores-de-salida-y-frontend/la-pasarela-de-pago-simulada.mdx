@@ -1,0 +1,107 @@
+---
+minutos: 6
+resumen: "El puerto Cobrador tiene un adaptador real que habla con la pasarela y uno simulado que aprueba o rechaza según se configure. Con el simulado pruebas el pago rechazado sin tarjetas de verdad."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene un cobrador simulado configurable?"
+    opciones:
+      - texto: "Permite probar el pago aprobado, el rechazado y los fondos insuficientes sin tocar la pasarela real."
+        bien: true
+      - texto: "Cobra más barato."
+      - texto: "Evita escribir el adaptador real."
+    explica: "Los casos raros (rechazos, errores) son los más difíciles de provocar con la pasarela real."
+  - pregunta: "¿Qué hace el adaptador real cuando la pasarela responde con su propio código de rechazo?"
+    opciones:
+      - texto: "Lo traduce a un resultado de la aplicación (aprobado: false, motivo)."
+        bien: true
+      - texto: "Lo pasa tal cual a la aplicación."
+      - texto: "Lanza un error HTTP 500."
+    explica: "Los códigos del proveedor no deben cruzar el puerto. El adaptador los traduce al idioma de la aplicación."
+  - pregunta: "¿En qué entorno se usa el cobrador simulado?"
+    opciones:
+      - texto: "En pruebas y en desarrollo local; en producción, el adaptador real."
+        bien: true
+      - texto: "Solo en producción."
+      - texto: "En ninguno."
+    explica: "El arranque elige el adaptador según el entorno (lo verás en esta misma sección)."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Para probar «si el pago se rechaza, el pedido no se confirma» necesitarías una tarjeta que la pasarela rechace, una cuenta de pruebas y conexión a internet. Las pruebas se vuelven lentas e inestables, y la de «fondos insuficientes» es casi imposible de provocar a voluntad.
+
+## La idea
+
+El puerto `Cobrador` tiene **dos adaptadores**:
+
+- **`CobradorDeLaPasarela`**: habla con la pasarela real y **traduce** sus respuestas.
+- **`CobradorSimulado`**: responde **lo que le configures**: aprobar, rechazar o fondos insuficientes.
+
+<Recorrido
+  titulo="Un pago rechazado, con el cobrador simulado"
+  cajas={[
+    { id: 'cu', nombre: 'RealizarPedido', color: 'lima', sub: 'caso de uso' },
+    { id: 'p', nombre: 'Cobrador', color: 'lima', sub: 'puerto de salida' },
+    { id: 'sim', nombre: 'Simulado', color: 'gris', sub: 'configurado: rechaza' },
+  ]}
+  pasos={[
+    { en: 'cu', texto: 'El caso de uso crea el pedido y pide cobrar <code>US$ 24.50</code>.' },
+    { en: 'p', texto: 'Llama a <code>cobrador.cobrar(pedidoId, monto)</code>: no sabe quién está detrás.' },
+    { en: 'sim', ficha: 'error', marca: 'rechazado', texto: 'El simulado está configurado para rechazar: devuelve <code>{ aprobado: false, motivo: &quot;rechazado&quot; }</code>.' },
+    { en: 'cu', texto: 'El caso de uso no confirma el pedido y lanza <code>PagoRechazado</code>.' },
+    { en: 'cu', ficha: 'respuesta', marca: '✓ probado', texto: 'La prueba comprueba el error y que no se guardó nada. Sin tarjetas, sin red.' },
+  ]}
+/>
+
+### Traducir del lado real
+
+La pasarela responde con **sus** códigos (`card_declined`, `insufficient_funds`). El adaptador real los traduce al **resultado de la aplicación**. Nada del proveedor cruza el puerto.
+
+| La pasarela dice | La aplicación recibe |
+| --- | --- |
+| `succeeded` | `{ aprobado: true, referencia }` |
+| `card_declined` | `{ aprobado: false, motivo: 'rechazado' }` |
+| `insufficient_funds` | `{ aprobado: false, motivo: 'fondos_insuficientes' }` |
+| Tiempo agotado | Excepción `PasarelaNoDisponible` |
+
+## En el código
+
+```ts title="adaptadores/conducidos/pagos/cobrador-simulado.ts"
+export class CobradorSimulado implements Cobrador {
+  readonly cobros: { pedidoId: string; monto: Dinero }[] = [];
+  constructor(private respuesta: ResultadoDelCobro = { aprobado: true, referencia: 'sim-1' }) {}
+
+  responder(r: ResultadoDelCobro) { this.respuesta = r; }
+
+  async cobrar(pedidoId: string, monto: Dinero) {
+    this.cobros.push({ pedidoId, monto });
+    return this.respuesta;
+  }
+}
+```
+
+```ts title="adaptadores/conducidos/pagos/cobrador-de-la-pasarela.ts (la traducción)"
+const MOTIVOS: Record<string, 'rechazado' | 'fondos_insuficientes'> = {
+  card_declined: 'rechazado',
+  insufficient_funds: 'fondos_insuficientes',
+};
+
+function traducir(r: RespuestaDeLaPasarela): ResultadoDelCobro {
+  if (r.status === 'succeeded') return { aprobado: true, referencia: r.id };
+  return { aprobado: false, motivo: MOTIVOS[r.decline_code] ?? 'rechazado' };
+}
+```
+
+<Ojo>
+  - **Nunca dejes el cobrador simulado activo en producción por error.** El arranque debe fallar si falta la clave de la pasarela en producción.
+  - **El simulado también registra lo que se le pidió** (`cobros`): así compruebas el monto cobrado.
+</Ojo>
+
+<Resumen>
+  - El puerto `Cobrador` tiene un adaptador **real** y uno **simulado configurable**.
+  - El simulado permite probar **rechazos y fondos insuficientes** a voluntad.
+  - El adaptador real **traduce** los códigos de la pasarela al idioma de la aplicación.
+  - El simulado **registra** lo que se le pidió para poder comprobarlo.
+</Resumen>

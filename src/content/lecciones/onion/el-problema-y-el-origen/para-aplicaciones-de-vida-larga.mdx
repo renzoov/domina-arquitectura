@@ -1,0 +1,84 @@
+---
+minutos: 5
+resumen: "Palermo fue claro: Onion no es para sitios web pequeños. Es para aplicaciones de negocio de vida larga y con comportamiento complejo, donde el costo de los anillos se recupera con los años."
+autoria: palermo-onion
+preguntas:
+  - pregunta: "¿Para qué tipo de aplicaciones dijo Palermo que Onion es apropiada?"
+    opciones:
+      - texto: "Aplicaciones de negocio de vida larga y aplicaciones con comportamiento complejo."
+        bien: true
+      - texto: "Sitios web pequeños."
+      - texto: "Scripts de un solo uso."
+    explica: "Lo dijo en el artículo original: no es apropiada para sitios web pequeños."
+  - pregunta: "¿Por qué el tiempo de vida importa para decidir?"
+    opciones:
+      - texto: "Porque el costo de los anillos e interfaces se paga al principio y se recupera cuando la aplicación cambia muchas veces."
+        bien: true
+      - texto: "Porque las aplicaciones viejas son más rápidas."
+      - texto: "Porque Onion caduca."
+    explica: "Una aplicación que vive años cambiará de base, de framework o de reglas. Ahí paga la independencia."
+  - pregunta: "¿El sistema de pedidos encaja?"
+    opciones:
+      - texto: "Sí: tiene reglas (mínimos, cancelaciones, envíos, cupones) y va a evolucionar durante todo el curso."
+        bien: true
+      - texto: "No, es demasiado pequeño."
+      - texto: "Solo si usa microservicios."
+    explica: "Es justo el tipo de aplicación para la que Palermo pensó Onion."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cada arquitectura tiene un costo. Onion pide interfaces para cada recurso externo, un núcleo separado y varios anillos. En una aplicación chica, todo eso puede costar más que el problema que resuelve. ¿Cuándo vale la pena?
+
+## La idea
+
+Palermo lo dijo en el artículo original: Onion **no es apropiada para sitios web pequeños**. Es para **aplicaciones de negocio de vida larga** y para **aplicaciones con comportamiento complejo**.
+
+<Pizarra
+  titulo="¿Dónde cae tu aplicación?"
+  alto={320}
+  pista="Toca cada ejemplo."
+  cajas={[
+    { id: 'eje', x: 60, y: 20, w: 680, h: 270, forma: 'grupo', nombre: 'vida larga ↑  ·  comportamiento complejo →', color: 'gris' },
+    { id: 'a', x: 90, y: 210, w: 200, h: 56, nombre: 'Landing page', sub: 'poca vida, poca lógica', color: 'mal', info: '<strong>Onion sobra:</strong> no hay reglas que proteger ni años para recuperar el costo.' },
+    { id: 'b', x: 90, y: 70, w: 200, h: 56, nombre: 'Panel interno', sub: 'vive años, CRUD', color: 'amarillo', info: '<strong>Quizá:</strong> vive mucho, pero sin reglas. N-capas bien hecho suele bastar.' },
+    { id: 'c', x: 510, y: 210, w: 210, h: 56, nombre: 'Cálculo de un evento', sub: 'lógica compleja, corta vida', color: 'amarillo', info: '<strong>Quizá:</strong> reglas ricas, pero se tira en un mes. Basta con buenas pruebas.' },
+    { id: 'd', x: 510, y: 70, w: 210, h: 56, nombre: 'Sistema de pedidos', sub: 'vive años, reglas ricas', color: 'ok', info: '<strong>Onion encaja:</strong> mínimos, envíos, cupones, cancelaciones, y años de cambios por delante.' },
+  ]}
+/>
+
+### Las preguntas para decidir
+
+- ¿La aplicación **vivirá años** y la mantendrán varias personas?
+- ¿Tiene **reglas propias** que cambian y hay que probar?
+- ¿Es probable que cambien la **base**, el **framework** o los **proveedores**?
+
+Si contestas que sí a dos o más, Onion (o Clean, o Hexagonal) probablemente paga.
+
+### Por qué el sistema de pedidos encaja
+
+En este tema el sistema crece: el **costo de envío** según la distancia y los **cupones** de descuento. Son reglas que cruzan varias entidades y que van a cambiar. Es el terreno de Onion.
+
+## En el código
+
+Las reglas nuevas de esta versión, en una línea cada una:
+
+```ts title="Reglas que vas a construir en este tema"
+// El envío cuesta US$ 1.50 por kilómetro, con un mínimo de US$ 2.00, y es gratis desde US$ 30.00.
+// Un cupón tiene vigencia, un monto mínimo y se usa una sola vez por cliente.
+```
+
+<Ojo>
+  - **«Vida larga» no es solo años:** también es cuántas personas lo van a tocar.
+  - **No uses Onion por la carátula.** Si la aplicación es un CRUD pequeño, usa algo más simple y cambia cuando aparezcan las reglas.
+</Ojo>
+
+<Resumen>
+  - Palermo: Onion **no es para sitios web pequeños**.
+  - Es para aplicaciones de **vida larga** y **comportamiento complejo**.
+  - El costo de los anillos se paga al principio y **se recupera con los cambios**.
+  - El sistema de pedidos encaja: **reglas ricas** y **años de evolución**.
+</Resumen>

@@ -1,0 +1,86 @@
+---
+minutos: 5
+resumen: "Las tres arquitecturas cuestan interfaces, mapeos y capas. En un CRUD, un prototipo o un sitio pequeño, N-capas o un vertical slice son mejores. Y siempre puedes crecer hacia ellas cuando aparezcan las reglas."
+autoria: palermo-onion
+preguntas:
+  - pregunta: "¿Cuándo conviene no usar ninguna de las tres?"
+    opciones:
+      - texto: "En CRUDs sin reglas, prototipos o sitios pequeños."
+        bien: true
+      - texto: "En sistemas con muchas reglas."
+      - texto: "En sistemas que vivirán años."
+    explica: "Palermo ya lo decía de Onion: no es para sitios web pequeños."
+  - pregunta: "¿Qué alternativa estudiarás en el próximo tema?"
+    opciones:
+      - texto: "Vertical Slice: organizar por funcionalidad en vez de por capas."
+        bien: true
+      - texto: "Microservicios."
+      - texto: "Event Sourcing."
+    explica: "Es el tema 5 del curso."
+  - pregunta: "¿Es posible migrar a una de las tres más tarde?"
+    opciones:
+      - texto: "Sí: con pruebas, sacar el núcleo y poner interfaces es una refactorización gradual."
+        bien: true
+      - texto: "No, hay que reescribir."
+      - texto: "Solo si se usa Java."
+    explica: "Lo viste en N-capas y en Clean: se migra por partes."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Después de tres temas sobre arquitecturas centradas en el dominio, es fácil pensar que son la respuesta para todo. Pero las tres tienen el mismo costo: interfaces, mapeos, capas y disciplina. Donde no hay dominio que proteger, ese costo no se recupera.
+
+## La idea
+
+Las tres comparten también **cuándo no usarlas**. Palermo lo dijo de Onion en 2008: no es para sitios web pequeños.
+
+<Pizarra
+  titulo="Señales para no usar ninguna"
+  alto={300}
+  pista="Toca cada señal."
+  cajas={[
+    { id: 'a', x: 20, y: 20, w: 370, h: 80, nombre: 'CRUD sin reglas', sub: 'formularios que leen y escriben tablas', color: 'mal', info: 'El núcleo quedaría vacío: solo pasaría datos de la web a la base.' },
+    { id: 'b', x: 410, y: 20, w: 370, h: 80, nombre: 'Prototipo', sub: 'para validar una idea en semanas', color: 'mal', info: 'El costo de las capas no se recupera antes de tirarlo.' },
+    { id: 'c', x: 20, y: 120, w: 370, h: 80, nombre: 'Sitio pequeño', sub: 'pocas pantallas, un solo actor', color: 'mal', info: 'Palermo: no es apropiada para sitios web pequeños.' },
+    { id: 'd', x: 410, y: 120, w: 370, h: 80, nombre: 'Muchas funciones independientes', sub: 'que casi no comparten reglas', color: 'amarillo', info: 'Vertical Slice puede encajar mejor: cada funcionalidad, su propio camino.' },
+    { id: 'e', x: 170, y: 220, w: 460, h: 70, nombre: 'Siempre puedes crecer hacia ellas', sub: 'con pruebas, cuando aparezcan las reglas', color: 'ok', info: 'Sacar un núcleo y poner interfaces es una refactorización gradual, como viste en N-capas y Clean.' },
+  ]}
+/>
+
+### Las alternativas
+
+| Situación | Alternativa |
+| --- | --- |
+| Aplicación pequeña con un actor | N-capas bien hecho (tema 1) |
+| Muchas funcionalidades independientes | Vertical Slice (tema 5, el siguiente) |
+| Prototipo | Lo más simple que funcione |
+
+### El próximo tema
+
+Vertical Slice cuestiona algo que las cuatro arquitecturas que viste dan por hecho: **organizar el código por capas**. Propone organizarlo **por funcionalidad**. Lo vas a probar con el mismo sistema de pedidos.
+
+## En el código
+
+Una señal práctica, antes de decidir:
+
+```arbol title="Cuenta las reglas"
+Si el núcleo tendría…
+  0–2 reglas del negocio       → N-capas o Vertical Slice
+  reglas en 1–2 funcionalidades → núcleo solo ahí
+  reglas en todo el sistema     → Hexagonal, Onion o Clean
+```
+
+<Ojo>
+  - **No pongas una arquitectura centrada en el dominio donde no hay dominio.** Es el error más caro de los tres temas.
+  - **Empezar simple no es deuda** si tienes pruebas y sabes hacia dónde crecer.
+</Ojo>
+
+<Resumen>
+  - Hexagonal, Onion y Clean **no convienen** en CRUDs, prototipos o sitios pequeños.
+  - Las alternativas son **N-capas** y **Vertical Slice**.
+  - Con pruebas, siempre puedes **crecer hacia ellas** más tarde.
+  - El siguiente tema, **Vertical Slice**, organiza por funcionalidad.
+</Resumen>

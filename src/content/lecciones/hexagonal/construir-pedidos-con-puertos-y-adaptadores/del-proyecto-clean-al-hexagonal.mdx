@@ -1,0 +1,108 @@
+---
+minutos: 6
+resumen: "Partes del proyecto de Clean y lo reorganizas en tres movimientos: separar los puertos en entrada y salida, agrupar los adaptadores por lado y dejar el arranque afuera. El dominio no cambia."
+preguntas:
+  - pregunta: "¿Qué parte del proyecto de Clean cambia menos al pasar a Hexagonal?"
+    opciones:
+      - texto: "El dominio: Pedido, Dinero y sus reglas quedan iguales."
+        bien: true
+      - texto: "Los adaptadores de Express."
+      - texto: "El archivo main.ts."
+    explica: "El dominio ya no conocía la tecnología. Lo que se reorganiza es la frontera."
+  - pregunta: "¿Cuál es el primer movimiento de la migración?"
+    opciones:
+      - texto: "Separar las interfaces en puertos de entrada y de salida."
+        bien: true
+      - texto: "Borrar los casos de uso."
+      - texto: "Cambiar de base de datos."
+    explica: "Al separar entrada y salida queda claro quién empieza cada conversación."
+  - pregunta: "¿Por qué se hace la migración en pasos pequeños con las pruebas verdes?"
+    opciones:
+      - texto: "Porque es una reorganización: el comportamiento no debe cambiar, y las pruebas lo confirman en cada paso."
+        bien: true
+      - texto: "Porque las pruebas fallan siempre."
+      - texto: "Porque Hexagonal no admite pruebas."
+    explica: "Mover archivos y renombrar no cambia lo que hace el sistema. Si una prueba se pone roja, el paso rompió algo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Tienes el sistema de pedidos en Clean: entidades, casos de uso, adaptadores y un `main.ts`. Funciona y está probado. Ahora quieres reorganizarlo con el vocabulario de Hexagonal. El riesgo es convertir una reorganización en una reescritura: tocar el dominio, romper pruebas y pasar una semana sin poder desplegar.
+
+## La idea
+
+La migración es una **reorganización de la frontera**. El interior casi no se toca. Son tres movimientos, cada uno con las pruebas en verde:
+
+<Recorrido
+  titulo="Tres movimientos, las pruebas siempre en verde"
+  cajas={[
+    { id: 'dom', nombre: 'Dominio', color: 'naranja', sub: 'Pedido, Dinero' },
+    { id: 'pto', nombre: 'Puertos', color: 'lima', sub: 'entrada y salida' },
+    { id: 'ada', nombre: 'Adaptadores', color: 'azul', sub: 'por lado' },
+    { id: 'main', nombre: 'Arranque', color: 'rosa', sub: 'main.ts' },
+  ]}
+  pasos={[
+    { en: 'dom', marca: '= sin cambios', texto: 'El dominio de Clean se queda como está: ya no conocía ninguna tecnología.' },
+    { en: 'pto', marca: '1. separar', texto: '<strong>Movimiento 1:</strong> <code>puertos.ts</code> se divide en <code>puertos/entrada</code> y <code>puertos/salida</code>. Se agregan las interfaces de entrada que faltaban.' },
+    { en: 'ada', marca: '2. agrupar', texto: '<strong>Movimiento 2:</strong> los adaptadores se agrupan por lado: <code>conductores/</code> (HTTP, CLI) y <code>conducidos/</code> (Postgres, pagos, correo).' },
+    { en: 'main', marca: '3. armar', texto: '<strong>Movimiento 3:</strong> el arranque queda afuera y conecta los adaptadores con los puertos.' },
+    { en: 'main', ficha: 'respuesta', marca: '✓ pruebas verdes', texto: 'Después de cada movimiento corren las pruebas. Si todas pasan, el comportamiento no cambió.' },
+  ]}
+/>
+
+### El antes y el después
+
+```arbol title="Clean (antes)"
+api/src/
+  dominio/                 pedido.ts  dinero.ts  errores.ts
+  aplicacion/
+    puertos.ts             todas las interfaces
+    realizar-pedido.ts  cancelar-pedido.ts  ver-pedido.ts
+  adaptadores/
+    http/  postgres/  pagos/  notificaciones/
+  main.ts
+```
+
+```arbol title="Hexagonal (después)"
+api/src/
+  aplicacion/
+    dominio/               pedido.ts  dinero.ts  errores.ts   ← igual
+    puertos/
+      entrada/             gestionar-pedidos.ts  consultar-pedidos.ts
+      salida/              repositorio-de-pedidos.ts  cobrador.ts  notificador.ts  reloj.ts
+    casos-de-uso/          realizar-pedido.ts  cancelar-pedido.ts  …
+  adaptadores/
+    conductores/           http/  cli/
+    conducidos/            postgres/  pagos/  notificaciones/  reloj/
+  main.ts
+```
+
+### Por qué el dominio entra en «aplicacion/»
+
+En Hexagonal, todo lo de adentro es **la aplicación**. Poner el dominio dentro de `aplicacion/` hace visible la frontera: todo lo que está ahí compila sin dependencias técnicas; todo lo que está en `adaptadores/` puede importar librerías.
+
+## En el código
+
+Los movimientos son casi todos de archivos. El más delicado es actualizar los `import`:
+
+```ts title="Antes"
+import type { RepositorioDePedidos } from '../aplicacion/puertos';
+```
+
+```ts title="Después"
+import type { RepositorioDePedidos } from '../../aplicacion/puertos/salida/repositorio-de-pedidos';
+```
+
+<Ojo>
+  - **No mezcles la migración con cambios de comportamiento.** Primero reorganiza; las mejoras van en otro cambio.
+  - **Un movimiento por *commit*.** Si algo se rompe, sabes exactamente qué paso lo rompió.
+</Ojo>
+
+<Resumen>
+  - Pasar de Clean a Hexagonal es **reorganizar la frontera**; el dominio no cambia.
+  - Tres movimientos: **separar puertos**, **agrupar adaptadores por lado**, **dejar el arranque afuera**.
+  - Las **pruebas en verde** después de cada paso confirman que el comportamiento no cambió.
+</Resumen>

@@ -1,0 +1,96 @@
+---
+minutos: 6
+resumen: "Pasas el proyecto de Hexagonal a anillos de cebolla: un paquete núcleo con modelo, servicios de dominio y aplicación, y un borde con interfaz, infraestructura y composición. La versión 3 suma envío y cupones."
+preguntas:
+  - pregunta: "¿Qué cambia en la estructura al pasar de Hexagonal a Onion?"
+    opciones:
+      - texto: "El interior se divide en anillos (modelo, servicios de dominio, aplicación) y el núcleo pasa a ser un paquete aparte."
+        bien: true
+      - texto: "Desaparecen los adaptadores."
+      - texto: "Se elimina el dominio."
+    explica: "La frontera queda igual; el interior gana estructura."
+  - pregunta: "¿Qué funcionalidades agrega la versión 3 del sistema de pedidos?"
+    opciones:
+      - texto: "Costo de envío según la distancia y cupones de descuento."
+        bien: true
+      - texto: "Microservicios y Kafka."
+      - texto: "Un panel de administración."
+    explica: "Son reglas que cruzan entidades: el terreno de los servicios de dominio."
+  - pregunta: "¿Por qué el núcleo se vuelve un paquete del monorepo?"
+    opciones:
+      - texto: "Para que compile y se pruebe solo, sin las dependencias del borde (regla 4 de Onion)."
+        bien: true
+      - texto: "Para publicarlo en npm."
+      - texto: "Porque TypeScript lo exige."
+    explica: "Un paquete sin dependencias técnicas hace visible la independencia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import AnillosOnion from '../../../../components/diagramas/AnillosOnion.astro';
+
+## El problema
+
+Vienes del proyecto de Hexagonal: `aplicacion/` con dominio, casos de uso y puertos, y `adaptadores/` con conductores y conducidos. Ahora llegan dos funcionalidades nuevas, **costo de envío** y **cupones**, con reglas que no son de una sola entidad. ¿Dónde las pones sin que `RealizarPedido` se vuelva un servicio gigante?
+
+## La idea
+
+Reorganizas el interior en **anillos** y separas el núcleo en un **paquete**:
+
+<AnillosOnion titulo="La versión 3 del sistema de pedidos, en anillos" />
+
+<Recorrido
+  titulo="De la v2 (Hexagonal) a la v3 (Onion)"
+  cajas={[
+    { id: 'mo', nombre: 'Modelo', color: 'naranja', sub: 'nucleo/dominio/modelo' },
+    { id: 'sd', nombre: 'Servicios dominio', color: 'amarillo', sub: 'nucleo/dominio/servicios' },
+    { id: 'sa', nombre: 'Aplicación', color: 'lima', sub: 'nucleo/aplicacion' },
+    { id: 'bo', nombre: 'Borde', color: 'rosa', sub: 'api/src' },
+  ]}
+  pasos={[
+    { en: 'mo', marca: 'mover', texto: 'El dominio de la v2 pasa a <code>nucleo/dominio/modelo</code>. Se suma <code>Cupon</code> y <code>Ubicacion</code>.' },
+    { en: 'sd', marca: 'nuevo', texto: 'Nace el anillo de servicios de dominio: <code>CalculadoraDeEnvio</code> y <code>ValidadorDeCupones</code>.' },
+    { en: 'sa', marca: 'mover', texto: 'Los casos de uso y las interfaces (puertos de salida) pasan a <code>nucleo/aplicacion</code>.' },
+    { en: 'bo', marca: 'mover', texto: 'Los adaptadores y el arranque se quedan en <code>api/src</code>, el borde, que depende de <code>@pedidos/nucleo</code>.' },
+    { en: 'bo', ficha: 'respuesta', marca: '✓ verde', texto: 'Las pruebas de la v2 siguen pasando: la reorganización no cambió el comportamiento.' },
+  ]}
+/>
+
+### La estructura
+
+```arbol title="Monorepo, versión 3"
+packages/
+  nucleo/                         @pedidos/nucleo (sin dependencias técnicas)
+    src/dominio/modelo/           pedido.ts  dinero.ts  cupon.ts  ubicacion.ts  restaurante.ts
+    src/dominio/servicios/        calculadora-de-envio.ts  validador-de-cupones.ts
+    src/aplicacion/               realizar-pedido.ts  cancelar-pedido.ts  ver-pedido.ts
+    src/aplicacion/interfaces/    repositorio-de-pedidos.ts  distancias.ts  repositorio-de-cupones.ts
+    src/index.ts                  el contrato público
+  compartido/                     tipos y formato de US$ para la web
+api/src/                          el borde
+  interfaz/  infraestructura/  main.ts
+```
+
+## En el código
+
+```json title="api/package.json (el borde depende del núcleo)"
+{
+  "name": "@pedidos/api",
+  "dependencies": {
+    "@pedidos/nucleo": "workspace:*",
+    "hono": "^4", "drizzle-orm": "^0.44", "pg": "^8"
+  }
+}
+```
+
+<Ojo>
+  - **Primero mueve, después agrega.** Reorganiza con las pruebas en verde y recién entonces escribe envío y cupones.
+  - **Los nombres de carpetas no hacen la arquitectura:** la hacen los `import`. En la sección 4 lo vas a comprobar automáticamente.
+</Ojo>
+
+<Resumen>
+  - El interior se divide en **tres anillos**: modelo, servicios de dominio y aplicación.
+  - El núcleo es un **paquete** sin dependencias técnicas.
+  - El borde (`api/`) **depende del núcleo**.
+  - La versión 3 suma **costo de envío** y **cupones**.
+</Resumen>

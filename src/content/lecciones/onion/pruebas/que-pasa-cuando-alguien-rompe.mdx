@@ -1,0 +1,84 @@
+---
+minutos: 5
+resumen: "Alguien importa Drizzle en un servicio de dominio para «ahorrar tiempo». Ves qué alarma salta, por qué y cómo se corrige sin perder lo que esa persona quería resolver."
+preguntas:
+  - pregunta: "¿Qué alarmas saltan si alguien importa drizzle-orm en el núcleo?"
+    opciones:
+      - texto: "La compilación del paquete (no está en sus dependencias) y la regla de dependency-cruiser."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Solo una advertencia en el editor."
+    explica: "Con el paquete aparte y la regla, hay dos barreras."
+  - pregunta: "¿Cuál es la corrección habitual?"
+    opciones:
+      - texto: "Definir en el núcleo una interfaz con lo que se necesitaba e implementarla en el borde."
+        bien: true
+      - texto: "Desactivar la regla."
+      - texto: "Mover Drizzle al núcleo."
+    explica: "La necesidad era real; la solución es respetar la dirección de la dependencia."
+  - pregunta: "¿Por qué no basta con borrar el import y seguir?"
+    opciones:
+      - texto: "Porque la persona tenía una necesidad (por ejemplo, contar usos) que hay que resolver bien."
+        bien: true
+      - texto: "Porque el import no se puede borrar."
+      - texto: "Porque la regla se desactiva sola."
+    explica: "Las roturas de anillos suelen señalar una interfaz que falta."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Un viernes, alguien necesita que `ValidadorDeCupones` sepa cuántas veces se usó un cupón. Lo más rápido: importar Drizzle y hacer la consulta ahí mismo. Funciona en su máquina. ¿Qué pasa después?
+
+## La idea
+
+Las barreras que pusiste lo detectan, y la corrección convierte el atajo en una **interfaz que faltaba**:
+
+<Recorrido
+  titulo="Un anillo roto, de la alarma a la corrección"
+  cajas={[
+    { id: 'dev', nombre: 'El cambio', color: 'naranja', sub: 'import en el núcleo' },
+    { id: 'tsc', nombre: 'Compilación', color: 'amarillo', sub: 'paquete núcleo' },
+    { id: 'dep', nombre: 'Regla', color: 'amarillo', sub: 'dependency-cruiser' },
+    { id: 'fix', nombre: 'Corrección', color: 'lima', sub: 'interfaz nueva' },
+  ]}
+  pasos={[
+    { en: 'dev', texto: '<code>import { count } from &quot;drizzle-orm&quot;</code> dentro de <code>validador-de-cupones.ts</code>.' },
+    { en: 'tsc', ficha: 'error', marca: 'no compila', texto: 'El paquete núcleo no tiene Drizzle en sus dependencias: <strong>no compila</strong>.' },
+    { en: 'dep', ficha: 'error', texto: 'Aunque lo agregara, la regla de CI falla: el núcleo no puede importar librerías npm.' },
+    { en: 'fix', marca: 'interfaz', texto: 'La necesidad era real: se agrega <code>usosDe()</code> a la interfaz <code>RepositorioDeCupones</code> del núcleo.' },
+    { en: 'fix', texto: 'El validador recibe el número; el servicio de aplicación lo consigue; el borde hace el <code>count</code>.' },
+    { en: 'fix', ficha: 'respuesta', texto: 'Todo compila, la regla pasa y la prueba del validador es pura otra vez.' },
+  ]}
+/>
+
+### Qué aprender del incidente
+
+- **La rotura señala algo que faltaba**: casi siempre, una interfaz o un dato que el servicio debería recibir.
+- **No desactives la regla** «por esta vez». Si una excepción tiene sentido, escríbela con nombre y explicación.
+- **Documenta la decisión** si cambia el contrato del núcleo (un ADR corto).
+
+## En el código
+
+```ts title="Antes (roto): el servicio de dominio consulta la base"
+import { count, eq } from 'drizzle-orm';               // ✗ el núcleo depende del borde
+const usos = await db.select({ n: count() }).from(usosDeCupon).where(eq(usosDeCupon.codigo, cupon.codigo));
+```
+
+```ts title="Después: el servicio recibe lo que necesita"
+validar(cupon: Cupon, subtotal: Dinero, usosDelCliente: number, hoy: Date): ResultadoDelCupon
+```
+
+<Ojo>
+  - **Las reglas automáticas no son burocracia:** son las que evitan que la arquitectura se degrade un viernes a la vez.
+  - **Corrige con empatía:** la persona tenía un problema real; la regla le mostró dónde resolverlo.
+</Ojo>
+
+<Resumen>
+  - Romper un anillo dispara **dos alarmas**: la compilación del paquete y la regla de CI.
+  - La corrección suele ser **una interfaz o un parámetro** que faltaba.
+  - **No desactives** la regla; escribe excepciones con nombre si de verdad hacen falta.
+  - Cada incidente **mejora el contrato** del núcleo.
+</Resumen>

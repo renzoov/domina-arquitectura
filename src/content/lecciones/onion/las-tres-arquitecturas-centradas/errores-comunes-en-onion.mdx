@@ -1,0 +1,78 @@
+---
+minutos: 6
+resumen: "Los errores típicos de Onion: anillos vacíos que solo pasan llamadas, un dominio que depende del ORM, interfaces definidas en la infraestructura y servicios de dominio que acceden a la base."
+preguntas:
+  - pregunta: "¿Qué es un anillo vacío?"
+    opciones:
+      - texto: "Una capa que solo reenvía llamadas a la siguiente sin aportar nada."
+        bien: true
+      - texto: "Un anillo sin pruebas."
+      - texto: "Un anillo con muchas clases."
+    explica: "Si un servicio de dominio solo llama al repositorio, no aporta: sobra."
+  - pregunta: "¿Cuál es la señal de que el dominio depende del ORM?"
+    opciones:
+      - texto: "Entidades con decoradores o tipos de Drizzle/Prisma, o que importan el esquema de la base."
+        bien: true
+      - texto: "Entidades con métodos."
+      - texto: "Entidades en TypeScript."
+    explica: "El dominio debe poder compilar sin el ORM."
+  - pregunta: "¿Dónde está el error si la interfaz RepositorioDePedidos vive en la carpeta de infraestructura?"
+    opciones:
+      - texto: "La dirección: el núcleo tendría que importar la infraestructura para usarla."
+        bien: true
+      - texto: "En ningún lado."
+      - texto: "En el nombre."
+    explica: "Regla 2 de Onion: las interfaces se definen adentro."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Onion tiene más anillos que las otras dos, y cada anillo es una oportunidad de equivocarse. Los errores no rompen el programa: lo llenan de capas que no protegen nada.
+
+## La idea
+
+Cuatro errores frecuentes, con su señal y su corrección:
+
+<Pizarra
+  titulo="Cuatro errores en Onion"
+  alto={300}
+  pista="Toca cada error."
+  cajas={[
+    { id: 'e1', x: 20, y: 20, w: 370, h: 120, nombre: 'Anillos vacíos', sub: 'capas que solo reenvían', lineas: ['PedidosDomainService.guardar()', '→ repo.guardar()'], color: 'mal', info: '<strong>Señal:</strong> un servicio de dominio o de aplicación que solo llama al siguiente. <strong>Corrección:</strong> elimínalo; usa el anillo solo si tiene reglas.' },
+    { id: 'e2', x: 410, y: 20, w: 370, h: 120, nombre: 'Dominio con ORM', sub: 'entidades atadas a la base', lineas: ['import { pgTable } en pedido.ts', '@Entity() class Pedido'], color: 'mal', info: '<strong>Señal:</strong> el modelo importa el ORM o tiene decoradores de persistencia. <strong>Corrección:</strong> entidades puras y mapeo en el repositorio.' },
+    { id: 'e3', x: 20, y: 160, w: 370, h: 120, nombre: 'Interfaces afuera', sub: 'la dirección invertida', lineas: ['infraestructura/i-repositorio.ts', 'importada por el núcleo'], color: 'mal', info: '<strong>Señal:</strong> el núcleo importa una ruta de infraestructura para tipar. <strong>Corrección:</strong> mueve la interfaz al núcleo.' },
+    { id: 'e4', x: 410, y: 160, w: 370, h: 120, nombre: 'Servicios de dominio con base', sub: 'lógica que busca datos', lineas: ['ValidadorDeCupones', 'hace un count en la base'], color: 'mal', info: '<strong>Señal:</strong> un servicio de dominio recibe un repositorio o un cliente de base. <strong>Corrección:</strong> que reciba los datos; que los busque el servicio de aplicación.' },
+  ]}
+/>
+
+### El más caro: el dominio que depende del ORM
+
+Es tentador porque ahorra el mapeo: la entidad **es** la fila. Pero entonces el dominio no compila sin el ORM, las pruebas necesitan su configuración y cambiar de herramienta toca el centro de la cebolla. Es exactamente lo que Onion quería evitar.
+
+## En el código
+
+```ts title="Error: la entidad es la fila"
+import { pgTable, text, integer } from 'drizzle-orm/pg-core';
+export const pedidos = pgTable('pedidos', { id: text('id').primaryKey(), estado: text('estado'), totalCentavos: integer('total_centavos') });
+export type Pedido = typeof pedidos.$inferSelect;          // ✗ el dominio es el esquema
+```
+
+```ts title="Corrección: la entidad es del dominio; el mapeo, del borde"
+// nucleo: class Pedido { cancelar() { … } get total() { … } }
+// borde:  const aFila = (p: Pedido) => ({ id: p.id, estado: p.estado, totalCentavos: p.total.centavos });
+```
+
+<Ojo>
+  - **Un anillo vacío no es inofensivo:** cada capa extra es un archivo que leer y mantener en cada cambio.
+  - **Las pruebas de arquitectura detectan tres de estos cuatro errores.** El anillo vacío solo se detecta leyendo.
+</Ojo>
+
+<Resumen>
+  - **Anillos vacíos:** quítalos si no tienen reglas.
+  - **Dominio con ORM:** entidades puras, mapeo en el borde.
+  - **Interfaces afuera:** muévelas al núcleo.
+  - **Servicios de dominio con base:** que reciban los datos.
+</Resumen>

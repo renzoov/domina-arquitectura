@@ -1,0 +1,106 @@
+---
+minutos: 7
+resumen: "Los puertos de salida son lo que la aplicación necesita del mundo: guardar pedidos, consultar restaurantes, cobrar, avisar y saber la hora. Cada uno es una interfaz chica en el idioma del negocio."
+preguntas:
+  - pregunta: "¿Cuál de estos es un puerto de salida del sistema de pedidos?"
+    opciones:
+      - texto: "Cobrador."
+        bien: true
+      - texto: "GestionarPedidos."
+      - texto: "El controlador HTTP."
+    explica: "La aplicación necesita cobrar y lo pide por el puerto Cobrador; un adaptador lo implementa."
+  - pregunta: "¿Por qué Reloj es un puerto de salida?"
+    opciones:
+      - texto: "Porque la hora viene de afuera y, si la aplicación la lee directo, no se puede probar «a las 23:00» sin esperar."
+        bien: true
+      - texto: "Porque los relojes son lentos."
+      - texto: "Porque lo exige TypeScript."
+    explica: "La hora del sistema es un detalle externo como la base. Con un puerto, la prueba usa un reloj fijo."
+  - pregunta: "¿Quién decide qué métodos tiene un puerto de salida?"
+    opciones:
+      - texto: "La aplicación, según lo que sus casos de uso necesitan."
+        bien: true
+      - texto: "La librería de la base de datos."
+      - texto: "El proveedor de pagos."
+    explica: "El puerto se diseña desde adentro: lo que el negocio necesita, no lo que la herramienta ofrece."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un caso de uso como `RealizarPedido` necesita varias cosas que no puede hacer solo: buscar el restaurante, guardar el pedido, cobrar, avisar y saber qué hora es. Si las pide directamente (Drizzle, el SDK de pagos, `new Date()`), queda atado a cada herramienta y no se puede probar sin todas ellas.
+
+## La idea
+
+Cada cosa que la aplicación necesita del mundo es un **puerto de salida**: una interfaz chica, escrita en el idioma del negocio, que un adaptador implementa.
+
+<Pizarra
+  titulo="Lo que la aplicación necesita"
+  alto={330}
+  pista="Toca cada puerto para ver qué adaptadores lo implementan."
+  cajas={[
+    { id: 'hx', x: 10, y: 10, w: 400, h: 310, forma: 'hexagono', nombre: 'La aplicación', color: 'lima' },
+    { id: 'cu', x: 100, y: 140, w: 170, h: 50, nombre: 'RealizarPedido', color: 'lima' },
+    { id: 'p1', x: 430, y: 20, w: 225, h: 46, nombre: 'RepositorioDePedidos', color: 'lima', info: '<strong>Guardar y buscar pedidos.</strong> Adaptadores: PostgreSQL, en memoria.' },
+    { id: 'p2', x: 430, y: 82, w: 225, h: 46, nombre: 'CatálogoDeRestaurantes', color: 'lima', info: '<strong>Consultar restaurantes, horarios y platos.</strong> Adaptadores: PostgreSQL, en memoria.' },
+    { id: 'p3', x: 430, y: 144, w: 225, h: 46, nombre: 'Cobrador', color: 'lima', info: '<strong>Cobrar un pedido.</strong> Adaptadores: pasarela real, pasarela simulada.' },
+    { id: 'p4', x: 430, y: 206, w: 225, h: 46, nombre: 'Notificador', color: 'lima', info: '<strong>Avisar al restaurante y al cliente.</strong> Adaptadores: correo, <em>push</em>, consola.' },
+    { id: 'p5', x: 430, y: 268, w: 225, h: 46, nombre: 'Reloj', color: 'lima', info: '<strong>Saber la hora.</strong> Adaptadores: reloj del sistema, reloj fijo para pruebas.' },
+    { id: 'a1', x: 675, y: 20, w: 115, h: 46, nombre: 'Postgres', color: 'rosa' },
+    { id: 'a2', x: 675, y: 82, w: 115, h: 46, nombre: 'Postgres', color: 'rosa' },
+    { id: 'a3', x: 675, y: 144, w: 115, h: 46, nombre: 'Pasarela', color: 'rosa' },
+    { id: 'a4', x: 675, y: 206, w: 115, h: 46, nombre: 'Correo', color: 'rosa' },
+    { id: 'a5', x: 675, y: 268, w: 115, h: 46, nombre: 'Sistema', color: 'rosa' },
+  ]}
+  flechas={[
+    { de: 'cu', a: 'p1' }, { de: 'cu', a: 'p2' }, { de: 'cu', a: 'p3' }, { de: 'cu', a: 'p4' }, { de: 'cu', a: 'p5' },
+    { de: 'a1', a: 'p1', color: 'ok' }, { de: 'a2', a: 'p2', color: 'ok' }, { de: 'a3', a: 'p3', color: 'ok' }, { de: 'a4', a: 'p4', color: 'ok' }, { de: 'a5', a: 'p5', color: 'ok' },
+  ]}
+/>
+
+### Diseñados desde adentro
+
+Cada puerto expone **lo que el negocio necesita**, no lo que la herramienta ofrece:
+
+| Lo que ofrece la herramienta | Lo que necesita la aplicación |
+| --- | --- |
+| `db.select().from(pedidos).where(...)` | `buscarPorId(id)` |
+| `stripe.paymentIntents.create({...})` | `cobrar(pedidoId, monto)` |
+| `transporter.sendMail({...})` | `avisarNuevoPedido(pedido)` |
+| `new Date()` | `ahora()` |
+
+### Lo que parece interno pero es externo
+
+Hay dependencias que no parecen «externas» y lo son: **la hora** y **los identificadores** al azar. Si la aplicación llama a `new Date()` o a `crypto.randomUUID()`, sus resultados cambian en cada ejecución y las pruebas se vuelven inestables. Con un puerto (`Reloj`, `GeneradorDeIds`), la prueba fija el valor.
+
+## En el código
+
+```ts title="aplicacion/puertos/salida/"
+export interface RepositorioDePedidos {
+  buscarPorId(id: string): Promise<Pedido | null>;
+  guardar(pedido: Pedido): Promise<void>;
+}
+
+export interface Notificador {
+  avisarNuevoPedido(pedido: Pedido): Promise<void>;
+  avisarCancelacion(pedido: Pedido): Promise<void>;
+}
+
+export interface Reloj {
+  ahora(): Date;
+}
+```
+
+<Ojo>
+  - **Los repositorios sí reciben y devuelven entidades.** Están adentro de la frontera conceptual: guardan objetos del negocio.
+  - **No expongas detalles de la herramienta** (transacciones de Drizzle, códigos del proveedor) en la firma del puerto.
+</Ojo>
+
+<Resumen>
+  - Los **puertos de salida** son lo que la aplicación **necesita** del mundo.
+  - En pedidos: repositorio, catálogo, cobrador, notificador y reloj.
+  - Se diseñan **desde adentro**, con el vocabulario del negocio.
+  - La **hora** y los **identificadores al azar** también son dependencias externas.
+</Resumen>

@@ -1,0 +1,92 @@
+---
+minutos: 6
+resumen: "Los servicios de aplicación orquestan: RealizarPedido carga el restaurante, la distancia y el cupón por interfaces, usa los servicios de dominio y guarda. También traducen los rechazos del dominio a errores de la aplicación."
+preguntas:
+  - pregunta: "¿Qué hace RealizarPedido con el resultado del validador de cupones?"
+    opciones:
+      - texto: "Si no aplica, lanza un error de la aplicación (CuponRechazado) con el motivo; si aplica, se lo pasa al pedido."
+        bien: true
+      - texto: "Lo ignora."
+      - texto: "Lo guarda en la base."
+    explica: "El dominio dice qué pasó; la aplicación decide cómo reaccionar en este caso de uso."
+  - pregunta: "¿Quién registra que el cliente usó el cupón?"
+    opciones:
+      - texto: "El servicio de aplicación, a través de la interfaz del repositorio de cupones, al guardar el pedido."
+        bien: true
+      - texto: "El validador."
+      - texto: "El controlador."
+    explica: "Persistir es coordinación; la regla «una vez» ya la decidió el dominio."
+  - pregunta: "¿Cuántas interfaces de salida usa RealizarPedido en la v3?"
+    opciones:
+      - texto: "Varias: catálogo de restaurantes, distancias, repositorio de cupones y repositorio de pedidos."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Solo una."
+    explica: "Cada recurso externo, una interfaz definida en el núcleo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Con el dominio listo, falta quien lo use en el orden correcto, con los datos correctos, y que guarde el resultado. Si esa coordinación se escribe sin cuidado, terminas con reglas repetidas («si el cupón está vencido…») en el servicio de aplicación, además de en el dominio.
+
+## La idea
+
+El servicio de aplicación **orquesta** y **traduce decisiones en acciones**:
+
+<Recorrido
+  titulo="Realizar un pedido con cupón"
+  cajas={[
+    { id: 'sa', nombre: 'RealizarPedido', color: 'lima', sub: 'servicio de aplicación' },
+    { id: 'it', nombre: 'Interfaces', color: 'rosa', sub: 'catálogo, distancias…' },
+    { id: 'sd', nombre: 'Servicios dominio', color: 'amarillo', sub: 'envío, cupones' },
+    { id: 'pe', nombre: 'Pedido', color: 'naranja', sub: 'entidad' },
+  ]}
+  pasos={[
+    { en: 'it', marca: 'cargar', texto: 'Carga el restaurante, la distancia hasta el cliente, el cupón y cuántas veces lo usó.' },
+    { en: 'pe', marca: 'crear', texto: 'Crea el pedido con sus líneas.' },
+    { en: 'sd', marca: 'calcular', texto: 'Pide el costo de envío y valida el cupón.' },
+    { en: 'sa', ficha: 'error', texto: 'Si el cupón no aplica, lanza <code>CuponRechazado</code> con el motivo. El cliente sabrá por qué.' },
+    { en: 'pe', marca: 'total', texto: 'Si aplica, le pasa envío y descuento al pedido, que recalcula el total.' },
+    { en: 'it', marca: 'guardar', texto: 'Guarda el pedido y registra el uso del cupón.' },
+  ]}
+/>
+
+### Errores de la aplicación
+
+El dominio devuelve motivos; la aplicación los convierte en **errores con significado para el caso de uso**:
+
+| Resultado del dominio | Error de la aplicación | Lo traducirá el borde a |
+| --- | --- | --- |
+| `ya_usado` | `CuponRechazado('ya_usado')` | 422 «Ya usaste este cupón» |
+| `vencido` | `CuponRechazado('vencido')` | 422 «El cupón venció» |
+| Restaurante inexistente | `RestauranteNoEncontrado` | 404 |
+
+## En el código
+
+```ts title="nucleo/src/aplicacion/realizar-pedido.ts (la parte del cupón)"
+if (p.cupon) {
+  const cupon = await this.cupones.buscar(p.cupon);
+  if (!cupon) throw new CuponRechazado('no_existe');
+  const usos = await this.cupones.usosDe(cupon.codigo, p.clienteId);
+  const r = this.validador.validar(cupon, pedido.subtotal, usos, this.reloj.ahora());
+  if (!r.aplica) throw new CuponRechazado(r.motivo);
+  pedido.aplicarDescuento(r.descuento);
+}
+await this.pedidos.guardar(pedido);
+if (p.cupon) await this.cupones.registrarUso(p.cupon, p.clienteId, pedido.id);
+```
+
+<Ojo>
+  - **«Guardar el pedido» y «registrar el uso» deben ir juntos.** Si uno falla y el otro no, hay inconsistencia: usa la unidad de trabajo que viste en Clean.
+  - **No repitas la regla del cupón aquí:** el `if (!r.aplica)` reacciona a una decisión, no la toma.
+</Ojo>
+
+<Resumen>
+  - El servicio de aplicación **carga, pide decisiones, aplica y guarda**.
+  - Convierte los **motivos del dominio** en **errores de la aplicación**.
+  - Usa varias **interfaces de salida**, todas definidas en el núcleo.
+  - Las operaciones que deben ir juntas, en **una unidad de trabajo**.
+</Resumen>

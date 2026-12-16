@@ -1,0 +1,98 @@
+---
+minutos: 5
+resumen: "Los actores son lo que está más allá de los adaptadores: personas, programas, pruebas, bases de datos. Los primarios manejan la aplicación; los secundarios son manejados por ella."
+autoria: cockburn-actores
+preguntas:
+  - pregunta: "¿Qué es un actor primario?"
+    opciones:
+      - texto: "Alguien o algo que maneja la aplicación: un cliente, otro programa, una prueba automática."
+        bien: true
+      - texto: "La base de datos."
+      - texto: "El caso de uso más importante."
+    explica: "Cockburn lo define como el actor que maneja la aplicación."
+  - pregunta: "¿Qué es un actor secundario?"
+    opciones:
+      - texto: "Algo que la aplicación maneja: la base de datos, el proveedor de pagos, el servicio de correo."
+        bien: true
+      - texto: "Un usuario sin permisos."
+      - texto: "Un adaptador de entrada."
+    explica: "La aplicación inicia la conversación con él."
+  - pregunta: "¿Por qué importa que una prueba automática sea un actor primario?"
+    opciones:
+      - texto: "Porque la aplicación no distingue entre una persona y una prueba: las dos la manejan por el mismo puerto."
+        bien: true
+      - texto: "Porque las pruebas son más importantes que los usuarios."
+      - texto: "Porque las pruebas reemplazan a la base de datos."
+    explica: "Es la intención del patrón: que usuarios, programas y pruebas manejen la aplicación por igual."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Entre los adaptadores y lo que está afuera hay otra pieza que conviene nombrar: **quién** está del otro lado. Una persona con el navegador, el restaurante con su tablet, un proceso nocturno, una prueba automática, PostgreSQL, el proveedor de pagos. Si no los distingues, es fácil diseñar la aplicación pensando solo en «el usuario web».
+
+## La idea
+
+Cockburn usa la palabra **actor**, como en los casos de uso:
+
+- **Actores primarios:** **manejan** la aplicación. Están a la izquierda.
+- **Actores secundarios:** **son manejados** por la aplicación. Están a la derecha.
+
+<Pizarra
+  titulo="Los actores del sistema de pedidos"
+  alto={330}
+  pista="Toca cada actor."
+  cajas={[
+    { id: 'hx', x: 270, y: 40, w: 260, h: 250, forma: 'hexagono', nombre: 'Pedidos', sub: 'la aplicación', color: 'lima' },
+    { id: 'c', x: 30, y: 20, w: 70, h: 70, forma: 'persona', nombre: 'Cliente', color: 'naranja', info: '<strong>Primario:</strong> hace y cancela pedidos desde la app.' },
+    { id: 'r', x: 140, y: 20, w: 90, h: 70, forma: 'persona', nombre: 'Restaurante', color: 'naranja', info: '<strong>Primario:</strong> marca los pedidos como listos.' },
+    { id: 't', x: 30, y: 140, w: 200, h: 50, nombre: 'Pruebas automáticas', color: 'amarillo', info: '<strong>Primario:</strong> maneja la aplicación igual que un cliente, por el mismo puerto.' },
+    { id: 's', x: 30, y: 230, w: 200, h: 50, nombre: 'Script nocturno', color: 'azul', info: '<strong>Primario:</strong> un proceso que cierra los pedidos del día.' },
+    { id: 'db', x: 590, y: 20, w: 190, h: 80, nombre: 'PostgreSQL', forma: 'cilindro', color: 'rosa', info: '<strong>Secundario:</strong> la aplicación le pide guardar y buscar.' },
+    { id: 'pg', x: 590, y: 140, w: 190, h: 50, nombre: 'Proveedor de pagos', color: 'rosa', info: '<strong>Secundario:</strong> la aplicación le pide cobrar.' },
+    { id: 'm', x: 590, y: 230, w: 190, h: 50, nombre: 'Servicio de correo', color: 'rosa', info: '<strong>Secundario:</strong> la aplicación le pide avisar.' },
+  ]}
+  flechas={[
+    { desde: [70, 96], hasta: [282, 132], tipo: 'datos' }, { desde: [236, 58], hasta: [296, 98], tipo: 'datos' }, { de: 't', a: 'hx', tipo: 'datos' }, { de: 's', a: 'hx', tipo: 'datos' },
+    { de: 'hx', a: 'db', tipo: 'datos' }, { de: 'hx', a: 'pg', tipo: 'datos' }, { de: 'hx', a: 'm', tipo: 'datos' },
+  ]}
+  textos={[{ x: 130, y: 318, t: 'manejan', mano: true, color: 'naranja', ancla: 'middle' }, { x: 685, y: 318, t: 'son manejados', mano: true, color: 'rosa', ancla: 'middle' }]}
+/>
+
+### Actor, adaptador, puerto
+
+Del borde hacia adentro:
+
+1. **Actor:** quién está afuera (el cliente, PostgreSQL).
+2. **Adaptador:** quién traduce su tecnología (el controlador HTTP, el repositorio con Drizzle).
+3. **Puerto:** la conversación en el idioma de la aplicación (`GestionarPedidos`, `RepositorioDePedidos`).
+
+### Las pruebas son actores
+
+El artículo de Cockburn nombra los arneses de pruebas automáticas entre los adaptadores primarios naturales. Para la aplicación, **una prueba es un actor primario más**: llama al mismo puerto que el controlador. Por eso se puede probar todo el comportamiento sin levantar un servidor (lo harás en la sección 4).
+
+## En el código
+
+Dos actores primarios, el mismo puerto:
+
+```ts title="Un cliente (vía HTTP) y una prueba manejan la aplicación igual"
+// el adaptador HTTP, por pedido del cliente
+await pedidos.realizar({ clienteId, restauranteId, platos });
+
+// la prueba, sin servidor
+await pedidos.realizar({ clienteId: 'c-1', restauranteId: 'r-1', platos: [{ platoId: 'p-1', cantidad: 2 }] });
+```
+
+<Ojo>
+  - **El actor no es el adaptador.** El cliente es el actor; el controlador HTTP es su adaptador.
+  - **No diseñes los puertos para un solo actor.** Si el puerto solo tiene sentido para la web, quizá le falta un nivel de abstracción.
+</Ojo>
+
+<Resumen>
+  - Un **actor** es quien está más allá del adaptador.
+  - **Primarios:** manejan la aplicación (clientes, restaurantes, scripts, pruebas).
+  - **Secundarios:** son manejados (base de datos, pagos, correo).
+  - Del borde hacia adentro: **actor → adaptador → puerto**.
+</Resumen>

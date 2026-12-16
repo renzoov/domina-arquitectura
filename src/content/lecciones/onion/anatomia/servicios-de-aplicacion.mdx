@@ -1,0 +1,104 @@
+---
+minutos: 6
+resumen: "El tercer anillo son los servicios de aplicación: orquestan cada caso de uso. Cargan con los repositorios, piden al dominio que decida, guardan y avisan. No tienen reglas del negocio propias."
+preguntas:
+  - pregunta: "¿Qué hace un servicio de aplicación?"
+    opciones:
+      - texto: "Orquesta un caso de uso: carga datos, llama al dominio, guarda y avisa."
+        bien: true
+      - texto: "Calcula el costo de envío."
+      - texto: "Responde HTTP."
+    explica: "Es el equivalente de los casos de uso de Clean."
+  - pregunta: "¿Dónde se definen las interfaces de repositorio que usa?"
+    opciones:
+      - texto: "En el núcleo (en este anillo o en el dominio), nunca en la infraestructura."
+        bien: true
+      - texto: "En la infraestructura."
+      - texto: "En el controlador."
+    explica: "Regla 2 de Onion: los anillos internos definen las interfaces."
+  - pregunta: "¿Qué señal indica que un servicio de aplicación tiene demasiado?"
+    opciones:
+      - texto: "Que tiene ifs sobre reglas del negocio (estados, montos, vigencias)."
+        bien: true
+      - texto: "Que llama a un repositorio."
+      - texto: "Que es asíncrono."
+    explica: "Las reglas van en el modelo o en los servicios de dominio; aquí solo la coordinación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import AnillosOnion from '../../../../components/diagramas/AnillosOnion.astro';
+
+## El problema
+
+Ya tienes el modelo y los servicios de dominio. Pero alguien tiene que **coordinar**: buscar el restaurante, preguntar la distancia, calcular el envío, validar el cupón, crear el pedido, guardarlo y avisar. Si esa coordinación se mezcla con las reglas, vuelves al servicio gigante de N-capas.
+
+## La idea
+
+El tercer anillo son los **servicios de aplicación**: uno por **caso de uso**. Orquestan; no deciden reglas.
+
+<AnillosOnion resaltar="aplicacion" titulo="Servicios de aplicación: el tercer anillo" />
+
+<Recorrido
+  titulo="RealizarPedido orquesta, el dominio decide"
+  cajas={[
+    { id: 'sa', nombre: 'RealizarPedido', color: 'lima', sub: 'servicio de aplicación' },
+    { id: 'sd', nombre: 'Servicios dominio', color: 'amarillo', sub: 'envío, cupones' },
+    { id: 'mo', nombre: 'Modelo', color: 'naranja', sub: 'Pedido' },
+    { id: 'in', nombre: 'Interfaces', color: 'rosa', sub: 'repos, distancias' },
+  ]}
+  pasos={[
+    { en: 'in', marca: 'cargar', texto: 'Busca el restaurante, la distancia y los usos previos del cupón, por las interfaces.' },
+    { en: 'mo', marca: 'crear', texto: 'Crea el <code>Pedido</code> con sus líneas: la entidad valida cantidades y mínimos.' },
+    { en: 'sd', marca: 'decidir', texto: 'Pide a <code>CalculadoraDeEnvio</code> el costo y a <code>ValidadorDeCupones</code> si el cupón aplica.' },
+    { en: 'mo', texto: 'Le pasa el envío y el descuento al pedido, que recalcula su total.' },
+    { en: 'in', marca: 'guardar', texto: 'Guarda el pedido y avisa al restaurante.' },
+    { en: 'sa', ficha: 'respuesta', marca: '✓', texto: 'Devuelve el id y el total. Ni un <code>if</code> de negocio en el servicio de aplicación.' },
+  ]}
+/>
+
+### Lo mismo que los casos de uso de Clean
+
+Si vienes de Clean, es el mismo anillo con otro nombre. Onion lo llama **servicio de aplicación** porque viene del vocabulario de DDD.
+
+## En el código
+
+```ts title="nucleo/aplicacion/realizar-pedido.ts"
+export class RealizarPedido {
+  constructor(
+    private readonly restaurantes: CatalogoDeRestaurantes,
+    private readonly distancias: Distancias,
+    private readonly cupones: RepositorioDeCupones,
+    private readonly pedidos: RepositorioDePedidos,
+    private readonly envio = new CalculadoraDeEnvio(),
+    private readonly validador = new ValidadorDeCupones(),
+  ) {}
+
+  async ejecutar(p: PeticionRealizar) {
+    const restaurante = await this.restaurantes.buscar(p.restauranteId);
+    const km = await this.distancias.entre(restaurante.ubicacion, p.destino);
+    const pedido = Pedido.crear({ clienteId: p.clienteId, restaurante, lineas: p.platos });
+
+    pedido.fijarEnvio(this.envio.costo(pedido.subtotal, restaurante, km));
+    if (p.cupon) {
+      const cupon = await this.cupones.buscar(p.cupon);
+      const usos = await this.cupones.usosDe(p.cupon, p.clienteId);
+      pedido.aplicarCupon(this.validador.validar(cupon, pedido.subtotal, usos, new Date()));
+    }
+    await this.pedidos.guardar(pedido);
+    return { pedidoId: pedido.id, totalCentavos: pedido.total.centavos };
+  }
+}
+```
+
+<Ojo>
+  - **Los servicios de dominio no tienen dependencias externas**, por eso aquí se crean con `new`. Los repositorios sí llegan por el constructor.
+  - **Un servicio de aplicación por caso de uso.** Un `PedidosAppService` con quince métodos es un servicio gigante con otro nombre.
+</Ojo>
+
+<Resumen>
+  - Los **servicios de aplicación** son el tercer anillo: uno por caso de uso.
+  - **Orquestan**: cargan, piden decisiones al dominio, guardan y avisan.
+  - **No tienen reglas del negocio** propias.
+  - Equivalen a los **casos de uso** de Clean.
+</Resumen>

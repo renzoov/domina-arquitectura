@@ -1,0 +1,114 @@
+---
+minutos: 6
+resumen: "El centro del hexágono es «la aplicación»: el dominio y los casos de uso, sin una sola línea que sepa de HTTP, SQL o correos. Hexagonal no dice cómo se organiza por dentro."
+autoria: cockburn-hexagonal
+preguntas:
+  - pregunta: "¿Qué hay dentro del hexágono?"
+    opciones:
+      - texto: "La aplicación: el dominio y los casos de uso, y las interfaces de sus puertos."
+        bien: true
+      - texto: "Express y PostgreSQL."
+      - texto: "Solo la base de datos."
+    explica: "Adentro va todo lo que expresa el negocio. Lo técnico queda afuera, en los adaptadores."
+  - pregunta: "¿Qué dice Hexagonal sobre cómo organizar el interior?"
+    opciones:
+      - texto: "Nada obligatorio: puedes usar entidades y casos de uso como en Clean, o anillos como en Onion."
+        bien: true
+      - texto: "Que debe tener exactamente seis capas."
+      - texto: "Que debe haber un servicio por tabla."
+    explica: "Hexagonal se ocupa de las fronteras. El interior lo puedes organizar como mejor explique tu negocio."
+  - pregunta: "¿Cómo sabes si algo pertenece a la aplicación?"
+    opciones:
+      - texto: "Si seguiría siendo cierto aunque cambiaras la web, la base o el proveedor de pagos."
+        bien: true
+      - texto: "Si está escrito en TypeScript."
+      - texto: "Si lo usa el controlador."
+    explica: "Una regla de pedidos no cambia por pasar de Express a Hono. Un nombre de columna sí: ese va afuera."
+---
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import HexagonoClasico from '../../../../components/diagramas/HexagonoClasico.astro';
+
+## El problema
+
+Cuando alguien dice «la aplicación», puede querer decir muchas cosas: el programa entero, el servidor, la app del celular. En Hexagonal la palabra tiene un sentido preciso, y confundirlo lleva a meter en el centro cosas que deberían estar afuera, como el cliente de la base o el esquema de validación de la ruta.
+
+## La idea
+
+**La aplicación** es lo que está **dentro del hexágono**: el código que expresa qué hace el sistema, sin saber **cómo** llega la orden ni **dónde** se guarda el resultado. En el sistema de pedidos: `Pedido`, `Dinero`, `RealizarPedido`, `CancelarPedido` y las interfaces de sus puertos.
+
+<Pizarra
+  titulo="¿Adentro o afuera del hexágono?"
+  alto={330}
+  pista="Toca cada pieza para ver dónde va y por qué."
+  cajas={[
+    { id: 'hx', x: 230, y: 20, w: 340, h: 290, forma: 'hexagono', nombre: 'La aplicación', color: 'lima' },
+    { id: 'a1', x: 312, y: 70, w: 176, h: 44, nombre: 'Pedido', color: 'naranja', info: '<strong>Adentro:</strong> la entidad y sus reglas valen con cualquier tecnología.' },
+    { id: 'a2', x: 312, y: 128, w: 176, h: 44, nombre: 'CancelarPedido', color: 'lima', info: '<strong>Adentro:</strong> el caso de uso coordina sin saber qué hay afuera.' },
+    { id: 'a3', x: 312, y: 186, w: 176, h: 44, nombre: 'Cobrador (puerto)', color: 'lima', info: '<strong>Adentro:</strong> la <em>interfaz</em> del puerto es de la aplicación; la implementación, no.' },
+    { id: 'a4', x: 312, y: 244, w: 176, h: 44, nombre: 'Dinero', color: 'naranja', info: '<strong>Adentro:</strong> un <em>value object</em> del negocio.' },
+    { id: 'f1', x: 20, y: 60, w: 180, h: 50, nombre: 'Esquema de Zod', color: 'gris', info: '<strong>Afuera:</strong> valida la forma del JSON que llega por HTTP. Es del adaptador web.' },
+    { id: 'f2', x: 20, y: 150, w: 180, h: 50, nombre: 'req y res', color: 'gris', info: '<strong>Afuera:</strong> son de Express. Si entran al hexágono, la aplicación queda atada al framework.' },
+    { id: 'f3', x: 600, y: 60, w: 180, h: 50, nombre: 'pgTable(...)', color: 'gris', info: '<strong>Afuera:</strong> el esquema de Drizzle es del adaptador de PostgreSQL.' },
+    { id: 'f4', x: 600, y: 150, w: 180, h: 50, nombre: 'SDK de pagos', color: 'gris', info: '<strong>Afuera:</strong> lo usa el adaptador que implementa <code>Cobrador</code>.' },
+    { id: 'f5', x: 600, y: 240, w: 180, h: 50, nombre: 'Cobrador Stripe…', sub: 'implementación', color: 'gris', info: '<strong>Afuera:</strong> la implementación concreta del puerto es un adaptador.' },
+  ]}
+/>
+
+En el dibujo clásico, la aplicación es el hexágono verde, con el dominio en su centro:
+
+<HexagonoClasico resaltar="aplicacion" />
+
+### La prueba de la tecnología
+
+Para decidir si algo va adentro, pregúntate: **¿seguiría siendo cierto si cambiara la web, la base o el proveedor?**
+
+- «Un pedido no se cancela en cocina» → sí → **adentro**.
+- «La columna se llama `estado_pedido`» → no → **afuera**.
+- «La respuesta es un `409`» → no → **afuera** (lo decide el adaptador HTTP).
+
+### Hexagonal no dice cómo es el interior
+
+Cockburn habla de la aplicación como un todo y no impone capas internas. Puedes organizarla:
+
+- Como en **Clean**: entidades y casos de uso (es lo que haces en este tema).
+- Como en **Onion**: modelo del dominio, servicios del dominio y servicios de la aplicación.
+- Con lo que tu negocio pida, siempre que **nada de adentro conozca lo de afuera**.
+
+## En el código
+
+Todo el interior compila sin instalar Express, Drizzle ni el SDK de pagos:
+
+```arbol title="api/src/aplicacion/"
+dominio/
+  pedido.ts  dinero.ts  restaurante.ts  errores.ts
+casos-de-uso/
+  realizar-pedido.ts  cancelar-pedido.ts  ver-pedido.ts  listar-pedidos.ts
+puertos/
+  entrada/  salida/
+```
+
+```json title="La aplicación no tiene dependencias técnicas"
+{
+  "name": "@pedidos/aplicacion",
+  "dependencies": {}
+}
+```
+
+<EnElFrontend>
+  En la app del cliente, la aplicación es el carrito con sus reglas y los casos de uso «hacer el pedido» y «seguir el pedido». React, `fetch` y `localStorage` quedan afuera.
+</EnElFrontend>
+
+<Ojo>
+  - **«La aplicación» no es el programa entero.** Es el interior del hexágono; el programa incluye también los adaptadores y el arranque.
+  - **La interfaz del puerto va adentro; su implementación, afuera.** Es fácil confundirlas por el nombre.
+</Ojo>
+
+<Resumen>
+  - **La aplicación** es el interior del hexágono: dominio, casos de uso e interfaces de puertos.
+  - No conoce HTTP, SQL, ni proveedores: **compila sin dependencias técnicas**.
+  - Prueba: ¿seguiría siendo cierto si cambiara la tecnología?
+  - Hexagonal **no impone** cómo organizar el interior.
+</Resumen>

@@ -1,0 +1,112 @@
+---
+minutos: 7
+resumen: "Agregas una línea de comandos para que el equipo de soporte cancele pedidos desde la terminal. Es otro adaptador primario para el mismo puerto: las reglas, los avisos y los errores son los mismos que en la web."
+preguntas:
+  - pregunta: "¿Qué hace falta para agregar una línea de comandos?"
+    opciones:
+      - texto: "Un adaptador primario nuevo que lea argumentos y llame al mismo puerto de entrada."
+        bien: true
+      - texto: "Copiar los casos de uso."
+      - texto: "Una segunda base de datos."
+    explica: "La CLI es otro actor que maneja la aplicación por el mismo puerto."
+  - pregunta: "Si soporte intenta cancelar un pedido en cocina desde la CLI, ¿qué pasa?"
+    opciones:
+      - texto: "Lo mismo que en la web: la aplicación lanza NoSePuedeCancelar, y la CLI lo muestra como mensaje y código de salida."
+        bien: true
+      - texto: "Se cancela igual, porque la CLI es interna."
+      - texto: "Se cae la base."
+    explica: "Las reglas están en la aplicación, no en el adaptador. Ningún adaptador puede saltárselas."
+  - pregunta: "¿Qué traduce el adaptador de la CLI?"
+    opciones:
+      - texto: "Argumentos de texto a tipos de la aplicación, y resultados o errores a mensajes y códigos de salida."
+        bien: true
+      - texto: "JSON a SQL."
+      - texto: "Nada, llama a la base directo."
+    explica: "Es la misma tarea que el adaptador HTTP, con otro protocolo: la terminal."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo de soporte necesita cancelar pedidos a pedido del cliente por teléfono. La tentación es un script que haga `update pedidos set estado = 'cancelado'` directo en la base. Rápido, pero se salta todas las reglas: cancela pedidos en cocina, no avisa al restaurante, no deja registro.
+
+## La idea
+
+Una **línea de comandos** es otro **actor primario**. Escribes un **adaptador** que traduce argumentos de la terminal a llamadas al **mismo puerto** que usa la web. Las reglas, los avisos y los errores son exactamente los mismos.
+
+<Pizarra
+  titulo="Dos adaptadores primarios, un mismo puerto"
+  alto={300}
+  pista="Toca cada adaptador para ver qué traduce."
+  cajas={[
+    { id: 'hx', x: 290, y: 20, w: 300, h: 260, forma: 'hexagono', nombre: 'La aplicación', color: 'lima' },
+    { id: 'p', x: 340, y: 120, w: 200, h: 60, nombre: 'GestionarPedidos', sub: 'cancelar(...)', color: 'lima' },
+    { id: 'web', x: 30, y: 60, w: 200, h: 60, nombre: 'Rutas Hono', sub: 'HTTP', color: 'azul', info: 'Traduce <code>POST /pedidos/:id/cancelar</code> a <code>cancelar(id, clienteId)</code>, y los errores a códigos HTTP.' },
+    { id: 'cli', x: 30, y: 180, w: 200, h: 60, nombre: 'Comandos CLI', sub: 'terminal', color: 'azul', info: 'Traduce <code>pedidos cancelar p-7 --cliente c-1</code> a la misma llamada, y los errores a un mensaje y un código de salida distinto de cero.' },
+    { id: 'rest', x: 640, y: 120, w: 140, h: 60, nombre: 'Restaurante', sub: 'recibe el aviso', color: 'rosa' },
+  ]}
+  flechas={[{ de: 'web', a: 'p' }, { de: 'cli', a: 'p' }, { de: 'p', a: 'rest', tipo: 'datos' }]}
+/>
+
+### Lo que traduce la CLI
+
+| Desde la terminal | A la aplicación |
+| --- | --- |
+| `pedidos cancelar p-7 --cliente c-1` | `gestionar.cancelar('p-7', 'c-1')` |
+| Éxito | Mensaje «Pedido p-7 cancelado», código de salida 0 |
+| `NoSePuedeCancelar` | Mensaje de error, código de salida 1 |
+
+### El mismo arranque, otra puerta
+
+La CLI necesita los **mismos adaptadores secundarios** (PostgreSQL, notificador) que el servidor. Por eso conviene que el arranque tenga una función que arme la aplicación, y que el servidor y la CLI la usen:
+
+```arbol title="api/src/"
+arranque/
+  armar-aplicacion.ts     crea los adaptadores secundarios y la aplicación
+  servidor.ts             armar + Hono
+  cli.ts                  armar + comandos
+```
+
+## En el código
+
+```ts title="adaptadores/conductores/cli/comandos-cli-de-pedidos.ts"
+import { parseArgs } from 'node:util';
+import type { GestionarPedidos } from '../../../aplicacion/puertos/entrada/gestionar-pedidos';
+import { ErrorDeNegocio } from '../../../aplicacion/dominio/errores';
+
+export async function ejecutarCli(argv: string[], gestionar: GestionarPedidos): Promise<number> {
+  const { positionals, values } = parseArgs({ args: argv, allowPositionals: true, options: { cliente: { type: 'string' } } });
+  const [comando, pedidoId] = positionals;
+  if (comando !== 'cancelar' || !pedidoId || !values.cliente) {
+    console.error('Uso: pedidos cancelar <pedidoId> --cliente <clienteId>');
+    return 2;
+  }
+  try {
+    await gestionar.cancelar(pedidoId, values.cliente);
+    console.log(`Pedido ${pedidoId} cancelado`);
+    return 0;
+  } catch (e) {
+    if (e instanceof ErrorDeNegocio) { console.error(e.message); return 1; }
+    throw e;
+  }
+}
+```
+
+```ts title="arranque/cli.ts"
+const { gestionar } = armarAplicacion(leerConfig());
+process.exitCode = await ejecutarCli(process.argv.slice(2), gestionar);
+```
+
+<Ojo>
+  - **Los scripts «internos» no están por encima de las reglas.** Si una herramienta de soporte necesita saltarse una regla, esa excepción es una regla nueva y va en la aplicación.
+  - **No dupliques el armado** de los adaptadores secundarios en cada punto de entrada.
+</Ojo>
+
+<Resumen>
+  - Una **línea de comandos** es otro **adaptador primario** para el mismo puerto.
+  - Las **reglas, avisos y errores** son los mismos que en la web.
+  - El adaptador traduce **argumentos y códigos de salida**.
+  - Una función de **armado compartida** sirve al servidor y a la CLI.
+</Resumen>

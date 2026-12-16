@@ -1,0 +1,96 @@
+---
+minutos: 7
+resumen: "Con TDD por los puertos, cada prueba nueva describe un comportamiento visible desde un puerto. Escribes primero la prueba contra el puerto de entrada y dejas que el interior aparezca al hacerla pasar."
+preguntas:
+  - pregunta: "¿Qué describe cada prueba nueva en TDD por los puertos?"
+    opciones:
+      - texto: "Un comportamiento visible desde un puerto (por ejemplo, «cancelar en cocina falla»)."
+        bien: true
+      - texto: "Un método privado."
+      - texto: "Una tabla de la base de datos."
+    explica: "La prueba describe lo que un actor puede observar. El cómo queda libre."
+  - pregunta: "En el paso de refactorizar, ¿se escriben pruebas nuevas para las clases que aparecen?"
+    opciones:
+      - texto: "No hace falta: las pruebas por el puerto ya cubren el comportamiento; refactorizar no lo cambia."
+        bien: true
+      - texto: "Sí, una por clase nueva."
+      - texto: "Sí, y se borran las del puerto."
+    explica: "Si el comportamiento no cambió, las mismas pruebas lo siguen protegiendo."
+  - pregunta: "¿Cuándo conviene bajar a pruebas más pequeñas, de una clase?"
+    opciones:
+      - texto: "Cuando el paso es difícil y necesitas ir con más cuidado; después puedes borrarlas si estorban."
+        bien: true
+      - texto: "Siempre, antes de la prueba del puerto."
+      - texto: "Nunca."
+    explica: "Son pruebas de exploración. Las que describen comportamiento importante se quedan en el puerto."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+En Clean viste TDD de afuera hacia adentro. Pero mucha gente practica TDD así: una prueba por clase, con *mocks* para todo lo que la clase usa. El resultado es el que viste en la lección anterior: pruebas atadas a la estructura que se rompen con cada refactorización. Así, el paso «refactorizar» de TDD se vuelve caro.
+
+## La idea
+
+En TDD **por los puertos**, cada prueba nueva describe un **comportamiento visible desde un puerto**. La escribes contra el puerto de entrada, con dobles en los de salida, y dejas que el interior **aparezca** mientras la haces pasar. Es una idea que difundió Ian Cooper en su charla «TDD, Where Did It All Go Wrong»: probar los puertos, no los detalles de implementación.
+
+<Recorrido
+  titulo="Un ciclo de TDD por el puerto"
+  cajas={[
+    { id: 't', nombre: 'La prueba', color: 'amarillo', sub: 'contra el puerto' },
+    { id: 'p', nombre: 'Puerto', color: 'lima', sub: 'GestionarPedidos' },
+    { id: 'i', nombre: 'Interior', color: 'naranja', sub: 'casos de uso, entidad' },
+  ]}
+  pasos={[
+    { en: 't', ficha: 'error', texto: '<strong>Rojo:</strong> «cancelar un pedido en cocina lanza NoSePuedeCancelar». Falla: todavía no existe la regla.' },
+    { en: 'i', marca: 'lo mínimo', texto: '<strong>Verde:</strong> agregas la comprobación donde sea más simple, aunque sea en el caso de uso.' },
+    { en: 't', ficha: 'respuesta', texto: 'La prueba pasa.' },
+    { en: 'i', marca: 'refactor', texto: '<strong>Refactorizar:</strong> mueves la regla a la entidad <code>Pedido</code>, donde corresponde.' },
+    { en: 'p', marca: '= igual', texto: 'El puerto no cambió y <strong>no escribes pruebas nuevas</strong>: la misma prueba protege el cambio.' },
+    { en: 't', ficha: 'respuesta', texto: 'Sigue en verde. El interior mejoró sin tocar las pruebas.' },
+  ]}
+/>
+
+### Subir y bajar de marcha
+
+A veces el paso es difícil y necesitas ir más despacio: escribes pruebas pequeñas de una clase para explorar (como bajar de marcha en una subida). Cuando el camino se aclara, vuelves a las pruebas por el puerto, y puedes **borrar** las de exploración si atan la estructura.
+
+### Las reglas
+
+- **Lo que dispara una prueba nueva es un comportamiento nuevo**, no una clase nueva.
+- **Refactorizar no agrega pruebas:** si el comportamiento no cambia, las existentes alcanzan.
+- **No hagas público algo solo para probarlo.** Si necesitas probar un detalle, quizá es un comportamiento que merece salir por el puerto.
+
+## En el código
+
+```ts title="Rojo: la prueba describe el comportamiento"
+it('no deja cancelar un pedido en cocina', async () => {
+  const { gestionar, pedidos } = prepararAplicacion();
+  const { pedidoId } = await gestionar.realizar(unPedidoValido());
+  await pedidos.marcarEnCocina(pedidoId);
+
+  await expect(gestionar.cancelar(pedidoId, 'c-1')).rejects.toThrow(NoSePuedeCancelar);
+});
+```
+
+```ts title="Refactor: la regla se muda a la entidad; la prueba no cambia"
+// entidad Pedido
+cancelar(): void {
+  if (this.estado !== 'pendiente') throw new NoSePuedeCancelar(this.id, this.estado);
+  this.estado = 'cancelado';
+}
+```
+
+<Ojo>
+  - **«Unidad» no significa «clase».** Una prueba unitaria puede ejercitar varias clases juntas si las aísla de lo externo.
+  - **Las pruebas de exploración no son sagradas.** Si estorban al refactorizar, bórralas.
+</Ojo>
+
+<Resumen>
+  - Cada prueba nueva describe un **comportamiento visible desde un puerto**.
+  - El interior **aparece** al hacerla pasar y se mejora al refactorizar.
+  - **Refactorizar no agrega pruebas.**
+  - Las pruebas pequeñas de exploración se pueden **borrar** después.
+</Resumen>

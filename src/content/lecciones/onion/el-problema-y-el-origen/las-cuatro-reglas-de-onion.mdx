@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "Onion se resume en cuatro reglas: la aplicación se construye alrededor de un modelo de objetos independiente, los anillos internos definen interfaces y los externos las implementan, el acoplamiento va hacia el centro y el núcleo compila y corre sin la infraestructura."
+autoria: palermo-reglas
+preguntas:
+  - pregunta: "¿Quién define las interfaces en Onion?"
+    opciones:
+      - texto: "Los anillos internos; los externos las implementan."
+        bien: true
+      - texto: "La infraestructura; el dominio las usa."
+      - texto: "Nadie: Onion no usa interfaces."
+    explica: "Es la inversión de dependencias aplicada a toda la aplicación."
+  - pregunta: "¿Qué significa que el núcleo «compila y corre sin la infraestructura»?"
+    opciones:
+      - texto: "Que puedes construir y probar el dominio y la aplicación sin base de datos, sin web y sin librerías externas."
+        bien: true
+      - texto: "Que no hay base de datos en producción."
+      - texto: "Que el núcleo no tiene pruebas."
+    explica: "Es la prueba práctica de que el núcleo es independiente."
+  - pregunta: "¿Hacia dónde va el acoplamiento?"
+    opciones:
+      - texto: "Hacia el centro."
+        bien: true
+      - texto: "Hacia afuera."
+      - texto: "En los dos sentidos."
+    explica: "Igual que la regla de dependencias de Clean y que las flechas de Hexagonal."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un dibujo de anillos es bonito, pero ¿cómo sabes si tu proyecto **es** Onion? Sin reglas concretas, cada equipo interpreta el dibujo a su manera, y algunos terminan con carpetas con forma de cebolla y dependencias de N-capas.
+
+## La idea
+
+En 2013, al repasar la idea cinco años después, Palermo volvió a enunciar las **cuatro reglas** de la arquitectura:
+
+<Pizarra
+  titulo="Las cuatro reglas"
+  alto={300}
+  pista="Toca cada regla para verla en el sistema de pedidos."
+  cajas={[
+    { id: 'r1', x: 20, y: 20, w: 370, h: 110, nombre: '1. Un modelo independiente', lineas: ['la aplicación se construye alrededor', 'de un modelo de objetos propio'], color: 'naranja', info: '<strong>En pedidos:</strong> <code>Pedido</code>, <code>Dinero</code> y <code>Cupon</code> no importan nada técnico.' },
+    { id: 'r2', x: 410, y: 20, w: 370, h: 110, nombre: '2. Interfaces adentro', lineas: ['los anillos internos definen interfaces;', 'los externos las implementan'], color: 'amarillo', info: '<strong>En pedidos:</strong> <code>RepositorioDePedidos</code> vive en el núcleo; <code>RepositorioDePedidosPostgres</code>, en el borde.' },
+    { id: 'r3', x: 20, y: 160, w: 370, h: 110, nombre: '3. Acoplamiento al centro', lineas: ['todo depende de anillos', 'más centrales, nunca al revés'], color: 'lima', info: '<strong>En pedidos:</strong> la infraestructura importa el núcleo; el núcleo nunca importa la infraestructura.' },
+    { id: 'r4', x: 410, y: 160, w: 370, h: 110, nombre: '4. Núcleo sin infraestructura', lineas: ['el núcleo compila y corre', 'separado de la infraestructura'], color: 'rosa', info: '<strong>En pedidos:</strong> <code>pnpm --filter nucleo test</code> corre sin base, sin red y sin Hono instalado.' },
+  ]}
+/>
+
+### Cómo comprobar cada una
+
+| Regla | Cómo se comprueba |
+| --- | --- |
+| Modelo independiente | El dominio no importa ninguna librería |
+| Interfaces adentro | Cada interfaz de un recurso externo está en el núcleo |
+| Acoplamiento al centro | Prueba de arquitectura con dependency-cruiser |
+| Núcleo sin infraestructura | El paquete del núcleo compila y pasa sus pruebas solo |
+
+### Te suenan
+
+Son la regla de dependencias de Clean y la frontera de Hexagonal, dichas de otra forma. La diferencia de Onion está en el **interior**: varios anillos dentro del núcleo (los verás en la sección 2).
+
+## En el código
+
+La regla 4 se hace visible si el núcleo es un **paquete aparte**, sin dependencias técnicas:
+
+```json title="packages/nucleo/package.json"
+{
+  "name": "@pedidos/nucleo",
+  "dependencies": {},
+  "scripts": { "test": "vitest run" }
+}
+```
+
+<Ojo>
+  - **La regla 2 es la que más se rompe:** una interfaz definida en la infraestructura y usada por el núcleo invierte la dirección.
+  - **«Compila solo» es una prueba práctica:** si para compilar el núcleo necesitas instalar Drizzle, algo se filtró.
+</Ojo>
+
+<Resumen>
+  - **1.** La aplicación gira alrededor de un **modelo independiente**.
+  - **2.** Los anillos internos **definen interfaces**; los externos las **implementan**.
+  - **3.** El acoplamiento va **hacia el centro**.
+  - **4.** El núcleo **compila y corre** sin la infraestructura.
+</Resumen>

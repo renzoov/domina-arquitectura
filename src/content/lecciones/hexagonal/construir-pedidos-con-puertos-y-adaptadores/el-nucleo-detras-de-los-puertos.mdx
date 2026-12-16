@@ -1,0 +1,102 @@
+---
+minutos: 6
+resumen: "Detrás de los puertos, el núcleo es el mismo de Clean: entidades con sus reglas y casos de uso que coordinan. Hexagonal no te pide cambiarlo, solo que no conozca nada de afuera."
+preguntas:
+  - pregunta: "¿Qué cambia en el núcleo al pasar de Clean a Hexagonal?"
+    opciones:
+      - texto: "Casi nada: entidades y casos de uso quedan iguales; solo cambian los import de los puertos."
+        bien: true
+      - texto: "Todo: Hexagonal exige otra forma de escribir entidades."
+      - texto: "Se eliminan las entidades."
+    explica: "Hexagonal se ocupa de la frontera. El interior bien hecho en Clean ya sirve."
+  - pregunta: "¿Dónde vive la regla «no se cancela si está en cocina»?"
+    opciones:
+      - texto: "En la entidad Pedido."
+        bien: true
+      - texto: "En el adaptador HTTP."
+      - texto: "En el puerto GestionarPedidos."
+    explica: "Las reglas del negocio siguen en el dominio. El puerto solo define la conversación."
+  - pregunta: "¿Qué hace el caso de uso CancelarPedido?"
+    opciones:
+      - texto: "Coordina: busca el pedido por un puerto, le pide a la entidad que se cancele, lo guarda y avisa."
+        bien: true
+      - texto: "Decide el código HTTP."
+      - texto: "Escribe SQL."
+    explica: "El caso de uso coordina usando puertos de salida y deja las reglas a la entidad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Con tanto énfasis en puertos y adaptadores, es fácil olvidar qué hay **en el centro**. Algunos equipos terminan con un hexágono lleno de interfaces y vacío de comportamiento: las reglas quedan en los adaptadores, y el núcleo solo pasa datos de un puerto a otro.
+
+## La idea
+
+Detrás de los puertos está **el núcleo de siempre**: el que construiste en Clean. Entidades con sus reglas y casos de uso que coordinan. Hexagonal no pide cambiarlo, solo que **no conozca nada de afuera**.
+
+<Recorrido
+  titulo="Cancelar un pedido, por dentro del hexágono"
+  cajas={[
+    { id: 'pe', nombre: 'GestionarPedidos', color: 'lima', sub: 'puerto de entrada' },
+    { id: 'cu', nombre: 'CancelarPedido', color: 'lima', sub: 'caso de uso' },
+    { id: 'en', nombre: 'Pedido', color: 'naranja', sub: 'entidad' },
+    { id: 'ps', nombre: 'Salida', color: 'rosa', sub: 'repositorio, notificador' },
+  ]}
+  pasos={[
+    { en: 'pe', ficha: 'peticion', texto: 'Un adaptador llama a <code>cancelar(pedidoId, clienteId)</code>.' },
+    { en: 'cu', texto: 'La implementación del puerto delega en el caso de uso <code>CancelarPedido</code>.' },
+    { en: 'ps', marca: 'buscar', texto: 'El caso de uso pide el pedido al repositorio, por el puerto de salida.' },
+    { en: 'en', marca: 'regla', texto: 'Le pide a la entidad que se cancele. <strong>La regla está aquí:</strong> si está en cocina, lanza <code>NoSePuedeCancelar</code>.' },
+    { en: 'ps', marca: 'guardar', texto: 'Si se pudo, el caso de uso lo guarda y avisa al restaurante.' },
+    { en: 'pe', ficha: 'respuesta', marca: 'listo', texto: 'Vuelve al adaptador, que decidirá cómo responder.' },
+  ]}
+/>
+
+### Quién hace qué
+
+| Pieza | Responsabilidad | No hace |
+| --- | --- | --- |
+| Puerto de entrada | Define la conversación | No tiene lógica |
+| Caso de uso | Coordina los pasos | No decide reglas del pedido |
+| Entidad | Protege sus reglas | No sabe que existe una base |
+| Puerto de salida | Define lo que se necesita | No sabe cómo se hace |
+
+### La prueba del hexágono vacío
+
+Abre la carpeta `aplicacion/` y cuenta: ¿cuántos `if` del negocio hay ahí y cuántos en `adaptadores/`? Si la mayoría está afuera, el hexágono es solo una fachada.
+
+## En el código
+
+El caso de uso es el de Clean, con los `import` nuevos:
+
+```ts title="aplicacion/casos-de-uso/cancelar-pedido.ts"
+import type { RepositorioDePedidos } from '../puertos/salida/repositorio-de-pedidos';
+import type { Notificador } from '../puertos/salida/notificador';
+import { PedidoNoEncontrado } from '../dominio/errores';
+
+export class CancelarPedido {
+  constructor(private readonly pedidos: RepositorioDePedidos, private readonly notificador: Notificador) {}
+
+  async ejecutar({ pedidoId, clienteId }: { pedidoId: string; clienteId: string }) {
+    const pedido = await this.pedidos.buscarPorId(pedidoId);
+    if (!pedido || pedido.clienteId !== clienteId) throw new PedidoNoEncontrado(pedidoId);
+    pedido.cancelar();                       // la regla, en la entidad
+    await this.pedidos.guardar(pedido);
+    await this.notificador.avisarCancelacion(pedido);
+  }
+}
+```
+
+<Ojo>
+  - **Un hexágono lleno de interfaces y sin reglas** no es Hexagonal: es una capa de indirección.
+  - **No muevas reglas a los adaptadores** «porque es más rápido». Es lo que el patrón quiere evitar.
+</Ojo>
+
+<Resumen>
+  - Detrás de los puertos está el **núcleo de Clean**: entidades y casos de uso.
+  - Los **casos de uso coordinan**; las **entidades protegen las reglas**.
+  - Hexagonal solo exige que el núcleo **no conozca nada de afuera**.
+  - Si las reglas están en los adaptadores, el hexágono está vacío.
+</Resumen>

@@ -1,0 +1,79 @@
+---
+minutos: 6
+resumen: "Pon los tres dibujos uno al lado del otro: el hexágono, la cebolla y los círculos. Parecen distintos, pero los tres dicen lo mismo: el negocio en el centro y todas las dependencias apuntando hacia él."
+preguntas:
+  - pregunta: "¿Qué regla comparten Hexagonal, Onion y Clean?"
+    opciones:
+      - texto: "Las dependencias del código apuntan hacia el centro, donde está el negocio."
+        bien: true
+      - texto: "Todas usan seis capas."
+      - texto: "Todas prohíben las interfaces."
+    explica: "Es la regla común. Lo demás es vocabulario y énfasis."
+  - pregunta: "En los tres dibujos, ¿dónde está la base de datos?"
+    opciones:
+      - texto: "Afuera: en el anillo o lado exterior."
+        bien: true
+      - texto: "En el centro."
+      - texto: "En el anillo del medio."
+    explica: "Las tres sacan la infraestructura del centro."
+  - pregunta: "¿Qué parte del dibujo cambia más entre las tres?"
+    opciones:
+      - texto: "Cómo se divide el interior: nada (Hexagonal), anillos del dominio (Onion), entidades y casos de uso (Clean)."
+        bien: true
+      - texto: "La posición de la base."
+      - texto: "La dirección de las flechas."
+    explica: "Las flechas y la base están igual en las tres."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import TresArquitecturas from '../../../../components/diagramas/TresArquitecturas.astro';
+
+## El problema
+
+Ya conoces tres arquitecturas con tres dibujos distintos. Es fácil pensar que hay que elegir una «correcta» y que las otras son errores. En la práctica, los equipos discuten sobre el dibujo y no sobre lo que importa.
+
+## La idea
+
+Míralas lado a lado. Toca los anillos de cada una para resaltarlos:
+
+<TresArquitecturas />
+
+En los tres dibujos pasa lo mismo:
+
+1. **El negocio está en el centro** (dominio, modelo de dominio, entidades).
+2. **La infraestructura está afuera** (adaptadores, borde, frameworks y drivers).
+3. **Las dependencias apuntan hacia adentro.**
+
+### La misma pieza en los tres
+
+| Pieza del sistema de pedidos | Hexagonal | Onion | Clean |
+| --- | --- | --- | --- |
+| `Pedido` | dominio (dentro de la aplicación) | modelo de dominio | entidades |
+| `CalculadoraDeEnvio` | dominio | servicios de dominio | entidades |
+| `RealizarPedido` | aplicación | servicios de aplicación | casos de uso |
+| `RepositorioDePedidos` (interfaz) | puerto de salida | interfaz del núcleo | gateway |
+| Repositorio con Drizzle | adaptador conducido | infraestructura | adaptador de interfaz |
+| Rutas de Hono | adaptador conductor | interfaz de usuario | adaptador de interfaz |
+
+## En el código
+
+El mismo proyecto, sin cambiar un archivo, se puede explicar con las tres:
+
+```arbol title="Un proyecto, tres lecturas"
+packages/nucleo/src/dominio/modelo/       Onion: modelo        · Clean: entidades     · Hexagonal: dominio
+packages/nucleo/src/dominio/servicios/    Onion: serv. dominio · Clean: entidades     · Hexagonal: dominio
+packages/nucleo/src/aplicacion/           Onion: serv. app     · Clean: casos de uso  · Hexagonal: aplicación + puertos
+api/src/                                  Onion: borde         · Clean: adaptadores   · Hexagonal: adaptadores
+```
+
+<Ojo>
+  - **No confundas el dibujo con la arquitectura.** Lo que la define es hacia dónde apuntan los `import`.
+  - **Los tres dibujos son simplificaciones:** ninguno dice todo lo que necesita un proyecto real.
+</Ojo>
+
+<Resumen>
+  - Hexagonal, Onion y Clean comparten **una regla**: dependencias hacia el centro.
+  - En los tres, **el negocio en el centro** y **la infraestructura afuera**.
+  - Cambia **cómo se divide el interior** y el vocabulario.
+  - Un mismo proyecto se puede explicar con **las tres**.
+</Resumen>

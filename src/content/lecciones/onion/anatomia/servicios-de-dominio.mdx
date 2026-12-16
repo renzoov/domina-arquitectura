@@ -1,0 +1,86 @@
+---
+minutos: 7
+resumen: "Algunas reglas del negocio no son de una sola entidad: el costo de envío depende del pedido, del restaurante y de la distancia. Esas reglas viven en servicios de dominio, el segundo anillo."
+preguntas:
+  - pregunta: "¿Cuándo una regla va en un servicio de dominio?"
+    opciones:
+      - texto: "Cuando es una regla del negocio que involucra varias entidades o no pertenece naturalmente a ninguna."
+        bien: true
+      - texto: "Cuando necesita la base de datos."
+      - texto: "Cuando la llama un controlador."
+    explica: "Si la regla es de una sola entidad, va en ella; si cruza varias, en un servicio de dominio."
+  - pregunta: "¿Un servicio de dominio puede guardar en la base?"
+    opciones:
+      - texto: "No: calcula o decide con lo que recibe. Guardar es trabajo del servicio de aplicación con los repositorios."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo si es asíncrono."
+    explica: "Los servicios de dominio son lógica pura del negocio."
+  - pregunta: "¿Cuál de estos es un servicio de dominio del sistema de pedidos?"
+    opciones:
+      - texto: "CalculadoraDeEnvio."
+        bien: true
+      - texto: "RepositorioDePedidosPostgres."
+      - texto: "RutasHonoDePedidos."
+    explica: "Calcula el costo de envío a partir del pedido, el restaurante y la distancia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import AnillosOnion from '../../../../components/diagramas/AnillosOnion.astro';
+
+## El problema
+
+El costo de envío depende del **subtotal del pedido** (es gratis desde US$ 30.00), de la **distancia** entre el restaurante y el cliente, y de la **tarifa del restaurante**. ¿Dónde pones esa regla? En `Pedido` no, porque necesita datos del restaurante. En `Restaurante` tampoco, porque necesita el pedido. Si la pones en el caso de uso, se mezcla con la coordinación (cargar, guardar, avisar).
+
+## La idea
+
+Las reglas del negocio que **cruzan varias entidades** o que **no son de ninguna** viven en **servicios de dominio**: el segundo anillo. Son lógica pura: reciben objetos del dominio y devuelven una decisión o un cálculo.
+
+<AnillosOnion resaltar="servicios" titulo="Servicios de dominio: el segundo anillo" />
+
+### Cómo saber si es un servicio de dominio
+
+<Pizarra
+  titulo="¿Entidad, servicio de dominio o servicio de aplicación?"
+  alto={300}
+  pista="Toca cada regla para ver dónde va."
+  cajas={[
+    { id: 'a', x: 20, y: 20, w: 370, h: 70, nombre: 'Cancelar solo si está pendiente', sub: 'una entidad, su propio estado', color: 'naranja', info: '<strong>Entidad:</strong> es una regla de <code>Pedido</code> sobre sí mismo.' },
+    { id: 'b', x: 410, y: 20, w: 370, h: 70, nombre: 'Envío gratis desde US$ 30', sub: 'pedido + restaurante + distancia', color: 'amarillo', info: '<strong>Servicio de dominio:</strong> cruza varias entidades y es del negocio.' },
+    { id: 'c', x: 20, y: 120, w: 370, h: 70, nombre: 'Cupón: una vez por cliente', sub: 'cupón + pedidos anteriores', color: 'amarillo', info: '<strong>Servicio de dominio</strong> que recibe lo que necesita (los usos previos); el servicio de aplicación se los busca.' },
+    { id: 'd', x: 410, y: 120, w: 370, h: 70, nombre: 'Guardar y avisar', sub: 'coordinación', color: 'lima', info: '<strong>Servicio de aplicación:</strong> orquesta, no decide reglas.' },
+    { id: 'e', x: 215, y: 220, w: 370, h: 70, nombre: 'Responder 422', sub: 'si no llega al mínimo: es protocolo', color: 'rosa', info: '<strong>Borde:</strong> es traducción a HTTP, no una regla.' },
+  ]}
+/>
+
+### Sin persistencia
+
+Un servicio de dominio **no guarda ni busca**. Si necesita datos (los usos previos de un cupón), el servicio de aplicación los consigue y se los **pasa**. Así sigue siendo puro y se prueba con datos en memoria.
+
+## En el código
+
+```ts title="nucleo/dominio/servicios/calculadora-de-envio.ts"
+export class CalculadoraDeEnvio {
+  private static readonly GRATIS_DESDE = Dinero.centavos(3_000);
+  private static readonly MINIMO = Dinero.centavos(200);
+
+  costo(subtotal: Dinero, restaurante: Restaurante, distanciaKm: number): Dinero {
+    if (!subtotal.esMenorQue(CalculadoraDeEnvio.GRATIS_DESDE)) return Dinero.cero();
+    const porDistancia = restaurante.tarifaPorKm.por(distanciaKm);
+    return Dinero.mayor(porDistancia, CalculadoraDeEnvio.MINIMO);
+  }
+}
+```
+
+<Ojo>
+  - **No conviertas todo en servicio de dominio.** Si la regla es de una sola entidad, va en ella; si no, el modelo se vuelve anémico.
+  - **El nombre no lleva «Service» por obligación:** `CalculadoraDeEnvio` dice más que `EnvioService`.
+</Ojo>
+
+<Resumen>
+  - Las reglas que **cruzan varias entidades** van en **servicios de dominio**.
+  - Son **lógica pura**: reciben objetos del dominio y devuelven decisiones.
+  - **No guardan ni buscan:** reciben lo que necesitan.
+  - En pedidos: **costo de envío** y **validación de cupones**.
+</Resumen>

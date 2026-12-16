@@ -1,0 +1,101 @@
+---
+minutos: 6
+resumen: "La regla que hace funcionar a Onion: el núcleo declara las interfaces que necesita (repositorios, distancias) y el borde las implementa. Así la flecha de dependencia apunta al centro aunque la llamada vaya hacia afuera."
+autoria: palermo-reglas
+preguntas:
+  - pregunta: "¿Dónde vive la interfaz Distancias?"
+    opciones:
+      - texto: "En el núcleo, porque es el núcleo el que la necesita."
+        bien: true
+      - texto: "En la infraestructura, junto a la API de mapas."
+      - texto: "En el controlador."
+    explica: "El que necesita define el contrato; el que sabe hacerlo lo implementa."
+  - pregunta: "¿Qué pasa con la dirección de la llamada y la de la dependencia?"
+    opciones:
+      - texto: "La llamada va del núcleo hacia afuera; la dependencia, de afuera hacia el núcleo."
+        bien: true
+      - texto: "Las dos van hacia afuera."
+      - texto: "Las dos van hacia adentro."
+    explica: "Es la inversión de dependencias: el código del borde importa la interfaz del núcleo."
+  - pregunta: "¿Qué principio aplica esta regla?"
+    opciones:
+      - texto: "La inversión de dependencias (la D de SOLID)."
+        bien: true
+      - texto: "El principio de responsabilidad única."
+      - texto: "Ninguno."
+    explica: "Palermo dice que Onion se apoya mucho en ese principio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Profundiza from '../../../../components/leccion/Profundiza.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+`RealizarPedido` necesita saber la distancia entre el restaurante y el cliente. La sabe la API de mapas, que está en el borde. Si el servicio de aplicación importa el cliente de mapas, la flecha va **hacia afuera** y se rompe la regla 3. Pero el núcleo **necesita** llamar hacia afuera. ¿Cómo se resuelve?
+
+## La idea
+
+El núcleo **declara** la interfaz que necesita (`Distancias`); el borde la **implementa** (`DistanciasPorMapas`). La **llamada** va hacia afuera, pero la **dependencia** del código apunta al centro. Palermo dice que Onion se apoya mucho en este principio de **inversión de dependencias**.
+
+<Pizarra
+  titulo="La llamada sale, la dependencia entra"
+  alto={300}
+  vistas={[
+    { id: 'llamada', nombre: 'Al ejecutar', texto: 'En ejecución, <code>RealizarPedido</code> llama a la API de mapas a través de la interfaz.' },
+    { id: 'codigo', nombre: 'En el código', texto: 'En el código, <code>DistanciasPorMapas</code> <strong>importa</strong> la interfaz del núcleo. Nadie del núcleo importa nada del borde.' },
+  ]}
+  cajas={[
+    { id: 'nu', x: 40, y: 50, w: 420, h: 200, forma: 'grupo', nombre: 'núcleo', color: 'lima' },
+    { id: 'sa', x: 70, y: 110, w: 180, h: 60, nombre: 'RealizarPedido', color: 'lima' },
+    { id: 'it', x: 280, y: 110, w: 160, h: 60, nombre: 'Distancias', sub: 'interfaz', color: 'amarillo' },
+    { id: 'im', x: 560, y: 110, w: 210, h: 60, nombre: 'DistanciasPorMapas', sub: 'borde', color: 'rosa' },
+    { id: 'api', x: 560, y: 210, w: 210, h: 50, nombre: 'API de mapas', color: 'gris' },
+  ]}
+  flechas={[
+    { de: 'sa', a: 'it', tipo: 'llamada', vistas: ['llamada'] }, { de: 'it', a: 'im', tipo: 'llamada', vistas: ['llamada'] }, { de: 'im', a: 'api', tipo: 'llamada', vistas: ['llamada'] },
+    { de: 'sa', a: 'it', vistas: ['codigo'] }, { de: 'im', a: 'it', color: 'ok', vistas: ['codigo'] },
+  ]}
+/>
+
+### Quién define la forma
+
+La interfaz se escribe **desde la necesidad del núcleo**: `entre(origen, destino): Promise<number>` en kilómetros. No copia la API del proveedor (metros, segundos, rutas alternativas). El borde traduce.
+
+## En el código
+
+```ts title="nucleo/aplicacion/interfaces/distancias.ts"
+export interface Distancias {
+  /** Kilómetros por calles entre dos ubicaciones. */
+  entre(origen: Ubicacion, destino: Ubicacion): Promise<number>;
+}
+```
+
+```ts title="borde/infraestructura/distancias-por-mapas.ts"
+import type { Distancias } from '../../nucleo/aplicacion/interfaces/distancias';
+
+export class DistanciasPorMapas implements Distancias {
+  constructor(private readonly url: string, private readonly clave: string) {}
+  async entre(o: Ubicacion, d: Ubicacion) {
+    const r = await fetch(`${this.url}/route?from=${o}&to=${d}&key=${this.clave}`, { signal: AbortSignal.timeout(2000) });
+    const { routes } = await r.json();
+    return routes[0].distance_meters / 1000;     // traduce metros → km
+  }
+}
+```
+
+<Profundiza web="domina-patrones" href="https://domina-patrones.pages.dev/principios/solid/dip">
+  La inversión de dependencias está explicada a fondo, con más ejemplos y sus errores comunes.
+</Profundiza>
+
+<Ojo>
+  - **No pongas la interfaz junto a la implementación** «para tenerlas cerca»: si vive en el borde, el núcleo tiene que importar el borde.
+  - **Una interfaz por necesidad, no por clase.** Solo hace falta donde el núcleo necesita algo de afuera.
+</Ojo>
+
+<Resumen>
+  - El núcleo **declara** las interfaces que necesita; el borde las **implementa**.
+  - La **llamada** va hacia afuera; la **dependencia**, hacia el centro.
+  - La interfaz se escribe **desde la necesidad del núcleo**.
+  - Es la **inversión de dependencias**, en la que Onion se apoya.
+</Resumen>

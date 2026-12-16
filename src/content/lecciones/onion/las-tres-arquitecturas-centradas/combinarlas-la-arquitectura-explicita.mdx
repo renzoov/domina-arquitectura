@@ -1,0 +1,89 @@
+---
+minutos: 6
+resumen: "En 2017, Herberto Graça juntó DDD, Hexagonal, Onion, Clean y CQRS en un solo modelo al que llamó Explicit Architecture: puertos y adaptadores en la frontera, capas de DDD en el interior."
+autoria: graca-explicita
+preguntas:
+  - pregunta: "¿Qué junta la arquitectura explícita?"
+    opciones:
+      - texto: "Las capas de DDD, puertos y adaptadores, Onion, Clean y CQRS en un solo modelo."
+        bien: true
+      - texto: "Solo microservicios."
+      - texto: "N-capas y MVC."
+    explica: "Graça muestra que las ideas encajan entre sí."
+  - pregunta: "En ese modelo, ¿qué aporta Hexagonal?"
+    opciones:
+      - texto: "La frontera: puertos y adaptadores, primarios y secundarios."
+        bien: true
+      - texto: "Los anillos del dominio."
+      - texto: "Los eventos."
+    explica: "Cada arquitectura aporta la parte que mejor explica."
+  - pregunta: "¿Qué deberías tomar de esta idea para tu proyecto?"
+    opciones:
+      - texto: "Que puedes usar el vocabulario de cada arquitectura donde mejor explica, sin elegir una sola."
+        bien: true
+      - texto: "Que hay que implementar todas las capas siempre."
+      - texto: "Que Onion está obsoleta."
+    explica: "Combinar no es acumular capas: es usar la mejor explicación para cada parte."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Si las tres arquitecturas encajan, ¿no hay un modelo que las junte? Muchos equipos terminan con una mezcla improvisada: «puertos» en una carpeta, «servicios de dominio» en otra, «casos de uso» en una tercera, sin un mapa que diga cómo se relacionan.
+
+## La idea
+
+En 2017, Herberto Graça publicó un artículo donde junta **DDD, Hexagonal, Onion, Clean y CQRS** en un solo modelo, y lo llamó **Explicit Architecture** (arquitectura explícita). La idea: cada arquitectura aporta la parte que mejor explica.
+
+<Pizarra
+  titulo="Qué aporta cada una al modelo combinado"
+  alto={330}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 'hx', x: 160, y: 10, w: 480, h: 310, forma: 'hexagono', nombre: 'Hexagonal: la frontera', color: 'lima' },
+    { id: 'ap', x: 290, y: 70, w: 220, h: 56, nombre: 'Servicios de aplicación', sub: 'Onion / casos de uso de Clean', color: 'lima', info: 'Los casos de uso, con el nombre de Onion o de Clean según el equipo.' },
+    { id: 'sd', x: 290, y: 140, w: 220, h: 50, nombre: 'Servicios de dominio', sub: 'Onion / DDD', color: 'amarillo', info: 'El anillo que Onion toma de DDD.' },
+    { id: 'mo', x: 290, y: 205, w: 220, h: 50, nombre: 'Modelo de dominio', sub: 'DDD / entidades de Clean', color: 'naranja', info: 'Entidades, value objects y agregados (los verás en DDD).' },
+    { id: 'pr', x: 10, y: 120, w: 140, h: 80, nombre: 'Adaptadores', sub: 'primarios', color: 'azul', info: '<strong>Hexagonal:</strong> web, CLI, pruebas.' },
+    { id: 'se', x: 650, y: 120, w: 140, h: 80, nombre: 'Adaptadores', sub: 'secundarios', color: 'rosa', info: '<strong>Hexagonal:</strong> base, pagos, correo.' },
+    { id: 'cq', x: 290, y: 268, w: 220, h: 40, nombre: 'Comandos y consultas', color: 'gris', info: '<strong>CQRS:</strong> separar lo que cambia de lo que lee (tema 8).' },
+  ]}
+  flechas={[{ de: 'pr', a: 'ap' }, { de: 'se', a: 'ap', color: 'ok' }]}
+/>
+
+### Lo que ya hiciste sin saberlo
+
+El sistema de pedidos de este tema **ya es** esa combinación:
+
+- **Frontera de Hexagonal:** adaptadores conductores (Hono, CLI) y conducidos (Drizzle, mapas).
+- **Interior de Onion:** modelo, servicios de dominio y servicios de aplicación.
+- **Regla de Clean:** todo apunta hacia adentro, comprobado con dependency-cruiser.
+
+### Combinar no es acumular
+
+La tentación es implementar **todas** las capas de **todas** las arquitecturas. El valor de la idea es el contrario: un **mapa** donde cada concepto tiene su lugar, para usar **solo los que necesitas**.
+
+## En el código
+
+```arbol title="El sistema de pedidos, leído como arquitectura explícita"
+api/src/interfaz/              adaptadores primarios (Hexagonal)
+api/src/infraestructura/       adaptadores secundarios (Hexagonal)
+packages/nucleo/src/aplicacion/            servicios de aplicación (Onion) · casos de uso (Clean)
+packages/nucleo/src/aplicacion/interfaces/ puertos (Hexagonal)
+packages/nucleo/src/dominio/servicios/     servicios de dominio (Onion, DDD)
+packages/nucleo/src/dominio/modelo/        modelo de dominio (DDD) · entidades (Clean)
+```
+
+<Ojo>
+  - **Es un modelo de referencia, no una plantilla.** No necesitas comandos, consultas, buses y eventos para un CRUD.
+  - **El nombre no importa tanto como el mapa:** que el equipo sepa dónde va cada cosa.
+</Ojo>
+
+<Resumen>
+  - Herberto Graça (2017) juntó **DDD, Hexagonal, Onion, Clean y CQRS** en la **arquitectura explícita**.
+  - **Hexagonal** aporta la frontera; **Onion y DDD**, el interior; **Clean**, la regla.
+  - El sistema de pedidos de este tema **ya es** esa combinación.
+  - Combinar es tener un **mapa**, no acumular capas.
+</Resumen>

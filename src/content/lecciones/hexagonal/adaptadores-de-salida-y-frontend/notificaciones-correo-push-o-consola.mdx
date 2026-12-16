@@ -1,0 +1,103 @@
+---
+minutos: 6
+resumen: "El puerto Notificador tiene tres adaptadores: correo para producción, push para la app y consola para desarrollo. También puedes combinarlos con un adaptador que reparte el aviso entre varios."
+preguntas:
+  - pregunta: "¿Para qué sirve el notificador por consola?"
+    opciones:
+      - texto: "Para desarrollar sin enviar correos reales: escribe el aviso en la terminal."
+        bien: true
+      - texto: "Para producción."
+      - texto: "Para pruebas de carga."
+    explica: "En desarrollo quieres ver el aviso, no mandarlo a un cliente de verdad."
+  - pregunta: "¿Cómo avisas por correo y por push a la vez sin cambiar la aplicación?"
+    opciones:
+      - texto: "Con un adaptador que implementa Notificador y reparte el aviso a otros notificadores."
+        bien: true
+      - texto: "Agregando dos llamadas en cada caso de uso."
+      - texto: "No se puede."
+    explica: "La aplicación sigue viendo un solo Notificador. La combinación es un detalle del adaptador."
+  - pregunta: "¿Qué pasa si falla el envío del correo?"
+    opciones:
+      - texto: "Lo decide el adaptador o el arranque (reintentar, registrar); la aplicación no debería conocer los detalles del servidor de correo."
+        bien: true
+      - texto: "Se cancela el pedido."
+      - texto: "La entidad Pedido maneja el error SMTP."
+    explica: "Los fallos técnicos se tratan en el adaptador. Si el negocio necesita saberlo, se traduce a un error de la aplicación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Profundiza from '../../../../components/leccion/Profundiza.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cuando se crea un pedido, hay que avisar al restaurante. En producción, por correo; en la app del restaurante, con una notificación *push*; y en tu computadora, mientras desarrollas, no quieres mandar correos a nadie. Si cada caso de uso decide cómo avisar, el código se llena de `if (entorno === ...)`.
+
+## La idea
+
+Un puerto **`Notificador`**, varios adaptadores, y el arranque elige:
+
+<Pizarra
+  titulo="Un puerto, varios avisos"
+  alto={310}
+  vistas={[
+    { id: 'dev', nombre: 'Desarrollo', texto: 'El aviso se escribe en la consola. Nadie recibe correos de prueba.' },
+    { id: 'prod', nombre: 'Producción', texto: 'Un adaptador <strong>reparte</strong> el aviso a correo y <em>push</em>. La aplicación sigue viendo un solo <code>Notificador</code>.' },
+  ]}
+  cajas={[
+    { id: 'hx', x: 10, y: 30, w: 280, h: 250, forma: 'hexagono', nombre: 'La aplicación', color: 'lima' },
+    { id: 'p', x: 70, y: 130, w: 160, h: 50, nombre: 'Notificador', color: 'lima' },
+    { id: 'con', x: 380, y: 125, w: 200, h: 60, nombre: 'Por consola', sub: 'console.log', color: 'gris', vistas: ['dev'] },
+    { id: 'rep', x: 360, y: 125, w: 170, h: 60, nombre: 'Repartidor', sub: 'implementa Notificador', color: 'rosa', vistas: ['prod'] },
+    { id: 'co', x: 600, y: 60, w: 180, h: 60, nombre: 'Por correo', sub: 'SMTP', color: 'rosa', vistas: ['prod'] },
+    { id: 'pu', x: 600, y: 190, w: 180, h: 60, nombre: 'Push', sub: 'app del restaurante', color: 'rosa', vistas: ['prod'] },
+  ]}
+  flechas={[
+    { de: 'con', a: 'p', color: 'ok', vistas: ['dev'] },
+    { de: 'rep', a: 'p', color: 'ok', vistas: ['prod'] },
+    { de: 'rep', a: 'co', tipo: 'datos', vistas: ['prod'] }, { de: 'rep', a: 'pu', tipo: 'datos', vistas: ['prod'] },
+  ]}
+/>
+
+### El adaptador que reparte
+
+Para avisar por varios canales a la vez no cambias la aplicación: escribes un adaptador que **implementa `Notificador`** y **reenvía** el aviso a una lista de notificadores. Es el patrón *Composite* aplicado a un puerto.
+
+### Los fallos técnicos, afuera
+
+Si el servidor de correo no responde, ¿qué hace la aplicación? Normalmente **nada**: el pedido ya se creó. El adaptador registra el fallo o lo reintenta. Si el negocio sí necesita saberlo, el adaptador lanza un error **de la aplicación** (`AvisoNoEnviado`), nunca uno de SMTP.
+
+## En el código
+
+```ts title="adaptadores/conducidos/avisos/"
+export class NotificadorPorConsola implements Notificador {
+  async avisarNuevoPedido(p: Pedido) { console.log(`[aviso] nuevo pedido ${p.id} para ${p.restauranteId}`); }
+  async avisarCancelacion(p: Pedido) { console.log(`[aviso] pedido ${p.id} cancelado`); }
+}
+
+export class RepartidorDeAvisos implements Notificador {
+  constructor(private readonly canales: Notificador[]) {}
+  async avisarNuevoPedido(p: Pedido) { await Promise.allSettled(this.canales.map((c) => c.avisarNuevoPedido(p))); }
+  async avisarCancelacion(p: Pedido) { await Promise.allSettled(this.canales.map((c) => c.avisarCancelacion(p))); }
+}
+```
+
+```ts title="arranque (producción)"
+const notificador = new RepartidorDeAvisos([new NotificadorPorCorreo(smtp), new NotificadorPush(fcm)]);
+```
+
+<Profundiza web="domina-patrones" href="https://domina-patrones.pages.dev/patrones/estructurales/composite/">
+  El patrón Composite está explicado a fondo, con más ejemplos y sus errores comunes.
+</Profundiza>
+
+<Ojo>
+  - **`Promise.allSettled`, no `Promise.all`:** que falle el *push* no debería impedir el correo.
+  - **No metas el canal en la firma del puerto** (`avisarPorCorreo`): el puerto dice *qué* avisar, no *cómo*.
+</Ojo>
+
+<Resumen>
+  - El puerto `Notificador` tiene adaptadores de **correo, push y consola**.
+  - Un adaptador **repartidor** combina varios canales sin tocar la aplicación.
+  - Los **fallos técnicos** se manejan en el adaptador.
+  - El puerto dice **qué** avisar; el adaptador, **cómo**.
+</Resumen>

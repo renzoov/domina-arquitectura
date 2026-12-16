@@ -1,0 +1,110 @@
+---
+minutos: 8
+resumen: "Construyes los dos anillos del dominio: el modelo (Pedido con envío y descuento, Cupon, Ubicacion) y los servicios de dominio (CalculadoraDeEnvio, ValidadorDeCupones), todo en TypeScript puro y probado sin infraestructura."
+preguntas:
+  - pregunta: "¿Por qué ValidadorDeCupones recibe la cantidad de usos previos en vez de buscarlos?"
+    opciones:
+      - texto: "Porque un servicio de dominio no accede a la persistencia: recibe lo que necesita y decide."
+        bien: true
+      - texto: "Porque es más rápido."
+      - texto: "Porque no hay base de datos."
+    explica: "Así sigue siendo lógica pura y se prueba con datos simples."
+  - pregunta: "¿Quién decide el total final del pedido?"
+    opciones:
+      - texto: "La entidad Pedido, sumando subtotal y envío y restando el descuento que le pasan."
+        bien: true
+      - texto: "El controlador."
+      - texto: "La base de datos con un trigger."
+    explica: "El pedido protege su total; los servicios de dominio le dan los valores calculados."
+  - pregunta: "¿Qué devuelve el validador si el cupón no aplica?"
+    opciones:
+      - texto: "Un resultado con el motivo (vencido, no llega al mínimo, ya usado), para que la aplicación decida qué hacer."
+        bien: true
+      - texto: "Siempre lanza una excepción genérica."
+      - texto: "Nada."
+    explica: "Un resultado explícito hace visibles los motivos y es fácil de probar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Las reglas nuevas son claras en palabras:
+
+- El envío cuesta la tarifa del restaurante por kilómetro, con un mínimo de **US$ 2.00**, y es **gratis desde US$ 30.00** de subtotal.
+- Un cupón tiene **vigencia**, un **monto mínimo** y se usa **una vez por cliente**.
+
+Si las escribes dentro de `RealizarPedido`, mezclas reglas con coordinación y no las puedes probar por separado.
+
+## La idea
+
+Repartes las reglas en los dos anillos del dominio:
+
+<Pizarra
+  titulo="Qué regla va en qué anillo"
+  alto={310}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'm', x: 20, y: 20, w: 370, h: 270, forma: 'grupo', nombre: 'modelo de dominio', color: 'naranja' },
+    { id: 'p', x: 40, y: 60, w: 330, h: 60, nombre: 'Pedido', sub: 'subtotal + envío − descuento', color: 'naranja', info: 'Calcula su total y no deja que el descuento lo vuelva negativo. Recibe el envío y el descuento ya calculados.' },
+    { id: 'c', x: 40, y: 140, w: 330, h: 60, nombre: 'Cupon', sub: 'vigencia y mínimo', color: 'naranja', info: 'Sabe si aplica a un subtotal en una fecha. No sabe cuántas veces se usó.' },
+    { id: 'u', x: 40, y: 220, w: 330, h: 50, nombre: 'Ubicacion', sub: 'latitud y longitud válidas', color: 'naranja', info: 'Un value object: rechaza coordenadas imposibles.' },
+    { id: 's', x: 410, y: 20, w: 370, h: 270, forma: 'grupo', nombre: 'servicios de dominio', color: 'amarillo' },
+    { id: 'e', x: 430, y: 60, w: 330, h: 80, nombre: 'CalculadoraDeEnvio', sub: 'subtotal + restaurante + km', color: 'amarillo', info: 'Gratis desde US$ 30; si no, tarifa por km con mínimo de US$ 2.' },
+    { id: 'v', x: 430, y: 170, w: 330, h: 80, nombre: 'ValidadorDeCupones', sub: 'cupón + subtotal + usos + fecha', color: 'amarillo', info: 'Junta la regla del cupón con la de «una vez por cliente». Devuelve el descuento o el motivo del rechazo.' },
+  ]}
+/>
+
+### Un resultado en vez de una excepción
+
+El validador devuelve **qué pasó**: el descuento, o el motivo por el que no aplica. La aplicación decide si eso es un error para el cliente. Así cada motivo se prueba con una línea.
+
+## En el código
+
+```ts title="nucleo/src/dominio/servicios/validador-de-cupones.ts"
+export type ResultadoDelCupon =
+  | { aplica: true; descuento: Dinero }
+  | { aplica: false; motivo: 'vencido' | 'no_llega_al_minimo' | 'ya_usado' };
+
+export class ValidadorDeCupones {
+  validar(cupon: Cupon, subtotal: Dinero, usosDelCliente: number, hoy: Date): ResultadoDelCupon {
+    if (usosDelCliente > 0) return { aplica: false, motivo: 'ya_usado' };
+    if (hoy > cupon.venceEl) return { aplica: false, motivo: 'vencido' };
+    if (subtotal.esMenorQue(cupon.minimo)) return { aplica: false, motivo: 'no_llega_al_minimo' };
+    return { aplica: true, descuento: cupon.descuento };
+  }
+}
+```
+
+```ts title="nucleo/src/dominio/modelo/pedido.ts (lo nuevo)"
+fijarEnvio(costo: Dinero) { this.envio = costo; }
+
+aplicarDescuento(descuento: Dinero) {
+  if (descuento.esMayorQue(this.subtotal)) throw new DescuentoInvalido();
+  this.descuento = descuento;
+}
+
+get total(): Dinero { return this.subtotal.mas(this.envio).menos(this.descuento); }
+```
+
+```ts title="nucleo/pruebas/calculadora-de-envio.test.ts"
+it('es gratis desde US$ 30.00', () => {
+  expect(new CalculadoraDeEnvio().costo(Dinero.centavos(3_000), unRestaurante({ tarifaPorKm: 150 }), 4)).toEqual(Dinero.cero());
+});
+it('cobra el mínimo de US$ 2.00 en distancias cortas', () => {
+  expect(new CalculadoraDeEnvio().costo(Dinero.centavos(1_200), unRestaurante({ tarifaPorKm: 150 }), 0.5)).toEqual(Dinero.centavos(200));
+});
+```
+
+<Ojo>
+  - **No calcules el envío en el pedido** pasando el restaurante entero: `Pedido` terminaría conociendo tarifas y distancias.
+  - **El dinero siempre en centavos** (como desde N-capas): nada de `0.1 + 0.2`.
+</Ojo>
+
+<Resumen>
+  - El **modelo** protege lo suyo: total del pedido, vigencia del cupón, coordenadas válidas.
+  - Los **servicios de dominio** juntan reglas de varias piezas: envío y validación de cupones.
+  - Los servicios **reciben** lo que necesitan; no buscan nada.
+  - Todo se prueba **sin infraestructura**.
+</Resumen>

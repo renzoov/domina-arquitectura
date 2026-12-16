@@ -1,0 +1,29 @@
+---
+// Los tres dibujos icónicos lado a lado (Hexagonal, Onion, Clean), sin leyenda, para compararlos.
+import HexagonoClasico from './HexagonoClasico.astro';
+import AnillosOnion from './AnillosOnion.astro';
+import CirculosClean from './CirculosClean.astro';
+interface Props { titulo?: string }
+const { titulo = 'Tres dibujos, una misma regla' } = Astro.props;
+---
+
+<section class="tres" aria-label={titulo}>
+  <p class="tres-t">{titulo}</p>
+  <div class="rejilla">
+    <div><HexagonoClasico leyenda={false} titulo="Hexagonal (Cockburn, 2005)" /><p class="pie"><b>Hexagonal</b> · 2005<br />puertos y adaptadores</p></div>
+    <div><AnillosOnion leyenda={false} titulo="Onion (Palermo, 2008)" /><p class="pie"><b>Onion</b> · 2008<br />anillos dentro del núcleo</p></div>
+    <div><CirculosClean leyenda={false} titulo="Clean (Martin, 2012)" /><p class="pie"><b>Clean</b> · 2012<br />la regla de dependencias</p></div>
+  </div>
+</section>
+
+<style>
+  .tres { margin: 0 0 28px; }
+  .tres-t { font: 700 1.15rem var(--fuente-titulo); color: var(--amarillo); margin: 0 0 8px; }
+  .rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .rejilla :global(figure) { margin: 0; }
+  .rejilla :global(svg) { min-width: 0 !important; max-width: 100% !important; }
+  .rejilla :global(.lado) { display: none; }
+  .pie { text-align: center; font-size: .9rem; color: var(--texto-2); margin: 6px 0 0; }
+  .pie b { color: var(--texto); font-family: var(--fuente-titulo); }
+  @media (max-width: 640px) { .rejilla { grid-template-columns: 1fr; } }
+</style>

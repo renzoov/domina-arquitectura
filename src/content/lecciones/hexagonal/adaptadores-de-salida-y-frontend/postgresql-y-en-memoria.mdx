@@ -1,0 +1,103 @@
+---
+minutos: 7
+resumen: "El puerto RepositorioDePedidos tiene dos adaptadores: uno con PostgreSQL para producción y uno en memoria para pruebas y desarrollo. Los dos cumplen el mismo contrato, y una misma batería de pruebas lo comprueba."
+preguntas:
+  - pregunta: "¿Para qué sirve el repositorio en memoria?"
+    opciones:
+      - texto: "Para pruebas rápidas y para desarrollar sin base de datos, cumpliendo el mismo contrato que el de PostgreSQL."
+        bien: true
+      - texto: "Para producción, porque es más rápido."
+      - texto: "Para guardar copias de seguridad."
+    explica: "Es el adaptador secundario «natural» de las pruebas que menciona Cockburn."
+  - pregunta: "¿Cómo te aseguras de que los dos adaptadores se comportan igual?"
+    opciones:
+      - texto: "Corriendo la misma batería de pruebas de contrato contra los dos."
+        bien: true
+      - texto: "Leyendo el código con cuidado."
+      - texto: "Usando siempre el de PostgreSQL."
+    explica: "Si una prueba pasa en memoria y falla en PostgreSQL, el doble está mintiendo."
+  - pregunta: "¿Qué tiene que hacer el repositorio en memoria al guardar un pedido?"
+    opciones:
+      - texto: "Guardar una copia, para que cambiar el objeto después no altere lo «guardado» sin llamar a guardar."
+        bien: true
+      - texto: "Guardar la misma referencia; da igual."
+      - texto: "No guardar nada."
+    explica: "PostgreSQL guarda una copia por naturaleza. Si el doble guarda la referencia, oculta errores (como olvidar llamar a guardar)."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En Clean ya tenías `RepositorioDePedidosPostgres` y un `RepositorioDePedidosEnMemoria` en las pruebas. Pero ¿cómo sabes que el de memoria **se comporta igual** que el real? Si el doble devuelve los pedidos en otro orden o guarda la referencia en vez de una copia, tus pruebas pasan y producción falla.
+
+## La idea
+
+Un puerto, **dos adaptadores**, y **una sola batería de pruebas de contrato** que corre contra los dos. Si los dos pasan, son intercambiables.
+
+<Pizarra
+  titulo="Dos adaptadores, un contrato"
+  alto={300}
+  pista="Toca cada adaptador."
+  cajas={[
+    { id: 'p', x: 300, y: 30, w: 200, h: 60, nombre: 'RepositorioDePedidos', sub: 'puerto de salida', color: 'lima' },
+    { id: 'pg', x: 30, y: 170, w: 230, h: 70, nombre: 'Postgres', sub: 'producción', color: 'rosa', info: 'Usa Drizzle y transacciones. Guarda el pedido y sus líneas en dos tablas.' },
+    { id: 'mem', x: 540, y: 170, w: 230, h: 70, nombre: 'En memoria', sub: 'pruebas y desarrollo', color: 'gris', info: 'Un <code>Map</code> que guarda <strong>copias</strong> de los pedidos. Sin red ni disco.' },
+    { id: 'c', x: 300, y: 160, w: 200, h: 90, forma: 'nota', nombre: 'Pruebas de contrato', lineas: ['corren contra', 'los dos'], color: 'amarillo' },
+  ]}
+  flechas={[{ de: 'pg', a: 'p', color: 'ok' }, { de: 'mem', a: 'p', color: 'ok' }]}
+/>
+
+### Lo que el doble tiene que imitar
+
+- **Copias, no referencias.** Si guardas la referencia, un caso de uso que olvida llamar a `guardar` parece funcionar.
+- **«No encontrado» igual que el real:** `null`, no una excepción.
+- **El mismo orden** en los listados, si el contrato lo promete.
+
+### Las pruebas de contrato
+
+Una función que recibe una **fábrica de repositorios** y define las pruebas. Se llama dos veces: una con el de memoria y otra con PostgreSQL (en un contenedor de pruebas).
+
+## En el código
+
+```ts title="adaptadores/conducidos/memoria/repositorio-de-pedidos-en-memoria.ts"
+export class RepositorioDePedidosEnMemoria implements RepositorioDePedidos {
+  private readonly datos = new Map<string, Pedido>();
+
+  async buscarPorId(id: string) {
+    const p = this.datos.get(id);
+    return p ? structuredClone(p) : null;      // copia: como si viniera de la base
+  }
+  async guardar(pedido: Pedido) {
+    this.datos.set(pedido.id, structuredClone(pedido));
+  }
+}
+```
+
+```ts title="pruebas/contrato/repositorio-de-pedidos.contrato.ts"
+export function contratoRepositorioDePedidos(crear: () => Promise<RepositorioDePedidos>) {
+  it('devuelve null si el pedido no existe', async () => {
+    expect(await (await crear()).buscarPorId('no-existe')).toBeNull();
+  });
+  it('guarda una copia: cambiar el objeto sin guardar no cambia lo guardado', async () => {
+    const repo = await crear();
+    const pedido = unPedido();
+    await repo.guardar(pedido);
+    pedido.cancelar();
+    expect((await repo.buscarPorId(pedido.id))!.estado).toBe('pendiente');
+  });
+}
+```
+
+<Ojo>
+  - **`structuredClone` copia los datos pero no la clase.** Si tu entidad tiene métodos, reconstrúyela con su fábrica (`Pedido.reconstruir(...)`).
+  - **El doble no es «menos importante»:** si miente, todas las pruebas que lo usan mienten.
+</Ojo>
+
+<Resumen>
+  - Un puerto de salida puede tener un adaptador **real** y uno **en memoria**.
+  - Una **batería de pruebas de contrato** corre contra los dos.
+  - El doble debe imitar lo importante: **copias**, «no encontrado», **orden**.
+  - Si los dos pasan el contrato, son **intercambiables**.
+</Resumen>

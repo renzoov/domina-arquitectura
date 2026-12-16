@@ -1,0 +1,109 @@
+---
+minutos: 6
+resumen: "Antes de cambiar Express, revisas su adaptador: traduce la petición, llama al puerto, traduce el resultado y los errores. Todo lo que sea de Express tiene que estar ahí y en ningún otro lugar."
+preguntas:
+  - pregunta: "¿Qué cuatro cosas hace el adaptador HTTP?"
+    opciones:
+      - texto: "Traduce la petición, llama al puerto de entrada, traduce el resultado y convierte los errores en códigos HTTP."
+        bien: true
+      - texto: "Valida reglas del negocio, guarda en la base, cobra y avisa."
+      - texto: "Solo arranca el servidor."
+    explica: "Esas cuatro tareas son la traducción entre HTTP y la aplicación. Nada más."
+  - pregunta: "¿Qué tendrías que revisar antes de cambiar de framework?"
+    opciones:
+      - texto: "Que ningún archivo fuera del adaptador importe express."
+        bien: true
+      - texto: "Que la base de datos sea PostgreSQL."
+      - texto: "Que haya muchos casos de uso."
+    explica: "Si express aparece en la aplicación, el cambio va a tocar el núcleo. La revisión lo detecta antes."
+  - pregunta: "¿Dónde se decide que NoSePuedeCancelar se responde con 409?"
+    opciones:
+      - texto: "En el adaptador HTTP, en su traducción de errores."
+        bien: true
+      - texto: "En la entidad Pedido."
+      - texto: "En el puerto GestionarPedidos."
+    explica: "El error es del negocio; el código 409 es de HTTP. La traducción vive en el adaptador."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Clean prometió que cambiar Express por Hono «solo toca los adaptadores web». Es fácil decirlo. Para cumplirlo, primero tienes que saber **exactamente** qué hace el adaptador de Express y comprobar que Express **no aparece en ningún otro lugar**. Si hay un `req` en un caso de uso, la promesa ya está rota.
+
+## La idea
+
+Revisas el adaptador HTTP con una lista corta. Tiene que hacer cuatro cosas, y solo esas:
+
+<Recorrido
+  titulo="Lo que hace el adaptador de Express en una cancelación"
+  cajas={[
+    { id: 'cli', nombre: 'Cliente', color: 'naranja', sub: 'navegador' },
+    { id: 'ada', nombre: 'Express', color: 'azul', sub: 'adaptador primario' },
+    { id: 'pto', nombre: 'Puerto', color: 'lima', sub: 'GestionarPedidos' },
+  ]}
+  pasos={[
+    { en: 'cli', ficha: 'peticion', texto: 'Llega <code>POST /pedidos/p-7/cancelar</code> con la sesión del cliente.' },
+    { en: 'ada', marca: '1', texto: '<strong>1. Traduce la petición:</strong> saca <code>pedidoId</code> de la ruta y <code>clienteId</code> de la sesión.' },
+    { en: 'pto', marca: '2', texto: '<strong>2. Llama al puerto:</strong> <code>gestionar.cancelar(pedidoId, clienteId)</code>.' },
+    { en: 'pto', ficha: 'error', marca: 'error', texto: 'Si el pedido está en cocina, la aplicación lanza <code>NoSePuedeCancelar</code>.' },
+    { en: 'ada', marca: '4: 409', texto: '<strong>4. Traduce el error:</strong> el adaptador lo convierte en <code>409</code> con un mensaje.' },
+    { en: 'cli', ficha: 'respuesta', marca: '3', texto: '<strong>3. Traduce el resultado:</strong> si salió bien, <code>204</code>; si no, la respuesta de error.' },
+  ]}
+/>
+
+### La lista de revisión
+
+1. **Traducir la petición:** ruta, cuerpo y sesión → tipos de la aplicación.
+2. **Llamar al puerto de entrada**, nunca a un caso de uso concreto ni a un repositorio.
+3. **Traducir el resultado** a JSON y código HTTP.
+4. **Traducir los errores** de la aplicación a códigos HTTP, en un solo lugar.
+
+Y una comprobación fuera del adaptador: **`express` no se importa en `aplicacion/`**.
+
+### Los errores, en una tabla
+
+| Error de la aplicación | Código HTTP |
+| --- | --- |
+| `PedidoNoEncontrado` | 404 |
+| `NoSePuedeCancelar` | 409 |
+| `RestauranteCerrado`, `NoLlegaAlMinimo` | 422 |
+| Cualquier otro | 500 |
+
+## En el código
+
+```ts title="adaptadores/conductores/http/rutas-express-de-pedidos.ts"
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import type { GestionarPedidos } from '../../../aplicacion/puertos/entrada/gestionar-pedidos';
+import { aCodigoHttp } from './errores-http';
+
+export function rutasExpressDePedidos(gestionar: GestionarPedidos): Router {
+  const r = Router();
+  r.post('/pedidos/:id/cancelar', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await gestionar.cancelar(req.params.id, req.clienteId);   // 1 y 2
+      res.status(204).end();                                      // 3
+    } catch (e) { next(e); }
+  });
+  return r;
+}
+
+export const manejarErrores = (e: unknown, _req: Request, res: Response, _n: NextFunction) => {
+  const { estado, mensaje } = aCodigoHttp(e);                     // 4
+  res.status(estado).json({ error: mensaje });
+};
+```
+
+Fíjate en `aCodigoHttp`: no importa Express. Así lo podrás reutilizar con Hono.
+
+<Ojo>
+  - **Una sola traducción de errores.** Si cada ruta decide sus códigos, el cambio de framework multiplica el trabajo.
+  - **Busca `from 'express'`** en todo el proyecto antes de empezar: debe aparecer solo en `adaptadores/conductores/http/` y en el arranque.
+</Ojo>
+
+<Resumen>
+  - El adaptador HTTP hace cuatro cosas: **traducir la petición, llamar al puerto, traducir el resultado y traducir los errores**.
+  - **Express solo puede aparecer** en el adaptador y en el arranque.
+  - La traducción de errores, en **un solo lugar** y sin depender del framework.
+</Resumen>

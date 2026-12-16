@@ -1,0 +1,122 @@
+---
+minutos: 6
+resumen: "Un adaptador traduce entre un puerto y una tecnología concreta. Los primarios (conductores) convierten una petición externa en una llamada al puerto de entrada; los secundarios (conducidos) implementan un puerto de salida con una herramienta."
+autoria: cockburn-actores
+preguntas:
+  - pregunta: "¿Qué hace un adaptador primario?"
+    opciones:
+      - texto: "Convierte algo que llega de afuera (una petición HTTP, un comando) en una llamada a un puerto de entrada."
+        bien: true
+      - texto: "Implementa el repositorio con SQL."
+      - texto: "Contiene las reglas del negocio."
+    explica: "Es el conductor: maneja la aplicación. El controlador de Express es un ejemplo."
+  - pregunta: "¿Qué hace un adaptador secundario?"
+    opciones:
+      - texto: "Implementa un puerto de salida usando una tecnología concreta."
+        bien: true
+      - texto: "Recibe peticiones HTTP."
+      - texto: "Decide si un pedido se puede cancelar."
+    explica: "Es el conducido: la aplicación lo maneja a través del puerto. El repositorio de PostgreSQL es un ejemplo."
+  - pregunta: "¿Cuántos adaptadores puede tener un puerto?"
+    opciones:
+      - texto: "Varios: uno por cada tecnología o entorno (HTTP y CLI, o PostgreSQL y en memoria)."
+        bien: true
+      - texto: "Exactamente uno."
+      - texto: "Ninguno."
+    explica: "Esa es la gracia: el puerto es estable y los adaptadores se cambian o se suman."
+---
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import HexagonoClasico from '../../../../components/diagramas/HexagonoClasico.astro';
+
+## El problema
+
+Ya tienes los puertos. Pero un puerto es una interfaz: no responde peticiones HTTP ni guarda filas. Alguien tiene que **traducir** entre el mundo real (JSON, SQL, un SDK) y el idioma de la aplicación. ¿Dónde vive ese código y cómo se llama?
+
+## La idea
+
+Un **adaptador** traduce entre **un puerto** y **una tecnología**. Hay de dos tipos, según el lado:
+
+- **Primarios** (conductores, *driving*): reciben algo de afuera y **llaman** a un puerto de entrada. Ejemplos: el controlador de Express, una línea de comandos, una prueba.
+- **Secundarios** (conducidos, *driven*): **implementan** un puerto de salida con una herramienta concreta. Ejemplos: el repositorio con Drizzle, la pasarela de pago, el notificador por correo.
+
+<Recorrido
+  titulo="Dos adaptadores traducen en un mismo pedido"
+  cajas={[
+    { id: 'http', nombre: 'HTTP', color: 'azul', sub: 'adaptador primario' },
+    { id: 'app', nombre: 'Aplicación', color: 'lima', sub: 'detrás de los puertos' },
+    { id: 'pg', nombre: 'Postgres', color: 'rosa', sub: 'adaptador secundario' },
+  ]}
+  base="PostgreSQL"
+  pasos={[
+    { en: 'http', marca: 'JSON → datos', texto: 'Llega <code>POST /pedidos</code>. El adaptador primario valida el JSON y lo traduce a una petición de la aplicación.' },
+    { en: 'app', texto: 'Llama a <code>gestionarPedidos.realizar(...)</code>: el puerto de entrada.' },
+    { en: 'app', marca: '✓ reglas', texto: 'La aplicación aplica sus reglas y pide guardar por el puerto de salida.' },
+    { en: 'pg', marca: 'Pedido → filas', texto: 'El adaptador secundario traduce la entidad a filas.' },
+    { en: 'base', texto: 'PostgreSQL guarda el pedido y sus líneas.' },
+    { en: 'http', ficha: 'respuesta', marca: '201', texto: 'De vuelta, el adaptador primario traduce el resultado a una respuesta <code>201</code> con JSON.' },
+  ]}
+/>
+
+En el dibujo clásico, los adaptadores son el anillo azul: a la izquierda los primarios, a la derecha los secundarios.
+
+<HexagonoClasico resaltar="adaptadores" />
+
+### Un puerto, varios adaptadores
+
+Es lo que hace valioso al patrón: el **puerto queda fijo** y los adaptadores se **cambian o se suman**.
+
+| Puerto | Adaptadores |
+| --- | --- |
+| `GestionarPedidos` (entrada) | HTTP con Express, HTTP con Hono, línea de comandos, pruebas |
+| `RepositorioDePedidos` (salida) | PostgreSQL, en memoria |
+| `Notificador` (salida) | Correo, *push*, consola |
+
+### Lo que hace un adaptador (y lo que no)
+
+- **Sí:** traducir formatos, validar la forma de lo que llega, convertir errores técnicos en errores de la aplicación, manejar tiempos de espera.
+- **No:** decidir reglas del negocio. Si un adaptador tiene un `if` sobre el estado del pedido, la regla se escapó del hexágono.
+
+## En el código
+
+```ts title="adaptadores/conductores/http/pedidos.rutas.ts (primario)"
+export function rutasDePedidos(pedidos: GestionarPedidos): Router {
+  const r = Router();
+  r.post('/pedidos', async (req, res) => {
+    const peticion = esquemaPedido.parse(req.body);              // traduce y valida la forma
+    const resultado = await pedidos.realizar({ ...peticion, clienteId: req.clienteId });
+    res.status(201).json(resultado);                             // traduce la respuesta
+  });
+  return r;
+}
+```
+
+```ts title="adaptadores/conducidos/postgres/repositorio-de-pedidos.ts (secundario)"
+export class RepositorioDePedidosPostgres implements RepositorioDePedidos {
+  constructor(private readonly db: Db) {}
+  async guardar(pedido: Pedido): Promise<void> {
+    await this.db.transaction(async (tx) => {                     // traduce entidad → filas
+      await tx.insert(pedidos).values(aFila(pedido)).onConflictDoUpdate(/* … */);
+    });
+  }
+  // …
+}
+```
+
+<EnElFrontend>
+  En la app del cliente, los componentes de React son adaptadores primarios (el usuario maneja la app a través de ellos) y el acceso a la API con `fetch` es un adaptador secundario.
+</EnElFrontend>
+
+<Ojo>
+  - **Un adaptador con reglas del negocio** es el error más común: el hexágono queda vacío y la lógica, repartida afuera.
+  - **No confundas «primario» con «más importante».** Solo indica el lado: quién empieza la conversación.
+</Ojo>
+
+<Resumen>
+  - Un **adaptador** traduce entre un **puerto** y una **tecnología**.
+  - **Primarios:** reciben de afuera y llaman a un puerto de entrada.
+  - **Secundarios:** implementan un puerto de salida con una herramienta.
+  - Un puerto puede tener **varios adaptadores**; los adaptadores **no deciden reglas**.
+</Resumen>

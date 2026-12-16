@@ -1,0 +1,110 @@
+---
+minutos: 7
+resumen: "La app del cliente también tiene un hexágono: el carrito y sus reglas en el centro, React como adaptador primario, y la API y el almacenamiento del navegador como adaptadores secundarios."
+preguntas:
+  - pregunta: "En la app del cliente, ¿qué es React desde el punto de vista hexagonal?"
+    opciones:
+      - texto: "Un adaptador primario: el usuario maneja la app a través de los componentes."
+        bien: true
+      - texto: "El núcleo de la aplicación."
+      - texto: "Un adaptador secundario."
+    explica: "Los componentes traducen clics y teclas a llamadas a los casos de uso del frontend."
+  - pregunta: "¿Qué adaptadores secundarios tiene la app del cliente?"
+    opciones:
+      - texto: "La API de pedidos (fetch) y el almacenamiento del navegador (localStorage)."
+        bien: true
+      - texto: "Los componentes de React."
+      - texto: "Las entidades del carrito."
+    explica: "Son lo que la app del cliente necesita del mundo."
+  - pregunta: "¿Cuándo conviene aplicar Hexagonal en el frontend?"
+    opciones:
+      - texto: "Cuando hay reglas propias que probar o varias fuentes de datos; en pantallas simples que solo muestran datos, es demasiado."
+        bien: true
+      - texto: "Siempre, en cada componente."
+      - texto: "Nunca."
+    explica: "En el frontend, el costo pesa más: muchas pantallas solo muestran lo que dice la API."
+---
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La app del cliente tiene reglas propias: el carrito no mezcla platos de dos restaurantes, avisa si no llegas al mínimo y recuerda lo que agregaste aunque cierres la pestaña. Hoy todo eso está dentro de componentes de React con `useState`, `fetch` y `localStorage` mezclados. Probar «no se mezclan restaurantes» exige montar componentes.
+
+## La idea
+
+La app del cliente también puede ser un hexágono:
+
+- **Adentro:** el carrito y sus reglas, y los casos de uso del cliente (agregar, hacer el pedido, seguirlo).
+- **Adaptadores primarios:** los **componentes de React** (el usuario maneja la app a través de ellos).
+- **Adaptadores secundarios:** la **API** de pedidos (`fetch`) y el **almacenamiento** del navegador.
+
+<Pizarra
+  titulo="El hexágono de la app del cliente"
+  alto={320}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'hx', x: 250, y: 20, w: 300, h: 280, forma: 'hexagono', nombre: 'App del cliente', color: 'lima' },
+    { id: 'car', x: 320, y: 90, w: 160, h: 50, nombre: 'Carrito', sub: 'reglas', color: 'naranja', info: 'No mezcla restaurantes, calcula el total y avisa si no llega al mínimo. TypeScript puro.' },
+    { id: 'cu', x: 320, y: 170, w: 160, h: 50, nombre: 'HacerPedido', sub: 'caso de uso', color: 'lima', info: 'Valida el carrito, llama a la API por su puerto y lo vacía si todo salió bien.' },
+    { id: 'r1', x: 20, y: 90, w: 180, h: 50, nombre: 'Página del menú', sub: 'React', color: 'azul', info: '<strong>Adaptador primario:</strong> traduce clics a <code>agregar(plato)</code>.' },
+    { id: 'r2', x: 20, y: 170, w: 180, h: 50, nombre: 'Botón «Pedir»', sub: 'React', color: 'azul', info: '<strong>Adaptador primario:</strong> llama a <code>hacerPedido()</code> y muestra el resultado.' },
+    { id: 's1', x: 600, y: 90, w: 180, h: 50, nombre: 'ApiDePedidos', sub: 'fetch', color: 'rosa', info: '<strong>Adaptador secundario:</strong> implementa el puerto con <code>fetch</code> contra la API.' },
+    { id: 's2', x: 600, y: 170, w: 180, h: 50, nombre: 'Carrito guardado', sub: 'localStorage', color: 'rosa', info: '<strong>Adaptador secundario:</strong> recuerda el carrito entre visitas.' },
+  ]}
+  flechas={[{ de: 'r1', a: 'car' }, { de: 'r2', a: 'cu' }, { de: 's1', a: 'cu', color: 'ok' }, { de: 's2', a: 'cu', color: 'ok' }]}
+/>
+
+### Lo que ganas (y cuándo no vale la pena)
+
+- **Reglas probadas sin navegador:** «no se mezclan restaurantes» es una prueba de TypeScript de un milisegundo.
+- **Cambiar la fuente de datos:** pasar de `fetch` a otra librería, o usar datos falsos en Storybook, es otro adaptador.
+
+Pero muchas pantallas **solo muestran** lo que dice la API. Para ellas, un hexágono es demasiado: un componente con una consulta basta. Aplícalo donde hay **reglas propias**.
+
+### Es lo mismo que viste en Clean
+
+En el tema de Clean viste React como adaptador de entrada y la API como adaptador de salida. Hexagonal le pone nombre a los dos lados: el usuario **maneja**; la API y el navegador **son manejados**.
+
+## En el código
+
+```ts title="app-cliente/src/aplicacion/puertos.ts"
+export interface ApiDePedidos {
+  crear(p: { restauranteId: string; platos: { platoId: string; cantidad: number }[] }): Promise<{ pedidoId: string }>;
+}
+export interface AlmacenDelCarrito {
+  leer(): Carrito | null;
+  guardar(c: Carrito): void;
+}
+```
+
+```tsx title="app-cliente/src/ui/BotonPedir.tsx (adaptador primario)"
+export function BotonPedir() {
+  const { hacerPedido } = useAplicacion();          // los puertos, por contexto
+  const [estado, setEstado] = useState<'listo' | 'enviando' | 'error'>('listo');
+  return (
+    <button disabled={estado === 'enviando'} onClick={async () => {
+      setEstado('enviando');
+      try { await hacerPedido(); setEstado('listo'); } catch { setEstado('error'); }
+    }}>Pedir</button>
+  );
+}
+```
+
+<EnElFrontend>
+  En el tema de Clean, la sección «Clean en el frontend» arma esta misma app con más detalle. Aquí solo cambia el vocabulario: adaptadores conductores y conducidos.
+</EnElFrontend>
+
+<Ojo>
+  - **No pongas un hexágono en cada componente.** Una pantalla que solo muestra datos no lo necesita.
+  - **El contexto de React solo entrega los puertos;** no metas reglas en el *provider*.
+</Ojo>
+
+<Resumen>
+  - La app del cliente también puede tener un **hexágono**: el carrito y sus casos de uso en el centro.
+  - **React** es un adaptador **primario**; la **API** y el **almacenamiento** son **secundarios**.
+  - Las reglas se prueban **sin navegador**.
+  - Aplícalo donde hay **reglas propias**, no en cada pantalla.
+</Resumen>

@@ -1,0 +1,117 @@
+---
+minutos: 7
+resumen: "Una prueba automática maneja la aplicación por el mismo puerto que la web y la CLI. Con adaptadores secundarios en memoria, prueba todo el comportamiento en milisegundos, sin servidor ni base."
+autoria: cockburn-pruebas
+preguntas:
+  - pregunta: "¿Por qué una prueba puede considerarse un adaptador primario?"
+    opciones:
+      - texto: "Porque maneja la aplicación por el mismo puerto de entrada que la web o la CLI."
+        bien: true
+      - texto: "Porque reemplaza a la base de datos."
+      - texto: "Porque corre primero."
+    explica: "Cockburn incluye los arneses de pruebas entre los actores que manejan la aplicación."
+  - pregunta: "¿Qué adaptadores secundarios usa una prueba de la aplicación?"
+    opciones:
+      - texto: "Versiones en memoria o simuladas: repositorio en memoria, cobrador simulado, reloj fijo."
+        bien: true
+      - texto: "PostgreSQL de producción."
+      - texto: "Ninguno: la aplicación funciona sin puertos de salida."
+    explica: "La aplicación recibe sus adaptadores desde afuera; la prueba le pasa versiones rápidas y controlables."
+  - pregunta: "¿Qué ventaja tiene probar por el puerto en vez de probar cada clase por separado?"
+    opciones:
+      - texto: "Las pruebas describen comportamiento y sobreviven a cambios internos (renombrar clases, mover código)."
+        bien: true
+      - texto: "Son más difíciles de escribir."
+      - texto: "Necesitan menos aserciones."
+    explica: "Si refactorizas el interior sin cambiar el comportamiento, las pruebas por el puerto siguen pasando."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Para probar «no se puede cancelar un pedido en cocina» de extremo a extremo necesitas levantar el servidor, una base con datos, autenticarte y hacer peticiones HTTP. Cada prueba tarda segundos, y cuando falla no sabes si fue la regla, la base o la red.
+
+## La idea
+
+Para la aplicación, **una prueba es un actor primario más**. Llama al **mismo puerto** que la web y la CLI, con **adaptadores secundarios en memoria** del otro lado. Es la intención que Cockburn puso en la primera línea del patrón: que la aplicación se pueda manejar por pruebas automáticas igual que por usuarios, y probarse aislada de sus bases de datos.
+
+<Pizarra
+  titulo="La misma aplicación, armada para una prueba"
+  alto={300}
+  vistas={[
+    { id: 'prod', nombre: 'En producción', texto: 'Hono maneja la aplicación; PostgreSQL y la pasarela real están del otro lado.' },
+    { id: 'test', nombre: 'En la prueba', texto: 'La prueba maneja la aplicación por el <strong>mismo puerto</strong>; del otro lado, adaptadores en memoria. Corre en milisegundos.' },
+  ]}
+  cajas={[
+    { id: 'hx', x: 270, y: 20, w: 300, h: 260, forma: 'hexagono', nombre: 'La aplicación', sub: 'la misma', color: 'lima' },
+    { id: 'p', x: 320, y: 120, w: 200, h: 60, nombre: 'GestionarPedidos', color: 'lima' },
+    { id: 'h', x: 20, y: 120, w: 190, h: 60, nombre: 'Rutas Hono', color: 'azul', vistas: ['prod'] },
+    { id: 't', x: 20, y: 120, w: 190, h: 60, nombre: 'La prueba', sub: 'Vitest', color: 'amarillo', vistas: ['test'] },
+    { id: 's1', x: 620, y: 50, w: 160, h: 50, nombre: 'PostgreSQL', color: 'rosa', vistas: ['prod'] },
+    { id: 's2', x: 620, y: 125, w: 160, h: 50, nombre: 'Pasarela real', color: 'rosa', vistas: ['prod'] },
+    { id: 's3', x: 620, y: 200, w: 160, h: 50, nombre: 'Correo', color: 'rosa', vistas: ['prod'] },
+    { id: 'm1', x: 620, y: 50, w: 160, h: 50, nombre: 'En memoria', color: 'gris', vistas: ['test'] },
+    { id: 'm2', x: 620, y: 125, w: 160, h: 50, nombre: 'Simulado', color: 'gris', vistas: ['test'] },
+    { id: 'm3', x: 620, y: 200, w: 160, h: 50, nombre: 'Espía', color: 'gris', vistas: ['test'] },
+  ]}
+  flechas={[
+    { de: 'h', a: 'p', vistas: ['prod'] }, { de: 't', a: 'p', vistas: ['test'] },
+    { de: 's1', a: 'p', color: 'ok', vistas: ['prod'] }, { de: 's2', a: 'p', color: 'ok', vistas: ['prod'] }, { de: 's3', a: 'p', color: 'ok', vistas: ['prod'] },
+    { de: 'm1', a: 'p', color: 'ok', vistas: ['test'] }, { de: 'm2', a: 'p', color: 'ok', vistas: ['test'] }, { de: 'm3', a: 'p', color: 'ok', vistas: ['test'] },
+  ]}
+/>
+
+### Lo que ganas
+
+- **Velocidad:** cientos de pruebas en un par de segundos.
+- **Precisión:** si falla, es la aplicación; no la red ni la base.
+- **Resistencia:** las pruebas hablan con el puerto, no con clases internas. Si reorganizas el interior, siguen pasando.
+
+### Los dobles del lado derecho
+
+| Puerto | Doble para pruebas | Para qué |
+| --- | --- | --- |
+| `RepositorioDePedidos` | En memoria (un `Map`) | Guardar y leer de verdad, sin base |
+| `Cobrador` | Simulado, configurable | Aprobar o rechazar a voluntad |
+| `Notificador` | Espía | Comprobar que se avisó |
+| `Reloj` | Fijo | Probar «a las 23:00» sin esperar |
+
+## En el código
+
+```ts title="pruebas/cancelar-pedido.test.ts"
+import { describe, it, expect } from 'vitest';
+import { prepararAplicacion } from './preparar';
+
+describe('Cancelar un pedido', () => {
+  it('avisa al restaurante cuando el pedido está pendiente', async () => {
+    const { gestionar, notificador } = prepararAplicacion();
+    const { pedidoId } = await gestionar.realizar({ clienteId: 'c-1', restauranteId: 'r-1', platos: [{ platoId: 'p-1', cantidad: 2 }] });
+
+    await gestionar.cancelar(pedidoId, 'c-1');
+
+    expect(notificador.cancelaciones).toEqual([pedidoId]);
+  });
+
+  it('no deja cancelar un pedido en cocina', async () => {
+    const { gestionar, pedidos } = prepararAplicacion();
+    const { pedidoId } = await gestionar.realizar({ clienteId: 'c-1', restauranteId: 'r-1', platos: [{ platoId: 'p-1', cantidad: 1 }] });
+    await pedidos.marcarEnCocina(pedidoId);   // ayuda del doble en memoria
+
+    await expect(gestionar.cancelar(pedidoId, 'c-1')).rejects.toThrow('NoSePuedeCancelar');
+  });
+});
+```
+
+<Ojo>
+  - **Las pruebas por el puerto no reemplazan a todas las demás.** Los adaptadores reales se prueban aparte (lo verás en la sección 6).
+  - **No hagas trampa con el doble:** si el repositorio en memoria se comporta distinto del real, las pruebas mienten.
+</Ojo>
+
+<Resumen>
+  - Una **prueba** maneja la aplicación por **el mismo puerto** que la web y la CLI.
+  - Con **adaptadores en memoria** del otro lado, corre en **milisegundos**.
+  - Las pruebas describen **comportamiento** y sobreviven a los cambios internos.
+  - Es la **intención original** del patrón, según Cockburn.
+</Resumen>

@@ -1,0 +1,91 @@
+---
+minutos: 5
+resumen: "Onion tomó la idea de Hexagonal (infraestructura afuera, adaptadores) y le agregó algo que Hexagonal no decía: cómo organizar el interior en anillos, con el modelo de dominio en el centro y los servicios alrededor."
+preguntas:
+  - pregunta: "¿Qué aportó Onion que Hexagonal no decía?"
+    opciones:
+      - texto: "Cómo organizar el interior de la aplicación en anillos: modelo de dominio, servicios de dominio y servicios de aplicación."
+        bien: true
+      - texto: "Los adaptadores."
+      - texto: "La idea de la base de datos afuera."
+    explica: "Hexagonal habla de la frontera; Onion, además, del interior."
+  - pregunta: "¿Qué tomó Clean de Onion?"
+    opciones:
+      - texto: "La idea de anillos concéntricos con el negocio en el centro y las dependencias hacia adentro."
+        bien: true
+      - texto: "Los hexágonos."
+      - texto: "Nada."
+    explica: "Martin citó a Onion como una de las arquitecturas que Clean intenta unificar."
+  - pregunta: "¿Qué tiene Onion de particular frente a las otras dos?"
+    opciones:
+      - texto: "Pone el modelo de dominio (orientado a objetos) explícitamente en el centro, en línea con DDD."
+        bien: true
+      - texto: "Prohíbe las interfaces."
+      - texto: "Tiene seis lados."
+    explica: "Palermo dice que la arquitectura está sesgada a favor de la programación orientada a objetos y del modelo de dominio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Si ya conoces Clean y Hexagonal, Onion puede parecer «lo mismo con otro dibujo». Y en buena parte lo es. Pero entonces, ¿qué aprendes en este tema que no sepas ya?
+
+## La idea
+
+Onion tomó la frontera de Hexagonal y le agregó **un mapa del interior**:
+
+<Pizarra
+  titulo="Lo que cada una aportó"
+  alto={290}
+  vistas={[
+    { id: 'hex', nombre: 'Hexagonal (2005)', texto: 'La <strong>frontera</strong>: la aplicación adentro, adaptadores afuera. El interior es una caja.' },
+    { id: 'oni', nombre: 'Onion (2008)', texto: 'Además, el <strong>interior en anillos</strong>: modelo de dominio, servicios de dominio y servicios de aplicación.' },
+    { id: 'cln', nombre: 'Clean (2012)', texto: 'Junta las anteriores bajo <strong>una regla con nombre</strong>, con casos de uso y presentadores.' },
+  ]}
+  cajas={[
+    { id: 'ap', x: 280, y: 60, w: 240, h: 180, forma: 'grupo', nombre: 'la aplicación', color: 'lima' },
+    { id: 'caja', x: 320, y: 120, w: 160, h: 80, nombre: '¿?', sub: 'sin decir cómo', color: 'gris', vistas: ['hex'] },
+    { id: 'm', x: 345, y: 140, w: 110, h: 44, nombre: 'Modelo', color: 'naranja', vistas: ['oni'] },
+    { id: 'sd', x: 300, y: 90, w: 200, h: 34, nombre: 'Servicios de dominio', color: 'amarillo', vistas: ['oni'] },
+    { id: 'sa', x: 300, y: 196, w: 200, h: 34, nombre: 'Servicios de aplicación', color: 'lima', vistas: ['oni'] },
+    { id: 'e', x: 345, y: 140, w: 110, h: 44, nombre: 'Entidades', color: 'naranja', vistas: ['cln'] },
+    { id: 'cu', x: 300, y: 196, w: 200, h: 34, nombre: 'Casos de uso', color: 'lima', vistas: ['cln'] },
+    { id: 'i', x: 30, y: 120, w: 180, h: 60, nombre: 'Web', sub: 'afuera', color: 'azul' },
+    { id: 'd', x: 590, y: 120, w: 180, h: 60, nombre: 'Base de datos', sub: 'afuera', color: 'rosa' },
+  ]}
+  flechas={[{ desde: [212, 150], hasta: [278, 150] }, { desde: [588, 150], hasta: [522, 150], color: 'ok' }]}
+/>
+
+### El sesgo de Onion
+
+Palermo dijo que su arquitectura está **sesgada a favor de la programación orientada a objetos**: en el centro hay un **modelo de objetos** con comportamiento, no tablas ni funciones sueltas. Eso la acerca mucho a **DDD**, el tema 6, que usa los mismos nombres (servicios de dominio, servicios de aplicación).
+
+### Lo que vas a aprender aquí
+
+- A distinguir **servicios de dominio** de **servicios de aplicación**: la diferencia que más confunde.
+- A construir dos reglas que no son de una sola entidad: **costo de envío** y **cupones**.
+- A escribir las reglas de dependencia **por anillo**.
+
+## En el código
+
+```arbol title="El interior que agrega Onion"
+nucleo/
+  dominio/
+    modelo/          pedido.ts  dinero.ts  cupon.ts           ← anillo 1
+    servicios/       calculadora-de-envio.ts  validador-de-cupones.ts   ← anillo 2
+  aplicacion/        realizar-pedido.ts  cancelar-pedido.ts    ← anillo 3
+```
+
+<Ojo>
+  - **Onion no contradice a Hexagonal:** la usa como base y detalla el interior.
+  - **Los nombres «servicio de dominio» y «servicio de aplicación» vienen de DDD.** Aquí los conoces primero; en DDD los profundizas.
+</Ojo>
+
+<Resumen>
+  - Onion tomó de Hexagonal la **infraestructura afuera**.
+  - Agregó **anillos en el interior**: modelo, servicios de dominio, servicios de aplicación.
+  - Está **sesgada hacia los objetos** y cerca de **DDD**.
+  - Clean, en 2012, la citó como antecedente.
+</Resumen>

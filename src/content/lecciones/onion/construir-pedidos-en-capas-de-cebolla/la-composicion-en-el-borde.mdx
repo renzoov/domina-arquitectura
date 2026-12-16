@@ -1,0 +1,90 @@
+---
+minutos: 5
+resumen: "Todo se arma en el borde: main.ts crea las implementaciones de infraestructura, los servicios de aplicación y la interfaz web. Es el único archivo que conoce todos los anillos."
+preguntas:
+  - pregunta: "¿Dónde se crean las implementaciones de las interfaces?"
+    opciones:
+      - texto: "En main.ts, en el borde."
+        bien: true
+      - texto: "En los servicios de aplicación."
+      - texto: "En el modelo de dominio."
+    explica: "La composición es parte del borde. El núcleo no crea nada técnico."
+  - pregunta: "¿Por qué los servicios de dominio se pueden crear con new dentro del núcleo?"
+    opciones:
+      - texto: "Porque no tienen dependencias externas: son lógica pura."
+        bien: true
+      - texto: "Porque son globales."
+      - texto: "No se puede."
+    explica: "Solo lo externo necesita llegar desde afuera."
+  - pregunta: "¿Qué pasa si un servicio de aplicación hace new RepositorioDePedidosDrizzle()?"
+    opciones:
+      - texto: "El núcleo pasa a depender de la infraestructura y rompe la regla de Onion."
+        bien: true
+      - texto: "Nada, funciona igual."
+      - texto: "Se vuelve más rápido."
+    explica: "Un solo new de infraestructura en el núcleo invierte la flecha."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Los servicios de aplicación reciben interfaces por el constructor. Las implementaciones están en el borde. ¿Quién junta las dos cosas? Si cada pieza crea lo que necesita, el núcleo termina importando el borde.
+
+## La idea
+
+La **composición** también está en el borde: `main.ts` crea las implementaciones, se las pasa a los servicios de aplicación y conecta la interfaz web. Es **el único lugar que conoce todos los anillos**.
+
+<Pizarra
+  titulo="main.ts conoce a todos; nadie conoce a main.ts"
+  alto={300}
+  cajas={[
+    { id: 'm', x: 300, y: 20, w: 200, h: 56, nombre: 'main.ts', sub: 'composición', color: 'rosa', grueso: true },
+    { id: 'inf', x: 30, y: 140, w: 200, h: 56, nombre: 'Infraestructura', sub: 'Drizzle, mapas', color: 'rosa' },
+    { id: 'app', x: 300, y: 140, w: 200, h: 56, nombre: 'Servicios de app', sub: 'RealizarPedido…', color: 'lima' },
+    { id: 'web', x: 570, y: 140, w: 200, h: 56, nombre: 'Interfaz web', sub: 'rutas Hono', color: 'rosa' },
+    { id: 'dom', x: 300, y: 240, w: 200, h: 50, nombre: 'Dominio', color: 'naranja' },
+  ]}
+  flechas={[
+    { de: 'm', a: 'inf', tipo: 'datos', texto: 'crea' }, { de: 'm', a: 'app', tipo: 'datos', texto: 'crea' }, { de: 'm', a: 'web', tipo: 'datos', texto: 'crea' },
+    { de: 'inf', a: 'app', color: 'ok' }, { de: 'web', a: 'app' }, { de: 'app', a: 'dom' },
+  ]}
+/>
+
+## En el código
+
+```ts title="api/src/main.ts"
+import { RealizarPedido, CancelarPedido } from '@pedidos/nucleo';
+import { conectar } from './infraestructura/db';
+import { RepositorioDePedidosDrizzle, RepositorioDeCuponesDrizzle, CatalogoDrizzle } from './infraestructura';
+import { DistanciasPorMapas } from './infraestructura/distancias-por-mapas';
+import { crearAppHono } from './interfaz/app-hono';
+
+const config = leerConfig();
+const db = conectar(config.DATABASE_URL);
+const pedidos = new RepositorioDePedidosDrizzle(db);
+
+const realizar = new RealizarPedido(
+  new CatalogoDrizzle(db),
+  new DistanciasPorMapas(config.MAPAS_URL, config.MAPAS_CLAVE),
+  new RepositorioDeCuponesDrizzle(db),
+  pedidos,
+  new RelojDelSistema(),
+);
+const cancelar = new CancelarPedido(pedidos, elegirNotificador(config));
+
+serve({ fetch: crearAppHono({ realizar, cancelar }).fetch, port: config.PUERTO });
+```
+
+<Ojo>
+  - **Si `main.ts` crece demasiado**, divídelo por módulo (`componer-pedidos.ts`, `componer-cupones.ts`), pero que siga en el borde.
+  - **Las pruebas tienen su propia composición** con dobles: la verás en la sección siguiente.
+</Ojo>
+
+<Resumen>
+  - La **composición** vive en el borde, en `main.ts`.
+  - Crea la **infraestructura**, los **servicios de aplicación** y la **interfaz**.
+  - Es el **único** archivo que conoce todos los anillos; nadie lo importa.
+  - Los servicios de dominio, sin dependencias externas, se crean dentro del núcleo.
+</Resumen>

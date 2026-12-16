@@ -1,0 +1,92 @@
+---
+minutos: 6
+resumen: "Cada anillo tiene una regla en dependency-cruiser: el modelo no importa nada, los servicios de dominio solo el modelo, la aplicación solo el dominio, y el núcleo nunca el borde."
+preguntas:
+  - pregunta: "¿Qué puede importar el anillo de servicios de dominio?"
+    opciones:
+      - texto: "Solo el modelo de dominio."
+        bien: true
+      - texto: "La aplicación y el modelo."
+      - texto: "Drizzle."
+    explica: "Cada anillo solo depende de los más centrales."
+  - pregunta: "¿Qué regla protege la frontera entre núcleo y borde?"
+    opciones:
+      - texto: "Nada en packages/nucleo puede importar api/ ni librerías npm."
+        bien: true
+      - texto: "El borde no puede importar el núcleo."
+      - texto: "Ninguna."
+    explica: "El borde sí importa el núcleo; al revés, nunca."
+  - pregunta: "¿Qué ventaja da tener el núcleo como paquete aparte, además de la regla?"
+    opciones:
+      - texto: "Si el núcleo importara Drizzle, ni siquiera compilaría, porque no está en sus dependencias."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Que corre más rápido."
+    explica: "El gestor de paquetes se vuelve una segunda barrera."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Los anillos se rompen en silencio: un servicio de dominio que importa un servicio de aplicación «para reutilizar algo», o un `import { eq } from 'drizzle-orm'` en el núcleo. Nadie lo ve en la revisión.
+
+## La idea
+
+Una regla automática **por anillo**:
+
+<Pizarra
+  titulo="Quién puede importar a quién"
+  alto={320}
+  encontrar={{ pregunta: 'Toca la flecha prohibida.', bien: '¡Bien! Un servicio de dominio no puede depender de un servicio de aplicación: sería una flecha hacia afuera.', mal: 'Esa dependencia apunta hacia el centro: está permitida.' }}
+  cajas={[
+    { id: 'b', x: 20, y: 130, w: 160, h: 60, nombre: 'Borde', sub: 'api/', color: 'rosa' },
+    { id: 'a', x: 230, y: 130, w: 170, h: 60, nombre: 'Aplicación', color: 'lima' },
+    { id: 's', x: 450, y: 30, w: 170, h: 60, nombre: 'Servicios dominio', color: 'amarillo' },
+    { id: 'm', x: 610, y: 230, w: 170, h: 60, nombre: 'Modelo', color: 'naranja' },
+  ]}
+  flechas={[
+    { de: 'b', a: 'a', correcta: false },
+    { de: 'a', a: 's', correcta: false },
+    { de: 'a', a: 'm', correcta: false },
+    { de: 's', a: 'm', correcta: false },
+    { de: 's', a: 'a', tipo: 'mal', color: 'mal', correcta: true, curva: 50 },
+  ]}
+/>
+
+### Las reglas
+
+| Desde | No puede importar |
+| --- | --- |
+| `dominio/modelo` | nada fuera de sí mismo |
+| `dominio/servicios` | `aplicacion`, el borde, librerías npm |
+| `aplicacion` | el borde, librerías npm |
+| Todo `packages/nucleo` | `api/`, `app-cliente/` |
+
+## En el código
+
+```js title=".dependency-cruiser.cjs"
+const N = '^packages/nucleo/src';
+module.exports = {
+  forbidden: [
+    { name: 'modelo-aislado', severity: 'error', from: { path: `${N}/dominio/modelo` }, to: { path: `${N}/(dominio/servicios|aplicacion)` } },
+    { name: 'servicios-sin-aplicacion', severity: 'error', from: { path: `${N}/dominio/servicios` }, to: { path: `${N}/aplicacion` } },
+    { name: 'nucleo-sin-borde', severity: 'error', from: { path: '^packages/nucleo' }, to: { path: '^(api|app-cliente)/' } },
+    { name: 'nucleo-sin-librerias', severity: 'error', from: { path: '^packages/nucleo/src' }, to: { dependencyTypes: ['npm'] } },
+    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
+  ],
+};
+```
+
+<Ojo>
+  - **El paquete aparte es una segunda barrera:** si alguien importa Drizzle en el núcleo, falla la compilación porque no está en sus dependencias.
+  - **Corre la regla en CI**, junto con las pruebas.
+</Ojo>
+
+<Resumen>
+  - Una **regla por anillo**: cada uno solo importa los más centrales.
+  - El **núcleo** nunca importa el borde ni librerías técnicas.
+  - El **paquete aparte** agrega una segunda barrera.
+  - Todo corre **en CI**.
+</Resumen>

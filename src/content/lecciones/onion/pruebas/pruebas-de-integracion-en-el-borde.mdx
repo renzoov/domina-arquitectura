@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "El borde se prueba con integración real: los repositorios de Drizzle contra PostgreSQL en un contenedor, las rutas de Hono con peticiones, y unas pocas pruebas de extremo a extremo para los caminos críticos."
+preguntas:
+  - pregunta: "¿Qué comprueba la prueba de integración de RepositorioDeCuponesDrizzle?"
+    opciones:
+      - texto: "Que el SQL, el esquema y la restricción única funcionan contra PostgreSQL real."
+        bien: true
+      - texto: "Que el cupón está vencido."
+      - texto: "Que la interfaz web responde."
+    explica: "Las reglas ya se probaron en el núcleo; aquí se prueba la traducción a la base."
+  - pregunta: "¿Cuántas pruebas de extremo a extremo conviene tener?"
+    opciones:
+      - texto: "Pocas, para los caminos críticos (hacer un pedido con cupón, cancelar)."
+        bien: true
+      - texto: "Una por regla del negocio."
+      - texto: "Ninguna."
+    explica: "Son lentas y frágiles; las reglas ya están cubiertas abajo."
+  - pregunta: "¿Qué prueba la restricción única de usos_de_cupon?"
+    opciones:
+      - texto: "Que dos usos simultáneos del mismo cupón por el mismo cliente no se guardan los dos."
+        bien: true
+      - texto: "Que el cupón tiene vigencia."
+      - texto: "Que la tabla existe."
+    explica: "Es la red de seguridad de la base para una regla del dominio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El núcleo está muy probado con dobles. Pero los dobles no detectan un error de SQL, una migración olvidada ni una restricción mal escrita. Esos errores viven en el borde.
+
+## La idea
+
+El borde se prueba con **las herramientas reales**, solo en **lo que traduce**:
+
+<Pizarra
+  titulo="Qué se prueba en el borde"
+  alto={290}
+  pista="Toca cada prueba."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 240, h: 90, nombre: 'Repositorios', sub: 'PostgreSQL en contenedor', lineas: ['contrato + restricciones'], color: 'rosa', info: 'Las mismas pruebas de contrato que los dobles, más casos de la base: la restricción única de usos.' },
+    { id: 'b', x: 280, y: 30, w: 240, h: 90, nombre: 'Rutas Hono', sub: 'peticiones reales', lineas: ['errores → códigos'], color: 'rosa', info: 'Que <code>CuponRechazado</code> se traduce a 422 con el mensaje correcto.' },
+    { id: 'c', x: 540, y: 30, w: 240, h: 90, nombre: 'Distancias', sub: 'servidor falso', lineas: ['metros → km, tiempo'], color: 'rosa', info: 'Un servidor HTTP falso responde como la API de mapas; se prueba la traducción y el tiempo de espera.' },
+    { id: 'e', x: 180, y: 170, w: 440, h: 90, nombre: 'Extremo a extremo', sub: 'pocas', lineas: ['pedido con cupón · cancelar'], color: 'amarillo', info: 'Toda la aplicación armada con la base real. Solo los caminos críticos.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="api/pruebas/integracion/cupones-drizzle.test.ts"
+it('la base rechaza un segundo uso simultáneo del mismo cupón', async () => {
+  const repo = new RepositorioDeCuponesDrizzle(db);
+  const resultados = await Promise.allSettled([
+    repo.registrarUso('HOLA5', 'c-1', 'p-1'),
+    repo.registrarUso('HOLA5', 'c-1', 'p-2'),
+  ]);
+  expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+});
+```
+
+<Ojo>
+  - **No repitas en el borde las pruebas de reglas.** Si una prueba de integración comprueba la vigencia del cupón, prueba dos veces lo mismo.
+  - **Un contenedor por archivo,** no por prueba: arrancar PostgreSQL tarda.
+</Ojo>
+
+<Resumen>
+  - El borde se prueba con **herramientas reales**.
+  - **Repositorios** contra PostgreSQL en contenedor; **rutas** con peticiones; **servicios externos** con un servidor falso.
+  - **Pocas** pruebas de extremo a extremo.
+  - No se repiten las **reglas** del núcleo.
+</Resumen>

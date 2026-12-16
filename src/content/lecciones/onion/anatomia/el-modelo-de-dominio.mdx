@@ -1,0 +1,88 @@
+---
+minutos: 6
+resumen: "En el centro de la cebolla está el modelo de dominio: entidades y value objects con sus reglas. No depende de nada, ni siquiera de las interfaces de los repositorios."
+preguntas:
+  - pregunta: "¿Qué hay en el modelo de dominio?"
+    opciones:
+      - texto: "Entidades y value objects con su comportamiento y sus reglas."
+        bien: true
+      - texto: "Las tablas de la base de datos."
+      - texto: "Los controladores."
+    explica: "Es el anillo más interno: el negocio expresado en objetos."
+  - pregunta: "¿De qué puede depender el modelo de dominio?"
+    opciones:
+      - texto: "De nada fuera de sí mismo."
+        bien: true
+      - texto: "De los repositorios."
+      - texto: "De Drizzle."
+    explica: "Es el centro. Todo depende de él; él no depende de nadie."
+  - pregunta: "¿Cuál de estas reglas pertenece al modelo de dominio?"
+    opciones:
+      - texto: "Un pedido solo se cancela si está pendiente."
+        bien: true
+      - texto: "La columna estado es un varchar(20)."
+      - texto: "La ruta es POST /pedidos."
+    explica: "Es una regla de una sola entidad sobre su propio estado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import AnillosOnion from '../../../../components/diagramas/AnillosOnion.astro';
+
+## El problema
+
+Si el centro de la aplicación es un montón de tipos sin comportamiento (`interface Pedido { estado: string }`), las reglas terminan repartidas por los servicios. Cada servicio revisa el estado a su manera, y un día alguien cancela un pedido entregado porque se olvidó de un `if`.
+
+## La idea
+
+El anillo central es el **modelo de dominio**: **entidades** y **value objects** que **protegen sus propias reglas**. No depende de nada.
+
+<AnillosOnion resaltar="modelo" titulo="El modelo de dominio: el centro de la cebolla" />
+
+### Qué va aquí y qué no
+
+| Va en el modelo | No va en el modelo |
+| --- | --- |
+| `Pedido` y sus transiciones de estado | Cómo se guarda un pedido |
+| `Dinero` y sus operaciones | El tipo de cambio que da un proveedor |
+| `Cupon` con su vigencia y su monto | Cuántas veces se usó (eso requiere consultar otros pedidos) |
+| `Ubicacion` (latitud, longitud) | La distancia por calles (la da un servicio externo) |
+
+La última columna marca la frontera: si una regla necesita **algo de afuera** o **varias entidades**, ya no es del modelo.
+
+### Igual que las entidades de Clean
+
+Es el mismo anillo que en Clean llamabas «entidades». Lo nuevo de Onion es lo que pone **alrededor**.
+
+## En el código
+
+```ts title="nucleo/dominio/modelo/cupon.ts"
+export class Cupon {
+  private constructor(
+    readonly codigo: string,
+    readonly descuento: Dinero,
+    readonly minimo: Dinero,
+    readonly venceEl: Date,
+  ) {}
+
+  static crear(p: { codigo: string; descuento: Dinero; minimo: Dinero; venceEl: Date }) {
+    if (p.descuento.esMayorQue(p.minimo)) throw new CuponInvalido('El descuento no puede superar el mínimo');
+    return new Cupon(p.codigo, p.descuento, p.minimo, p.venceEl);
+  }
+
+  aplicaA(subtotal: Dinero, hoy: Date): boolean {
+    return hoy <= this.venceEl && !subtotal.esMenorQue(this.minimo);
+  }
+}
+```
+
+<Ojo>
+  - **Un modelo sin comportamiento es un modelo anémico.** Si tus entidades son solo datos, las reglas están en otro lado.
+  - **No pongas interfaces de repositorio en este anillo** si puedes evitarlo: el modelo no necesita saber que existe la persistencia.
+</Ojo>
+
+<Resumen>
+  - El centro de Onion es el **modelo de dominio**: entidades y value objects.
+  - **Protege sus propias reglas** y no depende de nada.
+  - Si una regla necesita **algo externo o varias entidades**, sale de este anillo.
+  - Es el mismo anillo que las entidades de Clean.
+</Resumen>

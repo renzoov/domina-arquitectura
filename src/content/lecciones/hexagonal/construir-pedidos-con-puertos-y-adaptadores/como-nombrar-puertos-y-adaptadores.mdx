@@ -1,0 +1,91 @@
+---
+minutos: 5
+resumen: "Los puertos se nombran por su propósito en el idioma del negocio; los adaptadores, por la tecnología y el puerto que implementan. Una convención simple evita la mitad de las discusiones."
+preguntas:
+  - pregunta: "¿Qué nombre conviene para un puerto de salida que guarda pedidos?"
+    opciones:
+      - texto: "RepositorioDePedidos."
+        bien: true
+      - texto: "PostgresPedidosPort."
+      - texto: "IDrizzle."
+    explica: "El puerto se nombra por su propósito. La tecnología aparece en el nombre del adaptador."
+  - pregunta: "¿Qué nombre conviene para el adaptador que implementa Cobrador con una pasarela real?"
+    opciones:
+      - texto: "CobradorDeLaPasarela (o CobradorStripe): el puerto más la tecnología."
+        bien: true
+      - texto: "Cobrador."
+      - texto: "Servicio."
+    explica: "Así se sabe a la vez qué puerto implementa y con qué herramienta."
+  - pregunta: "¿Hace falta el prefijo I en las interfaces (IRepositorioDePedidos)?"
+    opciones:
+      - texto: "No es necesario en TypeScript; lo importante es que el puerto tenga el nombre limpio y el adaptador lleve la tecnología."
+        bien: true
+      - texto: "Sí, siempre, o no compila."
+      - texto: "Solo en los adaptadores."
+    explica: "Es una convención de otros lenguajes. En este curso el puerto se queda con el nombre limpio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En un proyecto con puertos aparecen nombres como `PedidoService`, `PedidoServiceImpl`, `IPedidoRepository`, `PedidoAdapter`, `PedidoPort`. Nadie sabe cuál es la interfaz, cuál la implementación ni de qué lado está cada una. Se pierde tiempo en cada revisión de código.
+
+## La idea
+
+Una convención simple, aplicada siempre:
+
+- **Puerto:** el **propósito**, en el idioma del negocio. `RepositorioDePedidos`, `Cobrador`, `Notificador`, `GestionarPedidos`.
+- **Adaptador:** el **puerto + la tecnología**. `RepositorioDePedidosPostgres`, `CobradorDeLaPasarela`, `NotificadorPorCorreo`, `RutasExpressDePedidos`.
+
+<Pizarra
+  titulo="¿Qué nombre está bien?"
+  alto={250}
+  encontrar={{ pregunta: 'Toca el nombre que mejor sirve para un puerto de salida que envía avisos.', bien: '¡Bien! El puerto se nombra por su propósito; la tecnología va en el adaptador.', mal: 'Ese nombre tiene la tecnología o no dice nada. El puerto se nombra por lo que hace para el negocio.' }}
+  cajas={[
+    { id: 'a', x: 30, y: 40, w: 220, h: 60, nombre: 'SmtpService', color: 'azul', correcta: false },
+    { id: 'b', x: 290, y: 40, w: 220, h: 60, nombre: 'Notificador', color: 'azul', correcta: true },
+    { id: 'c', x: 550, y: 40, w: 220, h: 60, nombre: 'INotificadorImpl', color: 'azul', correcta: false },
+    { id: 'd', x: 160, y: 150, w: 220, h: 60, nombre: 'AvisosAdapter', color: 'azul', correcta: false },
+    { id: 'e', x: 420, y: 150, w: 220, h: 60, nombre: 'Manager', color: 'azul', correcta: false },
+  ]}
+/>
+
+### La convención del proyecto
+
+| Pieza | Patrón de nombre | Ejemplos |
+| --- | --- | --- |
+| Puerto de entrada | Verbo + objeto | `GestionarPedidos`, `ConsultarPedidos` |
+| Puerto de salida | Sustantivo del negocio | `RepositorioDePedidos`, `Cobrador`, `Reloj` |
+| Adaptador primario | Tecnología + tema | `RutasExpressDePedidos`, `ComandosCliDePedidos` |
+| Adaptador secundario | Puerto + tecnología | `RepositorioDePedidosPostgres`, `NotificadorPorConsola` |
+| Adaptador de prueba | Puerto + rol | `RepositorioDePedidosEnMemoria`, `CobradorSimulado`, `RelojFijo` |
+
+### Los archivos siguen a los nombres
+
+Un archivo por pieza, con el nombre en minúsculas y guiones. Si ves `notificador-por-consola.ts` en `conducidos/`, ya sabes qué es sin abrirlo.
+
+## En el código
+
+```arbol title="api/src/adaptadores/"
+conductores/
+  http/        rutas-express-de-pedidos.ts
+  cli/         comandos-cli-de-pedidos.ts
+conducidos/
+  postgres/    repositorio-de-pedidos-postgres.ts  lectura-de-pedidos-postgres.ts
+  pagos/       cobrador-de-la-pasarela.ts  cobrador-simulado.ts
+  avisos/      notificador-por-correo.ts  notificador-por-consola.ts
+```
+
+<Ojo>
+  - **Evita «Service», «Manager» o «Impl»** sin más: no dicen ni el propósito ni la tecnología.
+  - **El sufijo «Port» o «Adapter» en cada nombre** es ruido si la carpeta ya lo dice.
+</Ojo>
+
+<Resumen>
+  - **Puertos:** por su **propósito**, en el idioma del negocio.
+  - **Adaptadores:** **puerto + tecnología** (o puerto + rol en las pruebas).
+  - Los nombres genéricos (`Service`, `Manager`, `Impl`) no dicen nada.
+  - Las carpetas `conductores/` y `conducidos/` ya dicen el lado.
+</Resumen>

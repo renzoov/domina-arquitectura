@@ -222,6 +222,57 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'La pirámide de pruebas, en su libro <em>Succeeding with Agile</em>: muchas pruebas pequeñas abajo y pocas de extremo a extremo arriba',
     fuente: { titulo: 'TestPyramid (Martin Fowler)', url: 'https://martinfowler.com/bliki/TestPyramid.html' },
   },
+  // Fuentes revisadas el 2026-12-16 (tema Hexagonal)
+  'cockburn-hexagonal': {
+    anio: '2005',
+    verbo: 'Idea de',
+    quien: 'Alistair Cockburn',
+    nota: 'En el artículo <em>Hexagonal Architecture</em> (fechado el 4 de septiembre de 2005), también llamado <em>Ports and Adapters</em>; en 2024 publicó el libro <em>Hexagonal Architecture Explained</em> con Juan Manuel Garrido de Paz',
+    fuente: { titulo: 'Hexagonal Architecture', url: 'https://alistair.cockburn.us/hexagonal-architecture/' },
+  },
+  'cockburn-actores': {
+    anio: '2005',
+    verbo: 'Términos de',
+    quien: 'Alistair Cockburn',
+    nota: 'En <em>Hexagonal Architecture</em> llama actor primario al que maneja la aplicación y secundario al que la aplicación maneja; dice que los adaptadores también podrían llamarse <em>driving</em> y <em>driven</em>',
+    fuente: { titulo: 'Hexagonal Architecture', url: 'https://alistair.cockburn.us/hexagonal-architecture/' },
+  },
+  'cockburn-dependencia-configurable': {
+    anio: '2005–2024',
+    verbo: 'Nombrada por',
+    quien: 'Alistair Cockburn',
+    nota: 'El artículo de 2005 ya pasa el repositorio por el constructor y cita la inyección de dependencias; el nombre <em>Configurable Dependency</em> lo usó después, y en 2023 lo cambió por <em>Configurable Receiver</em>',
+    fuente: { titulo: 'Juan Manuel Garrido de Paz, Hexagonal Architecture', url: 'https://jmgarridopaz.github.io/content/hexagonalarchitecture-ig/intro.html' },
+  },
+  'cockburn-pruebas': {
+    anio: '2005',
+    verbo: 'Idea de',
+    quien: 'Alistair Cockburn',
+    nota: 'La intención del patrón, según <em>Hexagonal Architecture</em>: que la aplicación pueda ser manejada por igual por usuarios, programas, pruebas automáticas o scripts, y probarse aislada de sus dispositivos y bases de datos',
+    fuente: { titulo: 'Hexagonal Architecture', url: 'https://alistair.cockburn.us/hexagonal-architecture/' },
+  },
+  // Fuentes revisadas el 2026-12-16 (tema Onion)
+  'palermo-onion': {
+    anio: '2008',
+    verbo: 'Idea de',
+    quien: 'Jeffrey Palermo',
+    nota: 'En <em>The Onion Architecture</em> (29 de julio de 2008); él mismo dice que no es del todo nueva y la relaciona con Hexagonal, pero la propone como un patrón con nombre',
+    fuente: { titulo: 'The Onion Architecture, parte 1', url: 'https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/' },
+  },
+  'palermo-reglas': {
+    anio: '2008–2013',
+    verbo: 'Reglas de',
+    quien: 'Jeffrey Palermo',
+    nota: 'Las cuatro reglas de Onion, que repasó en 2013 en <em>Onion Architecture: Part 4 – After Four Years</em>',
+    fuente: { titulo: 'Onion Architecture: Part 4 – After Four Years', url: 'https://jeffreypalermo.com/2013/08/onion-architecture-part-4-after-four-years/' },
+  },
+  'graca-explicita': {
+    anio: '2017',
+    verbo: 'Nombrada por',
+    quien: 'Herberto Graça',
+    nota: 'En <em>Explicit Architecture</em> junta las capas de DDD, puertos y adaptadores, Onion, Clean y CQRS en un solo modelo',
+    fuente: { titulo: 'DDD, Hexagonal, Onion, Clean, CQRS… How I put it all together', url: 'https://herbertograca.com/2017/11/16/explicit-architecture-01-ddd-hexagonal-onion-clean-cqrs-how-i-put-it-all-together/' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

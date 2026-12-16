@@ -1,0 +1,91 @@
+---
+minutos: 6
+resumen: "La app del cliente también puede tener anillos: el carrito con el cálculo del envío estimado en el centro, los casos de uso alrededor y React, fetch y localStorage en el borde."
+preguntas:
+  - pregunta: "¿Qué iría en el modelo de dominio de la app del cliente?"
+    opciones:
+      - texto: "El carrito y sus reglas (no mezclar restaurantes, total con envío estimado)."
+        bien: true
+      - texto: "Los componentes de React."
+      - texto: "El cliente HTTP."
+    explica: "Es el negocio visto desde el cliente, en TypeScript puro."
+  - pregunta: "¿Debe el frontend recalcular el costo de envío definitivo?"
+    opciones:
+      - texto: "No: puede mostrar una estimación, pero el valor que vale es el que calcula la API."
+        bien: true
+      - texto: "Sí, y la API debe aceptarlo."
+      - texto: "Sí, y no hace falta la API."
+    explica: "El cliente no es confiable: el servidor tiene la última palabra sobre montos."
+  - pregunta: "¿Qué hay en el borde de la app del cliente?"
+    opciones:
+      - texto: "React, fetch, localStorage y las pruebas."
+        bien: true
+      - texto: "El carrito."
+      - texto: "Los casos de uso."
+    explica: "Igual que en la API: lo técnico, afuera."
+---
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La app del cliente quiere mostrar el **envío estimado** y el **descuento del cupón** antes de pedir. Si ese cálculo vive en un componente de React, se repite en el carrito, en la página de pago y en el resumen, y cada copia se desactualiza a su manera.
+
+## La idea
+
+Los mismos anillos, en el frontend:
+
+<Pizarra
+  titulo="La cebolla de la app del cliente"
+  alto={330}
+  pista="Toca cada anillo."
+  cajas={[
+    { id: 'b', x: 10, y: 10, w: 780, h: 310, forma: 'grupo', nombre: 'borde: React · fetch · localStorage · pruebas', color: 'rosa' },
+    { id: 'a', x: 60, y: 50, w: 680, h: 245, forma: 'grupo', nombre: 'casos de uso', color: 'lima' },
+    { id: 's', x: 170, y: 90, w: 460, h: 180, forma: 'grupo', nombre: 'servicios de dominio', color: 'amarillo' },
+    { id: 'm', x: 360, y: 140, w: 160, h: 80, nombre: 'Carrito', sub: 'modelo de dominio', color: 'naranja', info: 'Platos, cantidades, un solo restaurante, subtotal.' },
+    { id: 'es', x: 190, y: 145, w: 130, h: 70, nombre: 'Estimador', sub: 'de envío', color: 'amarillo', info: '<strong>Servicio de dominio:</strong> estima el envío para mostrarlo. El valor real lo da la API.' },
+    { id: 'hp', x: 640, y: 145, w: 90, h: 70, nombre: 'Hacer', sub: 'pedido', color: 'lima', info: '<strong>Caso de uso:</strong> valida el carrito, llama a la API por su interfaz y lo vacía.' },
+  ]}
+  flechas={[{ de: 'es', a: 'm' }, { de: 'hp', a: 'm' }]}
+/>
+
+### El servidor tiene la última palabra
+
+El frontend puede **estimar** el envío y el descuento para que el cliente vea el total. Pero el monto que se cobra es el que calcula la **API**, con las mismas reglas del núcleo. Nunca aceptes en el servidor un total que mande el cliente.
+
+### ¿Se puede compartir el código?
+
+En el monorepo, `@pedidos/compartido` ya tiene el formato de US$. Podrías poner ahí la estimación del envío para no duplicarla. Hazlo solo si las reglas son las mismas y cambian juntas.
+
+## En el código
+
+```arbol title="app-cliente/src/"
+nucleo/
+  modelo/          carrito.ts
+  servicios/       estimador-de-envio.ts
+  casos-de-uso/    hacer-pedido.ts  aplicar-cupon.ts
+  interfaces.ts    ApiDePedidos  AlmacenDelCarrito
+borde/
+  ui/              PaginaCarrito.tsx  BotonPedir.tsx
+  api/             api-de-pedidos-fetch.ts
+  almacen/         carrito-en-localstorage.ts
+```
+
+<EnElFrontend>
+  En el tema de Clean viste la misma app con casos de uso y presentadores. Onion solo le agrega el anillo de servicios de dominio, útil aquí para el estimador de envío.
+</EnElFrontend>
+
+<Ojo>
+  - **No dupliques reglas que cambian** entre frontend y backend sin un plan: un día no coinciden y el cliente ve un precio y paga otro.
+  - **Cuatro anillos en una app pequeña es mucho.** Usa solo los que necesites.
+</Ojo>
+
+<Resumen>
+  - La app del cliente puede tener **anillos**: modelo, servicios de dominio, casos de uso y borde.
+  - El **estimador de envío** es un servicio de dominio del frontend.
+  - **El servidor tiene la última palabra** sobre los montos.
+  - En apps pequeñas, usa **menos anillos**.
+</Resumen>

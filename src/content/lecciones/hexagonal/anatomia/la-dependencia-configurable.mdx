@@ -1,0 +1,112 @@
+---
+minutos: 6
+resumen: "La aplicación no crea sus adaptadores: los recibe por el constructor. Alguien afuera decide cuáles conectar. Cockburn lo llamó Configurable Dependency (y desde 2023, Configurable Receiver)."
+autoria: cockburn-dependencia-configurable
+preguntas:
+  - pregunta: "¿Qué significa «dependencia configurable»?"
+    opciones:
+      - texto: "Que un objeto depende de una interfaz y recibe la implementación concreta desde afuera, al construirse."
+        bien: true
+      - texto: "Que las dependencias se instalan con un archivo de configuración."
+      - texto: "Que la base de datos se puede configurar."
+    explica: "La aplicación conoce el puerto; quién lo implementa se decide afuera y se le pasa por el constructor."
+  - pregunta: "¿Quién decide qué adaptadores se conectan?"
+    opciones:
+      - texto: "Un punto de arranque afuera del hexágono (como main.ts o la preparación de una prueba)."
+        bien: true
+      - texto: "El caso de uso."
+      - texto: "El adaptador de la base."
+    explica: "Es el componente Main de Clean: conoce todo y arma las piezas."
+  - pregunta: "¿Qué permite hacer esta idea?"
+    opciones:
+      - texto: "Conectar PostgreSQL en producción y un repositorio en memoria en las pruebas, sin cambiar la aplicación."
+        bien: true
+      - texto: "Eliminar los puertos."
+      - texto: "Evitar escribir adaptadores."
+    explica: "El mismo código de la aplicación funciona con adaptadores distintos según quién la arme."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Profundiza from '../../../../components/leccion/Profundiza.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Si `CancelarPedido` hace `new RepositorioDePedidosPostgres()` adentro, el puerto no sirve de nada: la aplicación sigue atada a PostgreSQL, y para probarla necesitas la base. La pregunta es **quién crea los adaptadores** y cómo llegan a la aplicación.
+
+## La idea
+
+La aplicación **no crea** sus adaptadores: los **recibe**. Depende de la interfaz del puerto, y la implementación concreta se le pasa **desde afuera**, normalmente por el constructor. Cockburn llamó a esto *Configurable Dependency* (dependencia configurable); en 2023 prefirió el nombre *Configurable Receiver*. Es una generalización de la inyección de dependencias.
+
+<Pizarra
+  titulo="Quién arma las piezas en cada entorno"
+  alto={300}
+  vistas={[
+    { id: 'prod', nombre: 'Producción', texto: '<code>main.ts</code> conecta Express, PostgreSQL y la pasarela de pago real.' },
+    { id: 'test', nombre: 'Pruebas', texto: 'La preparación de la prueba conecta un repositorio en memoria y un cobrador simulado. <strong>La aplicación es la misma.</strong>' },
+  ]}
+  cajas={[
+    { id: 'hx', x: 270, y: 36, w: 260, h: 210, forma: 'hexagono', nombre: 'La aplicación', color: 'lima' },
+    { id: 'cu', x: 330, y: 118, w: 140, h: 50, nombre: 'CancelarPedido', color: 'lima' },
+    { id: 'main', x: 300, y: 262, w: 200, h: 34, nombre: 'main.ts', color: 'rosa', vistas: ['prod'] },
+    { id: 'prep', x: 300, y: 262, w: 200, h: 34, nombre: 'preparar la prueba', color: 'amarillo', vistas: ['test'] },
+    { id: 'e1', x: 20, y: 120, w: 190, h: 56, nombre: 'Express', color: 'azul', vistas: ['prod'] },
+    { id: 's1', x: 590, y: 80, w: 190, h: 56, nombre: 'PostgreSQL', color: 'rosa', vistas: ['prod'] },
+    { id: 's2', x: 590, y: 170, w: 190, h: 56, nombre: 'Pasarela real', color: 'rosa', vistas: ['prod'] },
+    { id: 'e2', x: 20, y: 120, w: 190, h: 56, nombre: 'La prueba', color: 'amarillo', vistas: ['test'] },
+    { id: 't1', x: 590, y: 80, w: 190, h: 56, nombre: 'En memoria', color: 'gris', vistas: ['test'] },
+    { id: 't2', x: 590, y: 170, w: 190, h: 56, nombre: 'Cobrador simulado', color: 'gris', vistas: ['test'] },
+  ]}
+  flechas={[
+    { de: 'e1', a: 'cu', vistas: ['prod'] }, { de: 's1', a: 'cu', color: 'ok', vistas: ['prod'] }, { de: 's2', a: 'cu', color: 'ok', vistas: ['prod'] },
+    { de: 'e2', a: 'cu', vistas: ['test'] }, { de: 't1', a: 'cu', color: 'ok', vistas: ['test'] }, { de: 't2', a: 'cu', color: 'ok', vistas: ['test'] },
+  ]}
+/>
+
+### En los dos lados
+
+La idea se aplica **a los dos lados** del hexágono:
+
+- **Lado derecho:** el caso de uso recibe sus puertos de salida (`RepositorioDePedidos`, `Cobrador`).
+- **Lado izquierdo:** el adaptador primario recibe el puerto de entrada (`GestionarPedidos`). El controlador no crea el caso de uso: se lo dan.
+
+### Quién arma
+
+Un punto de arranque **afuera** del hexágono: el `main.ts` que viste en Clean, o la función que prepara cada prueba. Es el único lugar que conoce las clases concretas. A mano, sin contenedor ni librería, alcanza.
+
+## En el código
+
+```ts title="main.ts (producción)"
+const db = conectar(config.DATABASE_URL);
+const pedidos = new RepositorioDePedidosPostgres(db);
+const cobrador = new PasarelaDePago(config.PAGOS_CLAVE);
+const notificador = new NotificadorPorCorreo(config.SMTP_URL);
+
+const gestionar = new GestionDePedidos(pedidos, cobrador, notificador, new RelojDelSistema());
+crearServidorExpress(gestionar).listen(config.PUERTO);
+```
+
+```ts title="pruebas/preparar.ts"
+export function prepararAplicacion() {
+  const pedidos = new RepositorioDePedidosEnMemoria();
+  const cobrador = new CobradorSimulado({ aprueba: true });
+  const gestionar = new GestionDePedidos(pedidos, cobrador, new NotificadorEspia(), new RelojFijo('13:00'));
+  return { gestionar, pedidos, cobrador };
+}
+```
+
+<Profundiza web="domina-patrones" href="https://domina-patrones.pages.dev/principios/solid/dip">
+  La inversión y la inyección de dependencias están explicadas a fondo, con más ejemplos y sus errores comunes.
+</Profundiza>
+
+<Ojo>
+  - **Un `new` de un adaptador dentro del hexágono** rompe todo: la aplicación vuelve a depender de la tecnología.
+  - **No hace falta un contenedor de inyección.** Un archivo que crea y conecta las piezas a mano es más fácil de leer.
+</Ojo>
+
+<Resumen>
+  - La aplicación **no crea** sus adaptadores: los **recibe** por el constructor.
+  - Cockburn lo llamó **Configurable Dependency** (en 2023, *Configurable Receiver*).
+  - Se aplica en **los dos lados**: puertos de salida en los casos de uso, puertos de entrada en los adaptadores primarios.
+  - Un **punto de arranque** afuera (`main.ts`, la preparación de la prueba) decide qué se conecta.
+</Resumen>
