@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -50,6 +51,21 @@ En la sección 1 viste la segunda ley: el porqué importa más que el cómo. Un 
 
 Una o dos páginas como mucho. Si es más largo, nadie lo lee ni lo escribe.
 
+<Pizarra
+  titulo="Los ADR de la plataforma: numerados, sin reescribir"
+  alto={190}
+  pista="Toca un ADR para ver su estado."
+  cajas={[
+    { id: 'a1', x: 10, y: 70, w: 145, h: 90, nombre: 'ADR 0001', sub: 'aceptada', lineas: ['PostgreSQL'], color: 'ok', info: '<strong>0001 · Usar PostgreSQL</strong> · aceptada. Sigue vigente.' },
+    { id: 'a2', x: 168, y: 70, w: 145, h: 90, nombre: 'ADR 0002', sub: 'aceptada', lineas: ['API en N-capas'], color: 'ok', info: '<strong>0002 · Organizar la API en N-capas</strong> · aceptada.' },
+    { id: 'a3', x: 326, y: 70, w: 145, h: 90, nombre: 'ADR 0003', sub: 'reemplazada', lineas: ['pagos aparte'], color: 'gris', info: '<strong>0003 · Pagos como servicio aparte</strong> · <em>reemplazada por la 0005</em>. No se borra: queda qué se pensaba entonces.' },
+    { id: 'a4', x: 484, y: 70, w: 145, h: 90, nombre: 'ADR 0004', sub: 'rechazada', lineas: ['caché del menú'], color: 'mal', info: '<strong>0004 · Caché del menú</strong> · rechazada. Se guarda igual: evita discutirlo otra vez desde cero.' },
+    { id: 'a5', x: 642, y: 70, w: 145, h: 90, nombre: 'ADR 0005', sub: 'aceptada', lineas: ['pagos adentro'], color: 'ok', grueso: true, info: '<strong>0005 · Pagos dentro del monolito</strong> · aceptada. Explica por qué cambió la 0003.' },
+  ]}
+  flechas={[{ de: 'a5', a: 'a3', tipo: 'datos', color: 'amarillo', curva: 70, texto: 'reemplaza a' }]}
+  textos={[{ x: 400, y: 40, t: 'docs/decisiones/', ancla: 'middle', color: 'amarillo', mano: true }]}
+/>
+
 ### Cómo se usan
 
 - **Viven en el repositorio**, por ejemplo en `docs/decisiones/`, numerados: `0001-…`, `0002-…`.
@@ -65,7 +81,7 @@ Las decisiones **caras de cambiar** (el criterio de la sección 1) o las que alg
 
 La carpeta de decisiones del proyecto de pedidos:
 
-```text title="docs/decisiones/"
+```arbol title="docs/decisiones/"
 0001-registrar-decisiones-con-adr.md
 0002-typescript-de-punta-a-punta.md
 0003-pedido-y-pago-en-la-misma-transaccion.md

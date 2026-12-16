@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -59,6 +60,21 @@ Un módulo que es **el único que habla con el servidor**.
 
 - **Hace:** `fetch`, URLs, encabezados, convertir los DTOs que llegan en tipos de la app, transformar los errores HTTP en errores con nombre.
 - **No hace:** decidir nada.
+
+<Pizarra
+  titulo="Las tres capas de la app del cliente"
+  alto={330}
+  pista="Toca cada capa para ver qué hace al pedir."
+  cajas={[
+    { id: 'app', x: 20, y: 10, w: 480, h: 310, forma: 'grupo', nombre: 'Navegador · app de React', color: 'naranja' },
+    { id: 'pan', x: 50, y: 50, w: 420, h: 66, nombre: 'Pantallas y componentes', sub: 'muestran y reciben', color: 'azul', info: '<strong>Pantallas:</strong> el botón «Pedir» llama a <code>hacerPedido()</code>. Nada de <code>fetch</code> ni cálculos.' },
+    { id: 'ser', x: 50, y: 145, w: 420, h: 66, nombre: 'Servicios y hooks', sub: 'lo que la app sabe hacer', color: 'lima', info: '<strong>Servicios:</strong> calculan el total del carrito, deciden si mostrar «Pedir» y coordinan «pedir y vaciar el carrito».' },
+    { id: 'acc', x: 50, y: 240, w: 420, h: 66, nombre: 'Acceso a la API', sub: 'el único que hace fetch', color: 'rosa', info: '<strong>Acceso a la API:</strong> <code>fetch</code>, URLs y encabezados; convierte los DTOs en tipos de la app y los errores HTTP en errores con nombre.' },
+    { id: 'api', x: 580, y: 230, w: 190, h: 86, nombre: 'API de Pedidos', sub: 'decide de verdad', color: 'azul', grueso: true },
+    { id: 'n', x: 580, y: 40, w: 190, h: 130, forma: 'nota', color: 'amarillo', nombre: 'Copia amable', lineas: ['la app avisa;', 'la API decide:', 'el navegador', 'se puede manipular'] },
+  ]}
+  flechas={[{ de: 'pan', a: 'ser' }, { de: 'ser', a: 'acc' }, { de: 'acc', a: 'api', tipo: 'datos', texto: 'HTTP' }]}
+/>
 
 ### Quién decide qué
 

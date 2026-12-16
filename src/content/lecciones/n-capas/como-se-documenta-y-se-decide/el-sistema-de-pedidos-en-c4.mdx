@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -49,6 +50,26 @@ Ya conoces C4 en teoría. Falta lo práctico: ver el sistema de pedidos dibujado
 | **«Envía datos a»** | Flecha **punteada**: algo viaja en tiempo de ejecución |
 
 Las dos flechas son la clave. Muchas veces coinciden (el *endpoint* depende del negocio y le envía datos), pero no siempre: con la inversión de dependencias, el código del repositorio depende del negocio, mientras los datos viajan del negocio a la base. Con una sola flecha no se puede mostrar eso.
+
+<Pizarra
+  titulo="La notación de esta web"
+  alto={260}
+  pista="Toca cada elemento para ver cuándo se usa."
+  cajas={[
+    { id: 'per', x: 20, y: 20, w: 110, h: 84, forma: 'persona', nombre: 'Persona', color: 'amarillo', info: '<strong>Persona:</strong> alguien que usa el sistema. Cliente, restaurante, repartidor.' },
+    { id: 'sis', x: 170, y: 30, w: 190, h: 70, nombre: 'Nuestro sistema', sub: 'en el color del tema', color: 'naranja', info: '<strong>Nuestro sistema o contenedor:</strong> lo que construimos. Borde continuo y el color del tema.' },
+    { id: 'ext', x: 400, y: 30, w: 170, h: 70, forma: 'grupo', nombre: 'Sistema externo', sub: 'no es nuestro', color: 'gris', info: '<strong>Sistema externo:</strong> punteado y gris. Por ejemplo, el proveedor de pagos.' },
+    { id: 'db', x: 620, y: 20, w: 150, h: 90, nombre: 'Base de datos', forma: 'cilindro', color: 'amarillo', info: '<strong>Base de datos:</strong> siempre un cilindro.' },
+    { id: 'con', x: 20, y: 140, w: 340, h: 100, forma: 'grupo', nombre: 'Contenedor', color: 'azul' },
+    { id: 'com', x: 40, y: 180, w: 140, h: 46, nombre: 'Componente', color: 'azul', info: '<strong>Componente:</strong> caja más chica, dentro de su contenedor. No se despliega sola.' },
+    { id: 'com2', x: 205, y: 180, w: 140, h: 46, nombre: 'Componente', color: 'lima' },
+  ]}
+  flechas={[
+    { desde: [420, 160], hasta: [760, 160], texto: 'depende de (código)', info: '<strong>Flecha continua:</strong> el código de uno conoce al otro (lo importa).' },
+    { desde: [420, 220], hasta: [760, 220], tipo: 'datos', texto: 'envía datos a (ejecución)', info: '<strong>Flecha punteada:</strong> algo viaja en tiempo de ejecución. Con la inversión de dependencias, puede ir al revés que la continua.' },
+    { de: 'com', a: 'com2' },
+  ]}
+/>
 
 ### Nivel 1 · Contexto
 

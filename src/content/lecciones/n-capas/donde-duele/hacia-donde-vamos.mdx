@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -50,6 +51,29 @@ Vuelve a la dirección de las flechas de N-capas:
 | Casos de uso escondidos | Los servicios por entidad agrupan alrededor de las tablas |
 
 (El sumidero es otra historia: sale de que las capas sean cerradas para todo. Lo resuelven CQRS y Vertical Slice.)
+
+<Pizarra
+  titulo="Invertir una sola flecha"
+  alto={260}
+  vistas={[
+    { id: 'n', nombre: 'N-capas', texto: 'El negocio depende de los datos: de esa flecha salen casi todos los dolores.' },
+    { id: 'c', nombre: 'Invertida', texto: 'El negocio define la interfaz y los datos la implementan: <strong>el negocio no conoce a nadie</strong>. Eso es Clean.' },
+  ]}
+  cajas={[
+    { id: 'pre', x: 20, y: 90, w: 170, h: 80, nombre: 'Presentación', color: 'azul' },
+    { id: 'neg', x: 315, y: 90, w: 170, h: 80, nombre: 'Negocio', color: 'lima', grueso: true },
+    { id: 'dat', x: 610, y: 90, w: 170, h: 80, nombre: 'Datos', color: 'rosa' },
+  ]}
+  flechas={[
+    { de: 'pre', a: 'neg' },
+    { de: 'neg', a: 'dat', tipo: 'mal', texto: 'depende', vistas: ['n'] },
+    { de: 'dat', a: 'neg', color: 'ok', texto: 'implementa', vistas: ['c'] },
+  ]}
+  textos={[
+    { x: 400, y: 220, t: 'todo apunta hacia el negocio', mano: true, color: 'ok', ancla: 'middle', vistas: ['c'] },
+    { x: 400, y: 220, t: 'todo cae hacia la base', mano: true, color: 'mal', ancla: 'middle', vistas: ['n'] },
+  ]}
+/>
 
 ### Invertir la flecha
 

@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -53,6 +54,30 @@ Tienes el proyecto en capas funcionando. Podrías mover archivos de carpeta y re
 | El servicio importa los repositorios | El caso de uso recibe puertos |
 | (nada) | `main.ts`, que conecta todo |
 
+<Pizarra
+  titulo="En qué orden se construye"
+  alto={290}
+  vistas={[
+    { id: 'n', nombre: 'N-capas', texto: 'Empezaste por la <strong>base</strong> y subiste: datos, negocio, presentación.' },
+    { id: 'c', nombre: 'Clean', texto: 'Se empieza por el <strong>dominio</strong> y se sale: la base es lo penúltimo y <code>main.ts</code> lo último.' },
+  ]}
+  cajas={[
+    { id: 'n1', x: 250, y: 210, w: 300, h: 56, nombre: '1 · datos/', color: 'rosa', vistas: ['n'] },
+    { id: 'n2', x: 250, y: 120, w: 300, h: 56, nombre: '2 · negocio/', color: 'lima', vistas: ['n'] },
+    { id: 'n3', x: 250, y: 30, w: 300, h: 56, nombre: '3 · presentacion/', color: 'azul', vistas: ['n'] },
+    { id: 'c1', x: 20, y: 110, w: 140, h: 70, nombre: '1 · Dominio', sub: 'con pruebas', color: 'naranja', vistas: ['c'] },
+    { id: 'c2', x: 175, y: 110, w: 140, h: 70, nombre: '2 · Aplicación', sub: 'en memoria', color: 'lima', vistas: ['c'] },
+    { id: 'c3', x: 330, y: 110, w: 140, h: 70, nombre: '3 · Salida', sub: 'Drizzle, reloj', color: 'azul', vistas: ['c'] },
+    { id: 'c4', x: 485, y: 110, w: 140, h: 70, nombre: '4 · Entrada', sub: 'Express', color: 'azul', vistas: ['c'] },
+    { id: 'c5', x: 640, y: 110, w: 140, h: 70, nombre: '5 · main.ts', sub: 'conecta todo', color: 'rosa', vistas: ['c'] },
+  ]}
+  flechas={[
+    { de: 'n1', a: 'n2', tipo: 'datos', vistas: ['n'] }, { de: 'n2', a: 'n3', tipo: 'datos', vistas: ['n'] },
+    { de: 'c1', a: 'c2', tipo: 'datos', vistas: ['c'] }, { de: 'c2', a: 'c3', tipo: 'datos', vistas: ['c'] }, { de: 'c3', a: 'c4', tipo: 'datos', vistas: ['c'] }, { de: 'c4', a: 'c5', tipo: 'datos', vistas: ['c'] },
+  ]}
+  textos={[{ x: 400, y: 240, t: 'de adentro hacia afuera', mano: true, color: 'amarillo', ancla: 'middle', vistas: ['c'] }]}
+/>
+
 ### El orden: de adentro hacia afuera
 
 1. **Dominio:** `Pedido`, `Restaurante`, `Dinero`, `Cantidad` y los errores. Con sus pruebas.
@@ -71,7 +96,7 @@ Como el contrato de la API no cambia, las **pruebas de integración** que escrib
 
 La estructura a la que vas a llegar:
 
-```text title="api/src/"
+```arbol title="api/src/"
 dominio/
   pedido.ts  linea-de-pedido.ts  restaurante.ts
   dinero.ts  cantidad.ts  errores.ts

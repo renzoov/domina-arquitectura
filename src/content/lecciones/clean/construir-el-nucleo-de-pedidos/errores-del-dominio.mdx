@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -36,6 +37,25 @@ Cuando una regla falla, el núcleo tiene que decirlo. En N-capas, a veces se lan
 ## La idea
 
 Hay dos formas principales de expresar un error del dominio.
+
+<Pizarra
+  titulo="Excepción o resultado"
+  alto={260}
+  vistas={[
+    { id: 'ex', nombre: 'Excepción', texto: 'El error <strong>sube</strong> sin que nadie lo atrape hasta el manejador, que lo traduce a HTTP.' },
+    { id: 're', nombre: 'Resultado', texto: 'La función <strong>devuelve</strong> éxito o error, y quien llama tiene que decidir.' },
+  ]}
+  cajas={[
+    { id: 'ent', x: 20, y: 170, w: 190, h: 64, nombre: 'pedido.cancelar()', color: 'naranja' },
+    { id: 'cu', x: 300, y: 170, w: 190, h: 64, nombre: 'CancelarPedido', color: 'lima' },
+    { id: 'man', x: 580, y: 30, w: 200, h: 64, nombre: 'Manejador', sub: 'NoSePuedeCancelar → 409', color: 'azul', vistas: ['ex'] },
+    { id: 'if', x: 580, y: 170, w: 200, h: 64, nombre: 'if (!r.ok)', sub: 'decide aquí', color: 'azul', vistas: ['re'] },
+  ]}
+  flechas={[
+    { de: 'ent', a: 'man', tipo: 'mal', texto: 'throw', curva: -40, vistas: ['ex'] },
+    { de: 'ent', a: 'cu', tipo: 'datos', texto: '{ ok: false }', vistas: ['re'] }, { de: 'cu', a: 'if', tipo: 'datos', vistas: ['re'] },
+  ]}
+/>
 
 ### Excepciones
 

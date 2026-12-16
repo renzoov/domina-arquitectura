@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -37,6 +38,32 @@ Después de la lección anterior, el equipo se entusiasma y crea modelos para to
 ## La idea
 
 Tom Hombergs, en *Get Your Hands Dirty on Clean Architecture*, nombró y comparó cuatro formas de mover datos entre capas.
+
+<Pizarra
+  titulo="Cuatro formas de mover datos entre capas"
+  alto={240}
+  vistas={[
+    { id: 'sin', nombre: 'Sin mapeo', texto: 'El mismo modelo en todas las capas: cero traducción, pero todo atado a todo.' },
+    { id: 'dos', nombre: 'En dos sentidos', texto: 'Cada capa tiene su modelo y se traduce al cruzar. Los casos de uso usan entidades.' },
+    { id: 'comp', nombre: 'Completo', texto: 'Además, cada <strong>operación</strong> tiene sus modelos de entrada y salida. Máxima protección, más código.' },
+    { id: 'uno', nombre: 'En un sentido', texto: 'Todas comparten una interfaz de solo lectura y cada capa la implementa.' },
+  ]}
+  cajas={[
+    { id: 'w', x: 20, y: 30, w: 230, h: 60, nombre: 'Web', color: 'azul' },
+    { id: 'a', x: 285, y: 30, w: 230, h: 60, nombre: 'Aplicación', color: 'lima' },
+    { id: 'd', x: 550, y: 30, w: 230, h: 60, nombre: 'Base', color: 'rosa' },
+    { id: 's1', x: 20, y: 130, w: 760, h: 56, nombre: 'Pedido (el mismo en todas)', color: 'gris', vistas: ['sin'] },
+    { id: 'm1', x: 20, y: 130, w: 230, h: 56, nombre: 'PedidoJson', color: 'azul', vistas: ['dos'] },
+    { id: 'm2', x: 285, y: 130, w: 230, h: 56, nombre: 'Pedido', sub: 'entidad', color: 'lima', vistas: ['dos', 'comp'] },
+    { id: 'm3', x: 550, y: 130, w: 230, h: 56, nombre: 'FilaPedido', color: 'rosa', vistas: ['dos', 'comp'] },
+    { id: 'c1', x: 20, y: 130, w: 230, h: 56, nombre: 'PeticionCancelar', sub: 'y RespuestaVerPedido', color: 'azul', vistas: ['comp'] },
+    { id: 'u1', x: 20, y: 130, w: 760, h: 56, nombre: 'PedidoLeido (interfaz común de solo lectura)', color: 'amarillo', vistas: ['uno'] },
+  ]}
+  flechas={[
+    { de: 'm1', a: 'm2', doble: true, tipo: 'datos', vistas: ['dos'] }, { de: 'm2', a: 'm3', doble: true, tipo: 'datos', vistas: ['dos', 'comp'] },
+    { de: 'c1', a: 'm2', doble: true, tipo: 'datos', vistas: ['comp'] },
+  ]}
+/>
 
 ### 1. Sin mapeo
 

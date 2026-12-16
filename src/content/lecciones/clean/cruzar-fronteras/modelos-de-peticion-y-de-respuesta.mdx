@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -42,6 +43,25 @@ Los datos que cruzan una frontera viajan en **estructuras simples** que define *
 
 - **Modelo de petición:** lo que el caso de uso necesita para trabajar. Lo arma el adaptador de entrada.
 - **Modelo de respuesta:** lo que el caso de uso entrega. Lo usa el adaptador de salida (presentador).
+
+<Pizarra
+  titulo="Qué cruza la frontera"
+  alto={270}
+  vistas={[
+    { id: 'mal', nombre: 'Pasar el Request', texto: 'El caso de uso recibe el <code>Request</code> de Express: queda atado al framework y las pruebas necesitan uno falso.' },
+    { id: 'bien', nombre: 'Modelo de petición', texto: 'El controlador arma una <strong>estructura simple</strong> definida por el lado de adentro. El caso de uso no sabe de HTTP.' },
+  ]}
+  cajas={[
+    { id: 'ctl', x: 20, y: 90, w: 180, h: 70, nombre: 'Controlador', color: 'azul' },
+    { id: 'cu', x: 560, y: 90, w: 220, h: 70, nombre: 'CancelarPedido', color: 'lima' },
+    { id: 'req', x: 270, y: 60, w: 220, h: 130, nombre: 'Request', lineas: ['headers · cookies', 'params · body', 'socket · …'], color: 'mal', vistas: ['mal'] },
+    { id: 'pet', x: 270, y: 60, w: 220, h: 130, nombre: 'PeticionCancelar', lineas: ['pedidoId: string', 'clienteId: string'], color: 'ok', vistas: ['bien'] },
+  ]}
+  flechas={[
+    { de: 'ctl', a: 'req', tipo: 'datos', vistas: ['mal'] }, { de: 'req', a: 'cu', tipo: 'mal', vistas: ['mal'] },
+    { de: 'ctl', a: 'pet', tipo: 'datos', vistas: ['bien'] }, { de: 'pet', a: 'cu', tipo: 'datos', vistas: ['bien'] },
+  ]}
+/>
 
 ### Simples de verdad
 

@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -55,6 +56,33 @@ En el mismo dibujo aparecen el sistema completo, un *endpoint*, una tabla y una 
 
 ¿Qué significan los colores? ¿Qué parte del sistema muestra? ¿Es como está hoy o como queremos que esté? Sin título ni leyenda, el diagrama solo lo entiende quien lo dibujó, y solo esa semana.
 
+<Pizarra
+  titulo="El mismo diagrama, mal y bien dibujado"
+  alto={320}
+  vistas={[
+    { id: 'mal', nombre: 'Como suele dibujarse', texto: 'Cajas iguales para cosas distintas, flechas sin texto y <strong>cuatro niveles mezclados</strong>: un sistema, un servicio, una tabla y una clase. ¿«Pagos» es un servicio o un archivo?' },
+    { id: 'bien', nombre: 'Arreglado', texto: 'Un título, <strong>un solo nivel</strong> (contenedores), cada caja dice qué es y cada flecha dice qué significa.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 40, y: 40, w: 170, h: 60, nombre: 'Plataforma', color: 'gris', vistas: ['mal'] },
+    { id: 'b', x: 320, y: 40, w: 170, h: 60, nombre: 'Pagos', color: 'gris', vistas: ['mal'] },
+    { id: 'c', x: 40, y: 210, w: 170, h: 60, nombre: 'pedidos', color: 'gris', vistas: ['mal'] },
+    { id: 'd', x: 320, y: 210, w: 170, h: 60, nombre: 'Pedido', color: 'gris', vistas: ['mal'] },
+    { id: 'n', x: 570, y: 60, w: 200, h: 170, forma: 'nota', color: 'rosa', nombre: '¿?', lineas: ['¿qué es cada caja?', '¿la flecha llama', 'o envía datos?', '¿hoy o mañana?', '¿qué nivel?'], vistas: ['mal'] },
+    { id: 'web', x: 30, y: 60, w: 200, h: 80, nombre: 'App web', sub: 'React · hace pedidos', color: 'naranja', vistas: ['bien'] },
+    { id: 'api', x: 300, y: 60, w: 200, h: 80, nombre: 'API de Pedidos', sub: 'Node · reglas', color: 'azul', vistas: ['bien'] },
+    { id: 'db', x: 320, y: 200, w: 160, h: 100, nombre: 'PostgreSQL', sub: 'base de datos', forma: 'cilindro', color: 'amarillo', vistas: ['bien'] },
+    { id: 'pag', x: 570, y: 60, w: 200, h: 80, forma: 'grupo', nombre: 'Proveedor de pagos', sub: 'sistema externo', color: 'gris', vistas: ['bien'] },
+  ]}
+  flechas={[
+    { de: 'a', a: 'b', vistas: ['mal'] }, { de: 'b', a: 'c', vistas: ['mal'] }, { de: 'c', a: 'd', doble: true, vistas: ['mal'] }, { de: 'd', a: 'a', vistas: ['mal'] },
+    { de: 'web', a: 'api', tipo: 'datos', texto: 'JSON/HTTP', vistas: ['bien'] },
+    { de: 'api', a: 'db', tipo: 'datos', texto: 'lee y escribe', vistas: ['bien'] },
+    { de: 'api', a: 'pag', tipo: 'datos', texto: 'cobra con', vistas: ['bien'] },
+  ]}
+  textos={[{ x: 30, y: 30, t: 'Contenedores de la plataforma · cómo está hoy', mano: true, color: 'amarillo', vistas: ['bien'] }]}
+/>
+
 ### Lo que necesita un buen diagrama
 
 - **Un título** que diga qué muestra y a qué nivel.
@@ -69,11 +97,11 @@ Eso es justo lo que ordena el **modelo C4**, que verás en la próxima lección 
 
 La diferencia entre una flecha muda y una que se explica sola, en texto:
 
-```text title="Flecha muda"
+```arbol title="Flecha muda"
 Pedidos ──► Pagos
 ```
 
-```text title="Flecha que se explica"
+```arbol title="Flecha que se explica"
 API de Pedidos ──── «Pide el cobro de un pedido» (HTTPS, JSON) ────► API de Pagos
 ```
 

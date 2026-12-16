@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -61,6 +62,30 @@ El restaurante ve los pedidos en una pantalla y los va marcando.
 
 - *¿Qué pasa si la pantalla se congela un minuto?* Se acumulan pedidos y la comida sale fría. → **Disponibilidad** de esa parte.
 - *¿Con qué frecuencia cambian sus reglas?* Cada restaurante quiere algo distinto: horarios especiales, platos agotados. → **Mantenibilidad**: cambiar reglas sin miedo.
+
+<Pizarra
+  titulo="De los momentos del negocio a los atributos"
+  alto={330}
+  pista="Toca un momento para ver qué atributos revela."
+  cajas={[
+    { id: 'alm', x: 40, y: 20, w: 200, h: 70, nombre: 'Hora del almuerzo', sub: 'la mitad de los pedidos', color: 'naranja', info: '<strong>Hora del almuerzo:</strong> si tarda, el cliente se va (rendimiento); si se cae, se pierde media venta (disponibilidad, escalabilidad); y el resto del día los servidores sobran (costo).' },
+    { id: 'pago', x: 300, y: 20, w: 200, h: 70, nombre: 'El pago', sub: 'proveedor externo', color: 'naranja', info: '<strong>El pago:</strong> nunca cobrar dos veces (fiabilidad), nadie ve la tarjeta (seguridad) y avisar si el proveedor tarda (rendimiento percibido).' },
+    { id: 'coc', x: 560, y: 20, w: 200, h: 70, nombre: 'La cocina', sub: 'pantalla de pedidos', color: 'naranja', info: '<strong>La cocina:</strong> si la pantalla se congela, la comida sale fría (disponibilidad); cada restaurante pide reglas distintas (mantenibilidad).' },
+    { id: 'ren', x: 10, y: 240, w: 104, h: 50, nombre: 'Rendim.', color: 'lima' },
+    { id: 'disp', x: 124, y: 240, w: 104, h: 50, nombre: 'Disponib.', color: 'rosa' },
+    { id: 'esc', x: 238, y: 240, w: 104, h: 50, nombre: 'Escalab.', color: 'lima' },
+    { id: 'cost', x: 352, y: 240, w: 104, h: 50, nombre: 'Costo', color: 'amarillo' },
+    { id: 'fia', x: 466, y: 240, w: 104, h: 50, nombre: 'Fiabilidad', color: 'azul' },
+    { id: 'seg', x: 580, y: 240, w: 104, h: 50, nombre: 'Seguridad', color: 'rosa' },
+    { id: 'man', x: 694, y: 240, w: 100, h: 50, nombre: 'Manten.', color: 'azul' },
+  ]}
+  flechas={[
+    { de: 'alm', a: 'ren', tipo: 'datos' }, { de: 'alm', a: 'disp', tipo: 'datos' }, { de: 'alm', a: 'esc', tipo: 'datos' }, { de: 'alm', a: 'cost', tipo: 'datos' },
+    { de: 'pago', a: 'fia', tipo: 'datos' }, { de: 'pago', a: 'seg', tipo: 'datos' }, { de: 'pago', a: 'ren', tipo: 'datos' },
+    { de: 'coc', a: 'disp', tipo: 'datos' }, { de: 'coc', a: 'man', tipo: 'datos' },
+  ]}
+  textos={[{ x: 400, y: 160, t: '¿qué pasa si falla, tarda o cambia?', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### Del recorrido sale una lista corta
 

@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -56,6 +57,22 @@ Es la responsabilidad única aplicada a componentes, y la cohesión de la secci�
 
 Si el componente de pedidos incluye la generación de PDF y la app solo necesita las reglas, cada cambio del PDF obliga a la app a actualizarse para nada. Es la segregación de interfaces aplicada a componentes.
 
+<Pizarra
+  titulo="El triángulo de tensión de la cohesión"
+  alto={320}
+  pista="Toca cada principio para ver qué pasa si lo olvidas."
+  cajas={[
+    { id: 'rep', x: 300, y: 10, w: 200, h: 70, nombre: 'REP', sub: 'se reutiliza junto', color: 'azul', info: '<strong>Sin REP:</strong> componentes al azar que nadie puede reutilizar como grupo.' },
+    { id: 'ccp', x: 30, y: 230, w: 200, h: 70, nombre: 'CCP', sub: 'cambia junto', color: 'lima', info: '<strong>Sin CCP:</strong> un cambio del negocio toca muchos componentes a la vez.' },
+    { id: 'crp', x: 570, y: 230, w: 200, h: 70, nombre: 'CRP', sub: 'no arrastres lo que no usas', color: 'rosa', info: '<strong>Sin CRP:</strong> al usar algo chico, te llegan versiones nuevas por cambios que no te importan.' },
+  ]}
+  flechas={[{ de: 'rep', a: 'ccp', sinPunta: true, doble: false }, { de: 'ccp', a: 'crp', sinPunta: true }, { de: 'crp', a: 'rep', sinPunta: true }]}
+  textos={[
+    { x: 400, y: 200, t: 'no se pueden tener los tres', mano: true, color: 'amarillo', ancla: 'middle' },
+    { x: 400, y: 224, t: 'al empezar pesa CCP; al reutilizar, REP', ancla: 'middle', color: 'gris', tam: 13 },
+  ]}
+/>
+
 ### La tensión
 
 Los tres no empujan para el mismo lado:
@@ -69,13 +86,13 @@ No hay un punto perfecto. Al principio de un proyecto conviene **CCP**: que los 
 
 La decisión del componente de dominio, aplicando los tres:
 
-```text title="Antes: todo junto"
+```arbol title="Antes: todo junto"
 @pedidos/dominio
   pedido.ts  restaurante.ts  cupon.ts  dinero.ts
   ticket-pdf.ts          ← solo lo usa Reportes; arrastra una librería de PDF
 ```
 
-```text title="Después"
+```arbol title="Después"
 @pedidos/dominio         pedido.ts  restaurante.ts  cupon.ts  dinero.ts   (cambian juntos: CCP)
 @pedidos/tickets         ticket-pdf.ts                                     (solo para quien lo usa: CRP)
 ```

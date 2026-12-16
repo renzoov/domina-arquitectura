@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -51,6 +52,23 @@ Es decir, **la I de un componente debe ser mayor que la I de los componentes de 
 | `api` (adaptadores y main) | Aplicación, dominio, Express, Drizzle | Nadie | 1 |
 
 Las flechas van de I = 1 a I = 0. Eso es exactamente lo que pide la regla de dependencias de Clean, visto con números.
+
+<Pizarra
+  titulo="Las flechas bajan por la escala de inestabilidad"
+  alto={300}
+  pista="Toca cada componente para ver su cuenta."
+  cajas={[
+    { id: 'api', x: 40, y: 20, w: 260, h: 64, nombre: 'api', sub: 'I = 1 · fácil de cambiar', color: 'azul', info: '<strong>api:</strong> depende de aplicación, dominio, Express y Drizzle; nadie depende de ella. I = Ce/(Ce+Ca) = 1.' },
+    { id: 'app', x: 40, y: 118, w: 260, h: 64, nombre: '@pedidos/aplicacion', sub: 'I ≈ 0,5', color: 'lima', info: '<strong>aplicación:</strong> depende del dominio y la usa la API. I ≈ 0,5.' },
+    { id: 'dom', x: 40, y: 216, w: 260, h: 64, nombre: '@pedidos/dominio', sub: 'I = 0 · estable', color: 'naranja', info: '<strong>dominio:</strong> no depende de nadie y todos dependen de él. I = 0.' },
+  ]}
+  flechas={[{ de: 'api', a: 'app' }, { de: 'app', a: 'dom' }, { desde: [302, 52], hasta: [302, 248], curva: -60 }]}
+  textos={[
+    { x: 560, y: 56, t: 'inestable', color: 'azul', ancla: 'middle', mano: true },
+    { x: 560, y: 250, t: 'estable', color: 'naranja', ancla: 'middle', mano: true },
+    { x: 560, y: 152, t: 'I mayor depende de I menor', color: 'amarillo', ancla: 'middle', mano: true },
+  ]}
+/>
 
 ### Por qué importa
 

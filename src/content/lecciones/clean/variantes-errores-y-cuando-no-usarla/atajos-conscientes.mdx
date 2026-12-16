@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -50,6 +51,25 @@ Saltarse una capa no es malo en sí. Lo malo es hacerlo **sin decidirlo**. La di
 - Nadie lo escribe.
 - La prueba de arquitectura no existe o se desactiva.
 - Al año, la mitad del sistema son excepciones.
+
+<Pizarra
+  titulo="Un atajo permitido, por escrito"
+  alto={280}
+  encontrar={{ pregunta: 'Toca el atajo que <strong>nunca</strong> se puede tomar.', bien: '', mal: '' }}
+  cajas={[
+    { id: 'ctl', x: 20, y: 30, w: 190, h: 64, nombre: 'Controlador', color: 'azul' },
+    { id: 'cu', x: 300, y: 30, w: 200, h: 64, nombre: 'Caso de uso', color: 'lima' },
+    { id: 'ent', x: 300, y: 190, w: 200, h: 64, nombre: 'Entidad', color: 'naranja' },
+    { id: 'con', x: 20, y: 190, w: 190, h: 64, nombre: 'Consulta de lectura', sub: 'sin reglas', color: 'azul' },
+    { id: 'orm', x: 590, y: 190, w: 190, h: 64, nombre: 'Drizzle', sub: 'infraestructura', color: 'gris' },
+  ]}
+  flechas={[
+    { de: 'ctl', a: 'cu', info: 'El camino normal.' },
+    { de: 'ctl', a: 'con', info: 'Se puede saltar el caso de uso en lecturas sin reglas, <strong>si se decide</strong>: con ADR y reflejado en la prueba de arquitectura.' },
+    { de: 'cu', a: 'ent', info: 'El camino normal.' },
+    { de: 'ent', a: 'orm', tipo: 'mal', correcta: true, info: 'Esa: que el dominio conozca la infraestructura <strong>no se salta nunca</strong>. La regla de dependencias es lo que hace Clean.' },
+  ]}
+/>
 
 ### Lo que se puede saltar y lo que no
 

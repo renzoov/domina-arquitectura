@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -36,6 +37,21 @@ Las entidades saben cancelar un pedido, pero alguien tiene que **buscarlo**, com
 ## La idea
 
 Los **casos de uso** son el segundo círculo. Contienen las **reglas de la aplicación**: cómo y cuándo se usan las entidades para cumplir lo que pide alguien.
+
+<Pizarra
+  titulo="¿Esta regla es de la entidad o del caso de uso?"
+  alto={300}
+  pista="Toca cada regla para ver dónde va y por qué."
+  cajas={[
+    { id: 'ent', x: 20, y: 20, w: 370, h: 260, forma: 'grupo', nombre: 'entidad Pedido', color: 'naranja' },
+    { id: 'cu', x: 410, y: 20, w: 370, h: 260, forma: 'grupo', nombre: 'caso de uso CancelarPedido', color: 'lima' },
+    { id: 'r1', x: 40, y: 70, w: 330, h: 50, nombre: 'No se cancela si está en cocina', color: 'naranja', info: 'Valdría aunque los pedidos se tomaran por teléfono: es una <strong>regla crítica del negocio</strong>.' },
+    { id: 'r2', x: 40, y: 140, w: 330, h: 50, nombre: 'Al menos un plato', color: 'naranja', info: 'Un pedido vacío no es un pedido, con o sin software: <strong>entidad</strong>.' },
+    { id: 'r3', x: 430, y: 70, w: 330, h: 50, nombre: 'Solo cancela el cliente dueño', color: 'lima', info: 'Depende de quién usa la app: es una <strong>regla de la aplicación</strong>.' },
+    { id: 'r4', x: 430, y: 140, w: 330, h: 50, nombre: 'Al cancelar, avisar al restaurante', color: 'lima', info: 'Es parte de <strong>cómo se cumple</strong> la operación: caso de uso.' },
+    { id: 'r5', x: 430, y: 210, w: 330, h: 50, nombre: 'Restaurante abierto ahora', color: 'lima', info: 'Usa una regla de <code>Restaurante</code>, pero la <strong>hora actual</strong> la aporta el caso de uso.' },
+  ]}
+/>
 
 ### Regla de entidad vs. regla de aplicación
 

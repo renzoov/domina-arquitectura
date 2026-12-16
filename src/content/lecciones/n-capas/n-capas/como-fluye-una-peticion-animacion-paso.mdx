@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -37,29 +38,55 @@ Las capas, dibujadas una encima de otra, se entienden. Lo que cuesta ver es **c�
 
 Sigue un pedido entero. El cliente elige dos platos de «La Esquina» y toca **Pedir**.
 
-### El camino de ida
+### Ida y vuelta, paso a paso
 
-1. **La app del cliente** arma un JSON con el restaurante y las líneas, y envía `POST /pedidos` a la API.
-2. **Presentación.** El *endpoint* recibe la petición, comprueba que el JSON tiene la forma correcta y lo convierte en un objeto `DatosPedido`. Llama a `realizarPedido(datos)`. Aquí se acaba todo lo que sabe de HTTP.
-3. **Negocio.** `realizarPedido` pide a la capa de datos el restaurante, comprueba que **está abierto**, calcula el **total** y comprueba que **llega al mínimo**. Crea el pedido en estado `pendiente` y pide guardarlo.
-4. **Acceso a datos.** El repositorio convierte el pedido en filas e inserta en `pedidos` y `lineas_de_pedido`, en una transacción.
-5. **Base de datos.** PostgreSQL guarda las filas y devuelve el id generado.
+Toca ▶ para verlo andar, o cualquier paso de la lista para saltar a él. La petición **baja** (pasos 1 a 5) y la respuesta **sube** por el mismo camino (pasos 6 a 9).
 
-### El camino de vuelta
-
-6. **Acceso a datos** devuelve el pedido guardado, con su id.
-7. **Negocio** lo devuelve tal cual: ya cumplió todas las reglas.
-8. **Presentación** lo convierte en JSON y responde **`201 Created`**.
-9. **La app** muestra «¡Pedido realizado!» y el número de pedido.
+<Recorrido
+  titulo="Un pedido recorre las capas de ida y vuelta"
+  cajas={[
+    { id: 'app', nombre: 'App del cliente', color: 'naranja' },
+    { id: 'pres', nombre: 'Presentación', color: 'azul' },
+    { id: 'neg', nombre: 'Negocio', color: 'lima' },
+    { id: 'datos', nombre: 'Acceso a datos', color: 'rosa' },
+  ]}
+  base="PostgreSQL"
+  pasos={[
+    { en: 'app', texto: 'La <strong>app</strong> arma un JSON con el restaurante y los platos, y envía <code>POST /pedidos</code>.' },
+    { en: 'pres', texto: 'La <strong>presentación</strong> comprueba la forma del JSON, lo convierte en <code>DatosPedido</code> y llama a <code>realizarPedido</code>. Aquí se acaba lo que sabe de HTTP.', marca: '✓ forma' },
+    { en: 'neg', texto: 'El <strong>negocio</strong> pide el restaurante, comprueba que está abierto, calcula el total y comprueba que llega al mínimo. Crea el pedido en estado <code>pendiente</code>.', marca: '✓ reglas' },
+    { en: 'datos', texto: 'El <strong>acceso a datos</strong> convierte el pedido en filas y las inserta en <code>pedidos</code> y <code>lineas_de_pedido</code>, en una transacción.', marca: 'INSERT ×2' },
+    { en: 'base', texto: '<strong>PostgreSQL</strong> guarda las filas y devuelve el id generado.' },
+    { en: 'datos', ficha: 'respuesta', texto: 'El acceso a datos devuelve el pedido guardado, con su id.' },
+    { en: 'neg', ficha: 'respuesta', texto: 'El negocio lo devuelve tal cual: ya cumplió todas las reglas.' },
+    { en: 'pres', ficha: 'respuesta', texto: 'La presentación lo convierte en JSON y responde <code>201 Created</code>.', marca: '201' },
+    { en: 'app', ficha: 'respuesta', texto: 'La app muestra «¡Pedido realizado!» y el número de pedido.' },
+  ]}
+>
+  Cada capa hace **un solo trabajo** y le pasa a la siguiente algo que entiende. Ninguna se salta a otra.
+</Recorrido>
 
 ### Cuando una regla dice que no
 
 Ahora el restaurante está cerrado:
 
-- En el paso 3, el negocio detecta que está cerrado y **lanza un error del negocio**: `RestauranteCerrado`.
-- Las capas de datos y la base **nunca se enteran**: no se guarda nada.
-- La presentación **atrapa el error** y lo traduce a HTTP: **`422`** con el mensaje «El restaurante está cerrado. Abre a las 19:00».
-- La app muestra el mensaje.
+<Recorrido
+  titulo="Un pedido a un restaurante cerrado"
+  cajas={[
+    { id: 'app', nombre: 'App del cliente', color: 'naranja' },
+    { id: 'pres', nombre: 'Presentación', color: 'azul' },
+    { id: 'neg', nombre: 'Negocio', color: 'lima' },
+    { id: 'datos', nombre: 'Acceso a datos', color: 'rosa' },
+  ]}
+  base="PostgreSQL"
+  pasos={[
+    { en: 'app', texto: 'La app envía <code>POST /pedidos</code>, igual que antes.' },
+    { en: 'pres', texto: 'La presentación comprueba la forma del JSON: está bien. Llama a <code>realizarPedido</code>.', marca: '✓ forma' },
+    { en: 'neg', ficha: 'error', texto: 'El negocio ve que el restaurante está cerrado y <strong>lanza</strong> <code>RestauranteCerrado</code>. El acceso a datos y la base no se enteran: no se guarda nada.', marca: '✗ cerrado' },
+    { en: 'pres', ficha: 'error', texto: 'La presentación <strong>atrapa</strong> el error y lo traduce a HTTP: <code>422</code> con «El restaurante está cerrado. Abre a las 19:00».', marca: '422' },
+    { en: 'app', ficha: 'error', texto: 'La app muestra el mensaje al cliente.' },
+  ]}
+/>
 
 Fíjate en el reparto: el negocio **decide** (está cerrado), la presentación **traduce** (eso es un 422). Ninguna hace el trabajo de la otra.
 

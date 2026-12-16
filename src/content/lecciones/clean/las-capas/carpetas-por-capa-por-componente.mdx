@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -39,7 +40,7 @@ Hay tres formas habituales de organizar un proyecto Clean.
 
 ### Por capa
 
-```text
+```arbol
 src/
   dominio/       pedido.ts  restaurante.ts  cupon.ts
   aplicacion/    realizar-pedido.ts  cancelar-pedido.ts  aplicar-cupon.ts
@@ -51,7 +52,7 @@ src/
 
 ### Por funcionalidad
 
-```text
+```arbol
 src/
   pedidos/       dominio/  aplicacion/  adaptadores/
   restaurantes/  dominio/  aplicacion/  adaptadores/
@@ -64,6 +65,39 @@ src/
 ### Por componente
 
 Un punto intermedio: cada funcionalidad expone **una interfaz pública** y esconde el resto. Los adaptadores de entrada (los controladores) quedan afuera, y todo lo demás de la funcionalidad (casos de uso, dominio, *gateways*) va dentro del componente. Con TypeScript se logra con un `index.ts` que exporta solo lo público, o con paquetes del monorepo.
+
+<Pizarra
+  titulo="Las mismas piezas, tres formas de agruparlas"
+  alto={260}
+  vistas={[
+    { id: 'capa', nombre: 'Por capa', texto: 'Una carpeta por círculo: la regla se ve a simple vista, pero una funcionalidad queda repartida.' },
+    { id: 'func', nombre: 'Por funcionalidad', texto: 'Una carpeta por funcionalidad, con sus capas adentro: <strong>grita el negocio</strong>.' },
+    { id: 'comp', nombre: 'Por componente', texto: 'Cada funcionalidad expone solo su <code>index.ts</code>; los controladores quedan afuera.' },
+  ]}
+  cajas={[
+    { id: 'c1', x: 20, y: 20, w: 240, h: 165, forma: 'grupo', nombre: 'dominio/', color: 'naranja', vistas: ['capa'] },
+    { id: 'c2', x: 280, y: 20, w: 240, h: 165, forma: 'grupo', nombre: 'aplicacion/', color: 'lima', vistas: ['capa'] },
+    { id: 'c3', x: 540, y: 20, w: 240, h: 165, forma: 'grupo', nombre: 'adaptadores/', color: 'azul', vistas: ['capa'] },
+    { id: 'a1', x: 40, y: 60, w: 200, h: 44, nombre: 'pedido.ts', color: 'naranja', vistas: ['capa'] },
+    { id: 'a2', x: 40, y: 120, w: 200, h: 44, nombre: 'cupon.ts', color: 'naranja', vistas: ['capa'] },
+    { id: 'a3', x: 300, y: 60, w: 200, h: 44, nombre: 'realizar-pedido.ts', color: 'lima', vistas: ['capa'] },
+    { id: 'a4', x: 300, y: 120, w: 200, h: 44, nombre: 'aplicar-cupon.ts', color: 'lima', vistas: ['capa'] },
+    { id: 'a5', x: 560, y: 60, w: 200, h: 44, nombre: 'http/', color: 'azul', vistas: ['capa'] },
+    { id: 'a6', x: 560, y: 120, w: 200, h: 44, nombre: 'postgres/', color: 'azul', vistas: ['capa'] },
+    { id: 'f1', x: 20, y: 20, w: 240, h: 220, forma: 'grupo', nombre: 'pedidos/', color: 'lima', vistas: ['func', 'comp'] },
+    { id: 'f2', x: 280, y: 20, w: 240, h: 220, forma: 'grupo', nombre: 'cupones/', color: 'lima', vistas: ['func', 'comp'] },
+    { id: 'f3', x: 540, y: 20, w: 240, h: 220, forma: 'grupo', nombre: 'restaurantes/', color: 'lima', vistas: ['func', 'comp'] },
+    { id: 'b1', x: 40, y: 60, w: 200, h: 140, nombre: 'dominio/', lineas: ['aplicacion/', 'adaptadores/'], color: 'gris', vistas: ['func'] },
+    { id: 'b2', x: 300, y: 60, w: 200, h: 140, nombre: 'dominio/', lineas: ['aplicacion/', 'adaptadores/'], color: 'gris', vistas: ['func'] },
+    { id: 'b3', x: 560, y: 60, w: 200, h: 140, nombre: 'dominio/', lineas: ['aplicacion/', 'adaptadores/'], color: 'gris', vistas: ['func'] },
+    { id: 'i1', x: 40, y: 60, w: 200, h: 50, nombre: 'index.ts', sub: 'lo único público', color: 'lima', grueso: true, vistas: ['comp'] },
+    { id: 'i2', x: 300, y: 60, w: 200, h: 50, nombre: 'index.ts', sub: 'lo único público', color: 'lima', grueso: true, vistas: ['comp'] },
+    { id: 'i3', x: 560, y: 60, w: 200, h: 50, nombre: 'index.ts', sub: 'lo único público', color: 'lima', grueso: true, vistas: ['comp'] },
+    { id: 'o1', x: 40, y: 130, w: 200, h: 90, nombre: 'interno', lineas: ['casos · dominio', 'gateways'], color: 'gris', vistas: ['comp'] },
+    { id: 'o2', x: 300, y: 130, w: 200, h: 90, nombre: 'interno', lineas: ['casos · dominio', 'gateways'], color: 'gris', vistas: ['comp'] },
+    { id: 'o3', x: 560, y: 130, w: 200, h: 90, nombre: 'interno', lineas: ['casos · dominio', 'gateways'], color: 'gris', vistas: ['comp'] },
+  ]}
+/>
 
 ### Qué elegir
 

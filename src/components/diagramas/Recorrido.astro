@@ -1,0 +1,213 @@
+---
+// Reproductor de recorridos (boceto B): lista de pasos a la izquierda, diagrama de cajas apiladas a la
+// derecha y una ficha (petición, respuesta o error) que viaja de caja en caja con GSAP.
+// Se puede reproducir, pausar, ir al paso anterior o al siguiente, o tocar cualquier paso de la lista.
+// Con «reducir movimiento», cada paso aparece sin transición.
+//
+// Uso:
+//   <Recorrido titulo="…" cajas={[{ id: 'pres', nombre: 'Presentación', color: 'azul' }, …]} base="PostgreSQL"
+//     pasos={[{ en: 'pres', texto: 'Valida el <code>JSON</code>…', ficha: 'peticion', marca: '✓ forma' }, …]}>
+//     Pie del diagrama (opcional).
+//   </Recorrido>
+type Color = 'naranja' | 'azul' | 'lima' | 'rosa' | 'amarillo' | 'gris';
+const colorDe = (c: Color) => (c === 'gris' ? 'var(--texto-3)' : `var(--${c})`);
+type Ficha = 'peticion' | 'respuesta' | 'error';
+interface Caja { id: string; nombre: string; color: Color; sub?: string }
+interface Paso { en: string; texto: string; ficha?: Ficha; marca?: string }
+interface Props { titulo: string; cajas: Caja[]; pasos: Paso[]; base?: string }
+const { titulo, cajas, pasos, base } = Astro.props;
+
+const uid = 're' + Math.random().toString(36).slice(2, 7);
+const X = 14, ANCHO = 230, ALTO = 56, G = 26;
+const CARRIL = X + ANCHO + 58;
+const W = CARRIL + 52;
+const yCaja = (i: number) => 14 + i * (ALTO + G);
+const yBase = yCaja(cajas.length) + 6;
+const H = base ? yBase + 66 : yCaja(cajas.length);
+const centro: Record<string, number> = Object.fromEntries(cajas.map((c, i) => [c.id, yCaja(i) + ALTO / 2]));
+if (base) centro.base = yBase + 30;
+
+// Marcas: texto corto que aparece dentro de la caja en ese paso y queda. Se apilan si hay varias.
+const usadas: Record<string, number> = {};
+const marcas = pasos.flatMap((p, i) => {
+  if (!p.marca) return [];
+  const n = (usadas[p.en] = (usadas[p.en] ?? 0) + 1);
+  return [{ i, texto: p.marca, y: (p.en === 'base' ? yBase + 6 : centro[p.en]! - ALTO / 2) + 4 + n * 18, error: p.ficha === 'error' }];
+});
+const datos = JSON.stringify(pasos.map((p) => ({ en: p.en, ficha: p.ficha ?? 'peticion' })));
+const plano = (h: string) => h.replace(/<[^>]+>/g, '');
+const FICHAS: { tipo: Ficha; texto: string; color: string }[] = [
+  { tipo: 'peticion', texto: 'petición', color: 'var(--amarillo)' },
+  { tipo: 'respuesta', texto: 'respuesta', color: 'var(--lima)' },
+  { tipo: 'error', texto: 'error', color: 'var(--mal)' },
+];
+---
+
+<figure class="diagrama recorrido" data-recorrido={datos} data-centros={JSON.stringify(centro)} data-carril={CARRIL}>
+  <div class="rec-cuerpo">
+    <ol class="pasos">
+      {pasos.map((p, i) => (
+        <li><button type="button" data-ir={i}><span class="num">{i + 1}</span><span set:html={p.texto} /></button></li>
+      ))}
+    </ol>
+    <div class="lado">
+      <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+      <span class="solo-lector" id={`${uid}-d`}>{pasos.map((p, i) => `Paso ${i + 1}: ${plano(p.texto)}`).join(' ')}</span>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${uid}-t ${uid}-d`}>
+        <line class="carril" x1={CARRIL} y1={14} x2={CARRIL} y2={H - 14} />
+        {cajas.map((c, i) => (
+          <g class="caja" data-caja={c.id} style={`--k:${colorDe(c.color)}`}>
+            <rect x={X} y={yCaja(i)} width={ANCHO} height={ALTO} rx="10" />
+            <text class="nom" x={X + 16} y={yCaja(i) + (c.sub ? 26 : 35)}>{c.nombre}</text>
+            {c.sub && <text class="sub" x={X + 16} y={yCaja(i) + 45}>{c.sub}</text>}
+          </g>
+        ))}
+        {base && (
+          <g class="caja" data-caja="base" style="--k:var(--amarillo)">
+            <path class="cil" d={`M ${X + ANCHO / 2 - 70} ${yBase + 8} v 44 a 70 8 0 0 0 140 0 v -44`} />
+            <ellipse class="cil-tapa" cx={X + ANCHO / 2} cy={yBase + 8} rx="70" ry="8" />
+            <text class="base" x={X + ANCHO / 2} y={yBase + 40} text-anchor="middle">{base}</text>
+          </g>
+        )}
+        {marcas.map((m) => <text class={`marca ${m.error ? 'mal' : ''}`} data-marca={m.i} x={X + ANCHO - 12} y={m.y} text-anchor="end" opacity="0">{m.texto}</text>)}
+        <g class="ficha">
+          {FICHAS.map((f) => (
+            <g data-tipo={f.tipo} opacity="0">
+              <rect x="-46" y="-14" width="92" height="28" rx="14" fill={f.color} />
+              <text class="ficha-t" x="0" y="4.5" text-anchor="middle">{f.texto}</text>
+            </g>
+          ))}
+        </g>
+      </svg>
+      <div class="controles">
+        <button type="button" class="btn" data-accion="anterior" aria-label="Paso anterior">‹</button>
+        <button type="button" class="btn play" data-accion="play" aria-label="Reproducir">▶</button>
+        <button type="button" class="btn" data-accion="siguiente" aria-label="Paso siguiente">›</button>
+      </div>
+      <p class="solo-lector" aria-live="polite"></p>
+    </div>
+  </div>
+  {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const LECTURA = 2.6; // segundos de pausa para leer cada paso al reproducir
+  const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function iniciar(raiz: HTMLElement) {
+    const pasos = JSON.parse(raiz.dataset.recorrido!) as { en: string; ficha: string }[];
+    const centros = JSON.parse(raiz.dataset.centros!) as Record<string, number>;
+    const svg = raiz.querySelector('svg')!;
+    const ficha = svg.querySelector<SVGGElement>('.ficha')!;
+    const tipos = [...ficha.querySelectorAll<SVGGElement>('[data-tipo]')];
+    const cajas = [...svg.querySelectorAll<SVGGElement>('[data-caja]')];
+    const items = [...raiz.querySelectorAll<HTMLLIElement>('.pasos li')];
+    const play = raiz.querySelector<HTMLButtonElement>('[data-accion=play]')!;
+    const lector = raiz.querySelector<HTMLElement>('[aria-live]')!;
+
+    gsap.set(ficha, { x: Number(raiz.dataset.carril), y: centros[pasos[0]!.en] });
+    const tl = gsap.timeline({ paused: true });
+    pasos.forEach((p, i) => {
+      const L = `p${i}`;
+      tl.addLabel(L);
+      cajas.forEach((g) => tl.to(g, { opacity: g.dataset.caja === p.en ? 1 : 0.32, duration: 0.3 }, L));
+      tipos.forEach((t) => tl.to(t, { opacity: t.dataset.tipo === p.ficha ? 1 : 0, duration: 0.25 }, L));
+      tl.to(ficha, { y: centros[p.en], duration: 0.8, ease: 'power1.inOut' }, L);
+      const marca = svg.querySelector(`[data-marca="${i}"]`);
+      if (marca) tl.to(marca, { opacity: 1, duration: 0.4 }, `${L}+=0.6`);
+      tl.to({}, { duration: LECTURA });
+    });
+
+    // Final del movimiento de un paso (antes de su pausa de lectura).
+    const hasta = (i: number) => (tl.labels[`p${i + 1}`] ?? tl.duration()) - LECTURA;
+    let actual = -1;
+    let salto: gsap.core.Tween | null = null;
+
+    const mostrar = (i: number) => {
+      if (i === actual) return;
+      actual = i;
+      items.forEach((li, k) => {
+        li.classList.toggle('actual', k === i);
+        li.classList.toggle('hecho', k < i);
+        if (k === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      });
+      lector.textContent = `Paso ${i + 1} de ${pasos.length}: ${items[i]!.textContent?.replace(/^\d+/, '').trim()}`;
+    };
+    const pintar = (reproduciendo: boolean) => {
+      play.textContent = reproduciendo ? '❚❚' : '▶';
+      play.setAttribute('aria-label', reproduciendo ? 'Pausar' : 'Reproducir');
+    };
+    const ir = (i: number) => {
+      i = Math.max(0, Math.min(pasos.length - 1, i));
+      salto?.kill();
+      tl.pause();
+      pintar(false);
+      if (reducir) tl.seek(hasta(i));
+      else salto = tl.tweenFromTo(`p${i}`, hasta(i));
+      mostrar(i);
+    };
+
+    tl.eventCallback('onUpdate', () => {
+      const l = tl.currentLabel();
+      if (l) mostrar(Number(l.slice(1)));
+    });
+    tl.eventCallback('onComplete', () => pintar(false));
+
+    play.addEventListener('click', () => {
+      salto?.kill();
+      if (!tl.paused()) { tl.pause(); pintar(false); return; }
+      if (tl.progress() >= 1 || actual === pasos.length - 1 && tl.time() >= hasta(actual) - 0.01) tl.restart();
+      else tl.play();
+      pintar(true);
+    });
+    raiz.querySelector('[data-accion=anterior]')!.addEventListener('click', () => ir(actual - 1));
+    raiz.querySelector('[data-accion=siguiente]')!.addEventListener('click', () => ir(actual + 1));
+    items.forEach((li, k) => li.querySelector('button')!.addEventListener('click', () => ir(k)));
+
+    tl.seek(hasta(0));
+    mostrar(0);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-recorrido]').forEach(iniciar);
+</script>
+
+<style>
+  .rec-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pasos { list-style: none; margin: 0; padding: 12px 10px 12px 12px; display: grid; gap: 2px; align-content: start; border-right: 1px solid var(--borde); }
+  .pasos button { display: grid; grid-template-columns: 26px 1fr; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radio-chico); background: none; color: var(--texto-3); font: inherit; font-size: .9rem; line-height: 1.4; text-align: left; cursor: pointer; }
+  .pasos button:hover { background: var(--hundido); }
+  .pasos button:focus-visible { outline: 2px solid var(--amarillo); outline-offset: -2px; }
+  .num { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid currentColor; border-radius: 50%; font: 600 .72rem var(--fuente-mono); }
+  .pasos .hecho button { color: var(--texto-2); }
+  .pasos .actual button { background: color-mix(in srgb, var(--azul) 18%, transparent); color: var(--texto); }
+  .pasos .actual .num { background: var(--azul); border-color: var(--azul); color: #111; }
+  .pasos :global(code) { font-size: .85em; }
+  .lado { display: flex; flex-direction: column; justify-content: space-between; }
+  .lado svg { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; padding: 14px 12px 6px; }
+  .controles { display: flex; justify-content: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--borde); }
+  .btn { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 10px; border: 1.5px solid var(--borde); border-radius: 999px; background: var(--superficie-2); color: var(--texto); font-weight: 700; cursor: pointer; }
+  .btn:hover { border-color: var(--naranja); }
+  .btn:focus-visible { outline: 2px solid var(--amarillo); outline-offset: 2px; }
+  .btn.play { min-width: 50px; background: var(--naranja); border-color: var(--naranja); color: #fff; }
+  .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .carril { stroke: rgba(255, 255, 255, .2); stroke-width: 2; stroke-dasharray: 4 6; }
+  .caja rect { fill: color-mix(in srgb, var(--k) 14%, var(--superficie)); stroke: var(--k); stroke-width: 2.5; }
+  .nom { font: 700 18px var(--fuente-titulo); fill: var(--k); }
+  .sub { font-size: 11.5px; fill: var(--texto-2); }
+  .cil { fill: color-mix(in srgb, var(--k) 12%, var(--superficie)); stroke: var(--k); stroke-width: 2; }
+  .cil-tapa { fill: color-mix(in srgb, var(--k) 22%, var(--superficie)); stroke: var(--k); stroke-width: 2; }
+  .base { font: 600 12px var(--fuente-mono); fill: var(--amarillo); }
+  .marca { font: 700 12px var(--fuente-mono); fill: var(--ok); }
+  .marca.mal { fill: var(--mal); }
+  .ficha-t { font: 700 12px var(--fuente-mono); fill: #111; }
+
+  @media (max-width: 720px) {
+    .rec-cuerpo { grid-template-columns: 1fr; }
+    .pasos { border-right: 0; border-bottom: 1px solid var(--borde); order: 2; }
+    .lado { order: 1; }
+  }
+</style>

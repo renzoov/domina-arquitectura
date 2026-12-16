@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -37,6 +38,28 @@ La capa de negocio está clara: ahí van las reglas. Pero, ¿**cómo** se escrib
 ## La idea
 
 Martin Fowler dio nombre a las dos formas en su libro de patrones de 2002.
+
+<Pizarra
+  titulo="Dónde viven las reglas: en procedimientos o en el objeto"
+  alto={300}
+  vistas={[
+    { id: 'ts', nombre: 'Transaction script', texto: 'Una función por operación, y el <code>Pedido</code> es <strong>solo datos</strong>. La regla «¿se puede cancelar?» aparece en dos funciones, y cualquiera puede cambiar el estado.' },
+    { id: 'md', nombre: 'Modelo de dominio', texto: 'El <code>Pedido</code> guarda <strong>datos y reglas juntos</strong>: sabe cancelarse y no deja que nadie lo deje en un estado inválido. Las funciones solo coordinan.' },
+  ]}
+  cajas={[
+    { id: 'f1', x: 20, y: 20, w: 230, h: 60, nombre: 'realizarPedido()', color: 'azul' },
+    { id: 'f2', x: 20, y: 100, w: 230, h: 60, nombre: 'cancelarPedido()', color: 'azul' },
+    { id: 'f3', x: 20, y: 180, w: 230, h: 60, nombre: 'reembolsar()', color: 'azul' },
+    { id: 'pd', x: 470, y: 70, w: 300, h: 150, nombre: 'Pedido', sub: 'solo datos', lineas: ['estado', 'lineas', 'total'], color: 'gris', vistas: ['ts'] },
+    { id: 'pm', x: 470, y: 40, w: 300, h: 220, nombre: 'Pedido', sub: 'datos + reglas', lineas: ['cancelar()', 'agregarLinea(plato, cantidad)', 'get total()', '✗ nadie cambia el estado a mano'], color: 'lima', grueso: true, vistas: ['md'] },
+  ]}
+  flechas={[
+    { de: 'f1', a: 'pd', texto: 'escribe campos', vistas: ['ts'] },
+    { de: 'f2', a: 'pd', tipo: 'mal', texto: '¿se puede cancelar?', vistas: ['ts'] },
+    { de: 'f3', a: 'pd', tipo: 'mal', texto: '¿se puede cancelar? (copia)', vistas: ['ts'] },
+    { de: 'f1', a: 'pm', vistas: ['md'] }, { de: 'f2', a: 'pm', texto: 'pedido.cancelar()', vistas: ['md'] }, { de: 'f3', a: 'pm', vistas: ['md'] },
+  ]}
+/>
 
 ### Transaction script
 

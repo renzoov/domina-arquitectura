@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · Bocetos: las capas de N-capas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .nom{font:700 21px var(--ft)}
+  .sub{font-size:12.5px;fill:var(--texto-2)}
+  .arch{font:600 12px var(--fm);fill:var(--c-tipo)}
+  .flecha{stroke:var(--texto);stroke-width:2.4;fill:none}
+  .regla{font:700 15px var(--ft);fill:var(--amarillo)}
+  .peq{font:600 11px var(--fm);fill:var(--texto-3)}
+  .mal{stroke:#ff6b6b;stroke-width:2.4;fill:none;stroke-dasharray:7 5}
+  .nota-t{font:700 15px var(--ft);fill:#111}
+  .nota-s{font:600 11.5px var(--fm);fill:#222}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="trazo-mano"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+  <marker id="punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fafafa"/></marker>
+  <marker id="punta-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd23f"/></marker>
+  <marker id="punta-mal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b6b"/></marker>
+</svg>
+<div class="pagina">
+  <a class="volver" href="index.html">‹ Bocetos de diagramas</a>
+  <h1>Las capas de N-capas: cinco bocetos</h1>
+  <p class="intro">El diagrama de capas apiladas, con la misma pizarra y paleta. Cada capa tiene su color fijo en todo el curso (presentación azul, negocio lima, datos rosa) para que se reconozcan de un vistazo también en Clean.</p>
+
+  <section class="alt"><h2><span>A</span>Bandas apiladas con sus archivos</h2>
+    <p class="nota">El clásico: tres bandas, la base de datos abajo como cilindro, flechas que bajan y, a la derecha, qué archivos del proyecto hay en cada capa. <b>Referencia fija para «Las capas».</b></p>
+    <figure class="diagrama" id="a"></figure>
+  </section>
+
+  <section class="alt"><h2><span>B</span>Pizarra a mano con notas</h2>
+    <p class="nota">Cajas con trazo irregular, una petición que entra por arriba y notas pegadas con lo que <b>sabe</b> y lo que <b>no sabe</b> cada capa.</p>
+    <figure class="diagrama" id="b"></figure>
+  </section>
+
+  <section class="alt"><h2><span>C</span>Pisos de un edificio (isométrico)</h2>
+    <p class="nota">Las capas como losas en perspectiva, una sobre otra. <b>El más visual y memorable</b>; da la idea de «cada piso se apoya en el de abajo».</p>
+    <figure class="diagrama" id="c"></figure>
+  </section>
+
+  <section class="alt"><h2><span>D</span>Capas cerradas y abiertas</h2>
+    <p class="nota">Dos pilas lado a lado: en la cerrada, la petición tiene que pasar por todas; en la abierta, puede saltar una. <b>Para la lección «Capas cerradas y abiertas».</b></p>
+    <figure class="diagrama" id="d"></figure>
+  </section>
+
+  <section class="alt"><h2><span>E</span>La flecha que se invierte: N-capas frente a Clean</h2>
+    <p class="nota">La misma pila dos veces. En N-capas el negocio depende de los datos; en Clean los datos dependen de una interfaz del negocio. <b>Para «Hacia dónde vamos» y el inicio de Clean: el puente entre los dos temas.</b></p>
+    <figure class="diagrama" id="e"></figure>
+  </section>
+
+  <p class="pie">Elige el estilo (o la mezcla). Con eso armo el componente de capas, que luego se reutiliza: resaltando una capa por lección, mostrando una petición que baja, etc.</p>
+</div>
+
+<script>
+const CAPAS = [
+  { n: 'Presentación', c: '#4d9bff', sub: 'recibe la petición y responde', arch: 'presentacion/pedidos.rutas.ts', sabe: 'HTTP, JSON, códigos', nosabe: 'las reglas' },
+  { n: 'Negocio', c: '#c8f560', sub: 'aplica las reglas', arch: 'negocio/pedidos.servicio.ts', sabe: 'las reglas del pedido', nosabe: 'qué es HTTP' },
+  { n: 'Datos', c: '#ff7ac6', sub: 'guarda y busca', arch: 'datos/pedidos.repositorio.ts', sabe: 'tablas y SQL', nosabe: 'si un pedido es válido' },
+];
+const mezcla = (c, p) => `color-mix(in srgb, ${c} ${p}%, #161618)`;
+const cilindro = (x, y, w, h, c) => `<g><path d="M ${x} ${y + 10} v ${h - 20} a ${w / 2} 10 0 0 0 ${w} 0 v ${-(h - 20)}" fill="${mezcla(c, 14)}" stroke="${c}" stroke-width="2.5"/><ellipse cx="${x + w / 2}" cy="${y + 10}" rx="${w / 2}" ry="10" fill="${mezcla(c, 24)}" stroke="${c}" stroke-width="2.5"/></g>`;
+
+/* A */
+(() => {
+  let s = `<svg viewBox="0 0 800 450" role="img" aria-label="Las tres capas de N-capas">`;
+  const X = 40, W = 400, H = 82, G = 34;
+  CAPAS.forEach((k, i) => {
+    const y = 24 + i * (H + G);
+    s += `<rect x="${X}" y="${y}" width="${W}" height="${H}" rx="10" fill="${mezcla(k.c, 16)}" stroke="${k.c}" stroke-width="2.5"/>
+      <text class="nom" x="${X + 22}" y="${y + 38}" fill="${k.c}">${k.n}</text>
+      <text class="sub" x="${X + 22}" y="${y + 60}">${k.sub}</text>
+      <line x1="${X + W + 12}" y1="${y + H / 2}" x2="${X + W + 40}" y2="${y + H / 2}" stroke="${k.c}" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text class="arch" x="${X + W + 50}" y="${y + H / 2 + 4}">${k.arch}</text>`;
+    if (i < 2) s += `<line class="flecha" x1="${X + W / 2}" y1="${y + H + 4}" x2="${X + W / 2}" y2="${y + H + G - 6}" marker-end="url(#punta)"/>`;
+  });
+  const yb = 24 + 3 * (H + G) - 8;
+  s += `<line class="flecha" x1="${X + W / 2}" y1="${yb - G + 12}" x2="${X + W / 2}" y2="${yb - 4}" marker-end="url(#punta)"/>`;
+  s += cilindro(X + W / 2 - 80, yb, 160, 64, '#ffd23f') + `<text class="nom" x="${X + W / 2}" y="${yb + 44}" text-anchor="middle" fill="#ffd23f" style="font-size:18px">PostgreSQL</text>`;
+  s += `<text class="regla" x="${X + W + 50}" y="${yb + 30}">cada capa solo conoce</text><text class="regla" x="${X + W + 50}" y="${yb + 50}">a la de abajo</text>`;
+  document.getElementById('a').innerHTML = s + `</svg><figcaption>Las flechas son dependencias: la presentación usa el negocio y el negocio usa los datos. <b>Nada apunta hacia arriba.</b></figcaption>`;
+})();
+
+/* B */
+(() => {
+  let s = `<svg viewBox="0 0 800 470" role="img" aria-label="Las capas de N-capas dibujadas a mano">`;
+  const X = 230, W = 320, H = 76, G = 40;
+  s += `<text class="regla" x="${X + W / 2}" y="26" text-anchor="middle" style="font-size:17px">POST /pedidos</text>
+    <path d="M ${X + W / 2} 34 v 24" stroke="#ffd23f" stroke-width="3" fill="none" marker-end="url(#punta-am)"/>`;
+  CAPAS.forEach((k, i) => {
+    const y = 66 + i * (H + G);
+    s += `<rect class="mano" x="${X}" y="${y}" width="${W}" height="${H}" rx="6" fill="none" stroke="${k.c}" stroke-width="3.5"/>
+      <text class="nom" x="${X + W / 2}" y="${y + 46}" text-anchor="middle" fill="${k.c}" style="font-size:24px">${k.n}</text>`;
+    if (i < 2) s += `<path d="M ${X + W / 2} ${y + H + 4} v ${G - 10}" stroke="#fafafa" stroke-width="2.6" fill="none" marker-end="url(#punta)"/>`;
+    // notas: sabe a la izquierda, no sabe a la derecha
+    const rot = i % 2 ? 3 : -3;
+    s += `<g transform="rotate(${rot} 110 ${y + 38})"><rect class="mano" x="22" y="${y + 6}" width="180" height="62" rx="3" fill="#c8f560"/>
+      <text class="nota-t" x="34" y="${y + 28}">sabe</text><text class="nota-s" x="34" y="${y + 50}">${k.sabe}</text></g>
+      <g transform="rotate(${-rot} 690 ${y + 38})"><rect class="mano" x="590" y="${y + 6}" width="190" height="62" rx="3" fill="#ff7ac6"/>
+      <text class="nota-t" x="602" y="${y + 28}">no sabe</text><text class="nota-s" x="602" y="${y + 50}">${k.nosabe}</text></g>`;
+  });
+  const yb = 66 + 3 * (H + G) - 14;
+  s += `<path d="M ${X + W / 2} ${yb - G + 8} v ${G - 12}" stroke="#fafafa" stroke-width="2.6" fill="none" marker-end="url(#punta)"/>`;
+  s += cilindro(X + W / 2 - 70, yb, 140, 56, '#ffd23f') + `<text class="nom" x="${X + W / 2}" y="${yb + 40}" text-anchor="middle" fill="#ffd23f" style="font-size:17px">PostgreSQL</text>`;
+  document.getElementById('b').innerHTML = s + `</svg><figcaption>Cada capa tiene un trabajo y un idioma. Lo que <b>no sabe</b> es tan importante como lo que sabe.</figcaption>`;
+})();
+
+/* C */
+(() => {
+  let s = `<svg viewBox="0 0 800 470" role="img" aria-label="Las capas como pisos de un edificio">`;
+  // losa isométrica: rombo superior + dos caras
+  const losa = (cx, cy, w, d, h, c) => {
+    const top = `${cx},${cy - d} ${cx + w},${cy} ${cx},${cy + d} ${cx - w},${cy}`;
+    const izq = `${cx - w},${cy} ${cx},${cy + d} ${cx},${cy + d + h} ${cx - w},${cy + h}`;
+    const der = `${cx + w},${cy} ${cx},${cy + d} ${cx},${cy + d + h} ${cx + w},${cy + h}`;
+    return `<polygon points="${izq}" fill="${mezcla(c, 30)}" stroke="${c}" stroke-width="2"/><polygon points="${der}" fill="${mezcla(c, 20)}" stroke="${c}" stroke-width="2"/><polygon points="${top}" fill="${mezcla(c, 42)}" stroke="${c}" stroke-width="2.5"/>`;
+  };
+  const pisos = [...CAPAS].reverse();
+  const base = { n: 'Base de datos', c: '#ffd23f', sub: 'PostgreSQL' };
+  [base, ...pisos].forEach((k, i) => {
+    const cy = 380 - i * 96;
+    s += losa(300, cy, 210, 70, 26, k.c);
+    s += `<line x1="510" y1="${cy + 12}" x2="560" y2="${cy + 12}" stroke="${k.c}" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text class="nom" x="570" y="${cy + 8}" fill="${k.c}">${k.n}</text>
+      <text class="sub" x="570" y="${cy + 30}">${k.sub}</text>`;
+  });
+  s += `<text class="regla" x="20" y="40">cada piso se apoya</text><text class="regla" x="20" y="60">en el de abajo</text>`;
+  document.getElementById('c').innerHTML = s + `</svg><figcaption>Si cambias un piso de abajo, todo lo de arriba lo siente. Por eso, en N-capas, <b>la base de datos marca la forma del resto</b>.</figcaption>`;
+})();
+
+/* D */
+(() => {
+  let s = `<svg viewBox="0 0 800 400" role="img" aria-label="Capas cerradas y abiertas">`;
+  const pila = (X, titulo, abierta) => {
+    const W = 260, H = 70, G = 30;
+    let t = `<text class="nom" x="${X + W / 2}" y="30" text-anchor="middle" fill="${abierta ? '#ff7ac6' : '#c8f560'}">${titulo}</text>`;
+    CAPAS.forEach((k, i) => {
+      const y = 50 + i * (H + G);
+      t += `<rect x="${X}" y="${y}" width="${W}" height="${H}" rx="10" fill="${mezcla(k.c, 16)}" stroke="${k.c}" stroke-width="2.5"/>
+        <text class="nom" x="${X + 20}" y="${y + 43}" fill="${k.c}" style="font-size:19px">${k.n}</text>`;
+      if (i < 2) t += `<line class="flecha" x1="${X + W / 2}" y1="${y + H + 3}" x2="${X + W / 2}" y2="${y + H + G - 5}" marker-end="url(#punta)"/>`;
+    });
+    if (abierta) {
+      t += `<path class="mal" d="M ${X + W - 10} ${50 + 70} C ${X + W + 70} 160, ${X + W + 70} 240, ${X + W - 10} ${50 + 2 * 100 + 10}" marker-end="url(#punta-mal)"/>
+        <text class="peq" x="${X + W + 66}" y="190" style="fill:#ff6b6b">salta el</text><text class="peq" x="${X + W + 66}" y="204" style="fill:#ff6b6b">negocio</text>`;
+    }
+    t += `<text class="sub" x="${X + W / 2}" y="370" text-anchor="middle">${abierta ? 'más rápido de escribir; las reglas se pueden saltear' : 'toda petición pasa por las reglas'}</text>`;
+    return t;
+  };
+  s += pila(30, 'Cerrada', false) + pila(390, 'Abierta', true);
+  document.getElementById('d').innerHTML = s.replace('saltear', 'saltar') + `</svg><figcaption>En el sistema de pedidos las capas son <b>cerradas</b>: la presentación nunca habla con los datos directamente.</figcaption>`;
+})();
+
+/* E */
+(() => {
+  let s = `<svg viewBox="0 0 800 420" role="img" aria-label="La flecha entre negocio y datos se invierte de N-capas a Clean">`;
+  const pila = (X, titulo, invertida) => {
+    const W = 250, H = 66, G = 46;
+    let t = `<text class="nom" x="${X + W / 2}" y="30" text-anchor="middle" fill="${invertida ? '#ff4d2e' : '#4d9bff'}">${titulo}</text>`;
+    CAPAS.forEach((k, i) => {
+      const y = 50 + i * (H + G);
+      t += `<rect x="${X}" y="${y}" width="${W}" height="${H}" rx="10" fill="${mezcla(k.c, 16)}" stroke="${k.c}" stroke-width="2.5"/>
+        <text class="nom" x="${X + 20}" y="${y + 41}" fill="${k.c}" style="font-size:19px">${k.n}</text>`;
+    });
+    const y1 = 50 + 66, y2 = 50 + 66 + 46, y3 = 50 + 2 * (66 + 46);
+    t += `<line class="flecha" x1="${X + W / 2}" y1="${y1 + 3}" x2="${X + W / 2}" y2="${y2 - 5}" marker-end="url(#punta)"/>`;
+    if (!invertida) {
+      t += `<line class="flecha" x1="${X + W / 2}" y1="${y2 + 66 + 3}" x2="${X + W / 2}" y2="${y3 - 5}" marker-end="url(#punta)"/>
+        <text class="peq" x="${X + W / 2 + 10}" y="${y2 + 66 + 28}">el negocio importa los datos</text>`;
+    } else {
+      // interfaz dentro del negocio
+      t += `<rect x="${X + W - 120}" y="${y2 + 34}" width="110" height="24" rx="5" fill="#202023" stroke="#c8f560" stroke-dasharray="4 3"/>
+        <text class="peq" x="${X + W - 65}" y="${y2 + 50}" text-anchor="middle" style="fill:#c8f560">«interfaz»</text>
+        <line x1="${X + W - 65}" y1="${y3 - 3}" x2="${X + W - 65}" y2="${y2 + 62}" stroke="#ff4d2e" stroke-width="3" marker-end="url(#punta)"/>
+        <text class="peq" x="${X + W - 74}" y="${y2 + 66 + 28}" text-anchor="end" style="fill:#ff4d2e">los datos la implementan</text>`;
+    }
+    return t;
+  };
+  s += pila(60, 'N-capas', false) + pila(490, 'Clean', true);
+  s += `<text class="regla" x="400" y="210" text-anchor="middle" style="font-size:30px">→</text>`;
+  document.getElementById('e').innerHTML = s + `</svg><figcaption>Las reglas no cambian; cambia <b>quién conoce a quién</b>. En Clean, el negocio queda en el centro sin depender de nadie.</figcaption>`;
+})();
+</script>
+</body>
+</html>

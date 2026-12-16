@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -49,6 +50,15 @@ Los atributos de calidad **no son independientes**: muchas veces, mejorar uno em
 | **Seguridad** (más controles) | **Facilidad de uso** y **rendimiento** | Pedir un código por SMS en cada pago espanta clientes |
 | **Flexibilidad** (todo configurable) | **Mantenibilidad** | Nadie entiende ya qué hace el sistema con cada combinación |
 | **Rendimiento** (atajos) | **Mantenibilidad** | Una consulta a mano que salta todas las capas «porque es más rápida» |
+
+<Pizarra
+  titulo="Atributos que chocan: si uno sube, otro baja"
+  alto={290}
+  vistas={[{"id":"disp","nombre":"Disponibilidad","texto":"Sube <strong>disponibilidad</strong>, baja <strong>costo</strong>. Tres servidores encendidos aunque sea un martes tranquilo."},{"id":"cache","nombre":"Rendimiento","texto":"Sube <strong>rendimiento</strong>, baja <strong>frescura</strong>. Con caché, el menú puede mostrar un plato que ya se agotó."},{"id":"desp","nombre":"Despliegue independiente","texto":"Sube <strong>despliegue independiente</strong>, baja <strong>consistencia</strong>. Con servicios separados, pedido y pago ya no se guardan en una sola transacción."},{"id":"seg","nombre":"Seguridad","texto":"Sube <strong>seguridad</strong>, baja <strong>facilidad de uso</strong>. Pedir un código por SMS en cada pago espanta clientes."}]}
+  cajas={[{"id":"dispa","x":90,"y":40,"w":230,"h":64,"nombre":"▲ Disponibilidad","color":"ok","vistas":["disp"]},{"id":"dispb","x":480,"y":150,"w":230,"h":64,"nombre":"▼ Costo","color":"mal","vistas":["disp"]},{"id":"cachea","x":90,"y":40,"w":230,"h":64,"nombre":"▲ Rendimiento","color":"ok","vistas":["cache"]},{"id":"cacheb","x":480,"y":150,"w":230,"h":64,"nombre":"▼ Frescura","color":"mal","vistas":["cache"]},{"id":"despa","x":90,"y":40,"w":230,"h":64,"nombre":"▲ Despliegue indep.","color":"ok","vistas":["desp"]},{"id":"despb","x":480,"y":150,"w":230,"h":64,"nombre":"▼ Consistencia","color":"mal","vistas":["desp"]},{"id":"sega","x":90,"y":40,"w":230,"h":64,"nombre":"▲ Seguridad","color":"ok","vistas":["seg"]},{"id":"segb","x":480,"y":150,"w":230,"h":64,"nombre":"▼ Facilidad de uso","color":"mal","vistas":["seg"]}]}
+  flechas={[{ desde: [130, 132], hasta: [680, 238], sinPunta: true, color: 'amarillo' }]}
+  textos={[{ x: 400, y: 236, t: '▲', tam: 54, color: 'amarillo', ancla: 'middle' }, { x: 400, y: 275, t: 'lo que ganas lo paga otro', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 No son leyes físicas: a veces una buena idea mejora dos atributos a la vez. Pero si tu propuesta mejora todo, **lo más probable es que todavía no viste lo que cuesta**.
 

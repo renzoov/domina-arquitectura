@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -45,6 +46,30 @@ La **sobreingeniería** es aplicar todas las piezas de Clean en todas partes, si
 - **Puertos de entrada** para cada caso de uso, aunque solo un controlador los usa.
 - **Cambios simples que tocan muchos archivos.**
 - **Nombres por patrón** (`Impl`, `Dto`, `Mapper`) en vez de por el negocio.
+
+<Pizarra
+  titulo="Guardar el nombre del cliente: cuántos archivos toca"
+  alto={260}
+  vistas={[
+    { id: 'mucho', nombre: 'Todas las piezas', texto: 'Seis piezas para copiar un campo. Ninguna protege una regla.' },
+    { id: 'justo', nombre: 'Lo justo', texto: 'Sin reglas, la ruta valida y el repositorio guarda. Si aparece una regla, se agrega su caso de uso.' },
+  ]}
+  cajas={[
+    { id: 'a1', x: 10, y: 90, w: 120, h: 64, nombre: 'Ruta', color: 'azul', vistas: ['mucho'] },
+    { id: 'a2', x: 140, y: 90, w: 120, h: 64, nombre: 'NombreDto', color: 'gris', vistas: ['mucho'] },
+    { id: 'a3', x: 270, y: 90, w: 120, h: 64, nombre: 'IGuardar', sub: 'puerto', color: 'gris', vistas: ['mucho'] },
+    { id: 'a4', x: 400, y: 90, w: 120, h: 64, nombre: 'GuardarImpl', color: 'gris', vistas: ['mucho'] },
+    { id: 'a5', x: 530, y: 90, w: 120, h: 64, nombre: 'Mapper', color: 'gris', vistas: ['mucho'] },
+    { id: 'a6', x: 660, y: 90, w: 130, h: 64, nombre: 'Repositorio', color: 'azul', vistas: ['mucho'] },
+    { id: 'b1', x: 150, y: 90, w: 200, h: 64, nombre: 'Ruta', sub: 'valida con Zod', color: 'azul', vistas: ['justo'] },
+    { id: 'b2', x: 450, y: 90, w: 200, h: 64, nombre: 'Repositorio', color: 'azul', vistas: ['justo'] },
+  ]}
+  flechas={[
+    { de: 'a1', a: 'a2', vistas: ['mucho'] }, { de: 'a2', a: 'a3', vistas: ['mucho'] }, { de: 'a3', a: 'a4', vistas: ['mucho'] }, { de: 'a4', a: 'a5', vistas: ['mucho'] }, { de: 'a5', a: 'a6', vistas: ['mucho'] },
+    { de: 'b1', a: 'b2', vistas: ['justo'] },
+  ]}
+  textos={[{ x: 400, y: 215, t: '¿esta pieza protege algo?', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### Por qué pasa
 

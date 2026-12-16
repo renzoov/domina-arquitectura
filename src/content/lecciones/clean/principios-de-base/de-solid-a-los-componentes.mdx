@@ -29,6 +29,7 @@ import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Profundiza from '../../../../components/leccion/Profundiza.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -47,6 +48,27 @@ SOLID son cinco principios para **diseñar clases**. Clean los toma como base y 
 | **L** · Sustitución de Liskov | Las implementaciones cumplen el contrato | Cualquier repositorio (en memoria o PostgreSQL) sirve igual |
 | **I** · Segregación de interfaces | No depender de lo que no se usa | Cada caso de uso pide solo los puertos que necesita |
 | **D** · Inversión de dependencias | Depender de abstracciones | La base de la regla de dependencias |
+
+<Pizarra
+  titulo="El mismo tipo de principio, a otra escala"
+  alto={270}
+  vistas={[
+    { id: 'cl', nombre: 'Clases (SOLID)', texto: 'SOLID decide qué va en cada <strong>clase</strong> y cómo se relacionan.' },
+    { id: 'co', nombre: 'Componentes', texto: 'Los principios de componentes deciden qué <strong>clases van juntas</strong> y cómo se relacionan los grupos.' },
+  ]}
+  cajas={[
+    { id: 'g1', x: 20, y: 30, w: 230, h: 210, forma: 'grupo', nombre: '@pedidos/dominio', color: 'naranja', vistas: ['co'] },
+    { id: 'g2', x: 285, y: 30, w: 230, h: 210, forma: 'grupo', nombre: '@pedidos/aplicacion', color: 'lima', vistas: ['co'] },
+    { id: 'g3', x: 550, y: 30, w: 230, h: 210, forma: 'grupo', nombre: 'api', color: 'azul', vistas: ['co'] },
+    { id: 'k1', x: 45, y: 75, w: 180, h: 54, nombre: 'Pedido', sub: 'entidad', color: 'naranja' },
+    { id: 'k2', x: 310, y: 75, w: 180, h: 54, nombre: 'RealizarPedido', sub: 'caso de uso', color: 'lima' },
+    { id: 'k3', x: 310, y: 170, w: 180, h: 54, nombre: 'Repositorio', sub: 'interfaz', color: 'lima' },
+    { id: 'k5', x: 575, y: 170, w: 180, h: 54, nombre: 'RepositorioPg', sub: 'implementación', color: 'azul' },
+  ]}
+  flechas={[
+    { de: 'k2', a: 'k1' }, { de: 'k2', a: 'k3' }, { de: 'k5', a: 'k3', color: 'ok' },
+  ]}
+/>
 
 ### El salto de escala
 

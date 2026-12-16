@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import expressiveCode, { ExpressiveCodeTheme } from 'astro-expressive-code';
 import { temaCodigo } from './src/lib/tema-codigo.mjs';
+import { lenguajeArbol, coloresArbol } from './src/lib/lenguaje-arbol.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -10,7 +11,8 @@ export default defineConfig({
   integrations: [
     // Expressive Code va antes de MDX para resaltar también los bloques de las lecciones
     expressiveCode({
-      themes: [new ExpressiveCodeTheme(temaCodigo)],
+      themes: [new ExpressiveCodeTheme({ ...temaCodigo, tokenColors: [...temaCodigo.tokenColors, ...coloresArbol] })],
+      shiki: { langs: [lenguajeArbol] },
       useDarkModeMediaQuery: false,
       styleOverrides: {
         borderRadius: '10px',

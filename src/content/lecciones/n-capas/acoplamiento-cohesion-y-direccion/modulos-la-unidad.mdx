@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -54,6 +55,39 @@ De ahí sale la regla que vas a usar en toda la web:
 > Cada decisión que puede cambiar vive escondida dentro de un módulo.
 
 En el ejemplo, la decisión «cómo se calcula el total» cambia seguido. Debería estar en **un** módulo, detrás de una función como `calcularTotal()`, y los otros cinco lugares deberían llamar a esa función sin saber cómo calcula.
+
+<Pizarra
+  titulo="Dónde vive la decisión «cómo se calcula el total»"
+  alto={345}
+  vistas={[
+    { id: 'pasos', nombre: 'Repetida en cinco lugares', texto: 'Cada parte calcula el total a su manera. Cambia la regla (por ejemplo, el costo de envío) y hay que encontrar <strong>los cinco lugares</strong>.' },
+    { id: 'mod', nombre: 'Escondida en un módulo', texto: 'La decisión vive <strong>en un solo módulo</strong>. Los demás llaman a <code>calcularTotal()</code> sin saber cómo calcula. Cambia la regla y se toca un solo archivo.' },
+  ]}
+  cajas={[
+    { id: 'p0', x: 20, y: 20, w: 140, h: 76, nombre: 'Pantalla', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
+    { id: 'p1', x: 176, y: 20, w: 140, h: 76, nombre: 'Endpoint', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
+    { id: 'p2', x: 332, y: 20, w: 140, h: 76, nombre: 'Cupones', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
+    { id: 'p3', x: 488, y: 20, w: 140, h: 76, nombre: 'Reporte', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
+    { id: 'p4', x: 644, y: 20, w: 140, h: 76, nombre: 'Correo', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
+    { id: 'm0', x: 20, y: 20, w: 140, h: 76, nombre: 'Pantalla', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
+    { id: 'm1', x: 176, y: 20, w: 140, h: 76, nombre: 'Endpoint', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
+    { id: 'm2', x: 332, y: 20, w: 140, h: 76, nombre: 'Cupones', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
+    { id: 'm3', x: 488, y: 20, w: 140, h: 76, nombre: 'Reporte', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
+    { id: 'm4', x: 644, y: 20, w: 140, h: 76, nombre: 'Correo', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
+    { id: 'tot', x: 150, y: 200, w: 500, h: 130, forma: 'grupo', nombre: 'totales/', color: 'lima', vistas: ['mod'] },
+    { id: 'int', x: 260, y: 235, w: 280, h: 40, nombre: 'calcularTotal(pedido)', color: 'lima', vistas: ['mod'] },
+    { id: 'imp', x: 260, y: 282, w: 280, h: 40, nombre: 'cómo calcula (escondido)', color: 'gris', vistas: ['mod'] },
+  ]}
+  flechas={[
+    { de: 'm0', a: 'int', vistas: ['mod'] }, { de: 'm1', a: 'int', vistas: ['mod'] }, { de: 'm2', a: 'int', vistas: ['mod'] }, { de: 'm3', a: 'int', vistas: ['mod'] }, { de: 'm4', a: 'int', vistas: ['mod'] },
+  ]}
+  textos={[
+    { x: 400, y: 190, t: 'la misma regla copiada cinco veces', mano: true, color: 'mal', ancla: 'middle', vistas: ['pasos'] },
+    { x: 400, y: 222, t: 'cambia el envío → cinco cambios', mano: true, color: 'amarillo', ancla: 'middle', vistas: ['pasos'] },
+  ]}
+>
+  Un módulo **muestra** poco (su interfaz) y **esconde** la decisión que puede cambiar.
+</Pizarra>
 
 ### Los módulos de la plataforma
 

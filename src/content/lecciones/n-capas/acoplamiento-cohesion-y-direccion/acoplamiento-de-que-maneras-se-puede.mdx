@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -55,6 +56,33 @@ Ordenadas de la más dañina a la más sana (son las que clasificó Constantine,
 | **Por datos** | Le pasa justo lo que necesita | `estaPagado(pedidoId)` devuelve `true` o `false` |
 
 La de abajo es la meta: cada módulo conoce la **interfaz** del otro y nada más.
+
+<Pizarra
+  titulo="Cinco formas en que Pedidos puede depender de Pagos"
+  alto={300}
+  vistas={[
+    { id: 'cont', nombre: '1 · Contenido', texto: '<strong>Por contenido</strong> (la peor): Pedidos lee la tabla de Pagos por dentro. Cualquier cambio interno de Pagos lo rompe.' },
+    { id: 'glob', nombre: '2 · Datos globales', texto: '<strong>Por datos globales</strong>: los dos escriben la misma columna <code>estado</code>. Nadie sabe quién la cambió.' },
+    { id: 'ctrl', nombre: '3 · Control', texto: '<strong>Por control</strong>: Pedidos le dice a Pagos qué camino tomar por dentro. Tiene que conocer su lógica.' },
+    { id: 'est', nombre: '4 · Estructura', texto: '<strong>Por estructura</strong>: le pasa el <code>Pedido</code> entero aunque solo usa el id. Si el pedido cambia de forma, se rompe.' },
+    { id: 'dat', nombre: '5 · Datos', texto: '<strong>Por datos</strong> (la meta): pregunta justo lo que necesita. Pagos puede cambiar todo lo de adentro.' },
+  ]}
+  cajas={[
+    { id: 'ped', x: 30, y: 100, w: 190, h: 80, nombre: 'Pedidos', color: 'naranja', grueso: true },
+    { id: 'pag', x: 430, y: 30, w: 340, h: 240, forma: 'grupo', nombre: 'Pagos', color: 'lima' },
+    { id: 'int', x: 460, y: 80, w: 280, h: 50, nombre: 'su interfaz', sub: '', color: 'lima' },
+    { id: 'tab', x: 460, y: 190, w: 280, h: 56, nombre: 'por dentro: tabla pagos', color: 'gris' },
+    { id: 'col', x: 250, y: 220, w: 150, h: 56, nombre: 'columna estado', color: 'amarillo', vistas: ['glob'] },
+  ]}
+  flechas={[
+    { de: 'ped', a: 'tab', tipo: 'mal', texto: 'lee sus tablas', vistas: ['cont'] },
+    { de: 'ped', a: 'col', tipo: 'mal', texto: 'escribe', vistas: ['glob'] },
+    { de: 'tab', a: 'col', tipo: 'mal', vistas: ['glob'] },
+    { de: 'ped', a: 'int', color: 'amarillo', texto: "modo: 'sinSms'", vistas: ['ctrl'] },
+    { de: 'ped', a: 'int', color: 'amarillo', texto: 'el Pedido entero', vistas: ['est'] },
+    { de: 'ped', a: 'int', color: 'ok', texto: 'estaPagado(id)', vistas: ['dat'] },
+  ]}
+/>
 
 ### Lo que cuesta cada una
 

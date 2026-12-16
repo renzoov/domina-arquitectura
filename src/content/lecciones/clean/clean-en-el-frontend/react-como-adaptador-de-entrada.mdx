@@ -27,6 +27,7 @@ preguntas:
 
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -35,6 +36,27 @@ Con el núcleo de la app en TypeScript puro, falta conectarlo con la pantalla. S
 ## La idea
 
 En Clean, **React es un adaptador de entrada**: lo mismo que el controlador de Express, pero en el navegador.
+
+<Pizarra
+  titulo="React en el lugar del controlador"
+  alto={260}
+  vistas={[
+    { id: 'api', nombre: 'En la API', texto: 'El controlador de Express recibe la petición y llama al caso de uso.' },
+    { id: 'web', nombre: 'En la app', texto: 'El componente de React recibe el clic y llama al caso de uso. <strong>Mismo lugar en los círculos.</strong>' },
+  ]}
+  cajas={[
+    { id: 'ev1', x: 20, y: 90, w: 170, h: 70, nombre: 'POST /pedidos', sub: 'evento', color: 'gris', vistas: ['api'] },
+    { id: 'ad1', x: 300, y: 90, w: 200, h: 70, nombre: 'Controlador', sub: 'adaptador de entrada', color: 'azul', vistas: ['api'] },
+    { id: 'ev2', x: 20, y: 90, w: 170, h: 70, nombre: 'clic en «Pedir»', sub: 'evento', color: 'gris', vistas: ['web'] },
+    { id: 'ad2', x: 300, y: 90, w: 200, h: 70, nombre: '<Carrito />', sub: 'adaptador de entrada', color: 'azul', vistas: ['web'] },
+    { id: 'cu', x: 600, y: 90, w: 180, h: 70, nombre: 'Caso de uso', sub: 'recibido por contexto', color: 'lima' },
+  ]}
+  flechas={[
+    { de: 'ev1', a: 'ad1', tipo: 'datos', vistas: ['api'] }, { de: 'ad1', a: 'cu', vistas: ['api'] },
+    { de: 'ev2', a: 'ad2', tipo: 'datos', vistas: ['web'] }, { de: 'ad2', a: 'cu', vistas: ['web'] },
+  ]}
+  textos={[{ x: 400, y: 220, t: 'no decide reglas, no hace fetch, no lee localStorage', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### Qué hace un componente
 

@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -36,6 +37,24 @@ Ya se pueden hacer pedidos. Faltan las otras tres operaciones del núcleo: **can
 ## La idea
 
 Las tres operaciones siguen el mismo camino por las capas que `realizarPedido`. Lo nuevo son las reglas.
+
+<Pizarra
+  titulo="Los estados de un pedido y cuándo se puede cancelar"
+  alto={260}
+  pista="Toca un estado: ¿se puede cancelar desde ahí?"
+  cajas={[
+    { id: 'pen', x: 20, y: 40, w: 160, h: 64, nombre: 'pendiente', color: 'ok', grueso: true, info: '<strong>pendiente:</strong> sí se puede cancelar. Es el único estado que lo permite.' },
+    { id: 'coc', x: 230, y: 40, w: 160, h: 64, nombre: 'en_cocina', color: 'gris', info: '<strong>en_cocina:</strong> no. El negocio lanza <code>NoSePuedeCancelar</code> → 422.' },
+    { id: 'lis', x: 440, y: 40, w: 140, h: 64, nombre: 'listo', color: 'gris', info: '<strong>listo:</strong> no, por la misma regla.' },
+    { id: 'ent', x: 630, y: 40, w: 150, h: 64, nombre: 'entregado', color: 'gris', info: '<strong>entregado:</strong> no. El pedido ya terminó.' },
+    { id: 'can', x: 20, y: 170, w: 160, h: 64, nombre: 'cancelado', color: 'mal', info: '<strong>cancelado:</strong> se llega solo desde <em>pendiente</em>, con <code>POST /pedidos/:id/cancelar</code>.' },
+    { id: 'n', x: 300, y: 160, w: 420, h: 80, forma: 'nota', color: 'amarillo', nombre: '¿Y si el pedido es de otro cliente?', sub: 'se trata como si no existiera: 404, nunca 403' },
+  ]}
+  flechas={[
+    { de: 'pen', a: 'coc' }, { de: 'coc', a: 'lis' }, { de: 'lis', a: 'ent' },
+    { de: 'pen', a: 'can', color: 'mal', texto: 'cancelar' },
+  ]}
+/>
 
 ### Cancelar
 

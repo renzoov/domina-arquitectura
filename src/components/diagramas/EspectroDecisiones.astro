@@ -17,9 +17,9 @@ const px = (f: number) => X0 + f * (X1 - X0);
 
 <figure class="diagrama">
   <div class="desliza">
+    <span class="solo-lector" id="esp-titulo">De diseño a arquitectura: un espectro</span>
+    <span class="solo-lector" id="esp-desc">Seis decisiones del sistema de pedidos, ordenadas por lo que cuesta cambiarlas: el nombre de una función (minutos), cómo se calcula el descuento de un cupón (una tarde), dónde se valida el mínimo de compra (unos días), el formato de la API pública (semanas), la base de datos (semanas o meses) y si es un solo despliegue o varios servicios (meses). Las primeras se suelen llamar diseño y las últimas arquitectura, pero no hay una línea que las separe.</span>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="esp-titulo esp-desc">
-      <title id="esp-titulo">De diseño a arquitectura: un espectro</title>
-      <desc id="esp-desc">Seis decisiones del sistema de pedidos, ordenadas por lo que cuesta cambiarlas: el nombre de una función (minutos), cómo se calcula el descuento de un cupón (una tarde), dónde se valida el mínimo de compra (unos días), el formato de la API pública (semanas), la base de datos (semanas o meses) y si es un solo despliegue o varios servicios (meses). Las primeras se suelen llamar diseño y las últimas arquitectura, pero no hay una línea que las separe.</desc>
       <defs>
         <linearGradient id="esp-grad" gradientUnits="userSpaceOnUse" x1={X0} y1={Y} x2={X1} y2={Y}>
           <stop offset="0" stop-color="var(--azul)" />

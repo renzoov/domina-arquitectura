@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -44,6 +45,23 @@ Terminaste el tema de N-capas con un sistema que funciona: cuatro operaciones, r
 | **Pruebas lentas o frágiles** | Base real en cada prueba, o `vi.mock` de archivos | 8.3 |
 | **Casos de uso escondidos** | `PedidosServicio` con 40 funciones | 8.4 |
 | **Sumidero** | Peticiones que cruzan las capas sin trabajo | 8.5 |
+
+<Pizarra
+  titulo="Cinco dolores, una flecha"
+  alto={320}
+  pista="Toca cada dolor para ver de dónde sale."
+  cajas={[
+    { id: 'f', x: 250, y: 120, w: 300, h: 80, nombre: 'Negocio → Datos', sub: 'la flecha de N-capas', color: 'mal', grueso: true },
+    { id: 'd1', x: 20, y: 20, w: 210, h: 56, nombre: 'Guiado por la base', color: 'rosa', info: 'Lo que está abajo y todos usan le da la forma al negocio. <strong>Sale de la flecha.</strong>' },
+    { id: 'd2', x: 570, y: 20, w: 210, h: 56, nombre: 'Atado al ORM', color: 'rosa', info: 'El negocio ya importa los datos: los tipos de Drizzle se cuelan. <strong>Sale de la flecha.</strong>' },
+    { id: 'd3', x: 20, y: 240, w: 210, h: 56, nombre: 'Pruebas lentas', color: 'rosa', info: 'Probar el negocio exige la base o simular sus archivos. <strong>Sale de la flecha.</strong>' },
+    { id: 'd4', x: 570, y: 240, w: 210, h: 56, nombre: 'Casos escondidos', color: 'rosa', info: 'Los servicios por entidad se agrupan alrededor de las tablas. <strong>Sale de la flecha.</strong>' },
+    { id: 'd5', x: 295, y: 250, w: 210, h: 56, nombre: 'Sumidero', color: 'gris', info: 'Este no: sale de que las capas sean cerradas para todo. Lo resuelven CQRS y Vertical Slice.' },
+  ]}
+  flechas={[
+    { de: 'f', a: 'd1', tipo: 'mal' }, { de: 'f', a: 'd2', tipo: 'mal' }, { de: 'f', a: 'd3', tipo: 'mal' }, { de: 'f', a: 'd4', tipo: 'mal' },
+  ]}
+/>
 
 ### La raíz
 
@@ -68,12 +86,12 @@ El proyecto de este tema construye **el mismo núcleo de Pedidos**: las mismas c
 
 La diferencia, en las carpetas de la API:
 
-```text title="N-capas (tema 1)"
+```arbol title="N-capas (tema 1)"
 api/src/
   presentacion/   negocio/   datos/
 ```
 
-```text title="Clean (este tema)"
+```arbol title="Clean (este tema)"
 api/src/
   dominio/        el pedido y sus reglas; no conoce a nadie
   aplicacion/     los casos de uso y las interfaces que necesitan

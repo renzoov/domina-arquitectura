@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -41,6 +42,26 @@ Martin propone mirar las pruebas como **parte de la arquitectura**: son el **cí
 - **Nada depende de ellas:** el sistema funciona igual sin pruebas.
 
 Por eso siguen la regla de dependencias como cualquier componente, y sufren lo mismo que cualquier componente cuando dependen de lo inestable.
+
+<Pizarra
+  titulo="Las pruebas, el círculo más externo"
+  alto={300}
+  vistas={[
+    { id: 'est', nombre: 'Contra lo estable', texto: 'Pruebas que hablan con los casos de uso y las entidades: <strong>cambian poco</strong> aunque cambien la base o el JSON.' },
+    { id: 'ine', nombre: 'Contra lo inestable', texto: 'Pruebas atadas a columnas, rutas de archivos o la forma del JSON: <strong>se rompen</strong> con cada detalle.' },
+  ]}
+  cajas={[
+    { id: 'pr', x: 20, y: 110, w: 170, h: 80, nombre: 'Pruebas', sub: 'dependen de todo', color: 'amarillo', grueso: true },
+    { id: 'cu', x: 330, y: 40, w: 200, h: 64, nombre: 'Casos de uso', sub: 'estables', color: 'lima', vistas: ['est'] },
+    { id: 'en', x: 330, y: 200, w: 200, h: 64, nombre: 'Entidades', sub: 'estables', color: 'naranja', vistas: ['est'] },
+    { id: 'db', x: 330, y: 40, w: 200, h: 64, nombre: 'Columnas', sub: 'inestables', color: 'gris', vistas: ['ine'] },
+    { id: 'js', x: 330, y: 200, w: 200, h: 64, nombre: 'Forma del JSON', sub: 'inestable', color: 'gris', vistas: ['ine'] },
+  ]}
+  flechas={[
+    { de: 'pr', a: 'cu', color: 'ok', vistas: ['est'] }, { de: 'pr', a: 'en', color: 'ok', vistas: ['est'] },
+    { de: 'pr', a: 'db', tipo: 'mal', vistas: ['ine'] }, { de: 'pr', a: 'js', tipo: 'mal', vistas: ['ine'] },
+  ]}
+/>
 
 ### Pruebas frágiles = diseño frágil
 

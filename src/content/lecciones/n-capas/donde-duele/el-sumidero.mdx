@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -38,6 +39,25 @@ Para agregar un campo al panel hay que tocar la ruta, el DTO, el servicio, el re
 ## La idea
 
 Mark Richards describe este antipatrón de las arquitecturas en capas como el **sumidero** (*architecture sinkhole*): **peticiones que atraviesan todas las capas sin que ninguna haga nada útil**, salvo pasar los datos a la siguiente.
+
+<Recorrido
+  titulo="Listar mis pedidos: atraviesa todo y nadie decide nada"
+  cajas={[
+    { id: 'pre', nombre: 'Presentación', color: 'azul', sub: 'GET /pedidos' },
+    { id: 'neg', nombre: 'Negocio', color: 'lima', sub: 'listarPedidos()' },
+    { id: 'dat', nombre: 'Datos', color: 'rosa', sub: 'listarPorCliente()' },
+  ]}
+  base="PostgreSQL"
+  pasos={[
+    { en: 'pre', texto: 'Llega <code>GET /pedidos</code>. La ruta lee el cliente y llama al negocio.' },
+    { en: 'neg', marca: 'solo pasa', texto: 'El negocio no aplica ninguna regla: llama a la capa de datos y nada más.' },
+    { en: 'dat', texto: 'La capa de datos arma la consulta.' },
+    { en: 'base', texto: 'PostgreSQL devuelve las filas.' },
+    { en: 'dat', ficha: 'respuesta', texto: 'Las filas se convierten en entidades.' },
+    { en: 'neg', ficha: 'respuesta', marca: 'solo pasa', texto: 'El negocio las devuelve sin tocarlas.' },
+    { en: 'pre', ficha: 'respuesta', texto: 'La ruta responde. Una de cada cinco así es normal; <strong>la mayoría así</strong> es una señal.' },
+  ]}
+/>
 
 ### Es normal tener un poco
 

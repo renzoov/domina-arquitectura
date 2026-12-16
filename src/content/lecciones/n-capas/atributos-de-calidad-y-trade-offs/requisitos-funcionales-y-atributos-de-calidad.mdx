@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -45,6 +46,41 @@ Lo que se le pide a un sistema tiene dos partes:
 - **Atributos de calidad** (en inglés, *quality attributes*; a veces también «requisitos no funcionales»): **cómo se comporta mientras lo hace**. Qué tan rápido responde, cuánta gente aguanta a la vez, qué pasa si se cae un servidor, qué tan fácil es cambiarlo, cuánto cuesta tenerlo encendido.
 
 Las funciones casi nunca deciden la arquitectura. Las cuatro operaciones de Pedidos se pueden escribir en un solo archivo, en capas, en módulos o en diez servicios: **todas funcionan**. Lo que hace que una opción sea mejor que otra es el comportamiento que necesitas:
+
+<Pizarra
+  titulo="Las mismas funciones, tres formas de organizarlas"
+  alto={330}
+  vistas={[
+    { id: 'archivo', nombre: 'Un solo archivo', texto: '<strong>Funciona.</strong> Rápido de escribir y barato. Pero cambiar una regla es buscarla entre todo lo demás: <strong>mantenibilidad</strong> baja.' },
+    { id: 'capas', nombre: 'En capas', texto: '<strong>Funciona.</strong> Cada cosa en su lugar: más fácil de cambiar y de probar. Paga con algo más de código.' },
+    { id: 'servicios', nombre: 'Diez servicios', texto: '<strong>Funciona.</strong> Cada parte crece y se publica sola (<strong>escalabilidad</strong>), pero cuesta mucho más operarlo y probarlo.' },
+  ]}
+  cajas={[
+    { id: 'f', x: 20, y: 40, w: 210, h: 250, forma: 'nota', color: 'lima', nombre: 'Lo que hace', lineas: ["✓ hacer pedido","✓ cancelar","✓ ver estado","✓ listar"] },
+    { id: 'uno', x: 330, y: 50, w: 300, h: 230, nombre: 'pedidos.ts', sub: 'todo junto, 900 líneas', color: 'rosa', vistas: ['archivo'] },
+    { id: 'c1', x: 330, y: 40, w: 300, h: 60, nombre: 'Presentación', color: 'azul', vistas: ['capas'] },
+    { id: 'c2', x: 330, y: 135, w: 300, h: 60, nombre: 'Negocio', color: 'lima', vistas: ['capas'] },
+    { id: 'c3', x: 330, y: 230, w: 300, h: 60, nombre: 'Datos', color: 'rosa', vistas: ['capas'] },
+    { id: 's0', x: 290, y: 70, w: 88, h: 60, nombre: 'pedidos', color: 'naranja', vistas: ['servicios'] },
+    { id: 's1', x: 386, y: 70, w: 88, h: 60, nombre: 'pagos', color: 'lima', vistas: ['servicios'] },
+    { id: 's2', x: 482, y: 70, w: 88, h: 60, nombre: 'menú', color: 'azul', vistas: ['servicios'] },
+    { id: 's3', x: 578, y: 70, w: 88, h: 60, nombre: 'cupones', color: 'amarillo', vistas: ['servicios'] },
+    { id: 's4', x: 674, y: 70, w: 88, h: 60, nombre: 'clientes', color: 'rosa', vistas: ['servicios'] },
+    { id: 's5', x: 290, y: 190, w: 88, h: 60, nombre: 'cocina', color: 'naranja', vistas: ['servicios'] },
+    { id: 's6', x: 386, y: 190, w: 88, h: 60, nombre: 'reparto', color: 'lima', vistas: ['servicios'] },
+    { id: 's7', x: 482, y: 190, w: 88, h: 60, nombre: 'avisos', color: 'azul', vistas: ['servicios'] },
+    { id: 's8', x: 578, y: 190, w: 88, h: 60, nombre: 'precios', color: 'amarillo', vistas: ['servicios'] },
+    { id: 's9', x: 674, y: 190, w: 88, h: 60, nombre: 'horarios', color: 'rosa', vistas: ['servicios'] },
+  ]}
+  flechas={[
+    { desde: [235, 165], hasta: [320, 165], texto: 'igual', vistas: ['archivo', 'capas'] },
+    { desde: [235, 165], hasta: [282, 165], vistas: ['servicios'] },
+    { de: 'c1', a: 'c2', vistas: ['capas'] },
+    { de: 'c2', a: 'c3', vistas: ['capas'] },
+  ]}
+>
+  Las tres hacen lo mismo. Lo que las separa no es **qué hacen**, sino **cómo se comportan** al cambiar, crecer o fallar.
+</Pizarra>
 
 | Si el negocio necesita… | …la arquitectura tiene que… |
 | --- | --- |

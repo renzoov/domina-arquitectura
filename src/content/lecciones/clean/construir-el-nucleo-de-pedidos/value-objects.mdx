@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -44,6 +45,30 @@ Un ***value object*** (objeto de valor) es un objeto que se define **por su valo
 - **Es inmutable:** sumar devuelve un `Dinero` **nuevo**; el original no cambia.
 - **Se valida al crearse:** no puede existir un `Dinero` negativo o con fracciones de centavo.
 - **Tiene comportamiento:** sumar, multiplicar por una cantidad, comparar.
+
+<Pizarra
+  titulo="Dinero: se compara por valor y no cambia"
+  alto={260}
+  vistas={[
+    { id: 'eq', nombre: 'Comparar', texto: 'Dos <code>Dinero</code> de 4590 centavos <strong>son iguales</strong>, aunque sean objetos distintos.' },
+    { id: 'sum', nombre: 'Sumar', texto: 'Sumar devuelve un <code>Dinero</code> <strong>nuevo</strong>. Los originales no cambian.' },
+    { id: 'val', nombre: 'Crear', texto: 'Se valida al crearse: un <code>Dinero</code> negativo <strong>no puede existir</strong>.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 40, y: 40, w: 200, h: 70, nombre: 'Dinero', sub: '4590 centavos', color: 'lima' },
+    { id: 'b', x: 40, y: 160, w: 200, h: 70, nombre: 'Dinero', sub: '4590 centavos', color: 'lima', vistas: ['eq'] },
+    { id: 'b2', x: 40, y: 160, w: 200, h: 70, nombre: 'Dinero', sub: '500 centavos', color: 'lima', vistas: ['sum'] },
+    { id: 'r', x: 520, y: 100, w: 240, h: 70, nombre: 'iguales ✓', sub: 'igualA() compara el valor', color: 'ok', vistas: ['eq'] },
+    { id: 's', x: 520, y: 100, w: 240, h: 70, nombre: 'Dinero nuevo', sub: '5090 centavos', color: 'ok', vistas: ['sum'] },
+    { id: 'n', x: 40, y: 160, w: 200, h: 70, nombre: 'Dinero.de(-100)', color: 'gris', vistas: ['val'] },
+    { id: 'e', x: 520, y: 160, w: 240, h: 70, nombre: 'Error', sub: 'no existe dinero negativo', color: 'mal', vistas: ['val'] },
+  ]}
+  flechas={[
+    { de: 'a', a: 'r', vistas: ['eq'] }, { de: 'b', a: 'r', vistas: ['eq'] },
+    { de: 'a', a: 's', vistas: ['sum'] }, { de: 'b2', a: 's', vistas: ['sum'] },
+    { de: 'n', a: 'e', tipo: 'mal', vistas: ['val'] },
+  ]}
+/>
 
 ### Entidad vs. *value object*
 

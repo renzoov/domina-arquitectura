@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -49,6 +50,21 @@ export type ResultadoDelCobro = { aprobado: true; referencia: string } | { aprob
 ```
 
 Nada de `Charge` ni de estados del proveedor.
+
+<Pizarra
+  titulo="El adaptador del cobro traduce todo"
+  alto={300}
+  pista="Toca cada respuesta del proveedor."
+  cajas={[
+    { id: 'cu', x: 20, y: 110, w: 170, h: 70, nombre: 'Caso de uso', sub: 'usa Cobrador', color: 'lima' },
+    { id: 'ad', x: 260, y: 110, w: 200, h: 70, nombre: 'CobradorProveedor', sub: 'adaptador', color: 'azul' },
+    { id: 'ok', x: 560, y: 20, w: 220, h: 60, nombre: 'Aprobado', sub: '→ { aprobado: true }', color: 'ok', info: 'El adaptador convierte la respuesta del SDK en <code>{ aprobado: true, referencia }</code>.' },
+    { id: 'no', x: 560, y: 100, w: 220, h: 60, nombre: 'Rechazado', sub: '→ { aprobado: false }', color: 'amarillo', info: 'Un rechazo no es una excepción: <code>{ aprobado: false, motivo: "rechazado" }</code>.' },
+    { id: 'red', x: 560, y: 180, w: 220, h: 60, nombre: 'Error de red', sub: '→ PagoNoDisponible', color: 'mal', info: 'Un error del SDK se convierte en un error <strong>propio</strong>: el núcleo no ve tipos del proveedor.' },
+    { id: 'tm', x: 260, y: 230, w: 200, h: 56, nombre: 'Tiempo máximo', sub: 'no deja la petición colgada', color: 'gris', info: 'Si el proveedor no responde, el adaptador corta a tiempo.' },
+  ]}
+  flechas={[{ de: 'cu', a: 'ad' }, { de: 'ad', a: 'ok', tipo: 'datos' }, { de: 'ad', a: 'no', tipo: 'datos' }, { de: 'ad', a: 'red', tipo: 'mal' }]}
+/>
 
 ### El adaptador traduce todo
 

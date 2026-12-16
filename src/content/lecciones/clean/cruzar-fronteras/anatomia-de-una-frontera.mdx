@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -49,6 +50,28 @@ Del lado de afuera (bajo nivel):
 - Una **implementación** de esa interfaz: `RepositorioDePedidosPostgres`.
 
 La implementación **depende** de la interfaz (la importa). La interfaz no sabe que la implementación existe.
+
+<Pizarra
+  titulo="Una frontera: la llamada va hacia afuera, la dependencia hacia adentro"
+  alto={300}
+  vistas={[
+    { id: 'dep', nombre: 'Dependencias', texto: 'La implementación <strong>importa</strong> la interfaz. La interfaz no sabe que la implementación existe.' },
+    { id: 'ctl', nombre: 'Control', texto: 'Al ejecutar, la llamada va del caso de uso hacia la base: <strong>sentido opuesto</strong> a la dependencia.' },
+  ]}
+  cajas={[
+    { id: 'in', x: 20, y: 20, w: 400, h: 260, forma: 'grupo', nombre: 'adentro (alto nivel)', color: 'lima' },
+    { id: 'cu', x: 50, y: 70, w: 200, h: 64, nombre: 'CancelarPedido', sub: 'usa la interfaz', color: 'lima' },
+    { id: 'int', x: 190, y: 190, w: 210, h: 64, nombre: 'RepositorioDePedidos', sub: 'interfaz', color: 'lima', grueso: true },
+    { id: 'imp', x: 520, y: 190, w: 260, h: 64, nombre: 'Repositorio Postgres', sub: 'implementación', color: 'azul' },
+  ]}
+  flechas={[
+    { desde: [505, 20], hasta: [505, 285], color: 'amarillo', sinPunta: true },
+    { de: 'cu', a: 'int', vistas: ['dep'] },
+    { de: 'imp', a: 'int', color: 'ok', texto: 'implementa', vistas: ['dep'] },
+    { de: 'cu', a: 'imp', tipo: 'datos', texto: 'buscarPorId()', curva: -40, vistas: ['ctl'] },
+  ]}
+  textos={[{ x: 515, y: 50, t: 'la frontera', mano: true, color: 'amarillo' }]}
+/>
 
 ### Control y dependencia van en sentidos opuestos
 

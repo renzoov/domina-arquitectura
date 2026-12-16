@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -43,6 +44,21 @@ Lo que se prueba es **la consulta y la traducción**. Simular la base no comprob
 
 - La **prueba de contrato** de la lección de *fakes*, corrida contra este repositorio.
 - Pruebas propias: que `delCliente` filtra bien, que `guardar` no duplica líneas.
+
+<Pizarra
+  titulo="Cada adaptador, contra lo más real posible"
+  alto={300}
+  pista="Toca cada adaptador."
+  cajas={[
+    { id: 'r', x: 20, y: 20, w: 230, h: 64, nombre: 'Repositorio Drizzle', color: 'azul', info: '<strong>Repositorio:</strong> contra PostgreSQL real en Docker. Se prueba la consulta y la traducción; simular la base no comprobaría nada.' },
+    { id: 'pg', x: 560, y: 10, w: 200, h: 90, nombre: 'PostgreSQL', sub: 'base de pruebas', forma: 'cilindro', color: 'amarillo' },
+    { id: 'c', x: 20, y: 120, w: 230, h: 64, nombre: 'Controladores', color: 'azul', info: '<strong>Controladores:</strong> con Supertest y casos de uso <strong>falsos</strong>: se prueba la traducción HTTP, no las reglas.' },
+    { id: 'cf', x: 560, y: 120, w: 200, h: 64, nombre: 'Casos de uso falsos', color: 'gris' },
+    { id: 'p', x: 20, y: 220, w: 230, h: 64, nombre: 'Cobrador', color: 'azul', info: '<strong>Servicios externos:</strong> contra el entorno de pruebas del proveedor o un servidor simulado.' },
+    { id: 'sb', x: 560, y: 220, w: 200, h: 64, nombre: 'Proveedor de pruebas', color: 'gris' },
+  ]}
+  flechas={[{ de: 'r', a: 'pg', tipo: 'datos' }, { de: 'c', a: 'cf', tipo: 'datos', texto: 'Supertest' }, { de: 'p', a: 'sb', tipo: 'datos' }]}
+/>
 
 ### Aislar las pruebas
 

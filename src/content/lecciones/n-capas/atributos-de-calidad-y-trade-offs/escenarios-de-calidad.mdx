@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -47,6 +48,25 @@ Un **escenario de calidad** describe una situación concreta y la respuesta que 
 | **Artefacto** | ¿Qué parte del sistema lo recibe? | La API de Pedidos |
 | **Respuesta** | ¿Qué hace el sistema? | Confirma el pedido |
 | **Medida** | ¿Con qué número lo compruebas? | El 95 % en menos de 2 segundos |
+
+<Pizarra
+  titulo="Las seis piezas de un escenario de calidad"
+  alto={290}
+  pista="Toca cada pieza para ver su ejemplo."
+  cajas={[
+    { id: 'ent', x: 10, y: 10, w: 780, h: 270, forma: 'grupo', nombre: 'Entorno: hora del almuerzo, 300 pedidos por minuto', color: 'amarillo' },
+    { id: 'fue', x: 40, y: 110, w: 90, h: 90, forma: 'persona', nombre: 'Fuente', color: 'naranja', info: '<strong>Fuente:</strong> quién lo provoca. Aquí, los clientes.' },
+    { id: 'art', x: 310, y: 115, w: 190, h: 80, nombre: 'Artefacto', sub: 'la API de Pedidos', color: 'azul', info: '<strong>Artefacto:</strong> la parte del sistema que lo recibe. Aquí, la API de Pedidos.' },
+    { id: 'med', x: 610, y: 115, w: 160, h: 80, nombre: 'Medida', sub: 'p95 < 2 segundos', color: 'lima', grueso: true, info: '<strong>Medida:</strong> el número para comprobarlo. El 95 % de los pedidos, en menos de 2 segundos.' },
+  ]}
+  flechas={[
+    { de: 'fue', a: 'art', texto: 'estímulo', info: '<strong>Estímulo:</strong> qué pasa. Los clientes hacen pedidos.' },
+    { de: 'art', a: 'med', tipo: 'datos', texto: 'respuesta', info: '<strong>Respuesta:</strong> qué hace el sistema. Confirma el pedido.' },
+  ]}
+  textos={[{ x: 222, y: 143, t: 'hacen pedidos', ancla: 'middle', color: 'texto' }, { x: 555, y: 143, t: 'confirma', ancla: 'middle', color: 'lima' }]}
+>
+  Si falta la medida, no es un escenario: es un deseo. **Sin número no se puede comprobar.**
+</Pizarra>
 
 Dicho en una frase: *«A la hora del almuerzo, con 300 pedidos por minuto, la API de Pedidos confirma el 95 % de los pedidos en menos de 2 segundos»*.
 

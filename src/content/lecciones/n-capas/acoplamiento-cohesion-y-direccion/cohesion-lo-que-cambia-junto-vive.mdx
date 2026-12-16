@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -56,6 +57,36 @@ Larry Constantine clasificó la cohesión en varios niveles. No hace falta memor
 | **Funcional** | Porque trabajan para una sola tarea | Un módulo de horarios con `estaAbierto()`, `proximaApertura()` y los feriados |
 
 La cohesión funcional es la meta. La lógica es muy común y engañosa: **parece ordenada** (todas las validaciones juntas), pero un cambio en Pedidos te hace tocar una carpeta compartida con Pagos.
+
+<Pizarra
+  titulo="Un cambio en las reglas de Pedidos, con dos formas de agrupar"
+  alto={330}
+  vistas={[
+    { id: 'logica', nombre: 'Agrupado por tipo', texto: 'Cohesión <strong>lógica</strong>: parece ordenado, pero cambiar el mínimo de compra obliga a tocar <strong>dos carpetas</strong>, y una la comparte con Pagos y Usuarios.' },
+    { id: 'func', nombre: 'Agrupado por tarea', texto: 'Cohesión <strong>funcional</strong>: todo lo de Pedidos vive junto. El cambio cae <strong>entero en una carpeta</strong>.' },
+  ]}
+  cajas={[
+    { id: 'cambio', x: 300, y: 10, w: 200, h: 58, forma: 'nota', color: 'amarillo', nombre: 'Cambia el mínimo', sub: 'de compra de Pedidos' },
+    { id: 'val', x: 30, y: 130, w: 340, h: 180, forma: 'grupo', nombre: 'validaciones/', color: 'mal', vistas: ['logica'] },
+    { id: 'v1', x: 50, y: 175, w: 300, h: 36, nombre: 'validarPedido', color: 'naranja', vistas: ['logica'] },
+    { id: 'v2', x: 50, y: 218, w: 300, h: 36, nombre: 'validarPago', color: 'gris', vistas: ['logica'] },
+    { id: 'v3', x: 50, y: 261, w: 300, h: 36, nombre: 'validarUsuario', color: 'gris', vistas: ['logica'] },
+    { id: 'ped', x: 430, y: 130, w: 340, h: 180, forma: 'grupo', nombre: 'pedidos/', color: 'naranja', vistas: ['logica'] },
+    { id: 'r1', x: 450, y: 175, w: 300, h: 36, nombre: 'reglas del pedido', color: 'naranja', vistas: ['logica'] },
+    { id: 'pf', x: 30, y: 130, w: 300, h: 180, forma: 'grupo', nombre: 'pedidos/', color: 'ok', vistas: ['func'] },
+    { id: 'f1', x: 50, y: 175, w: 260, h: 36, nombre: 'reglas del pedido', color: 'naranja', vistas: ['func'] },
+    { id: 'f2', x: 50, y: 218, w: 260, h: 36, nombre: 'validarPedido', color: 'naranja', vistas: ['func'] },
+    { id: 'pg', x: 360, y: 150, w: 190, h: 80, forma: 'grupo', nombre: 'pagos/', color: 'gris', vistas: ['func'] },
+    { id: 'us', x: 580, y: 150, w: 190, h: 80, forma: 'grupo', nombre: 'usuarios/', color: 'gris', vistas: ['func'] },
+  ]}
+  flechas={[
+    { de: 'cambio', a: 'v1', tipo: 'mal', vistas: ['logica'] },
+    { de: 'cambio', a: 'r1', tipo: 'mal', vistas: ['logica'] },
+    { de: 'cambio', a: 'f1', tipo: 'datos', color: 'ok', vistas: ['func'] },
+  ]}
+>
+  **Lo que cambia junto, vive junto.** Si un cambio te hace abrir varias carpetas, la cohesión está floja.
+</Pizarra>
 
 ### Cohesión y arquitectura
 

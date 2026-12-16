@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -43,6 +44,21 @@ El repositorio con Drizzle es un **adaptador de salida**: implementa el puerto `
 2. **Traducir** las filas a entidades con `Pedido.reconstruir` (y `Dinero`, `Cantidad`).
 3. **Traducir** las entidades a filas al guardar.
 4. **Guardar la entidad completa**: el pedido y sus líneas, juntos.
+
+<Pizarra
+  titulo="El repositorio traduce en las dos direcciones"
+  alto={270}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'cu', x: 20, y: 95, w: 170, h: 70, nombre: 'Caso de uso', sub: 'guardar(pedido)', color: 'lima' },
+    { id: 'rep', x: 260, y: 40, w: 270, h: 180, forma: 'grupo', nombre: 'adaptadores/postgres/', color: 'azul' },
+    { id: 'r', x: 280, y: 80, w: 230, h: 120, nombre: 'RepositorioDrizzle', lineas: ['entidad → filas', 'filas → Pedido.reconstruir', 'en una transacción'], color: 'azul', info: '<strong>Repositorio:</strong> implementa el puerto. Guarda el pedido y sus líneas <strong>juntos</strong>, en una transacción propia.' },
+    { id: 't1', x: 610, y: 30, w: 170, h: 90, nombre: 'pedidos', forma: 'cilindro', color: 'amarillo', info: 'Tabla <strong>pedidos</strong>.' },
+    { id: 't2', x: 610, y: 150, w: 170, h: 90, nombre: 'lineas', forma: 'cilindro', color: 'amarillo', info: 'Tabla <strong>lineas</strong>: van con el pedido, como una unidad.' },
+  ]}
+  flechas={[{ de: 'cu', a: 'r' }, { de: 'r', a: 't1', tipo: 'datos' }, { de: 'r', a: 't2', tipo: 'datos' }]}
+  textos={[{ x: 395, y: 252, t: 'todo el SQL vive aquí', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### La entidad completa
 

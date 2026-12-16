@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -42,6 +43,23 @@ Los **diagramas como código** se escriben en un lenguaje de texto y una herrami
 - **Structurizr DSL:** pensado para C4. Defines el modelo una vez y generas los distintos niveles.
 - **Mermaid:** muy extendido; GitHub y muchos editores de Markdown lo dibujan directamente.
 - **PlantUML** y **D2:** otras opciones con sus propias fortalezas.
+
+<Pizarra
+  titulo="De texto a dibujo"
+  alto={250}
+  cajas={[
+    { id: 'txt', x: 20, y: 20, w: 330, h: 210, forma: 'nota', color: 'lima', nombre: 'arquitectura.dsl', lineas: ['cliente = person "Cliente"', 'plataforma = softwareSystem {', '  web = container "App web"', '  api = container "API"', '}', 'cliente -> web "Hace pedidos"', 'web -> api "JSON/HTTP"'] },
+    { id: 'cli', x: 450, y: 20, w: 90, h: 84, forma: 'persona', nombre: 'Cliente', color: 'amarillo' },
+    { id: 'web', x: 600, y: 30, w: 170, h: 64, nombre: 'App web', color: 'naranja' },
+    { id: 'api', x: 600, y: 160, w: 170, h: 64, nombre: 'API', color: 'azul' },
+  ]}
+  flechas={[
+    { desde: [360, 125], hasta: [430, 125], color: 'amarillo', texto: 'herramienta' },
+    { de: 'cli', a: 'web', tipo: 'datos' }, { de: 'web', a: 'api', tipo: 'datos', texto: 'JSON/HTTP' },
+  ]}
+>
+  El archivo vive en el repositorio y **cambia en el mismo commit** que el código que describe.
+</Pizarra>
 
 ### Lo que gana
 

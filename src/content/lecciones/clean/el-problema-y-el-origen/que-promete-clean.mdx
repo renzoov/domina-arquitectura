@@ -28,12 +28,28 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
 Cuando una arquitectura se vuelve famosa, se le atribuyen poderes que no tiene. Se escucha que Clean «hace el código limpio», «escala mejor» o «evita los errores». Con esas expectativas, cualquier equipo se decepciona a los tres meses. Conviene saber desde el principio **qué promete y qué no**.
 
 ## La idea
+
+<Pizarra
+  titulo="Cambiar un detalle sin tocar el centro"
+  alto={300}
+  pista="Toca cada detalle de afuera."
+  cajas={[
+    { id: 'c', x: 290, y: 105, w: 220, h: 90, nombre: 'Reglas y casos de uso', sub: 'no cambian', color: 'lima', grueso: true },
+    { id: 'w', x: 20, y: 20, w: 200, h: 64, nombre: 'Express → Hono', sub: 'framework', color: 'azul', info: '<strong>Independiente del framework:</strong> cambiar Express por Hono solo toca los adaptadores web.' },
+    { id: 'b', x: 580, y: 20, w: 200, h: 64, nombre: 'PostgreSQL → otra', sub: 'base de datos', color: 'rosa', info: '<strong>Independiente de la base:</strong> cambiar de base solo toca un adaptador.' },
+    { id: 'u', x: 20, y: 215, w: 200, h: 64, nombre: 'Web · móvil · CLI', sub: 'interfaz', color: 'naranja', info: '<strong>Independiente de la interfaz:</strong> la misma lógica sirve para cualquier pantalla.' },
+    { id: 'p', x: 580, y: 215, w: 200, h: 64, nombre: 'Proveedor de pagos', sub: 'externo', color: 'amarillo', info: '<strong>Independiente de lo externo:</strong> las reglas no saben que existe.' },
+  ]}
+  flechas={[{ de: 'w', a: 'c' }, { de: 'b', a: 'c' }, { de: 'u', a: 'c' }, { de: 'p', a: 'c' }]}
+  textos={[{ x: 400, y: 228, t: 'todo depende del centro', mano: true, color: 'lima', ancla: 'middle' }]}
+/>
 
 ### Lo que promete
 

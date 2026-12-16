@@ -80,3 +80,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── Diagramas de las lecciones (marco común) ─────────────────────── */
+.diagrama { margin: 0 0 22px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); overflow: hidden; }
+.diagrama .desliza { overflow-x: auto; }
+.diagrama .desliza > svg { display: block; width: 100%; height: auto; padding: 14px 14px 4px; }
+.diagrama > figcaption { padding: 10px 16px; border-top: 1px solid var(--borde); font-size: .9rem; color: var(--texto-2); }
+.diagrama > figcaption p { margin: 0; }
+.diagrama > figcaption strong, .diagrama > figcaption b { color: var(--naranja); }

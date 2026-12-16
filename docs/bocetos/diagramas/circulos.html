@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · Bocetos: los círculos de Clean</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .anillo{stroke-width:2.5}
+  .nom-arco{font:700 17px var(--ft)}
+  .ej{font:600 12px var(--fm);fill:var(--c-tipo)}
+  .leyenda-t{font:700 18px var(--ft)}
+  .leyenda-s{font-size:12.5px;fill:var(--texto-2)}
+  .flecha{stroke:var(--texto);stroke-width:2.4;fill:none}
+  .regla{font:700 15px var(--ft);fill:var(--amarillo)}
+  /* B */
+  .nota-pegada{filter:url(#trazo-mano)}
+  .nota-t{font:700 15px var(--ft);fill:#111}
+  .nota-s{font:600 11.5px var(--fm);fill:#222}
+  /* D */
+  .d-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}
+  .d-wrap svg .zona{cursor:pointer;transition:opacity .2s}
+  .d-wrap svg.foco .zona:not(.activa) .anillo{opacity:.25}
+  .d-panel{padding:18px 20px 18px 4px}
+  .d-panel h3{margin:0;font:700 1.5rem var(--ft);color:var(--k,#fff)}
+  .d-panel dl{margin:10px 0 0;font-size:.95rem}
+  .d-panel dt{font:600 .75rem var(--fm);text-transform:uppercase;letter-spacing:.08em;color:var(--texto-3);margin-top:10px}
+  .d-panel dd{margin:2px 0 0;color:var(--texto-2)}
+  .d-panel code{font:600 .85rem var(--fm);color:var(--c-tipo)}
+  .d-ayuda{font-size:.85rem;color:var(--texto-3);margin-top:12px}
+  @media (max-width:700px){.d-wrap{grid-template-columns:1fr}.d-panel{padding:0 18px 18px}}
+  /* E */
+  .control{stroke:var(--lima);stroke-width:2;stroke-dasharray:6 5;fill:none}
+  .depende{stroke:var(--texto);stroke-width:2.2;fill:none}
+  .cajita{fill:var(--superficie-2);stroke-width:2}
+  .cajita-t{font:700 13px var(--fx)}
+  .cajita-s{font:600 10.5px var(--fm);fill:var(--texto-3)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="trazo-mano"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+  <marker id="punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fafafa"/></marker>
+  <marker id="punta-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd23f"/></marker>
+  <marker id="punta-li" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8f560"/></marker>
+</svg>
+<div class="pagina">
+  <a class="volver" href="index.html">‹ Bocetos de diagramas</a>
+  <h1>Los círculos de Clean: cinco bocetos</h1>
+  <p class="intro">El diagrama característico de Clean Architecture, dibujado a nuestra manera: pizarra oscura, cada anillo con su color vivo y ejemplos del sistema de pedidos. Todos van dentro del marco que tendrían en una lección (ancho del texto). Puedes elegir uno o mezclar, por ejemplo «el C, con el panel del D».</p>
+
+  <section class="alt"><h2><span>A</span>Anillos de color con los nombres sobre el arco</h2>
+    <p class="nota">El clásico, limpio. Los nombres siguen la curva de cada anillo; a la derecha, qué hay en cada uno en el sistema de pedidos. <b>Bueno para la lección «Martin (2012)» y como referencia fija.</b></p>
+    <figure class="diagrama" id="a"></figure>
+  </section>
+
+  <section class="alt"><h2><span>B</span>Pizarra a mano con notas pegadas</h2>
+    <p class="nota">Trazo irregular, sin relleno, y notas adhesivas con ejemplos colgando de cada anillo. <b>El más «pizarra»; más informal y con más personalidad.</b></p>
+    <figure class="diagrama" id="b"></figure>
+  </section>
+
+  <section class="alt"><h2><span>C</span>Media cebolla</h2>
+    <p class="nota">Los anillos como semicírculos que crecen desde abajo. Ocupa menos alto y deja leer los nombres en horizontal. <b>Cabe mejor en el ancho de la lección y en el móvil.</b></p>
+    <figure class="diagrama" id="c"></figure>
+  </section>
+
+  <section class="alt"><h2><span>D</span>Interactivo: toca un anillo</h2>
+    <p class="nota">Al tocar un anillo, se resalta y el panel dice qué va ahí, qué hay en el sistema de pedidos y de qué puede depender. <b>Para que el estudiante explore; sin JavaScript se ve como el A.</b></p>
+    <figure class="diagrama"><div class="d-wrap"><div id="d"></div><div class="d-panel" id="d-panel"></div></div></figure>
+  </section>
+
+  <section class="alt"><h2><span>E</span>Con el cruce de la frontera (la esquina del diagrama original)</h2>
+    <p class="nota">El diagrama de Martin trae, en una esquina, cómo cruza el control: del controlador al caso de uso y de ahí al presentador, mientras las dependencias siguen apuntando adentro. Aquí va al lado de los anillos, con <b>flecha punteada lima = flujo de control</b> y <b>flecha blanca = dependencia del código</b>.</p>
+    <figure class="diagrama" id="e"></figure>
+  </section>
+
+  <p class="pie">Dime cuál prefieres (o qué mezcla). Con eso armo el componente y lo uso en las lecciones de Clean, con las variantes que hagan falta (por ejemplo, resaltando un solo anillo en cada lección de la sección 3).</p>
+</div>
+
+<script>
+const AN = [
+  { n: 'Frameworks y drivers', c: '#ff7ac6', ej: 'Express · PostgreSQL · React', que: 'Las herramientas concretas y el poco código que las configura.', dep: 'De todo lo de adentro.', cod: 'adaptadores/postgres/esquema.ts, main.ts' },
+  { n: 'Adaptadores de interfaz', c: '#4d9bff', ej: 'controlador · repositorio · presentador', que: 'Traducen entre el idioma del núcleo y el de afuera.', dep: 'De los casos de uso y las entidades.', cod: 'adaptadores/http/…controlador.ts, adaptadores/postgres/repositorio-de-pedidos.ts' },
+  { n: 'Casos de uso', c: '#c8f560', ej: 'RealizarPedido · CancelarPedido', que: 'Las reglas de esta aplicación: coordinan a las entidades.', dep: 'Solo de las entidades (y de los puertos que ellos definen).', cod: 'aplicacion/cancelar-pedido.ts, aplicacion/puertos.ts' },
+  { n: 'Entidades', c: '#ff4d2e', ej: 'Pedido · Dinero', que: 'Las reglas del negocio que valdrían aunque no hubiera software.', dep: 'De nadie.', cod: 'dominio/pedido.ts, dominio/dinero.ts' },
+];
+const partir = (t, n) => t.split(' ').reduce((ls, p) => { const u = ls[ls.length - 1]; if ((u + ' ' + p).trim().length > n) ls.push(p); else ls[ls.length - 1] = (u + ' ' + p).trim(); return ls; }, ['']);
+const mezcla = (c, p) => `color-mix(in srgb, ${c} ${p}%, #161618)`;
+const arco = (cx, cy, r) => `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`;
+
+function anillos({ cx, cy, radios, id, conClase = false, mano = false, relleno = true }) {
+  let s = '';
+  radios.forEach((r, i) => {
+    const a = AN[i];
+    s += `<g class="zona" data-i="${i}">
+      <circle class="anillo ${mano ? 'mano' : ''}" cx="${cx}" cy="${cy}" r="${r}" fill="${relleno ? mezcla(a.c, 14 + i * 4) : 'none'}" stroke="${a.c}" ${mano ? 'stroke-width="3.5"' : ''}/>
+      <path id="${id}-arco-${i}" d="${arco(cx, cy, r - 20)}" fill="none"/>
+      ${i < 3 ? `<text class="nom-arco" fill="${a.c}"><textPath href="#${id}-arco-${i}" startOffset="50%" text-anchor="middle">${a.n}</textPath></text>` : `<text class="nom-arco" x="${cx}" y="${cy + 6}" text-anchor="middle" fill="${a.c}">${a.n}</text>`}
+    </g>`;
+  });
+  return s;
+}
+
+/* A */
+(() => {
+  const cx = 240, cy = 250, R = [225, 168, 112, 56];
+  let s = `<svg viewBox="0 0 800 530" role="img" aria-label="Los cuatro círculos de Clean">${anillos({ cx, cy, radios: R, id: 'a' })}`;
+  // flechas hacia adentro, en diagonal abajo a la derecha
+  [[0, 1], [1, 2], [2, 3]].forEach(([o, d]) => {
+    const ang = Math.PI / 4.2, r1 = R[o] - 8, r2 = R[d] + 8;
+    s += `<line class="flecha" x1="${cx + r1 * Math.cos(ang)}" y1="${cy + r1 * Math.sin(ang)}" x2="${cx + r2 * Math.cos(ang)}" y2="${cy + r2 * Math.sin(ang)}" marker-end="url(#punta)"/>`;
+  });
+  s += `<text class="regla" x="${cx}" y="${cy + 262}" text-anchor="middle">las dependencias apuntan hacia adentro</text>`;
+  AN.forEach((a, i) => {
+    const y = 60 + i * 118;
+    s += `<rect x="486" y="${y - 26}" width="6" height="86" rx="3" fill="${a.c}"/>
+      <text class="leyenda-t" x="504" y="${y - 2}" fill="${a.c}">${a.n}</text>
+      ${partir(a.que, 40).map((l, k) => `<text class="leyenda-s" x="504" y="${y + 18 + k * 16}">${l}</text>`).join('')}
+      <text class="ej" x="504" y="${y + 54}">${a.ej}</text>`;
+  });
+  document.getElementById('a').innerHTML = s + `</svg><figcaption>Lo de adentro no conoce nada de lo de afuera. La base de datos y la web son <b>detalles</b> en el anillo exterior.</figcaption>`;
+})();
+
+/* B */
+(() => {
+  const cx = 300, cy = 255, R = [220, 165, 110, 55];
+  let s = `<svg viewBox="0 0 800 520" role="img" aria-label="Los círculos de Clean dibujados a mano">${anillos({ cx, cy, radios: R, id: 'b', mano: true, relleno: false })}`;
+  const notas = [
+    { x: 600, y: 40, c: '#ff7ac6', t: 'Frameworks', s: ['Express', 'PostgreSQL', 'React'], rot: 4, ax: cx + 200, ay: cy - 90 },
+    { x: 610, y: 190, c: '#4d9bff', t: 'Adaptadores', s: ['PedidosControlador', 'RepoPostgres', 'presentarPedido'], rot: -3, ax: cx + 150, ay: cy - 20 },
+    { x: 590, y: 340, c: '#c8f560', t: 'Casos de uso', s: ['RealizarPedido', 'CancelarPedido'], rot: 3, ax: cx + 90, ay: cy + 60 },
+    { x: 20, y: 396, c: '#ff4d2e', t: 'Entidades', s: ['Pedido', 'Dinero', 'Cantidad'], rot: -4, ax: cx - 30, ay: cy + 35 },
+  ];
+  notas.forEach((n) => {
+    const ancho = 170, alto = 38 + n.s.length * 17;
+    const bx = n.x < cx ? n.x + ancho : n.x, by = n.y + alto / 2;
+    s += `<line x1="${bx}" y1="${by}" x2="${n.ax}" y2="${n.ay}" stroke="${n.c}" stroke-width="1.6" stroke-dasharray="5 5"/>
+      <circle cx="${n.ax}" cy="${n.ay}" r="4" fill="${n.c}"/>
+      <g transform="rotate(${n.rot} ${n.x + 85} ${n.y + alto / 2})"><rect class="nota-pegada" x="${n.x}" y="${n.y}" width="${ancho}" height="${alto}" rx="3" fill="${n.c}"/>
+      <text class="nota-t" x="${n.x + 12}" y="${n.y + 22}">${n.t}</text>
+      ${n.s.map((t, k) => `<text class="nota-s" x="${n.x + 12}" y="${n.y + 42 + k * 17}">${t}</text>`).join('')}</g>`;
+  });
+  s += `<path class="mano" d="M 70 58 q 40 60 ${cx - 230} ${cy - 160}" fill="none" stroke="#ffd23f" stroke-width="3" marker-end="url(#punta-am)"/>
+    <text class="regla" x="16" y="34" style="font-size:18px">todo apunta hacia adentro</text>`;
+  document.getElementById('b').innerHTML = s + `</svg><figcaption>Cada nota muestra qué hay en ese anillo en el sistema de pedidos.</figcaption>`;
+})();
+
+/* C */
+(() => {
+  const cx = 400, cy = 430, R = [390, 295, 200, 105];
+  let s = `<svg viewBox="0 0 800 470" role="img" aria-label="Los círculos de Clean como semicírculos">`;
+  R.forEach((r, i) => {
+    const a = AN[i];
+    s += `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy} Z" fill="${mezcla(a.c, 14 + i * 5)}" stroke="${a.c}" stroke-width="2.5"/>
+      <text class="nom-arco" x="${cx}" y="${cy - r + (i === 3 ? 52 : 32)}" text-anchor="middle" fill="${a.c}" style="font-size:${i === 3 ? 22 : 19}px">${a.n}</text>
+      <text class="ej" x="${cx}" y="${cy - r + (i === 3 ? 74 : 52)}" text-anchor="middle">${a.ej}</text>`;
+  });
+  s += `<line x1="10" y1="${cy}" x2="790" y2="${cy}" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>`;
+  [-1, 1].forEach((lado) => {
+    s += `<line class="flecha" x1="${cx + lado * 372}" y1="${cy - 18}" x2="${cx + lado * 122}" y2="${cy - 18}" marker-end="url(#punta)"/>`;
+  });
+  s += `<text class="regla" x="${cx}" y="${cy + 30}" text-anchor="middle">las dependencias apuntan hacia el centro</text>`;
+  document.getElementById('c').innerHTML = s + `</svg><figcaption>Cuanto más al centro, más alto el nivel y menos cambia. Lo de afuera depende de lo de adentro.</figcaption>`;
+})();
+
+/* D */
+(() => {
+  const cx = 230, cy = 230, R = [215, 160, 106, 53];
+  const svg = `<svg viewBox="0 0 460 460" role="img" aria-label="Círculos de Clean interactivos">${anillos({ cx, cy, radios: R, id: 'd' })}</svg>`;
+  const caja = document.getElementById('d'); caja.innerHTML = svg;
+  const el = caja.querySelector('svg'), panel = document.getElementById('d-panel');
+  const mostrar = (i) => {
+    const a = AN[i];
+    el.classList.add('foco');
+    el.querySelectorAll('.zona').forEach((z) => z.classList.toggle('activa', +z.dataset.i === i));
+    panel.style.setProperty('--k', a.c);
+    panel.innerHTML = `<h3>${a.n}</h3><dl><dt>Qué va aquí</dt><dd>${a.que}</dd><dt>En el sistema de pedidos</dt><dd><code>${a.ej}</code></dd><dt>Archivos</dt><dd><code>${a.cod}</code></dd><dt>Puede depender de</dt><dd>${a.dep}</dd></dl><p class="d-ayuda">Toca otro anillo para compararlo.</p>`;
+  };
+  el.querySelectorAll('.zona').forEach((z) => z.addEventListener('click', (ev) => { ev.stopPropagation(); mostrar(+z.dataset.i); }));
+  mostrar(3);
+})();
+
+/* E */
+(() => {
+  const cx = 210, cy = 235, R = [200, 150, 100, 50];
+  let s = `<svg viewBox="0 0 800 500" role="img" aria-label="Círculos de Clean y el cruce de la frontera">${anillos({ cx, cy, radios: R, id: 'e' })}`;
+  // cajas del cruce
+  const cajas = [
+    { x: 460, y: 50, t: 'Controlador', s: 'adaptador', c: '#4d9bff' },
+    { x: 640, y: 50, t: 'Presentador', s: 'adaptador', c: '#4d9bff' },
+    { x: 460, y: 190, t: '«puerto entrada»', s: 'CancelarPedido', c: '#c8f560' },
+    { x: 640, y: 190, t: '«puerto salida»', s: 'SalidaDeCancelar', c: '#c8f560' },
+    { x: 550, y: 320, t: 'Caso de uso', s: 'interactor', c: '#c8f560' },
+  ];
+  const W = 140, H = 54;
+  cajas.forEach((k) => {
+    s += `<rect class="cajita" x="${k.x}" y="${k.y}" width="${W}" height="${H}" rx="8" stroke="${k.c}"/>
+      <text class="cajita-t" x="${k.x + W / 2}" y="${k.y + 24}" text-anchor="middle" fill="${k.c}">${k.t}</text>
+      <text class="cajita-s" x="${k.x + W / 2}" y="${k.y + 42}" text-anchor="middle">${k.s}</text>`;
+  });
+  // dependencias (blancas): controlador → puerto entrada; interactor implementa puerto entrada; interactor → puerto salida; presentador implementa puerto salida
+  s += `<line class="depende" x1="530" y1="104" x2="530" y2="186" marker-end="url(#punta)"/>
+    <line class="depende" x1="600" y1="318" x2="548" y2="248" marker-end="url(#punta)"/>
+    <line class="depende" x1="640" y1="318" x2="692" y2="248" marker-end="url(#punta)"/>
+    <line class="depende" x1="710" y1="104" x2="710" y2="186" marker-end="url(#punta)"/>`;
+  // flujo de control (lima punteado)
+  s += `<path class="control" d="M 456 80 C 400 160, 430 320, 546 350" marker-end="url(#punta-li)"/>
+    <path class="control" d="M 694 350 C 790 320, 790 150, 714 108" marker-end="url(#punta-li)"/>
+    <text class="cajita-s" x="380" y="230" style="fill:#c8f560">control</text>
+    <text class="cajita-s" x="752" y="250" style="fill:#c8f560">control</text>
+    <line class="control" x1="460" y1="430" x2="510" y2="430"/><text class="leyenda-s" x="518" y="434">flujo de control (en ejecución)</text>
+    <line class="depende" x1="460" y1="456" x2="506" y2="456" marker-end="url(#punta)"/><text class="leyenda-s" x="518" y="460">dependencia del código (siempre hacia adentro)</text>`;
+  document.getElementById('e').innerHTML = s + `</svg><figcaption>El control va del controlador al caso de uso y sale hacia el presentador; las dependencias del código <b>nunca</b> salen del centro: el presentador implementa un puerto que define el caso de uso.</figcaption>`;
+})();
+</script>
+</body>
+</html>

@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -58,6 +59,32 @@ En inglés hay dos palabras que en español se traducen igual, «capa»:
 
 En este tema, «capa» quiere decir *layer*, salvo que se diga lo contrario.
 
+<Pizarra
+  titulo="El mismo sistema visto como capas (layers) y como máquinas (tiers)"
+  alto={330}
+  vistas={[
+    { id: 'logica', nombre: 'Lógica · layers', texto: '<strong>Arquitectura lógica:</strong> cómo se reparte el código y quién importa a quién. Las tres capas viven en <strong>un solo programa</strong>.' },
+    { id: 'fisica', nombre: 'Física · tiers', texto: '<strong>Arquitectura física:</strong> dónde corre cada cosa. Tres <strong>máquinas</strong> que se hablan por la red: el navegador, el servidor de la API y el de la base de datos.' },
+  ]}
+  cajas={[
+    { id: 'api', x: 250, y: 10, w: 300, h: 310, forma: 'grupo', nombre: 'Programa de la API', color: 'gris', vistas: ['logica'] },
+    { id: 'p', x: 280, y: 50, w: 240, h: 54, nombre: 'Presentación', color: 'azul', vistas: ['logica'] },
+    { id: 'n', x: 280, y: 150, w: 240, h: 54, nombre: 'Negocio', color: 'lima', vistas: ['logica'] },
+    { id: 'd', x: 280, y: 250, w: 240, h: 54, nombre: 'Datos', color: 'rosa', vistas: ['logica'] },
+    { id: 'nav', x: 10, y: 110, w: 190, h: 100, nombre: 'Navegador', sub: 'app de React', color: 'naranja', vistas: ['fisica'] },
+    { id: 'srv', x: 290, y: 110, w: 200, h: 100, nombre: 'Servidor de la API', sub: 'Node, las tres capas', color: 'azul', vistas: ['fisica'] },
+    { id: 'db', x: 610, y: 100, w: 170, h: 120, nombre: 'PostgreSQL', forma: 'cilindro', color: 'amarillo', vistas: ['fisica'] },
+  ]}
+  flechas={[
+    { de: 'p', a: 'n', texto: 'import', vistas: ['logica'] },
+    { de: 'n', a: 'd', texto: 'import', vistas: ['logica'] },
+    { de: 'nav', a: 'srv', tipo: 'datos', texto: 'HTTP', vistas: ['fisica'] },
+    { de: 'srv', a: 'db', tipo: 'datos', texto: 'SQL por red', vistas: ['fisica'] },
+  ]}
+>
+  En español las dos se llaman «capa»; en inglés, ***layer*** es la lógica y ***tier*** la física.
+</Pizarra>
+
 ### En la plataforma
 
 En N-capas, el sistema de pedidos tendrá:
@@ -71,7 +98,7 @@ Las tres capas lógicas de la API viven **en un solo programa**. No hace falta u
 
 La arquitectura lógica se ve en las carpetas:
 
-```text title="api/src (lógica: tres capas)"
+```arbol title="api/src (lógica: tres capas)"
 presentacion/   endpoints de Express
 negocio/        reglas de Pedidos
 datos/          repositorios con Drizzle

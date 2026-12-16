@@ -27,6 +27,7 @@ preguntas:
 
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -35,6 +36,23 @@ La pantalla de seguimiento consulta el estado cada 15 segundos, muestra un mensa
 ## La idea
 
 Se reparte en tres piezas, aplicando lo que viste en la sección 4 (presentadores y objetos humildes):
+
+<Pizarra
+  titulo="Tres piezas para la pantalla del pedido"
+  alto={250}
+  pista="Toca cada pieza para ver qué conoce."
+  cajas={[
+    { id: 'cu', x: 10, y: 90, w: 150, h: 70, nombre: 'SeguirPedido', sub: 'caso de uso', color: 'lima' },
+    { id: 'h', x: 210, y: 90, w: 170, h: 70, nombre: 'usePedido', sub: 'hook · adaptador', color: 'azul', info: '<strong>Hook:</strong> conoce React (<code>useState</code>, <code>useEffect</code>) y el núcleo. Llama al caso de uso cada cierto tiempo.' },
+    { id: 'p', x: 430, y: 20, w: 170, h: 70, nombre: 'presentar()', sub: 'función pura', color: 'naranja', info: '<strong>Presentador:</strong> sin React. Recibe la respuesta y la hora y devuelve textos, porcentaje de la barra y si mostrar el botón.' },
+    { id: 'v', x: 640, y: 90, w: 150, h: 70, nombre: '<Pedido />', sub: 'objeto humilde', color: 'gris', info: '<strong>Componente:</strong> solo pinta el modelo de vista. Sin <code>if</code> de negocio.' },
+  ]}
+  flechas={[
+    { de: 'h', a: 'cu' },
+    { de: 'h', a: 'p', tipo: 'datos' },
+    { de: 'h', a: 'v', tipo: 'datos', texto: 'modelo de vista' },
+  ]}
+/>
 
 ### 1. El *hook*: adaptador
 

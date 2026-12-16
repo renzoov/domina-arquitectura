@@ -1,0 +1,24 @@
+/* Base común de los bocetos de diagramas: la pizarra, la paleta R y las fuentes del sitio. */
+:root{--fondo:#0b0b0c;--superficie:#161618;--superficie-2:#202023;--hundido:rgba(255,255,255,.04);--borde:rgba(255,255,255,.12);
+--texto:#fafafa;--texto-2:#e4e4e7;--texto-3:#b0b0b8;--naranja:#ff4d2e;--azul:#4d9bff;--lima:#c8f560;--rosa:#ff7ac6;--amarillo:#ffd23f;
+--c-tipo:#6fb0ff;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace;--radio:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--texto);font:16px/1.6 var(--fx)}
+.pagina{max-width:900px;padding:36px 28px 90px}
+.volver{font:600 .85rem var(--fm);color:var(--texto-3)}
+h1{font:700 2.5rem/1.1 var(--ft);margin:6px 0 0;color:var(--naranja)}
+.intro{color:var(--texto-2);max-width:780px}
+.alt{margin-top:56px}
+.alt>h2{font:700 1.6rem var(--ft);margin:0 0 4px;color:var(--azul);display:flex;gap:12px;align-items:baseline}
+.alt>h2 span{font:600 .9rem var(--fm);color:var(--naranja)}
+.alt>p.nota{margin:0 0 14px;color:var(--texto-2)}
+.alt>p.nota b{color:var(--amarillo)}
+/* Marco de diagrama tal como iría en una lección (ancho del texto: 810px) */
+.diagrama{max-width:810px;margin:0;border:1px solid var(--borde);border-radius:var(--radio);background:var(--superficie);overflow:hidden}
+.diagrama svg{display:block;width:100%;height:auto}
+.diagrama figcaption{padding:10px 16px;border-top:1px solid var(--borde);font-size:.9rem;color:var(--texto-2)}
+.diagrama figcaption b{color:var(--naranja)}
+svg text{font-family:var(--fx);fill:var(--texto)}
+.mano{filter:url(#trazo-mano)}
+.pie{margin-top:50px;color:var(--texto-3);font-size:.92rem}
+button{font:inherit}

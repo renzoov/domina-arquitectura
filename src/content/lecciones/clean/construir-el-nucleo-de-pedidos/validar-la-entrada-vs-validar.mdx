@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -36,6 +37,22 @@ El equipo discute: ¿el esquema de Zod que valida la petición de «hacer un ped
 ## La idea
 
 Hay **dos validaciones distintas**, que responden preguntas distintas.
+
+<Pizarra
+  titulo="Dos preguntas, dos lugares"
+  alto={280}
+  pista="Toca cada validación."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 360, h: 220, forma: 'grupo', nombre: 'adaptador de entrada · ¿tiene la forma?', color: 'azul' },
+    { id: 'a1', x: 40, y: 80, w: 320, h: 46, nombre: 'restauranteId es un UUID', color: 'azul', info: '<strong>Forma:</strong> depende de cómo llegan los datos. Zod; si falla, <code>400</code>.' },
+    { id: 'a2', x: 40, y: 140, w: 320, h: 46, nombre: 'platos no vacío, cantidad numérica', color: 'azul', info: '<strong>Forma:</strong> se responde con el campo mal escrito.' },
+    { id: 'n', x: 420, y: 30, w: 360, h: 220, forma: 'grupo', nombre: 'núcleo · ¿se puede hacer?', color: 'lima' },
+    { id: 'n1', x: 440, y: 80, w: 320, h: 46, nombre: 'restaurante abierto ahora', color: 'lima', info: '<strong>Regla:</strong> depende del estado del sistema. Error de negocio → <code>422</code>.' },
+    { id: 'n2', x: 440, y: 140, w: 320, h: 46, nombre: 'llega al mínimo', color: 'lima', info: '<strong>Regla:</strong> error de negocio.' },
+    { id: 'n3', x: 440, y: 200, w: 320, h: 40, nombre: 'se puede cancelar', color: 'lima', info: '<strong>Regla:</strong> la entidad lanza <code>NoSePuedeCancelar</code> → <code>409</code>.' },
+  ]}
+  flechas={[{ desde: [382, 140], hasta: [418, 140], tipo: 'datos' }]}
+/>
 
 ### Validar la entrada: ¿tiene la forma correcta?
 

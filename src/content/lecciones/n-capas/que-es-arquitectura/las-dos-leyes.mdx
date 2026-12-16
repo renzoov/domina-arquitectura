@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -50,6 +51,35 @@ Mira una decisión real del sistema de pedidos: cuando el cliente paga, ¿el ped
 | --- | --- | --- |
 | **Ganas** | Se guardan juntos o no se guarda ninguno: nunca queda un pedido sin pago. Fácil de probar y de entender. | Pagos se despliega y escala solo. Un fallo en pagos no tumba el resto. |
 | **Pagas** | Para cambiar pagos hay que desplegar todo. Todo crece junto. | Pueden quedar pedidos sin pago si algo falla entre los dos. Hay que manejar la red, los reintentos y los datos repetidos. |
+
+<Pizarra
+  titulo="Pedido y pago: juntos o por separado"
+  alto={370}
+  vistas={[
+    { id: 'junto', nombre: 'Mismo programa', texto: 'Una sola base: el pedido y el pago se guardan <strong>juntos o ninguno</strong>. A cambio, todo se despliega y crece junto.' },
+    { id: 'aparte', nombre: 'Pagos aparte', texto: 'Dos programas que hablan por la red: pagos crece y falla <strong>por su cuenta</strong>. A cambio, puede quedar un pedido sin pago si algo falla entre los dos.' },
+  ]}
+  cajas={[
+    { id: 'prog', x: 30, y: 20, w: 430, h: 170, forma: 'grupo', nombre: 'Un programa', color: 'gris', vistas: ['junto'] },
+    { id: 'ped', x: 50, y: 80, w: 150, h: 64, nombre: 'Pedidos', color: 'naranja' },
+    { id: 'pag', x: 290, y: 80, w: 150, h: 64, nombre: 'Pagos', color: 'lima' },
+    { id: 'base', x: 175, y: 250, w: 140, h: 84, nombre: 'una base', forma: 'cilindro', color: 'amarillo', vistas: ['junto'] },
+    { id: 'b1', x: 70, y: 250, w: 140, h: 84, nombre: 'base pedidos', forma: 'cilindro', color: 'amarillo', vistas: ['aparte'] },
+    { id: 'b2', x: 280, y: 250, w: 140, h: 84, nombre: 'base pagos', forma: 'cilindro', color: 'amarillo', vistas: ['aparte'] },
+    { id: 'g1', x: 510, y: 30, w: 260, h: 130, forma: 'nota', color: 'ok', nombre: 'Ganas', lineas: ['nunca un pedido sin pago', 'fácil de probar', 'fácil de entender'], vistas: ['junto'] },
+    { id: 'p1', x: 510, y: 190, w: 260, h: 130, forma: 'nota', color: 'rosa', nombre: 'Pagas', lineas: ['desplegar todo para', 'cambiar pagos', 'todo crece junto'], vistas: ['junto'] },
+    { id: 'g2', x: 510, y: 30, w: 260, h: 130, forma: 'nota', color: 'ok', nombre: 'Ganas', lineas: ['pagos se despliega solo', 'escala por su cuenta', 'si falla, no tumba el resto'], vistas: ['aparte'] },
+    { id: 'p2', x: 510, y: 190, w: 260, h: 130, forma: 'nota', color: 'rosa', nombre: 'Pagas', lineas: ['pedidos sin pago si falla', 'la red, reintentos', 'datos repetidos'], vistas: ['aparte'] },
+  ]}
+  flechas={[
+    { de: 'ped', a: 'pag', tipo: 'llamada', texto: 'en memoria', vistas: ['junto'] },
+    { de: 'ped', a: 'pag', tipo: 'mal', texto: 'por la red', vistas: ['aparte'] },
+    { de: 'ped', a: 'base', vistas: ['junto'] },
+    { de: 'pag', a: 'base', vistas: ['junto'] },
+    { de: 'ped', a: 'b1', vistas: ['aparte'] },
+    { de: 'pag', a: 'b2', vistas: ['aparte'] },
+  ]}
+/>
 
 Ninguna columna es "la buena". Cuál conviene **depende**: del tamaño del equipo, de cuánto tráfico hay, de lo que exige el banco. Por eso, en arquitectura, "depende" es una respuesta honesta, siempre que digas **de qué depende**.
 

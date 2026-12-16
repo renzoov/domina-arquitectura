@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -43,6 +44,25 @@ El **diseño guiado por la base de datos** pasa cuando **las tablas se diseñan 
 - Las entidades son **copias de las filas**: un campo por columna, sin comportamiento.
 - Las reglas viven en **consultas**: «un pedido se puede cancelar» es un `where estado = 'pendiente'` repetido en varios lugares.
 - Cada cambio del negocio empieza por una **migración**.
+
+<Pizarra
+  titulo="Quién le da forma a quién"
+  alto={300}
+  vistas={[
+    { id: 'base', nombre: 'Guiado por la base', texto: 'Primero las tablas. El negocio copia sus columnas y sus códigos: <code>estado = 3</code> llega hasta las reglas.' },
+    { id: 'neg', nombre: 'Guiado por el negocio', texto: 'Primero las reglas, en el idioma del negocio. La base se acomoda y traduce en un solo lugar.' },
+  ]}
+  cajas={[
+    { id: 't', x: 240, y: 180, w: 320, h: 100, nombre: 'tabla pedidos', sub: 'id · estado: int · total', forma: 'cilindro', color: 'amarillo', vistas: ['base'], grueso: true },
+    { id: 'e', x: 240, y: 20, w: 320, h: 100, nombre: 'Pedido', lineas: ['estado: 3', 'where estado = 1 (×4)'], color: 'lima', vistas: ['base'] },
+    { id: 'e2', x: 240, y: 20, w: 320, h: 100, nombre: 'Pedido', lineas: ['estado: "pendiente"', 'puedeCancelarse()'], color: 'lima', vistas: ['neg'], grueso: true },
+    { id: 't2', x: 240, y: 180, w: 320, h: 100, nombre: 'tabla pedidos', sub: 'se acomoda al modelo', forma: 'cilindro', color: 'amarillo', vistas: ['neg'] },
+  ]}
+  flechas={[
+    { de: 't', a: 'e', color: 'amarillo', texto: 'le da la forma', vistas: ['base'] },
+    { de: 'e2', a: 't2', color: 'lima', texto: 'le da la forma', vistas: ['neg'] },
+  ]}
+/>
 
 ### Por qué N-capas empuja hacia ahí
 

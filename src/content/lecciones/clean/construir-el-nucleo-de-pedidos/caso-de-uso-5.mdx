@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -42,6 +43,24 @@ En N-capas, `cancelarPedido` mezclaba buscar, comprobar el estado con un `if`, a
 3. **Le pide a la entidad que se cancele** (la entidad aplica la regla de cocina).
 4. **Guarda** el pedido.
 5. **Avisa** al restaurante.
+
+<Recorrido
+  titulo="CancelarPedido, y qué pasa si falla el aviso"
+  cajas={[
+    { id: 'cu', nombre: 'CancelarPedido', color: 'lima', sub: 'caso de uso' },
+    { id: 'rep', nombre: 'Repositorio', color: 'azul', sub: 'puerto' },
+    { id: 'ent', nombre: 'Pedido', color: 'naranja', sub: 'entidad' },
+    { id: 'not', nombre: 'Notificador', color: 'azul', sub: 'puerto' },
+  ]}
+  pasos={[
+    { en: 'rep', ficha: 'respuesta', marca: 'buscar', texto: '<strong>Busca</strong> el pedido por el puerto.' },
+    { en: 'cu', marca: '✓ es tuyo', texto: '<strong>Comprueba que es del cliente.</strong> Si no, lanza <code>NoEsTuPedido</code> y el adaptador responde 404.' },
+    { en: 'ent', marca: '✓ cancelado', texto: 'Le pide a la entidad que se cancele: ella aplica la regla de cocina.' },
+    { en: 'rep', marca: 'guardar', texto: '<strong>Guarda</strong> el pedido. Desde aquí, la cancelación es un hecho.' },
+    { en: 'not', ficha: 'error', marca: 'falló', texto: 'El aviso al restaurante falla.' },
+    { en: 'cu', ficha: 'error', texto: 'No se deshace la cancelación: se registra el fallo y se <strong>reintenta</strong> el aviso.' },
+  ]}
+/>
 
 ### No revelar lo que no hace falta
 

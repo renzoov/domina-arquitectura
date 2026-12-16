@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -56,6 +57,32 @@ Separar los tipos obliga a **traducir** en cada frontera:
 - La presentación convierte **entidad → DTO** al responder y **JSON → datos de entrada** al recibir.
 
 Es código aburrido, pero es el que protege a cada capa de los cambios de las otras.
+
+<Pizarra
+  titulo="Qué objeto viaja en cada tramo y dónde se traduce"
+  alto={330}
+  pista="Toca un objeto para ver qué es y cuándo cambia."
+  cajas={[
+    { id: 'pres', x: 160, y: 20, w: 180, h: 290, forma: 'grupo', nombre: 'Presentación', color: 'azul' },
+    { id: 'neg', x: 380, y: 20, w: 180, h: 290, forma: 'grupo', nombre: 'Negocio', color: 'lima' },
+    { id: 'dat', x: 600, y: 20, w: 180, h: 290, forma: 'grupo', nombre: 'Datos', color: 'rosa' },
+    { id: 'json', x: 10, y: 70, w: 120, h: 56, nombre: 'JSON', sub: 'de la app', color: 'naranja' },
+    { id: 'dto', x: 10, y: 250, w: 120, h: 56, nombre: 'DTO', sub: 'respuesta', color: 'azul', info: '<strong>DTO:</strong> los datos con la forma que necesita la app. Vive en la presentación y cambia cuando cambia <strong>el contrato de la API</strong>.' },
+    { id: 'ent', x: 400, y: 140, w: 140, h: 60, nombre: 'Pedido', sub: 'entidad', color: 'lima', grueso: true, info: '<strong>Entidad:</strong> el pedido como lo entiende el negocio. Cambia cuando cambian <strong>las reglas</strong>.' },
+    { id: 'fila', x: 620, y: 140, w: 140, h: 60, nombre: 'fila', sub: 'pedidos + líneas', color: 'rosa', info: '<strong>Fila:</strong> la forma de la tabla. Vive en la capa de datos y cambia cuando cambia <strong>la base de datos</strong>.' },
+    { id: 'ent2', x: 180, y: 140, w: 140, h: 60, nombre: 'DatosPedido', sub: 'entrada', color: 'azul', info: '<strong>Datos de entrada:</strong> el JSON ya validado y sin nada de HTTP. Es lo que recibe el negocio.' },
+  ]}
+  flechas={[
+    { de: 'json', a: 'ent2', tipo: 'datos', texto: 'valida' },
+    { de: 'ent2', a: 'ent', tipo: 'datos' },
+    { de: 'ent', a: 'fila', tipo: 'datos', doble: true, texto: 'traduce' },
+    { de: 'ent', a: 'dto', tipo: 'datos' },
+  ]}
+  textos={[{ x: 300, y: 268, t: 'entidad → DTO', color: 'lima', ancla: 'middle' },
+  ]}
+>
+  Cada flecha punteada es un **traductor**: código aburrido que protege a cada capa de los cambios de las otras.
+</Pizarra>
 
 ### ¿Siempre tres?
 

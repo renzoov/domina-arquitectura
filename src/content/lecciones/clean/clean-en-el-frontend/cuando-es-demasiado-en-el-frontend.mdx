@@ -27,6 +27,7 @@ preguntas:
 
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -35,6 +36,21 @@ El equipo, entusiasmado, aplica Clean completo a todas las pantallas de la app: 
 ## La idea
 
 En el frontend, **el costo de Clean se nota más**: muchas pantallas son solo mostrar datos, y React ya trae su propia forma de organizar. Conviene ser selectivo.
+
+<Pizarra
+  titulo="Cuánto Clean poner en la app"
+  alto={300}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'g1', x: 20, y: 20, w: 360, h: 260, forma: 'grupo', nombre: 'casi siempre vale', color: 'ok' },
+    { id: 'a1', x: 40, y: 70, w: 320, h: 60, nombre: 'La API en su módulo', color: 'ok', info: 'Barato: protege de los cambios de la API y permite una versión falsa.' },
+    { id: 'a2', x: 40, y: 160, w: 320, h: 60, nombre: 'La lógica fuera del componente', color: 'ok', info: 'Funciones puras o hooks: se prueba sin renderizar.' },
+    { id: 'g2', x: 420, y: 20, w: 360, h: 260, forma: 'grupo', nombre: 'solo cuando hay reglas', color: 'amarillo' },
+    { id: 'b1', x: 440, y: 60, w: 320, h: 54, nombre: 'Entidades', sub: 'como el Carrito', color: 'amarillo', info: 'Cuando hay reglas reales: mínimo, un solo restaurante, cantidades.' },
+    { id: 'b2', x: 440, y: 130, w: 320, h: 54, nombre: 'Casos de uso', sub: 'acciones con varios pasos', color: 'amarillo', info: 'Cuando una acción coordina varios pasos: comprobar, llamar a la API, limpiar.' },
+    { id: 'b3', x: 440, y: 200, w: 320, h: 54, nombre: 'Presentadores', sub: 'muchos textos y formatos', color: 'amarillo', info: 'Cuando la pantalla decide muchos textos, formatos y visibilidades.' },
+  ]}
+/>
 
 ### Lo que casi siempre vale la pena
 

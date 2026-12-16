@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -52,6 +53,25 @@ No hace falta reescribir. Se puede **migrar de a poco**, un caso de uso por vez.
 **6. Proteger lo ganado.** Activar la prueba de arquitectura **para las carpetas nuevas**: `dominio/` y `aplicacion/` no pueden importar lo viejo.
 
 **7. Repetir** con el siguiente caso que más duele.
+
+<Recorrido
+  titulo="Migrar CancelarPedido sin reescribir el sistema"
+  cajas={[
+    { id: 'pr', nombre: 'Pruebas', color: 'amarillo', sub: 'de integración · la red' },
+    { id: 'ent', nombre: 'Pedido', color: 'naranja', sub: 'entidad nueva' },
+    { id: 'cu', nombre: 'CancelarPedido', color: 'lima', sub: 'caso de uso nuevo' },
+    { id: 'viejo', nombre: 'Código viejo', color: 'gris', sub: 'servicio y repositorio' },
+    { id: 'ruta', nombre: 'Ruta', color: 'azul', sub: 'el borde' },
+  ]}
+  pasos={[
+    { en: 'viejo', texto: '<strong>Elegir</strong> el caso que más duele: cancelar, porque la regla de cocina se rompió dos veces.' },
+    { en: 'pr', marca: 'fijado', texto: '<strong>Fijar</strong> lo que hace hoy el <em>endpoint</em> con Supertest: códigos, respuestas, errores.' },
+    { en: 'ent', marca: 'cancelar()', texto: '<strong>Extraer</strong> la regla a la entidad, con sus pruebas. El servicio viejo empieza a usarla.' },
+    { en: 'cu', marca: 'nuevo', texto: '<strong>Crear</strong> el caso de uso con su puerto. El repositorio viejo lo implementa.' },
+    { en: 'ruta', marca: 'conectada', texto: '<strong>Conectar</strong>: la ruta vieja llama al caso de uso nuevo.' },
+    { en: 'pr', ficha: 'respuesta', marca: '✓ igual', texto: 'Las pruebas del paso 2 siguen pasando. Se activa la prueba de arquitectura para las carpetas nuevas y se repite.' },
+  ]}
+/>
 
 ### El patrón de fondo
 

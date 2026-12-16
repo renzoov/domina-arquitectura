@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -41,6 +42,27 @@ Desde ese día, cualquier cambio en Notificaciones obliga a volver a probar Pedi
 El **principio de dependencias acíclicas** (ADP, *Acyclic Dependencies Principle*) dice:
 
 > El grafo de dependencias entre componentes no puede tener ciclos.
+
+<Pizarra
+  titulo="Un ciclo y dos formas de romperlo"
+  alto={270}
+  vistas={[
+    { id: 'c', nombre: 'Con ciclo', texto: 'Pedidos usa Pagos y Pagos usa Pedidos: <strong>se comportan como uno solo</strong>.' },
+    { id: 'i', nombre: 'Invertir', texto: 'Pedidos define una interfaz y Pagos la implementa: la flecha cambia de sentido.' },
+    { id: 's', nombre: 'Sacar lo común', texto: 'Lo que los dos necesitan pasa a un componente nuevo del que dependen ambos.' },
+  ]}
+  cajas={[
+    { id: 'pe', x: 60, y: 40, w: 220, h: 70, nombre: 'pedidos', color: 'lima' },
+    { id: 'pa', x: 520, y: 40, w: 220, h: 70, nombre: 'pagos', color: 'rosa' },
+    { id: 'int', x: 60, y: 170, w: 220, h: 70, nombre: 'PuertoDePagos', sub: 'interfaz en pedidos', color: 'lima', vistas: ['i'] },
+    { id: 'com', x: 290, y: 175, w: 220, h: 70, nombre: 'compartido', sub: 'tipo Dinero', color: 'amarillo', vistas: ['s'] },
+  ]}
+  flechas={[
+    { de: 'pe', a: 'pa', tipo: 'mal', curva: 30, vistas: ['c'] }, { de: 'pa', a: 'pe', tipo: 'mal', curva: 30, vistas: ['c'] },
+    { de: 'pe', a: 'int', vistas: ['i'] }, { de: 'pa', a: 'int', color: 'ok', texto: 'implementa', vistas: ['i'] },
+    { de: 'pe', a: 'com', vistas: ['s'] }, { de: 'pa', a: 'com', vistas: ['s'] },
+  ]}
+/>
 
 ### Por qué los ciclos son tan dañinos
 

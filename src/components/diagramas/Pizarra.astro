@@ -1,0 +1,276 @@
+---
+// Pizarra: diagrama general de cajas y flechas con el lenguaje visual del curso (C4 hecho a mano).
+// Sirve como imagen fija y, si se le dan datos, se vuelve interactivo:
+//   · `info` en una caja o flecha → se puede tocar y un panel explica qué es.
+//   · `vistas` → pestañas que cambian el dibujo (antes/después, opción A/B…); cada elemento dice en qué vistas aparece.
+//   · `encontrar` → ejercicio: tocar la flecha (o caja) correcta; las demás dicen por qué no.
+// Al tocar una caja con explicación, se resaltan sus flechas.
+type Color = 'naranja' | 'azul' | 'lima' | 'rosa' | 'amarillo' | 'mal' | 'ok' | 'texto' | 'gris';
+type Forma = 'caja' | 'cilindro' | 'nota' | 'grupo' | 'persona';
+interface Caja {
+  id: string; x: number; y: number; w: number; h: number; nombre: string; sub?: string;
+  lineas?: string[]; color?: Color; forma?: Forma; info?: string; vistas?: string[]; grueso?: boolean; correcta?: boolean;
+}
+interface Flecha {
+  de?: string; a?: string; desde?: [number, number]; hasta?: [number, number];
+  texto?: string; tipo?: 'depende' | 'datos' | 'mal' | 'llamada'; color?: Color; curva?: number;
+  vistas?: string[]; info?: string; doble?: boolean; correcta?: boolean; sinPunta?: boolean;
+}
+interface Texto { x: number; y: number; t: string; color?: Color; tam?: number; ancla?: 'start' | 'middle' | 'end'; mano?: boolean; vistas?: string[] }
+interface Vista { id: string; nombre: string; texto?: string }
+interface Props {
+  titulo: string; desc?: string; ancho?: number; alto: number; minAncho?: number;
+  cajas?: Caja[]; flechas?: Flecha[]; textos?: Texto[]; vistas?: Vista[];
+  encontrar?: { pregunta: string; bien: string; mal: string };
+  pista?: string;
+}
+const { titulo, desc, ancho = 800, alto, minAncho = 600, cajas = [], flechas = [], textos = [], vistas = [], encontrar, pista } = Astro.props;
+
+const uid = 'pz' + Math.random().toString(36).slice(2, 7);
+const COL: Record<Color, string> = {
+  naranja: 'var(--naranja)', azul: 'var(--azul)', lima: 'var(--lima)', rosa: 'var(--rosa)', amarillo: 'var(--amarillo)',
+  mal: 'var(--mal)', ok: 'var(--ok)', texto: 'var(--texto)', gris: 'var(--texto-3)',
+};
+const porId = Object.fromEntries(cajas.map((c) => [c.id, c]));
+const vistaInicial = vistas[0]?.id;
+const enVista = (v?: string[]) => (v ? v.join(' ') : '');
+const oculto = (v?: string[]) => (vistaInicial && v && !v.includes(vistaInicial) ? 'oculto' : '');
+
+// Punto del borde de una caja en dirección a (tx, ty).
+function borde(c: Caja, tx: number, ty: number, margen = 4): [number, number] {
+  const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+  const dx = tx - cx, dy = ty - cy;
+  if (dx === 0 && dy === 0) return [cx, cy];
+  const t = Math.min((c.w / 2 + margen) / Math.abs(dx || 1e-9), (c.h / 2 + margen) / Math.abs(dy || 1e-9));
+  return [cx + dx * t, cy + dy * t];
+}
+const centro = (c: Caja): [number, number] => [c.x + c.w / 2, c.y + c.h / 2];
+
+const lineas = flechas.map((f, i) => {
+  const A = f.de ? porId[f.de] : undefined, B = f.a ? porId[f.a] : undefined;
+  let p0: [number, number] = f.desde ?? (A ? centro(A) : [0, 0]);
+  let p1: [number, number] = f.hasta ?? (B ? centro(B) : [0, 0]);
+  const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
+  const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+  const nx = -(p1[1] - p0[1]) / len, ny = (p1[0] - p0[0]) / len;
+  const k = f.curva ?? 0;
+  const ctrl: [number, number] = [mx + nx * k, my + ny * k];
+  if (A && !f.desde) p0 = borde(A, ...(k ? ctrl : p1));
+  if (B && !f.hasta) p1 = borde(B, ...(k ? ctrl : p0), 6);
+  const d = k ? `M ${p0[0]} ${p0[1]} Q ${ctrl[0]} ${ctrl[1]} ${p1[0]} ${p1[1]}` : `M ${p0[0]} ${p0[1]} L ${p1[0]} ${p1[1]}`;
+  const tipo = f.tipo ?? 'depende';
+  const color = f.color ?? (tipo === 'datos' ? 'lima' : tipo === 'mal' ? 'mal' : tipo === 'llamada' ? 'azul' : 'texto');
+  // Etiqueta: en la mitad de la curva, un poco hacia afuera.
+  // Si la flecha es casi vertical, el texto va a un costado (alineado al borde) en vez de centrado encima.
+  const lado = Math.sign(k || 1);
+  const vertical = Math.abs(nx) > 0.7;
+  const lx = (p0[0] + 2 * ctrl[0] + p1[0]) / 4 + nx * (vertical ? 8 : 12) * lado;
+  const ly = (p0[1] + 2 * ctrl[1] + p1[1]) / 4 + ny * 12 * lado + 4;
+  const ancla = vertical ? (nx * lado > 0 ? 'start' : 'end') : 'middle';
+  return { i, f, d, tipo, color, lx, ly, ancla };
+});
+const interactivo = cajas.some((c) => c.info) || flechas.some((f) => f.info) || !!encontrar;
+const textoPista = pista ?? (encontrar ? encontrar.pregunta : cajas.some((c) => c.info) ? 'Toca una caja para ver qué hace.' : flechas.some((f) => f.info) ? 'Toca una flecha para ver qué significa.' : '');
+const descripcion = desc ?? [
+  ...cajas.filter((c) => c.forma !== 'grupo').map((c) => `${c.nombre}${c.sub ? ` (${c.sub})` : ''}.`),
+  ...flechas.filter((f) => f.de && f.a).map((f) => `${porId[f.de!]?.nombre} → ${porId[f.a!]?.nombre}${f.texto ? `: ${f.texto}` : ''}.`),
+].join(' ');
+const COLORES: Color[] = ['texto', 'lima', 'mal', 'azul', 'naranja', 'rosa', 'amarillo', 'ok', 'gris'];
+---
+
+<figure class="diagrama pizarra" data-pizarra={encontrar ? JSON.stringify(encontrar) : ''}>
+  {vistas.length > 0 && (
+    <div class="vistas" role="tablist" aria-label="Vistas del diagrama">
+      {vistas.map((v, i) => (
+        <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-vista={v.id} data-texto={v.texto ?? ''}>{v.nombre}</button>
+      ))}
+    </div>
+  )}
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <span class="solo-lector" id={`${uid}-d`}>{descripcion}</span>
+    <svg viewBox={`0 0 ${ancho} ${alto}`} style={`min-width:${minAncho}px`} role="img" aria-labelledby={`${uid}-t ${uid}-d`}>
+      <defs>
+        {COLORES.map((c) => (
+          <marker id={`${uid}-p-${c}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill={COL[c]} /></marker>
+        ))}
+      </defs>
+
+      {cajas.filter((c) => c.forma === 'grupo').map((c) => (
+        <g class={`grupo ${oculto(c.vistas)}`} data-vistas={enVista(c.vistas)} style={`--k:${COL[c.color ?? 'gris']}`}>
+          <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="14" />
+          <text class="grupo-t" x={c.x + 14} y={c.y + 22}>{c.nombre}</text>
+          {c.sub && <text class="sub" x={c.x + 14} y={c.y + 38}>{c.sub}</text>}
+        </g>
+      ))}
+
+      {lineas.map(({ i, f, d, tipo, color, lx, ly, ancla }) => (
+        <g class={`flecha t-${tipo} ${f.info || encontrar ? 'tocable' : ''} ${oculto(f.vistas)}`}
+          data-vistas={enVista(f.vistas)} data-de={f.de ?? ''} data-a={f.a ?? ''}
+          data-info={f.info ?? ''} data-correcta={f.correcta ? '1' : ''}
+          tabindex={f.info || encontrar ? 0 : undefined} role={f.info || encontrar ? 'button' : undefined}
+          aria-label={f.info || encontrar ? `Flecha ${f.de ? porId[f.de]?.nombre : ''} a ${f.a ? porId[f.a]?.nombre : ''}${f.texto ? `: ${f.texto}` : ''}` : undefined}
+          style={`--k:${COL[color]}`}>
+          <path class="toque" d={d} />
+          <path class="linea" d={d} marker-end={f.sinPunta ? undefined : `url(#${uid}-p-${color})`} marker-start={f.doble ? `url(#${uid}-p-${color})` : undefined} />
+          {f.texto && <text class="etq" x={lx} y={ly} text-anchor={ancla}>{f.texto}</text>}
+        </g>
+      ))}
+
+      {cajas.filter((c) => c.forma !== 'grupo').map((c) => {
+        const k = COL[c.color ?? 'azul'];
+        const forma = c.forma ?? 'caja';
+        const conLineas = c.lineas?.length ?? 0;
+        const yNombre = forma === 'persona' ? c.y + c.h - 10 : c.y + (c.sub || conLineas ? 28 : c.h / 2 + 7);
+        return (
+          <g class={`caja f-${forma} ${c.info || (encontrar && c.correcta !== undefined) ? 'tocable' : ''} ${c.grueso ? 'grueso' : ''} ${oculto(c.vistas)}`}
+            data-vistas={enVista(c.vistas)} data-id={c.id} data-info={c.info ?? ''} data-correcta={c.correcta ? '1' : ''}
+            tabindex={c.info ? 0 : undefined} role={c.info ? 'button' : undefined} aria-label={c.info ? c.nombre : undefined}
+            style={`--k:${k}`}>
+            {forma === 'cilindro' ? <>
+              <path class="fondo" d={`M ${c.x} ${c.y + 10} v ${c.h - 20} a ${c.w / 2} 10 0 0 0 ${c.w} 0 v ${-(c.h - 20)}`} />
+              <ellipse class="tapa" cx={c.x + c.w / 2} cy={c.y + 10} rx={c.w / 2} ry="10" />
+            </> : forma === 'persona' ? <>
+              <circle class="fondo" cx={c.x + c.w / 2} cy={c.y + 16} r="14" />
+              <path class="fondo" d={`M ${c.x + c.w / 2 - 26} ${c.y + c.h - 26} q 0 -26 26 -26 q 26 0 26 26 z`} />
+            </> : forma === 'nota' ? (
+              <rect class="nota" x={c.x} y={c.y} width={c.w} height={c.h} rx="3" transform={`rotate(-1.5 ${c.x + c.w / 2} ${c.y + c.h / 2})`} />
+            ) : <rect class="fondo" x={c.x} y={c.y} width={c.w} height={c.h} rx="10" />}
+            <text class={`nom ${forma === 'nota' ? 'oscuro' : ''}`} x={forma === 'persona' || forma === 'cilindro' ? c.x + c.w / 2 : c.x + 14} y={forma === 'cilindro' ? c.y + c.h / 2 + 10 : yNombre} text-anchor={forma === 'persona' || forma === 'cilindro' ? 'middle' : 'start'}>{c.nombre}</text>
+            {c.sub && forma !== 'persona' && <text class={`sub ${forma === 'nota' ? 'oscuro' : ''}`} x={forma === 'cilindro' ? c.x + c.w / 2 : c.x + 14} y={forma === 'cilindro' ? c.y + c.h / 2 + 26 : c.y + 46} text-anchor={forma === 'cilindro' ? 'middle' : 'start'}>{c.sub}</text>}
+            {c.lineas?.map((l, n) => <text class={`mono ${forma === 'nota' ? 'oscuro' : ''}`} x={c.x + 14} y={c.y + (c.sub ? 66 : 50) + n * 17}>{l}</text>)}
+          </g>
+        );
+      })}
+
+      {textos.map((t) => (
+        <text class={`libre ${t.mano ? 'mano-t' : ''} ${oculto(t.vistas)}`} data-vistas={enVista(t.vistas)} x={t.x} y={t.y}
+          text-anchor={t.ancla ?? 'start'} style={`fill:${COL[t.color ?? 'texto']};${t.tam ? `font-size:${t.tam}px` : ''}`}>{t.t}</text>
+      ))}
+    </svg>
+  </div>
+  {(interactivo || vistas.some((v) => v.texto)) && (
+    <div class="panel" aria-live="polite">
+      <p class="panel-t" data-pista={textoPista} set:html={vistas[0]?.texto || textoPista} />
+    </div>
+  )}
+  {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>
+
+<script>
+  function iniciar(raiz: HTMLElement) {
+    const svg = raiz.querySelector('svg')!;
+    const panel = raiz.querySelector<HTMLElement>('.panel-t');
+    const encontrar = raiz.dataset.pizarra ? JSON.parse(raiz.dataset.pizarra) as { pregunta: string; bien: string; mal: string } : null;
+    const flechas = [...svg.querySelectorAll<SVGGElement>('.flecha')];
+    const cajas = [...svg.querySelectorAll<SVGGElement>('.caja')];
+    let vistaTexto = '';
+
+    // Vistas (pestañas)
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('.vistas [role=tab]')];
+    const elegir = (b: HTMLButtonElement) => {
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === b)));
+      const v = b.dataset.vista!;
+      svg.querySelectorAll<SVGElement>('[data-vistas]').forEach((el) => {
+        const lista = el.dataset.vistas;
+        el.classList.toggle('oculto', !!lista && !lista.split(' ').includes(v));
+      });
+      vistaTexto = b.dataset.texto ?? '';
+      if (panel) panel.innerHTML = vistaTexto || panel.dataset.pista || '';
+      limpiar();
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => elegir(b));
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const otro = tabs[(i + d + tabs.length) % tabs.length]!;
+        otro.focus(); elegir(otro);
+      });
+    });
+
+    // Resaltar las flechas de una caja
+    const limpiar = () => { svg.classList.remove('enfoque'); svg.querySelectorAll('.activo').forEach((e) => e.classList.remove('activo')); };
+    const resaltar = (id: string) => {
+      const visible = (e: Element | null) => !!e && !e.classList.contains('oculto');
+      const mias = flechas.filter((f) => visible(f) && (f.dataset.de === id || f.dataset.a === id));
+      if (!mias.length) return;
+      svg.classList.add('enfoque');
+      mias.forEach((f) => {
+        f.classList.add('activo');
+        [f.dataset.de, f.dataset.a].forEach((cid) => {
+          const c = svg.querySelector(`.caja[data-id="${cid}"]`);
+          if (visible(c)) c!.classList.add('activo');
+        });
+      });
+    };
+
+    // Tocar para ver la explicación / encontrar
+    const tocar = (el: SVGGElement) => {
+      if (!panel) return;
+      raiz.querySelectorAll('.elegido').forEach((e) => e.classList.remove('elegido', 'bien', 'mal'));
+      el.classList.add('elegido');
+      limpiar();
+      if (el.classList.contains('caja') && !encontrar) resaltar(el.dataset.id!);
+      const info = el.dataset.info ?? '';
+      if (encontrar) {
+        const ok = el.dataset.correcta === '1';
+        el.classList.add(ok ? 'bien' : 'mal');
+        panel.innerHTML = `<b class="${ok ? 'si' : 'no'}">${ok ? '¡Esa es!' : 'Esa no.'}</b> ${info || (ok ? encontrar.bien : encontrar.mal)}`;
+      } else {
+        panel.innerHTML = info;
+      }
+    };
+    [...flechas, ...cajas].filter((e) => e.classList.contains('tocable')).forEach((el) => {
+      el.addEventListener('click', () => tocar(el));
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tocar(el); } });
+    });
+  }
+  document.querySelectorAll<HTMLElement>('.pizarra').forEach(iniciar);
+</script>
+
+<style>
+  .vistas { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px 0; }
+  .vistas button { padding: 6px 14px; border: 1.5px solid var(--borde); border-radius: 999px; background: none; color: var(--texto-3); font: 700 .88rem var(--fuente-texto); cursor: pointer; }
+  .vistas button:hover { border-color: var(--azul); color: var(--texto); }
+  .vistas button[aria-selected='true'] { background: var(--azul); border-color: var(--azul); color: #111; }
+  .vistas button:focus-visible { outline: 2px solid var(--amarillo); outline-offset: 2px; }
+  .panel { padding: 10px 16px; border-top: 1px solid var(--borde); background: var(--hundido); }
+  .panel-t { margin: 0; min-height: 1.5em; color: var(--texto-2); font-size: .92rem; }
+  .panel-t :global(b.si) { color: var(--ok); }
+  .panel-t :global(b.no) { color: var(--mal); }
+  .panel-t :global(code) { font-size: .85em; }
+
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .fondo, .tapa { fill: color-mix(in srgb, var(--k) 15%, var(--superficie)); stroke: var(--k); stroke-width: 2.5; }
+  .tapa { fill: color-mix(in srgb, var(--k) 25%, var(--superficie)); }
+  .grueso .fondo { stroke-width: 4.5; }
+  .nota { fill: var(--k); }
+  .nom { font: 700 18px var(--fuente-titulo); fill: var(--k); }
+  .f-persona .nom, .f-cilindro .nom { font-size: 16px; }
+  .sub { font-size: 12px; fill: var(--texto-2); }
+  .mono { font: 600 11.5px var(--fuente-mono); fill: var(--c-tipo); }
+  .oscuro { fill: #151515 !important; }
+  .grupo rect { fill: none; stroke: var(--k); stroke-width: 2; stroke-dasharray: 8 6; }
+  .grupo-t { font: 700 16px var(--fuente-titulo); fill: var(--k); }
+  .linea { fill: none; stroke: var(--k); stroke-width: 2.4; }
+  .t-datos .linea, .t-mal .linea { stroke-dasharray: 7 5; }
+  .toque { fill: none; stroke: transparent; stroke-width: 18; }
+  .etq { font: 600 11.5px var(--fuente-mono); fill: var(--k); paint-order: stroke; stroke: var(--superficie); stroke-width: 5px; stroke-linejoin: round; }
+  .libre { font-size: 13px; }
+  .mano-t { font: 700 16px var(--fuente-titulo); }
+
+  .caja, .flecha, .libre, .grupo { transition: opacity .3s; }
+  .oculto { opacity: 0 !important; pointer-events: none; visibility: hidden; }
+  svg.enfoque .caja:not(.activo), svg.enfoque .flecha:not(.activo) { opacity: .3; }
+  svg.enfoque .oculto { opacity: 0; }
+  .tocable { cursor: pointer; }
+  .tocable:focus { outline: none; }
+  .caja.tocable:focus-visible .fondo, .caja.tocable:focus-visible .nota { stroke: var(--amarillo); stroke-width: 4; }
+  .flecha.tocable:hover .linea, .flecha.tocable:focus-visible .linea { stroke-width: 4; }
+  .elegido .fondo, .elegido .nota { stroke-width: 4.5; }
+  .flecha.elegido .linea { stroke-width: 4.5; }
+  .flecha.bien .linea { stroke: var(--ok); }
+  .flecha.mal .linea { stroke: var(--mal); }
+  @media (prefers-reduced-motion: reduce) { .caja, .flecha, .libre, .grupo { transition: none; } }
+</style>

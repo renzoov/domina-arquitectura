@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -36,6 +37,20 @@ El equipo sabe que **quizá** algún día los reportes del restaurante se separe
 ## La idea
 
 Martin describe la **frontera parcial**: una separación más barata que la completa, que deja **preparado el camino**. Propone tres formas.
+
+<Pizarra
+  titulo="De la frontera más barata a la completa"
+  alto={240}
+  pista="Toca cada forma."
+  cajas={[
+    { id: 'f', x: 20, y: 60, w: 170, h: 90, nombre: 'Fachada', sub: 'la más barata', color: 'ok', info: '<strong>Fachada:</strong> agrupa el acceso a servicios. Barata, pero quien la usa sigue dependiendo de lo de atrás.' },
+    { id: 'i', x: 215, y: 60, w: 170, h: 90, nombre: 'Interfaz de un lado', sub: 'Strategy', color: 'amarillo', info: '<strong>Interfaz de un solo lado:</strong> la aplicación define <code>Cobrador</code>; una implementación real y una falsa. Fácil que se contamine con el proveedor.' },
+    { id: 's', x: 410, y: 60, w: 170, h: 90, nombre: 'Sin el último paso', sub: 'todo, en un componente', color: 'naranja', info: '<strong>Saltarse el último paso:</strong> interfaces y modelos completos, pero desplegado junto. Separar después es fácil.' },
+    { id: 'c', x: 605, y: 60, w: 175, h: 90, nombre: 'Frontera completa', sub: 'componentes separados', color: 'mal', info: '<strong>Frontera completa:</strong> lo más caro. Solo cuando la separación ya se necesita.' },
+  ]}
+  flechas={[{ de: 'f', a: 'i', tipo: 'datos' }, { de: 'i', a: 's', tipo: 'datos' }, { de: 's', a: 'c', tipo: 'datos' }]}
+  textos={[{ x: 400, y: 200, t: 'más protección, más costo →', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### 1. Saltarse el último paso
 

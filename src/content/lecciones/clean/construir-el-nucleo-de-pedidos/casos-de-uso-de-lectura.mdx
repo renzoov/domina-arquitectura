@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -36,6 +37,26 @@ Para la pantalla «Mis pedidos», el equipo hace que `ListarPedidos` cargue **to
 ## La idea
 
 Los casos de uso de lectura no cambian nada. Hay que preguntarse: **¿esta lectura necesita una regla del negocio?**
+
+<Pizarra
+  titulo="Dos lecturas, dos caminos"
+  alto={270}
+  vistas={[
+    { id: 'ver', nombre: 'Ver el estado', texto: 'La pantalla necesita una <strong>regla</strong> (¿se puede cancelar?): se carga la entidad y se le pregunta.' },
+    { id: 'lis', nombre: 'Listar', texto: 'Solo muestra datos: un <strong>puerto de consulta</strong> devuelve el resumen sin reconstruir entidades.' },
+  ]}
+  cajas={[
+    { id: 'cu', x: 20, y: 100, w: 190, h: 70, nombre: 'Caso de uso', sub: 'de lectura', color: 'lima' },
+    { id: 'rep', x: 290, y: 30, w: 210, h: 64, nombre: 'RepositorioDePedidos', color: 'azul', vistas: ['ver'] },
+    { id: 'ent', x: 290, y: 170, w: 210, h: 70, nombre: 'Pedido', sub: 'sePuedeCancelar()', color: 'naranja', vistas: ['ver'] },
+    { id: 'con', x: 290, y: 100, w: 210, h: 70, nombre: 'ConsultaDePedidos', sub: 'resumenDelCliente()', color: 'azul', vistas: ['lis'] },
+    { id: 'db', x: 610, y: 80, w: 160, h: 110, nombre: 'PostgreSQL', forma: 'cilindro', color: 'amarillo' },
+  ]}
+  flechas={[
+    { de: 'cu', a: 'rep', vistas: ['ver'] }, { de: 'cu', a: 'ent', vistas: ['ver'] }, { de: 'rep', a: 'db', tipo: 'datos', vistas: ['ver'] },
+    { de: 'cu', a: 'con', vistas: ['lis'] }, { de: 'con', a: 'db', tipo: 'datos', texto: 'una consulta', vistas: ['lis'] },
+  ]}
+/>
 
 ### Ver el estado: sí necesita la entidad
 

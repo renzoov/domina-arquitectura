@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -46,6 +47,46 @@ Simon Brown creó el **modelo C4** para resolver esto con una idea sencilla: dib
 | **2. Contenedores** | Las piezas que se ejecutan o guardan datos por separado | Desarrollo y operación | App web, API de Pedidos, PostgreSQL |
 | **3. Componentes** | Las partes principales dentro de un contenedor | Desarrollo | Presentación, negocio y datos dentro de la API |
 | **4. Código** | Clases, funciones, tablas | Quien toca ese código | `Pedido`, `RepositorioDePedidos` |
+
+<Pizarra
+  titulo="Los cuatro niveles de C4, como un zoom"
+  alto={340}
+  vistas={[
+    { id: 'n1', nombre: '1 · Contexto', texto: '<strong>Contexto:</strong> la plataforma es <strong>una sola caja</strong>. Se ven las personas que la usan y los sistemas externos. Lo entiende el negocio.' },
+    { id: 'n2', nombre: '2 · Contenedores', texto: '<strong>Contenedores:</strong> zoom a la plataforma. Las piezas que se ejecutan o guardan datos por separado.' },
+    { id: 'n3', nombre: '3 · Componentes', texto: '<strong>Componentes:</strong> zoom a la API de Pedidos. Sus partes principales, que no se despliegan solas.' },
+    { id: 'n4', nombre: '4 · Código', texto: '<strong>Código:</strong> zoom al negocio. Clases, funciones y tipos. Casi nunca se dibuja a mano: lo muestra el editor.' },
+  ]}
+  cajas={[
+    { id: 'cli', x: 30, y: 30, w: 90, h: 84, forma: 'persona', nombre: 'Cliente', color: 'amarillo', vistas: ['n1'] },
+    { id: 'res', x: 30, y: 130, w: 90, h: 84, forma: 'persona', nombre: 'Restaurante', color: 'amarillo', vistas: ['n1'] },
+    { id: 'rep', x: 30, y: 230, w: 90, h: 84, forma: 'persona', nombre: 'Repartidor', color: 'amarillo', vistas: ['n1'] },
+    { id: 'plat', x: 260, y: 120, w: 240, h: 100, nombre: 'Plataforma de pedidos', sub: 'nuestro sistema', color: 'naranja', grueso: true, vistas: ['n1'] },
+    { id: 'ppag', x: 600, y: 60, w: 180, h: 80, forma: 'grupo', nombre: 'Proveedor de pagos', sub: 'externo', color: 'gris', vistas: ['n1'] },
+    { id: 'sms', x: 600, y: 200, w: 180, h: 80, forma: 'grupo', nombre: 'Servicio de SMS', sub: 'externo', color: 'gris', vistas: ['n1'] },
+    { id: 'g2', x: 20, y: 20, w: 760, h: 300, forma: 'grupo', nombre: 'Plataforma de pedidos', color: 'naranja', vistas: ['n2'] },
+    { id: 'web', x: 60, y: 120, w: 200, h: 80, nombre: 'App web', sub: 'React', color: 'naranja', vistas: ['n2'] },
+    { id: 'api', x: 320, y: 120, w: 200, h: 80, nombre: 'API de Pedidos', sub: 'Node + Express', color: 'azul', grueso: true, vistas: ['n2'] },
+    { id: 'db', x: 590, y: 100, w: 160, h: 120, nombre: 'PostgreSQL', forma: 'cilindro', color: 'amarillo', vistas: ['n2'] },
+    { id: 'g3', x: 20, y: 20, w: 760, h: 300, forma: 'grupo', nombre: 'API de Pedidos', color: 'azul', vistas: ['n3'] },
+    { id: 'pr', x: 80, y: 120, w: 180, h: 70, nombre: 'Presentación', sub: 'rutas de Express', color: 'azul', vistas: ['n3'] },
+    { id: 'ne', x: 310, y: 120, w: 180, h: 70, nombre: 'Negocio', sub: 'reglas', color: 'lima', grueso: true, vistas: ['n3'] },
+    { id: 'da', x: 540, y: 120, w: 180, h: 70, nombre: 'Datos', sub: 'repositorios', color: 'rosa', vistas: ['n3'] },
+    { id: 'g4', x: 20, y: 20, w: 760, h: 300, forma: 'grupo', nombre: 'Negocio', color: 'lima', vistas: ['n4'] },
+    { id: 'c1', x: 60, y: 80, w: 300, h: 110, nombre: 'pedidos.servicio.ts', lineas: ['realizarPedido(datos)', 'cancelarPedido(id, cliente)'], color: 'lima', vistas: ['n4'] },
+    { id: 'c2', x: 440, y: 80, w: 300, h: 110, nombre: 'reglas.ts', lineas: ['estaAbierto(restaurante, hora)', 'llegaAlMinimo(total, minimo)'], color: 'lima', vistas: ['n4'] },
+    { id: 'c3', x: 250, y: 230, w: 300, h: 70, nombre: 'errores.ts', sub: 'RestauranteCerrado, NoLlegaAlMinimo…', color: 'lima', vistas: ['n4'] },
+  ]}
+  flechas={[
+    { de: 'cli', a: 'plat', tipo: 'datos', texto: 'pide', vistas: ['n1'] }, { de: 'res', a: 'plat', tipo: 'datos', vistas: ['n1'] }, { de: 'rep', a: 'plat', tipo: 'datos', vistas: ['n1'] },
+    { de: 'plat', a: 'ppag', tipo: 'datos', texto: 'cobra', vistas: ['n1'] }, { de: 'plat', a: 'sms', tipo: 'datos', texto: 'avisa', vistas: ['n1'] },
+    { de: 'web', a: 'api', tipo: 'datos', texto: 'HTTP', vistas: ['n2'] }, { de: 'api', a: 'db', tipo: 'datos', texto: 'SQL', vistas: ['n2'] },
+    { de: 'pr', a: 'ne', vistas: ['n3'] }, { de: 'ne', a: 'da', vistas: ['n3'] },
+    { de: 'c1', a: 'c2', vistas: ['n4'] }, { de: 'c1', a: 'c3', vistas: ['n4'] },
+  ]}
+>
+  Cada nivel es **un zoom al anterior**, con su propio dibujo y su propio público. Nunca se mezclan en uno.
+</Pizarra>
 
 ### Palabras que conviene aclarar
 
@@ -67,7 +108,7 @@ En la práctica, el **contexto** y los **contenedores** cubren la mayoría de la
 
 El nivel 1 del sistema de pedidos, descrito en texto:
 
-```text title="Nivel 1 · Contexto: plataforma de pedidos"
+```arbol title="Nivel 1 · Contexto: plataforma de pedidos"
 [Persona] Cliente          ── «Pide comida y paga usando» ──►  [Sistema] Plataforma de pedidos
 [Persona] Restaurante      ── «Recibe y prepara pedidos en» ──► [Sistema] Plataforma de pedidos
 [Persona] Repartidor       ── «Ve los pedidos que debe llevar en» ──► [Sistema] Plataforma de pedidos

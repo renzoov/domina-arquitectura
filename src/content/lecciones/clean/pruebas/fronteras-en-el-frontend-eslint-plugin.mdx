@@ -27,6 +27,7 @@ preguntas:
 
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -51,6 +52,23 @@ En la app, la tentación es aún mayor que en la API: un *hook* de React dentro 
 | `pantallas` | `src/pantallas/**`, `src/*/` (por funcionalidad) | `nucleo`, `adaptadores` (solo los *hooks*), `ui` |
 | `ui` | `src/ui/**` (botones, campos) | Nada de lo anterior |
 | `main` | `src/main.tsx` | Todo |
+
+<Pizarra
+  titulo="Los elementos de la app y quién puede importar a quién"
+  alto={290}
+  pista="Toca cada elemento."
+  cajas={[
+    { id: 'main', x: 20, y: 110, w: 140, h: 64, nombre: 'main', color: 'rosa', info: '<strong>main.tsx:</strong> puede importar todo.' },
+    { id: 'pan', x: 220, y: 20, w: 180, h: 64, nombre: 'pantallas', color: 'azul', info: '<strong>pantallas:</strong> núcleo, los hooks de adaptadores y ui.' },
+    { id: 'ad', x: 220, y: 200, w: 180, h: 64, nombre: 'adaptadores', color: 'azul', info: '<strong>adaptadores:</strong> solo el núcleo.' },
+    { id: 'nu', x: 470, y: 110, w: 160, h: 64, nombre: 'nucleo', color: 'lima', grueso: true, info: '<strong>núcleo:</strong> solo el núcleo y el dominio compartido. Ni React ni fetch.' },
+    { id: 'ui', x: 470, y: 20, w: 160, h: 56, nombre: 'ui', sub: 'botones, campos', color: 'gris', info: '<strong>ui:</strong> no importa nada de lo anterior.' },
+  ]}
+  flechas={[
+    { de: 'main', a: 'pan' }, { de: 'main', a: 'ad' },
+    { de: 'pan', a: 'nu' }, { de: 'pan', a: 'ad' }, { de: 'pan', a: 'ui' }, { de: 'ad', a: 'nu' },
+  ]}
+/>
 
 ### Los paquetes prohibidos en el núcleo
 

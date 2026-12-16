@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -57,6 +58,17 @@ Mike Cohn popularizó la **pirámide de pruebas**:
 ```
 
 Muchas pruebas pequeñas y rápidas abajo; pocas grandes y lentas arriba. En Clean, la base de la pirámide es muy ancha, porque **todo el núcleo** se prueba sin infraestructura.
+
+<Pizarra
+  titulo="La pirámide de pruebas en Clean"
+  alto={290}
+  pista="Toca cada nivel."
+  cajas={[
+    { id: 'e', x: 300, y: 20, w: 200, h: 60, nombre: 'Extremo a extremo', sub: 'pocas · segundos', color: 'mal', info: '<strong>E2E:</strong> las más realistas, pero lentas, frágiles e imprecisas. Solo los caminos que importan.' },
+    { id: 'i', x: 200, y: 105, w: 400, h: 60, nombre: 'Integración', sub: 'algunas · adaptadores', color: 'amarillo', info: '<strong>Integración:</strong> cada adaptador contra la herramienta real.' },
+    { id: 'u', x: 60, y: 190, w: 680, h: 70, nombre: 'Unitarias', sub: 'muchas · entidades, casos de uso, presentadores', color: 'ok', info: '<strong>Unitarias:</strong> en Clean la base es muy ancha, porque <strong>todo el núcleo</strong> se prueba sin infraestructura.' },
+  ]}
+/>
 
 ### Qué cubrir arriba
 

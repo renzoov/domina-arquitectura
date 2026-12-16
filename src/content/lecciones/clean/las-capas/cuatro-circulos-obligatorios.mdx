@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import CirculosClean from '../../../../components/diagramas/CirculosClean.astro';
 
 ## El problema
 
@@ -36,6 +37,10 @@ Un equipo adopta Clean y crea, para un servicio de tres *endpoints*, cuatro carp
 ## La idea
 
 No es así. En el mismo artículo de 2012, Martin aclara que los círculos son **esquemáticos**: puede haber **más de cuatro**, o menos. Lo único que no se negocia es **la regla de dependencias**: el código siempre apunta hacia adentro y cada círculo es de más alto nivel que el que lo rodea.
+
+<CirculosClean leyenda={false} titulo="Los cuatro círculos, como los dibujó Martin">
+  Cuatro es el dibujo de 2012, no una regla. Lo que no cambia, sean dos círculos o seis, es **la flecha hacia adentro**.
+</CirculosClean>
 
 ### Menos círculos
 
@@ -69,14 +74,14 @@ Más el archivo `main.ts`, que conecta todo (sección 6).
 
 La regla, escrita para tres carpetas en vez de cuatro, sigue siendo la misma idea:
 
-```text title="Dirección de las dependencias"
+```arbol title="Dirección de las dependencias"
 adaptadores/  ──▶  aplicacion/  ──▶  dominio/
    (afuera)                          (centro)
 ```
 
 Y para un servicio pequeño de solo lectura, dos lados alcanzan:
 
-```text title="Un servicio chico"
+```arbol title="Un servicio chico"
 nucleo/        reglas y casos de uso, sin dependencias externas
 adaptadores/   http y postgres
 ```

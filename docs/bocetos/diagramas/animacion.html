@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · Bocetos: el reproductor de animaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .nom{font:700 19px var(--ft)}
+  .peq{font:600 11.5px var(--fm);fill:var(--texto-3)}
+  .caja{transition:none}
+  .ficha-t{font:700 12px var(--fm);fill:#111}
+  .marca{font:700 13px var(--fm)}
+
+  /* Controles comunes */
+  .ctrl{display:flex;align-items:center;gap:6px}
+  .btn{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 10px;border:1.5px solid var(--borde);border-radius:999px;background:var(--superficie-2);color:var(--texto);cursor:pointer;font-weight:700}
+  .btn:hover{border-color:var(--naranja)}
+  .btn.play{background:var(--naranja);border-color:var(--naranja);color:#fff;min-width:48px}
+  .btn:focus-visible{outline:2px solid var(--amarillo);outline-offset:2px}
+
+  /* A · barra debajo */
+  .a-barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--borde)}
+  .a-puntos{display:flex;gap:6px}
+  .a-puntos button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--borde);background:none;color:var(--texto-3);font:600 .78rem var(--fm);cursor:pointer}
+  .a-puntos button.hecho{border-color:var(--lima);color:var(--lima)}
+  .a-puntos button.actual{background:var(--lima);border-color:var(--lima);color:#111}
+  .a-texto{min-height:3.4em;padding:12px 16px;border-top:1px solid var(--borde);color:var(--texto-2)}
+  .a-texto b{color:var(--amarillo);font-family:var(--fm);font-size:.85rem;margin-right:6px}
+
+  /* B · pasos a la izquierda */
+  .b-wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
+  .b-pasos{list-style:none;margin:0;padding:14px 10px 14px 14px;display:grid;gap:4px;counter-reset:p;border-right:1px solid var(--borde)}
+  .b-pasos li button{display:grid;grid-template-columns:26px 1fr;gap:8px;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--texto-3);cursor:pointer;font-size:.92rem;line-height:1.35}
+  .b-pasos li button::before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;font:600 .75rem var(--fm)}
+  .b-pasos li.hecho button{color:var(--texto-2)}
+  .b-pasos li.actual button{background:color-mix(in srgb,var(--azul) 16%,transparent);color:var(--texto)}
+  .b-pasos li.actual button::before{background:var(--azul);border-color:var(--azul);color:#111}
+  .b-ctrl{padding:10px 14px;border-top:1px solid var(--borde);justify-content:center}
+  @media (max-width:720px){.b-wrap{grid-template-columns:1fr}.b-pasos{border-right:0;border-bottom:1px solid var(--borde)}}
+
+  /* C · nota que acompaña y barra de tiempo */
+  .c-barra{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--borde)}
+  .c-barra input[type=range]{flex:1;accent-color:var(--naranja)}
+  .c-barra output{font:600 .8rem var(--fm);color:var(--texto-3);min-width:46px;text-align:right}
+  .c-nota{font:700 15px var(--ft);fill:#111}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="trazo-mano"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+</svg>
+<div class="pagina">
+  <a class="volver" href="index.html">‹ Bocetos de diagramas</a>
+  <h1>El reproductor de animaciones: tres bocetos</h1>
+  <p class="intro">La misma animación (una petición <code>POST /pedidos</code> recorriendo las capas de N-capas, en 7 pasos) con tres formas de controlarla. Todas permiten <b>reproducir, pausar, avanzar y retroceder paso a paso</b>, como quedó acordado. Con «reducir movimiento» activado en el sistema, no se reproduce sola: se avanza a mano y cada paso aparece sin transición.</p>
+
+  <section class="alt"><h2><span>A</span>Barra de controles y texto del paso debajo</h2>
+    <p class="nota">Diagrama arriba; debajo, el texto del paso actual, los botones y los puntos numerados (se puede saltar a cualquier paso). <b>El más simple y el que mejor funciona en el móvil.</b></p>
+    <figure class="diagrama" id="a"></figure>
+  </section>
+
+  <section class="alt"><h2><span>B</span>Lista de pasos al lado</h2>
+    <p class="nota">Todos los pasos visibles a la izquierda, como un índice; el actual se resalta y se puede tocar cualquiera. <b>Se lee incluso sin reproducir: sirve como resumen.</b></p>
+    <figure class="diagrama" id="b"></figure>
+  </section>
+
+  <section class="alt"><h2><span>C</span>Nota de pizarra que acompaña y barra de tiempo</h2>
+    <p class="nota">La explicación aparece como una nota adhesiva junto a la capa activa; abajo, una barra para arrastrar el tiempo. <b>El más «pizarra»; se siente como alguien explicando en vivo.</b></p>
+    <figure class="diagrama" id="c"></figure>
+  </section>
+
+  <p class="pie">Elige el reproductor. Con él armo el componente de animaciones y las primeras: el recorrido de una petición en N-capas y en Clean, la flecha que se invierte, romper un ciclo y el ciclo de TDD.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+const PASOS = [
+  { capa: 'app', texto: 'La app envía <code>POST /pedidos</code> con el restaurante y los platos. Solo platos y cantidades: el precio no viaja.', nota: 'llega el pedido' },
+  { capa: 'pres', texto: '<b>Presentación</b> valida la forma con Zod (¿hay platos?, ¿las cantidades son enteras?) y llama a <code>realizarPedido</code>.', nota: 'valida la forma' },
+  { capa: 'datos', texto: '<b>Negocio</b> pide a <b>Datos</b> el restaurante y su menú. Datos consulta PostgreSQL y devuelve entidades, no filas.', nota: 'busca el menú' },
+  { capa: 'neg', texto: '<b>Negocio</b> aplica las reglas: el restaurante está abierto a esta hora y el total llega al mínimo de compra.', nota: 'aplica las reglas' },
+  { capa: 'datos', texto: '<b>Datos</b> guarda el pedido y sus líneas en una sola transacción.', nota: 'guarda todo junto' },
+  { capa: 'pres', texto: '<b>Presentación</b> convierte el pedido en un DTO y responde <code>201</code>.', nota: 'responde 201' },
+  { capa: 'app', texto: 'La app muestra «Pedido recibido». Cada capa hizo un solo trabajo, y las flechas solo bajaron.', nota: '¡listo!' },
+];
+const CAJAS = {
+  app: { n: 'App del cliente', c: '#ffd23f', y: 16, h: 44 },
+  pres: { n: 'Presentación', c: '#4d9bff', y: 92, h: 58 },
+  neg: { n: 'Negocio', c: '#c8f560', y: 182, h: 58 },
+  datos: { n: 'Datos', c: '#ff7ac6', y: 272, h: 58 },
+};
+const mezcla = (c, p) => `color-mix(in srgb, ${c} ${p}%, #161618)`;
+const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function svgCapas({ id, x = 150, w = 270, conNota = false, ancho }) {
+  let s = `<svg viewBox="0 0 ${ancho ?? 640} 420" role="img" aria-label="Una petición recorre las capas de N-capas">`;
+  for (const [k, c] of Object.entries(CAJAS)) {
+    s += `<g class="caja" data-capa="${k}"><rect x="${x}" y="${c.y}" width="${w}" height="${c.h}" rx="10" fill="${mezcla(c.c, 12)}" stroke="${c.c}" stroke-width="2.5"/>
+      <text class="nom" x="${x + 18}" y="${c.y + c.h / 2 + 7}" fill="${c.c}">${c.n}</text></g>`;
+  }
+  // base de datos
+  const bx = x + w / 2 - 70, by = 356;
+  s += `<path d="M ${bx} ${by + 8} v 38 a 70 8 0 0 0 140 0 v -38" fill="${mezcla('#ffd23f', 12)}" stroke="#ffd23f" stroke-width="2"/><ellipse cx="${bx + 70}" cy="${by + 8}" rx="70" ry="8" fill="${mezcla('#ffd23f', 22)}" stroke="#ffd23f" stroke-width="2"/>
+    <text class="peq" x="${bx + 70}" y="${by + 36}" text-anchor="middle" style="fill:#ffd23f">PostgreSQL</text>`;
+  // carril de la ficha
+  const carril = x + w + 62;
+  s += `<line x1="${carril}" y1="26" x2="${carril}" y2="330" stroke="rgba(255,255,255,.2)" stroke-width="2" stroke-dasharray="4 6"/>`;
+  // marcas de reglas y de guardado
+  s += `<g class="m-reglas" opacity="0"><text class="marca" x="${x + w - 18}" y="${CAJAS.neg.y + 25}" text-anchor="end" fill="#7cf29a">✓ abierto</text><text class="marca" x="${x + w - 18}" y="${CAJAS.neg.y + 44}" text-anchor="end" fill="#7cf29a">✓ mínimo</text></g>
+    <g class="m-guardar" opacity="0"><text class="marca" x="${x + w - 18}" y="${CAJAS.datos.y + 35}" text-anchor="end" fill="#ff7ac6">INSERT ×2</text></g>`;
+  // ficha
+  s += `<g class="ficha"><rect x="-44" y="-14" width="88" height="28" rx="14" fill="#ffd23f"/><text class="ficha-t" x="0" y="4" text-anchor="middle">petición</text></g>`;
+  if (conNota) s += `<g class="nota-c" opacity="0"><rect class="mano" x="0" y="-22" width="150" height="40" rx="3" fill="#c8f560"/><text class="c-nota" x="12" y="4"></text></g>`;
+  return s + `</svg>`;
+}
+
+function crearAnimacion(raiz, { x = 150, w = 270, alCambiar, conNota }) {
+  const svg = raiz.querySelector('svg');
+  const ficha = svg.querySelector('.ficha'), etiqueta = ficha.querySelector('text');
+  const carril = x + w + 62;
+  const yDe = (k) => CAJAS[k].y + CAJAS[k].h / 2;
+  const cajas = Object.fromEntries([...svg.querySelectorAll('.caja')].map((g) => [g.dataset.capa, g]));
+  const nota = svg.querySelector('.nota-c');
+  gsap.set(ficha, { x: carril, y: yDe('app') });
+  const tl = gsap.timeline({ paused: true });
+  const LECTURA = 2.4;   // segundos para leer cada paso
+  PASOS.forEach((p, i) => {
+    const L = `p${i}`;
+    tl.addLabel(L);
+    Object.entries(cajas).forEach(([c, g]) => tl.to(g, { opacity: c === p.capa ? 1 : .35, duration: .3 }, L));
+    tl.call(() => { etiqueta.textContent = i >= 5 ? 'respuesta' : 'petición'; }, null, L);
+    if (i === 2) tl.to(ficha, { y: yDe('neg'), duration: .5, ease: 'power1.inOut' }, L).to(ficha, { y: yDe('datos'), duration: .6, ease: 'power1.inOut' });
+    else tl.to(ficha, { y: yDe(p.capa), duration: .8, ease: 'power1.inOut' }, L);
+    if (i === 3) tl.to(svg.querySelector('.m-reglas'), { opacity: 1, duration: .4 });
+    if (i === 4) tl.to(svg.querySelector('.m-guardar'), { opacity: 1, duration: .4 }, L);
+    if (nota) {
+      tl.call(() => { nota.querySelector('text').textContent = p.nota; }, null, L);
+      tl.fromTo(nota, { opacity: 0, x: x - 175, y: yDe(p.capa) - 6 }, { opacity: 1, duration: .35, immediateRender: false }, L);
+    }
+    tl.to({}, { duration: LECTURA });
+  });
+  tl.addLabel('fin');
+  let actual = -1;
+  tl.eventCallback('onUpdate', () => {
+    const l = tl.currentLabel() ?? 'p0'; const i = l === 'fin' ? PASOS.length - 1 : +String(l).slice(1);
+    if (i !== actual) { actual = i; alCambiar(i); }
+  });
+  const ir = (i) => {
+    i = Math.max(0, Math.min(PASOS.length - 1, i));
+    const hasta = (tl.labels[`p${i + 1}`] ?? tl.duration()) - LECTURA;   // final del movimiento, antes de la pausa
+    tl.pause();
+    if (reducir) tl.seek(hasta); else tl.tweenFromTo(`p${i}`, hasta);
+    actual = i; alCambiar(i);
+  };
+  return {
+    tl, ir,
+    paso: () => Math.max(actual, 0),
+    alternar: () => { if (tl.isActive() && !tl.paused()) { tl.pause(); return false; } if (tl.progress() >= 1) tl.restart(); else tl.play(); return true; },
+  };
+}
+
+const probar = (anim) => { const q = +new URLSearchParams(location.search).get('paso'); if (q) anim.ir(q - 1); };
+function botones() {
+  return `<div class="ctrl"><button class="btn" data-a="ant" aria-label="Paso anterior">‹</button><button class="btn play" data-a="play" aria-label="Reproducir">▶</button><button class="btn" data-a="sig" aria-label="Paso siguiente">›</button></div>`;
+}
+function conectar(raiz, anim) {
+  const play = raiz.querySelector('[data-a=play]');
+  const pintar = (on) => { play.textContent = on ? '❚❚' : '▶'; play.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir'); };
+  play.addEventListener('click', () => pintar(anim.alternar()));
+  raiz.querySelector('[data-a=ant]').addEventListener('click', () => { pintar(false); anim.ir(anim.paso() - 1); });
+  raiz.querySelector('[data-a=sig]').addEventListener('click', () => { pintar(false); anim.ir(anim.paso() + 1); });
+  anim.tl.eventCallback('onComplete', () => pintar(false));
+  return pintar;
+}
+
+/* A */
+(() => {
+  const raiz = document.getElementById('a');
+  raiz.innerHTML = svgCapas({ id: 'a' }) + `<div class="a-texto" aria-live="polite"></div><div class="a-barra"><div class="a-puntos">${PASOS.map((_, i) => `<button aria-label="Ir al paso ${i + 1}">${i + 1}</button>`).join('')}</div>${botones()}</div>`;
+  const texto = raiz.querySelector('.a-texto'), puntos = [...raiz.querySelectorAll('.a-puntos button')];
+  const anim = crearAnimacion(raiz, { alCambiar: (i) => {
+    texto.innerHTML = `<b>${i + 1}/${PASOS.length}</b>${PASOS[i].texto}`;
+    puntos.forEach((p, k) => { p.classList.toggle('actual', k === i); p.classList.toggle('hecho', k < i); });
+  } });
+  const pintar = conectar(raiz, anim);
+  puntos.forEach((p, k) => p.addEventListener('click', () => { pintar(false); anim.ir(k); }));
+  anim.ir(0); probar(anim);
+})();
+
+/* B */
+(() => {
+  const raiz = document.getElementById('b');
+  raiz.innerHTML = `<div class="b-wrap"><ol class="b-pasos">${PASOS.map((p) => `<li><button>${p.texto.replace(/<[^>]+>/g, '')}</button></li>`).join('')}</ol><div>${svgCapas({ id: 'b', x: 20, w: 230, ancho: 370 })}<div class="b-ctrl ctrl" style="display:flex">${botones().replace('<div class="ctrl">', '').replace(/<\/div>$/, '')}</div></div></div>`;
+  const items = [...raiz.querySelectorAll('.b-pasos li')];
+  const anim = crearAnimacion(raiz, { x: 20, w: 230, alCambiar: (i) => items.forEach((li, k) => { li.classList.toggle('actual', k === i); li.classList.toggle('hecho', k < i); }) });
+  const pintar = conectar(raiz, anim);
+  items.forEach((li, k) => li.querySelector('button').addEventListener('click', () => { pintar(false); anim.ir(k); }));
+  anim.ir(0); probar(anim);
+})();
+
+/* C */
+(() => {
+  const raiz = document.getElementById('c');
+  raiz.innerHTML = svgCapas({ id: 'c', x: 230, w: 260, conNota: true }) + `<div class="c-barra">${botones()}<input type="range" min="0" max="1000" value="0" aria-label="Tiempo de la animación"><output>1/${PASOS.length}</output></div>`;
+  const rango = raiz.querySelector('input'), salida = raiz.querySelector('output');
+  const anim = crearAnimacion(raiz, { x: 230, w: 260, conNota: true, alCambiar: (i) => { salida.textContent = `${i + 1}/${PASOS.length}`; } });
+  const pintar = conectar(raiz, anim);
+  anim.tl.eventCallback('onUpdate', ((orig) => function () { orig.call(this); rango.value = Math.round(anim.tl.progress() * 1000); })(anim.tl.eventCallback('onUpdate')));
+  rango.addEventListener('input', () => { pintar(false); anim.tl.pause().progress(rango.value / 1000); });
+  anim.ir(0); probar(anim);
+})();
+</script>
+</body>
+</html>

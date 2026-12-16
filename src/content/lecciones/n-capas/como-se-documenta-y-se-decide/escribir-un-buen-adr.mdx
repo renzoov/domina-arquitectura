@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -37,6 +38,22 @@ El equipo adopta los ADR con entusiasmo. Un mes después hay veinte, y casi ning
 ## La idea
 
 Cada parte de un ADR tiene un trabajo. Así se escribe bien cada una.
+
+<Pizarra
+  titulo="Las partes de un ADR"
+  alto={380}
+  pista="Toca cada parte para ver un ejemplo bien escrito."
+  cajas={[
+    { id: 'doc', x: 20, y: 10, w: 470, h: 360, forma: 'grupo', nombre: '0002-organizar-la-api-en-n-capas.md', color: 'gris' },
+    { id: 't', x: 40, y: 50, w: 430, h: 40, nombre: 'Título', color: 'naranja', info: '<strong>Título:</strong> la decisión, no el tema. «Organizar la API en N-capas», no «Arquitectura».' },
+    { id: 'e', x: 40, y: 98, w: 430, h: 40, nombre: 'Estado', color: 'gris', info: '<strong>Estado:</strong> aceptada, con fecha. También se guardan las rechazadas.' },
+    { id: 'c', x: 40, y: 146, w: 430, h: 40, nombre: 'Contexto', color: 'azul', info: '<strong>Contexto:</strong> el problema sin la solución. «Somos tres personas, el negocio cambia reglas cada semana y el presupuesto es chico».' },
+    { id: 'a', x: 40, y: 194, w: 430, h: 40, nombre: 'Alternativas', color: 'rosa', info: '<strong>Alternativas:</strong> dos o tres reales, con lo que gana y paga cada una: un solo archivo, N-capas, módulos.' },
+    { id: 'd', x: 40, y: 242, w: 430, h: 40, nombre: 'Decisión', color: 'lima', info: '<strong>Decisión:</strong> corta y en voz activa. «Organizamos la API en tres capas: presentación, negocio y datos».' },
+    { id: 'q', x: 40, y: 290, w: 430, h: 64, nombre: 'Consecuencias', sub: 'lo bueno, lo malo y cuándo revisar', color: 'amarillo', info: '<strong>Consecuencias:</strong> qué se gana, qué se paga y cuándo revisarla. «Revisar si pasamos de 2000 pedidos al día».' },
+    { id: 'n', x: 540, y: 110, w: 230, h: 150, forma: 'nota', color: 'amarillo', nombre: 'una o dos páginas', lineas: ['si es más largo,', 'nadie lo lee', 'ni lo escribe'] },
+  ]}
+/>
 
 ### Título: la decisión, no el tema
 

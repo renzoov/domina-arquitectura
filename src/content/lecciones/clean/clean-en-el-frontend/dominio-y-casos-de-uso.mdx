@@ -27,6 +27,7 @@ preguntas:
 
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -35,6 +36,22 @@ En la app en capas de N-capas, el carrito vivía en un *hook* `useCarrito`: guar
 ## La idea
 
 Clean en el frontend aplica la misma regla: **el centro no conoce lo de afuera**. Aquí, «afuera» es **React**, el **navegador** y **`fetch`**.
+
+<Pizarra
+  titulo="Los círculos de la app del cliente"
+  alto={320}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'af', x: 10, y: 10, w: 780, h: 300, forma: 'grupo', nombre: 'afuera: React · navegador · fetch', color: 'rosa' },
+    { id: 'ap', x: 150, y: 50, w: 500, h: 240, forma: 'grupo', nombre: 'casos de uso de la app', color: 'lima' },
+    { id: 'car', x: 420, y: 195, w: 210, h: 80, nombre: 'Carrito', sub: 'Dinero · Cantidad', color: 'naranja', grueso: true, info: '<strong>Carrito:</strong> agrega y quita platos, calcula el total, sabe si llega al mínimo e impide mezclar restaurantes.' },
+    { id: 'cu1', x: 170, y: 90, w: 200, h: 46, nombre: 'Hacer el pedido', color: 'lima', info: '<strong>Hacer el pedido:</strong> comprueba el mínimo, llama al puerto <code>ApiDePedidos</code> y vacía el carrito.' },
+    { id: 'cu2', x: 170, y: 215, w: 200, h: 46, nombre: 'Seguir el pedido', color: 'lima', info: '<strong>Seguir el pedido:</strong> consulta el estado cada cierto tiempo.' },
+    { id: 'p1', x: 30, y: 150, w: 110, h: 56, nombre: 'ApiDe', sub: 'Pedidos', color: 'azul', info: '<strong>Puerto ApiDePedidos:</strong> para hablar con el servidor.' },
+    { id: 'p2', x: 665, y: 85, w: 110, h: 56, nombre: 'Almacén', sub: 'del carrito', color: 'azul', info: '<strong>Puerto AlmacenDelCarrito:</strong> para guardar el carrito en el navegador.' },
+  ]}
+  flechas={[{ de: 'cu1', a: 'car' }, { de: 'cu2', a: 'p1' }, { de: 'cu1', a: 'p1' }, { de: 'cu1', a: 'p2' }]}
+/>
 
 ### El dominio de la app
 

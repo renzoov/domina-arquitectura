@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import CirculosClean from '../../../../components/diagramas/CirculosClean.astro';
 
 ## El problema
 
@@ -37,6 +38,10 @@ Hay muchas formas de dibujar «el negocio en el centro». Cada autor tenía la s
 ## La idea
 
 En agosto de 2012, Robert C. Martin publicó en su blog *The Clean Architecture* con un diagrama de **cuatro círculos concéntricos**.
+
+<CirculosClean>
+  Los cuatro círculos del diagrama de 2012. Lo de adentro no conoce nada de lo de afuera: la base de datos y la web son **detalles** del anillo exterior.
+</CirculosClean>
 
 ### Los círculos, de adentro hacia afuera
 

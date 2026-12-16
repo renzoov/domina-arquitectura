@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -38,6 +39,22 @@ Sería pagar semanas de trabajo y riesgo para no ganar nada.
 ## La idea
 
 Todo lo que viste en esta sección son **costos**, y la primera ley dice que todo es un *trade-off*. N-capas paga con esos costos a cambio de **simplicidad, familiaridad y rapidez para empezar**. En muchos sistemas, es un buen trato.
+
+<Pizarra
+  titulo="¿Todavía alcanza N-capas?"
+  alto={290}
+  pista="Toca cada señal."
+  cajas={[
+    { id: 'si', x: 20, y: 20, w: 360, h: 250, forma: 'grupo', nombre: 'todavía alcanza', color: 'ok' },
+    { id: 's1', x: 40, y: 60, w: 320, h: 44, nombre: 'Pruebas pocas y rápidas', color: 'ok', info: 'Las reglas se prueban rápido y sin base de datos: la flecha hacia los datos todavía no molesta.' },
+    { id: 's2', x: 40, y: 125, w: 320, h: 44, nombre: 'Servicios chicos', color: 'ok', info: 'Cada servicio se entiende en una lectura.' },
+    { id: 's3', x: 40, y: 190, w: 320, h: 44, nombre: 'Un cambio, pocos archivos', color: 'ok', info: 'Nadie siente que tiene que pelear con la arquitectura.' },
+    { id: 'no', x: 420, y: 20, w: 360, h: 250, forma: 'grupo', nombre: 'ya no alcanza', color: 'mal' },
+    { id: 'n1', x: 440, y: 60, w: 320, h: 44, nombre: 'Servicios gigantes', color: 'mal', info: 'Las reglas crecen y se reparten entre servicios de cientos de líneas.' },
+    { id: 'n2', x: 440, y: 125, w: 320, h: 44, nombre: 'Probar exige la base', color: 'mal', info: 'Probar el negocio pide PostgreSQL o muchas simulaciones.' },
+    { id: 'n3', x: 440, y: 190, w: 320, h: 44, nombre: 'La base modela el negocio', color: 'mal', info: 'Las tablas deciden cómo se habla del negocio.' },
+  ]}
+/>
 
 ### Cuándo N-capas es lo correcto
 

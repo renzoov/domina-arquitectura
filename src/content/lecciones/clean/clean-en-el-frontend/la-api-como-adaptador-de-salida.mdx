@@ -27,6 +27,7 @@ preguntas:
 
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -53,6 +54,27 @@ Pensado desde lo que necesitan los casos de uso de la app, no copiando las rutas
 1. **Lo que se envía:** del `Carrito` al JSON que espera la API.
 2. **Lo que se recibe:** del JSON a los datos de la app.
 3. **Los errores:** de los códigos HTTP y el campo `error` a **errores con nombre** (`RestauranteCerrado`, `NoLlegaAlMinimo`). Usa el `codigo` estable que define la API, no el número HTTP ni el texto.
+
+<Pizarra
+  titulo="Dos implementaciones del mismo puerto"
+  alto={280}
+  vistas={[
+    { id: 'real', nombre: 'Real', texto: 'Traduce el carrito a JSON, la respuesta a datos de la app y los códigos de error a <strong>errores con nombre</strong>.' },
+    { id: 'falsa', nombre: 'En memoria', texto: 'Para pruebas, para pantallas sin <em>endpoint</em> todavía y para provocar estados difíciles.' },
+  ]}
+  cajas={[
+    { id: 'cu', x: 20, y: 100, w: 180, h: 70, nombre: 'HacerPedido', sub: 'caso de uso', color: 'lima' },
+    { id: 'pu', x: 280, y: 100, w: 200, h: 70, nombre: 'ApiDePedidos', sub: 'puerto de la app', color: 'lima', grueso: true },
+    { id: 'http', x: 570, y: 30, w: 210, h: 70, nombre: 'ApiHttp', sub: 'fetch · traduce', color: 'azul', vistas: ['real'] },
+    { id: 'srv', x: 570, y: 180, w: 210, h: 70, nombre: 'API de Pedidos', sub: 'servidor', color: 'gris', vistas: ['real'] },
+    { id: 'mem', x: 570, y: 100, w: 210, h: 70, nombre: 'ApiEnMemoria', sub: '«restaurante cerrado» a pedido', color: 'amarillo', vistas: ['falsa'] },
+  ]}
+  flechas={[
+    { de: 'cu', a: 'pu' },
+    { de: 'http', a: 'pu', color: 'ok', vistas: ['real'] }, { de: 'http', a: 'srv', tipo: 'datos', vistas: ['real'] },
+    { de: 'mem', a: 'pu', color: 'ok', vistas: ['falsa'] },
+  ]}
+/>
 
 ### Una API falsa
 

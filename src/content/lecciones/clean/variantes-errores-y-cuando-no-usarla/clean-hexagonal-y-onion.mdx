@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -42,6 +43,33 @@ Las tres dicen lo mismo:
 > El negocio en el centro. La infraestructura afuera, dependiendo del negocio, a través de interfaces.
 
 Y las tres invierten la dirección de N-capas.
+
+<Pizarra
+  titulo="Tres dibujos de la misma idea"
+  alto={290}
+  vistas={[
+    { id: 'c', nombre: 'Clean', texto: 'Cuatro círculos: entidades, casos de uso, adaptadores, frameworks. Énfasis en la <strong>regla de dependencias</strong>.' },
+    { id: 'h', nombre: 'Hexagonal', texto: '«La aplicación» al centro y puertos en los lados: adaptadores <strong>primarios</strong> (manejan) y <strong>secundarios</strong> (manejados).' },
+    { id: 'o', nombre: 'Onion', texto: 'Anillos: modelo del dominio, servicios del dominio, servicios de la aplicación e infraestructura afuera.' },
+  ]}
+  cajas={[
+    { id: 'c1', x: 230, y: 10, w: 340, h: 270, forma: 'grupo', nombre: 'frameworks', color: 'rosa', vistas: ['c'] },
+    { id: 'c2', x: 265, y: 45, w: 270, h: 205, forma: 'grupo', nombre: 'adaptadores', color: 'azul', vistas: ['c'] },
+    { id: 'c3', x: 300, y: 80, w: 200, h: 140, forma: 'grupo', nombre: 'casos de uso', color: 'lima', vistas: ['c'] },
+    { id: 'c4', x: 335, y: 125, w: 130, h: 60, nombre: 'Entidades', color: 'naranja', vistas: ['c'] },
+    { id: 'h1', x: 290, y: 95, w: 220, h: 100, nombre: 'La aplicación', sub: 'casos de uso + dominio', color: 'lima', grueso: true, vistas: ['h'] },
+    { id: 'h2', x: 20, y: 110, w: 180, h: 70, nombre: 'Express', sub: 'adaptador primario', color: 'azul', vistas: ['h'] },
+    { id: 'h3', x: 600, y: 40, w: 180, h: 64, nombre: 'Repositorio', sub: 'secundario', color: 'azul', vistas: ['h'] },
+    { id: 'h4', x: 600, y: 180, w: 180, h: 64, nombre: 'Notificador', sub: 'secundario', color: 'azul', vistas: ['h'] },
+    { id: 'o1', x: 230, y: 10, w: 340, h: 270, forma: 'grupo', nombre: 'infraestructura · UI · pruebas', color: 'rosa', vistas: ['o'] },
+    { id: 'o2', x: 265, y: 45, w: 270, h: 205, forma: 'grupo', nombre: 'servicios de la aplicación', color: 'lima', vistas: ['o'] },
+    { id: 'o3', x: 300, y: 80, w: 200, h: 140, forma: 'grupo', nombre: 'servicios del dominio', color: 'amarillo', vistas: ['o'] },
+    { id: 'o4', x: 335, y: 125, w: 130, h: 60, nombre: 'Modelo', sub: 'Pedido · Dinero', color: 'naranja', vistas: ['o'] },
+  ]}
+  flechas={[
+    { de: 'h2', a: 'h1', vistas: ['h'] }, { de: 'h3', a: 'h1', color: 'ok', vistas: ['h'] }, { de: 'h4', a: 'h1', color: 'ok', vistas: ['h'] },
+  ]}
+/>
 
 ### Lo que cambia
 
@@ -69,17 +97,17 @@ El núcleo de Pedidos que construiste en este tema sirve de base para los dos.
 
 El mismo archivo, con los nombres de cada estilo:
 
-```text title="Clean"
+```arbol title="Clean"
 aplicacion/puertos.ts          RepositorioDePedidos (gateway)
 adaptadores/http/…controlador  controlador
 ```
 
-```text title="Hexagonal"
+```arbol title="Hexagonal"
 aplicacion/puertos/salida.ts   RepositorioDePedidos (puerto secundario)
 adaptadores/primarios/http/…   adaptador primario
 ```
 
-```text title="Onion"
+```arbol title="Onion"
 dominio/interfaces.ts          IRepositorioDePedidos (definido en el núcleo)
 infraestructura/http/…         anillo externo
 ```

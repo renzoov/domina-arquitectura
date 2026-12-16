@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -44,6 +45,33 @@ Es una decisión de **arquitectura física**, no de organización del código. P
 - Un desorden sin forma: la gran bola de barro (próxima lección).
 - Un código en capas (este tema).
 - Un código en módulos con límites claros: el monolito modular (tema 7).
+
+<Pizarra
+  titulo="Un monolito: todo se despliega, escala y falla junto"
+  alto={300}
+  vistas={[
+    { id: 'normal', nombre: 'Un solo programa', texto: 'Todo el sistema es <strong>una unidad de despliegue</strong>. Llamar a otra parte es llamar a una función, y todo comparte una base.' },
+    { id: 'cambio', nombre: 'Cambia Pagos', texto: 'Un cambio pequeño en Pagos obliga a <strong>publicar todo</strong>: también Pedidos, Cocina y Reportes.' },
+    { id: 'falla', nombre: 'Falla Reportes', texto: 'Reportes se queda sin memoria y <strong>se cae el programa entero</strong>, incluida la toma de pedidos.' },
+  ]}
+  cajas={[
+    { id: 'g1', x: 20, y: 20, w: 520, h: 170, forma: 'grupo', nombre: 'pedidos-api (un despliegue)', color: 'gris', vistas: ['normal'] },
+    { id: 'g2', x: 20, y: 20, w: 520, h: 170, forma: 'grupo', nombre: 'se publica todo', color: 'amarillo', vistas: ['cambio'] },
+    { id: 'g3', x: 20, y: 20, w: 520, h: 170, forma: 'grupo', nombre: 'se cae todo', color: 'mal', vistas: ['falla'] },
+    { id: 'm0', x: 40, y: 80, w: 110, h: 70, nombre: 'Pedidos', color: 'naranja' },
+    { id: 'm1', x: 164, y: 80, w: 110, h: 70, nombre: 'Pagos', color: 'lima', grueso: true },
+    { id: 'm2', x: 288, y: 80, w: 110, h: 70, nombre: 'Cocina', color: 'amarillo' },
+    { id: 'm3', x: 412, y: 80, w: 110, h: 70, nombre: 'Reportes', color: 'rosa' },
+    { id: 'db', x: 210, y: 220, w: 140, h: 70, nombre: 'una base', forma: 'cilindro', color: 'amarillo' },
+    { id: 'n1', x: 590, y: 60, w: 190, h: 80, forma: 'nota', color: 'amarillo', nombre: 'cambio chico', sub: 'en Pagos', vistas: ['cambio'] },
+    { id: 'n2', x: 590, y: 60, w: 190, h: 80, forma: 'nota', color: 'mal', nombre: 'sin memoria', sub: 'en Reportes', vistas: ['falla'] },
+  ]}
+  flechas={[
+    { desde: [280, 192], hasta: [280, 218] },
+    { de: 'n1', a: 'm1', color: 'amarillo', curva: -30, vistas: ['cambio'] },
+    { de: 'n2', a: 'm3', color: 'mal', vistas: ['falla'] },
+  ]}
+/>
 
 ### Lo que gana
 

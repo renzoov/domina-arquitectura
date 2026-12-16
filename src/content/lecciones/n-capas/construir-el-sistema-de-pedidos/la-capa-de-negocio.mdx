@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -36,6 +37,27 @@ La capa de datos ya sabe guardar pedidos. Ahora falta lo importante: **las regla
 ## La idea
 
 La capa de negocio tiene tres tipos de piezas:
+
+Así coordina el servicio `realizarPedido` a las otras piezas:
+
+<Recorrido
+  titulo="El servicio coordina: datos, reglas y errores"
+  cajas={[
+    { id: 'srv', nombre: 'Servicio', color: 'lima', sub: 'realizarPedido' },
+    { id: 'rep', nombre: 'Repositorios', color: 'rosa', sub: 'capa de datos' },
+    { id: 'reg', nombre: 'Reglas puras', color: 'azul', sub: 'sin base ni reloj' },
+    { id: 'err', nombre: 'Errores', color: 'naranja', sub: 'con nombre del negocio' },
+  ]}
+  pasos={[
+    { en: 'srv', texto: 'Recibe los datos del pedido: restaurante y platos.' },
+    { en: 'rep', ficha: 'respuesta', marca: 'menú', texto: 'Pide el restaurante y su menú. Los precios salen de ahí, nunca del cliente.' },
+    { en: 'reg', marca: '✓ estaAbierto', texto: 'Llama a <code>estaAbierto(restaurante, ahora)</code>: la hora se la pasa el servicio, la regla no lee el reloj.' },
+    { en: 'reg', marca: '✓ mínimo', texto: 'Calcula el total con <code>calcularTotal</code> y comprueba <code>llegaAlMinimo</code>.' },
+    { en: 'err', ficha: 'error', marca: 'si falla', texto: 'Si una regla dice que no, el servicio <strong>lanza</strong> un error del negocio. No elige códigos HTTP.' },
+    { en: 'rep', marca: 'guardar()', texto: 'Si todo pasó, pide guardar el pedido en estado <code>pendiente</code>.' },
+    { en: 'srv', ficha: 'respuesta', texto: 'Devuelve el pedido guardado a la presentación.' },
+  ]}
+/>
 
 ### 1. Reglas: funciones puras
 

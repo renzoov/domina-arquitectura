@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -64,6 +65,31 @@ Dentro de un módulo, mucho acoplamiento está bien (eso es la cohesión). Entre
 ### 3. ¿Qué tan seguido cambia lo otro?
 
 La **volatilidad** es qué tan seguido cambia un módulo. Depender de algo estable (la librería estándar, el tipo `Date`, una regla del negocio que no cambia hace años) casi no cuesta. Depender de algo que cambia cada semana, como las reglas de cupones, cuesta cada semana.
+
+<Pizarra
+  titulo="Fuerza y distancia de un acoplamiento"
+  alto={380}
+  pista="Toca cada ejemplo. Arriba a la derecha está lo que preocupa: fuerte y lejos."
+  cajas={[
+    { id: 'zbien', x: 110, y: 190, w: 300, h: 150, forma: 'grupo', nombre: 'está bien', color: 'ok' },
+    { id: 'zmal', x: 450, y: 20, w: 330, h: 175, forma: 'grupo', nombre: 'preocupa', color: 'mal' },
+    { id: 'e1', x: 130, y: 240, w: 240, h: 56, nombre: 'estado === 3', sub: 'en el mismo archivo', color: 'texto', info: 'Fuerte (significado) pero <strong>cerca</strong>: quien cambia una función tiene la otra delante. Barato.' },
+    { id: 'e2', x: 470, y: 55, w: 290, h: 56, nombre: 'estado === 3', sub: 'entre módulos de dos equipos', color: 'texto', info: 'El mismo acoplamiento fuerte, pero <strong>lejos</strong>: nadie ve las dos partes a la vez. Caro: usa un nombre, <code>EN_COCINA</code>.' },
+    { id: 'e3', x: 470, y: 125, w: 290, h: 56, nombre: 'reservar, luego cobrar', sub: 'el orden no está escrito', color: 'texto', info: 'Depender del <strong>momento</strong> entre módulos: nadie lo ve escrito. Lo más peligroso.' },
+    { id: 'e4', x: 470, y: 258, w: 290, h: 56, nombre: 'estaPagado(id)', sub: 'desde otro servicio', color: 'texto', info: 'Lejos, pero <strong>débil</strong> (solo el nombre): está bien. Así debe ser entre servicios.' },
+  ]}
+  flechas={[
+    { desde: [90, 350], hasta: [90, 20], color: 'gris' },
+    { desde: [90, 350], hasta: [790, 350], color: 'gris' },
+  ]}
+  textos={[
+    { x: 80, y: 40, t: 'momento', ancla: 'end', color: 'gris', tam: 11 }, { x: 80, y: 120, t: 'significado', ancla: 'end', color: 'gris', tam: 11 },
+    { x: 80, y: 200, t: 'orden', ancla: 'end', color: 'gris', tam: 11 }, { x: 80, y: 300, t: 'nombre', ancla: 'end', color: 'gris', tam: 11 },
+    { x: 100, y: 16, t: '↑ fuerza', mano: true, color: 'amarillo' },
+    { x: 200, y: 372, t: 'misma función', color: 'gris', tam: 11, ancla: 'middle' }, { x: 400, y: 372, t: 'otro módulo', color: 'gris', tam: 11, ancla: 'middle' },
+    { x: 640, y: 372, t: 'otro servicio', color: 'gris', tam: 11, ancla: 'middle' }, { x: 780, y: 343, t: 'distancia →', mano: true, color: 'amarillo', ancla: 'end' },
+  ]}
+/>
 
 ### Juntando las tres
 

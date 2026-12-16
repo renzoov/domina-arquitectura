@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -42,6 +43,25 @@ Una **invariante** es una regla que tiene que cumplirse **siempre**, desde que e
 3. El **total** es la suma de las líneas (se calcula, no se guarda aparte).
 4. El estado solo avanza por **transiciones permitidas**.
 
+<Pizarra
+  titulo="Las únicas puertas para cambiar un Pedido"
+  alto={300}
+  encontrar={{ pregunta: 'Toca la flecha que la entidad <strong>no permite</strong>.', bien: '', mal: '' }}
+  cajas={[
+    { id: 'p', x: 300, y: 70, w: 220, h: 160, nombre: 'Pedido', lineas: ['#estado (privado)', '#lineas (privado)', '', 'total() se calcula'], color: 'naranja', grueso: true },
+    { id: 'cr', x: 20, y: 30, w: 190, h: 56, nombre: 'Pedido.crear()', color: 'lima' },
+    { id: 'ca', x: 20, y: 130, w: 190, h: 56, nombre: 'pedido.cancelar()', color: 'lima' },
+    { id: 'ne', x: 20, y: 230, w: 190, h: 56, nombre: 'new Pedido()', color: 'gris' },
+    { id: 'as', x: 610, y: 120, w: 180, h: 60, nombre: 'pedido.estado =', sub: "'entregado'", color: 'gris' },
+  ]}
+  flechas={[
+    { de: 'cr', a: 'p', info: 'Permitido: <code>crear</code> valida que haya al menos un plato y cantidades positivas.' },
+    { de: 'ca', a: 'p', info: 'Permitido: el método comprueba la transición antes de cambiar nada.' },
+    { de: 'ne', a: 'p', info: 'Tampoco se puede (el constructor es privado), pero la que buscamos es la otra.' },
+    { de: 'as', a: 'p', correcta: true, info: 'Esa: asignar el estado directo saltaría las transiciones. El estado es <strong>privado</strong>.' },
+  ]}
+/>
+
 ### Cómo las protege la entidad
 
 - **Constructor privado:** no se puede hacer `new Pedido(...)` desde afuera.
@@ -51,7 +71,7 @@ Una **invariante** es una regla que tiene que cumplirse **siempre**, desde que e
 
 ### Las transiciones permitidas
 
-```text
+```arbol
 pendiente ──▶ en_cocina ──▶ en_camino ──▶ entregado
     │
     └──▶ cancelado

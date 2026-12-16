@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -53,6 +54,29 @@ Si dibujas cada componente con su inestabilidad (I) en un eje y su abstracción 
 - **Zona de dolor** (I ≈ 0, A ≈ 0): estable y concreto. Todos dependen de él y no se puede extender. Cambiarlo duele a todos.
 - **Zona de inutilidad** (I ≈ 1, A ≈ 1): inestable y abstracto. Interfaces que nadie usa.
 - **Secuencia principal:** la diagonal entre las dos, donde **A + I ≈ 1**. Es el lugar sano.
+
+<Pizarra
+  titulo="Inestabilidad contra abstracción"
+  alto={340}
+  pista="Toca cada zona o componente."
+  cajas={[
+    { id: 'dolor', x: 70, y: 210, w: 170, h: 90, forma: 'grupo', nombre: 'zona de dolor', color: 'mal', info: '<strong>Zona de dolor:</strong> estable y concreto. Todos dependen de él y no se puede extender.' },
+    { id: 'inut', x: 560, y: 20, w: 170, h: 90, forma: 'grupo', nombre: 'zona inútil', color: 'gris', info: '<strong>Zona inútil:</strong> inestable y abstracto. Interfaces que nadie implementa ni usa.' },
+    { id: 'dom', x: 90, y: 245, w: 120, h: 40, nombre: 'dominio', color: 'naranja', info: '<strong>dominio:</strong> I = 0, A ≈ 0,1. Cerca de la zona de dolor, pero no duele: casi no cambia por razones técnicas.' },
+    { id: 'app', x: 330, y: 140, w: 140, h: 40, nombre: 'aplicación', color: 'lima', info: '<strong>aplicación:</strong> I ≈ 0,5, A ≈ 0,4. Cerca de la secuencia principal.' },
+    { id: 'api', x: 600, y: 255, w: 110, h: 40, nombre: 'api', color: 'azul', info: '<strong>api:</strong> I = 1, A = 0. En la secuencia principal: concreta y fácil de cambiar.' },
+  ]}
+  flechas={[
+    { desde: [70, 30], hasta: [730, 300], color: 'amarillo', sinPunta: true },
+    { desde: [50, 320], hasta: [760, 320], color: 'gris' },
+    { desde: [50, 320], hasta: [50, 12], color: 'gris' },
+  ]}
+  textos={[
+    { x: 760, y: 338, t: 'I (inestabilidad) →', ancla: 'end', color: 'gris', tam: 12 },
+    { x: 58, y: 14, t: 'A (abstracción)', color: 'gris', tam: 12 },
+    { x: 300, y: 105, t: 'secuencia principal', color: 'amarillo', mano: true },
+  ]}
+/>
 
 ### En el sistema de pedidos
 

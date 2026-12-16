@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -64,6 +65,25 @@ Va de 0 a 1:
 | Reglas de Pedidos | 2 | 1 | 0,33 |
 | *Endpoints* de Pedidos | 0 | 2 | 1 |
 | Reporte en PDF | 0 | 3 | 1 |
+
+<Pizarra
+  titulo="Flechas que llegan y que salen de cada módulo"
+  alto={360}
+  pista="Toca un módulo para ver sus flechas y su cuenta."
+  cajas={[
+    { id: 'end', x: 30, y: 20, w: 200, h: 64, nombre: 'Endpoints', sub: 'I = 1 · inestable', color: 'azul', info: '<strong>Endpoints:</strong> no llega ninguna flecha (Ca = 0) y salen 2 (Ce = 2). I = 2 / (2 + 0) = <strong>1</strong>. Cambiarlos no rompe a nadie.' },
+    { id: 'pdf', x: 300, y: 20, w: 200, h: 64, nombre: 'Reporte PDF', sub: 'I = 1 · inestable', color: 'azul', info: '<strong>Reporte PDF:</strong> Ca = 0, Ce = 3. I = <strong>1</strong>.' },
+    { id: 'coc', x: 570, y: 20, w: 200, h: 64, nombre: 'Cocina', color: 'gris' },
+    { id: 'reg', x: 120, y: 150, w: 220, h: 64, nombre: 'Reglas de Pedidos', sub: 'I = 0,33', color: 'lima', info: '<strong>Reglas:</strong> llegan 2 (Ca = 2), sale 1 (Ce = 1). I = 1 / (1 + 2) = <strong>0,33</strong>.' },
+    { id: 'rep', x: 460, y: 150, w: 220, h: 64, nombre: 'Repositorio', color: 'gris' },
+    { id: 'tip', x: 250, y: 275, w: 300, h: 70, nombre: 'Tipos de Pedido', sub: 'I = 0 · estable', color: 'naranja', grueso: true, info: '<strong>Tipos de Pedido:</strong> llegan 5 flechas (Ca = 5) y no sale ninguna (Ce = 0). I = 0 / (0 + 5) = <strong>0</strong>. Cada cambio afecta a cinco módulos: le cuesta cambiar.' },
+  ]}
+  flechas={[
+    { de: 'end', a: 'reg' }, { de: 'end', a: 'tip', curva: -40 }, { de: 'pdf', a: 'reg' }, { de: 'pdf', a: 'tip' }, { de: 'pdf', a: 'rep' },
+    { de: 'reg', a: 'tip' }, { de: 'rep', a: 'tip' }, { de: 'coc', a: 'tip', curva: 40 },
+  ]}
+  textos={[{ x: 790, y: 330, t: 'I = Ce / (Ce + Ca)', ancla: 'end', color: 'amarillo', mano: true, tam: 18 }]}
+/>
 
 ### La regla de las dependencias estables
 

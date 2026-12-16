@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -36,6 +37,21 @@ El equipo escribe la interfaz `RepositorioDePedidos` mirando las tablas: `insert
 ## La idea
 
 Un **puerto** es una interfaz por la que el núcleo se comunica con el exterior. El término viene de Hexagonal (Cockburn) y Clean lo usa con el mismo sentido. Hay dos tipos.
+
+<Pizarra
+  titulo="Puertos de entrada y de salida"
+  alto={300}
+  pista="Toca cada puerto o adaptador."
+  cajas={[
+    { id: 'app', x: 270, y: 60, w: 260, h: 180, forma: 'grupo', nombre: 'aplicación', color: 'lima' },
+    { id: 'pe', x: 290, y: 100, w: 220, h: 50, nombre: 'CancelarPedido', sub: 'puerto de entrada', color: 'lima', info: '<strong>Puerto de entrada:</strong> lo que la aplicación <strong>ofrece</strong>. A menudo es la firma pública del caso de uso.' },
+    { id: 'ps', x: 290, y: 170, w: 220, h: 50, nombre: 'RepositorioDePedidos', sub: 'puerto de salida', color: 'lima', info: '<strong>Puerto de salida:</strong> lo que la aplicación <strong>necesita</strong>, escrito en su idioma.' },
+    { id: 'ctl', x: 20, y: 95, w: 180, h: 60, nombre: 'Controlador', sub: 'adaptador de entrada', color: 'azul', info: '<strong>Adaptador de entrada:</strong> Express, una CLI o una prueba. <strong>Usa</strong> el puerto de entrada.' },
+    { id: 'gw', x: 600, y: 165, w: 180, h: 60, nombre: 'Gateway Drizzle', sub: 'adaptador de salida', color: 'azul', info: '<strong>Adaptador de salida:</strong> <strong>implementa</strong> el puerto de salida.' },
+  ]}
+  flechas={[{ de: 'ctl', a: 'pe', texto: 'usa' }, { de: 'gw', a: 'ps', color: 'ok', texto: 'implementa' }]}
+  textos={[{ x: 400, y: 278, t: 'las dos flechas apuntan hacia adentro', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### Puertos de entrada: lo que la aplicación ofrece
 

@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -56,6 +57,38 @@ Hay dos estilos muy distintos de ser "quien decide":
 | Entrega diagramas y espera que se sigan. | Programa con el equipo y ve cómo se usan sus decisiones. |
 | Es el único que entiende el sistema completo. | Busca que todos entiendan el porqué de cada decisión. |
 | Si se va, nadie sabe seguir. | Si se va, el equipo sigue decidiendo bien. |
+
+<Pizarra
+  titulo="Dos formas de decidir la arquitectura"
+  alto={360}
+  vistas={[
+    { id: 'arriba', nombre: 'Desde arriba', texto: 'Una persona decide sola y entrega diagramas. Las decisiones bajan, pero <strong>el porqué no</strong>: si se va, nadie sabe seguir.' },
+    { id: 'equipo', nombre: 'Con el equipo', texto: 'Decide poco y <strong>conversa el resto</strong>: programa con el equipo, comparte el porqué y todos pueden decidir bien.' },
+  ]}
+  cajas={[
+    { id: 'eq', x: 40, y: 175, w: 720, h: 170, forma: 'grupo', nombre: 'el equipo', color: 'azul', vistas: ['equipo'] },
+    { id: 'arq', x: 360, y: 15, w: 80, h: 84, forma: 'persona', nombre: 'decide', color: 'naranja', vistas: ['arriba'] },
+    { id: 'arq2', x: 360, y: 230, w: 80, h: 84, forma: 'persona', nombre: 'decide', color: 'naranja', vistas: ['equipo'] },
+    { id: 'd1', x: 90, y: 230, w: 80, h: 84, forma: 'persona', nombre: 'Ana', color: 'azul' },
+    { id: 'd2', x: 230, y: 230, w: 80, h: 84, forma: 'persona', nombre: 'Luis', color: 'azul' },
+    { id: 'd3', x: 490, y: 230, w: 80, h: 84, forma: 'persona', nombre: 'Sara', color: 'azul' },
+    { id: 'd4', x: 630, y: 230, w: 80, h: 84, forma: 'persona', nombre: 'Tomás', color: 'azul' },
+  ]}
+  flechas={[
+    { de: 'arq', a: 'd1', texto: 'diagramas', vistas: ['arriba'] },
+    { de: 'arq', a: 'd2', vistas: ['arriba'] },
+    { de: 'arq', a: 'd3', vistas: ['arriba'] },
+    { de: 'arq', a: 'd4', vistas: ['arriba'] },
+    { de: 'arq2', a: 'd2', doble: true, tipo: 'datos', vistas: ['equipo'] },
+    { de: 'arq2', a: 'd3', doble: true, tipo: 'datos', vistas: ['equipo'] },
+    { de: 'arq2', a: 'd1', doble: true, tipo: 'datos', curva: -60, texto: 'el porqué', vistas: ['equipo'] },
+    { de: 'arq2', a: 'd4', doble: true, tipo: 'datos', curva: 60, vistas: ['equipo'] },
+  ]}
+  textos={[
+    { x: 470, y: 60, t: 'el único que entiende todo', mano: true, color: 'amarillo', vistas: ['arriba'] },
+    { x: 400, y: 120, t: 'todos entienden el porqué', mano: true, color: 'amarillo', ancla: 'middle', vistas: ['equipo'] },
+  ]}
+/>
 
 El segundo estilo es el que funciona en equipos que cambian rápido, porque las decisiones se toman cerca de donde se ven sus efectos.
 

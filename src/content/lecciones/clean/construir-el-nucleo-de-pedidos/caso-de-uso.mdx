@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -44,6 +45,27 @@ Hacer un pedido es la operación con más reglas: el restaurante tiene que exist
 5. Crea el `Pedido` (la entidad valida que no esté vacío).
 6. Pregunta al restaurante si el total **llega al mínimo**.
 7. Guarda el pedido y devuelve `{ pedidoId, totalCentavos }`.
+
+<Recorrido
+  titulo="RealizarPedido, paso a paso"
+  cajas={[
+    { id: 'cu', nombre: 'RealizarPedido', color: 'lima', sub: 'caso de uso' },
+    { id: 'cat', nombre: 'Catálogo', color: 'azul', sub: 'puerto' },
+    { id: 'rel', nombre: 'Reloj', color: 'azul', sub: 'puerto' },
+    { id: 'ent', nombre: 'Entidades', color: 'naranja', sub: 'Restaurante y Pedido' },
+    { id: 'rep', nombre: 'Repositorio', color: 'azul', sub: 'puerto' },
+  ]}
+  pasos={[
+    { en: 'cu', texto: 'Recibe <code>{ clienteId, restauranteId, platos }</code>.' },
+    { en: 'cat', ficha: 'respuesta', marca: 'restaurante', texto: 'Busca el restaurante y sus precios por el puerto <code>CatalogoDeRestaurantes</code>.' },
+    { en: 'rel', ficha: 'respuesta', marca: '13:05', texto: 'Pregunta la hora al <code>Reloj</code>: así se puede probar a cualquier hora.' },
+    { en: 'ent', marca: '✓ abierto', texto: 'El restaurante dice si está abierto a esa hora.' },
+    { en: 'ent', marca: '✓ no vacío', texto: 'Se crea el <code>Pedido</code> con los precios del catálogo; la entidad valida que no esté vacío.' },
+    { en: 'ent', marca: '✓ mínimo', texto: 'El restaurante dice si el total llega al mínimo.' },
+    { en: 'rep', marca: 'guardar', texto: 'Guarda el pedido por el puerto.' },
+    { en: 'cu', ficha: 'respuesta', texto: 'Devuelve <code>{ pedidoId, totalCentavos }</code>.' },
+  ]}
+/>
 
 ### Quién tiene cada regla
 

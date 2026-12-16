@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -44,6 +45,24 @@ Martin llama ***Main*** al componente que hace ese trabajo. Lo describe como **e
 3. Crea los **casos de uso**, pasándoles los adaptadores.
 4. Crea los **adaptadores de entrada**: las rutas de Express, pasándoles los casos de uso.
 5. **Arranca** el servidor.
+
+<Recorrido
+  titulo="main.ts arma el sistema de afuera hacia adentro y de vuelta"
+  cajas={[
+    { id: 'cfg', nombre: 'Configuración', color: 'gris', sub: 'leer y validar' },
+    { id: 'sal', nombre: 'Salida', color: 'azul', sub: 'adaptadores: repos, reloj' },
+    { id: 'cu', nombre: 'Casos de uso', color: 'lima', sub: 'reciben los adaptadores' },
+    { id: 'ent', nombre: 'Entrada', color: 'azul', sub: 'adaptadores: rutas' },
+    { id: 'srv', nombre: 'Servidor', color: 'rosa', sub: 'escuchando' },
+  ]}
+  pasos={[
+    { en: 'cfg', marca: '✓', texto: 'Lee y valida la configuración. Si falta algo, no arranca.' },
+    { en: 'sal', marca: 'new', texto: 'Crea la conexión, los repositorios, el reloj, el notificador y el cobrador.' },
+    { en: 'cu', marca: 'new', texto: 'Crea los casos de uso pasándoles esos adaptadores: <strong>inyección de dependencias a mano</strong>.' },
+    { en: 'ent', marca: 'new', texto: 'Crea las rutas pasándoles los casos de uso.' },
+    { en: 'srv', marca: ':3000', texto: 'Arranca. Main depende de todo y nadie depende de él: I = 1.' },
+  ]}
+/>
 
 ### Por qué está bien que conozca todo
 

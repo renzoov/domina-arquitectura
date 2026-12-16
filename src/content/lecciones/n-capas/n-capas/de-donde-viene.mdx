@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -49,6 +50,35 @@ Las capas aparecieron de a poco, empujadas por la tecnología:
 3. **Tres *tiers*:** las reglas se mueven a un servidor de aplicación en el medio. La pantalla solo muestra, el servidor del medio decide y la base de datos guarda. Una regla cambia en un solo lugar.
 
 Con la web, la pantalla pasó al navegador y el modelo de tres partes se volvió el estándar. De ahí salieron las **capas lógicas** que usan casi todos los sistemas de empresa: presentación, negocio y datos.
+
+<Pizarra
+  titulo="De una máquina a tres: cómo aparecieron las capas"
+  alto={300}
+  vistas={[
+    { id: 'uno', nombre: '1 · Una máquina', texto: 'La pantalla, las reglas y los datos en <strong>el mismo programa</strong>: la UI inteligente.' },
+    { id: 'dos', nombre: '2 · Cliente-servidor', texto: 'Los datos pasan a un servidor compartido, pero las reglas siguen <strong>en cada computadora</strong>: cambiar una regla es reinstalar en todas.' },
+    { id: 'tres', nombre: '3 · Tres tiers', texto: 'Las reglas se mudan a un servidor del medio: <strong>una regla cambia en un solo lugar</strong>. De aquí salen las capas lógicas: presentación, negocio y datos.' },
+  ]}
+  cajas={[
+    { id: 'm1', x: 250, y: 20, w: 300, h: 260, forma: 'grupo', nombre: 'Una computadora', color: 'gris', vistas: ['uno'] },
+    { id: 'a1', x: 325, y: 70, w: 150, h: 48, nombre: 'Pantalla', color: 'azul', vistas: ['uno'] }, { id: 'b1', x: 325, y: 140, w: 150, h: 48, nombre: 'Reglas', color: 'lima', vistas: ['uno'] }, { id: 'c1', x: 325, y: 210, w: 150, h: 48, nombre: 'Datos', color: 'rosa', vistas: ['uno'] },
+    { id: 'pc0', x: 20, y: 20, w: 170, h: 150, forma: 'grupo', nombre: 'PC 1', color: 'gris', vistas: ['dos'] }, { id: 'pa0', x: 30, y: 60, w: 150, h: 40, nombre: 'Pantalla', color: 'azul', vistas: ['dos'] }, { id: 'pr0', x: 30, y: 110, w: 150, h: 40, nombre: 'Reglas', color: 'lima', vistas: ['dos'] },
+    { id: 'pc1', x: 200, y: 20, w: 170, h: 150, forma: 'grupo', nombre: 'PC 2', color: 'gris', vistas: ['dos'] }, { id: 'pa1', x: 210, y: 60, w: 150, h: 40, nombre: 'Pantalla', color: 'azul', vistas: ['dos'] }, { id: 'pr1', x: 210, y: 110, w: 150, h: 40, nombre: 'Reglas', color: 'lima', vistas: ['dos'] },
+    { id: 'pc2', x: 380, y: 20, w: 170, h: 150, forma: 'grupo', nombre: 'PC 3', color: 'gris', vistas: ['dos'] }, { id: 'pa2', x: 390, y: 60, w: 150, h: 40, nombre: 'Pantalla', color: 'azul', vistas: ['dos'] }, { id: 'pr2', x: 390, y: 110, w: 150, h: 40, nombre: 'Reglas', color: 'lima', vistas: ['dos'] },
+    { id: 'db2', x: 600, y: 170, w: 170, h: 110, nombre: 'Servidor de datos', forma: 'cilindro', color: 'rosa', vistas: ['dos'] },
+    { id: 't1', x: 20, y: 100, w: 200, h: 100, forma: 'grupo', nombre: 'Navegador / PC', color: 'gris', vistas: ['tres'] },
+    { id: 'a3', x: 45, y: 140, w: 150, h: 48, nombre: 'Pantalla', color: 'azul', vistas: ['tres'] },
+    { id: 't2', x: 300, y: 100, w: 200, h: 100, forma: 'grupo', nombre: 'Servidor de aplicación', color: 'gris', vistas: ['tres'] },
+    { id: 'b3', x: 325, y: 140, w: 150, h: 48, nombre: 'Reglas', color: 'lima', vistas: ['tres'] },
+    { id: 'db3', x: 590, y: 95, w: 180, h: 110, nombre: 'Servidor de datos', forma: 'cilindro', color: 'rosa', vistas: ['tres'] },
+  ]}
+  flechas={[
+    { de: 'a1', a: 'b1', vistas: ['uno'] }, { de: 'b1', a: 'c1', vistas: ['uno'] },
+    { de: 'pr0', a: 'db2', tipo: 'datos', vistas: ['dos'] }, { de: 'pr1', a: 'db2', tipo: 'datos', vistas: ['dos'] }, { de: 'pr2', a: 'db2', tipo: 'datos', vistas: ['dos'] },
+    { de: 'a3', a: 'b3', tipo: 'datos', vistas: ['tres'] }, { de: 'b3', a: 'db3', tipo: 'datos', vistas: ['tres'] },
+  ]}
+  textos={[{ x: 290, y: 230, t: 'cambiar una regla = reinstalar en todas', mano: true, color: 'mal', ancla: 'middle', vistas: ['dos'] }]}
+/>
 
 ### Sin un inventor
 

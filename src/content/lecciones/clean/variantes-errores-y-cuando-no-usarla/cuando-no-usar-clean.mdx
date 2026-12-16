@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -39,7 +40,7 @@ Después de todo un tema sobre Clean, la tentación es usarlo en todo. Pero hay 
 
 Una lista de tareas: crear, listar, marcar como hecha, borrar. Sin reglas, salvo «el título no puede estar vacío».
 
-```text title="Sin Clean (4 archivos)"
+```arbol title="Sin Clean (4 archivos)"
 tareas/
   rutas.ts         las cuatro rutas, con validación de Zod
   repositorio.ts   las cuatro consultas con Drizzle
@@ -47,7 +48,7 @@ tareas/
   rutas.test.ts    pruebas de integración con Supertest
 ```
 
-```text title="Con Clean (15 archivos)"
+```arbol title="Con Clean (15 archivos)"
 dominio/
   tarea.ts  titulo.ts  errores.ts
 aplicacion/
@@ -61,6 +62,38 @@ pruebas/…
 ```
 
 Las dos funcionan igual. La segunda tiene casi **cuatro veces más archivos**, y cada caso de uso solo pasa datos al repositorio (sumidero). No hay reglas que proteger.
+
+<Pizarra
+  titulo="Un CRUD de tareas: 4 archivos o 15"
+  alto={250}
+  vistas={[
+    { id: 'sin', nombre: 'Sin Clean', texto: 'Cuatro archivos. Funciona igual y no hay reglas que proteger.' },
+    { id: 'con', nombre: 'Con Clean', texto: 'Casi <strong>cuatro veces más archivos</strong>, y cada caso de uso solo pasa datos al repositorio: un sumidero.' },
+  ]}
+  cajas={[
+    { id: 's1', x: 120, y: 60, w: 130, h: 56, nombre: 'rutas.ts', color: 'azul', vistas: ['sin'] },
+    { id: 's2', x: 270, y: 60, w: 130, h: 56, nombre: 'repositorio', color: 'rosa', vistas: ['sin'] },
+    { id: 's3', x: 420, y: 60, w: 130, h: 56, nombre: 'esquema.ts', color: 'rosa', vistas: ['sin'] },
+    { id: 's4', x: 570, y: 60, w: 130, h: 56, nombre: 'rutas.test', color: 'amarillo', vistas: ['sin'] },
+    { id: 'g1', x: 20, y: 20, w: 180, h: 210, forma: 'grupo', nombre: 'dominio/ · 3', color: 'naranja', vistas: ['con'] },
+    { id: 'g2', x: 215, y: 20, w: 200, h: 210, forma: 'grupo', nombre: 'aplicacion/ · 5', color: 'lima', vistas: ['con'] },
+    { id: 'g3', x: 430, y: 20, w: 220, h: 210, forma: 'grupo', nombre: 'adaptadores/ · 5', color: 'azul', vistas: ['con'] },
+    { id: 'g4', x: 665, y: 20, w: 120, h: 210, forma: 'grupo', nombre: 'resto · 2', color: 'rosa', vistas: ['con'] },
+  ]}
+  textos={[
+    { x: 400, y: 180, t: '4 archivos', mano: true, color: 'ok', ancla: 'middle', tam: 22, vistas: ['sin'] },
+    { x: 725, y: 130, t: 'main.ts', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+    { x: 725, y: 150, t: 'pruebas/', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+    { x: 110, y: 130, t: 'tarea · titulo', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+    { x: 110, y: 150, t: 'errores', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+    { x: 315, y: 120, t: 'puertos', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+    { x: 315, y: 140, t: 'crear · listar', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+    { x: 315, y: 160, t: 'completar · borrar', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+    { x: 540, y: 120, t: 'controlador', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+    { x: 540, y: 140, t: 'presentador', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+    { x: 540, y: 160, t: 'esquema · repo · traducir', ancla: 'middle', color: 'gris', tam: 12, vistas: ['con'] },
+  ]}
+/>
 
 ### Cuándo no usar Clean
 

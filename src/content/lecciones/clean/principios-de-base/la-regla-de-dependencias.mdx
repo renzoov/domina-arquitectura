@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import CirculosClean from '../../../../components/diagramas/CirculosClean.astro';
 
 ## El problema
 
@@ -41,6 +42,8 @@ La **regla de dependencias** es esa frase:
 > Las dependencias del código fuente solo pueden apuntar hacia adentro, hacia las políticas de más alto nivel.
 
 Resume lo esencial de los principios anteriores: dependencias hacia lo estable (SDP), lo estable abstracto (SAP) y sin ciclos (ADP, porque si todo apunta hacia adentro no puede haber vueltas).
+
+<CirculosClean titulo="La regla de dependencias: todo apunta hacia adentro" />
 
 ### Qué cuenta como dependencia
 

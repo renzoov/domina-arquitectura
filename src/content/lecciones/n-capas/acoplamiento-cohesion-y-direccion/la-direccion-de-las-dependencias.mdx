@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -51,6 +52,24 @@ Para cada flecha, pregunta: **¿quién debería sufrir los cambios del otro?**
 
 - Si las reglas del negocio importan Express, las reglas sufren cada cambio de Express. Mal: el *framework* cambia más seguido y por razones que no tienen nada que ver con los pedidos.
 - Si los *endpoints* de Express importan las reglas, los *endpoints* sufren los cambios de las reglas. Bien: es lógico que la web se adapte cuando el negocio cambia.
+
+<Pizarra
+  titulo="Encuentra la flecha que apunta al revés"
+  alto={300}
+  encontrar={{ pregunta: '¿Qué flecha hace que <strong>lo importante sufra por un detalle</strong>? Tócala.', bien: '', mal: '' }}
+  cajas={[
+    { id: 'end', x: 30, y: 30, w: 210, h: 64, nombre: 'Endpoints', sub: 'detalle web', color: 'azul' },
+    { id: 'reg', x: 300, y: 130, w: 210, h: 70, nombre: 'Reglas de Pedidos', sub: 'lo importante', color: 'lima', grueso: true },
+    { id: 'exp', x: 570, y: 30, w: 200, h: 64, nombre: 'Express', sub: 'framework', color: 'gris' },
+    { id: 'cor', x: 570, y: 210, w: 200, h: 64, nombre: 'Correos', sub: 'detalle', color: 'rosa' },
+  ]}
+  flechas={[
+    { de: 'end', a: 'reg', info: 'Bien: los endpoints se adaptan cuando el negocio cambia. Es lo esperable.' },
+    { de: 'end', a: 'exp', info: 'Bien: un detalle (los endpoints) depende de otro detalle (Express).' },
+    { de: 'reg', a: 'exp', correcta: true, info: 'Las reglas importan Express: <strong>cada cambio del framework obliga a tocar las reglas</strong>, por motivos que nada tienen que ver con los pedidos.' },
+    { de: 'cor', a: 'reg', info: 'Bien: el módulo de correos conoce las reglas para saber qué avisar; las reglas no saben que existen los correos.' },
+  ]}
+/>
 
 En la lección anterior lo viste con números: las dependencias apuntan hacia lo más estable. Aquí está la versión práctica:
 

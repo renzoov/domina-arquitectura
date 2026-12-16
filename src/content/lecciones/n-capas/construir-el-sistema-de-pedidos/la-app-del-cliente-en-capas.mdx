@@ -27,6 +27,7 @@ preguntas:
 
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -36,7 +37,7 @@ La API responde a las cuatro operaciones, pero el cliente todavía no tiene cóm
 
 La app en `web/` sigue las tres capas de la sección 6:
 
-```text title="web/src"
+```arbol title="web/src"
 api/            el único lugar con fetch
   pedidos.ts      crearPedido, cancelarPedido, verPedido, listarPedidos
   http.ts         la base: URL, encabezados, traducción de errores
@@ -47,6 +48,25 @@ servicios/      la lógica de la app, sin dibujar nada
 pantallas/      componentes que muestran
   Menu.tsx  Carrito.tsx  Pedido.tsx  MisPedidos.tsx
 ```
+
+<Recorrido
+  titulo="Tocar «Pedir» en la app, con el restaurante cerrado"
+  cajas={[
+    { id: 'pan', nombre: 'Carrito.tsx', color: 'azul', sub: 'pantalla' },
+    { id: 'ser', nombre: 'carrito.ts', color: 'lima', sub: 'servicio' },
+    { id: 'acc', nombre: 'api/pedidos.ts', color: 'rosa', sub: 'el único con fetch' },
+    { id: 'srv', nombre: 'API de Pedidos', color: 'naranja', sub: 'servidor' },
+  ]}
+  pasos={[
+    { en: 'pan', texto: 'El cliente toca <strong>Pedir</strong>. La pantalla llama a <code>hacerPedido()</code> y nada más.' },
+    { en: 'ser', marca: '✓ puedePedir', texto: 'El servicio comprueba <code>puedePedir</code> (hay platos, llega al mínimo): una copia amable de la regla.' },
+    { en: 'acc', texto: 'El acceso a la API arma el <code>fetch</code> a <code>POST /api/pedidos</code>.' },
+    { en: 'srv', ficha: 'error', marca: '422', texto: 'La API decide de verdad: el restaurante cerró hace un minuto. Responde <code>422</code>.' },
+    { en: 'acc', ficha: 'error', marca: 'con nombre', texto: 'El acceso convierte el 422 en un error con nombre: <code>RestauranteCerrado</code>.' },
+    { en: 'ser', ficha: 'error', texto: 'El servicio no vacía el carrito: el pedido no se hizo.' },
+    { en: 'pan', ficha: 'error', marca: 'mensaje', texto: 'La pantalla muestra «El restaurante está cerrado. Abre a las 19:00».' },
+  ]}
+/>
 
 ### Las cuatro funciones del núcleo
 

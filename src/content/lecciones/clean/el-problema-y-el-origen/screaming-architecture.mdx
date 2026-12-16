@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -43,6 +44,19 @@ En 2011, Robert C. Martin escribió *Screaming Architecture* con una comparació
 Con el software debería pasar lo mismo:
 
 > Al mirar la estructura de un proyecto, debería verse de qué trata el negocio, no qué *framework* usa.
+
+<Pizarra
+  titulo="¿Qué grita la estructura del proyecto?"
+  alto={215}
+  vistas={[
+    { id: 'fw', nombre: 'Grita el framework', texto: 'Lo primero que se ve es <strong>cómo está hecho</strong>: controladores, modelos, rutas. No dice de qué trata.' },
+    { id: 'neg', nombre: 'Grita el negocio', texto: 'Lo primero que se ve es <strong>qué hace</strong>: realizar, cancelar, ver y listar pedidos.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 220, y: 20, w: 360, h: 175, nombre: 'src/', lineas: ['controllers/', 'models/', 'routes/', 'middlewares/', 'express.config.ts'], color: 'gris', vistas: ['fw'] },
+    { id: 'b', x: 220, y: 20, w: 360, h: 175, nombre: 'src/casos-de-uso/', lineas: ['realizar-pedido/', 'cancelar-pedido/', 'ver-estado/', 'listar-pedidos/', '', 'express y drizzle viven afuera'], color: 'lima', grueso: true, vistas: ['neg'] },
+  ]}
+/>
 
 ### Qué debe gritar
 
@@ -64,12 +78,12 @@ Cuando la estructura grita los casos de uso:
 
 La misma API, gritando cosas distintas:
 
-```text title="Grita el framework"
+```arbol title="Grita el framework"
 src/
   controllers/   models/   routes/   middlewares/   services/
 ```
 
-```text title="Grita el negocio (Clean)"
+```arbol title="Grita el negocio (Clean)"
 src/
   aplicacion/
     realizar-pedido.ts

@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -38,6 +39,32 @@ Los errores que esas pruebas tendrían que haber detectado ahora los encuentran 
 ## La idea
 
 En la sección 7 viste que los servicios del negocio cuestan de probar, porque **importan la capa de datos**. Con el tiempo, esa incomodidad crece en dos direcciones:
+
+<Pizarra
+  titulo="Dos formas de probar un servicio que importa los datos"
+  alto={300}
+  vistas={[
+    { id: 'real', nombre: 'Con la base real', texto: 'Comprueba el comportamiento, pero cada prueba inserta, ejecuta y limpia: <strong>lenta</strong>, y falla según el orden si los datos se comparten.' },
+    { id: 'mock', nombre: 'Con vi.mock', texto: 'Rápida, pero simula <strong>un archivo concreto</strong>: si mueves o divides el repositorio, se rompe aunque la regla no cambió.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 20, y: 110, w: 170, h: 70, nombre: 'Prueba', color: 'naranja' },
+    { id: 's', x: 270, y: 110, w: 200, h: 70, nombre: 'realizarPedido', sub: 'servicio', color: 'lima' },
+    { id: 'r', x: 560, y: 20, w: 220, h: 70, nombre: 'pedidos.repositorio', sub: 'el archivo de verdad', color: 'rosa', vistas: ['real'] },
+    { id: 'pg', x: 590, y: 160, w: 160, h: 110, nombre: 'PostgreSQL', sub: 'insertar · limpiar', forma: 'cilindro', color: 'amarillo', vistas: ['real'] },
+    { id: 'm', x: 560, y: 110, w: 220, h: 70, nombre: 'vi.mock(ruta)', sub: 'imita ese archivo', color: 'gris', vistas: ['mock'] },
+  ]}
+  flechas={[
+    { de: 'p', a: 's' },
+    { de: 's', a: 'r', vistas: ['real'] },
+    { de: 'r', a: 'pg', tipo: 'datos', texto: 'segundos', vistas: ['real'] },
+    { de: 's', a: 'm', tipo: 'mal', vistas: ['mock'] },
+  ]}
+  textos={[
+    { x: 515, y: 98, t: 'atado a la ruta', color: 'mal', ancla: 'middle', vistas: ['mock'] },
+    { x: 245, y: 250, t: 'misma raíz: el negocio depende de los datos', mano: true, color: 'amarillo', ancla: 'middle' },
+  ]}
+/>
 
 ### Lentas: probar con la base real
 

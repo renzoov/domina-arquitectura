@@ -1,0 +1,72 @@
+---
+// Las tres capas de N-capas (boceto A): bandas apiladas que terminan en PostgreSQL, flechas que bajan
+// (dependencias) y, a la derecha, los archivos del proyecto. `resaltar` apaga las demás capas.
+type Capa = 'presentacion' | 'negocio' | 'datos' | 'base';
+interface Props { resaltar?: Capa; archivos?: boolean; titulo?: string }
+const { resaltar, archivos = true, titulo = 'Las tres capas de N-capas' } = Astro.props;
+
+const CAPAS: { id: Capa; n: string; c: string; sub: string; arch: string }[] = [
+  { id: 'presentacion', n: 'Presentación', c: 'var(--azul)', sub: 'recibe la petición y responde', arch: 'presentacion/pedidos.rutas.ts' },
+  { id: 'negocio', n: 'Negocio', c: 'var(--lima)', sub: 'aplica las reglas', arch: 'negocio/pedidos.servicio.ts' },
+  { id: 'datos', n: 'Datos', c: 'var(--rosa)', sub: 'guarda y busca', arch: 'datos/pedidos.repositorio.ts' },
+];
+const uid = 'cn' + Math.random().toString(36).slice(2, 7);
+const X = 30, ANCHO = 400, ALTO = 82, G = 34;
+const W = archivos ? 800 : 460, H = 450;
+const yb = 24 + 3 * (ALTO + G) - 8;
+const apagado = (id: Capa) => (resaltar && resaltar !== id ? 'apagado' : '');
+---
+
+<figure class="diagrama">
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <span class="solo-lector" id={`${uid}-d`}>Tres capas apiladas. Presentación recibe la petición y responde; usa a Negocio, que aplica las reglas; Negocio usa a Datos, que guarda y busca en PostgreSQL. Las flechas de dependencia solo bajan.</span>
+    <svg viewBox={`0 0 ${W} ${H}`} style={`min-width:${archivos ? 620 : 340}px`} role="img" aria-labelledby={`${uid}-t ${uid}-d`}>
+      <defs>
+        <marker id={`${uid}-punta`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--texto)" /></marker>
+      </defs>
+
+      {CAPAS.map((k, i) => {
+        const y = 24 + i * (ALTO + G);
+        return (
+          <g class={apagado(k.id)} style={`--k:${k.c}`}>
+            <rect class="banda" x={X} y={y} width={ANCHO} height={ALTO} rx="10" />
+            <text class="nom" x={X + 22} y={y + 38}>{k.n}</text>
+            <text class="sub" x={X + 22} y={y + 60}>{k.sub}</text>
+            {archivos && <>
+              <line class="guia" x1={X + ANCHO + 12} y1={y + ALTO / 2} x2={X + ANCHO + 40} y2={y + ALTO / 2} />
+              <text class="arch" x={X + ANCHO + 50} y={y + ALTO / 2 + 4}>{k.arch}</text>
+            </>}
+          </g>
+        );
+      })}
+      {[0, 1, 2].map((i) => {
+        const y = 24 + i * (ALTO + G) + ALTO;
+        return <line class="flecha" x1={X + ANCHO / 2} y1={y + 4} x2={X + ANCHO / 2} y2={i < 2 ? y + G - 6 : yb - 4} marker-end={`url(#${uid}-punta)`} />;
+      })}
+
+      <g class={apagado('base')} style="--k:var(--amarillo)">
+        <path class="cil" d={`M ${X + ANCHO / 2 - 80} ${yb + 10} v 44 a 80 10 0 0 0 160 0 v -44`} />
+        <ellipse class="cil-tapa" cx={X + ANCHO / 2} cy={yb + 10} rx="80" ry="10" />
+        <text class="nom" x={X + ANCHO / 2} y={yb + 46} text-anchor="middle" style="font-size:18px">PostgreSQL</text>
+      </g>
+      <text class="regla" x={archivos ? X + ANCHO + 50 : X + ANCHO / 2 + 100} y={yb + 30}>cada capa solo conoce</text>
+      <text class="regla" x={archivos ? X + ANCHO + 50 : X + ANCHO / 2 + 100} y={yb + 50}>a la de abajo</text>
+    </svg>
+  </div>
+  {Astro.slots.has('default') && <figcaption><slot /></figcaption>}
+</figure>
+
+<style>
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .banda { fill: color-mix(in srgb, var(--k) 16%, var(--superficie)); stroke: var(--k); stroke-width: 2.5; }
+  .nom { font: 700 21px var(--fuente-titulo); fill: var(--k); }
+  .sub { font-size: 13px; fill: var(--texto-2); }
+  .guia { stroke: var(--k); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .arch { font: 600 12.5px var(--fuente-mono); fill: var(--c-tipo); }
+  .flecha { stroke: var(--texto); stroke-width: 2.4; }
+  .cil { fill: color-mix(in srgb, var(--k) 14%, var(--superficie)); stroke: var(--k); stroke-width: 2.5; }
+  .cil-tapa { fill: color-mix(in srgb, var(--k) 24%, var(--superficie)); stroke: var(--k); stroke-width: 2.5; }
+  .regla { font: 700 15px var(--fuente-titulo); fill: var(--amarillo); }
+  .apagado { opacity: .3; }
+</style>

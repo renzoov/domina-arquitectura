@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -42,6 +43,32 @@ Esta lección es el mapa para que eso no pase.
 - Cada **tema** es una arquitectura: N-capas, Clean, Hexagonal… hasta Microservicios, más un **ramal opcional** de arquitectura frontend.
 - Cada tema se divide en **secciones**, y cada sección en **lecciones** cortas, de cinco a diez minutos.
 - Los temas van **en orden**: cada uno rehace el sistema de pedidos con su arquitectura y se apoya en lo que viste antes. Si ya conoces una arquitectura, puedes saltar al tema siguiente, pero lo normal es avanzar uno tras otro.
+
+<Pizarra
+  titulo="Cómo se organiza la web: temas, secciones y lecciones"
+  alto={400}
+  cajas={[
+    { id: 'tema', x: 20, y: 150, w: 170, h: 70, nombre: 'Tema', sub: 'una arquitectura', color: 'naranja', grueso: true },
+    { id: 's1', x: 250, y: 80, w: 170, h: 56, nombre: 'Sección 1', color: 'azul' },
+    { id: 's2', x: 250, y: 158, w: 170, h: 56, nombre: 'Sección 2', color: 'azul' },
+    { id: 's3', x: 250, y: 236, w: 170, h: 56, nombre: 'Sección 3 …', color: 'azul' },
+    { id: 'lec', x: 480, y: 10, w: 300, h: 380, forma: 'grupo', nombre: 'Una lección', sub: 'de 5 a 10 minutos', color: 'lima' },
+    { id: 'b1', x: 500, y: 60, w: 260, h: 36, nombre: 'El problema', color: 'rosa' },
+    { id: 'b2', x: 500, y: 104, w: 260, h: 36, nombre: 'La idea', color: 'azul' },
+    { id: 'b3', x: 500, y: 148, w: 260, h: 36, nombre: 'En el código', color: 'lima' },
+    { id: 'b4', x: 500, y: 192, w: 260, h: 36, nombre: 'En el frontend', color: 'amarillo' },
+    { id: 'b5', x: 500, y: 236, w: 260, h: 36, nombre: 'Ojo con esto', color: 'naranja' },
+    { id: 'b6', x: 500, y: 280, w: 260, h: 36, nombre: 'En resumen', color: 'rosa' },
+    { id: 'b7', x: 500, y: 336, w: 260, h: 36, nombre: 'Ponte a prueba', color: 'ok' },
+  ]}
+  flechas={[
+    { de: 'tema', a: 's1' }, { de: 'tema', a: 's2' }, { de: 'tema', a: 's3' },
+    { desde: [424, 186], hasta: [478, 186] },
+  ]}
+  textos={[{ x: 105, y: 260, t: 'en orden, uno tras otro', mano: true, color: 'amarillo', ancla: 'middle' }]}
+>
+  Todas las lecciones siguen el mismo orden de bloques, para que siempre sepas qué viene.
+</Pizarra>
 
 ### Cómo moverte
 

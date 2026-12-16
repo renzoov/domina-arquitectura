@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -36,6 +37,29 @@ Las piezas por separado se entienden: controlador, caso de uso, entidad, puerto,
 ## La idea
 
 El cliente toca «Cancelar» en el pedido `p-81`.
+
+<Recorrido
+  titulo="Cancelar el pedido p-81, de punta a punta"
+  cajas={[
+    { id: 'app', nombre: 'App (React)', color: 'gris', sub: 'afuera' },
+    { id: 'ex', nombre: 'Express', color: 'rosa', sub: 'framework' },
+    { id: 'ctl', nombre: 'Controlador', color: 'azul', sub: 'adaptador' },
+    { id: 'cu', nombre: 'CancelarPedido', color: 'lima', sub: 'caso de uso' },
+    { id: 'ent', nombre: 'Pedido', color: 'naranja', sub: 'entidad' },
+    { id: 'gw', nombre: 'Gateways', color: 'azul', sub: 'repositorio · notificador' },
+  ]}
+  pasos={[
+    { en: 'app', texto: 'El cliente toca «Cancelar»: <code>DELETE /api/pedidos/p-81</code>.' },
+    { en: 'ex', texto: 'Express enruta y autentica.' },
+    { en: 'ctl', marca: 'req → petición', texto: 'El controlador arma <code>{ pedidoId, clienteId }</code>.' },
+    { en: 'cu', texto: 'El caso de uso orquesta: pide el pedido por su puerto.' },
+    { en: 'gw', ficha: 'respuesta', marca: '→ Pedido', texto: 'El repositorio consulta con Drizzle y convierte la fila en entidad.' },
+    { en: 'ent', marca: '✓ regla', texto: '<code>pedido.cancelar()</code> aplica la regla de cocina. Si falla, lanza <code>NoSePuedeCancelar</code> y Express responde 409.' },
+    { en: 'gw', marca: 'guardar', texto: 'Se guarda el cambio y se avisa al restaurante, siempre por puertos.' },
+    { en: 'ctl', ficha: 'respuesta', marca: '204', texto: 'El caso de uso termina sin devolver nada; el controlador responde <code>204</code>.' },
+    { en: 'app', ficha: 'respuesta', texto: 'La app actualiza la pantalla.' },
+  ]}
+/>
 
 ### Ida
 

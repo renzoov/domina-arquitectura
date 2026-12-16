@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -42,6 +43,20 @@ Cada capa valida **lo que le corresponde**, una sola vez:
 | **Presentación** | La **forma** de lo que llega | `cantidad` es un entero positivo | `400`, con los campos mal escritos |
 | **Negocio** | Las **reglas** | El restaurante está abierto | Error del negocio → `422` |
 | **Base de datos** | La **integridad** | El restaurante existe; nada obligatorio es nulo | Error inesperado → `500` |
+
+<Pizarra
+  titulo="Tres redes, cada una atrapa lo suyo"
+  alto={228}
+  pista="Toca cada red para ver qué atrapa y qué responde."
+  cajas={[
+    { id: 'pet', x: 20, y: 60, w: 130, h: 60, nombre: 'Petición', color: 'naranja' },
+    { id: 'r1', x: 200, y: 30, w: 170, h: 150, nombre: 'Presentación', sub: 'la forma', lineas: ['cantidad entera', 'hay platos', '→ 400'], color: 'azul', info: '<strong>Presentación:</strong> valida la <strong>forma</strong> con Zod. Si falla, <code>400</code> con los campos mal escritos.' },
+    { id: 'r2', x: 410, y: 30, w: 170, h: 150, nombre: 'Negocio', sub: 'las reglas', lineas: ['está abierto', 'llega al mínimo', '→ 422'], color: 'lima', info: '<strong>Negocio:</strong> valida las <strong>reglas</strong>. Si una dice que no, error del negocio → <code>422</code>.' },
+    { id: 'r3', x: 620, y: 30, w: 160, h: 150, nombre: 'Base de datos', sub: 'la integridad', lineas: ['not null', 'claves foráneas', 'check', '→ 500'], color: 'rosa', info: '<strong>Base de datos:</strong> la última red. Si se activa, alguien de arriba dejó pasar algo: es un error inesperado, <code>500</code>.' },
+  ]}
+  flechas={[{ de: 'pet', a: 'r1', tipo: 'datos' }, { de: 'r1', a: 'r2', tipo: 'datos' }, { de: 'r2', a: 'r3', tipo: 'datos' }]}
+  textos={[{ x: 400, y: 214, t: 'cada capa valida lo suyo, una sola vez', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### La base de datos como red de seguridad
 

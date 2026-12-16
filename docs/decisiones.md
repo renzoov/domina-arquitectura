@@ -72,6 +72,8 @@ Desde ahora, este documento es la referencia. El documento de `ideas/` queda com
 
 - **Solo TypeScript en la v1.** La pestaña de C# llega junto con la versión en C# de los proyectos.
 - **Dominio en español** con las convenciones de TypeScript: `Pedido`, `realizarPedido()`, `PedidoRealizado`, `RepositorioDePedidos`. Lo que nadie traduce se queda en inglés: *handler*, DTO, *middleware*, *endpoint*.
+- **Moneda: dólares (2026-12-16).** Los montos se guardan como enteros en centavos y se muestran como `US$ 45.90` (con punto decimal), igual en las lecciones, los proyectos y la app. Se eligió por ser neutral para toda Latinoamérica.
+- **Los precios nunca vienen del cliente.** La petición trae qué platos y cuántos; el precio sale del menú del restaurante guardado en la base.
 - La primera aparición de cada término enlaza al **glosario bilingüe** (por ejemplo, "agregado / *aggregate*").
 - **De dónde sale el código:**
   - El código del sistema de pedidos **se extrae del proyecto** al compilar, por regiones marcadas en comentarios (`// #region realizar-pedido`). La lección nunca muestra algo que no existe o no compila.
@@ -125,6 +127,11 @@ Reglas:
 - **Un mismo lenguaje visual en toda la web, basado en C4** (que se enseña en la ruta 1): las mismas formas para sistema, contenedor y componente, y flechas distintas para "depende de" y "envía datos a".
 - Diagramas en **SVG hecho a mano como componentes Astro** (no imágenes exportadas ni Mermaid).
 - Animaciones con **GSAP y línea de tiempo**, con controles para **reproducir, pausar y avanzar paso a paso**. Solo donde una animación explica más que un diagrama fijo.
+- **Estilos elegidos (2026-12-16)**, sobre los bocetos de `docs/bocetos/diagramas/`:
+  - **Círculos de Clean: A.** Anillos de color con el nombre sobre el arco, flechas hacia adentro y, al lado, qué va en cada anillo con ejemplos del sistema de pedidos. Colores fijos: entidades naranja, casos de uso lima, adaptadores azul, frameworks rosa.
+  - **Capas de N-capas: A.** Bandas apiladas que terminan en PostgreSQL, flechas que bajan y los archivos del proyecto al lado. Colores fijos: presentación azul, negocio lima, datos rosa, base de datos amarillo.
+  - **Reproductor de animaciones: B.** Lista de pasos a la izquierda (se puede tocar cualquiera y se lee como resumen), diagrama a la derecha y botones de anterior, reproducir/pausar y siguiente. Con «reducir movimiento» cada paso aparece sin transición.
+  - **Toda lección lleva al menos un diagrama en «La idea».**
 - **Animación central:** el mismo sistema evolucionando (espagueti → capas → módulos → microservicios), mostrando qué gana y qué cuesta cada paso.
 
 ## Diseño

@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -49,6 +50,24 @@ Para TypeScript, la herramienta es **dependency-cruiser**: lee todos los *import
 4. **Sin ciclos:** ningún módulo depende de sí mismo dando la vuelta.
 
 Fíjate en lo que **no** hay: una regla que impida al negocio importar los datos. En N-capas, esa flecha está permitida. En Clean, será la primera regla que agregues.
+
+<Pizarra
+  titulo="¿Qué import haría fallar la prueba de arquitectura?"
+  alto={320}
+  encontrar={{ pregunta: 'Toca el <strong>import</strong> que dependency-cruiser rechaza en N-capas.', bien: '', mal: '' }}
+  cajas={[
+    { id: 'pre', x: 100, y: 20, w: 340, h: 70, nombre: 'presentacion/', color: 'azul' },
+    { id: 'neg', x: 100, y: 130, w: 340, h: 70, nombre: 'negocio/', color: 'lima' },
+    { id: 'dat', x: 100, y: 240, w: 340, h: 70, nombre: 'datos/', color: 'rosa' },
+    { id: 'com', x: 600, y: 20, w: 180, h: 290, nombre: 'compartido/', sub: 'abierta', color: 'amarillo' },
+  ]}
+  flechas={[
+    { de: 'pre', a: 'neg', info: 'Permitido: la presentación usa el negocio.' },
+    { de: 'neg', a: 'dat', info: 'Permitido <strong>en N-capas</strong>: el negocio importa los datos. En Clean será la primera regla que agregues.' },
+    { desde: [98, 55], hasta: [98, 275], curva: 70, correcta: true, info: 'La presentación importa los datos y <strong>se salta el negocio</strong>. Regla «presentacion-no-toca-datos»: las capas son cerradas.' },
+    { desde: [442, 165], hasta: [596, 165], info: 'Permitido: compartido es la capa abierta.' },
+  ]}
+/>
 
 ### Por qué escribir el porqué
 

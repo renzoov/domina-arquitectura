@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -48,6 +49,25 @@ En TypeScript, lo más parecido es:
 - **Dependencias explícitas:** de qué otros componentes depende.
 - **Un límite que se respeta:** lo de adentro no se usa desde afuera.
 
+<Pizarra
+  titulo="Un componente: lo de adentro no se usa desde afuera"
+  alto={290}
+  encontrar={{ pregunta: 'Toca el <strong>import</strong> que rompe el límite del componente.', bien: '', mal: '' }}
+  cajas={[
+    { id: 'g', x: 330, y: 20, w: 450, h: 250, forma: 'grupo', nombre: '@pedidos/dominio', color: 'naranja' },
+    { id: 'idx', x: 350, y: 110, w: 150, h: 70, nombre: 'index.ts', sub: 'interfaz pública', color: 'naranja', grueso: true },
+    { id: 'p', x: 590, y: 50, w: 170, h: 56, nombre: 'pedido.ts', color: 'gris' },
+    { id: 'r', x: 590, y: 190, w: 170, h: 56, nombre: 'reglas/total.ts', color: 'gris' },
+    { id: 'u', x: 20, y: 110, w: 200, h: 70, nombre: 'aplicacion', sub: 'usa el dominio', color: 'lima' },
+  ]}
+  flechas={[
+    { de: 'u', a: 'idx', info: 'Bien: entra por la puerta, <code>import { Pedido } from "@pedidos/dominio"</code>.' },
+    { de: 'idx', a: 'p', info: 'Interno: el índice reexporta lo público.' },
+    { de: 'idx', a: 'r', info: 'Interno: el índice reexporta lo público.' },
+    { desde: [222, 160], hasta: [588, 225], correcta: true, curva: 50, info: 'Esa: importa un archivo <strong>interno</strong> (<code>@pedidos/dominio/src/reglas/total</code>) y se salta la interfaz pública.' },
+  ]}
+/>
+
 ### No confundir
 
 | Palabra | Qué es |
@@ -64,7 +84,7 @@ No. Varios componentes pueden **vivir en el mismo programa** y desplegarse junto
 
 El proyecto de Clean, con el núcleo como paquete propio:
 
-```text title="Componentes del proyecto"
+```arbol title="Componentes del proyecto"
 packages/
   pedidos-dominio/       entidades y reglas (sin dependencias)
   pedidos-aplicacion/    casos de uso y puertos (depende de dominio)

@@ -35,6 +35,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -56,6 +57,26 @@ Hay listas con decenas de atributos. Estos ocho son los que más vas a usar en e
 | **Seguridad** | Que solo pase lo que tiene que pasar, solo a quien corresponde | ¿Puede un cliente ver o cancelar el pedido de otro? |
 | **Costo** | Cuánto cuesta construirlo y tenerlo encendido | ¿Cuánto pago al mes de servidores con 200 pedidos al día? |
 | **Desplegabilidad** | Qué tan fácil, seguido y seguro es publicar una versión nueva | ¿Puedo publicar un arreglo un martes a mediodía sin miedo? |
+
+<Pizarra
+  titulo="Los ocho atributos de calidad del curso"
+  alto={300}
+  pista="Toca un atributo para ver su pregunta en el sistema de pedidos. Las flechas punteadas unen parejas que se confunden."
+  cajas={[
+    { id: 'man', x: 20, y: 30, w: 175, h: 76, nombre: 'Mantenibilidad', sub: 'entender y cambiar', color: 'azul', info: '<strong>Mantenibilidad:</strong> ¿cuánto tardo en agregar un tipo de cupón nuevo?' },
+    { id: 'test', x: 215, y: 30, w: 175, h: 76, nombre: 'Testabilidad', sub: 'probar, y rápido', color: 'azul', info: '<strong>Testabilidad:</strong> ¿puedo probar la regla del mínimo de compra sin base de datos?' },
+    { id: 'esc', x: 410, y: 30, w: 175, h: 76, nombre: 'Escalabilidad', sub: 'aguantar más carga', color: 'lima', info: '<strong>Escalabilidad:</strong> ¿qué pasa a la hora del almuerzo, con diez veces más pedidos?' },
+    { id: 'ren', x: 605, y: 30, w: 175, h: 76, nombre: 'Rendimiento', sub: 'qué tan rápido responde', color: 'lima', info: '<strong>Rendimiento:</strong> ¿cuánto tarda en confirmar <em>un</em> pedido?' },
+    { id: 'disp', x: 20, y: 190, w: 175, h: 76, nombre: 'Disponibilidad', sub: 'que esté funcionando', color: 'rosa', info: '<strong>Disponibilidad:</strong> ¿se puede pedir si se cae un servidor o la base de datos?' },
+    { id: 'seg', x: 215, y: 190, w: 175, h: 76, nombre: 'Seguridad', sub: 'solo a quien corresponde', color: 'rosa', info: '<strong>Seguridad:</strong> ¿puede un cliente ver o cancelar el pedido de otro?' },
+    { id: 'cost', x: 410, y: 190, w: 175, h: 76, nombre: 'Costo', sub: 'construirlo y tenerlo', color: 'amarillo', info: '<strong>Costo:</strong> ¿cuánto pago al mes de servidores con 200 pedidos al día?' },
+    { id: 'desp', x: 605, y: 190, w: 175, h: 76, nombre: 'Desplegabilidad', sub: 'publicar sin miedo', color: 'amarillo', info: '<strong>Desplegabilidad:</strong> ¿puedo publicar un arreglo un martes a mediodía sin miedo?' },
+  ]}
+  flechas={[
+    { de: 'man', a: 'test', tipo: 'datos', doble: true, curva: -40, texto: 'van juntas' },
+    { de: 'esc', a: 'ren', tipo: 'mal', doble: true, curva: -40, texto: 'se confunden' },
+  ]}
+/>
 
 ### Parejas que se confunden
 

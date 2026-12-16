@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -41,6 +42,30 @@ Cada capa puede ser de dos tipos:
 
 - **Cerrada:** **no se puede saltar**. Para llegar a la capa de abajo hay que pasar por ella.
 - **Abierta:** **se puede saltar**. Las capas de arriba pueden ir directo a la de abajo.
+
+<Pizarra
+  titulo="Capas cerradas, una capa abierta por regla y saltos caso por caso"
+  alto={320}
+  vistas={[
+    { id: 'cer', nombre: 'Todas cerradas', texto: 'Cada capa solo conoce a la de abajo: <strong>un solo camino</strong>. Si cambian los datos, la presentación ni se entera.' },
+    { id: 'com', nombre: 'Servicios compartidos', texto: 'Una capa <strong>abierta por regla escrita</strong>, al costado: registro de errores, configuración, reloj. Cualquier capa la usa sin atravesar a las otras.' },
+    { id: 'sal', nombre: 'Saltos caso por caso', texto: '«Esta vez no hace falta pasar por el negocio». Cada salto parece inofensivo; juntos <strong>borran las capas</strong>.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 150, y: 20, w: 350, h: 70, nombre: 'Presentación', sub: 'cerrada', color: 'azul' },
+    { id: 'n', x: 150, y: 125, w: 350, h: 70, nombre: 'Negocio', sub: 'cerrada', color: 'lima' },
+    { id: 'd', x: 150, y: 230, w: 350, h: 70, nombre: 'Datos', sub: 'cerrada', color: 'rosa' },
+    { id: 's', x: 590, y: 20, w: 190, h: 280, nombre: 'Servicios compartidos', sub: 'abierta', lineas: ['registro', 'configuración', 'reloj', 'formato'], color: 'amarillo', vistas: ['com'] },
+  ]}
+  flechas={[
+    { de: 'p', a: 'n' }, { de: 'n', a: 'd' },
+    { desde: [502, 55], hasta: [586, 55], color: 'amarillo', vistas: ['com'] },
+    { desde: [502, 160], hasta: [586, 160], color: 'amarillo', vistas: ['com'] },
+    { desde: [502, 265], hasta: [586, 265], color: 'amarillo', vistas: ['com'] },
+    { desde: [470, 92], hasta: [470, 226], tipo: 'mal', curva: -80, texto: '«solo esta vez»', vistas: ['sal'] },
+    { desde: [180, 92], hasta: [180, 226], tipo: 'mal', curva: 80, texto: '«es más rápido»', vistas: ['sal'] },
+  ]}
+/>
 
 ### Por qué cerrarlas
 

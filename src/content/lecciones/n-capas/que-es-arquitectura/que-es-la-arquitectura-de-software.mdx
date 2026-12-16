@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -75,6 +76,30 @@ Cuando alguien describe la arquitectura de un sistema, suele hablar de cuatro co
 - **Sus características:** lo que el sistema tiene que lograr además de funcionar (que aguante la hora del almuerzo, que sea fácil de probar…). Las verás en la próxima sección como *atributos de calidad*.
 - **Sus decisiones:** las reglas que todos siguen ("la pantalla nunca habla directo con la base de datos").
 - **Sus principios:** las guías para decidir lo que no está escrito ("ante la duda, preferimos lo simple").
+
+<Pizarra
+  titulo="Las cuatro cosas que describen una arquitectura"
+  alto={330}
+  cajas={[
+    { id: 'centro', x: 290, y: 125, w: 220, h: 80, nombre: 'La arquitectura', sub: 'del sistema de pedidos', color: 'naranja', grueso: true },
+    { id: 'est', x: 20, y: 25, w: 230, h: 76, nombre: 'Estructura', sub: 'lo que se ve en el diagrama', color: 'azul', info: '<strong>Estructura:</strong> en qué partes se divide. En el sistema de pedidos: tres capas (presentación, negocio, datos) dentro de un solo programa, más la app del cliente.' },
+    { id: 'car', x: 550, y: 25, w: 230, h: 76, nombre: 'Características', sub: 'qué tiene que lograr', color: 'lima', info: '<strong>Características:</strong> lo que el sistema tiene que lograr además de funcionar. Por ejemplo, aguantar la hora del almuerzo y que las reglas sean fáciles de probar.' },
+    { id: 'dec', x: 20, y: 230, w: 230, h: 76, nombre: 'Decisiones', sub: 'reglas que todos siguen', color: 'rosa', info: '<strong>Decisiones:</strong> reglas que nadie se salta. Por ejemplo: «la pantalla nunca habla directo con la base de datos» o «los precios salen del menú, nunca del cliente».' },
+    { id: 'pri', x: 550, y: 230, w: 230, h: 76, nombre: 'Principios', sub: 'guías para lo no escrito', color: 'amarillo', info: '<strong>Principios:</strong> guías para decidir lo que no está escrito. Por ejemplo: «ante la duda, preferimos lo simple».' },
+  ]}
+  flechas={[
+    { de: 'est', a: 'centro', sinPunta: true },
+    { de: 'car', a: 'centro', sinPunta: true, tipo: 'datos' },
+    { de: 'dec', a: 'centro', sinPunta: true, tipo: 'datos' },
+    { de: 'pri', a: 'centro', sinPunta: true, tipo: 'datos' },
+  ]}
+  textos={[
+    { x: 400, y: 30, t: 'lo que se ve', mano: true, color: 'azul', ancla: 'middle' },
+    { x: 400, y: 260, t: 'el porqué', mano: true, color: 'lima', ancla: 'middle' },
+  ]}
+>
+  La estructura es lo que se dibuja; **las otras tres explican por qué** el dibujo tiene esa forma.
+</Pizarra>
 
 La estructura es lo que se ve en un diagrama. Las otras tres son las que explican **por qué** el diagrama tiene esa forma.
 

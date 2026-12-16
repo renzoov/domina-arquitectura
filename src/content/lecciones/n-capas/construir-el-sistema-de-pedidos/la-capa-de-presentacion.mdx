@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -40,6 +41,38 @@ La presentación de la API tiene tres piezas:
 1. **Rutas (*endpoints*):** una por operación. Cada una lee la petición, la traduce a datos simples, llama al negocio y responde.
 2. **Manejador de errores:** un solo lugar que convierte los errores del negocio en respuestas HTTP.
 3. **El arranque (`servidor.ts`):** crea la app de Express, registra las rutas y el manejador, y escucha en un puerto.
+
+<Pizarra
+  titulo="Hasta dónde llega cada petición y qué responde"
+  alto={300}
+  vistas={[
+    { id: 'ok', nombre: 'Todo bien', texto: 'Pasa la forma, pasan las reglas y se guarda: <strong>201</strong>.' },
+    { id: 'forma', nombre: 'JSON mal formado', texto: 'Zod la frena <strong>en la ruta</strong>: el negocio ni se entera. El manejador responde <strong>400</strong>.' },
+    { id: 'regla', nombre: 'Restaurante cerrado', texto: 'Pasa la forma, pero el negocio lanza <code>RestauranteCerrado</code>. El manejador lo traduce a <strong>422</strong>.' },
+    { id: 'nada', nombre: 'No existe', texto: 'El negocio lanza <code>RestauranteNoEncontrado</code>: <strong>404</strong>.' },
+  ]}
+  cajas={[
+    { id: 'pet', x: 10, y: 30, w: 130, h: 60, nombre: 'Petición', sub: 'POST /pedidos', color: 'naranja' },
+    { id: 'ruta', x: 190, y: 30, w: 170, h: 60, nombre: 'Ruta + Zod', sub: 'valida la forma', color: 'azul' },
+    { id: 'neg', x: 410, y: 30, w: 170, h: 60, nombre: 'Negocio', sub: 'aplica las reglas', color: 'lima' },
+    { id: 'dat', x: 630, y: 30, w: 150, h: 60, nombre: 'Datos', sub: 'guarda', color: 'rosa' },
+    { id: 'man', x: 190, y: 190, w: 280, h: 70, nombre: 'Manejador de errores', sub: 'un solo lugar traduce a HTTP', color: 'azul', grueso: true },
+    { id: 'r201', x: 560, y: 190, w: 200, h: 70, nombre: '201 Created', color: 'ok', vistas: ['ok'] },
+    { id: 'r400', x: 560, y: 190, w: 200, h: 70, nombre: '400 Bad Request', color: 'mal', vistas: ['forma'] },
+    { id: 'r422', x: 560, y: 190, w: 200, h: 70, nombre: '422 Unprocessable', color: 'mal', vistas: ['regla'] },
+    { id: 'r404', x: 560, y: 190, w: 200, h: 70, nombre: '404 Not Found', color: 'mal', vistas: ['nada'] },
+  ]}
+  flechas={[
+    { de: 'pet', a: 'ruta', tipo: 'datos' },
+    { de: 'ruta', a: 'neg', tipo: 'datos', vistas: ['ok', 'regla', 'nada'] },
+    { de: 'neg', a: 'dat', tipo: 'datos', vistas: ['ok'] },
+    { desde: [705, 92], hasta: [705, 186], tipo: 'datos', color: 'ok', vistas: ['ok'] },
+    { de: 'ruta', a: 'man', tipo: 'mal', texto: 'ZodError', vistas: ['forma'] },
+    { de: 'neg', a: 'man', tipo: 'mal', texto: 'RestauranteCerrado', vistas: ['regla'] },
+    { de: 'neg', a: 'man', tipo: 'mal', texto: 'NoEncontrado', vistas: ['nada'] },
+    { de: 'man', a: 'r400', tipo: 'mal', vistas: ['forma'] }, { de: 'man', a: 'r422', tipo: 'mal', vistas: ['regla'] }, { de: 'man', a: 'r404', tipo: 'mal', vistas: ['nada'] },
+  ]}
+/>
 
 ### Validar la forma, no las reglas
 

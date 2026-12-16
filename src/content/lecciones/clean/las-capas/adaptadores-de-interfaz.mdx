@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -44,6 +45,26 @@ El tercer círculo son los **adaptadores de interfaz**. Su trabajo es **converti
 | **Controlador** | De afuera hacia adentro | Toma `req`, arma `{ pedidoId, clienteId }` y llama a `CancelarPedido` |
 | **Presentador** | De adentro hacia afuera | Toma el resultado del caso de uso y arma lo que se mostrará (JSON, textos, formatos) |
 | ***Gateway*** | De adentro hacia afuera (salida) | Implementa `RepositorioDePedidos` con Drizzle, o `Notificador` con el proveedor de SMS |
+
+<Recorrido
+  titulo="Los tres adaptadores en una cancelación"
+  cajas={[
+    { id: 'ctl', nombre: 'Controlador', color: 'azul', sub: 'req → datos simples' },
+    { id: 'cu', nombre: 'CancelarPedido', color: 'lima', sub: 'caso de uso' },
+    { id: 'gw', nombre: 'Gateway', color: 'azul', sub: 'RepositorioDrizzle' },
+    { id: 'pre', nombre: 'Presentador', color: 'azul', sub: 'resultado → JSON' },
+  ]}
+  base="PostgreSQL"
+  pasos={[
+    { en: 'ctl', marca: '{ pedidoId }', texto: 'El <strong>controlador</strong> toma <code>req</code> y arma <code>{ pedidoId, clienteId }</code>. Nada de Express pasa más adentro.' },
+    { en: 'cu', texto: 'El caso de uso pide el pedido a su puerto, sin saber que detrás hay Drizzle.' },
+    { en: 'gw', texto: 'El <strong>gateway</strong> implementa el puerto: traduce a SQL.' },
+    { en: 'base', texto: 'PostgreSQL devuelve la fila.' },
+    { en: 'gw', ficha: 'respuesta', marca: '→ Pedido', texto: 'El gateway convierte la fila en la entidad <code>Pedido</code>.' },
+    { en: 'cu', ficha: 'respuesta', marca: '✓', texto: 'La entidad aplica su regla y el caso de uso guarda el cambio.' },
+    { en: 'pre', ficha: 'respuesta', marca: 'JSON', texto: 'El <strong>presentador</strong> arma lo que se mostrará: JSON, textos, formatos.' },
+  ]}
+/>
 
 ### Lo que saben y lo que no
 

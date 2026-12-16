@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -47,6 +48,22 @@ Casi nunca por una decisión. Por atajos cómodos:
 - **Transacciones que viajan:** el servicio recibe `tx` para que dos repositorios compartan la transacción.
 - **Validaciones del framework:** el esquema de Zod de la ruta se reusa como tipo de la entidad.
 - **Objetos de la petición:** una regla recibe `req.user` porque «ya estaba ahí».
+
+<Pizarra
+  titulo="Los atajos que atan las reglas a las librerías"
+  alto={330}
+  pista="Toca cada atajo para ver por dónde se cuela."
+  cajas={[
+    { id: 'dom', x: 280, y: 110, w: 240, h: 110, nombre: 'Reglas del negocio', sub: 'deberían hablar solo del negocio', color: 'lima', grueso: true },
+    { id: 'orm', x: 20, y: 20, w: 200, h: 64, nombre: 'Drizzle', sub: 'typeof pedidos.$inferSelect', color: 'rosa', info: '<strong>Tipos generados:</strong> la entidad es el tipo de la tabla. Si cambia una columna, cambian las reglas.' },
+    { id: 'tx', x: 20, y: 240, w: 200, h: 64, nombre: 'Transacción', sub: 'tx viaja por el servicio', color: 'rosa', info: '<strong>Transacciones que viajan:</strong> el servicio recibe <code>tx</code> del ORM para coordinar repositorios.' },
+    { id: 'zod', x: 580, y: 20, w: 200, h: 64, nombre: 'Zod', sub: 'esquema de la ruta', color: 'azul', info: '<strong>Validaciones del framework:</strong> el esquema de la ruta se reusa como tipo de la entidad.' },
+    { id: 'req', x: 580, y: 240, w: 200, h: 64, nombre: 'Express', sub: 'req.user', color: 'azul', info: '<strong>Objetos de la petición:</strong> una regla recibe <code>req.user</code> porque «ya estaba ahí».' },
+  ]}
+  flechas={[
+    { de: 'dom', a: 'orm', tipo: 'mal' }, { de: 'dom', a: 'tx', tipo: 'mal' }, { de: 'dom', a: 'zod', tipo: 'mal' }, { de: 'dom', a: 'req', tipo: 'mal' },
+  ]}
+/>
 
 ### Por qué en N-capas es tan fácil
 

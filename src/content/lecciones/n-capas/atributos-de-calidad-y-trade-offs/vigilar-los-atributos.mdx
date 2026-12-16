@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -43,6 +44,26 @@ Los atributos de calidad **se degradan solos** si nadie los mira. La solución e
 
 - **Métricas en producción:** medir el sistema real mientras lo usan los clientes. Tiempo de respuesta (p95), errores por minuto, cuánto tiempo estuvo caído. Con una alarma cuando se pasa del límite del escenario.
 - **Funciones de aptitud** (*fitness functions*): comprobaciones automáticas, casi siempre en la integración continua, que dicen si el código **sigue cumpliendo** un atributo. El nombre viene de la idea de que la arquitectura *evoluciona*, y estas funciones dicen si sigue siendo «apta».
+
+<Recorrido
+  titulo="Una máquina vigila los atributos"
+  cajas={[
+    { id: 'eq', nombre: 'El equipo', color: 'naranja', sub: 'escribe un cambio' },
+    { id: 'ci', nombre: 'Integración', color: 'azul', sub: 'continua · aptitud' },
+    { id: 'prod', nombre: 'Producción', color: 'lima', sub: 'métricas reales' },
+  ]}
+  pasos={[
+    { en: 'eq', texto: 'Alguien agrega una consulta que salta las capas «porque es más rápida».' },
+    { en: 'ci', ficha: 'error', marca: '✗ arquitectura', texto: 'La integración continua corre las <strong>funciones de aptitud</strong>: la prueba de arquitectura falla y el cambio no pasa.' },
+    { en: 'eq', texto: 'Se arregla: la consulta va por el repositorio, como el resto.' },
+    { en: 'ci', marca: '✓ todo pasa', texto: 'Ahora todas las comprobaciones pasan y el cambio se publica.' },
+    { en: 'prod', ficha: 'respuesta', marca: 'p95 1,2 s', texto: 'En producción, las <strong>métricas</strong> miran el sistema real: tiempo de respuesta, errores, caídas.' },
+    { en: 'prod', ficha: 'error', marca: '⚠ p95 3 s', texto: 'Un viernes el p95 sube a 3 segundos: se pasó del escenario.' },
+    { en: 'eq', ficha: 'error', texto: 'La <strong>alarma</strong> avisa al equipo antes de que lo noten los clientes.' },
+  ]}
+>
+  Dos redes: las funciones de aptitud atajan el problema **antes** de publicar; las métricas, **después**.
+</Recorrido>
 
 ### Ejemplos para el sistema de pedidos
 

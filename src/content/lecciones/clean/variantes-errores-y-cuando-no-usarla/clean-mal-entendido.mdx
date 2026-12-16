@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -53,6 +54,26 @@ El error más común al adoptar Clean es **copiar la forma sin la idea**: las ca
 | Reglas en los controladores o en el SQL | El centro no es el centro |
 | El dominio importa el ORM o el *framework* | No hay regla de dependencias |
 | Nadie puede probar una regla sin base de datos | El beneficio principal no existe |
+
+<Pizarra
+  titulo="La forma de Clean sin la idea"
+  alto={280}
+  vistas={[
+    { id: 'mal', nombre: 'Solo la forma', texto: 'Las carpetas existen, pero la entidad es solo campos y la regla quedó en el controlador y en el SQL.' },
+    { id: 'bien', nombre: 'Con la idea', texto: 'La regla vive en la entidad; el controlador solo traduce y el repositorio solo guarda.' },
+  ]}
+  cajas={[
+    { id: 'c', x: 20, y: 40, w: 220, h: 90, nombre: 'Controlador', color: 'azul' },
+    { id: 'e', x: 290, y: 40, w: 220, h: 90, nombre: 'Pedido', color: 'naranja' },
+    { id: 'r', x: 560, y: 40, w: 220, h: 90, nombre: 'Repositorio', color: 'azul' },
+    { id: 'm1', x: 20, y: 160, w: 220, h: 56, nombre: 'if (estado === 1)', sub: 'la regla, aquí', color: 'mal', vistas: ['mal'] },
+    { id: 'm2', x: 290, y: 160, w: 220, h: 56, nombre: 'id · estado · total', sub: 'solo campos', color: 'gris', vistas: ['mal'] },
+    { id: 'm3', x: 560, y: 160, w: 220, h: 56, nombre: "where estado = 'p'", sub: 'y aquí otra vez', color: 'mal', vistas: ['mal'] },
+    { id: 'b1', x: 20, y: 160, w: 220, h: 56, nombre: 'traduce', sub: 'req → petición', color: 'ok', vistas: ['bien'] },
+    { id: 'b2', x: 290, y: 160, w: 220, h: 56, nombre: 'cancelar()', sub: 'la regla, aquí', color: 'ok', vistas: ['bien'] },
+    { id: 'b3', x: 560, y: 160, w: 220, h: 56, nombre: 'guarda', sub: 'sin reglas', color: 'ok', vistas: ['bien'] },
+  ]}
+/>
 
 ### Por qué pasa
 

@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -52,6 +53,56 @@ Casi nunca por incompetencia. Se llega por **fuerzas muy normales**:
 - **Éxito:** el sistema funciona y vende, así que crece más rápido de lo que se ordena.
 
 Cada atajo es **razonable por separado**. El problema es la suma, que nadie paga.
+
+<Pizarra
+  titulo="Los mismos módulos: en una bola de barro y con una estructura"
+  alto={360}
+  vistas={[
+    { id: 'barro', nombre: 'Bola de barro', texto: 'Cualquiera depende de cualquiera, hay ciclos y un <code>utils</code> que lo sabe todo. <strong>Nadie puede dibujarlo en una pizarra</strong> sin que parezca esto.' },
+    { id: 'orden', nombre: 'Con estructura', texto: 'Las mismas partes, con reglas: las flechas van <strong>en una sola dirección</strong> y no hay ciclos. Un cambio tiene un alcance que se puede predecir.' },
+  ]}
+  cajas={[
+    { id: 'bped', x: 340, y: 20, w: 130, h: 54, nombre: 'Pedidos', color: 'gris', vistas: ['barro'] },
+    { id: 'bpag', x: 590, y: 90, w: 130, h: 54, nombre: 'Pagos', color: 'gris', vistas: ['barro'] },
+    { id: 'bcoc', x: 600, y: 230, w: 130, h: 54, nombre: 'Cocina', color: 'gris', vistas: ['barro'] },
+    { id: 'brep', x: 360, y: 290, w: 130, h: 54, nombre: 'Reportes', color: 'gris', vistas: ['barro'] },
+    { id: 'bmen', x: 100, y: 240, w: 130, h: 54, nombre: 'Menú', color: 'gris', vistas: ['barro'] },
+    { id: 'bcli', x: 80, y: 80, w: 130, h: 54, nombre: 'Clientes', color: 'gris', vistas: ['barro'] },
+    { id: 'but', x: 350, y: 155, w: 130, h: 54, nombre: 'utils', color: 'mal', vistas: ['barro'] },
+    { id: 'oped', x: 40, y: 40, w: 150, h: 54, nombre: 'Pedidos', color: 'naranja', vistas: ['orden'] },
+    { id: 'opag', x: 230, y: 40, w: 150, h: 54, nombre: 'Pagos', color: 'lima', vistas: ['orden'] },
+    { id: 'ococ', x: 420, y: 40, w: 150, h: 54, nombre: 'Cocina', color: 'amarillo', vistas: ['orden'] },
+    { id: 'orep', x: 610, y: 40, w: 150, h: 54, nombre: 'Reportes', color: 'rosa', vistas: ['orden'] },
+    { id: 'omen', x: 140, y: 160, w: 150, h: 54, nombre: 'Menú', color: 'azul', vistas: ['orden'] },
+    { id: 'ocli', x: 470, y: 160, w: 150, h: 54, nombre: 'Clientes', color: 'azul', vistas: ['orden'] },
+    { id: 'out', x: 300, y: 270, w: 150, h: 54, nombre: 'utils', color: 'gris', vistas: ['orden'] },
+  ]}
+  flechas={[
+    { de: 'bped', a: 'bpag', color: 'mal', curva: -18, vistas: ['barro'] },
+    { de: 'bpag', a: 'bped', color: 'gris', curva: 18, vistas: ['barro'] },
+    { de: 'bped', a: 'but', color: 'gris', curva: -18, vistas: ['barro'] },
+    { de: 'but', a: 'bped', color: 'mal', curva: 18, vistas: ['barro'] },
+    { de: 'bcoc', a: 'but', color: 'gris', curva: -18, vistas: ['barro'] },
+    { de: 'brep', a: 'bped', color: 'gris', curva: 18, vistas: ['barro'] },
+    { de: 'brep', a: 'bpag', color: 'mal', curva: -18, vistas: ['barro'] },
+    { de: 'brep', a: 'bcoc', color: 'gris', curva: 18, vistas: ['barro'] },
+    { de: 'bmen', a: 'bped', color: 'gris', curva: -18, vistas: ['barro'] },
+    { de: 'bped', a: 'bmen', color: 'mal', curva: 18, vistas: ['barro'] },
+    { de: 'bcli', a: 'but', color: 'gris', curva: -18, vistas: ['barro'] },
+    { de: 'but', a: 'brep', color: 'gris', curva: 18, vistas: ['barro'] },
+    { de: 'bcoc', a: 'bpag', color: 'mal', curva: -18, vistas: ['barro'] },
+    { de: 'bmen', a: 'bcli', color: 'gris', curva: 18, vistas: ['barro'] },
+    { de: 'bcli', a: 'brep', color: 'gris', curva: -18, vistas: ['barro'] },
+    { de: 'but', a: 'bcoc', color: 'mal', curva: 18, vistas: ['barro'] },
+    { de: 'oped', a: 'omen', vistas: ['orden'] },
+    { de: 'oped', a: 'ocli', vistas: ['orden'] },
+    { de: 'ococ', a: 'ocli', vistas: ['orden'] },
+    { de: 'opag', a: 'ocli', vistas: ['orden'] },
+    { de: 'orep', a: 'ocli', vistas: ['orden'] },
+    { de: 'omen', a: 'out', vistas: ['orden'] },
+    { de: 'ocli', a: 'out', vistas: ['orden'] },
+  ]}
+/>
 
 ### Cómo se nota
 

@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -43,6 +44,21 @@ Las entidades y los *value objects* son lo **más fácil de probar** del sistema
 - **Transiciones:** las permitidas funcionan; las prohibidas lanzan el error correcto.
 - **Cálculos:** el total es la suma de las líneas; `Dinero.por` multiplica bien.
 - **Casos límite:** cantidad 1 y 50 (los bordes), un pedido con una sola línea.
+
+<Pizarra
+  titulo="Qué probar en Pedido"
+  alto={260}
+  pista="Toca cada grupo de pruebas para ver un ejemplo."
+  cajas={[
+    { id: 'p', x: 300, y: 90, w: 200, h: 80, nombre: 'Pedido', sub: 'y Dinero', color: 'naranja', grueso: true },
+    { id: 'a', x: 20, y: 20, w: 220, h: 60, nombre: 'Invariantes', color: 'lima', info: 'Crear un pedido sin platos <strong>lanza</strong> el error. <code>Dinero</code> no acepta negativos.' },
+    { id: 'b', x: 560, y: 20, w: 220, h: 60, nombre: 'Transiciones', color: 'lima', info: 'Cancelar desde pendiente funciona; desde en cocina lanza <code>NoSePuedeCancelar</code>.' },
+    { id: 'c', x: 20, y: 180, w: 220, h: 60, nombre: 'Cálculos', color: 'lima', info: 'El total es la suma de las líneas; <code>Dinero.por</code> multiplica bien.' },
+    { id: 'd', x: 560, y: 180, w: 220, h: 60, nombre: 'Casos límite', color: 'lima', info: 'Cantidad 1 y 50 (los bordes); un pedido con una sola línea.' },
+  ]}
+  flechas={[{ de: 'a', a: 'p' }, { de: 'b', a: 'p' }, { de: 'c', a: 'p' }, { de: 'd', a: 'p' }]}
+  textos={[{ x: 400, y: 215, t: 'sin base, sin servidor: milisegundos', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### Qué no hace falta probar
 

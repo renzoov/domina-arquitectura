@@ -28,6 +28,8 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import CirculosClean from '../../../../components/diagramas/CirculosClean.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -36,6 +38,25 @@ En N-capas, el `Pedido` era un tipo con campos, y las reglas vivían en `pedidos
 ## La idea
 
 En Clean, el centro son las **entidades**: los objetos que guardan las **reglas críticas del negocio**.
+
+<CirculosClean resaltar="entidades" leyenda={false} titulo="El centro: las entidades" />
+
+La entidad `Pedido` cuida su propio ciclo de vida. Toca un estado:
+
+<Pizarra
+  titulo="El ciclo de vida que guarda la entidad Pedido"
+  alto={200}
+  pista="Toca un estado para ver qué permite la entidad."
+  cajas={[
+    { id: 'p', x: 10, y: 30, w: 170, h: 60, nombre: 'pendiente', color: 'naranja', info: '<strong>pendiente:</strong> se puede cancelar o pasar a cocina.' },
+    { id: 'k', x: 215, y: 30, w: 170, h: 60, nombre: 'en cocina', color: 'naranja', info: '<strong>en cocina:</strong> ya no se cancela. Solo puede pasar a en camino.' },
+    { id: 'c', x: 420, y: 30, w: 170, h: 60, nombre: 'en camino', color: 'naranja', info: '<strong>en camino:</strong> solo puede pasar a entregado.' },
+    { id: 'e', x: 625, y: 30, w: 165, h: 60, nombre: 'entregado', color: 'ok', info: '<strong>entregado:</strong> final. Saltarse un paso (pendiente → entregado) lanza un error.' },
+    { id: 'x', x: 10, y: 130, w: 170, h: 56, nombre: 'cancelado', color: 'mal', info: '<strong>cancelado:</strong> solo desde pendiente.' },
+  ]}
+  flechas={[{ de: 'p', a: 'k' }, { de: 'k', a: 'c' }, { de: 'c', a: 'e' }, { de: 'p', a: 'x', color: 'mal' }]}
+  textos={[{ x: 470, y: 160, t: 'sin saltarse pasos', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### Reglas críticas del negocio
 

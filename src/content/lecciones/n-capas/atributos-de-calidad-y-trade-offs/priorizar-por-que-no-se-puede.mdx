@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -54,6 +55,21 @@ Con unas cuantas comparaciones así aparece el orden real. Para la plataforma en
 3. **Costo:** el presupuesto del primer año es chico.
 4. Disponibilidad: importa, pero diez minutos de caída al mes se toleran.
 5. Escalabilidad: hoy no; revisar al llegar a 2000 pedidos al día.
+
+<Pizarra
+  titulo="El orden de los atributos para el primer año"
+  alto={330}
+  pista="Toca un atributo para ver por qué está en ese lugar."
+  cajas={[
+    { id: 'manda', x: 20, y: 10, w: 520, h: 214, forma: 'grupo', nombre: 'Los que mandan', color: 'naranja' },
+    { id: 'a1', x: 40, y: 44, w: 480, h: 50, nombre: '1 · Fiabilidad del pago', color: 'naranja', grueso: true, info: 'Nunca cobrar dos veces ni perder un pedido pagado. Un error aquí espanta clientes para siempre.' },
+    { id: 'a2', x: 40, y: 104, w: 440, h: 50, nombre: '2 · Mantenibilidad de las reglas', color: 'lima', info: 'El negocio está aprendiendo: las reglas cambian cada semana.' },
+    { id: 'a3', x: 40, y: 164, w: 400, h: 50, nombre: '3 · Costo', color: 'amarillo', info: 'El presupuesto del primer año es chico.' },
+    { id: 'a4', x: 40, y: 236, w: 360, h: 40, nombre: '4 · Disponibilidad', color: 'gris', info: 'Importa, pero diez minutos de caída al mes se toleran.' },
+    { id: 'a5', x: 40, y: 282, w: 320, h: 40, nombre: '5 · Escalabilidad', color: 'gris', info: 'Hoy no hace falta. Se revisa al llegar a 2000 pedidos al día.' },
+    { id: 'n', x: 580, y: 60, w: 200, h: 140, forma: 'nota', color: 'amarillo', nombre: '¿Cuál gana?', lineas: ['cuando dos chocan,', 'gana el de arriba', 'y queda escrito'] },
+  ]}
+/>
 
 ### Pocos y claros
 

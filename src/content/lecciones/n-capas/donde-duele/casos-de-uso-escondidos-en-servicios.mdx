@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -40,6 +41,30 @@ Tiene 2000 líneas. Tres personas lo tocan cada semana y sus cambios chocan. Alg
 Un **caso de uso** es una operación que el sistema ofrece a alguien: *el cliente hace un pedido*, *el cliente cancela un pedido*, *el restaurante marca un pedido como listo*. Juntos describen **qué hace el sistema**, visto desde afuera.
 
 En N-capas, los casos de uso existen, pero **no tienen un lugar propio**: viven como métodos dentro de servicios organizados **por entidad**. `PedidosServicio` junta todo lo que tiene que ver con pedidos. Y como casi todo en una plataforma de pedidos tiene que ver con pedidos, el servicio se come el sistema.
+
+<Pizarra
+  titulo="Servicio por entidad o un archivo por caso de uso"
+  alto={330}
+  vistas={[
+    { id: 'ent', nombre: 'Por entidad (N-capas)', texto: 'Todo lo de pedidos en un solo archivo: <strong>importa todos los repositorios</strong> aunque cada método use dos.' },
+    { id: 'cu', nombre: 'Por caso de uso', texto: 'Cada operación en su lugar, con <strong>solo lo que necesita</strong>. Se ve de un vistazo qué hace el sistema.' },
+  ]}
+  cajas={[
+    { id: 'serv', x: 30, y: 40, w: 330, h: 230, nombre: 'PedidosServicio.ts', lineas: ['realizar()', 'cancelar()', 'marcarListo()', 'reembolsar()', 'programar()', 'aplicarCupon()', '… 1.400 líneas'], color: 'lima', vistas: ['ent'], grueso: true },
+    { id: 'repos', x: 470, y: 90, w: 290, h: 130, nombre: '12 repositorios', sub: 'pedidos · pagos · cupones · …', color: 'rosa', vistas: ['ent'] },
+    { id: 'c1', x: 30, y: 20, w: 230, h: 60, nombre: 'RealizarPedido', color: 'lima', vistas: ['cu'] },
+    { id: 'c2', x: 30, y: 95, w: 230, h: 60, nombre: 'CancelarPedido', color: 'lima', vistas: ['cu'] },
+    { id: 'c3', x: 30, y: 170, w: 230, h: 60, nombre: 'MarcarListo', color: 'lima', vistas: ['cu'] },
+    { id: 'c4', x: 30, y: 245, w: 230, h: 60, nombre: 'Reembolsar', color: 'lima', vistas: ['cu'] },
+    { id: 'rp', x: 500, y: 60, w: 210, h: 56, nombre: 'pedidos', color: 'rosa', vistas: ['cu'] },
+    { id: 'rg', x: 500, y: 210, w: 210, h: 56, nombre: 'pagos', color: 'rosa', vistas: ['cu'] },
+  ]}
+  flechas={[
+    { de: 'serv', a: 'repos', texto: 'importa todo', vistas: ['ent'] },
+    { de: 'c1', a: 'rp', vistas: ['cu'] }, { de: 'c2', a: 'rp', vistas: ['cu'] }, { de: 'c3', a: 'rp', vistas: ['cu'] },
+    { de: 'c4', a: 'rg', vistas: ['cu'] },
+  ]}
+/>
 
 ### Cómo se nota
 
@@ -78,7 +103,7 @@ export async function generarResumenSemanal(restauranteId: string) { /* … */ }
 
 Los casos de uso con su propio lugar, como en Clean:
 
-```text title="api/src/casos-de-uso/"
+```arbol title="api/src/casos-de-uso/"
 realizar-pedido.ts
 cancelar-pedido.ts
 aplicar-cupon.ts

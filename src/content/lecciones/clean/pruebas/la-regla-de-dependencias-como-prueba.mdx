@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -44,6 +45,25 @@ Como en N-capas, la regla se escribe como **prueba de arquitectura** con depende
 3. **Sin infraestructura en el centro:** ni `dominio/` ni `aplicacion/` importan `express`, `drizzle-orm`, `pg`, `zod` ni el SDK de pagos.
 4. **Nada importa `main.ts`.**
 5. **Sin ciclos**, en ningún lado.
+
+<Pizarra
+  titulo="¿Qué import rechaza la prueba de arquitectura de Clean?"
+  alto={300}
+  encontrar={{ pregunta: 'Toca el <strong>import</strong> que rompe una regla.', bien: '', mal: '' }}
+  cajas={[
+    { id: 'main', x: 20, y: 20, w: 170, h: 60, nombre: 'main.ts', color: 'rosa' },
+    { id: 'ad', x: 20, y: 180, w: 170, h: 70, nombre: 'adaptadores/', color: 'azul' },
+    { id: 'ap', x: 310, y: 100, w: 180, h: 70, nombre: 'aplicacion/', color: 'lima' },
+    { id: 'do', x: 310, y: 220, w: 180, h: 60, nombre: 'dominio/', color: 'naranja' },
+    { id: 'dz', x: 600, y: 100, w: 180, h: 70, nombre: 'drizzle-orm', sub: 'librería', color: 'gris' },
+  ]}
+  flechas={[
+    { de: 'main', a: 'ad', info: 'Permitido: main conoce todo.' },
+    { de: 'ad', a: 'ap', info: 'Permitido: los adaptadores apuntan hacia adentro.' },
+    { de: 'ap', a: 'do', info: 'Permitido: la aplicación solo conoce al dominio.' },
+    { de: 'ap', a: 'dz', correcta: true, tipo: 'mal', info: 'Esa: <strong>sin infraestructura en el centro</strong>. La aplicación no puede importar <code>drizzle-orm</code>.' },
+  ]}
+/>
 
 ### Comparado con N-capas
 

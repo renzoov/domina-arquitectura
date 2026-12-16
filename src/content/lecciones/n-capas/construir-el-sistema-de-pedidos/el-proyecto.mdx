@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -37,7 +38,7 @@ Hasta ahora viste trozos de código sueltos. Para construir el núcleo de Pedido
 
 El proyecto es un **monorepo**: un solo repositorio con varios paquetes, manejados con **pnpm workspaces**.
 
-```text title="proyectos/01-fundamentos-n-capas/final"
+```arbol title="proyectos/01-fundamentos-n-capas/final"
 api/                    la API de Pedidos (Node + Express)
   src/
     presentacion/       endpoints
@@ -54,6 +55,30 @@ packages/
 docker-compose.yml      PostgreSQL para desarrollar
 pnpm-workspace.yaml
 ```
+
+<Pizarra
+  titulo="El monorepo del sistema de pedidos"
+  alto={360}
+  pista="Toca cada carpeta para ver qué guarda."
+  cajas={[
+    { id: 'repo', x: 10, y: 10, w: 600, h: 340, forma: 'grupo', nombre: 'monorepo (pnpm workspaces)', color: 'gris' },
+    { id: 'web', x: 30, y: 50, w: 230, h: 280, forma: 'grupo', nombre: 'web/', sub: 'React + Vite', color: 'naranja' },
+    { id: 'pan', x: 50, y: 110, w: 190, h: 50, nombre: 'pantallas/', color: 'azul', info: '<strong>web/src/pantallas:</strong> los componentes que muestran: Menú, Carrito, Pedido, Mis pedidos.' },
+    { id: 'ser', x: 50, y: 180, w: 190, h: 50, nombre: 'servicios/', color: 'lima', info: '<strong>web/src/servicios:</strong> la lógica de la app sin dibujar nada: el carrito, hacer el pedido.' },
+    { id: 'acc', x: 50, y: 250, w: 190, h: 50, nombre: 'api/', color: 'rosa', info: '<strong>web/src/api:</strong> el único lugar con <code>fetch</code>.' },
+    { id: 'api', x: 300, y: 50, w: 290, h: 280, forma: 'grupo', nombre: 'api/', sub: 'Node + Express', color: 'azul' },
+    { id: 'pre', x: 320, y: 110, w: 170, h: 50, nombre: 'presentacion/', color: 'azul', info: '<strong>api/src/presentacion:</strong> los endpoints, la validación de la forma y el manejador de errores.' },
+    { id: 'neg', x: 320, y: 180, w: 170, h: 50, nombre: 'negocio/', color: 'lima', info: '<strong>api/src/negocio:</strong> las reglas puras, los errores del negocio y los servicios.' },
+    { id: 'dat', x: 320, y: 250, w: 170, h: 50, nombre: 'datos/', color: 'rosa', info: '<strong>api/src/datos:</strong> el esquema de Drizzle y los repositorios.' },
+    { id: 'com', x: 505, y: 110, w: 72, h: 120, nombre: 'comp.', sub: 'abierta', color: 'amarillo', info: '<strong>api/src/compartido:</strong> configuración, reloj y registro. La capa abierta que cualquiera puede usar.' },
+    { id: 'pg', x: 640, y: 210, w: 140, h: 110, nombre: 'PostgreSQL', sub: 'Docker Compose', forma: 'cilindro', color: 'amarillo', info: '<strong>PostgreSQL</strong> corre en un contenedor: <code>docker compose up</code> lo levanta para desarrollar.' },
+  ]}
+  flechas={[
+    { de: 'pan', a: 'ser' }, { de: 'ser', a: 'acc' }, { de: 'pre', a: 'neg' }, { de: 'neg', a: 'dat' },
+    { desde: [242, 275], hasta: [318, 140], tipo: 'datos', texto: 'HTTP' },
+    { de: 'dat', a: 'pg', tipo: 'datos', texto: 'SQL' },
+  ]}
+/>
 
 ### Las decisiones de esta estructura
 

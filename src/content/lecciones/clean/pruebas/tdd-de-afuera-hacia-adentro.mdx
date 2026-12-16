@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -43,6 +44,23 @@ Hasta ahora, en este tema escribiste el código y después las pruebas. Funciona
 3. **Refactorizar:** mejora el código con la prueba como red.
 
 Steve Freeman y Nat Pryce, en *Growing Object-Oriented Software, Guided by Tests*, describieron cómo hacerlo **de afuera hacia adentro**: empezar por el comportamiento que ve el usuario e ir descubriendo, hacia adentro, qué piezas hacen falta.
+
+<Recorrido
+  titulo="De afuera hacia adentro: la prueba descubre las piezas"
+  cajas={[
+    { id: 't', nombre: 'Prueba', color: 'amarillo', sub: 'del caso de uso · primero' },
+    { id: 'cu', nombre: 'Caso de uso', color: 'lima', sub: 'aparece después' },
+    { id: 'pu', nombre: 'Puertos', color: 'azul', sub: 'solo lo que usa' },
+    { id: 'en', nombre: 'Entidad', color: 'naranja', sub: 'reglas' },
+  ]}
+  pasos={[
+    { en: 't', ficha: 'error', marca: 'rojo', texto: '<strong>Rojo:</strong> la prueba pide <code>CancelarPedido</code> con un modelo de petición. Falla: no existe.' },
+    { en: 'cu', marca: 'esqueleto', texto: 'Se crea el caso de uso. La prueba obliga a decidir qué <strong>recibe</strong>.' },
+    { en: 'pu', marca: 'buscar · guardar', texto: 'Necesita buscar y guardar: nacen los puertos, con <strong>solo</strong> esos métodos.' },
+    { en: 'en', marca: 'cancelar()', texto: 'La regla de cocina pide un método en la entidad, con su propia prueba.' },
+    { en: 't', ficha: 'respuesta', marca: 'verde', texto: '<strong>Verde:</strong> pasa con lo mínimo. Después, <strong>refactorizar</strong> con la prueba como red.' },
+  ]}
+/>
 
 ### Por qué encaja con Clean
 

@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -52,6 +53,33 @@ Con **serverless** (en particular, funciones como servicio), no administras serv
 
 - **Gana:** pagas casi nada cuando no hay tráfico, y escala solo si llega mucho. Para tareas sueltas (redimensionar la foto de un plato, mandar un correo) es muy cómodo.
 - **Paga:** el **arranque en frío** (la primera petición tras un rato sin uso tarda más), la **dependencia del proveedor**, límites de tiempo por ejecución y una depuración más difícil.
+
+<Pizarra
+  titulo="Tres formas de poner a correr el mismo programa"
+  alto={300}
+  vistas={[
+    { id: 'srv', nombre: 'Servidor propio', texto: 'Instalas Node y el programa en una máquina que <strong>siempre está encendida</strong>, y la pagas siempre.' },
+    { id: 'cont', nombre: 'Contenedores', texto: 'Cada pieza va en una <strong>imagen</strong> con todo lo que necesita. Corre igual en tu computadora y en producción.' },
+    { id: 'sls', nombre: 'Serverless', texto: 'Subes <strong>funciones</strong>; el proveedor las ejecuta cuando llega una petición y cobra por uso. La primera tras un rato tarda más (arranque en frío).' },
+  ]}
+  cajas={[
+    { id: 'maq', x: 40, y: 20, w: 720, h: 260, forma: 'grupo', nombre: 'Una máquina', color: 'gris', vistas: ['srv', 'cont'] },
+    { id: 'node', x: 80, y: 70, w: 300, h: 180, forma: 'grupo', nombre: 'Node 24 instalado a mano', color: 'gris', vistas: ['srv'] },
+    { id: 'prog', x: 110, y: 130, w: 240, h: 70, nombre: 'pedidos-api', color: 'azul', vistas: ['srv'] },
+    { id: 'pg', x: 470, y: 100, w: 200, h: 110, nombre: 'PostgreSQL', forma: 'cilindro', color: 'amarillo', vistas: ['srv'] },
+    { id: 'c1', x: 70, y: 80, w: 200, h: 150, nombre: 'contenedor', sub: 'api + Node + librerías', color: 'azul', vistas: ['cont'] },
+    { id: 'c2', x: 300, y: 80, w: 200, h: 150, nombre: 'contenedor', sub: 'web (React)', color: 'naranja', vistas: ['cont'] },
+    { id: 'c3', x: 530, y: 80, w: 200, h: 150, nombre: 'contenedor', sub: 'postgres:17', color: 'amarillo', vistas: ['cont'] },
+    { id: 'nube', x: 40, y: 20, w: 720, h: 260, forma: 'grupo', nombre: 'El proveedor (no ves máquinas)', color: 'lima', vistas: ['sls'] },
+    { id: 'f1', x: 90, y: 90, w: 180, h: 60, nombre: 'hacerPedido()', color: 'lima', vistas: ['sls'] },
+    { id: 'f2', x: 310, y: 90, w: 180, h: 60, nombre: 'cancelar()', color: 'lima', vistas: ['sls'] },
+    { id: 'f3', x: 530, y: 90, w: 180, h: 60, nombre: 'redimensionarFoto()', color: 'lima', vistas: ['sls'] },
+  ]}
+  textos={[
+    { x: 400, y: 260, t: 'docker compose up', color: 'amarillo', ancla: 'middle', mano: true, vistas: ['cont'] },
+    { x: 400, y: 220, t: 'se encienden al llegar una petición · pagas por uso', color: 'amarillo', ancla: 'middle', mano: true, vistas: ['sls'] },
+  ]}
+/>
 
 ### No son arquitecturas
 

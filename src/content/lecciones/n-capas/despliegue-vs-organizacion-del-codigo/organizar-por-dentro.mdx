@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -39,11 +40,42 @@ Parece una decisión pequeña, pero marca cuántos lugares vas a tocar en cada c
 
 Hay dos maneras básicas de repartir el código en el primer nivel.
 
+<Pizarra
+  titulo="Particionado técnico y por dominio, con un cambio en Pedidos"
+  alto={340}
+  vistas={[
+    { id: 'tec', nombre: 'Técnico (por tipo)', texto: 'Las carpetas son las <strong>capas</strong>. Agregar cupones a Pedidos toca <strong>tres carpetas</strong>, una en cada capa.' },
+    { id: 'dom', nombre: 'Por dominio', texto: 'Las carpetas son las <strong>partes del negocio</strong>. El mismo cambio cae <strong>entero en una carpeta</strong>: <code>pedidos/</code>.' },
+  ]}
+  cajas={[
+    { id: 'gt0', x: 150, y: 30, w: 630, h: 90, forma: 'grupo', nombre: 'presentacion/', color: 'azul', vistas: ['tec'] },
+    { id: 'gt1', x: 150, y: 130, w: 630, h: 90, forma: 'grupo', nombre: 'negocio/', color: 'lima', vistas: ['tec'] },
+    { id: 'gt2', x: 150, y: 230, w: 630, h: 90, forma: 'grupo', nombre: 'datos/', color: 'rosa', vistas: ['tec'] },
+    { id: 'gd0', x: 150, y: 10, w: 200, h: 320, forma: 'grupo', nombre: 'pedidos/', color: 'naranja', vistas: ['dom'] },
+    { id: 'gd1', x: 362, y: 10, w: 200, h: 320, forma: 'grupo', nombre: 'pagos/', color: 'gris', vistas: ['dom'] },
+    { id: 'gd2', x: 574, y: 10, w: 200, h: 320, forma: 'grupo', nombre: 'cocina/', color: 'gris', vistas: ['dom'] },
+    { id: 'a00', x: 165, y: 58, w: 170, h: 46, nombre: 'pedidos · web', color: 'naranja' },
+    { id: 'a01', x: 377, y: 58, w: 170, h: 46, nombre: 'pagos · web', color: 'gris' },
+    { id: 'a02', x: 589, y: 58, w: 170, h: 46, nombre: 'cocina · web', color: 'gris' },
+    { id: 'a10', x: 165, y: 158, w: 170, h: 46, nombre: 'pedidos · reglas', color: 'naranja' },
+    { id: 'a11', x: 377, y: 158, w: 170, h: 46, nombre: 'pagos · reglas', color: 'gris' },
+    { id: 'a12', x: 589, y: 158, w: 170, h: 46, nombre: 'cocina · reglas', color: 'gris' },
+    { id: 'a20', x: 165, y: 258, w: 170, h: 46, nombre: 'pedidos · datos', color: 'naranja' },
+    { id: 'a21', x: 377, y: 258, w: 170, h: 46, nombre: 'pagos · datos', color: 'gris' },
+    { id: 'a22', x: 589, y: 258, w: 170, h: 46, nombre: 'cocina · datos', color: 'gris' },
+    { id: 'cam', x: 10, y: 120, w: 120, h: 90, forma: 'nota', color: 'amarillo', nombre: 'cupones', sub: 'en Pedidos' },
+  ]}
+  textos={[
+    { x: 70, y: 240, t: '3 carpetas', mano: true, color: 'mal', ancla: 'middle', vistas: ['tec'] },
+    { x: 70, y: 240, t: '1 carpeta', mano: true, color: 'ok', ancla: 'middle', vistas: ['dom'] },
+  ]}
+/>
+
 ### Particionado técnico
 
 Se agrupa por **tipo de código**: todo lo que habla con la web junto, todas las reglas juntas, todo lo que habla con la base de datos junto.
 
-```text
+```arbol
 src/
   presentacion/    pedidos.ts, pagos.ts, cocina.ts
   negocio/         pedidos.ts, pagos.ts, cocina.ts
@@ -56,7 +88,7 @@ Es lo que hace **N-capas**, y lo que vas a construir en este tema.
 
 Se agrupa por **parte del negocio**: todo lo de Pedidos junto, todo lo de Pagos junto. Dentro de cada parte puede haber capas.
 
-```text
+```arbol
 src/
   pedidos/    presentacion.ts, negocio.ts, datos.ts
   pagos/      presentacion.ts, negocio.ts, datos.ts
@@ -85,7 +117,7 @@ No. Para un sistema chico, con una sola parte del negocio (como el núcleo de Pe
 
 El mismo cambio, «agregar cupones», en los dos particionados:
 
-```text title="Técnico: el cambio se reparte"
+```arbol title="Técnico: el cambio se reparte"
 src/presentacion/cupones.ts      ← nuevo
 src/presentacion/pedidos.ts      ← acepta un código de cupón
 src/negocio/cupones.ts           ← nuevo
@@ -94,7 +126,7 @@ src/datos/cupones.ts             ← nuevo
 src/datos/esquema.ts             ← tabla de cupones
 ```
 
-```text title="Por dominio: el cambio se concentra"
+```arbol title="Por dominio: el cambio se concentra"
 src/cupones/                     ← carpeta nueva con todo
 src/pedidos/negocio.ts           ← aplica el descuento
 ```

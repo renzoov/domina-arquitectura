@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -36,6 +37,18 @@ El sistema funciona: lo probaste a mano con la app. Pero cada cambio obliga a re
 ## La idea
 
 Con **Vitest**, el sistema en capas tiene tres tipos de pruebas, de la más barata a la más cara.
+
+<Pizarra
+  titulo="Tres tipos de pruebas en el sistema en capas"
+  alto={300}
+  pista="Toca cada nivel."
+  cajas={[
+    { id: 'int', x: 280, y: 20, w: 240, h: 70, nombre: 'Integración', sub: 'pocas · segundos', color: 'mal', info: '<strong>Integración:</strong> una petición HTTP real con PostgreSQL. Comprueban que todo encaja, pero son lentas: el camino feliz y los errores principales.' },
+    { id: 'ser', x: 190, y: 110, w: 420, h: 70, nombre: 'Servicios', sub: 'algunas · con vi.mock o con la base', color: 'amarillo', info: '<strong>Servicios:</strong> <code>realizarPedido</code> importa los repositorios. Hay que simularlos con <code>vi.mock</code> o usar la base. Esa incomodidad es una <strong>señal</strong>: el negocio depende de los datos.' },
+    { id: 'reg', x: 80, y: 200, w: 640, h: 70, nombre: 'Reglas puras', sub: 'muchas · milisegundos', color: 'ok', info: '<strong>Reglas puras:</strong> <code>estaAbierto</code>, <code>calcularTotal</code>… Sin preparar nada, cientos por segundo.' },
+  ]}
+  textos={[{ x: 760, y: 60, t: 'más lentas ↑', ancla: 'end', mano: true, color: 'mal' }, { x: 760, y: 290, t: 'más rápidas ↓', ancla: 'end', mano: true, color: 'ok' }]}
+/>
 
 ### 1. Reglas puras: fáciles
 

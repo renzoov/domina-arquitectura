@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -42,6 +43,33 @@ En N-capas viste la diferencia entre **arquitectura lógica** (cómo se organiza
 | Responde | ¿Cómo se organizan las dependencias del código? | ¿En cuántos programas se despliega el sistema? |
 | Tipo de decisión | Lógica | Física |
 | Fronteras | Interfaces dentro del programa | Red entre procesos |
+
+<Pizarra
+  titulo="Clean es lógica; los microservicios son física"
+  alto={290}
+  vistas={[
+    { id: 'mono', nombre: 'Un monolito con Clean', texto: 'Un solo programa; las fronteras son <strong>interfaces</strong>. Es el sistema de pedidos de este tema.' },
+    { id: 'micro', nombre: 'Microservicios con Clean', texto: 'Cada servicio puede usar Clean <strong>por dentro</strong>. Las fronteras entre servicios son la red.' },
+  ]}
+  cajas={[
+    { id: 'm', x: 200, y: 20, w: 400, h: 250, forma: 'grupo', nombre: 'un programa', color: 'naranja', vistas: ['mono'] },
+    { id: 'm1', x: 230, y: 60, w: 340, h: 50, nombre: 'adaptadores', color: 'azul', vistas: ['mono'] },
+    { id: 'm2', x: 260, y: 125, w: 280, h: 50, nombre: 'casos de uso', color: 'lima', vistas: ['mono'] },
+    { id: 'm3', x: 290, y: 190, w: 220, h: 50, nombre: 'entidades', color: 'naranja', vistas: ['mono'] },
+    { id: 's1', x: 20, y: 20, w: 330, h: 250, forma: 'grupo', nombre: 'servicio Pedidos', color: 'naranja', vistas: ['micro'] },
+    { id: 's1a', x: 40, y: 60, w: 290, h: 50, nombre: 'adaptadores', color: 'azul', vistas: ['micro'] },
+    { id: 's1b', x: 60, y: 125, w: 250, h: 50, nombre: 'casos de uso', color: 'lima', vistas: ['micro'] },
+    { id: 's1c', x: 80, y: 190, w: 210, h: 50, nombre: 'entidades', color: 'naranja', vistas: ['micro'] },
+    { id: 's2', x: 450, y: 20, w: 330, h: 250, forma: 'grupo', nombre: 'servicio Pagos', color: 'rosa', vistas: ['micro'] },
+    { id: 's2a', x: 470, y: 60, w: 290, h: 50, nombre: 'adaptadores', color: 'azul', vistas: ['micro'] },
+    { id: 's2b', x: 490, y: 125, w: 250, h: 50, nombre: 'casos de uso', color: 'lima', vistas: ['micro'] },
+    { id: 's2c', x: 510, y: 190, w: 210, h: 50, nombre: 'entidades', color: 'naranja', vistas: ['micro'] },
+  ]}
+  flechas={[
+    { de: 'm1', a: 'm2', vistas: ['mono'] }, { de: 'm2', a: 'm3', vistas: ['mono'] },
+    { de: 's1a', a: 's2a', tipo: 'datos', texto: 'red', doble: true, vistas: ['micro'] },
+  ]}
+/>
 
 ### Clean no obliga a separar
 
@@ -66,7 +94,7 @@ Los temas de **Escalabilidad** y **Microservicios** tratan la decisión física:
 
 Un monolito con Clean, que más adelante podría separar un módulo:
 
-```text title="Un programa, varios núcleos con fronteras claras"
+```arbol title="Un programa, varios núcleos con fronteras claras"
 api/src/
   pedidos/        dominio/  aplicacion/  adaptadores/
   pagos/          dominio/  aplicacion/  adaptadores/

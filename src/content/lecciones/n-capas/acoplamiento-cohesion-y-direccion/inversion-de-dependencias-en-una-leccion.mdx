@@ -30,6 +30,7 @@ import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Profundiza from '../../../../components/leccion/Profundiza.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -52,6 +53,32 @@ La respuesta es la **inversión de dependencias**. En lugar de que el negocio im
 | ¿Qué conoce el negocio? | Drizzle, las tablas, SQL | Solo su interfaz |
 
 En tiempo de ejecución, el negocio sigue llamando a `guardar()`, y el pedido termina en PostgreSQL. Lo que se invirtió es la flecha **en el código fuente**: ahora es la base de datos la que depende del negocio.
+
+<Pizarra
+  titulo="La flecha del código se invierte; la llamada no"
+  alto={320}
+  vistas={[
+    { id: 'antes', nombre: 'Antes', texto: 'El negocio <strong>importa</strong> el repositorio de Drizzle: conoce las tablas y el SQL. La flecha del código y la llamada van en el mismo sentido.' },
+    { id: 'despues', nombre: 'Después', texto: 'El negocio define <strong>su interfaz</strong> y los datos la implementan: la flecha del código ahora <strong>sube</strong>. La llamada sigue bajando: <code>guardar()</code> termina en PostgreSQL.' },
+  ]}
+  cajas={[
+    { id: 'neg', x: 30, y: 20, w: 420, h: 120, forma: 'grupo', nombre: 'Negocio', color: 'lima' },
+    { id: 'srv', x: 50, y: 60, w: 180, h: 60, nombre: 'realizarPedido', color: 'lima' },
+    { id: 'int', x: 250, y: 60, w: 180, h: 60, nombre: '«interfaz»', sub: 'RepositorioDePedidos', color: 'lima', vistas: ['despues'] },
+    { id: 'dat', x: 30, y: 210, w: 420, h: 90, forma: 'grupo', nombre: 'Datos', color: 'rosa' },
+    { id: 'repo', x: 140, y: 236, w: 240, h: 54, nombre: 'repositorio Drizzle', color: 'rosa' },
+    { id: 'main', x: 580, y: 215, w: 200, h: 70, nombre: 'main.ts', sub: 'los conecta al arrancar', color: 'amarillo', vistas: ['despues'] },
+  ]}
+  flechas={[
+    { de: 'srv', a: 'repo', texto: 'import', vistas: ['antes'] },
+    { de: 'srv', a: 'int', vistas: ['despues'] },
+    { de: 'repo', a: 'int', color: 'naranja', texto: 'implementa', vistas: ['despues'] },
+    { desde: [470, 100], hasta: [470, 260], tipo: 'datos', curva: -1, texto: 'llamada: guardar()' },
+    { de: 'main', a: 'repo', tipo: 'datos', color: 'amarillo', vistas: ['despues'] },
+  ]}
+>
+  Flecha continua: **quién importa a quién**. Flecha punteada lima: **por dónde va la llamada** al ejecutar.
+</Pizarra>
 
 Robert C. Martin lo formuló en 1996 en dos frases:
 

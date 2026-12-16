@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import CapasNCapas from '../../../../components/diagramas/CapasNCapas.astro';
 
 ## El problema
 
@@ -36,6 +37,10 @@ Ya viste el *endpoint* que lo hace todo. La idea de separarlo en capas está cla
 ## La idea
 
 La arquitectura en **N-capas** (o en capas, *layered*) divide el sistema en niveles apilados. Cada capa tiene **una responsabilidad** y **solo habla con la de abajo**. La versión clásica tiene cuatro:
+
+<CapasNCapas>
+  Las flechas son dependencias: la presentación usa el negocio y el negocio usa los datos. **Nada apunta hacia arriba.**
+</CapasNCapas>
 
 ### 1. Presentación
 
@@ -83,7 +88,7 @@ Ante una línea de código que no sabes dónde poner, pregunta: **¿esto cambiar
 
 Las carpetas de la API reflejan las capas:
 
-```text title="api/src"
+```arbol title="api/src"
 presentacion/
   pedidos.rutas.ts        POST /pedidos, POST /pedidos/:id/cancelar, GET…
 negocio/

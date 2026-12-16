@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -39,6 +40,26 @@ La capa de datos tiene dos piezas:
 
 1. **El esquema:** la forma de las tablas, escrito en TypeScript con **Drizzle**. De él salen las migraciones que crean las tablas en PostgreSQL.
 2. **Los repositorios:** un módulo por tipo de cosa guardada (`pedidos`, `restaurantes`), con funciones en el idioma del negocio: `guardar`, `buscarPorId`, `listarPorCliente`.
+
+<Pizarra
+  titulo="Las dos piezas de la capa de datos"
+  alto={300}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'neg', x: 20, y: 30, w: 200, h: 70, nombre: 'Negocio', sub: 'pide en su idioma', color: 'lima' },
+    { id: 'capa', x: 260, y: 10, w: 300, h: 280, forma: 'grupo', nombre: 'datos/', color: 'rosa' },
+    { id: 'repo', x: 280, y: 50, w: 260, h: 110, nombre: 'pedidos.repositorio.ts', lineas: ['guardar(nuevo)', 'buscarPorId(id)', 'listarPorCliente(clienteId)'], color: 'rosa', info: '<strong>Repositorio:</strong> funciones en el idioma del negocio. Por dentro traduce <strong>entidad ↔ fila</strong> y escribe las consultas con Drizzle.' },
+    { id: 'esq', x: 280, y: 190, w: 260, h: 80, nombre: 'esquema.ts', sub: 'tablas en TypeScript', color: 'rosa', info: '<strong>Esquema:</strong> la forma de las tablas, en TypeScript. De él salen las migraciones que crean las tablas.' },
+    { id: 'pg', x: 650, y: 100, w: 130, h: 130, nombre: 'PostgreSQL', sub: 'pedidos · lineas', forma: 'cilindro', color: 'amarillo' },
+  ]}
+  flechas={[
+    { de: 'neg', a: 'repo' },
+    { de: 'repo', a: 'esq', texto: 'usa los tipos' },
+    { de: 'repo', a: 'pg', tipo: 'datos', texto: 'SQL' },
+    { de: 'esq', a: 'pg', tipo: 'datos', color: 'amarillo', texto: 'migraciones' },
+  ]}
+  textos={[{ x: 120, y: 160, t: 'no sabe qué es', ancla: 'middle', mano: true, color: 'amarillo' }, { x: 120, y: 182, t: 'una tabla', ancla: 'middle', mano: true, color: 'amarillo' }]}
+/>
 
 ### Qué hace y qué no
 

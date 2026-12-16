@@ -21,9 +21,9 @@ const yF = 150 + AL / 2;
 
 <figure class="diagrama">
   <div class="desliza">
+  <span class="solo-lector" id="ctx-titulo">Las seis partes de la plataforma de pedidos</span>
+  <span class="solo-lector" id="ctx-desc">Menú da precios y horarios a Pedidos. Pedidos avisa PedidoRealizado a Pagos, Pagos avisa PagoConfirmado a Cocina y Cocina avisa PedidoListo a Reparto. Notificaciones escucha todos esos avisos y le cuenta al cliente cómo va su pedido.</span>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="ctx-titulo ctx-desc">
-    <title id="ctx-titulo">Las seis partes de la plataforma de pedidos</title>
-    <desc id="ctx-desc">Menú da precios y horarios a Pedidos. Pedidos avisa PedidoRealizado a Pagos, Pagos avisa PagoConfirmado a Cocina y Cocina avisa PedidoListo a Reparto. Notificaciones escucha todos esos avisos y le cuenta al cliente cómo va su pedido.</desc>
     <defs>
       <marker id="ctx-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--texto-2)" /></marker>
     </defs>

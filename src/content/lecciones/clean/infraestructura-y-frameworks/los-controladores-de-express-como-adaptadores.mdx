@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
@@ -40,6 +41,23 @@ En Clean, un controlador de Express es un **adaptador de entrada**. Tiene tres t
 1. **Traducir** la petición a un modelo de petición (validando la forma con Zod).
 2. **Llamar** al caso de uso.
 3. **Responder** (o pasarle el resultado a un presentador).
+
+<Recorrido
+  titulo="Los tres trabajos del controlador"
+  cajas={[
+    { id: 'ex', nombre: 'Express', color: 'rosa', sub: 'framework' },
+    { id: 'ctl', nombre: 'Controlador', color: 'azul', sub: 'adaptador' },
+    { id: 'cu', nombre: 'Caso de uso', color: 'lima', sub: 'recibido ya construido' },
+    { id: 'man', nombre: 'manejarErrores', color: 'azul', sub: 'un solo lugar' },
+  ]}
+  pasos={[
+    { en: 'ex', texto: 'Llega <code>POST /api/pedidos</code>; Express llama al controlador.' },
+    { en: 'ctl', marca: 'traduce', texto: '<strong>Traduce</strong> la petición a un modelo de petición, validando la forma con Zod.' },
+    { en: 'cu', marca: 'llamado', texto: '<strong>Llama</strong> al caso de uso que recibió. No sabe si detrás hay PostgreSQL o memoria.' },
+    { en: 'ctl', ficha: 'respuesta', marca: '201', texto: '<strong>Responde</strong> 201 con el JSON.' },
+    { en: 'man', ficha: 'error', marca: '→ 422', texto: 'Si algo se lanzó, Express 5 lo pasa solo a <code>manejarErrores</code>: el controlador no tiene <code>try/catch</code>.' },
+  ]}
+/>
 
 ### Recibe, no crea
 

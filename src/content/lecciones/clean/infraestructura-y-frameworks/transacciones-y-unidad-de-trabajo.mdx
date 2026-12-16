@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -45,6 +46,28 @@ async ejecutar(p, tx: PgTransaction) { await this.pedidos.guardar(pedido, tx); a
 ```
 
 Funciona, y rompe la regla de dependencias: el caso de uso conoce un tipo de Drizzle. Es justo lo que pasaba en N-capas.
+
+<Pizarra
+  titulo="Pasar tx o pedir una unidad de trabajo"
+  alto={270}
+  vistas={[
+    { id: 'tx', nombre: 'Pasar tx', texto: 'El caso de uso recibe <code>PgTransaction</code>: <strong>conoce un tipo de Drizzle</strong>. Rompe la regla.' },
+    { id: 'uw', nombre: 'Unidad de trabajo', texto: 'El caso de uso usa un <strong>puerto propio</strong>; el adaptador abre la transacción por dentro.' },
+  ]}
+  cajas={[
+    { id: 'cu', x: 20, y: 100, w: 200, h: 70, nombre: 'AplicarCupon', sub: 'caso de uso', color: 'lima' },
+    { id: 'pg', x: 320, y: 100, w: 200, h: 70, nombre: 'PgTransaction', sub: 'tipo de Drizzle', color: 'mal', vistas: ['tx'] },
+    { id: 'uw', x: 320, y: 100, w: 200, h: 70, nombre: 'UnidadDeTrabajo', sub: 'puerto de la aplicación', color: 'lima', grueso: true, vistas: ['uw'] },
+    { id: 'ad', x: 590, y: 100, w: 190, h: 70, nombre: 'UnidadDrizzle', sub: 'abre la transacción', color: 'azul', vistas: ['uw'] },
+  ]}
+  flechas={[
+    { de: 'cu', a: 'pg', tipo: 'mal', texto: 'importa', vistas: ['tx'] },
+    { de: 'cu', a: 'uw', vistas: ['uw'] }, { de: 'ad', a: 'uw', color: 'ok', vistas: ['uw'] },
+  ]}
+  textos={[
+    { x: 400, y: 230, t: 'pedido + cupón: o los dos, o ninguno', mano: true, color: 'amarillo', ancla: 'middle' },
+  ]}
+/>
 
 ### La unidad de trabajo
 

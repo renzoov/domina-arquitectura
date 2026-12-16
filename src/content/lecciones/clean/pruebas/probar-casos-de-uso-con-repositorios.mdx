@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -46,6 +47,20 @@ Martin Fowler, en *Mocks Aren't Stubs*, explicó la diferencia entre los tipos d
 | ***Fake*** | Implementación simple que funciona | Repositorio que guarda en un `Map` |
 | ***Spy*** | Anota lo que le pasaron | Notificador que guarda los avisos en una lista |
 | ***Mock*** | Espera ciertas llamadas y falla si no llegan | `expect(repo.guardar).toHaveBeenCalledWith(…)` |
+
+<Pizarra
+  titulo="Los dobles que rodean a CancelarPedido en una prueba"
+  alto={300}
+  pista="Toca cada doble."
+  cajas={[
+    { id: 'cu', x: 300, y: 110, w: 200, h: 80, nombre: 'CancelarPedido', sub: 'el código de verdad', color: 'lima', grueso: true },
+    { id: 'stub', x: 20, y: 20, w: 220, h: 64, nombre: 'Reloj fijo', sub: 'stub', color: 'azul', info: '<strong>Stub:</strong> devuelve respuestas fijas. Siempre son las 23:30.' },
+    { id: 'fake', x: 20, y: 215, w: 220, h: 64, nombre: 'Repositorio en Map', sub: 'fake', color: 'ok', info: '<strong>Fake:</strong> una implementación simple que funciona de verdad. La preferida en Clean: la prueba comprueba el <strong>estado</strong> final.' },
+    { id: 'spy', x: 560, y: 20, w: 220, h: 64, nombre: 'Notificador espía', sub: 'spy', color: 'amarillo', info: '<strong>Spy:</strong> anota lo que le pasaron. Después se mira la lista de avisos.' },
+    { id: 'mock', x: 560, y: 215, w: 220, h: 64, nombre: 'expect(guardar)…', sub: 'mock', color: 'gris', info: '<strong>Mock:</strong> espera ciertas llamadas. Ata la prueba a <strong>cómo</strong> está escrito el caso de uso.' },
+  ]}
+  flechas={[{ de: 'cu', a: 'stub' }, { de: 'cu', a: 'fake' }, { de: 'cu', a: 'spy' }, { de: 'cu', a: 'mock' }]}
+/>
 
 ### Dos estilos
 

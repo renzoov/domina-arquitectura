@@ -29,6 +29,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -54,6 +55,34 @@ No es una regla que se elige seguir: **pasa sola**. Cada equipo construye lo que
 | Equipos por parte del negocio: Pedidos, Pagos, Cocina | Módulos o servicios por parte del negocio |
 | Un solo equipo de tres personas | Lo que el equipo decida; Conway casi no se nota |
 
+<Pizarra
+  titulo="El sistema se parece al organigrama"
+  alto={330}
+  vistas={[
+    { id: 'esp', nombre: 'Equipos por especialidad', texto: 'Un equipo de frontend, uno de backend y uno de base de datos: sale <strong>una capa técnica por equipo</strong>. Cualquier cambio de negocio cruza los tres.' },
+    { id: 'neg', nombre: 'Equipos por negocio', texto: 'Un equipo por parte del negocio, cada uno con gente de todo: salen <strong>módulos por parte del negocio</strong>. Usar esto a propósito es la <strong>maniobra inversa</strong>.' },
+  ]}
+  cajas={[
+    { id: 'te0', x: 20, y: 20, w: 230, h: 80, forma: 'grupo', nombre: 'Equipo Frontend', sub: 'solo pantallas', color: 'azul', vistas: ['esp'] },
+    { id: 'te1', x: 20, y: 120, w: 230, h: 80, forma: 'grupo', nombre: 'Equipo Backend', sub: 'solo lógica', color: 'lima', vistas: ['esp'] },
+    { id: 'te2', x: 20, y: 220, w: 230, h: 80, forma: 'grupo', nombre: 'Equipo Base de datos', sub: 'solo SQL', color: 'rosa', vistas: ['esp'] },
+    { id: 'ce0', x: 480, y: 30, w: 290, h: 60, nombre: 'Presentación', sub: 'pedidos · pagos · cocina', color: 'azul', vistas: ['esp'] },
+    { id: 'ce1', x: 480, y: 130, w: 290, h: 60, nombre: 'Negocio', sub: 'pedidos · pagos · cocina', color: 'lima', vistas: ['esp'] },
+    { id: 'ce2', x: 480, y: 230, w: 290, h: 60, nombre: 'Datos', sub: 'pedidos · pagos · cocina', color: 'rosa', vistas: ['esp'] },
+    { id: 'tn0', x: 20, y: 20, w: 230, h: 80, forma: 'grupo', nombre: 'Equipo Pedidos', sub: 'front, back y datos', color: 'naranja', vistas: ['neg'] },
+    { id: 'tn1', x: 20, y: 120, w: 230, h: 80, forma: 'grupo', nombre: 'Equipo Pagos', sub: 'front, back y datos', color: 'lima', vistas: ['neg'] },
+    { id: 'tn2', x: 20, y: 220, w: 230, h: 80, forma: 'grupo', nombre: 'Equipo Cocina', sub: 'front, back y datos', color: 'amarillo', vistas: ['neg'] },
+    { id: 'cn0', x: 480, y: 30, w: 290, h: 60, nombre: 'módulo Pedidos', sub: 'con sus capas adentro', color: 'naranja', vistas: ['neg'] },
+    { id: 'cn1', x: 480, y: 130, w: 290, h: 60, nombre: 'módulo Pagos', sub: 'con sus capas adentro', color: 'lima', vistas: ['neg'] },
+    { id: 'cn2', x: 480, y: 230, w: 290, h: 60, nombre: 'módulo Cocina', sub: 'con sus capas adentro', color: 'amarillo', vistas: ['neg'] },
+  ]}
+  flechas={[
+    { de: 'te0', a: 'ce0', tipo: 'datos', texto: 'construye', vistas: ['esp'] }, { de: 'tn0', a: 'cn0', tipo: 'datos', texto: 'construye', vistas: ['neg'] },
+    { de: 'te1', a: 'ce1', tipo: 'datos', texto: 'construye', vistas: ['esp'] }, { de: 'tn1', a: 'cn1', tipo: 'datos', texto: 'construye', vistas: ['neg'] },
+    { de: 'te2', a: 'ce2', tipo: 'datos', texto: 'construye', vistas: ['esp'] }, { de: 'tn2', a: 'cn2', tipo: 'datos', texto: 'construye', vistas: ['neg'] },
+  ]}
+/>
+
 Por eso la reorganización del código no duró: la organización seguía igual y el código volvió a parecerse a ella.
 
 ### La maniobra inversa
@@ -72,14 +101,14 @@ A esto se le llama la **maniobra inversa de Conway**. Es una de las ideas centra
 
 La ley se puede ver en el propio repositorio. Un archivo de dueños dice qué equipo revisa cada parte:
 
-```text title=".github/CODEOWNERS (equipos por especialidad)"
+```arbol title=".github/CODEOWNERS (equipos por especialidad)"
 /api/src/datos/          @plataforma/equipo-datos
 /api/src/negocio/        @plataforma/equipo-backend
 /api/src/presentacion/   @plataforma/equipo-backend
 /web/                    @plataforma/equipo-frontend
 ```
 
-```text title=".github/CODEOWNERS (equipos por parte del negocio)"
+```arbol title=".github/CODEOWNERS (equipos por parte del negocio)"
 /src/pedidos/   @plataforma/equipo-pedidos
 /src/pagos/     @plataforma/equipo-pagos
 /src/cocina/    @plataforma/equipo-cocina

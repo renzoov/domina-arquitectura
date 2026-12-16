@@ -28,6 +28,7 @@ preguntas:
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
@@ -53,6 +54,22 @@ Martin define el **nivel** de una política así:
 | Formatear «S/ 45,90» | Pegada a la salida en pantalla | Bajo |
 | Orquestar «cancelar un pedido» | Intermedia | Medio |
 | Calcular el total, decidir si se cancela | Lejos de todo | Alto |
+
+<Pizarra
+  titulo="El nivel es la distancia a la entrada y la salida"
+  alto={260}
+  pista="Toca cada política."
+  cajas={[
+    { id: 'in', x: 10, y: 90, w: 110, h: 70, nombre: 'HTTP', sub: 'entrada', color: 'gris' },
+    { id: 'a', x: 150, y: 90, w: 130, h: 70, nombre: 'leer req', sub: 'bajo', color: 'azul', info: '<strong>Leer req.params.id:</strong> pegada a la entrada. Bajo nivel.' },
+    { id: 'b', x: 310, y: 30, w: 180, h: 70, nombre: 'calcular total', sub: 'alto', color: 'naranja', grueso: true, info: '<strong>Calcular el total:</strong> lejos de toda entrada y salida. Alto nivel: no debería depender de nada de abajo.' },
+    { id: 'c', x: 310, y: 150, w: 180, h: 70, nombre: '¿se puede cancelar?', sub: 'alto', color: 'naranja', grueso: true, info: '<strong>Decidir si se cancela:</strong> alto nivel.' },
+    { id: 'd', x: 520, y: 90, w: 130, h: 70, nombre: 'escribir fila', sub: 'bajo', color: 'rosa', info: '<strong>Escribir la fila:</strong> pegada a la salida. Bajo nivel.' },
+    { id: 'out', x: 680, y: 90, w: 110, h: 70, nombre: 'Base', sub: 'salida', color: 'gris' },
+  ]}
+  flechas={[{ de: 'a', a: 'b' }, { de: 'a', a: 'c' }, { de: 'd', a: 'b' }, { de: 'd', a: 'c' }, { de: 'in', a: 'a', tipo: 'datos' }, { de: 'd', a: 'out', tipo: 'datos' }]}
+  textos={[{ x: 400, y: 248, t: 'lo de bajo nivel depende de lo de alto nivel', mano: true, color: 'amarillo', ancla: 'middle' }]}
+/>
 
 ### Por qué importa
 
