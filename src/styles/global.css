@@ -45,6 +45,8 @@
   --radio: 10px;
   --radio-chico: 8px;
   --ancho-lateral: 290px;
+  /* Margen lateral de la zona de contenido; la cabecera y el contenido lo comparten */
+  --margen: clamp(18px, 3.4vw, 44px);
 }
 
 * { box-sizing: border-box; min-width: 0; }

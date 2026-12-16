@@ -1,0 +1,14 @@
+---
+// Recuadro «En el frontend»: cómo se ve la idea de la lección en la app de React.
+---
+
+<aside class="recuadro frontend" aria-label="En el frontend">
+  <p class="cabeza"><span class="icono" aria-hidden="true">▣</span> En el frontend</p>
+  <slot />
+</aside>
+
+<style>
+  .frontend { border: 1.5px solid var(--azul); background: color-mix(in srgb, var(--azul) 9%, transparent); border-radius: var(--radio); padding: 14px 18px 4px; margin: 0 0 26px; }
+  .cabeza { margin: 0 0 6px !important; font: 700 1.1rem var(--fuente-titulo); color: var(--azul) !important; display: flex; gap: 8px; align-items: center; }
+  .icono { font-size: .9rem; }
+</style>

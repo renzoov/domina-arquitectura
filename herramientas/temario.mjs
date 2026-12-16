@@ -13,7 +13,22 @@ const DESTINO = 'src/data/temario.json';
 /** Slug de cada tema, en el orden de la escalera (13 temas + el ramal). */
 const SLUGS = ['n-capas', 'clean', 'hexagonal', 'onion', 'vertical-slice', 'ddd', 'monolito-modular', 'cqrs', 'event-sourcing', 'eventos', 'escalabilidad', 'microservicios', 'pruebas-y-evolucion', 'frontend'];
 
-const aSlug = (t) => t.replace(/[*`]/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ñ/g, 'n').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const aSlug = (t) => t.replace(/[*`]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ñ/g, 'n').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Palabras que no deben cerrar un slug */
+const SUELTAS = new Set(['el', 'la', 'los', 'las', 'un', 'una', 'de', 'del', 'y', 'o', 'que', 'en', 'a', 'al', 'con', 'por', 'para', 'su', 'sus', 'se', 'lo', 'vs', 'no', 'es']);
+
+/**
+ * Slug corto para la dirección de una sección o lección: se queda con lo que va antes de «:» o «?»
+ * (si quedan al menos dos palabras), toma hasta `max` palabras y quita las palabras sueltas del final.
+ */
+function slugCorto(titulo, max) {
+  const antes = titulo.replace(/^¿/, '').split(/[:?]/)[0];
+  const base = aSlug(antes).split('-').length >= 2 ? antes : titulo;
+  const p = aSlug(base).split('-').slice(0, max);
+  while (p.length > 2 && SUELTAS.has(p[p.length - 1])) p.pop();
+  return p.join('-');
+}
 
 const lineas = readFileSync(FUENTE, 'utf8').split(/\r?\n/);
 const temas = [];
@@ -34,14 +49,14 @@ for (const linea of lineas) {
   const s = linea.match(/^### Sección (\d+) · (.+)$/);
   if (s) {
     seccion = { n: Number(s[1]), titulo: s[2].trim(), slug: '', lecciones: [] };
-    seccion.slug = aSlug(seccion.titulo).split('-').slice(0, 6).join('-');
+    seccion.slug = slugCorto(seccion.titulo, 6);
     tema.secciones.push(seccion);
     continue;
   }
   const l = linea.match(/^\d+\. (.+)$/);
   if (l && seccion) {
     const titulo = l[1].trim().replace(/\.$/, '');
-    seccion.lecciones.push({ titulo, slug: aSlug(titulo).split('-').slice(0, 7).join('-') });
+    seccion.lecciones.push({ titulo, slug: slugCorto(titulo, 6) });
   }
 }
 

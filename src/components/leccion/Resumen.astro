@@ -1,0 +1,14 @@
+---
+// Bloque «En resumen»: 3 a 5 ideas clave, en una lista dentro del bloque.
+---
+
+<section class="resumen" aria-labelledby="resumen-titulo">
+  <h2 id="resumen-titulo" class="bloque">En resumen</h2>
+  <div class="caja"><slot /></div>
+</section>
+
+<style>
+  .resumen { margin: 34px 0 26px; }
+  .caja { padding: 14px 18px 2px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--hundido); }
+  .caja :global(ul) { margin: 0 0 12px; }
+</style>

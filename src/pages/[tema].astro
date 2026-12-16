@@ -3,6 +3,7 @@
 // igual, con un aviso de «próximamente», para que se sepa qué viene.
 import Layout from '../layouts/Layout.astro';
 import { TEMAS, BARRIOS, tituloHtml, tituloPlano, type Tema } from '../data/temario';
+import { rutasEscritas, rutaLeccion } from '../lib/lecciones';
 
 export function getStaticPaths() {
   return TEMAS.map((t) => ({ params: { tema: t.slug }, props: { t } }));
@@ -14,6 +15,8 @@ const color = BARRIOS[t.barrio].color;
 const i = TEMAS.indexOf(t);
 const anterior = TEMAS[i - 1];
 const siguiente = TEMAS[i + 1];
+const escritas = await rutasEscritas();
+const primera = t.secciones.flatMap((s) => s.lecciones.map((l) => rutaLeccion(t.slug, s.slug, l.slug))).find((r) => escritas.has(r));
 ---
 
 <Layout titulo={tituloPlano(t.titulo)} tema={t.slug} descripcion={`${tituloPlano(t.titulo)}: ${t.secciones.length} secciones y ${t.lecciones} lecciones del curso de arquitectura de software.`}>
@@ -22,6 +25,7 @@ const siguiente = TEMAS[i + 1];
       <p class="etiqueta">{t.n == null ? 'Ramal opcional' : `Tema ${t.n}`} · versión {t.version} del sistema</p>
       <h1 set:html={tituloHtml(t.titulo)} />
       <p class="datos">{t.secciones.length} secciones · {t.lecciones} lecciones</p>
+      {primera && <a class="boton primario empezar" href={primera}>Empieza el tema</a>}
       {!t.disponible && (
         <p class="aviso"><b>Próximamente.</b> Este tema todavía no está publicado. Aquí tienes su temario para que sepas lo que viene.</p>
       )}
@@ -31,7 +35,10 @@ const siguiente = TEMAS[i + 1];
           <li class="seccion" id={s.slug}>
             <h2><span class="sn">{s.n}</span> <span set:html={tituloHtml(s.titulo)} /></h2>
             <ol class="lecciones">
-              {s.lecciones.map((l) => <li set:html={tituloHtml(l.titulo)} />)}
+              {s.lecciones.map((l) => {
+                const ruta = rutaLeccion(t.slug, s.slug, l.slug);
+                return escritas.has(ruta) ? <li class="escrita"><a href={ruta} set:html={tituloHtml(l.titulo)} /></li> : <li set:html={tituloHtml(l.titulo)} />;
+              })}
             </ol>
           </li>
         ))}
@@ -46,8 +53,8 @@ const siguiente = TEMAS[i + 1];
 </Layout>
 
 <style>
-  .franja { padding: clamp(26px, 3.4vw, 48px) clamp(18px, 4vw, 56px); }
-  .contenedor { max-width: 900px; margin: 0 auto; }
+  .franja { padding: 18px var(--margen) 56px; }
+  .contenedor { max-width: 900px; }
   .etiqueta { margin: 0 0 10px; font-size: .9rem; font-weight: 700; color: var(--c); }
   h1 { font-size: clamp(36px, 4.4vw, 56px); }
   .datos { color: var(--texto-3); margin: 10px 0 0; }
@@ -60,6 +67,9 @@ const siguiente = TEMAS[i + 1];
   .lecciones { margin: 10px 0 0; padding-left: 1.4em; color: var(--texto-2); display: grid; gap: 4px; }
   .lecciones li::marker { color: var(--texto-3); font-family: var(--fuente-mono); font-size: .85em; }
   .lecciones :global(code) { font-size: .9em; color: var(--c-tipo); }
+  .escrita a { color: var(--texto); font-weight: 700; text-decoration-color: var(--naranja); text-underline-offset: 3px; }
+  .escrita a:hover { color: var(--naranja); }
+  .empezar { margin-top: 18px; }
   .vecinos { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
   .vecinos a { padding: 10px 16px; border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; color: var(--texto-2); min-height: 44px; }
   .vecinos a:hover { border-color: var(--c); color: var(--texto); }

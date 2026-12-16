@@ -1,0 +1,13 @@
+---
+// Bloque «Ojo con esto»: errores comunes y malentendidos.
+---
+
+<aside class="ojo" aria-label="Ojo con esto">
+  <p class="cabeza">Ojo con esto</p>
+  <slot />
+</aside>
+
+<style>
+  .ojo { border-left: 3px solid var(--lima); background: color-mix(in srgb, var(--lima) 9%, transparent); border-radius: 0 var(--radio) var(--radio) 0; padding: 12px 18px 2px; margin: 0 0 26px; }
+  .cabeza { margin: 0 0 6px !important; font: 700 1.1rem var(--fuente-titulo); color: var(--lima) !important; }
+</style>

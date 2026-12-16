@@ -1,0 +1,79 @@
+---
+// Las seis partes de la plataforma de pedidos y los eventos que pasan entre ellas.
+// Pedidos (el núcleo, lo que se construye en la v1) va en naranja y con borde grueso; cada parte
+// tiene su color. Trazo de pizarra en las cajas.
+const W = 880, H = 360;
+const cajas = [
+  { id: 'menu', nombre: 'Menú', sub: 'restaurantes y platos', x: 20, y: 22, color: 'var(--azul)' },
+  { id: 'pedidos', nombre: 'Pedidos', sub: 'el núcleo · v1', x: 20, y: 150, color: 'var(--naranja)', nucleo: true },
+  { id: 'pagos', nombre: 'Pagos', sub: 'cobra el pedido', x: 260, y: 150, color: 'var(--lima)' },
+  { id: 'cocina', nombre: 'Cocina', sub: 'lo prepara', x: 500, y: 150, color: 'var(--amarillo)' },
+  { id: 'reparto', nombre: 'Reparto', sub: 'lo lleva', x: 740, y: 150, color: 'var(--rosa)' },
+];
+const AN = 120, AL = 74;
+const flechas = [
+  { x1: 20 + AN, x2: 260, evento: 'PedidoRealizado' },
+  { x1: 260 + AN, x2: 500, evento: 'PagoConfirmado' },
+  { x1: 500 + AN, x2: 740, evento: 'PedidoListo' },
+];
+const yF = 150 + AL / 2;
+---
+
+<figure class="diagrama">
+  <div class="desliza">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="ctx-titulo ctx-desc">
+    <title id="ctx-titulo">Las seis partes de la plataforma de pedidos</title>
+    <desc id="ctx-desc">Menú da precios y horarios a Pedidos. Pedidos avisa PedidoRealizado a Pagos, Pagos avisa PagoConfirmado a Cocina y Cocina avisa PedidoListo a Reparto. Notificaciones escucha todos esos avisos y le cuenta al cliente cómo va su pedido.</desc>
+    <defs>
+      <marker id="ctx-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--texto-2)" /></marker>
+    </defs>
+
+    <!-- Menú → Pedidos -->
+    <line class="flecha" x1={20 + AN / 2} y1={22 + AL} x2={20 + AN / 2} y2={146} marker-end="url(#ctx-punta)" />
+    <text class="lbl" x={20 + AN / 2 + 10} y={122}>precios y horarios</text>
+
+    {flechas.map((f) => (
+      <g>
+        <line class="flecha" x1={f.x1 + 4} y1={yF} x2={f.x2 - 4} y2={yF} marker-end="url(#ctx-punta)" />
+        <text class="evento" x={(f.x1 + f.x2) / 2} y={yF - 10} text-anchor="middle">{f.evento}</text>
+      </g>
+    ))}
+
+    <!-- Notificaciones escucha los eventos -->
+    <rect class="caja notif" x="220" y="290" width="440" height="50" rx="8" />
+    <text class="nombre" x="440" y="314" text-anchor="middle">Notificaciones</text>
+    <text class="sub" x="440" y="331" text-anchor="middle">escucha los avisos y le cuenta al cliente cómo va su pedido</text>
+    {[20, 260, 500, 740].map((x) => (
+      <line class="escucha" x1={x + AN / 2} y1={150 + AL + 4} x2={Math.min(Math.max(x + AN / 2, 250), 630)} y2={286} />
+    ))}
+
+    {cajas.map((c) => (
+      <g style={`--k:${c.color}`} class:list={{ nucleo: c.nucleo }}>
+        <rect class="caja" x={c.x} y={c.y} width={AN} height={AL} rx="8" />
+        <text class="nombre" x={c.x + 14} y={c.y + 32}>{c.nombre}</text>
+        <text class="sub" x={c.x + 14} y={c.y + 54}>{c.sub}</text>
+      </g>
+    ))}
+  </svg>
+  </div>
+  <figcaption>En N-capas y en Clean solo existe <b>Pedidos</b>. Las demás partes llegan con las arquitecturas que las necesitan; el sistema completo aparece en Monolito modular.</figcaption>
+</figure>
+
+<style>
+  .diagrama { margin: 0 0 22px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); overflow: hidden; }
+  .desliza { overflow-x: auto; }
+  .desliza > svg { display: block; width: 100%; min-width: 640px; height: auto; padding: 14px 14px 4px; }
+  .caja { fill: color-mix(in srgb, var(--k) 16%, var(--superficie)); stroke: var(--k); stroke-width: 2; filter: url(#trazo-mano); }
+  .nucleo .caja { stroke-width: 3.5; fill: color-mix(in srgb, var(--k) 32%, var(--superficie)); }
+  .caja.notif { --k: #d4d4d8; stroke-dasharray: 7 5; fill: var(--hundido); }
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .nombre { font: 700 19px var(--fuente-titulo); }
+  .sub { font-size: 11.5px; fill: var(--texto-2); }
+  .nucleo .sub { fill: var(--texto); font-weight: 700; }
+  .flecha { stroke: var(--texto-2); stroke-width: 2; }
+  .escucha { stroke: rgba(255, 255, 255, .35); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .evento { font: 600 11px var(--fuente-mono); fill: var(--c-tipo); }
+  .lbl { font-size: 11.5px; fill: var(--texto-2); }
+  figcaption { padding: 10px 16px; border-top: 1px solid var(--borde); font-size: .9rem; color: var(--texto-2); }
+  figcaption b { color: var(--naranja); }
+</style>

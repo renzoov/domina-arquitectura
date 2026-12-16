@@ -1,0 +1,111 @@
+---
+minutos: 6
+resumen: El sistema que construirás y rehará cada arquitectura de la web, una plataforma de pedidos de comida, con sus seis partes, sus reglas y cómo crece tema a tema.
+---
+
+import MapaContextos from '../../../../components/diagramas/MapaContextos.astro';
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Comprueba from '../../../../components/leccion/Comprueba.astro';
+
+## El problema
+
+Casi todo lo que se escribe sobre arquitectura usa un ejemplo distinto en cada capítulo: un banco para explicar capas, una biblioteca para Hexagonal, una tienda para DDD. Cada ejemplo tiene sentido por separado, pero **no puedes compararlos**: cuando cambia el problema y también cambia la arquitectura, no sabes cuál de los dos cambios explica la diferencia.
+
+Y cuando el ejemplo es una lista de tareas, pasa algo peor: todas las arquitecturas parecen una ceremonia inútil. Con cuatro campos y ninguna regla de negocio, separar capas, puertos y casos de uso es pura burocracia.
+
+Para entender qué gana y qué cuesta cada arquitectura hace falta lo contrario: **un mismo sistema**, con reglas de verdad, que vas a construir una y otra vez.
+
+## La idea
+
+Ese sistema es una **plataforma de pedidos de comida**. Un cliente elige platos de un restaurante, paga, la cocina prepara el pedido y un repartidor lo lleva. Es un negocio que conoces, así que no tendrás que aprender el dominio a la vez que la arquitectura.
+
+La plataforma tiene seis partes. Cada una se encarga de algo y se entera de lo que pasa en las otras por medio de **avisos** (más adelante los llamarás *eventos*):
+
+<MapaContextos />
+
+Lo que lo hace interesante son sus **reglas**, porque son las que una buena arquitectura tiene que proteger:
+
+- No se aceptan pedidos cuando el restaurante está cerrado.
+- Cada restaurante tiene un **mínimo de compra**.
+- Un pedido **no se puede cancelar** si la cocina ya lo está preparando.
+- Los cupones tienen condiciones: fechas, montos mínimos, restaurantes.
+
+Y tiene caminos que fallan: si el pago no pasa o el restaurante rechaza el pedido, hay que deshacer lo que ya se hizo. Ese tipo de problema es el que justifica las arquitecturas más complejas de la escalera.
+
+### Cómo crece
+
+El sistema no aparece completo desde el primer día. Crece con los temas, y cada tema lo rehace con su arquitectura:
+
+| Temas | Qué se construye |
+| --- | --- |
+| N-capas, Clean, Hexagonal, Onion y Vertical Slice | Solo el núcleo de **Pedidos**: hacer un pedido, cancelarlo, ver su estado y listarlos |
+| DDD | Pedidos modelado a fondo y el mapa de todas las partes |
+| Monolito modular | **El sistema completo** por primera vez, en un solo despliegue |
+| CQRS, Event Sourcing y eventos | La pantalla de la cocina, el seguimiento en vivo y qué hacer cuando un pago falla |
+| Escalabilidad | El mismo sistema aguantando la hora del almuerzo |
+| Microservicios | Algunas partes se separan en servicios propios |
+
+Como el problema no cambia, todo lo que cambie de un tema a otro **es culpa de la arquitectura**. Esa es la comparación que buscamos.
+
+## En el código
+
+En este tema construirás el núcleo de Pedidos con una API de cuatro operaciones. Estas son las peticiones que va a responder:
+
+```http title="API del núcleo de Pedidos"
+POST /pedidos                 # hacer un pedido
+POST /pedidos/:id/cancelar    # cancelarlo (si la cocina no empezó)
+GET  /pedidos/:id             # ver su estado
+GET  /pedidos                 # listar los pedidos del cliente
+```
+
+Las cuatro operaciones se mantienen iguales en todos los temas. Lo que cambia es **cómo se organiza el código que las responde**. Cada tema tendrá su proyecto descargable con el punto de partida y el proyecto final, escritos en TypeScript.
+
+<EnElFrontend>
+  El cliente usa una app web hecha con React que ofrece esas mismas cuatro funciones. En N-capas, la app también se organiza en capas; en Clean, las reglas del pedido quedan en TypeScript puro y React pasa a ser un detalle que se puede cambiar.
+</EnElFrontend>
+
+<Ojo>
+  - **No intentes diseñar las seis partes desde el principio.** En los primeros temas solo existe Pedidos, a propósito: es suficiente para ver cada arquitectura sin perderse en detalles.
+  - **Que una arquitectura parezca exagerada para este sistema también es una lección.** Cada tema termina con cuándo *no* usarla.
+</Ojo>
+
+<Resumen>
+  - Toda la web usa **un solo sistema**: una plataforma de pedidos de comida.
+  - Tiene seis partes (Menú, Pedidos, Pagos, Cocina, Reparto y Notificaciones) que se avisan lo que pasa.
+  - Sus **reglas reales** son lo que la arquitectura tiene que proteger.
+  - El sistema crece con los temas; como el problema no cambia, las diferencias son de la arquitectura.
+</Resumen>
+
+<Comprueba
+  preguntas={[
+    {
+      pregunta: '¿Por qué la web usa el mismo sistema en todos los temas?',
+      opciones: [
+        { texto: 'Porque así hay que escribir menos código.' },
+        { texto: 'Porque si el problema no cambia, las diferencias entre temas se deben solo a la arquitectura.', bien: true },
+        { texto: 'Porque una plataforma de pedidos solo se puede construir con microservicios.' },
+      ],
+      explica: 'Con el mismo problema puedes comparar arquitecturas de verdad. Si cambiaran el problema y la arquitectura a la vez, no sabrías cuál explica la diferencia.',
+    },
+    {
+      pregunta: '¿Qué parte del sistema se construye en N-capas?',
+      opciones: [
+        { texto: 'Las seis partes, para tener el sistema completo desde el principio.' },
+        { texto: 'Solo Pagos y Reparto.' },
+        { texto: 'Solo el núcleo de Pedidos: hacer, cancelar, ver y listar pedidos.', bien: true },
+      ],
+      explica: 'Los primeros temas trabajan solo con Pedidos. El sistema completo aparece por primera vez en Monolito modular.',
+    },
+    {
+      pregunta: '¿Cuál de estas es una regla de negocio que la arquitectura tiene que proteger?',
+      opciones: [
+        { texto: 'Un pedido no se puede cancelar si la cocina ya lo está preparando.', bien: true },
+        { texto: 'La API responde en formato JSON.' },
+        { texto: 'El frontend está hecho con React.' },
+      ],
+      explica: 'Las otras dos son decisiones técnicas que podrían cambiar. La regla de cancelación es del negocio: vale igual con cualquier base de datos o framework.',
+    },
+  ]}
+/>

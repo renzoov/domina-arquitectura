@@ -1,0 +1,91 @@
+---
+// Rutas en la cabecera (navegación F, «notas adhesivas»): el tema anterior, el actual (más grande) y
+// el siguiente como notas de pizarra, y el botón «Todas» que abre el resto. Sin tema (portada), solo
+// el botón. Cada nota toma el color del barrio de su tema.
+import { TEMAS, BARRIOS } from '../data/temario';
+
+interface Props { tema?: string }
+const i = TEMAS.findIndex((t) => t.slug === Astro.props.tema);
+const actual = TEMAS[i];
+const anterior = i > 0 ? TEMAS[i - 1] : undefined;
+const siguiente = i >= 0 ? TEMAS[i + 1] : undefined;
+const GIROS = ['-2deg', '1.5deg', '-1deg', '2deg'];
+const color = (t: (typeof TEMAS)[number]) => BARRIOS[t.barrio].color;
+---
+
+<nav class="notas" aria-label="Temas">
+  {anterior && (
+    <a class="nota lado" href={`/${anterior.slug}`} style={`--c:${color(anterior)};--r:-3deg`}>
+      <small>‹ {anterior.num}</small><b>{anterior.corto}</b>
+    </a>
+  )}
+  {actual && (
+    <a class="nota actual" href={`/${actual.slug}`} style={`--c:${color(actual)};--r:1deg`} aria-current="page">
+      <small>{actual.n == null ? 'Ramal' : `Tema ${actual.num}`}</small><b>{actual.corto}</b>
+    </a>
+  )}
+  {siguiente && (
+    <a class="nota lado" href={`/${siguiente.slug}`} style={`--c:${color(siguiente)};--r:2.5deg`}>
+      <small>{siguiente.num} ›</small><b>{siguiente.corto}</b>
+    </a>
+  )}
+  <div class="todas-caja">
+    <button type="button" class="todas" aria-expanded="false" aria-controls="panel-temas" data-todas>
+      {actual ? `Todas (${TEMAS.length})` : `Los ${TEMAS.length} temas`}
+    </button>
+    <div class="panel" id="panel-temas" hidden>
+      {TEMAS.map((t, k) => (
+        <a class:list={['nota', { prox: !t.disponible, es: t.slug === actual?.slug }]} href={`/${t.slug}`} style={`--c:${color(t)};--r:${GIROS[k % 4]}`}>
+          <small>{t.num}{t.disponible ? '' : ' · pronto'}</small><b>{t.corto}</b>
+        </a>
+      ))}
+    </div>
+  </div>
+</nav>
+
+<script>
+  const boton = document.querySelector<HTMLButtonElement>('[data-todas]');
+  const panel = document.getElementById('panel-temas');
+  if (boton && panel) {
+    const poner = (abierto: boolean): void => { panel.hidden = !abierto; boton.setAttribute('aria-expanded', String(abierto)); };
+    boton.addEventListener('click', () => poner(panel.hidden === true));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { poner(false); boton.focus(); } });
+    document.addEventListener('click', (e) => { if (!panel.hidden && !(e.target as Element).closest('.todas-caja')) poner(false); });
+  }
+</script>
+
+<style>
+  .notas { display: flex; align-items: center; gap: 12px; }
+  .nota {
+    display: block; padding: 7px 13px 6px; border-radius: 3px; text-decoration: none; line-height: 1.1;
+    color: #141414; background: color-mix(in srgb, var(--c) 72%, #fff); box-shadow: 2px 4px 0 rgba(0, 0, 0, .45);
+    transform: rotate(var(--r, 0deg)); transition: transform .15s, opacity .15s;
+  }
+  .nota small { display: block; font: 600 .68rem var(--fuente-mono); opacity: .78; }
+  .nota b { font: 700 1.02rem var(--fuente-titulo); white-space: nowrap; }
+  .nota:hover { transform: rotate(0deg) translateY(-2px); }
+  .nota.lado { opacity: .78; transform: rotate(var(--r)) scale(.9); }
+  .nota.lado:hover { opacity: 1; transform: rotate(0deg) scale(.94); }
+  .nota.actual { background: var(--c); padding: 9px 17px 8px; }
+  .nota.actual b { font-size: 1.25rem; }
+  .todas-caja { position: relative; margin-left: 4px; }
+  .todas {
+    min-height: 40px; padding: 7px 13px; border: 1.5px dashed var(--borde-fuerte); border-radius: var(--radio-chico);
+    background: none; font-size: .88rem; color: var(--texto-2); white-space: nowrap;
+  }
+  .todas:hover, .todas[aria-expanded='true'] { color: var(--texto); border-color: var(--texto); }
+  .panel {
+    position: absolute; top: calc(100% + 10px); right: 0; z-index: 20; width: min(600px, calc(100vw - 32px));
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 16px;
+    background: #121214; border: 1px solid var(--borde-fuerte); border-radius: var(--radio); box-shadow: 0 18px 40px rgba(0, 0, 0, .6);
+  }
+  .panel[hidden] { display: none; }
+  .panel .nota.prox { opacity: .72; }
+  .panel .nota.es { outline: 2px solid #fff; outline-offset: 3px; }
+  @media (max-width: 700px) {
+    .notas { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .nota.lado { display: none; }
+    .panel { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .nota, .nota.lado, .nota:hover { transform: none; } }
+</style>

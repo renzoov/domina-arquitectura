@@ -1,0 +1,17 @@
+---
+// Recuadro «Profundiza en…»: enlaza a la web hermana que explica a fondo algo que la lección usa.
+// La lección siempre se entiende sin seguir el enlace.
+interface Props { web: 'domina-patrones' | 'domina-csharp' | 'domina-net' | 'domina-web'; href: string }
+const { web, href } = Astro.props;
+---
+
+<aside class="profundiza">
+  <span class="marca" aria-hidden="true">↗</span>
+  <span><slot /> <a href={href}>Profundiza en {web} ›</a></span>
+</aside>
+
+<style>
+  .profundiza { display: flex; gap: 12px; align-items: center; border: 1.5px dashed var(--borde-fuerte); border-radius: var(--radio); padding: 10px 16px; margin: 0 0 26px; font-size: .94rem; color: var(--texto-2); }
+  .marca { font: 700 1.2rem var(--fuente-mono); color: var(--naranja); }
+  a { font-weight: 700; color: var(--texto); }
+</style>
