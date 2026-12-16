@@ -1,9 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <!-- domina-arquitectura · Círculos de Clean: el dominio en naranja al centro, trazo a mano de pizarra -->
-  <defs><filter id="mano"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>
-  <g filter="url(#mano)">
-    <circle cx="20" cy="20" r="17" fill="none" stroke="#4d9bff" stroke-width="2.4"/>
-    <circle cx="20" cy="20" r="11" fill="none" stroke="#c8f560" stroke-width="2.4"/>
-    <circle cx="20" cy="20" r="5" fill="#ff4d2e"/>
-  </g>
+  <!-- domina-arquitectura · Mosaico: módulos que forman un sistema; la diagonal naranja sube como la escalera de temas -->
+  <g fill="#26262a"><rect x="3" y="3" width="10" height="10" rx="2.5"/><rect x="15" y="3" width="10" height="10" rx="2.5"/><rect x="3" y="15" width="10" height="10" rx="2.5"/><rect x="27" y="27" width="10" height="10" rx="2.5"/></g><rect x="27" y="3" width="10" height="10" rx="2.5" fill="#ff4d2e"/><rect x="15" y="15" width="10" height="10" rx="2.5" fill="#ff4d2e"/><rect x="27" y="15" width="10" height="10" rx="2.5" fill="#4d9bff"/><rect x="3" y="27" width="10" height="10" rx="2.5" fill="#ff4d2e"/><rect x="15" y="27" width="10" height="10" rx="2.5" fill="#c8f560"/>
 </svg>

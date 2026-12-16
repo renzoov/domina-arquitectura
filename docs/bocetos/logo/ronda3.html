@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · logos, ronda 3</title>
+<meta name="claude:search" content="Tercera ronda de diez propuestas de logo para un curso web de arquitectura de software, sobre fondo negro de pizarra con naranja, azul eléctrico y lima. Cada tarjeta muestra el logo grande, junto al nombre, en tamaño de favicon y dentro de la tarjeta que aparece al compartir el enlace en redes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --n: #ff4d2e; --a: #4d9bff; --l: #c8f560; --r: #ff7ac6; --y: #ffd23f; --t: #fafafa; --t2: #e4e4e7; --t3: #b0b0b8; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #0b0b0c radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px) 0 0 / 22px 22px; color: var(--t); font: 16px/1.55 'Atkinson Hyperlegible', sans-serif; padding: 36px clamp(16px, 4vw, 56px) 70px; }
+  h1 { font: 700 clamp(32px, 4vw, 46px)/1.1 'Kalam', sans-serif; margin: 0 0 8px; } h1 em { font-style: normal; color: var(--n); }
+  .intro { color: var(--t2); max-width: 80ch; margin: 0 0 14px; } .intro a { color: var(--a); }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 22px; margin-top: 24px; }
+  .tarjeta { background: #141416; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .arriba { display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .grande { display: grid; place-items: center; height: 150px; border-right: 1px solid rgba(255,255,255,.08); }
+  .usos { display: grid; align-content: center; gap: 14px; padding: 12px 16px; }
+  .marca { display: flex; align-items: center; gap: 10px; } .marca svg { flex: none; }
+  .marca b { font: 700 1.1rem 'Kalam', sans-serif; } .marca b i { font-style: normal; color: var(--n); }
+  .favicons { display: flex; align-items: end; gap: 10px; } .favicons span { display: grid; place-items: center; background: #1f1f22; border-radius: 6px; padding: 5px; } .favicons svg { display: block; }
+  /* Tarjeta para redes: se dibuja a 1200×630 y se escala al ancho de la tarjeta */
+  .redes { position: relative; aspect-ratio: 1200 / 630; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .og { position: absolute; top: 0; left: 0; width: 1200px; height: 630px; transform-origin: 0 0; background: #0b0b0c radial-gradient(rgba(255,255,255,.08) 1.2px, transparent 1.2px) 0 0 / 26px 26px; display: grid; grid-template-columns: 1fr 380px; align-items: center; gap: 40px; padding: 0 70px; }
+  .og .nom { display: flex; align-items: center; gap: 14px; font: 700 32px 'Kalam'; margin-bottom: 30px; } .og .nom i { font-style: normal; color: var(--n); }
+  .og h3 { font: 700 76px/1.02 'Kalam'; margin: 0 0 18px; } .og h3 b { color: var(--n); }
+  .og p { margin: 0; font-size: 27px; color: var(--t2); line-height: 1.4; }
+  .og .pie { margin-top: 26px; font-size: 21px; color: var(--t3); } .og .pie span { color: var(--l); }
+  .og .marco { width: 380px; height: 380px; display: grid; place-items: center; border: 3px dashed rgba(255,255,255,.22); border-radius: 28px; background: rgba(255,255,255,.03); }
+  .info { padding: 14px 16px 18px; }
+  .info h2 { margin: 0 0 4px; font: 700 1.25rem 'Kalam', sans-serif; } .info h2 span { color: var(--t3); margin-right: 6px; font-family: 'Atkinson Hyperlegible'; font-size: 1rem; }
+  .info p { margin: 0; color: var(--t2); font-size: .93rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  
+</defs></svg>
+<h1>Logos, ronda 3 para <em>domina-arquitectura</em></h1>
+<p class="intro">Diez logos nuevos, <b>sin el trazo tembloroso</b> de las rondas anteriores: todos con bordes limpios y cada uno con una técnica distinta (formas planas, espacio negativo, línea fina técnica, degradado, mosaico y letras geométricas). Cada tarjeta muestra también cómo se ve al compartir el enlace en redes.</p>
+<p class="intro"><a href="ronda2.html">Ver la ronda 2</a> · <a href="index.html">ver la ronda 1</a></p>
+<div class="rejilla" id="rejilla"></div>
+<script>
+{
+  // Cada logo es un SVG de 40×40 con los colores de la paleta R.
+  const LOGOS = [
+    ['Puerta en arco', 'Forma plana y sólida: un bloque naranja con una puerta en arco recortada y un escalón azul. La pieza más reconocible de la arquitectura, sin adornos.',
+      `<path d="M4 36V8a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v28h-10V23a6 6 0 0 0-12 0v13z" fill="var(--n)"/><rect x="12" y="33" width="16" height="3" rx="1" fill="var(--a)"/>`],
+    ['Escalera en negativo', 'Un cuadrado naranja con una escalera recortada en negativo: el sistema que sube versión a versión, dibujado con el vacío.',
+      `<rect x="2" y="2" width="36" height="36" rx="9" fill="var(--n)"/><path d="M9 31h6v-6h6v-6h6v-6h4v18H9z" fill="#0b0b0c"/>`],
+    ['Hexágono facetado', 'Un hexágono de caras planas en tres tonos, limpio y geométrico, como una pieza tallada: Hexagonal con volumen.',
+      `<path d="M20 2l16 9.2L20 20 4 11.2z" fill="var(--n)"/><path d="M4 11.2L20 20v18L4 28.8z" fill="var(--a)"/><path d="M36 11.2L20 20v18l16-9.2z" fill="#2f6fd6"/>`],
+    ['A constructivista', 'Una A hecha con dos bloques inclinados y una barra, en colores planos: la inicial de arquitectura con aire de cartel de diseño.',
+      `<path d="M17 3h7L13 37H6z" fill="var(--n)"/><path d="M23 3h-6l11 34h7z" fill="var(--a)"/><rect x="11" y="24" width="19" height="5" fill="var(--l)"/>`],
+    ['Cubo en línea fina', 'Un cubo isométrico dibujado con línea fina y precisa, como un plano técnico, con una sola cara rellena en naranja.',
+      `<path d="M20 4l14 8v16l-14 8-14-8V12z" fill="none" stroke="var(--t)" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 20l14-8M20 20L6 12M20 20v16" stroke="var(--t)" stroke-width="1.6"/><path d="M20 20l14-8v16l-14 8z" fill="var(--n)"/>`],
+    ['Icono de capas', 'Estilo icono de aplicación: un cuadrado naranja con tres barras blancas apiladas y alineadas, las capas del sistema.',
+      `<rect x="2" y="2" width="36" height="36" rx="10" fill="var(--n)"/><rect x="10" y="10" width="20" height="5" rx="2.5" fill="#fff"/><rect x="10" y="17.5" width="20" height="5" rx="2.5" fill="#fff" opacity=".75"/><rect x="10" y="25" width="20" height="5" rx="2.5" fill="#fff" opacity=".5"/>`],
+    ['Mosaico', 'Nueve cuadrados en cuadrícula donde algunos se encienden en naranja, azul y lima: módulos que forman un sistema, al estilo píxel.',
+      `<g fill="#26262a"><rect x="3" y="3" width="10" height="10" rx="2.5"/><rect x="15" y="3" width="10" height="10" rx="2.5"/><rect x="3" y="15" width="10" height="10" rx="2.5"/><rect x="27" y="27" width="10" height="10" rx="2.5"/></g><rect x="27" y="3" width="10" height="10" rx="2.5" fill="var(--n)"/><rect x="15" y="15" width="10" height="10" rx="2.5" fill="var(--n)"/><rect x="27" y="15" width="10" height="10" rx="2.5" fill="var(--a)"/><rect x="3" y="27" width="10" height="10" rx="2.5" fill="var(--n)"/><rect x="15" y="27" width="10" height="10" rx="2.5" fill="var(--l)"/>`],
+    ['Red de nodos', 'Nodos sólidos unidos por líneas rectas y finas, como un diagrama de componentes limpio: el sistema como una red de piezas.',
+      `<path d="M8 9L32 9M8 9L20 31M32 9L20 31M20 31L34 31" stroke="#5b5b63" stroke-width="2"/><circle cx="8" cy="9" r="5" fill="var(--a)"/><circle cx="32" cy="9" r="5" fill="var(--l)"/><circle cx="34" cy="31" r="3.5" fill="var(--t)"/><circle cx="20" cy="31" r="6.5" fill="var(--n)"/>`],
+    ['Columna con degradado', 'Icono moderno: un cuadrado con degradado de naranja a rosa y una columna blanca en el centro. Brillante y actual.',
+      `<defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d2e"/><stop offset="1" stop-color="#ff7ac6"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="10" fill="url(#dg)"/><path d="M11 13h18v3H11zM14 18h3v11h-3zM18.5 18h3v11h-3zM23 18h3v11h-3zM10 30h20v3H10z" fill="#fff"/>`],
+    ['Monograma geométrico', 'Las letras «da» en una tipografía geométrica gruesa y limpia, blanca sobre un bloque naranja. Directo, legible y sin dibujos.',
+      `<rect x="2" y="2" width="36" height="36" rx="9" fill="var(--n)"/><text x="20" y="27.5" text-anchor="middle" font-family="Outfit" font-weight="900" font-size="19" letter-spacing="-1" fill="#fff">da</text>`],
+  ];
+  const svg = (c, size) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">${c}</svg>`;
+  document.getElementById('rejilla').innerHTML = LOGOS.map(([nombre, texto, c], i) => `
+    <article class="tarjeta">
+      <div class="arriba">
+        <div class="grande">${svg(c, 104)}</div>
+        <div class="usos">
+          <div class="marca">${svg(c, 40)}<b>domina<i>-</i>arquitectura</b></div>
+          <div class="favicons"><span>${svg(c, 32)}</span><span>${svg(c, 16)}</span></div>
+        </div>
+      </div>
+      <div class="redes"><div class="og">
+        <div><div class="nom">${svg(c, 52)}<span>domina<i>-</i>arquitectura</span></div>
+          <h3>Un sistema,<br><b>trece</b> arquitecturas</h3>
+          <p>Construye una plataforma de pedidos y rehazla en capas, Clean, Hexagonal, DDD, eventos y microservicios.</p>
+          <div class="pie">Curso gratis en español · <span>13 temas · 592 lecciones</span></div></div>
+        <div class="marco">${svg(c, 240)}</div>
+      </div></div>
+      <div class="info"><h2><span>${String(i + 21)}</span>${nombre}</h2><p>${texto}</p></div>
+    </article>`).join('');
+  const escalar = () => document.querySelectorAll('.redes').forEach((r) => { r.firstElementChild.style.transform = `scale(${r.clientWidth / 1200})`; });
+  new ResizeObserver(escalar).observe(document.body);
+}
+</script>
+</body>
+</html>
