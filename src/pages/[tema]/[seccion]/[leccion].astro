@@ -5,8 +5,9 @@
 import { render } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
 import QuienLoCreo from '../../../components/leccion/QuienLoCreo.astro';
+import MarcarEstudiada from '../../../components/leccion/MarcarEstudiada.astro';
 import { BARRIOS, tituloHtml, tituloPlano } from '../../../data/temario';
-import { leccionesEscritas, rutasEscritas, vecinas } from '../../../lib/lecciones';
+import { leccionesEscritas, rutasEscritas, rutaLeccion, vecinas } from '../../../lib/lecciones';
 
 export async function getStaticPaths() {
   const ls = await leccionesEscritas();
@@ -34,6 +35,8 @@ const d = entrada.data;
       {d.autoria && <QuienLoCreo clave={d.autoria} />}
 
       <div class="cuerpo"><Content /></div>
+
+      <MarcarEstudiada id={rutaLeccion(tema.slug, seccion.slug, leccion.slug)} />
 
       <nav class="vecinas" aria-label="Otras lecciones">
         {anterior ? (
@@ -82,7 +85,7 @@ const d = entrada.data;
   .cuerpo :global(td) { padding: 9px 12px; border-bottom: 1px solid var(--borde); color: var(--texto-2); vertical-align: top; }
   .cuerpo :global(td:first-child) { color: var(--texto); font-weight: 700; min-width: 170px; }
 
-  .vecinas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 40px; padding-top: 24px; border-top: 1px dashed var(--borde-fuerte); }
+  .vecinas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; padding-top: 24px; border-top: 1px dashed var(--borde-fuerte); }
   .vecina { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; color: var(--texto); min-height: 44px; }
   a.vecina:hover { border-color: var(--c); }
   .vecina small { color: var(--texto-3); font-size: .8rem; }
