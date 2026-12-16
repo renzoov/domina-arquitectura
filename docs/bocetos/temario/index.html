@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · Cómo se ve el temario de un tema</title>
+<meta name="description" content="Seis diseños más livianos para el temario de cada tema: índice de libro, acordeón, línea de metro, índice con panel, notas adhesivas y tarjetas sobrias.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--hund:rgba(255,255,255,.04);--borde:rgba(255,255,255,.12);--tx:#fafafa;--tx2:#e4e4e7;--tx3:#b0b0b8;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--ro:#ff7ac6;--am:#ffd23f;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace;--c:var(--na)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font:.9em var(--fm);color:#6fb0ff}
+em{color:var(--tx)}
+.pagina{max-width:1180px;margin:0 auto;padding:36px 24px 80px}
+.pagina>h1{font:700 2.6rem/1.1 var(--ft);margin:0}
+.intro{color:var(--tx2);max-width:80ch}
+.intro b{color:var(--tx)}
+.alt{margin-top:52px}
+.alt>h2{font:700 1.7rem var(--ft);margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+.alt>h2 span{font:600 .9rem var(--fm);color:var(--na)}
+.alt>p.que{margin:0 0 14px;color:var(--tx2);max-width:84ch}
+.alt>p.que b{color:var(--tx)}
+.maq{border:1px solid var(--borde);border-radius:12px;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;padding:28px 34px 30px;overflow:hidden}
+.cab .et{margin:0 0 6px;font-size:.85rem;font-weight:700;color:var(--na)}
+.cab h3{font:700 2.4rem/1.1 var(--ft);margin:0}
+.cab .datos{margin:6px 0 0;color:var(--tx3)}
+.cuerpo{margin-top:26px}
+.leer{margin-left:8px;font-size:.78rem;font-weight:700;color:var(--na);white-space:nowrap}
+.es{color:var(--tx);font-weight:700;text-decoration:underline;text-decoration-color:var(--na);text-underline-offset:3px}
+
+/* A · Índice de libro */
+.a{columns:2;column-gap:56px}
+.a-sec{break-inside:avoid;margin-bottom:26px}
+.a-sec h4{margin:0 0 6px;display:flex;gap:10px;align-items:baseline;font:700 1.25rem/1.2 var(--ft)}
+.a-sec h4 span{font:600 .85rem var(--fm);color:var(--na)}
+.a-sec ol{list-style:none;margin:0;padding:0}
+.a-sec li{display:flex;gap:10px;padding:3px 0;color:var(--tx2);font-size:.92rem;line-height:1.45}
+.a-sec li b{flex:none;width:30px;font:400 .8rem/1.8 var(--fm);color:var(--tx3)}
+
+/* B · Acordeón */
+.b{border-top:1px solid var(--borde)}
+.b details{border-bottom:1px solid var(--borde)}
+.b summary{list-style:none;display:grid;grid-template-columns:44px 1fr auto 24px;gap:12px;align-items:center;padding:14px 4px;cursor:pointer}
+.b summary::-webkit-details-marker{display:none}
+.b summary:hover{background:var(--hund)}
+.b .n{font:700 1.3rem var(--fm);color:var(--tx3)}
+.b details[open] .n{color:var(--na)}
+.b .t{font:700 1.2rem/1.2 var(--ft)}
+.b .c{font-size:.84rem;color:var(--tx3)}
+.b .i{font:700 1.2rem var(--fm);color:var(--tx3);transition:transform .2s}
+.b details[open] .i{transform:rotate(45deg);color:var(--na)}
+.b ol{margin:0 0 16px 56px;padding:0 0 0 1.2em;display:grid;gap:4px;color:var(--tx2);font-size:.94rem}
+.b ol li::marker{color:var(--tx3);font:.85em var(--fm)}
+
+/* C · Línea de metro */
+.m{position:relative;padding-left:44px}
+.m::before{content:'';position:absolute;left:13px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--na)}
+.c-est{position:relative;margin-bottom:24px}
+.c-est::before{content:attr(data-n);position:absolute;left:-44px;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--fondo);border:4px solid var(--na);font:700 .8rem var(--fm);color:var(--tx)}
+.c-est h4{margin:0;font:700 1.25rem/1.4 var(--ft)}
+.c-est p{margin:2px 0 0;color:var(--tx3);font-size:.9rem;line-height:1.6}
+.c-est p i{font-style:normal;color:rgba(255,255,255,.25);margin:0 6px}
+
+/* D · Índice con panel */
+.d{display:grid;grid-template-columns:300px 1fr;border:1px solid var(--borde);border-radius:12px;overflow:hidden;background:var(--sup)}
+.d-lista{padding:8px;border-right:1px solid var(--borde)}
+.d-lista button{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 10px}
+.d-lista button:hover{background:var(--hund)}
+.d-lista button.act{background:rgba(255,77,46,.16)}
+.d-lista .n{font:600 .85rem var(--fm);color:var(--tx3)}
+.d-lista .act .n{color:var(--na)}
+.d-lista .t{font-size:.92rem;font-weight:700;line-height:1.25;color:var(--tx2)}
+.d-lista .act .t{color:var(--tx)}
+.d-lista .k{font-size:.75rem;color:var(--tx3)}
+.d-panel{padding:24px 30px}
+.d-panel .s{font:600 .8rem var(--fm);color:var(--na);text-transform:uppercase;letter-spacing:.06em}
+.d-panel h4{margin:2px 0 14px;font:700 1.7rem/1.15 var(--ft)}
+.d-panel ol{margin:0;padding-left:1.4em;display:grid;gap:8px;color:var(--tx2)}
+.d-panel ol li::marker{color:var(--na);font:.85em var(--fm)}
+
+/* E · Notas adhesivas */
+.e{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 18px}
+.e-nota{border:0;text-align:left;padding:12px 14px 14px;border-radius:3px;background:var(--k);color:#141414;box-shadow:2px 4px 0 rgba(0,0,0,.5);transform:rotate(var(--r));min-height:112px;display:flex;flex-direction:column;transition:transform .15s}
+.e-nota:hover,.e-nota.act{transform:rotate(0) translateY(-3px)}
+.e-nota.act{outline:2px solid #fff;outline-offset:3px}
+.e-nota .n{font:700 .8rem var(--fm);opacity:.75}
+.e-nota .t{font:700 1.15rem/1.15 var(--ft);margin-top:2px}
+.e-nota .k{margin-top:auto;font-size:.76rem;font-weight:700;opacity:.7}
+.e-det{margin-top:24px;border:1.5px dashed rgba(255,255,255,.3);border-radius:10px;padding:16px 20px;background:var(--hund)}
+.e-det h4{margin:0 0 8px;font:700 1.35rem var(--ft)}
+.e-det h4 span{font:600 .85rem var(--fm);color:var(--k);margin-right:8px}
+.e-det ol{margin:0;padding-left:1.4em;columns:2;column-gap:40px;color:var(--tx2);font-size:.93rem}
+.e-det li{break-inside:avoid;margin-bottom:4px}
+.e-det li::marker{color:var(--tx3);font:.85em var(--fm)}
+
+/* F · Tarjetas sobrias */
+.f{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.f-tar{border:1px solid var(--borde);border-radius:12px;background:var(--sup);padding:16px 18px;border-top:3px solid var(--k)}
+.f-tar .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.f-tar .n{font:600 .8rem var(--fm);color:var(--k)}
+.f-tar .k{font-size:.78rem;color:var(--tx3)}
+.f-tar h4{margin:2px 0 8px;font:700 1.2rem/1.2 var(--ft)}
+.f-tar ol{margin:0;padding-left:1.3em;color:var(--tx3);font-size:.88rem;display:grid;gap:2px}
+.f-tar ol li::marker{font:.82em var(--fm)}
+.f-tar .mas{margin-top:8px;border:0;background:none;padding:0;font-size:.82rem;font-weight:700;color:var(--k)}
+.pie-final{margin-top:50px;color:var(--tx3);font-size:.9rem}
+@media (max-width:800px){.a{columns:1}.d{grid-template-columns:1fr}.d-lista{border-right:0;border-bottom:1px solid var(--borde)}.e{grid-template-columns:repeat(2,1fr)}.e-det ol{columns:1}.f{grid-template-columns:1fr}.maq{padding:20px}}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>El temario de un tema: seis diseños</h1>
+  <p class="intro">Todos con el temario real de <b>Fundamentos y N-capas</b> (8 secciones, 56 lecciones). Son más livianos que el bento: <b>menos color, menos cajas</b>, y en varios las lecciones se muestran solo al pedirlas. La primera lección, ya escrita, va subrayada con «Leer ›». Las opciones B, D, E y F se pueden probar con clic.</p>
+  <div id="alts"></div>
+  <p class="pie-final">Elige uno (o una mezcla) y lo llevo a la página de cada tema.</p>
+</div>
+<script>
+const S = [{"n":1,"t":"Qué es arquitectura (y qué no)","l":["El sistema que vamos a construir: la plataforma de pedidos de comida","¿Qué es la arquitectura de software? Las decisiones caras de cambiar","Arquitectura y diseño: un espectro, no una línea","Las dos leyes: todo es un *trade-off*, y el porqué importa más que el cómo","Quién decide la arquitectura (no hace falta el cargo de arquitecto)","Cómo usar esta web: temas, proyectos y descargas"]},{"n":2,"t":"Atributos de calidad y *trade-offs*","l":["Requisitos funcionales y atributos de calidad","El catálogo: mantenibilidad, testabilidad, escalabilidad, rendimiento, disponibilidad, seguridad, costo y desplegabilidad","Descubrir los atributos en el negocio: la hora del almuerzo, el pago y la cocina","Escenarios de calidad: convertir un \"debe ser rápido\" en algo medible","Atributos que chocan: elegir la arquitectura \"menos mala\"","Priorizar: por qué no se puede tener todo","Vigilar los atributos: métricas y funciones de aptitud (adelanto)"]},{"n":3,"t":"Acoplamiento, cohesión y dirección de las dependencias","l":["Módulos: la unidad con la que se piensa la arquitectura","Cohesión: lo que cambia junto vive junto","Acoplamiento: de qué maneras se puede depender de otro módulo","No todo acoplamiento es malo: fuerza, distancia y volatilidad","Acoplamiento aferente y eferente; estabilidad","La dirección de las dependencias: quién conoce a quién","Inversión de dependencias en una lección (con \"Profundiza en domina-patrones\")"]},{"n":4,"t":"Despliegue vs. organización del código","l":["Arquitectura lógica y arquitectura física","¿Qué es un monolito? Una sola unidad de despliegue","La gran bola de barro: cómo se llega y por qué duele","Organizar por dentro: particionado técnico vs. por dominio","Monolítico vs. distribuido: las falacias de la computación distribuida","Otras formas de desplegar: contenedores y serverless, en una mirada"]},{"n":5,"t":"Cómo se documenta y se decide","l":["Por qué fallan los diagramas de \"cajas y flechas\"","El modelo C4: contexto, contenedores, componentes y código","El sistema de pedidos en C4 (y la notación de toda la web)","Diagramas como código: cuándo conviene","ADR: registrar las decisiones, no solo el resultado","Escribir un buen ADR: título, estado, contexto, decisión y consecuencias","La ley de Conway y la maniobra inversa"]},{"n":6,"t":"N-capas: origen, anatomía y cómo fluye una petición","l":["De dónde viene: cliente-servidor, tres capas y el antipatrón de la \"UI inteligente\"","Las capas: presentación, negocio, acceso a datos y base de datos","Capas cerradas y abiertas; la capa de servicios compartidos","Cómo fluye una petición (animación paso a paso)","Qué viaja entre capas: entidades, DTOs y modelos anémicos","*Transaction script* vs. modelo de dominio (adelanto)","N-capas en el frontend: presentación, servicios y acceso a la API"]},{"n":7,"t":"Construir el sistema de pedidos en capas","l":["El proyecto: monorepo, `api/` y `web/`, Docker Compose y PostgreSQL","La capa de datos: esquema y repositorios con Drizzle","La capa de negocio: realizar un pedido con sus reglas (horario, mínimo de compra)","La capa de presentación: los *endpoints* con Express","Cancelar, ver el estado y listar pedidos","Validación y errores a través de las capas","La app del cliente en capas (React)","Pruebas: qué es fácil de probar y qué cuesta","La primera prueba de arquitectura: \"la presentación no toca los datos\" (dependency-cruiser)"]},{"n":8,"t":"Dónde duele","l":["Diseño guiado por la base de datos","El dominio atado al framework y al ORM","Pruebas lentas y frágiles","Casos de uso escondidos en \"servicios\" gigantes","El sumidero: capas que solo pasan datos de una a otra","Cuándo N-capas es la decisión correcta (y no hace falta cambiar)","Hacia dónde vamos: invertir la dependencia (el puente a Clean)"]}];
+const PAL = ['#ff4d2e','#4d9bff','#c8f560','#ff7ac6','#ffd23f'];
+const R = [-2,1.5,-1,2,-1.5,1,-2.5,1.8];
+const html = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
+const lec = (s,j) => (s.n===1&&j===0) ? `<span class="es">${html(s.l[j])}</span><span class="leer">Leer ›</span>` : html(s.l[j]);
+const CAB = '<div class="cab"><p class="et">Tema 1 · versión v1 del sistema</p><h3>Fundamentos y N-capas</h3><p class="datos">8 secciones · 56 lecciones</p></div>';
+const ALTS = [
+  { titulo:'Índice de libro', que:'Como el <b>índice de un libro</b>: sin cajas, dos columnas, cada sección con su título a mano y sus lecciones numeradas «1.1, 1.2…» en gris. Solo los números de sección llevan color. Es el más limpio que se puede leer entero.',
+    html(){ return `<div class="a">${S.map(s=>`<section class="a-sec"><h4><span>${s.n}</span>${html(s.t)}</h4><ol>${s.l.map((_,j)=>`<li><b>${s.n}.${j+1}</b><span>${lec(s,j)}</span></li>`).join('')}</ol></section>`).join('')}</div>`; } },
+  { titulo:'Acordeón', que:'Solo se ven <b>las ocho secciones en filas</b>, con su número y cuántas lecciones tiene. Al hacer clic, la sección se abre y muestra sus lecciones. La primera viene abierta. Ocupa muy poco alto.',
+    html(){ return `<div class="b">${S.map((s,i)=>`<details ${i===0?'open':''}><summary><span class="n">${String(s.n).padStart(2,'0')}</span><span class="t">${html(s.t)}</span><span class="c">${s.l.length} lecciones</span><span class="i">+</span></summary><ol>${s.l.map((_,j)=>`<li>${lec(s,j)}</li>`).join('')}</ol></details>`).join('')}</div>`; } },
+  { titulo:'Línea de metro', que:'Cada sección es <b>una estación de una línea</b> del color del tema. Debajo de cada estación, sus lecciones van seguidas en una sola línea de texto separadas por puntos. Se lee como un recorrido de principio a fin.',
+    html(){ return `<div class="m">${S.map(s=>`<div class="c-est" data-n="${s.n}"><h4>${html(s.t)}</h4><p>${s.l.map((_,j)=>lec(s,j)).join('<i>·</i>')}</p></div>`).join('')}</div>`; } },
+  { titulo:'Índice con panel', que:'Igual que «Nadie la inventó sola» en la portada: <b>las secciones en una lista a la izquierda</b> y, a la derecha, <b>las lecciones de la que elijas</b>. Mantiene el mismo lenguaje en toda la web.',
+    html(m){ const s=S[m.sel]; return `<div class="d"><div class="d-lista">${S.map((x,i)=>`<button class="${i===m.sel?'act':''}" data-sel="${i}"><span class="n">${x.n}</span><span class="t">${html(x.t)}</span><span class="k">${x.l.length}</span></button>`).join('')}</div><div class="d-panel"><div class="s">Sección ${s.n} · ${s.l.length} lecciones</div><h4>${html(s.t)}</h4><ol>${s.l.map((_,j)=>`<li>${lec(s,j)}</li>`).join('')}</ol></div></div>`; } },
+  { titulo:'Notas adhesivas', que:'Cada sección es <b>una nota de pizarra</b>, como las del menú de arriba, con su título y cuántas lecciones tiene. Al tocar una nota, sus lecciones aparecen debajo. Conserva el color, pero en notas pequeñas.',
+    html(m){ const s=S[m.sel]; return `<div class="e">${S.map((x,i)=>`<button class="e-nota ${i===m.sel?'act':''}" data-sel="${i}" style="--k:${PAL[i%5]};--r:${R[i]}deg"><span class="n">Sección ${x.n}</span><span class="t">${html(x.t)}</span><span class="k">${x.l.length} lecciones</span></button>`).join('')}</div><div class="e-det" style="--k:${PAL[m.sel%5]}"><h4><span>${s.n}</span>${html(s.t)}</h4><ol>${s.l.map((_,j)=>`<li>${lec(s,j)}</li>`).join('')}</ol></div>`; } },
+  { titulo:'Tarjetas sobrias', que:'Tarjetas en dos columnas, pero <b>oscuras</b>, con el color solo en <b>una franja arriba</b>. Cada una muestra las tres primeras lecciones y un «Ver las N» para abrir el resto.',
+    html(m){ return `<div class="f">${S.map((s,i)=>{ const todas=m.abiertas.has(i); const vis=todas?s.l:s.l.slice(0,3); return `<div class="f-tar" style="--k:${PAL[i%5]}"><div class="top"><span class="n">SECCIÓN ${s.n}</span><span class="k">${s.l.length} lecciones</span></div><h4>${html(s.t)}</h4><ol>${vis.map((_,j)=>`<li>${lec(s,j)}</li>`).join('')}</ol>${s.l.length>3?`<button class="mas" data-mas="${i}">${todas?'Ver menos':`Ver las ${s.l.length} ›`}</button>`:''}</div>`; }).join('')}</div>`; } },
+];
+const cont = document.getElementById('alts');
+ALTS.forEach((a, i) => {
+  const m = { sel: 0, abiertas: new Set() };
+  const s = document.createElement('section'); s.className = 'alt';
+  s.innerHTML = `<h2><span>${String.fromCharCode(65+i)}</span>${a.titulo}</h2><p class="que">${a.que}</p><div class="maq"></div>`;
+  cont.appendChild(s);
+  const maq = s.querySelector('.maq');
+  const pintar = () => { maq.innerHTML = CAB + `<div class="cuerpo">${a.html(m)}</div>`; };
+  maq.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sel]'); if (b) { m.sel = +b.dataset.sel; pintar(); }
+    const x = e.target.closest('[data-mas]'); if (x) { const k=+x.dataset.mas; m.abiertas.has(k)?m.abiertas.delete(k):m.abiertas.add(k); pintar(); }
+  });
+  pintar();
+});
+</script>
+</body>
+</html>

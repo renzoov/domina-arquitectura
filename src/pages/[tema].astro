@@ -1,7 +1,8 @@
 ---
-// Página de un tema: su temario completo en un bento grid, una tarjeta de color por sección.
-// Las tarjetas van en filas de dos y de tres; si la última queda sola, ocupa todo el ancho y reparte
-// sus lecciones en dos columnas. Los temas sin publicar se ven igual, con un aviso de «próximamente».
+// Página de un tema: su temario en tarjetas sobrias (diseño F de docs/bocetos/temario), dos por fila.
+// Cada tarjeta es oscura, con el color solo en una franja arriba, y muestra sus primeras lecciones
+// con un botón «Ver las N» para el resto (sin JavaScript se ven todas). Los temas sin publicar se ven
+// igual, con un aviso de «próximamente».
 import Layout from '../layouts/Layout.astro';
 import { TEMAS, BARRIOS, tituloHtml, tituloPlano, type Tema } from '../data/temario';
 import { rutasEscritas, rutaLeccion } from '../lib/lecciones';
@@ -17,15 +18,10 @@ const i = TEMAS.indexOf(t);
 const anterior = TEMAS[i - 1];
 const siguiente = TEMAS[i + 1];
 const escritas = await rutasEscritas();
-/** Colores de las tarjetas, en orden: cada sección uno distinto de la paleta */
+/** Colores de las franjas, en orden: cada sección uno distinto de la paleta */
 const COLORES = ['var(--naranja)', 'var(--azul)', 'var(--lima)', 'var(--rosa)', 'var(--amarillo)'];
-/** Columnas (de 6) que ocupa cada tarjeta: filas de 3+3 y de 2+2+2, para que las alturas se parezcan */
-const ANCHOS = [3, 3, 2, 2, 2];
-const anchos = t.secciones.map((_, k) => ANCHOS[k % ANCHOS.length]);
-// Si la última fila queda incompleta, la última tarjeta se estira hasta el final
-let usado = 0;
-anchos.forEach((a) => { usado = (usado + a) % 6; });
-if (usado !== 0) anchos[anchos.length - 1] += 6 - usado;
+/** Lecciones que se ven antes de abrir la tarjeta */
+const VISIBLES = 3;
 const primera = t.secciones.flatMap((s) => s.lecciones.map((l) => rutaLeccion(t.slug, s.slug, l.slug))).find((r) => escritas.has(r));
 ---
 
@@ -40,20 +36,28 @@ const primera = t.secciones.flatMap((s) => s.lecciones.map((l) => rutaLeccion(t.
         <p class="aviso"><b>Próximamente.</b> Este tema todavía no está publicado. Aquí tienes su temario para que sepas lo que viene.</p>
       )}
 
-      <ol class="bento">
-        {t.secciones.map((s, k) => (
-          <li class:list={['tarjeta', { ancha: anchos[k] === 6 }]} id={s.slug} style={`--k:${COLORES[k % COLORES.length]};--ancho:${anchos[k]}`}>
-            <span class="numero" aria-hidden="true">{s.n}</span>
-            <p class="sub">Sección {s.n} · {s.lecciones.length} lecciones</p>
-            <h2 set:html={tituloHtml(s.titulo)} />
-            <ol class="lecciones">
-              {s.lecciones.map((l) => {
-                const ruta = rutaLeccion(t.slug, s.slug, l.slug);
-                return escritas.has(ruta) ? <li class="escrita"><a href={ruta} set:html={tituloHtml(l.titulo)} /></li> : <li set:html={tituloHtml(l.titulo)} />;
-              })}
-            </ol>
-          </li>
-        ))}
+      <ol class="tarjetas">
+        {t.secciones.map((s, k) => {
+          const extra = s.lecciones.length - VISIBLES;
+          return (
+            <li class="tarjeta" id={s.slug} style={`--k:${COLORES[k % COLORES.length]}`} data-tarjeta>
+              <p class="arriba"><span class="sn">Sección {s.n}</span><span class="cuantas">{s.lecciones.length} lecciones</span></p>
+              <h2 set:html={tituloHtml(s.titulo)} />
+              <ol class="lecciones" id={`lecciones-${s.slug}`}>
+                {s.lecciones.map((l, j) => {
+                  const ruta = rutaLeccion(t.slug, s.slug, l.slug);
+                  const extraCls = j >= VISIBLES ? 'extra' : undefined;
+                  return escritas.has(ruta)
+                    ? <li class:list={['escrita', extraCls]}><a href={ruta}><span set:html={tituloHtml(l.titulo)} /><span class="leer">Leer ›</span></a></li>
+                    : <li class={extraCls} set:html={tituloHtml(l.titulo)} />;
+                })}
+              </ol>
+              {extra > 0 && (
+                <button type="button" class="mas" aria-controls={`lecciones-${s.slug}`} aria-expanded="false" data-total={s.lecciones.length} hidden>Ver las {s.lecciones.length} ›</button>
+              )}
+            </li>
+          );
+        })}
       </ol>
 
       <nav class="vecinos" aria-label="Otros temas">
@@ -64,47 +68,52 @@ const primera = t.secciones.flatMap((s) => s.lecciones.map((l) => rutaLeccion(t.
   </article>
 </Layout>
 
+<script>
+  // Cada tarjeta muestra sus primeras lecciones; el botón abre o cierra el resto.
+  // Si la página llega con #seccion en la URL, esa tarjeta viene abierta.
+  for (const tarjeta of document.querySelectorAll<HTMLElement>('[data-tarjeta]')) {
+    const boton = tarjeta.querySelector<HTMLButtonElement>('.mas');
+    if (!boton) continue;
+    const poner = (abierta: boolean) => {
+      tarjeta.classList.toggle('cerrada', !abierta);
+      boton.setAttribute('aria-expanded', String(abierta));
+      boton.textContent = abierta ? 'Ver menos' : `Ver las ${boton.dataset.total} ›`;
+    };
+    poner(location.hash === `#${tarjeta.id}`);
+    boton.hidden = false;
+    boton.addEventListener('click', () => poner(tarjeta.classList.contains('cerrada')));
+  }
+</script>
+
 <style>
   .franja { padding: 18px var(--margen) 56px; }
-  .contenedor { max-width: 1180px; }
+  .contenedor { max-width: 1120px; }
   .etiqueta { margin: 0 0 10px; font-size: .9rem; font-weight: 700; color: var(--c); }
   h1 { font-size: clamp(36px, 4.4vw, 56px); }
-  .datos { color: var(--texto-3); margin: 10px 0 0; }
+  .datos { color: var(--texto-2); margin: 10px 0 0; }
   .aviso { margin: 20px 0 0; max-width: 900px; padding: 12px 16px; border: 1.5px dashed var(--c); border-radius: var(--radio); color: var(--texto-2); background: color-mix(in srgb, var(--c) 8%, transparent); }
   .aviso b { color: var(--texto); }
   .empezar { margin-top: 18px; }
 
-  /* Bento: 6 columnas; cada tarjeta ocupa las que indica --ancho */
-  .bento { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-  .tarjeta {
-    grid-column: span var(--ancho); position: relative; overflow: hidden; scroll-margin-top: 20px;
-    padding: 20px 22px 18px; border: 1.5px solid color-mix(in srgb, var(--k) 70%, transparent); border-radius: 16px;
-    background: linear-gradient(160deg, color-mix(in srgb, var(--k) 26%, var(--fondo)), color-mix(in srgb, var(--k) 10%, var(--fondo)) 70%);
-  }
-  .numero { position: absolute; top: -18px; right: 10px; font: 700 7rem/1 var(--fuente-titulo); color: var(--k); opacity: .22; pointer-events: none; }
-  .sub { position: relative; margin: 0 0 4px; font: 600 .74rem var(--fuente-mono); color: var(--k); text-transform: uppercase; letter-spacing: .06em; }
-  h2 { position: relative; font-size: 1.55rem; max-width: 22ch; }
-  .lecciones { position: relative; margin: 14px 0 0; padding-left: 1.5em; display: grid; gap: 6px; color: var(--texto-2); font-size: .94rem; }
-  .ancha .lecciones { display: block; columns: 2; column-gap: 40px; }
-  .ancha .lecciones li { break-inside: avoid; margin-bottom: 6px; }
-  .lecciones li::marker { color: var(--k); font: 600 .85em var(--fuente-mono); }
+  .tarjetas { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .tarjeta { padding: 18px 22px 20px; border: 1px solid var(--borde); border-top: 3px solid var(--k); border-radius: 12px; background: var(--superficie); scroll-margin-top: 20px; }
+  .arriba { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0; }
+  .sn { font: 600 .86rem var(--fuente-mono); color: var(--k); text-transform: uppercase; letter-spacing: .05em; }
+  .cuantas { font-size: .88rem; color: var(--texto-2); }
+  h2 { margin: 4px 0 10px; font-size: 1.45rem; line-height: 1.2; }
+  .lecciones { margin: 0; padding-left: 1.5em; display: grid; gap: 5px; color: #d4d4d8; font-size: 1rem; line-height: 1.5; }
+  .lecciones li::marker { color: var(--texto-2); font: .86em var(--fuente-mono); }
   .lecciones :global(code) { font-size: .9em; color: var(--c-tipo); }
   .lecciones :global(em) { color: var(--texto); }
-  .escrita a { color: var(--texto); font-weight: 700; text-decoration-color: var(--k); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .escrita a::after { content: 'Leer ›'; margin-left: 8px; padding: 1px 7px; border-radius: 5px; background: var(--k); color: #0b0b0c; font-size: .72rem; vertical-align: 2px; }
+  .cerrada .extra { display: none; }
+  .escrita a { color: var(--texto); font-weight: 700; text-decoration: underline; text-decoration-color: var(--k); text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .escrita a:hover { color: var(--k); }
+  .leer { margin-left: 8px; font-size: .8rem; color: var(--k); white-space: nowrap; display: inline-block; text-decoration: none; }
+  .mas { margin-top: 10px; min-height: 32px; padding: 0; border: 0; background: none; font-size: .92rem; font-weight: 700; color: var(--k); cursor: pointer; }
+  .mas:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   .vecinos { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
   .vecinos a { padding: 10px 16px; border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; color: var(--texto-2); min-height: 44px; }
   .vecinos a:hover { border-color: var(--c); color: var(--texto); }
-  @media (max-width: 1100px) {
-    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tarjeta { grid-column: span 1; }
-    .tarjeta.ancha { grid-column: span 2; }
-  }
-  @media (max-width: 700px) {
-    .bento { grid-template-columns: minmax(0, 1fr); }
-    .tarjeta, .tarjeta.ancha { grid-column: auto; }
-    .ancha .lecciones { columns: 1; }
-  }
+  @media (max-width: 900px) { .tarjetas { grid-template-columns: minmax(0, 1fr); } }
 </style>
