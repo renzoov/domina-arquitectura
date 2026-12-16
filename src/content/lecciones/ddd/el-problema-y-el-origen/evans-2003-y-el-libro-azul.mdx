@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "Eric Evans publicó Domain-Driven Design, el «libro azul», a fines de 2003 (la edición lleva fecha de 2004). Propuso poner el modelo del dominio y su lenguaje en el centro del diseño, y dio nombre a patrones que hoy usa todo el mundo."
+autoria: evans-ddd
+preguntas:
+  - pregunta: "¿Qué propone Evans en el centro del diseño?"
+    opciones:
+      - texto: "El modelo del dominio y un lenguaje compartido con los expertos."
+        bien: true
+      - texto: "La base de datos."
+      - texto: "El framework web."
+    explica: "El subtítulo del libro es «abordar la complejidad en el corazón del software»."
+  - pregunta: "¿Por qué se le dice «libro azul»?"
+    opciones:
+      - texto: "Por el color de su tapa; el propio Evans lo menciona en la DDD Reference."
+        bien: true
+      - texto: "Porque trata sobre la nube."
+      - texto: "Por el logo de la editorial."
+    explica: "Lo llama «The Big Blue Book»."
+  - pregunta: "¿Qué parte del libro suele ignorarse y es la más valiosa según muchos practicantes?"
+    opciones:
+      - texto: "La estratégica: contextos delimitados, mapas de contexto y destilación del núcleo."
+        bien: true
+      - texto: "Los repositorios."
+      - texto: "Las fábricas."
+    explica: "Lo verás en la lección «Dos mitades»."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+A principios de los 2000, los sistemas empresariales crecían en complejidad y los equipos respondían con más tecnología: más capas, más frameworks, más herramientas. La complejidad que más dolía, la **del negocio**, seguía tratándose como un detalle.
+
+## La idea
+
+En *Domain-Driven Design: Tackling Complexity in the Heart of Software*, Eric Evans propuso lo contrario: la complejidad central está **en el dominio**, y el diseño debe girar alrededor de **un modelo** de ese dominio, construido junto con quienes lo conocen.
+
+Sobre la fecha: el libro salió a fines de 2003, pero la edición lleva fecha de 2004, y así lo cita el propio Evans. Por eso verás las dos.
+
+<Pizarra
+  titulo="Las ideas principales del libro azul"
+  alto={320}
+  pista="Toca cada idea."
+  cajas={[
+    { id: 'm', x: 270, y: 20, w: 260, h: 70, nombre: 'Un modelo del dominio', sub: 'en el centro del diseño', color: 'naranja', grueso: true, info: 'El modelo no es un diagrama: es el conocimiento del negocio, expresado en el código.' },
+    { id: 'l', x: 20, y: 130, w: 240, h: 70, nombre: 'Lenguaje ubicuo', sub: 'el mismo en charla y código', color: 'amarillo', info: 'Un vocabulario compartido entre expertos y desarrolladores (sección 3).' },
+    { id: 'c', x: 280, y: 130, w: 240, h: 70, nombre: 'Contextos delimitados', sub: 'un modelo por contexto', color: 'azul', info: 'Un modelo solo vale dentro de una frontera (sección 5).' },
+    { id: 'b', x: 540, y: 130, w: 240, h: 70, nombre: 'Bloques de construcción', sub: 'entidades, agregados…', color: 'lima', info: 'Entidades, value objects, agregados, repositorios, fábricas y servicios (secciones 8 a 10).' },
+    { id: 'r', x: 150, y: 240, w: 500, h: 60, nombre: 'Refactorizar hacia un conocimiento más profundo', color: 'rosa', info: 'El modelo mejora con cada conversación y cada refactorización (sección 12).' },
+  ]}
+  flechas={[{ de: 'm', a: 'l' }, { de: 'm', a: 'c' }, { de: 'm', a: 'b' }]}
+/>
+
+### Un catálogo con nombres
+
+Gran parte del valor del libro es haber **dado nombre** a ideas que los buenos equipos ya practicaban a medias: *bounded context*, *ubiquitous language*, *aggregate*, *anticorruption layer*. Con nombre, se pueden enseñar y discutir.
+
+## En el código
+
+El libro usa Java, pero las ideas no dependen del lenguaje. En este tema las verás en TypeScript, con el mismo sistema de pedidos:
+
+```ts title="Un adelanto: el modelo habla el idioma del negocio"
+const pedido = Pedido.realizar({ cliente, restaurante, lineas, ahora });
+pedido.aplicarCupon(cupon, validadorDeCupones);
+pedido.cancelar(motivo);                        // falla si la comanda ya está en cocina
+```
+
+<Ojo>
+  - **No hace falta leer el libro entero para empezar**, pero sí vale la pena: este curso no copia su contenido, lo explica con otro ejemplo.
+  - **La DDD Reference** (2015), del mismo Evans, es un resumen corto y gratuito de todos los patrones.
+</Ojo>
+
+<Resumen>
+  - Evans publicó **Domain-Driven Design**, el «libro azul» (2003, con fecha de edición 2004).
+  - Propuso un **modelo del dominio** en el centro, construido con los expertos.
+  - Dio **nombre** a patrones estratégicos y tácticos.
+  - La **DDD Reference** (2015) resume el libro.
+</Resumen>

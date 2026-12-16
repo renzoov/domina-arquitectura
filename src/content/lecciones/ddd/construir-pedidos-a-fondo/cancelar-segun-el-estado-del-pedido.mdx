@@ -1,0 +1,93 @@
+---
+minutos: 6
+resumen: "Cancelar depende del estado: pendiente se cancela con reembolso total; aceptado, también, avisando al restaurante; en cocina, no se cancela; entregado, tampoco. El agregado decide y el evento lleva cuánto reembolsar."
+preguntas:
+  - pregunta: "¿Qué pasa si se cancela un pedido aceptado pero aún no en cocina?"
+    opciones:
+      - texto: "Se cancela, con reembolso total y aviso al restaurante."
+        bien: true
+      - texto: "No se puede."
+      - texto: "Se reembolsa la mitad."
+    explica: "Es la regla acordada con los expertos."
+  - pregunta: "¿Quién decide cuánto reembolsar?"
+    opciones:
+      - texto: "El agregado, y lo pone en el evento PedidoCancelado."
+        bien: true
+      - texto: "Pagos."
+      - texto: "El frontend."
+    explica: "Pagos ejecuta; Pedidos decide."
+  - pregunta: "¿Qué error se lanza si la comanda está en cocina?"
+    opciones:
+      - texto: "NoSePuedeCancelar con motivo comanda_en_preparacion."
+        bien: true
+      - texto: "Un error genérico."
+      - texto: "Ninguno."
+    explica: "Los errores hablan el idioma del negocio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La regla de cancelación creció con las conversaciones: depende del estado, del pago y de la cocina. Escrita como un `if` en el handler, se vuelve ilegible. Hay que dársela al agregado.
+
+## La idea
+
+Una tabla de decisión, acordada con soporte y el jefe de cocina:
+
+| Estado | ¿Se cancela? | Reembolso | Aviso |
+| --- | --- | --- | --- |
+| Pendiente | Sí | Total (si se pagó) | — |
+| Aceptado | Sí | Total | Al restaurante |
+| En cocina | No | — | Ofrecer soporte |
+| Entregado | No | — | — |
+
+<Recorrido
+  titulo="Cancelar un pedido aceptado"
+  cajas={[
+    { id: 'h', nombre: 'Handler', color: 'azul', sub: 'cancelar-pedido' },
+    { id: 'p', nombre: 'Pedido', color: 'naranja', sub: 'aceptado' },
+    { id: 'e', nombre: 'Evento', color: 'amarillo', sub: 'PedidoCancelado' },
+  ]}
+  pasos={[
+    { en: 'h', ficha: 'peticion', texto: 'El cliente pide cancelar el pedido p-7, que está aceptado.' },
+    { en: 'p', marca: 'decide', texto: 'Aceptado y fuera de cocina: se puede. Reembolso: el total pagado.' },
+    { en: 'e', marca: 'registra', texto: 'Registra <code>PedidoCancelado</code> con <code>reembolsar</code> y <code>avisarRestaurante: true</code>.' },
+    { en: 'h', ficha: 'respuesta', texto: 'Guarda, publica y responde <code>204</code>.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Pedido.cancelar()"
+cancelar(motivo: string, ahora: Date) {
+  if (this.estado === 'en_cocina') throw new NoSePuedeCancelar(this.id, 'comanda_en_preparacion');
+  if (this.estado === 'entregado') throw new NoSePuedeCancelar(this.id, 'ya_entregado');
+  const avisarRestaurante = this.estado === 'aceptado';
+  this.transicion(['pendiente', 'aceptado'], 'cancelado');
+  this.registrar({ tipo: 'PedidoCancelado', pedidoId: this.id, motivo, reembolsar: this.pagado, avisarRestaurante, ocurrioEn: ahora });
+}
+```
+
+```ts title="La tabla, como pruebas"
+it.each([
+  ['pendiente', true], ['aceptado', true], ['en_cocina', false], ['entregado', false],
+] as const)('un pedido %s: ¿se cancela? %s', (estado, sePuede) => {
+  const p = unPedido().enEstado(estado).pagado(Dinero.dolares(20)).construir();
+  if (sePuede) { p.cancelar('x', ahora); expect(p.extraerEventos()[0]).toMatchObject({ reembolsar: Dinero.dolares(20) }); }
+  else expect(() => p.cancelar('x', ahora)).toThrow(NoSePuedeCancelar);
+});
+```
+
+<Ojo>
+  - **La tabla de decisión es un buen artefacto** para revisar con los expertos: la pueden leer y corregir.
+  - **«Ofrecer soporte»** no es lógica del agregado: es la respuesta de la aplicación al error.
+</Ojo>
+
+<Resumen>
+  - Cancelar **depende del estado**.
+  - El **agregado decide** y el evento lleva **cuánto reembolsar**.
+  - Los errores llevan **motivo del negocio**.
+  - La **tabla de decisión** se vuelve pruebas.
+</Resumen>

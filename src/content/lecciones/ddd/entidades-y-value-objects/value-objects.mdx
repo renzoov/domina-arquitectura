@@ -1,0 +1,93 @@
+---
+minutos: 6
+resumen: "Tres value objects del sistema de pedidos: Dinero (centavos y moneda, con suma y comparación), Dirección (texto y coordenadas, siempre válida) y Cantidad (entero entre 1 y 20). Cada uno se valida al crearse y trae sus operaciones."
+autoria: evans-value-object
+preguntas:
+  - pregunta: "¿Por qué Dinero guarda centavos enteros?"
+    opciones:
+      - texto: "Para evitar errores de redondeo de los números decimales de punto flotante."
+        bien: true
+      - texto: "Porque ocupa menos."
+      - texto: "Por moda."
+    explica: "0.1 + 0.2 no da 0.3 en JavaScript."
+  - pregunta: "¿Dónde se valida una Cantidad?"
+    opciones:
+      - texto: "Al crearla: si no está entre 1 y 20, no existe."
+        bien: true
+      - texto: "En el controlador."
+      - texto: "En la base."
+    explica: "Un value object nunca es inválido."
+  - pregunta: "¿Qué ventaja tiene que Dinero tenga el método mas()?"
+    opciones:
+      - texto: "La regla (misma moneda, suma en centavos) vive en un solo lugar."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Es más corto."
+    explica: "Los value objects atraen comportamiento."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Los montos son `number` y a veces dólares, a veces centavos. Las cantidades son `number` y alguien mandó `-3`. Las direcciones son `string` y una llegó vacía. Cada uso repite validaciones, o se olvida de hacerlas.
+
+## La idea
+
+Tres **value objects** para el sistema de pedidos. Cada uno se **valida al crearse** y trae **sus operaciones**:
+
+<Pizarra
+  titulo="Tres value objects del sistema de pedidos"
+  alto={300}
+  pista="Toca cada uno."
+  cajas={[
+    { id: 'd', x: 20, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Dinero', lineas: ['centavos: entero', 'moneda: USD', 'mas() menos() por()', 'esMenorQue()'], color: 'lima', info: 'Centavos enteros para evitar redondeos. Sumar monedas distintas es un error.' },
+    { id: 'di', x: 280, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Dirección', lineas: ['texto no vacío', 'lat / lng válidas', 'referencia opcional'], color: 'amarillo', info: 'Siempre completa. Si el cliente la corrige, se crea otra.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Cantidad', lineas: ['entero', 'entre 1 y 20', 'mas()'], color: 'rosa', info: 'El negocio no acepta más de 20 unidades de un plato por pedido.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="contextos/pedidos/dominio/dinero.ts"
+export class Dinero {
+  private constructor(readonly centavos: number, readonly moneda: 'USD' = 'USD') {
+    if (!Number.isInteger(centavos)) throw new DineroInvalido(centavos);
+  }
+  static centavos(n: number) { return new Dinero(n); }
+  static dolares(n: number) { return new Dinero(Math.round(n * 100)); }
+  static cero() { return new Dinero(0); }
+
+  mas(o: Dinero) { this.mismaMoneda(o); return new Dinero(this.centavos + o.centavos); }
+  menos(o: Dinero) { this.mismaMoneda(o); return new Dinero(this.centavos - o.centavos); }
+  por(factor: number) { return new Dinero(Math.round(this.centavos * factor)); }
+  esMenorQue(o: Dinero) { this.mismaMoneda(o); return this.centavos < o.centavos; }
+  esIgualA(o: Dinero) { return this.centavos === o.centavos && this.moneda === o.moneda; }
+  toString() { return `US$ ${(this.centavos / 100).toFixed(2)}`; }
+  private mismaMoneda(o: Dinero) { if (o.moneda !== this.moneda) throw new MonedasDistintas(); }
+}
+```
+
+```ts title="contextos/pedidos/dominio/cantidad.ts"
+export class Cantidad {
+  private constructor(readonly valor: number) {}
+  static de(n: number) {
+    if (!Number.isInteger(n) || n < 1 || n > 20) throw new CantidadInvalida(n);
+    return new Cantidad(n);
+  }
+  mas(o: Cantidad) { return Cantidad.de(this.valor + o.valor); }   // si pasa de 20, falla
+}
+```
+
+<Ojo>
+  - **El constructor es privado:** solo se crea por métodos que validan.
+  - **Las operaciones devuelven objetos nuevos:** nunca modifican el actual (siguiente lección).
+</Ojo>
+
+<Resumen>
+  - **Dinero:** centavos enteros, moneda, operaciones.
+  - **Dirección:** siempre completa y válida.
+  - **Cantidad:** entero entre 1 y 20.
+  - Se **validan al crearse** y traen **sus operaciones**.
+</Resumen>

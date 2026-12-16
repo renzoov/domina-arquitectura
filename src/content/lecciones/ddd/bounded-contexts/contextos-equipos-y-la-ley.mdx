@@ -1,0 +1,89 @@
+---
+minutos: 5
+resumen: "La ley de Conway dice que el diseño de un sistema copia la estructura de comunicación de quien lo construye. Si dos equipos comparten un contexto, la frontera se borra; si un equipo cubre tres contextos, se mezclan. Alinear equipos y contextos ayuda a que las fronteras duren."
+autoria: conway
+preguntas:
+  - pregunta: "¿Qué dice la ley de Conway?"
+    opciones:
+      - texto: "Que el diseño de un sistema copia la estructura de comunicación de la organización que lo construye."
+        bien: true
+      - texto: "Que el código crece sin parar."
+      - texto: "Que cada equipo necesita un microservicio."
+    explica: "Publicada por Melvin Conway en 1968."
+  - pregunta: "¿Qué pasa si dos equipos trabajan en el mismo contexto sin coordinarse?"
+    opciones:
+      - texto: "El modelo se fragmenta o se llena de conflictos."
+        bien: true
+      - texto: "Nada."
+      - texto: "Se vuelve más coherente."
+    explica: "Un contexto, idealmente, un equipo."
+  - pregunta: "¿Qué es la «maniobra inversa de Conway»?"
+    opciones:
+      - texto: "Organizar los equipos según la arquitectura que quieres obtener."
+        bien: true
+      - texto: "Ignorar la ley."
+      - texto: "Cambiar la arquitectura cada mes."
+    explica: "Se usa la ley a favor."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Diseñaste seis contextos limpios. Pero hay un solo equipo de ocho personas, y todas tocan todo. Seis meses después, las fronteras se borraron: «era más rápido importar directo».
+
+## La idea
+
+En 1968, Melvin Conway publicó una observación que hoy se llama **ley de Conway**: el diseño de un sistema **copia la estructura de comunicación** de la organización que lo construye.
+
+<Pizarra
+  titulo="Equipos y contextos"
+  alto={310}
+  vistas={[
+    { id: 'mal', nombre: 'Desalineados', texto: 'Un equipo para todo: las fronteras se borran.' },
+    { id: 'bien', nombre: 'Alineados', texto: 'Cada equipo es dueño de uno o dos contextos: las fronteras se mantienen.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 20, y: 200, w: 180, h: 70, nombre: 'Pedidos', color: 'naranja' },
+    { id: 'g', x: 215, y: 200, w: 180, h: 70, nombre: 'Pagos', color: 'lima' },
+    { id: 'c', x: 410, y: 200, w: 180, h: 70, nombre: 'Cocina', color: 'rosa' },
+    { id: 'r', x: 605, y: 200, w: 175, h: 70, nombre: 'Reparto', color: 'amarillo' },
+    { id: 'e', x: 300, y: 20, w: 200, h: 120, forma: 'persona', nombre: 'Un equipo', color: 'mal', vistas: ['mal'] },
+    { id: 'e1', x: 110, y: 20, w: 200, h: 120, forma: 'persona', nombre: 'Equipo A', color: 'naranja', vistas: ['bien'] },
+    { id: 'e2', x: 490, y: 20, w: 200, h: 120, forma: 'persona', nombre: 'Equipo B', color: 'rosa', vistas: ['bien'] },
+  ]}
+  flechas={[
+    { de: 'e', a: 'p', vistas: ['mal'] }, { de: 'e', a: 'g', vistas: ['mal'] }, { de: 'e', a: 'c', vistas: ['mal'] }, { de: 'e', a: 'r', vistas: ['mal'] },
+    { de: 'e1', a: 'p', vistas: ['bien'] }, { de: 'e1', a: 'g', vistas: ['bien'] }, { de: 'e2', a: 'c', vistas: ['bien'] }, { de: 'e2', a: 'r', vistas: ['bien'] },
+  ]}
+/>
+
+### Usar la ley a favor
+
+Si quieres contextos separados, organiza **equipos** que sean dueños de ellos. Un equipo puede tener varios contextos; lo que conviene evitar es que **un contexto** tenga **varios equipos** sin coordinación.
+
+### Con un solo equipo
+
+En equipos pequeños, la frontera la sostienen **las reglas automáticas** (dependency-cruiser) y la disciplina, no la estructura de equipos.
+
+## En el código
+
+```text title="CODEOWNERS (la ley, escrita)"
+/api/src/contextos/pedidos/   @equipo-pedidos
+/api/src/contextos/pagos/     @equipo-pedidos
+/api/src/contextos/cocina/    @equipo-operaciones
+/api/src/contextos/reparto/   @equipo-operaciones
+```
+
+<Ojo>
+  - **No dividas un contexto entre dos equipos** sin un acuerdo explícito (verás «socios» y «núcleo compartido» en la sección 6).
+  - **Reorganizar equipos es caro:** primero valida las fronteras dentro de un monolito.
+</Ojo>
+
+<Resumen>
+  - **Ley de Conway** (1968): el sistema copia la comunicación de la organización.
+  - Contextos sin equipos dueños **se mezclan**.
+  - Organiza equipos **según los contextos** que quieres.
+  - Con un solo equipo, **reglas automáticas**.
+</Resumen>

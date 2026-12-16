@@ -1,0 +1,96 @@
+---
+minutos: 5
+resumen: "Los subdominios son del problema: existen en el negocio. Los contextos son de la solución: los diseñas tú. Lo ideal es que coincidan uno a uno, pero no siempre pasa: un contexto puede cubrir dos subdominios o un subdominio repartirse en dos contextos."
+preguntas:
+  - pregunta: "¿Cuál es la diferencia principal?"
+    opciones:
+      - texto: "El subdominio es parte del negocio; el contexto, una frontera que diseñas en el software."
+        bien: true
+      - texto: "Son lo mismo."
+      - texto: "El contexto es más grande siempre."
+    explica: "Problema frente a solución."
+  - pregunta: "¿Qué es lo ideal?"
+    opciones:
+      - texto: "Que cada contexto cubra un subdominio."
+        bien: true
+      - texto: "Un contexto para todo."
+      - texto: "Muchos contextos por subdominio siempre."
+    explica: "Facilita alinear modelo, equipo y estrategia."
+  - pregunta: "Un sistema heredado cubre Menú y Cocina en un solo modelo. ¿Qué es?"
+    opciones:
+      - texto: "Un contexto que cubre dos subdominios; quizá conviene separarlo con el tiempo."
+        bien: true
+      - texto: "Un error imposible."
+      - texto: "Un subdominio."
+    explica: "Pasa mucho con sistemas existentes."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Subdominios y contextos parecen la misma cosa: los dos dividen el sistema en partes. Confundirlos lleva a preguntas sin respuesta como «¿cuántos subdominios tiene este microservicio?».
+
+## La idea
+
+| | Subdominio | Bounded context |
+| --- | --- | --- |
+| Espacio | Problema | Solución |
+| ¿Quién lo define? | El negocio | El equipo de desarrollo |
+| ¿Existe sin software? | Sí | No |
+| Ejemplo | Cobrar a los clientes | `contextos/pagos/` con su modelo |
+
+Lo ideal es que **coincidan**. En la práctica, no siempre:
+
+<Pizarra
+  titulo="Tres formas de encajar"
+  alto={310}
+  vistas={[
+    { id: 'uno', nombre: 'Uno a uno', texto: 'El caso ideal: un contexto por subdominio.' },
+    { id: 'dos', nombre: 'Un contexto, dos subdominios', texto: 'Un sistema heredado cubre Menú y Cocina con un solo modelo.' },
+    { id: 'part', nombre: 'Un subdominio, dos contextos', texto: 'Pedidos se divide en Pedidos y Reservas porque tienen lenguajes distintos.' },
+  ]}
+  cajas={[
+    { id: 's1', x: 40, y: 30, w: 200, h: 60, nombre: 'Menú', sub: 'subdominio', color: 'gris' },
+    { id: 's2', x: 300, y: 30, w: 200, h: 60, nombre: 'Cocina', sub: 'subdominio', color: 'gris' },
+    { id: 's3', x: 560, y: 30, w: 200, h: 60, nombre: 'Pedidos', sub: 'subdominio', color: 'gris' },
+    { id: 'c1', x: 40, y: 200, w: 200, h: 70, nombre: 'menu/', sub: 'contexto', color: 'azul', vistas: ['uno'] },
+    { id: 'c2', x: 300, y: 200, w: 200, h: 70, nombre: 'cocina/', sub: 'contexto', color: 'rosa', vistas: ['uno'] },
+    { id: 'c3', x: 560, y: 200, w: 200, h: 70, nombre: 'pedidos/', sub: 'contexto', color: 'naranja', vistas: ['uno', 'dos'] },
+    { id: 'c4', x: 120, y: 200, w: 300, h: 70, nombre: 'restaurante/', sub: 'heredado', color: 'mal', vistas: ['dos'] },
+    { id: 'c5', x: 40, y: 200, w: 200, h: 70, nombre: 'menu/', color: 'azul', vistas: ['part'] },
+    { id: 'c6', x: 300, y: 200, w: 200, h: 70, nombre: 'cocina/', color: 'rosa', vistas: ['part'] },
+    { id: 'c7', x: 530, y: 200, w: 120, h: 70, nombre: 'pedidos/', color: 'naranja', vistas: ['part'] },
+    { id: 'c8', x: 660, y: 200, w: 120, h: 70, nombre: 'reservas/', color: 'amarillo', vistas: ['part'] },
+  ]}
+  flechas={[
+    { de: 's1', a: 'c1', vistas: ['uno'] }, { de: 's2', a: 'c2', vistas: ['uno'] }, { de: 's3', a: 'c3', vistas: ['uno', 'dos'] },
+    { de: 's1', a: 'c4', vistas: ['dos'] }, { de: 's2', a: 'c4', vistas: ['dos'] },
+    { de: 's1', a: 'c5', vistas: ['part'] }, { de: 's2', a: 'c6', vistas: ['part'] }, { de: 's3', a: 'c7', vistas: ['part'] }, { de: 's3', a: 'c8', vistas: ['part'] },
+  ]}
+/>
+
+## En el código
+
+Documenta la correspondencia, sobre todo cuando no es uno a uno:
+
+```md title="docs/dominio/contextos.md"
+| Contexto      | Subdominio(s)     | Tipo     | Nota                                   |
+| ------------- | ----------------- | -------- | -------------------------------------- |
+| pedidos/      | Pedidos           | Núcleo   |                                        |
+| reservas/     | Pedidos           | Núcleo   | separado por lenguaje distinto (0034)  |
+| restaurante/  | Menú + Cocina     | Soporte  | heredado; separar cuando duela         |
+```
+
+<Ojo>
+  - **Un contexto que cubre varios subdominios** de distinto tipo (núcleo + genérico) es una señal fuerte para separarlo.
+  - **Dividir un subdominio en dos contextos** está bien si los lenguajes son distintos.
+</Ojo>
+
+<Resumen>
+  - **Subdominio:** del problema. **Contexto:** de la solución.
+  - Lo ideal es **uno a uno**.
+  - Puede haber **un contexto para varios** subdominios o **varios contextos** para uno.
+  - **Documenta** la correspondencia.
+</Resumen>

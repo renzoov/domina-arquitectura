@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Los patrones tácticos de DDD cuestan: clases, invariantes, mapeos y pruebas. En un contexto de soporte con pocas reglas, ese costo no se recupera. Primero decides si un contexto merece un modelo de dominio; después, cómo construirlo."
+preguntas:
+  - pregunta: "¿Qué contextos merecen un modelo de dominio rico?"
+    opciones:
+      - texto: "Los del subdominio núcleo, o los que tienen muchas reglas que interactúan."
+        bien: true
+      - texto: "Todos."
+      - texto: "Ninguno."
+    explica: "Donde el costo se recupera."
+  - pregunta: "¿Qué alternativas hay para un contexto con pocas reglas?"
+    opciones:
+      - texto: "Transaction script o active record."
+        bien: true
+      - texto: "Microservicios."
+      - texto: "Event Sourcing."
+    explica: "Las verás en las dos lecciones siguientes."
+  - pregunta: "¿Elegir algo simple en Menú contradice DDD?"
+    opciones:
+      - texto: "No: DDD estratégico dice justamente dónde invertir y dónde no."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo si se usa Java."
+    explica: "Usar DDD táctico en todo es un error común."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Entusiasmado con DDD, el equipo modela Menú con agregados, value objects, fábricas y eventos de dominio. Para un CRUD de platos con tres validaciones, escribe veinte archivos.
+
+## La idea
+
+Los patrones tácticos tienen **costo**. Antes de usarlos, pregunta si el contexto lo merece:
+
+<Pizarra
+  titulo="¿Este contexto merece un modelo de dominio?"
+  alto={300}
+  encontrar={{ pregunta: 'Menú: crear, editar y borrar platos, con validación de precio positivo y nombre único por restaurante. ¿Qué conviene?', bien: '¡Bien! Pocas reglas, simples: un CRUD con validaciones o active record alcanza.', mal: 'Es demasiado para tres validaciones: el costo no se recupera.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 60, w: 240, h: 170, nombre: 'Agregados y eventos', lineas: ['Plato como agregado', 'PlatoCreado, PrecioCambiado'], color: 'naranja', correcta: false },
+    { id: 'b', x: 280, y: 60, w: 240, h: 170, nombre: 'Active record o CRUD', lineas: ['fila + validaciones', 'en un solo lugar'], color: 'lima', correcta: true },
+    { id: 'c', x: 540, y: 60, w: 240, h: 170, nombre: 'Event Sourcing', lineas: ['historial completo', 'de cada plato'], color: 'rosa', correcta: false },
+  ]}
+/>
+
+### La escala de opciones
+
+Fowler, en *Patterns of Enterprise Application Architecture*, describe tres formas de organizar la lógica, de menos a más estructura: **transaction script**, **table module** y **domain model**. Junto a ellas está el **active record**. En este curso usamos tres:
+
+| Opción | Cuándo |
+| --- | --- |
+| Transaction script | Pocas reglas, procedimientos simples |
+| Active record | Pocas reglas pegadas a una tabla |
+| Modelo de dominio | Muchas reglas que interactúan (núcleo) |
+
+## En el código
+
+```arbol title="Cada contexto con su opción"
+contextos/
+  pedidos/          dominio/ (modelo rico)                  ← núcleo
+  menu/             plato.ts (active record)                ← soporte, pegado a tablas
+  cocina/           funcionalidades/*/handler.ts (scripts)  ← soporte, procesos simples
+```
+
+<Ojo>
+  - **«Hacerlo bien» no es «hacerlo con más patrones».** Es elegir la opción que encaja.
+  - **Se puede subir de nivel** cuando las reglas crezcan (sección 12).
+</Ojo>
+
+<Resumen>
+  - Los patrones tácticos **cuestan**.
+  - Solo el **núcleo** (o contextos con muchas reglas) los merece.
+  - Alternativas: **transaction script** y **active record**.
+  - Se puede **subir de nivel** después.
+</Resumen>

@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "Dos personas cargan el mismo pedido y lo modifican a la vez: el restaurante lo acepta y el cliente lo cancela. Con un número de versión, el segundo en guardar detecta el conflicto y falla en vez de pisar el cambio del primero."
+preguntas:
+  - pregunta: "¿Qué problema resuelve la concurrencia optimista?"
+    opciones:
+      - texto: "Que un cambio pise a otro hecho al mismo tiempo sobre el mismo agregado."
+        bien: true
+      - texto: "La lentitud."
+      - texto: "Los errores de red."
+    explica: "Se llama «actualización perdida»."
+  - pregunta: "¿Cómo detecta el conflicto?"
+    opciones:
+      - texto: "Guardando solo si la versión en la base sigue siendo la que se cargó, e incrementándola."
+        bien: true
+      - texto: "Bloqueando la tabla."
+      - texto: "Comparando fechas."
+    explica: "update … where version = :cargada."
+  - pregunta: "¿Qué hace la aplicación cuando hay conflicto?"
+    opciones:
+      - texto: "Recarga el agregado y reintenta, o devuelve 409 si la operación ya no tiene sentido."
+        bien: true
+      - texto: "Ignora el error."
+      - texto: "Guarda igual."
+    explica: "Depende de la operación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El restaurante abre el pedido y lo acepta. Al mismo tiempo, el cliente lo cancela. Los dos cargaron el pedido en estado «pendiente» y los dos guardan. El último en guardar gana y el otro cambio **se pierde** sin que nadie lo note.
+
+## La idea
+
+Cada agregado lleva un **número de versión**. Al guardar, se exige que la versión no haya cambiado desde que se cargó:
+
+<Recorrido
+  titulo="Dos cambios simultáneos sobre el mismo pedido"
+  cajas={[
+    { id: 'r', nombre: 'Restaurante', color: 'azul', sub: 'acepta' },
+    { id: 'db', nombre: 'Base', color: 'gris', sub: 'versión' },
+    { id: 'c', nombre: 'Cliente', color: 'rosa', sub: 'cancela' },
+  ]}
+  pasos={[
+    { en: 'db', marca: 'v3', texto: 'Los dos cargan el pedido en versión 3, pendiente.' },
+    { en: 'r', marca: 'ok', texto: 'El restaurante guarda primero: <code>where version = 3</code> afecta una fila y pasa a versión 4.' },
+    { en: 'c', marca: '409', texto: 'El cliente guarda: <code>where version = 3</code> no afecta ninguna fila. Conflicto.' },
+    { en: 'c', texto: 'La aplicación recarga: el pedido está aceptado. Cancelar sigue siendo posible, así que reintenta con la versión 4.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="contextos/pedidos/infraestructura/repositorio-de-pedidos.ts"
+async guardar(p: Pedido) {
+  await this.db.transaction(async (tx) => {
+    const r = await tx.update(pedidos)
+      .set({ ...aFila(p), version: p.version + 1 })
+      .where(and(eq(pedidos.id, p.id), eq(pedidos.version, p.version)))
+      .returning({ id: pedidos.id });
+    if (r.length === 0) throw new ConflictoDeConcurrencia('Pedido', p.id);
+    await reemplazarLineas(tx, p);
+    await guardarEventosPendientes(tx, p.extraerEventos());
+  });
+}
+```
+
+```ts title="Reintentar cuando tiene sentido"
+export const conReintento = async <T>(fn: () => Promise<T>, intentos = 3): Promise<T> => {
+  try { return await fn(); }
+  catch (e) { if (e instanceof ConflictoDeConcurrencia && intentos > 1) return conReintento(fn, intentos - 1); throw e; }
+};
+```
+
+<Ojo>
+  - **No reintentes a ciegas:** el reintento vuelve a cargar y vuelve a aplicar las reglas. Si el pedido ya está en cocina, cancelar falla con un error del dominio.
+  - **Optimista es lo normal:** los conflictos son raros. El bloqueo pesimista solo se justifica con mucha contención.
+</Ojo>
+
+<Resumen>
+  - Sin control, un cambio **pisa** a otro.
+  - Cada agregado lleva una **versión**.
+  - Se guarda **solo si la versión no cambió**, y se incrementa.
+  - En conflicto: **recargar y reintentar**, o responder **409**.
+</Resumen>

@@ -1,0 +1,91 @@
+---
+minutos: 5
+resumen: "Cliente-proveedor: el equipo río abajo pide y el de río arriba planifica para atenderlo. Conformista: el equipo río abajo adopta el modelo de río arriba tal cual, porque no tiene poder para negociar o porque traducir no compensa."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "En cliente-proveedor, ¿quién tiene voz?"
+    opciones:
+      - texto: "El cliente (río abajo): sus necesidades entran en la planificación del proveedor."
+        bien: true
+      - texto: "Nadie."
+      - texto: "Solo el proveedor."
+    explica: "Es una relación negociada."
+  - pregunta: "¿Cuándo se es conformista?"
+    opciones:
+      - texto: "Cuando el de río abajo adopta el modelo de río arriba sin traducir, por falta de poder o porque no compensa."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Cuando hay socios."
+    explica: "Por ejemplo, con un servicio externo grande."
+  - pregunta: "¿Qué riesgo tiene ser conformista?"
+    opciones:
+      - texto: "Que el modelo externo se filtre en el tuyo y te ate a sus decisiones."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Que es lento."
+    explica: "Si el modelo externo es malo para tu núcleo, conviene una ACL."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Pedidos necesita que Menú le diga si un plato está agotado. Menú tiene otras prioridades. Y Reparto usa un servicio de mapas externo cuyo modelo de «ruta» es raro. ¿Quién se adapta?
+
+## La idea
+
+Dos relaciones río arriba / río abajo, según **cuánto poder** tiene el de abajo:
+
+<MapaDeContextos resaltar="cs" titulo="Cliente-proveedor: Menú y Pedidos" leyenda={false} />
+
+<Pizarra
+  titulo="Cliente-proveedor y conformista"
+  alto={290}
+  vistas={[
+    { id: 'cs', nombre: 'Cliente-proveedor', texto: 'Pedidos (cliente) pide «agotado»; Menú (proveedor) lo planifica.' },
+    { id: 'cf', nombre: 'Conformista', texto: 'Reparto usa el modelo de Mapas tal cual: no puede negociar con un proveedor externo.' },
+  ]}
+  cajas={[
+    { id: 'm', x: 40, y: 40, w: 240, h: 80, nombre: 'Menú', sub: 'U · proveedor', color: 'azul', vistas: ['cs'] },
+    { id: 'p', x: 40, y: 190, w: 240, h: 80, nombre: 'Pedidos', sub: 'D · cliente', color: 'naranja', vistas: ['cs'] },
+    { id: 'pedido', x: 380, y: 110, w: 380, h: 90, forma: 'nota', nombre: '«Necesitamos saber si', lineas: ['un plato está agotado»', '→ entra en el plan de Menú'], color: 'amarillo', vistas: ['cs'] },
+    { id: 'ma', x: 40, y: 40, w: 240, h: 80, nombre: 'Mapas', sub: 'U · externo', color: 'gris', vistas: ['cf'] },
+    { id: 're', x: 40, y: 190, w: 240, h: 80, nombre: 'Reparto', sub: 'D · conformista', color: 'amarillo', vistas: ['cf'] },
+    { id: 'mo', x: 380, y: 110, w: 380, h: 90, forma: 'nota', nombre: 'Usa su Route', lineas: ['legs[], duration_in_traffic', 'sin traducir'], color: 'gris', vistas: ['cf'] },
+  ]}
+  flechas={[
+    { de: 'm', a: 'p', vistas: ['cs'] }, { de: 'p', a: 'pedido', tipo: 'datos', vistas: ['cs'] },
+    { de: 'ma', a: 're', vistas: ['cf'] }, { de: 're', a: 'mo', tipo: 'datos', vistas: ['cf'] },
+  ]}
+/>
+
+### Cuándo ser conformista está bien
+
+Para Reparto (soporte), traducir el modelo de mapas no compensa: se usa tal cual. Si fuera el **núcleo**, sería peligroso: el modelo externo dictaría tus reglas. Ahí conviene una **capa anticorrupción** (siguiente lección).
+
+## En el código
+
+```ts title="Cliente-proveedor: Menú publica lo que Pedidos pidió"
+// contextos/menu/publico.ts (lo mantiene Menú, con pruebas de contrato de Pedidos)
+export async function platosDisponibles(restauranteId: string): Promise<PlatoDisponible[]> { /* … */ }
+export interface PlatoDisponible { platoId: string; nombre: string; precioCentavos: number; agotado: boolean }
+```
+
+```ts title="Conformista: Reparto usa el tipo del proveedor"
+import type { Route } from '@proveedor/mapas';
+export function minutosEstimados(r: Route) { return Math.round(r.legs.reduce((s, l) => s + l.duration_in_traffic.value, 0) / 60); }
+```
+
+<Ojo>
+  - **Las pruebas de contrato** (escritas por el cliente, corridas por el proveedor) sostienen la relación cliente-proveedor.
+  - **Ser conformista con el núcleo** es una deuda grande: el modelo externo se filtra en tus reglas.
+</Ojo>
+
+<Resumen>
+  - **Cliente-proveedor:** el de abajo pide; el de arriba planifica.
+  - **Conformista:** el de abajo adopta el modelo de arriba tal cual.
+  - Conformista está bien en **soporte y genéricos**.
+  - En el **núcleo**, mejor una capa anticorrupción.
+</Resumen>

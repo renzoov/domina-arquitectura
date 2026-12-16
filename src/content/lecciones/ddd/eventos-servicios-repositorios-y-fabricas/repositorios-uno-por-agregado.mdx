@@ -1,0 +1,93 @@
+---
+minutos: 6
+resumen: "Un repositorio da la ilusión de una colección de agregados en memoria: obtener por id y guardar. Hay uno por agregado (no por tabla), su interfaz vive en el dominio y su implementación en la infraestructura."
+preguntas:
+  - pregunta: "¿Cuántos repositorios hay?"
+    opciones:
+      - texto: "Uno por agregado, no uno por tabla."
+        bien: true
+      - texto: "Uno por tabla."
+      - texto: "Uno para todo."
+    explica: "Las líneas no tienen repositorio propio: se guardan con el pedido."
+  - pregunta: "¿Qué métodos tiene un repositorio de agregados?"
+    opciones:
+      - texto: "Pocos: obtener por id, guardar y quizá alguna búsqueda que el dominio necesite."
+        bien: true
+      - texto: "Uno por cada consulta de pantalla."
+      - texto: "Ninguno."
+    explica: "Las consultas para pantallas van por otro camino."
+  - pregunta: "¿Dónde vive la interfaz del repositorio?"
+    opciones:
+      - texto: "En el dominio o la aplicación; la implementación, en la infraestructura."
+        bien: true
+      - texto: "En el frontend."
+      - texto: "En la base."
+    explica: "Es la inversión de dependencias de Clean."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Hay un repositorio por tabla: `RepositorioDePedidos`, `RepositorioDeLineas`. El handler guarda el pedido y después las líneas por separado. Si falla la segunda llamada, queda un pedido sin líneas: la invariante se rompió en la base.
+
+## La idea
+
+Un repositorio por **agregado**. Se comporta como una **colección**: lo que entra, sale igual:
+
+<Pizarra
+  titulo="Un repositorio por agregado"
+  alto={290}
+  vistas={[
+    { id: 'tab', nombre: 'Por tabla', texto: 'Pedido y líneas se guardan por separado: la invariante puede romperse.' },
+    { id: 'agr', nombre: 'Por agregado', texto: 'El pedido entero, con sus líneas, se guarda en una transacción.' },
+  ]}
+  cajas={[
+    { id: 'h', x: 20, y: 110, w: 160, h: 70, nombre: 'Handler', color: 'azul' },
+    { id: 'r1', x: 280, y: 40, w: 240, h: 60, nombre: 'RepoDePedidos', color: 'mal', vistas: ['tab'] },
+    { id: 'r2', x: 280, y: 190, w: 240, h: 60, nombre: 'RepoDeLineas', color: 'mal', vistas: ['tab'] },
+    { id: 'ra', x: 280, y: 110, w: 240, h: 70, nombre: 'RepositorioDePedidos', sub: 'obtener · guardar', color: 'ok', vistas: ['agr'] },
+    { id: 'db', x: 620, y: 90, w: 160, h: 110, forma: 'cilindro', nombre: 'pedidos + lineas', color: 'gris' },
+  ]}
+  flechas={[
+    { de: 'h', a: 'r1', vistas: ['tab'] }, { de: 'h', a: 'r2', vistas: ['tab'] }, { de: 'r1', a: 'db', tipo: 'datos', vistas: ['tab'] }, { de: 'r2', a: 'db', tipo: 'datos', vistas: ['tab'] },
+    { de: 'h', a: 'ra', vistas: ['agr'] }, { de: 'ra', a: 'db', tipo: 'datos', vistas: ['agr'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="contextos/pedidos/dominio/repositorio-de-pedidos.ts (la interfaz)"
+export interface RepositorioDePedidos {
+  obtener(id: PedidoId): Promise<Pedido>;            // lanza PedidoNoEncontrado
+  guardar(pedido: Pedido): Promise<void>;            // con versión y eventos (outbox)
+}
+```
+
+```ts title="contextos/pedidos/infraestructura/repositorio-de-pedidos-drizzle.ts"
+export class RepositorioDePedidosDrizzle implements RepositorioDePedidos {
+  async obtener(id: PedidoId) {
+    const fila = await this.db.query.pedidos.findFirst({ where: eq(pedidos.id, id), with: { lineas: true } });
+    if (!fila) throw new PedidoNoEncontrado(id);
+    return Pedido.reconstruir(aDatosDePedido(fila));     // sin validar como si fuera nuevo
+  }
+  async guardar(p: Pedido) { /* transacción: pedido + líneas + versión + eventos */ }
+}
+```
+
+### ¿Y las listas para pantallas?
+
+No pasan por el repositorio: son **consultas** directas, como viste en Vertical Slice. El repositorio sirve para **cambiar** agregados.
+
+<Ojo>
+  - **No agregues un método por pantalla** (`buscarPorClienteYFechaConRestaurante`): eso es una consulta de lectura.
+  - **`reconstruir` no es `realizar`:** cargar un pedido viejo no debe volver a comprobar «restaurante abierto».
+</Ojo>
+
+<Resumen>
+  - **Un repositorio por agregado**, no por tabla.
+  - Se comporta como una **colección**: obtener y guardar.
+  - Interfaz en el **dominio**, implementación en la **infraestructura**.
+  - Las **listas para pantallas** son consultas aparte.
+</Resumen>

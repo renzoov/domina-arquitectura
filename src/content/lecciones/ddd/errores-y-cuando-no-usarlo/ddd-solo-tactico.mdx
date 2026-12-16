@@ -1,0 +1,86 @@
+---
+minutos: 5
+resumen: "El error más común: usar entidades, agregados y repositorios en todo el sistema sin hacer la parte estratégica. Sale un modelo único y enorme con nombres de DDD, más complejo que antes y sin los beneficios."
+preguntas:
+  - pregunta: "¿Qué es «DDD solo táctico»?"
+    opciones:
+      - texto: "Aplicar los patrones tácticos sin subdominios, contextos ni lenguaje."
+        bien: true
+      - texto: "Usar DDD solo en el frontend."
+      - texto: "Una variante oficial de DDD."
+    explica: "También se lo llama «DDD lite»."
+  - pregunta: "¿Qué resultado suele dar?"
+    opciones:
+      - texto: "Más complejidad sin los beneficios: un modelo único con nombres de DDD."
+        bien: true
+      - texto: "Un sistema más simple."
+      - texto: "Nada."
+    explica: "Los patrones sin estrategia son ceremonia."
+  - pregunta: "¿Por dónde empezar a corregirlo?"
+    opciones:
+      - texto: "Por el lenguaje y los contextos: dividir el modelo y simplificar lo que no es núcleo."
+        bien: true
+      - texto: "Agregando más patrones."
+      - texto: "Reescribiendo todo."
+    explica: "Primero estrategia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo leyó la segunda mitad del libro. Todo el sistema tiene `Entity`, `ValueObject`, `AggregateRoot`, `Repository` y `DomainService`. Pero hay un solo modelo para todo, los nombres son técnicos y el CRUD de platos tiene doce archivos.
+
+## La idea
+
+Los patrones tácticos **sin** la parte estratégica no traen sus beneficios:
+
+<Pizarra
+  titulo="Con y sin estrategia"
+  alto={290}
+  vistas={[
+    { id: 'solo', nombre: 'Solo táctico', texto: 'Patrones en todas partes, un modelo único, nombres técnicos.' },
+    { id: 'con', nombre: 'Con estrategia', texto: 'Contextos, lenguaje y patrones solo en el núcleo.' },
+  ]}
+  cajas={[
+    { id: 's', x: 150, y: 40, w: 500, h: 210, forma: 'grupo', nombre: 'Un modelo para todo', color: 'mal', vistas: ['solo'] },
+    { id: 's1', x: 180, y: 90, w: 140, h: 50, nombre: 'OrderAggregate', color: 'mal', vistas: ['solo'] },
+    { id: 's2', x: 330, y: 90, w: 140, h: 50, nombre: 'DishAggregate', color: 'mal', vistas: ['solo'] },
+    { id: 's3', x: 480, y: 90, w: 140, h: 50, nombre: 'EmailAggregate', color: 'mal', vistas: ['solo'] },
+    { id: 's4', x: 180, y: 170, w: 440, h: 50, nombre: 'GenericRepository<T>', color: 'mal', vistas: ['solo'] },
+    { id: 'c1', x: 20, y: 60, w: 240, h: 170, forma: 'grupo', nombre: 'Pedidos (núcleo)', color: 'naranja', vistas: ['con'] },
+    { id: 'c1a', x: 40, y: 110, w: 200, h: 50, nombre: 'Pedido · agregado', color: 'naranja', vistas: ['con'] },
+    { id: 'c2', x: 280, y: 60, w: 240, h: 170, forma: 'grupo', nombre: 'Menú (soporte)', color: 'azul', vistas: ['con'] },
+    { id: 'c2a', x: 300, y: 110, w: 200, h: 50, nombre: 'Plato · active record', color: 'azul', vistas: ['con'] },
+    { id: 'c3', x: 540, y: 60, w: 240, h: 170, forma: 'grupo', nombre: 'Notificaciones', color: 'gris', vistas: ['con'] },
+    { id: 'c3a', x: 560, y: 110, w: 200, h: 50, nombre: 'servicio externo', color: 'gris', vistas: ['con'] },
+  ]}
+/>
+
+### Señales
+
+- Clases con sufijos técnicos (`OrderAggregate`, `DishEntity`) en vez de palabras del negocio.
+- Un `GenericRepository<T>` para todo.
+- El mismo nivel de patrones en el CRUD y en el núcleo.
+- Nadie puede nombrar los contextos del sistema.
+
+## En el código
+
+```ts title="Señal: patrones como sufijos, no como lenguaje"
+class DishAggregateRoot extends AggregateRoot<DishId> { }      // un CRUD de platos
+class EmailValueObject extends ValueObject<string> { }
+class SendEmailDomainService extends DomainService { }         // es un genérico
+```
+
+<Ojo>
+  - **Los patrones no son el objetivo.** El objetivo es un modelo que hable el idioma del negocio donde importa.
+  - **Empieza la corrección por el mapa de contextos** y la clasificación de subdominios.
+</Ojo>
+
+<Resumen>
+  - **DDD solo táctico:** patrones sin estrategia.
+  - Resultado: **más complejidad** sin beneficios.
+  - Señales: **sufijos técnicos**, **repositorio genérico**, **patrones en todo**.
+  - Se corrige **empezando por la estrategia**.
+</Resumen>

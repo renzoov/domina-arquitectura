@@ -1,0 +1,83 @@
+---
+minutos: 5
+resumen: "Algunas piezas del modelo sirven también en el cliente: value objects como Dinero para mostrar y sumar sin errores, y reglas de solo lectura (¿alcanza el mínimo?) para dar respuesta inmediata. El servidor sigue siendo quien decide."
+preguntas:
+  - pregunta: "¿Qué conviene compartir con el frontend?"
+    opciones:
+      - texto: "Value objects puros como Dinero y reglas de solo lectura para la experiencia de usuario."
+        bien: true
+      - texto: "El agregado completo con su repositorio."
+      - texto: "Nada."
+    explica: "Lo que no depende de la base ni decide por el servidor."
+  - pregunta: "¿Quién tiene la última palabra sobre si un pedido se realiza?"
+    opciones:
+      - texto: "El servidor, aunque el cliente ya haya validado."
+        bien: true
+      - texto: "El frontend."
+      - texto: "El navegador."
+    explica: "El cliente solo anticipa."
+  - pregunta: "¿Cómo se comparte el código entre servidor y cliente en el monorepo?"
+    opciones:
+      - texto: "Con un paquete puro (sin dependencias de servidor) que importan los dos."
+        bien: true
+      - texto: "Copiando archivos."
+      - texto: "No se puede."
+    explica: "Como el paquete del núcleo en Onion."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El carrito del frontend suma precios con decimales y muestra US$ 29.999999. Además, el cliente solo descubre que no alcanza el mínimo al enviar el pedido. Las reglas existen en el servidor, pero el cliente no las aprovecha.
+
+## La idea
+
+Compartir con el cliente **lo que es puro y no decide**:
+
+<Pizarra
+  titulo="Qué compartir con el cliente"
+  alto={290}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'd', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Dinero', lineas: ['sumar y mostrar', 'sin decimales rotos'], color: 'lima', info: 'Un value object puro: sirve igual en el navegador.' },
+    { id: 'm', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: '¿Alcanza el mínimo?', lineas: ['respuesta inmediata', 'en el carrito'], color: 'amarillo', info: 'Una regla de solo lectura para la experiencia. El servidor vuelve a comprobarla.' },
+    { id: 'n', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'No compartir', lineas: ['agregado completo', 'repositorios, eventos'], color: 'mal', info: 'El cliente no decide: no necesita el agregado ni la persistencia.' },
+  ]}
+/>
+
+## En el código
+
+```arbol title="Un paquete puro para los dos"
+packages/pedidos-compartido/
+  src/dinero.ts           sin dependencias
+  src/reglas-de-lectura.ts   alcanzaElMinimo(subtotal, minimo)
+api/                      importa @pedidos/compartido
+app-cliente/              importa @pedidos/compartido
+```
+
+```tsx title="app-cliente/src/funcionalidades/carrito/ResumenDelCarrito.tsx"
+const subtotal = lineas.reduce((s, l) => s.mas(Dinero.centavos(l.precioCentavos).por(l.cantidad)), Dinero.cero());
+const falta = alcanzaElMinimo(subtotal, minimo) ? null : minimo.menos(subtotal);
+
+return (
+  <footer>
+    <p>Subtotal: {subtotal.toString()}</p>
+    {falta && <p role="status">Te faltan {falta.toString()} para el mínimo del restaurante.</p>}
+    <button disabled={!!falta}>Realizar pedido</button>
+  </footer>
+);
+```
+
+<Ojo>
+  - **El cliente anticipa, el servidor decide.** Nunca confíes en una validación del navegador.
+  - **El paquete compartido debe ser puro:** si importa algo de Node o de la base, no sirve en el navegador.
+</Ojo>
+
+<Resumen>
+  - Comparte **value objects puros** y **reglas de solo lectura**.
+  - El cliente da **respuesta inmediata**.
+  - El **servidor decide** siempre.
+  - Un **paquete puro** en el monorepo.
+</Resumen>

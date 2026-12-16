@@ -1,0 +1,89 @@
+---
+minutos: 5
+resumen: "El dominio es el negocio entero: entregar comida de restaurantes a clientes. Los subdominios son sus partes: menú, pedidos, pagos, cocina, reparto, notificaciones. Existen en el negocio aunque no haya software."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Qué es el dominio?"
+    opciones:
+      - texto: "El área del negocio que el software atiende: en este curso, la entrega de comida."
+        bien: true
+      - texto: "La carpeta domain/."
+      - texto: "El nombre del sitio web."
+    explica: "Es el problema, no la solución."
+  - pregunta: "¿Los subdominios existen sin software?"
+    opciones:
+      - texto: "Sí: son partes del negocio; el negocio ya cobraba y repartía antes del sistema."
+        bien: true
+      - texto: "No, los crea el código."
+      - texto: "Solo en microservicios."
+    explica: "Pertenecen al espacio del problema."
+  - pregunta: "¿Para qué sirve distinguir subdominios?"
+    opciones:
+      - texto: "Para decidir dónde invertir más esfuerzo de modelado y dónde no."
+        bien: true
+      - texto: "Para crear una base de datos por subdominio."
+      - texto: "Para nada."
+    explica: "No todo merece el mismo cuidado (lecciones siguientes)."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un sistema de pedidos parece «una cosa». Pero cuando lo miras de cerca, hay áreas que funcionan casi por separado: armar el menú, tomar pedidos, cobrar, cocinar, repartir, avisar. Tratarlas a todas igual lleva a invertir mal el esfuerzo.
+
+## La idea
+
+El **dominio** es el negocio entero. Los **subdominios** son sus partes. Existen en el negocio **aunque no haya software**: antes de la app, alguien ya cobraba y alguien ya repartía.
+
+<Pizarra
+  titulo="El dominio y sus subdominios"
+  alto={330}
+  pista="Toca cada subdominio."
+  cajas={[
+    { id: 'd', x: 20, y: 15, w: 760, h: 300, forma: 'grupo', nombre: 'Dominio: entrega de comida', color: 'gris' },
+    { id: 'm', x: 50, y: 60, w: 210, h: 90, nombre: 'Menú', sub: 'platos, precios, horarios', color: 'azul', info: 'Los restaurantes publican qué ofrecen y cuándo.' },
+    { id: 'p', x: 295, y: 60, w: 210, h: 90, nombre: 'Pedidos', sub: 'tomar y gestionar pedidos', color: 'naranja', info: 'Reglas de horario, mínimo, cupones y cancelación.' },
+    { id: 'g', x: 540, y: 60, w: 210, h: 90, nombre: 'Pagos', sub: 'cobrar y reembolsar', color: 'lima', info: 'Cobros con tarjeta y reembolsos.' },
+    { id: 'c', x: 50, y: 190, w: 210, h: 90, nombre: 'Cocina', sub: 'preparar comandas', color: 'rosa', info: 'Qué preparar, en qué orden y cuánto tarda.' },
+    { id: 'r', x: 295, y: 190, w: 210, h: 90, nombre: 'Reparto', sub: 'asignar y entregar', color: 'amarillo', info: 'Asignar repartidores y seguir las entregas.' },
+    { id: 'n', x: 540, y: 190, w: 210, h: 90, nombre: 'Notificaciones', sub: 'avisos', color: 'azul', info: 'Correos y avisos push.' },
+  ]}
+/>
+
+### Problema y solución
+
+| Espacio del problema | Espacio de la solución |
+| --- | --- |
+| Dominio y subdominios | Contextos delimitados y modelos |
+| Existen en el negocio | Los diseñamos nosotros |
+| Se descubren | Se deciden |
+
+Esta distinción importa en la sección 5: los **contextos** son decisiones de diseño, los **subdominios** son hechos del negocio.
+
+## En el código
+
+Los subdominios todavía no son carpetas: primero se clasifican (lecciones siguientes). Un documento corto basta:
+
+```md title="docs/dominio/subdominios.md"
+# Subdominios de la entrega de comida
+- Menú: los restaurantes publican platos, precios y horarios.
+- Pedidos: tomar pedidos con sus reglas (horario, mínimo, cupones, cancelación).
+- Pagos: cobrar y reembolsar.
+- Cocina: preparar comandas.
+- Reparto: asignar repartidores y entregar.
+- Notificaciones: avisar a clientes y restaurantes.
+```
+
+<Ojo>
+  - **No confundas subdominio con módulo de código.** El subdominio es del negocio; el módulo, una decisión tuya.
+  - **La lista cambia** cuando el negocio cambia (lección 6).
+</Ojo>
+
+<Resumen>
+  - El **dominio** es el negocio entero.
+  - Los **subdominios** son sus partes, **con o sin software**.
+  - Pertenecen al **espacio del problema**.
+  - Distinguirlos sirve para **invertir bien** el esfuerzo.
+</Resumen>

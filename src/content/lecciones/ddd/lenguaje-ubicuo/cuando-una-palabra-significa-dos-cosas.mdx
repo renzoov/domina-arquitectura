@@ -1,0 +1,84 @@
+---
+minutos: 6
+resumen: "«Pedido» significa cosas distintas para la cocina (qué preparar), para pagos (qué cobrar) y para reparto (qué llevar y adónde). Forzar un único Pedido para todos crea una clase enorme. Es la primera pista de que hay varios contextos."
+preguntas:
+  - pregunta: "¿Qué es un «pedido» para la cocina?"
+    opciones:
+      - texto: "Una comanda: qué platos preparar y en qué orden."
+        bien: true
+      - texto: "Un cobro."
+      - texto: "Una dirección."
+    explica: "A la cocina no le importa el precio ni la dirección."
+  - pregunta: "¿Qué pasa si fuerzas un solo Pedido para cocina, pagos y reparto?"
+    opciones:
+      - texto: "Crece una clase enorme con campos que cada área ignora, y los cambios de un área rompen a otra."
+        bien: true
+      - texto: "Todo queda más simple."
+      - texto: "Nada."
+    explica: "Es el problema que resuelven los contextos delimitados."
+  - pregunta: "¿Qué indica que una palabra signifique dos cosas?"
+    opciones:
+      - texto: "Que probablemente hay dos contextos, cada uno con su propio modelo."
+        bien: true
+      - texto: "Que alguien se equivocó."
+      - texto: "Que hay que elegir un significado para toda la empresa."
+    explica: "Lo verás en la sección 5."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Todos dicen «pedido». Pero cuando la cocina dice «el pedido está listo», habla de los platos; cuando pagos dice «el pedido falló», habla del cobro; cuando reparto dice «el pedido se perdió», habla de la entrega. Una clase `Pedido` con todo eso tiene cuarenta campos.
+
+## La idea
+
+La misma palabra tiene **significados distintos** según quién la use. Toca cada área:
+
+<MapaDeContextos resaltar="ohs" titulo="Un «pedido», varios significados" leyenda={false} />
+
+<Pizarra
+  titulo="«Pedido» según quién lo dice"
+  alto={300}
+  pista="Toca cada significado."
+  cajas={[
+    { id: 'p', x: 300, y: 20, w: 200, h: 60, nombre: '«pedido»', color: 'gris', info: 'Una palabra, varios modelos.' },
+    { id: 'c', x: 20, y: 140, w: 240, h: 130, forma: 'nota', nombre: 'Cocina: comanda', lineas: ['platos y cantidades', 'notas del cliente', 'tiempo de preparación'], color: 'rosa', info: 'Sin precios ni dirección.' },
+    { id: 'g', x: 280, y: 140, w: 240, h: 130, forma: 'nota', nombre: 'Pagos: cobro', lineas: ['monto total', 'medio de pago', 'estado del cobro'], color: 'lima', info: 'Sin platos.' },
+    { id: 'r', x: 540, y: 140, w: 240, h: 130, forma: 'nota', nombre: 'Reparto: entrega', lineas: ['dirección', 'restaurante de origen', 'repartidor asignado'], color: 'amarillo', info: 'Sin platos ni precios.' },
+  ]}
+  flechas={[{ de: 'p', a: 'c', tipo: 'datos' }, { de: 'p', a: 'g', tipo: 'datos' }, { de: 'p', a: 'r', tipo: 'datos' }]}
+/>
+
+### Qué hacer
+
+**No** busques el significado «correcto» para toda la empresa. Acepta que hay varios, cada uno **válido en su contexto**, con su propio nombre si hace falta: **comanda**, **cobro**, **entrega**.
+
+## En el código
+
+```ts title="Tres modelos, tres contextos"
+// contextos/cocina/dominio/comanda.ts
+export class Comanda { platos: PlatoAPreparar[]; notas: string; empezarPreparacion() {} }
+
+// contextos/pagos/dominio/cobro.ts
+export class Cobro { monto: Dinero; medio: MedioDePago; confirmar() {} reembolsar() {} }
+
+// contextos/reparto/dominio/entrega.ts
+export class Entrega { origen: Ubicacion; destino: Direccion; asignar(repartidor: RepartidorId) {} }
+
+// Lo que los une: el identificador del pedido
+```
+
+<Ojo>
+  - **Un modelo compartido «para ahorrar»** es el origen de las clases de cuarenta campos.
+  - **El identificador sí se comparte:** `pedidoId` une los tres modelos sin acoplarlos.
+</Ojo>
+
+<Resumen>
+  - Una palabra puede significar **cosas distintas** según el área.
+  - Un modelo único para todas **crece sin control**.
+  - Cada significado vale **en su contexto**, con su nombre.
+  - Es la primera pista de **varios contextos**.
+</Resumen>

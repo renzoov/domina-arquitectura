@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Los subdominios de soporte son necesarios y propios del negocio, pero no dan ventaja: se construyen simples. Los genéricos son iguales en cualquier empresa: se compran o se contratan como servicio."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Qué es un subdominio de soporte?"
+    opciones:
+      - texto: "Uno necesario y específico del negocio, pero que no da ventaja."
+        bien: true
+      - texto: "Uno que se compra hecho."
+      - texto: "El más importante."
+    explica: "Por ejemplo, la gestión del menú."
+  - pregunta: "¿Qué es un subdominio genérico?"
+    opciones:
+      - texto: "Uno que es igual en cualquier empresa: correo, pagos con tarjeta, autenticación."
+        bien: true
+      - texto: "Uno sin código."
+      - texto: "El núcleo."
+    explica: "Otros ya lo resolvieron mejor."
+  - pregunta: "¿Qué estrategia conviene para un genérico?"
+    opciones:
+      - texto: "Comprar o contratar un servicio y aislarlo detrás de una interfaz."
+        bien: true
+      - texto: "Construirlo con DDD táctico completo."
+      - texto: "Ignorarlo."
+    explica: "Construirlo es gastar esfuerzo donde no hay ventaja."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Si no todo es núcleo, ¿qué es el resto? Y, sobre todo, ¿cuánto esfuerzo merece?
+
+## La idea
+
+Tres tipos de subdominio, con tres estrategias:
+
+<Pizarra
+  titulo="Tres tipos, tres estrategias"
+  alto={300}
+  pista="Toca cada tipo."
+  cajas={[
+    { id: 'n', x: 20, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Núcleo', lineas: ['da ventaja', '→ construir con cuidado', 'modelo rico'], color: 'naranja', info: 'Lo que diferencia al negocio. Ejemplo: Pedidos.' },
+    { id: 's', x: 280, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Soporte', lineas: ['propio, sin ventaja', '→ construir simple', 'CRUD o scripts'], color: 'azul', info: 'Necesario y específico, pero no diferencia. Ejemplo: Menú, Cocina.' },
+    { id: 'g', x: 540, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Genérico', lineas: ['igual en todas partes', '→ comprar o contratar', 'aislar detrás de interfaz'], color: 'gris', info: 'Ya resuelto por otros. Ejemplo: Notificaciones, cobro con tarjeta.' },
+  ]}
+/>
+
+### Soporte: simple, pero propio
+
+La gestión del menú es específica de esta plataforma (horarios por día, platos agotados), así que no se compra. Pero tampoco da ventaja: un CRUD con validaciones alcanza (sección 7).
+
+### Genérico: no lo construyas
+
+Enviar correos, cobrar con tarjeta, autenticar usuarios: son iguales en cualquier empresa. Contrata un servicio y **aíslalo** para poder cambiarlo.
+
+## En el código
+
+```ts title="Un genérico, aislado detrás de una interfaz"
+// contextos/notificaciones/notificador.ts
+export interface Notificador { avisar(destinatario: Destinatario, aviso: Aviso): Promise<void> }
+
+// infraestructura/notificador-resend.ts (un proveedor concreto, intercambiable)
+export class NotificadorPorCorreo implements Notificador { /* … */ }
+```
+
+<Ojo>
+  - **Un genérico construido en casa** es una fuente clásica de deuda: mantienes algo que otros hacen mejor.
+  - **Un soporte sobrediseñado** consume el tiempo que necesita el núcleo.
+</Ojo>
+
+<Resumen>
+  - **Núcleo:** construir con cuidado.
+  - **Soporte:** propio pero sin ventaja, **construir simple**.
+  - **Genérico:** igual en todas partes, **comprar o contratar**.
+  - Los genéricos se **aíslan** detrás de una interfaz.
+</Resumen>

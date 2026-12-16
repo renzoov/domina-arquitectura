@@ -1,0 +1,65 @@
+---
+minutos: 4
+resumen: "Aplicar DDD táctico a un CRUD (formularios que leen y escriben tablas) cuesta mucho y no aporta. Si casi no hay reglas, no hay modelo que proteger. La parte estratégica puede ayudar; la táctica, no."
+preguntas:
+  - pregunta: "¿Qué aporta un agregado a un formulario que guarda una fila sin reglas?"
+    opciones:
+      - texto: "Casi nada: no hay invariantes que proteger."
+        bien: true
+      - texto: "Mucho."
+      - texto: "Seguridad."
+    explica: "El costo supera al beneficio."
+  - pregunta: "¿Qué parte de DDD puede servir incluso en un CRUD?"
+    opciones:
+      - texto: "El lenguaje ubicuo y entender dónde están las fronteras."
+        bien: true
+      - texto: "Los agregados."
+      - texto: "Los eventos de dominio."
+    explica: "Hablar bien del negocio nunca sobra."
+  - pregunta: "¿Qué hacer si el CRUD empieza a tener reglas?"
+    opciones:
+      - texto: "Subir de nivel: de active record a un modelo de dominio en esa parte."
+        bien: true
+      - texto: "Nada."
+      - texto: "Reescribir todo."
+    explica: "Se crece cuando hace falta."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El panel de administración de restaurantes edita nombre, dirección, teléfono y foto. Alguien lo modela con un agregado `Restaurante`, value objects para cada campo, una fábrica, un repositorio y eventos `TelefonoCambiado`. Agregar un campo nuevo toca ocho archivos.
+
+## La idea
+
+Si no hay **reglas**, no hay **modelo que proteger**:
+
+| Pregunta | Si la respuesta es «no»… |
+| --- | --- |
+| ¿Hay invariantes entre campos? | No hace falta agregado |
+| ¿Alguien reacciona a los cambios? | No hace falta evento |
+| ¿Hay operaciones con nombre del negocio, además de «editar»? | Es un CRUD |
+
+Lo que **sí** sirve: el **lenguaje** (que el campo se llame como lo llama el negocio) y saber en **qué contexto** está.
+
+## En el código
+
+```ts title="Un CRUD como CRUD"
+export const rutaEditarRestaurante = new Hono<Entorno>().patch('/admin/restaurantes/:id', zValidator('json', esquemaEdicion), async (c) => {
+  await c.get('deps').db.update(restaurantes).set(c.req.valid('json')).where(eq(restaurantes.id, c.req.param('id')));
+  return c.body(null, 204);
+});
+```
+
+<Ojo>
+  - **La validación de forma (Zod) no es un modelo de dominio,** y está bien que sea suficiente.
+  - **Revisa cuando aparezcan reglas:** «no se puede cambiar la dirección con pedidos en curso» ya es una regla.
+</Ojo>
+
+<Resumen>
+  - En un **CRUD**, DDD táctico **no aporta**.
+  - Sí sirven el **lenguaje** y los **contextos**.
+  - Sin invariantes **no hay agregado**; sin reacciones, **no hay eventos**.
+  - Si aparecen reglas, **se sube de nivel**.
+</Resumen>

@@ -1,0 +1,89 @@
+---
+minutos: 5
+resumen: "El lenguaje ubicuo es el vocabulario que expertos y desarrolladores usan igual en las conversaciones, los documentos, el código y las pruebas. No es un glosario aparte: es el mismo idioma en todas partes, dentro de un contexto."
+preguntas:
+  - pregunta: "¿Qué significa «ubicuo» en este caso?"
+    opciones:
+      - texto: "Que se usa en todas partes: en la charla, los documentos, el código y las pruebas."
+        bien: true
+      - texto: "Que es universal para toda la empresa."
+      - texto: "Que está en inglés."
+    explica: "Ubicuo dentro de un contexto, no en toda la empresa."
+  - pregunta: "¿Qué no es el lenguaje ubicuo?"
+    opciones:
+      - texto: "Un glosario de términos técnicos que solo leen los desarrolladores."
+        bien: true
+      - texto: "Un vocabulario compartido."
+      - texto: "Algo que evoluciona."
+    explica: "Es del negocio y lo usan todos."
+  - pregunta: "Si el código usa «Order» y el negocio «pedido», ¿hay lenguaje ubicuo?"
+    opciones:
+      - texto: "No del todo: alguien sigue traduciendo. Conviene que el código diga «Pedido»."
+        bien: true
+      - texto: "Sí."
+      - texto: "Da igual."
+    explica: "Por eso este curso escribe el código en español."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo tiene un glosario en la wiki. Nadie lo lee. En las reuniones, el negocio dice «comanda»; en el código hay `KitchenTicket`; en la base, `orders_kitchen`; en los tickets de Jira, «orden de cocina». Cuatro nombres para una cosa.
+
+## La idea
+
+El **lenguaje ubicuo** es **un** vocabulario que se usa **igual en todas partes**:
+
+<Pizarra
+  titulo="Un mismo nombre en todas partes"
+  alto={300}
+  vistas={[
+    { id: 'mal', nombre: 'Cuatro nombres', texto: 'Cada lugar con su palabra: alguien siempre traduce.' },
+    { id: 'bien', nombre: 'Un nombre', texto: '<strong>Comanda</strong> en la charla, el documento, el código y la prueba.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 170, h: 90, nombre: 'Conversación', color: 'amarillo' },
+    { id: 'b', x: 215, y: 40, w: 170, h: 90, nombre: 'Documentos', color: 'azul' },
+    { id: 'c', x: 410, y: 40, w: 170, h: 90, nombre: 'Código', color: 'naranja' },
+    { id: 'd', x: 605, y: 40, w: 175, h: 90, nombre: 'Pruebas', color: 'lima' },
+    { id: 'm1', x: 20, y: 170, w: 170, h: 70, forma: 'nota', nombre: 'comanda', color: 'mal', vistas: ['mal'] },
+    { id: 'm2', x: 215, y: 170, w: 170, h: 70, forma: 'nota', nombre: 'orden de cocina', color: 'mal', vistas: ['mal'] },
+    { id: 'm3', x: 410, y: 170, w: 170, h: 70, forma: 'nota', nombre: 'KitchenTicket', color: 'mal', vistas: ['mal'] },
+    { id: 'm4', x: 605, y: 170, w: 175, h: 70, forma: 'nota', nombre: 'ticket', color: 'mal', vistas: ['mal'] },
+    { id: 'b1', x: 20, y: 170, w: 760, h: 70, forma: 'nota', nombre: 'Comanda', color: 'ok', vistas: ['bien'] },
+  ]}
+/>
+
+### Qué es y qué no es
+
+| Es | No es |
+| --- | --- |
+| El idioma del negocio, usado por todos | Un glosario técnico |
+| Válido dentro de un contexto | Universal para toda la empresa |
+| Vivo: cambia cuando cambia el entendimiento | Fijo desde el primer día |
+| Visible en el código | Solo documentación |
+
+## En el código
+
+```ts title="El código dice lo que dice el negocio"
+export class Comanda {
+  empezarPreparacion(ahora: Date) { /* … */ }
+  marcarLista(ahora: Date) { /* … */ }
+}
+// y la prueba también:
+it('una comanda lista no puede volver a preparación', () => { /* … */ });
+```
+
+<Ojo>
+  - **El idioma del código importa.** Si el negocio habla español, escribir el dominio en inglés ya es una traducción. Este curso usa español por eso.
+  - **«Ubicuo» es dentro de un contexto:** en Cocina, «pedido» puede significar otra cosa que en Pagos (lección 4).
+</Ojo>
+
+<Resumen>
+  - El lenguaje ubicuo es **un vocabulario compartido**.
+  - Se usa **igual** en charlas, documentos, código y pruebas.
+  - Vale **dentro de un contexto**.
+  - Es **vivo**: cambia con el entendimiento.
+</Resumen>

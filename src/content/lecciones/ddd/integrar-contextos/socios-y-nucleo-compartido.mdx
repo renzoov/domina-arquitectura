@@ -1,0 +1,88 @@
+---
+minutos: 5
+resumen: "Socios: dos contextos que tienen éxito o fracasan juntos, y cuyos equipos planifican en conjunto. Núcleo compartido: un pequeño modelo que dos contextos comparten de verdad, y que solo cambia con acuerdo de ambos."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Cuándo dos contextos son socios?"
+    opciones:
+      - texto: "Cuando el éxito de uno depende del otro y sus equipos coordinan planes y entregas."
+        bien: true
+      - texto: "Cuando comparten base de datos."
+      - texto: "Cuando uno es externo."
+    explica: "Es una relación de equipos, no técnica."
+  - pregunta: "¿Qué es un núcleo compartido?"
+    opciones:
+      - texto: "Un subconjunto pequeño del modelo que dos contextos comparten y cambian solo de común acuerdo."
+        bien: true
+      - texto: "Toda la base de datos."
+      - texto: "Una librería pública."
+    explica: "Pequeño es la clave."
+  - pregunta: "¿Cuál es el riesgo del núcleo compartido?"
+    opciones:
+      - texto: "Que crezca y acople a los dos contextos como si fueran uno."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Que sea muy rápido."
+    explica: "Por eso debe ser mínimo y con pruebas compartidas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Pedidos y Pagos están muy ligados: si el cobro falla, el pedido no sirve; si el pedido cambia, el cobro también. Y Menú y Cocina hablan del mismo «plato». ¿Cómo se relacionan sin fundirse?
+
+## La idea
+
+Dos patrones simétricos, sin río arriba ni río abajo:
+
+<MapaDeContextos resaltar="socios" titulo="Socios: Pedidos y Pagos" leyenda={false} />
+
+<Pizarra
+  titulo="Socios y núcleo compartido"
+  alto={280}
+  vistas={[
+    { id: 'soc', nombre: 'Socios', texto: 'Dos equipos que <strong>planifican juntos</strong> las integraciones.' },
+    { id: 'sk', nombre: 'Núcleo compartido', texto: 'Un <strong>modelo pequeño</strong> compartido, que cambia solo de común acuerdo.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 40, y: 80, w: 220, h: 110, nombre: 'Pedidos', color: 'naranja', vistas: ['soc'] },
+    { id: 'b', x: 540, y: 80, w: 220, h: 110, nombre: 'Pagos', color: 'lima', vistas: ['soc'] },
+    { id: 'pl', x: 300, y: 100, w: 200, h: 70, forma: 'nota', nombre: 'planificación', lineas: ['conjunta'], color: 'amarillo', vistas: ['soc'] },
+    { id: 'c', x: 40, y: 80, w: 260, h: 140, nombre: 'Menú', color: 'azul', vistas: ['sk'] },
+    { id: 'd', x: 500, y: 80, w: 260, h: 140, nombre: 'Cocina', color: 'rosa', vistas: ['sk'] },
+    { id: 'k', x: 250, y: 115, w: 300, h: 70, nombre: 'Plato', sub: 'núcleo compartido', color: 'amarillo', grueso: true, vistas: ['sk'] },
+  ]}
+  flechas={[{ de: 'a', a: 'pl', sinPunta: true, vistas: ['soc'] }, { de: 'pl', a: 'b', sinPunta: true, vistas: ['soc'] }]}
+/>
+
+### Socios
+
+Una relación **entre equipos**: coordinan planes, prueban juntos las integraciones y avisan antes de cambiar algo. Funciona cuando los dos equipos se hablan con frecuencia.
+
+### Núcleo compartido
+
+Un **subconjunto pequeño** del modelo que los dos contextos usan de verdad igual: en este caso, la identidad y el nombre de un plato. Vive en un paquete aparte con **pruebas que los dos corren**.
+
+## En el código
+
+```arbol title="Un núcleo compartido pequeño"
+packages/nucleo-compartido-plato/
+  src/plato.ts            PlatoId, NombreDelPlato, Alergenos
+  pruebas/plato.test.ts   las corren Menú y Cocina en su CI
+  CODEOWNERS              @equipo-menu @equipo-operaciones (los dos aprueban)
+```
+
+<Ojo>
+  - **El núcleo compartido tiende a crecer.** Si pasa de unos pocos tipos, probablemente no es compartido de verdad.
+  - **Socios exige comunicación constante;** si los equipos se distancian, la relación se vuelve cliente-proveedor.
+</Ojo>
+
+<Resumen>
+  - **Socios:** dos equipos que planifican juntos.
+  - **Núcleo compartido:** un modelo **pequeño** compartido de verdad.
+  - Los cambios al núcleo compartido requieren **acuerdo** de ambos.
+  - Los dos patrones exigen **mucha comunicación**.
+</Resumen>

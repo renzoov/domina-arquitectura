@@ -1,0 +1,82 @@
+---
+minutos: 6
+resumen: "Juntas todo: del borrador del taller al modelo en código. El contexto Pedidos queda con el agregado Pedido, los value objects, dos servicios de dominio, los eventos y un repositorio, organizado en rebanadas."
+preguntas:
+  - pregunta: "¿Qué piezas tácticas tiene el contexto Pedidos?"
+    opciones:
+      - texto: "El agregado Pedido, value objects, dos servicios de dominio, eventos y un repositorio."
+        bien: true
+      - texto: "Solo tablas."
+      - texto: "Un controlador por tabla."
+    explica: "Lo que las secciones 8 a 10 explicaron."
+  - pregunta: "¿Cómo se organizan los casos de uso?"
+    opciones:
+      - texto: "Como rebanadas, cuyo handler cumple el papel de servicio de aplicación."
+        bien: true
+      - texto: "En un ServicioDePedidos gigante."
+      - texto: "En el agregado."
+    explica: "Contextos por fuera, rebanadas dentro."
+  - pregunta: "¿Qué se prueba con más detalle?"
+    opciones:
+      - texto: "Las reglas del dominio, con pruebas unitarias que se leen como escenarios."
+        bien: true
+      - texto: "Los getters."
+      - texto: "La conexión a la base."
+    explica: "Es el núcleo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Viste cada pieza táctica por separado. Falta ver cómo encajan en el contexto Pedidos, desde lo que salió del taller hasta los archivos.
+
+## La idea
+
+El modelo completo del contexto Pedidos:
+
+<Pizarra
+  titulo="El contexto Pedidos por dentro"
+  alto={340}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'ctx', x: 10, y: 10, w: 780, h: 320, forma: 'grupo', nombre: 'contexto Pedidos', color: 'naranja' },
+    { id: 'rb', x: 30, y: 50, w: 740, h: 50, nombre: 'Rebanadas', sub: 'realizar · aplicar cupón · cancelar · aceptar · rechazar', color: 'azul', info: 'Cada handler orquesta: carga, llama al dominio, guarda y publica.' },
+    { id: 'ag', x: 30, y: 125, w: 220, h: 90, nombre: 'Pedido', sub: 'agregado', color: 'naranja', grueso: true, info: 'Raíz con líneas, invariantes, transiciones y eventos.' },
+    { id: 'vo', x: 270, y: 125, w: 220, h: 90, nombre: 'Value objects', sub: 'Dinero, Dirección, Cantidad, ids', color: 'lima', info: 'Inmutables, validados al crearse.' },
+    { id: 'sd', x: 510, y: 125, w: 260, h: 90, nombre: 'Servicios de dominio', sub: 'CalculadoraDeEnvio, ValidadorDeCupones', color: 'amarillo', info: 'Reglas que no son de una entidad.' },
+    { id: 'ev', x: 30, y: 235, w: 360, h: 70, nombre: 'Eventos', sub: 'PedidoRealizado, PedidoCancelado, CuponAplicado…', color: 'rosa', info: 'Registrados por el agregado, publicados después del commit.' },
+    { id: 'rp', x: 410, y: 235, w: 360, h: 70, nombre: 'RepositorioDePedidos', sub: 'interfaz en dominio, Drizzle en infra', color: 'gris', info: 'Uno por agregado, con versión y outbox.' },
+  ]}
+/>
+
+## En el código
+
+```arbol title="api/src/contextos/pedidos/"
+dominio/
+  pedido.ts  linea.ts  eventos.ts  errores.ts
+  dinero.ts  direccion.ts  cantidad.ts  ids.ts
+  calculadora-de-envio.ts  validador-de-cupones.ts
+  repositorio-de-pedidos.ts            interfaz
+funcionalidades/
+  realizar-pedido/  aplicar-cupon/  cancelar-pedido/  aceptar-pedido/  rechazar-pedido/
+  ver-pedido/  listar-pedidos/         consultas, sin dominio
+infraestructura/
+  repositorio-de-pedidos-drizzle.ts  esquema.ts  outbox.ts
+publico.ts   eventos-publicados.ts   GLOSARIO.md
+```
+
+Las lecciones siguientes construyen las partes más interesantes: el agregado con horario y mínimo, los cupones, la cancelación según el estado, los eventos y las pruebas.
+
+<Ojo>
+  - **Las consultas no usan el dominio:** ver y listar siguen leyendo directo.
+  - **`publico.ts` y `eventos-publicados.ts`** son lo único que otros contextos pueden importar.
+</Ojo>
+
+<Resumen>
+  - **Agregado, value objects, servicios de dominio, eventos y repositorio.**
+  - Casos de uso como **rebanadas**.
+  - Consultas **sin dominio**.
+  - Una **frontera** clara con `publico.ts` y los eventos publicados.
+</Resumen>

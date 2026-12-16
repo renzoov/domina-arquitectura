@@ -1,0 +1,90 @@
+---
+minutos: 6
+resumen: "El negocio dice «comanda», «pedido programado» y «reembolso parcial»; el código dice Order, status = 3 y refund(). Cada traducción entre los dos es un lugar donde se pierden reglas. DDD empieza por ese problema."
+preguntas:
+  - pregunta: "¿Cuál es el problema de fondo que ataca DDD?"
+    opciones:
+      - texto: "Que el software no refleja cómo piensa y habla el negocio, y las reglas se pierden en la traducción."
+        bien: true
+      - texto: "Que las bases de datos son lentas."
+      - texto: "Que faltan microservicios."
+    explica: "El costo aparece en cada conversación y en cada error de interpretación."
+  - pregunta: "Si el negocio dice «pedido programado» y el código tiene un booleano isScheduled en Order, ¿qué se pierde?"
+    opciones:
+      - texto: "Las reglas propias del pedido programado (cuándo se cobra, cuándo se puede cancelar) quedan dispersas en ifs."
+        bien: true
+      - texto: "Nada."
+      - texto: "Rendimiento."
+    explica: "Un concepto del negocio sin lugar en el modelo termina repartido."
+  - pregunta: "¿Las arquitecturas de las rutas 1 a 5 resuelven este problema?"
+    opciones:
+      - texto: "No del todo: dicen dónde va el dominio, pero no cómo descubrirlo ni cómo modelarlo."
+        bien: true
+      - texto: "Sí, completamente."
+      - texto: "Lo empeoran."
+    explica: "DDD llena ese hueco."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En una reunión, la persona que gestiona los restaurantes dice: «Si la comanda ya entró a cocina, el pedido no se cancela; se hace un reembolso parcial». En el código encuentras:
+
+```ts title="Lo que dice el código"
+if (order.status === 3 && !order.flag2) {
+  order.refund(order.total * 0.5);
+}
+```
+
+Nadie sabe qué es `status === 3`, ni `flag2`, ni por qué es la mitad. La regla existe, pero **nadie la reconoce**.
+
+## La idea
+
+Cada vez que alguien **traduce** entre el idioma del negocio y el del código, se pierde algo. Mira el mismo pedido con y sin traducción:
+
+<Pizarra
+  titulo="Dos idiomas, una regla perdida"
+  alto={300}
+  vistas={[
+    { id: 'trad', nombre: 'Con traducción', texto: 'El negocio habla de comandas y reembolsos; el código, de estados numéricos y banderas.' },
+    { id: 'mismo', nombre: 'Un mismo idioma', texto: 'El código usa <strong>las mismas palabras</strong> que el negocio: la regla se lee.' },
+  ]}
+  cajas={[
+    { id: 'neg', x: 20, y: 40, w: 300, h: 220, forma: 'nota', nombre: 'El negocio dice', lineas: ['«la comanda entró a cocina»', '«no se cancela»', '«reembolso parcial»'], color: 'amarillo' },
+    { id: 'cod', x: 480, y: 40, w: 300, h: 220, forma: 'nota', nombre: 'El código dice', lineas: ['status === 3', '!flag2', 'refund(total * 0.5)'], color: 'mal', vistas: ['trad'] },
+    { id: 'cod2', x: 480, y: 40, w: 300, h: 220, forma: 'nota', nombre: 'El código dice', lineas: ['pedido.estaEnCocina()', 'NoSePuedeCancelar', 'reembolsoParcial()'], color: 'ok', vistas: ['mismo'] },
+  ]}
+  flechas={[{ de: 'neg', a: 'cod', tipo: 'mal', color: 'mal', vistas: ['trad'] }, { de: 'neg', a: 'cod2', color: 'ok', vistas: ['mismo'] }]}
+/>
+
+### Lo que las arquitecturas anteriores no dicen
+
+Clean, Hexagonal y Onion dicen **dónde** va el dominio: en el centro. Vertical Slice dice cómo **organizar** las peticiones. Ninguna dice **cómo descubrir** el dominio, **con quién hablar** ni **cómo dividir** un sistema grande. De eso trata DDD.
+
+## En el código
+
+El primer paso es pequeño: que los nombres digan lo que el negocio dice.
+
+```ts title="Antes y después, sin cambiar la lógica"
+// antes
+if (order.status === 3 && !order.flag2) order.refund(order.total * 0.5);
+
+// después
+if (pedido.comandaEnCocina() && !pedido.reembolsoYaEmitido()) {
+  pedido.emitirReembolsoParcial(politicaDeReembolso.porCancelacionTardia(pedido));
+}
+```
+
+<Ojo>
+  - **No es solo renombrar.** Al poner nombres del negocio aparecen preguntas («¿por qué la mitad?») que llevan a reglas que nadie había escrito.
+  - **El costo de no hacerlo crece en silencio:** cada persona nueva tiene que aprender el diccionario de traducción.
+</Ojo>
+
+<Resumen>
+  - El negocio y el código suelen hablar **idiomas distintos**.
+  - Cada **traducción** pierde reglas.
+  - Las arquitecturas anteriores dicen **dónde** va el dominio, no **cómo descubrirlo**.
+  - DDD empieza por **hablar el mismo idioma**.
+</Resumen>

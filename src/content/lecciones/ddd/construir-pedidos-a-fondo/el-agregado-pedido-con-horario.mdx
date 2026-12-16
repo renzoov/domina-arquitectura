@@ -1,0 +1,97 @@
+---
+minutos: 7
+resumen: "Construyes Pedido.realizar() con dos reglas reales: el restaurante debe estar abierto en ese momento (con horarios que cruzan la medianoche) y el subtotal debe alcanzar el mínimo. El horario es un value object con su propia lógica."
+preguntas:
+  - pregunta: "¿Por qué Horario es un value object con lógica?"
+    opciones:
+      - texto: "Porque decidir si está abierto (con franjas que cruzan la medianoche) es una regla que merece su lugar."
+        bien: true
+      - texto: "Porque es una tabla."
+      - texto: "No debería tener lógica."
+    explica: "Los value objects atraen comportamiento."
+  - pregunta: "¿Sobre qué se calcula el mínimo de compra?"
+    opciones:
+      - texto: "Sobre el subtotal, sin envío ni descuento."
+        bien: true
+      - texto: "Sobre el total."
+      - texto: "Sobre el envío."
+    explica: "Lo dice el glosario."
+  - pregunta: "¿Por qué la hora llega como parámetro?"
+    opciones:
+      - texto: "Para probar las reglas de horario sin depender del reloj real."
+        bien: true
+      - texto: "Por rendimiento."
+      - texto: "No debería."
+    explica: "El dominio no lee el reloj del sistema."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+«Abierto de 19:00 a 02:00» parece simple. Pero a la 01:30 del martes, ¿el restaurante está abierto? Pertenece a la franja del lunes. Un `if (hora >= abre && hora < cierra)` falla.
+
+## La idea
+
+El **horario** es un value object que sabe decir si el restaurante está abierto en un momento. El pedido lo usa al nacer:
+
+<Recorrido
+  titulo="¿Se puede realizar el pedido a la 01:30?"
+  cajas={[
+    { id: 'p', nombre: 'Pedido.realizar', color: 'naranja', sub: 'fábrica' },
+    { id: 'h', nombre: 'Horario', color: 'amarillo', sub: 'value object' },
+    { id: 'm', nombre: 'Mínimo', color: 'lima', sub: 'Dinero' },
+  ]}
+  pasos={[
+    { en: 'p', ficha: 'peticion', texto: 'Llega un pedido el martes a la 01:30 para un restaurante abierto de 19:00 a 02:00.' },
+    { en: 'h', marca: 'abierto', texto: 'La franja del lunes cruza la medianoche y cubre la 01:30 del martes: está abierto.' },
+    { en: 'm', marca: 'alcanza', texto: 'El subtotal (US$ 18) alcanza el mínimo (US$ 12).' },
+    { en: 'p', ficha: 'respuesta', texto: 'El pedido nace pendiente y registra <code>PedidoRealizado</code>.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="contextos/pedidos/dominio/horario.ts"
+type Franja = { dia: 0 | 1 | 2 | 3 | 4 | 5 | 6; abre: number; cierra: number };   // minutos desde 00:00
+
+export class Horario {
+  private constructor(private franjas: readonly Franja[]) {}
+  static de(franjas: Franja[]) { return new Horario(Object.freeze([...franjas])); }
+
+  abiertoA(momento: Date): boolean {
+    const dia = momento.getDay(), min = momento.getHours() * 60 + momento.getMinutes();
+    return this.franjas.some((f) =>
+      f.abre < f.cierra
+        ? f.dia === dia && min >= f.abre && min < f.cierra
+        : (f.dia === dia && min >= f.abre) || (f.dia === (dia + 6) % 7 && min < f.cierra));   // cruza la medianoche
+  }
+}
+```
+
+```ts title="pedido.realizar.test.ts"
+const lunes19a02 = Horario.de([{ dia: 1, abre: 19 * 60, cierra: 2 * 60 }]);
+
+it('a la 01:30 del martes sigue abierto', () => {
+  expect(lunes19a02.abiertoA(new Date('2026-12-15T01:30'))).toBe(true);     // martes
+});
+it('fuera de horario no se realiza', () => {
+  expect(() => Pedido.realizar(datos({ horario: lunes19a02, ahora: new Date('2026-12-15T03:00') }))).toThrow(FueraDeHorario);
+});
+it('por debajo del mínimo no se realiza', () => {
+  expect(() => Pedido.realizar(datos({ minimo: Dinero.dolares(12), subtotal: Dinero.dolares(9) }))).toThrow(NoAlcanzaElMinimo);
+});
+```
+
+<Ojo>
+  - **Las zonas horarias importan:** el horario es del restaurante. Convierte el momento a su zona antes de preguntar.
+  - **La hora siempre por parámetro**, nunca `new Date()` dentro del dominio.
+</Ojo>
+
+<Resumen>
+  - **Horario** es un value object con lógica.
+  - Las franjas pueden **cruzar la medianoche**.
+  - El **mínimo** se compara con el **subtotal**.
+  - La **hora** llega por parámetro.
+</Resumen>

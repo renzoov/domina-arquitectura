@@ -1,0 +1,88 @@
+---
+minutos: 6
+resumen: "El lenguaje ubicuo se nota en los nombres de clases y métodos, en los módulos y en las pruebas. Pedido.cancelar() en vez de updateStatus(), carpetas por concepto del negocio y pruebas que se leen como escenarios."
+preguntas:
+  - pregunta: "¿Cuál de estos métodos expresa mejor el lenguaje?"
+    opciones:
+      - texto: "pedido.cancelar(motivo)"
+        bien: true
+      - texto: "pedido.setStatus(5)"
+      - texto: "pedidoService.update(pedido)"
+    explica: "Dice lo que el negocio dice."
+  - pregunta: "¿Cómo deberían llamarse los módulos o carpetas?"
+    opciones:
+      - texto: "Con conceptos del negocio: pedidos, cupones, comandas."
+        bien: true
+      - texto: "Con tipos técnicos: services, utils."
+      - texto: "Con números."
+    explica: "Es la arquitectura que grita, con el lenguaje."
+  - pregunta: "¿Por qué las pruebas son parte del lenguaje?"
+    opciones:
+      - texto: "Porque describen las reglas con las palabras del negocio y se pueden leer con los expertos."
+        bien: true
+      - texto: "No lo son."
+      - texto: "Porque son obligatorias."
+    explica: "Son especificaciones ejecutables."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo acordó el glosario. Pero el código sigue con `updateStatus`, `processOrder` y una carpeta `helpers/`. El lenguaje existe en el documento y muere en el código.
+
+## La idea
+
+El lenguaje se nota en **tres lugares** del código:
+
+<Pizarra
+  titulo="Tres lugares donde se ve el lenguaje"
+  alto={300}
+  vistas={[
+    { id: 'n', nombre: 'Nombres', texto: 'Clases y métodos con verbos y sustantivos del negocio.' },
+    { id: 'm', nombre: 'Módulos', texto: 'Carpetas por concepto del negocio, no por tipo técnico.' },
+    { id: 'p', nombre: 'Pruebas', texto: 'Pruebas que se leen como los escenarios de los expertos.' },
+  ]}
+  cajas={[
+    { id: 'an', x: 30, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Antes', lineas: ['order.setStatus(5)', 'orderService.process()', 'applyDiscount(code)'], color: 'mal', vistas: ['n'] },
+    { id: 'dn', x: 430, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Después', lineas: ['pedido.cancelar(motivo)', 'Pedido.realizar(datos)', 'pedido.aplicarCupon(cupon)'], color: 'ok', vistas: ['n'] },
+    { id: 'am', x: 30, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Antes', lineas: ['services/', 'helpers/', 'models/'], color: 'mal', vistas: ['m'] },
+    { id: 'dm', x: 430, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Después', lineas: ['pedidos/', 'cupones/', 'comandas/'], color: 'ok', vistas: ['m'] },
+    { id: 'ap', x: 30, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Antes', lineas: ['test("status 5 works")', 'test("discount ok")'], color: 'mal', vistas: ['p'] },
+    { id: 'dp', x: 430, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Después', lineas: ['«no se cancela si la', 'comanda está en', 'preparación»'], color: 'ok', vistas: ['p'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="Los errores también hablan el idioma"
+export class NoSePuedeCancelar extends ErrorDeDominio {
+  constructor(readonly pedidoId: string, readonly motivo: 'comanda_en_preparacion' | 'ya_entregado') {
+    super(`El pedido ${pedidoId} no se puede cancelar: ${motivo}`);
+  }
+}
+
+export class FueraDeHorario extends ErrorDeDominio { /* … */ }
+export class NoAlcanzaElMinimo extends ErrorDeDominio { /* … */ }
+```
+
+```ts title="Pruebas como especificaciones"
+describe('Realizar un pedido', () => {
+  it('fuera del horario del restaurante, no se realiza', () => { /* … */ });
+  it('por debajo del mínimo de compra, no se realiza', () => { /* … */ });
+  it('con un cupón vencido, se realiza sin descuento y avisa el motivo', () => { /* … */ });
+});
+```
+
+<Ojo>
+  - **Los nombres técnicos tienen su lugar:** en infraestructura (`RepositorioDrizzle`, `ClienteHttp`). En el dominio, solo palabras del negocio.
+  - **Si no encuentras un buen nombre,** probablemente falta entender el concepto: vuelve a hablar con los expertos.
+</Ojo>
+
+<Resumen>
+  - El lenguaje se ve en **nombres, módulos y pruebas**.
+  - Verbos del negocio: **cancelar, realizar, aplicar cupón**.
+  - **Errores** con nombres del negocio.
+  - Si no hay buen nombre, **falta entender**.
+</Resumen>

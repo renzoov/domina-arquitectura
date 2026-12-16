@@ -1,0 +1,104 @@
+---
+minutos: 7
+resumen: "Diseñas el agregado Pedido: raíz Pedido, entidades locales Línea, value objects Dinero, Dirección y Cantidad, y referencias por id a Restaurante, Cliente y Cupón. Decides qué queda adentro preguntando qué invariantes protege."
+preguntas:
+  - pregunta: "¿Por qué Línea queda dentro del agregado?"
+    opciones:
+      - texto: "Porque el total y la regla de un solo restaurante dependen de las líneas."
+        bien: true
+      - texto: "Porque está en otra tabla."
+      - texto: "No debería."
+    explica: "Las invariantes deciden la frontera."
+  - pregunta: "¿Por qué Restaurante queda afuera?"
+    opciones:
+      - texto: "Porque es otro agregado con su ciclo de vida; el pedido solo necesita su id y unos datos copiados al momento."
+        bien: true
+      - texto: "Porque es muy grande."
+      - texto: "Debería estar adentro."
+    explica: "Si estuviera adentro, cambiar un horario bloquearía pedidos."
+  - pregunta: "¿Qué se copia del plato en cada línea?"
+    opciones:
+      - texto: "El precio y el nombre al momento de pedir, para que cambios posteriores del menú no alteren el pedido."
+        bien: true
+      - texto: "Nada."
+      - texto: "El objeto Plato completo."
+    explica: "Es una regla del negocio: se cobra el precio de ese momento."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Sabes qué es un agregado, pero ¿qué entra en el de Pedido? ¿El restaurante? ¿El cliente? ¿El cupón? ¿Los platos? Si metes todo, el agregado es enorme; si metes poco, las invariantes quedan desprotegidas.
+
+## La idea
+
+La regla: **adentro, lo que las invariantes necesitan**. Afuera, lo demás, referenciado por id:
+
+<Pizarra
+  titulo="El agregado Pedido"
+  alto={330}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'fr', x: 20, y: 15, w: 560, h: 300, forma: 'grupo', nombre: 'frontera del agregado', color: 'naranja', info: 'Todo lo de adentro se guarda junto y cumple sus invariantes en una transacción.' },
+    { id: 'raiz', x: 200, y: 55, w: 200, h: 70, nombre: 'Pedido', sub: 'raíz · entidad', color: 'naranja', grueso: true, info: '<strong>Raíz:</strong> la única puerta de entrada. Desde afuera solo se habla con ella.' },
+    { id: 'l1', x: 50, y: 175, w: 150, h: 56, nombre: 'Línea', sub: 'entidad local', color: 'amarillo', info: 'Entidad con identidad solo dentro del pedido.' },
+    { id: 'l2', x: 225, y: 175, w: 150, h: 56, nombre: 'Línea', sub: 'entidad local', color: 'amarillo', info: 'Otra línea. Nadie de afuera la referencia directamente.' },
+    { id: 'vo1', x: 400, y: 148, w: 160, h: 52, nombre: 'Dinero', sub: 'value object', color: 'lima', info: 'Total, envío y descuento son value objects.' },
+    { id: 'vo2', x: 400, y: 206, w: 160, h: 52, nombre: 'Dirección', sub: 'value object', color: 'lima', info: 'Dirección de entrega, inmutable.' },
+    { id: 'vo3', x: 400, y: 264, w: 160, h: 40, nombre: 'EstadoDelPedido', color: 'lima', info: 'Un valor de un conjunto cerrado.' },
+    { id: 'ext1', x: 620, y: 60, w: 160, h: 60, nombre: 'Restaurante', sub: 'otro agregado', color: 'azul', info: 'Se referencia <strong>por identidad</strong>: restauranteId.' },
+    { id: 'ext2', x: 620, y: 200, w: 160, h: 60, nombre: 'Cliente', sub: 'otro agregado', color: 'rosa', info: 'Se referencia <strong>por identidad</strong>: clienteId.' },
+  ]}
+  flechas={[{ de: 'raiz', a: 'l1' }, { de: 'raiz', a: 'l2' }, { de: 'raiz', a: 'ext1', tipo: 'datos', texto: 'por id' }, { de: 'raiz', a: 'ext2', tipo: 'datos' }]}
+/>
+
+| Pieza | ¿Adentro? | Por qué |
+| --- | --- | --- |
+| Línea | Sí | El total y «un solo restaurante» dependen de ellas |
+| Dinero, Dirección, Cantidad | Sí (valores) | Son partes del pedido |
+| Restaurante | No (id) | Tiene su propio ciclo de vida en Menú |
+| Cliente | No (id) | Es de otro contexto |
+| Cupón | No (código) | Se valida al aplicarlo; el pedido guarda el descuento resultante |
+| Plato | No (copia) | La línea copia nombre y precio del momento |
+
+### Copiar en vez de referenciar
+
+Si el restaurante sube el precio de un plato, los pedidos ya hechos **no** deben cambiar. Por eso la línea **copia** el precio al momento de pedir: es una regla del negocio, no una duplicación.
+
+## En el código
+
+```ts title="contextos/pedidos/dominio/pedido.ts (la forma)"
+export class Pedido {
+  private constructor(
+    readonly id: PedidoId,
+    readonly clienteId: ClienteId,          // por id
+    readonly restauranteId: RestauranteId,  // por id
+    private lineas: Linea[],                // adentro
+    private direccion: Direccion,           // valor
+    private envio: Dinero,                  // valor
+    private descuento: Dinero,              // valor
+    private cuponAplicado: CodigoDeCupon | null,
+    private estado: EstadoDelPedido,
+    private version: number,                // para concurrencia (lección 7)
+  ) {}
+}
+
+class Linea {
+  constructor(readonly platoId: PlatoId, readonly nombre: string, readonly precio: Dinero, private cantidad: Cantidad) {}
+  get subtotal() { return this.precio.por(this.cantidad.valor); }
+}
+```
+
+<Ojo>
+  - **Pregunta «¿qué invariante se rompe si esto queda afuera?».** Si no hay ninguna, va afuera.
+  - **Copiar datos de otro agregado** es correcto cuando el negocio quiere el valor de ese momento.
+</Ojo>
+
+<Resumen>
+  - Adentro: **Línea** y los **value objects**.
+  - Afuera, por id: **Restaurante, Cliente, Cupón**.
+  - La línea **copia** nombre y precio del momento.
+  - Las **invariantes** deciden la frontera.
+</Resumen>

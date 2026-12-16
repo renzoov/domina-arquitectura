@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "Después de la vista general, se hace zoom en un proceso. Aparecen más tipos de notas: comandos (azul), actores (amarillo), políticas (lila) y vistas de lectura (verde). Juntas cuentan quién hace qué, qué decide el sistema y qué reacciona."
+autoria: brandolini-event-storming
+preguntas:
+  - pregunta: "¿Qué es un comando en Event Storming?"
+    opciones:
+      - texto: "Una intención o acción que provoca un evento: «Cancelar pedido»."
+        bien: true
+      - texto: "Un evento en pasado."
+      - texto: "Una persona."
+    explica: "El comando se escribe en imperativo; el evento, en pasado."
+  - pregunta: "¿Qué es una política?"
+    opciones:
+      - texto: "Una reacción automática: «cuando pase X, haz Y»."
+        bien: true
+      - texto: "Una ley externa."
+      - texto: "Un actor."
+    explica: "Por ejemplo: cuando se rechaza un pedido, reembolsar."
+  - pregunta: "¿Qué tiene que ver con el código?"
+    opciones:
+      - texto: "Comandos, eventos y políticas se convierten en handlers, eventos de dominio y reacciones."
+        bien: true
+      - texto: "Nada."
+      - texto: "Solo sirve para documentar."
+    explica: "El modelo del taller y el del código se parecen mucho."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La vista general muestra **qué** pasa, pero no **por qué** ni **quién** lo provoca. Para diseñar el proceso de cancelación hace falta más detalle.
+
+## La idea
+
+Se hace zoom en un proceso y se agregan más colores. Una convención común:
+
+<Pizarra
+  titulo="El proceso de cancelación"
+  alto={320}
+  pista="Toca cada nota."
+  cajas={[
+    { id: 'act', x: 10, y: 120, w: 110, h: 90, forma: 'nota', nombre: 'Cliente', color: 'amarillo', info: '<strong>Actor</strong> (amarillo): quién provoca el comando.' },
+    { id: 'vis', x: 10, y: 10, w: 150, h: 90, forma: 'nota', nombre: 'Estado', lineas: ['del pedido'], color: 'lima', info: '<strong>Vista de lectura</strong> (verde): lo que el actor ve para decidir.' },
+    { id: 'cmd', x: 140, y: 120, w: 130, h: 90, forma: 'nota', nombre: 'Cancelar', lineas: ['pedido'], color: 'azul', info: '<strong>Comando</strong> (azul): la intención, en imperativo.' },
+    { id: 'agr', x: 290, y: 120, w: 110, h: 90, forma: 'nota', nombre: 'Pedido', color: 'amarillo', info: '<strong>Quién decide</strong> (amarillo claro): el agregado que acepta o rechaza el comando.' },
+    { id: 'ev', x: 420, y: 120, w: 130, h: 90, forma: 'nota', nombre: 'Pedido', lineas: ['cancelado'], color: 'naranja', info: '<strong>Evento</strong> (naranja): lo que pasó.' },
+    { id: 'pol', x: 565, y: 120, w: 112, h: 90, forma: 'nota', nombre: 'Si cancela', lineas: ['reembolsar'], color: 'rosa', info: '<strong>Política</strong> (lila): «cuando se cancela, reembolsar».' },
+    { id: 'cmd2', x: 687, y: 120, w: 105, h: 90, forma: 'nota', nombre: 'Emitir', lineas: ['reembolso'], color: 'azul', info: 'La política dispara <strong>otro comando</strong>, en otro contexto (Pagos).' },
+    { id: 'hot', x: 290, y: 230, w: 220, h: 80, forma: 'nota', nombre: '¿Ya en cocina?', lineas: ['regla por decidir'], color: 'mal', info: '<strong>Punto caliente:</strong> regla por decidir con el jefe de cocina.' },
+  ]}
+  flechas={[{ de: 'act', a: 'cmd' }, { de: 'cmd', a: 'agr' }, { de: 'agr', a: 'ev' }, { de: 'ev', a: 'pol' }, { de: 'pol', a: 'cmd2' }]}
+/>
+
+### La gramática
+
+**Actor** → **comando** → **quién decide** → **evento** → **política** → otro **comando**. Si una cadena no cierra, falta algo.
+
+## En el código
+
+La pared se traduce casi uno a uno:
+
+```ts title="Del proceso al código"
+// comando → handler de una rebanada
+export const cancelarPedido = comando('cancelar-pedido', esquema, async ({ pedidoId, motivo }, deps) => {
+  const pedido = await deps.pedidos.obtener(pedidoId);   // quién decide: el agregado
+  pedido.cancelar(motivo);                               // emite PedidoCancelado
+  await deps.pedidos.guardar(pedido);
+});
+
+// política → reacción a un evento
+eventos.al('PedidoCancelado', (e) => pagos.emitirReembolso({ pedidoId: e.pedidoId }));
+```
+
+<Ojo>
+  - **Los colores son una convención,** no una regla: lo importante es que el equipo use la misma.
+  - **No intentes modelar todos los procesos.** Haz zoom en los del subdominio núcleo y en los puntos calientes.
+</Ojo>
+
+<Resumen>
+  - Se hace **zoom** en un proceso.
+  - **Actores, comandos, agregados, eventos, políticas y vistas.**
+  - La cadena **comando → evento → política** cuenta el proceso.
+  - Se traduce casi **uno a uno** al código.
+</Resumen>

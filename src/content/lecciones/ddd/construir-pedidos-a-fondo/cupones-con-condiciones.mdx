@@ -1,0 +1,91 @@
+---
+minutos: 6
+resumen: "Los cupones tienen condiciones: vencimiento, mínimo de compra, una vez por cliente y, ahora, restaurantes permitidos. El ValidadorDeCupones devuelve un resultado con el motivo, y el pedido aplica el descuento respetando su invariante."
+preguntas:
+  - pregunta: "¿Por qué el validador devuelve un resultado y no lanza una excepción?"
+    opciones:
+      - texto: "Porque un cupón rechazado es un resultado normal con un motivo que se muestra al cliente."
+        bien: true
+      - texto: "Por rendimiento."
+      - texto: "Las excepciones están prohibidas."
+    explica: "Cada motivo se prueba con una línea."
+  - pregunta: "¿Quién garantiza que el descuento no supere el subtotal?"
+    opciones:
+      - texto: "El agregado Pedido, en aplicarDescuento()."
+        bien: true
+      - texto: "El validador."
+      - texto: "El frontend."
+    explica: "Es una invariante del pedido."
+  - pregunta: "¿De dónde sale el número de usos del cliente?"
+    opciones:
+      - texto: "Lo consulta el handler y se lo pasa al validador."
+        bien: true
+      - texto: "Lo consulta el validador."
+      - texto: "Del frontend."
+    explica: "El servicio de dominio no busca datos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Los cupones empezaron simples: un código y un descuento. Ahora marketing pide vencimiento, mínimo de compra, un uso por cliente y cupones válidos solo en algunos restaurantes. Si cada condición es un `if` en el handler, las reglas se dispersan.
+
+## La idea
+
+El **ValidadorDeCupones** (servicio de dominio) junta las condiciones y devuelve **qué pasó**. El **Pedido** aplica el descuento y protege su invariante:
+
+<Pizarra
+  titulo="Condiciones de un cupón"
+  alto={300}
+  pista="Toca cada condición."
+  cajas={[
+    { id: 'v', x: 20, y: 20, w: 180, h: 80, forma: 'nota', nombre: 'Vencimiento', lineas: ['hoy ≤ venceEl'], color: 'lima', info: 'Motivo: <code>vencido</code>.' },
+    { id: 'm', x: 215, y: 20, w: 180, h: 80, forma: 'nota', nombre: 'Mínimo', lineas: ['subtotal ≥ mínimo'], color: 'lima', info: 'Motivo: <code>no_llega_al_minimo</code>.' },
+    { id: 'u', x: 410, y: 20, w: 180, h: 80, forma: 'nota', nombre: 'Un uso', lineas: ['usos del cliente = 0'], color: 'lima', info: 'Motivo: <code>ya_usado</code>.' },
+    { id: 'r', x: 605, y: 20, w: 175, h: 80, forma: 'nota', nombre: 'Restaurante', lineas: ['permitido o todos'], color: 'lima', info: 'Nuevo. Motivo: <code>restaurante_no_incluido</code>.' },
+    { id: 'val', x: 230, y: 150, w: 340, h: 60, nombre: 'ValidadorDeCupones', sub: 'resultado con motivo', color: 'amarillo', grueso: true },
+    { id: 'p', x: 230, y: 240, w: 340, h: 50, nombre: 'Pedido.aplicarCupon()', sub: 'descuento ≤ subtotal', color: 'naranja' },
+  ]}
+  flechas={[{ de: 'v', a: 'val' }, { de: 'm', a: 'val' }, { de: 'u', a: 'val' }, { de: 'r', a: 'val' }, { de: 'val', a: 'p' }]}
+/>
+
+## En el código
+
+```ts title="contextos/pedidos/dominio/validador-de-cupones.ts"
+export type ResultadoDelCupon =
+  | { aplica: true; descuento: Dinero }
+  | { aplica: false; motivo: 'vencido' | 'no_llega_al_minimo' | 'ya_usado' | 'restaurante_no_incluido' };
+
+export class ValidadorDeCupones {
+  validar(c: Cupon, ctx: { subtotal: Dinero; restauranteId: RestauranteId; usosDelCliente: number; hoy: Date }): ResultadoDelCupon {
+    if (ctx.usosDelCliente > 0) return { aplica: false, motivo: 'ya_usado' };
+    if (ctx.hoy > c.venceEl) return { aplica: false, motivo: 'vencido' };
+    if (ctx.subtotal.esMenorQue(c.minimo)) return { aplica: false, motivo: 'no_llega_al_minimo' };
+    if (c.restaurantes && !c.restaurantes.includes(ctx.restauranteId)) return { aplica: false, motivo: 'restaurante_no_incluido' };
+    return { aplica: true, descuento: c.descuentoPara(ctx.subtotal) };   // fijo o porcentaje
+  }
+}
+```
+
+```ts title="El pedido aplica y registra"
+aplicarCupon(codigo: CodigoDeCupon, descuento: Dinero, ahora: Date) {
+  this.asegurarQueSePuedeModificar();
+  if (this.subtotal.esMenorQue(descuento)) throw new DescuentoInvalido(this.id);
+  this.descuento = descuento; this.cuponAplicado = codigo;
+  this.registrar({ tipo: 'CuponAplicado', pedidoId: this.id, codigo, clienteId: this.clienteId, ocurrioEn: ahora });
+}
+```
+
+<Ojo>
+  - **El orden de las condiciones importa** para el mensaje: decide con el negocio qué motivo se muestra primero.
+  - **El uso del cupón se registra después** con consistencia eventual (sección 9).
+</Ojo>
+
+<Resumen>
+  - Cuatro condiciones: **vencimiento, mínimo, un uso, restaurante**.
+  - El **validador** devuelve un resultado con **motivo**.
+  - El **pedido** protege su invariante y registra el evento.
+  - El uso se registra **después**.
+</Resumen>

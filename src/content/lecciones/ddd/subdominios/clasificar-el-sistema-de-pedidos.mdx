@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Clasificas los seis subdominios: Pedidos es el núcleo; Menú, Cocina y Reparto son de soporte; Pagos y Notificaciones son genéricos. La clasificación decide cuánto modelar en cada uno."
+preguntas:
+  - pregunta: "¿Por qué Pagos es genérico si maneja dinero?"
+    opciones:
+      - texto: "Porque cobrar con tarjeta es igual en cualquier empresa: una pasarela lo resuelve."
+        bien: true
+      - texto: "Porque no importa."
+      - texto: "Es núcleo."
+    explica: "Importante no es lo mismo que diferenciador."
+  - pregunta: "¿Por qué Reparto es soporte y no genérico?"
+    opciones:
+      - texto: "Porque asignar repartidores tiene reglas propias de esta plataforma."
+        bien: true
+      - texto: "Porque es más grande."
+      - texto: "Es genérico."
+    explica: "Si fuera un servicio de mensajería externa, sería genérico."
+  - pregunta: "¿Qué cambia al clasificar?"
+    opciones:
+      - texto: "Cuánto modelado, qué personas y qué estrategia (construir, comprar, contratar) recibe cada subdominio."
+        bien: true
+      - texto: "Nada."
+      - texto: "El nombre de las carpetas."
+    explica: "Es una decisión de inversión."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Tienes seis subdominios y tres categorías. La clasificación no es obvia: Pagos maneja dinero y parece crítico; Reparto parece genérico. Hace falta razonar cada uno.
+
+## La idea
+
+Clasifica preguntando: **¿da ventaja?** y **¿es igual en cualquier empresa?**
+
+<MapaDeContextos titulo="Los subdominios en el mapa" />
+
+| Subdominio | ¿Da ventaja? | ¿Es igual en todas partes? | Tipo | Estrategia |
+| --- | --- | --- | --- | --- |
+| Pedidos | Sí | No | **Núcleo** | Modelo rico, mejor equipo |
+| Menú | No | No | Soporte | CRUD con validaciones |
+| Cocina | No | No | Soporte | Scripts simples |
+| Reparto | No (hoy) | No | Soporte | Scripts + un servicio de mapas |
+| Pagos | No | Sí (cobrar con tarjeta) | Genérico | Pasarela externa + ACL |
+| Notificaciones | No | Sí | Genérico | Servicio de correo |
+
+### Importante no es núcleo
+
+Pagos es **crítico**: si falla, no hay ingresos. Pero no **diferencia**: cualquier competidor cobra igual con la misma pasarela. Crítico y genérico no se contradicen.
+
+## En el código
+
+La clasificación queda escrita y se ve en la forma del código:
+
+```arbol title="Cada contexto con la profundidad que merece"
+contextos/
+  pedidos/          dominio/ (agregados, eventos, VO) + funcionalidades/     ← núcleo
+  menu/             funcionalidades/ (CRUD)                                 ← soporte
+  cocina/           funcionalidades/ (scripts)                              ← soporte
+  reparto/          funcionalidades/ + cliente de mapas                     ← soporte
+  pagos/            anticorrupcion/ + funcionalidades/                      ← genérico
+  notificaciones/   notificador.ts                                          ← genérico
+```
+
+<Ojo>
+  - **Escribe la clasificación en un ADR** con el porqué; se va a discutir.
+  - **No es para siempre:** Reparto podría volverse núcleo si la plataforma decide competir por velocidad de entrega (lección 6).
+</Ojo>
+
+<Resumen>
+  - **Pedidos:** núcleo.
+  - **Menú, Cocina, Reparto:** soporte.
+  - **Pagos, Notificaciones:** genéricos.
+  - **Crítico no es lo mismo que núcleo.**
+</Resumen>

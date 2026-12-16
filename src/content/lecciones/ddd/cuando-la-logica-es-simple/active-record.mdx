@@ -1,0 +1,87 @@
+---
+minutos: 5
+resumen: "Un active record es un objeto que envuelve una fila de una tabla y le agrega lógica: sabe guardarse, cargarse y validarse. Encaja con contextos de soporte donde el modelo es casi igual a la tabla, como Menú."
+autoria: fowler-active-record
+preguntas:
+  - pregunta: "¿Qué es un active record?"
+    opciones:
+      - texto: "Un objeto que envuelve una fila de una tabla, con sus datos, su persistencia y algo de lógica."
+        bien: true
+      - texto: "Un registro de auditoría."
+      - texto: "Un tipo de evento."
+    explica: "Es la definición de Fowler en PoEAA."
+  - pregunta: "¿Cuándo encaja?"
+    opciones:
+      - texto: "Cuando el modelo es casi igual a la tabla y las reglas son pocas y locales."
+        bien: true
+      - texto: "En el subdominio núcleo con muchas reglas."
+      - texto: "Nunca."
+    explica: "Por ejemplo, un plato del menú."
+  - pregunta: "¿Qué problema aparece si las reglas crecen?"
+    opciones:
+      - texto: "El objeto mezcla persistencia y reglas complejas, y se vuelve difícil de probar sin base."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Se vuelve más rápido."
+    explica: "Ahí conviene un modelo de dominio separado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Menú gestiona platos: nombre, precio, descripción, agotado. Las reglas son pocas: precio positivo, nombre único por restaurante. Un modelo de dominio con repositorio y mapeo es demasiado; un script por operación repite las validaciones.
+
+## La idea
+
+Fowler describe el **active record** como un objeto que **envuelve una fila** de una tabla y le agrega lógica. El objeto sabe validarse y guardarse:
+
+<Pizarra
+  titulo="Active record: la fila con su lógica"
+  alto={280}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 'o', x: 220, y: 20, w: 360, h: 240, forma: 'grupo', nombre: 'Plato (active record)', color: 'azul' },
+    { id: 'd', x: 250, y: 60, w: 300, h: 50, nombre: 'Datos de la fila', sub: 'id, nombre, precio, agotado', color: 'azul', info: 'Las columnas de la tabla, como propiedades.' },
+    { id: 'v', x: 250, y: 125, w: 300, h: 50, nombre: 'Reglas locales', sub: 'validar(), agotar()', color: 'amarillo', info: 'Validaciones que solo miran la propia fila.' },
+    { id: 'p', x: 250, y: 190, w: 300, h: 50, nombre: 'Persistencia', sub: 'guardar(), buscar()', color: 'gris', info: 'El objeto sabe cargarse y guardarse.' },
+    { id: 't', x: 640, y: 100, w: 140, h: 100, forma: 'cilindro', nombre: 'menu.platos', color: 'gris', info: 'Una fila = un objeto.' },
+  ]}
+  flechas={[{ de: 'p', a: 't', tipo: 'datos' }]}
+/>
+
+## En el código
+
+```ts title="contextos/menu/plato.ts"
+export class Plato {
+  private constructor(private db: Db, public datos: FilaDePlato) {}
+
+  static async buscar(db: Db, id: string) {
+    const f = await db.query.platos.findFirst({ where: eq(platos.id, id) });
+    return f ? new Plato(db, f) : null;
+  }
+
+  cambiarPrecio(centavos: number) {
+    if (centavos <= 0) throw new PrecioInvalido(centavos);
+    this.datos.precioCentavos = centavos;
+  }
+  agotar() { this.datos.agotado = true; }
+
+  async guardar() {
+    await this.db.insert(platos).values(this.datos).onConflictDoUpdate({ target: platos.id, set: this.datos });
+  }
+}
+```
+
+<Ojo>
+  - **Active record ata el objeto a la base:** las pruebas necesitan una base real. Está bien para soporte, no para el núcleo.
+  - **Si aparecen reglas que miran otros platos u otros objetos,** pasa a un modelo de dominio separado.
+</Ojo>
+
+<Resumen>
+  - Un **active record** envuelve una fila y le agrega lógica.
+  - Encaja cuando el modelo es **casi igual a la tabla**.
+  - Reglas **pocas y locales**.
+  - Si las reglas crecen, **modelo de dominio**.
+</Resumen>

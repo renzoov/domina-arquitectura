@@ -1,0 +1,89 @@
+---
+minutos: 6
+resumen: "Las reglas del dominio se prueban como especificaciones: sin base ni HTTP, con constructores de prueba que hablan el lenguaje, y con nombres que los expertos pueden leer. Las rebanadas se prueban aparte, de punta a punta."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene un constructor de prueba como unPedido().enEstado(\"aceptado\")?"
+    opciones:
+      - texto: "Las pruebas se leen en el lenguaje del negocio y solo muestran lo relevante."
+        bien: true
+      - texto: "Es más rápido de ejecutar."
+      - texto: "Ninguna."
+    explica: "Esconde los detalles que no importan para esa regla."
+  - pregunta: "¿Las pruebas del dominio necesitan base de datos?"
+    opciones:
+      - texto: "No: el dominio es puro."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo las de cupones."
+    explica: "Corren en milisegundos."
+  - pregunta: "¿Qué se verifica además del estado?"
+    opciones:
+      - texto: "Los eventos registrados."
+        bien: true
+      - texto: "El SQL generado."
+      - texto: "Nada."
+    explica: "Los eventos son parte del comportamiento."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Las pruebas del dominio arman objetos con quince parámetros para comprobar una regla. Nadie entiende qué parte importa, y los expertos no pueden leerlas.
+
+## La idea
+
+Pruebas que son **especificaciones**: se leen como los escenarios del taller.
+
+<Pizarra
+  titulo="Tres ingredientes"
+  alto={280}
+  pista="Toca cada ingrediente."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Constructores', lineas: ['unPedido()', '.enEstado("aceptado")', '.pagado(US$ 20)'], color: 'amarillo', info: 'Valores por defecto razonables; la prueba solo dice lo que importa.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Nombres', lineas: ['«en cocina no se', 'cancela»'], color: 'lima', info: 'El nombre de la prueba es la regla, en palabras del negocio.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Eventos', lineas: ['verificar lo que', 'se registró'], color: 'rosa', info: 'Además del estado, comprueba qué eventos se registraron.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="pruebas/constructores.ts"
+export const unPedido = () => {
+  let estado: EstadoDelPedido = 'pendiente', pagado = Dinero.cero(), lineas = [unaLinea()];
+  const b = {
+    enEstado(e: EstadoDelPedido) { estado = e; return b; },
+    pagado(d: Dinero) { pagado = d; return b; },
+    conLineas(...l: Linea[]) { lineas = l; return b; },
+    construir: () => Pedido.reconstruir({ ...porDefecto(), estado, pagado, lineas }),
+  };
+  return b;
+};
+```
+
+```ts title="pedido.cancelacion.test.ts"
+describe('Cancelar un pedido', () => {
+  it('aceptado: se cancela, reembolsa el total y avisa al restaurante', () => {
+    const pedido = unPedido().enEstado('aceptado').pagado(Dinero.dolares(20)).construir();
+    pedido.cancelar('el cliente se arrepintió', ahora);
+    expect(pedido.estado).toBe('cancelado');
+    expect(pedido.extraerEventos()).toEqual([expect.objectContaining({ tipo: 'PedidoCancelado', reembolsar: Dinero.dolares(20), avisarRestaurante: true })]);
+  });
+  it('en cocina: no se cancela', () => {
+    expect(() => unPedido().enEstado('en_cocina').construir().cancelar('tarde', ahora)).toThrow(NoSePuedeCancelar);
+  });
+});
+```
+
+<Ojo>
+  - **Lee las pruebas con los expertos** de vez en cuando: si no las entienden, los nombres no son del lenguaje.
+  - **No pruebes getters:** prueba reglas y transiciones.
+</Ojo>
+
+<Resumen>
+  - Las pruebas del dominio son **especificaciones**.
+  - **Constructores** que hablan el lenguaje.
+  - **Nombres** que son reglas.
+  - Verifica **estado y eventos**, sin base.
+</Resumen>

@@ -1,0 +1,83 @@
+---
+minutos: 5
+resumen: "Para cada subdominio decides: construir (núcleo y soporte específico), comprar un producto o contratar un servicio (genéricos). La decisión considera costo, control, riesgo de dependencia y qué tan bien encaja."
+preguntas:
+  - pregunta: "¿Qué conviene para el subdominio núcleo?"
+    opciones:
+      - texto: "Construir: es la ventaja y necesitas control total."
+        bien: true
+      - texto: "Comprar un producto."
+      - texto: "Contratar un servicio."
+    explica: "Comprar la ventaja es dársela a todos."
+  - pregunta: "¿Qué riesgo tiene contratar un servicio?"
+    opciones:
+      - texto: "Depender del proveedor: precios, cambios de API, caídas."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Que es más lento de programar."
+    explica: "Se mitiga aislándolo detrás de una interfaz o ACL."
+  - pregunta: "¿Qué haces si ningún producto encaja con un subdominio de soporte?"
+    opciones:
+      - texto: "Construir algo simple, sin el modelado del núcleo."
+        bien: true
+      - texto: "Usar DDD táctico completo."
+      - texto: "No hacerlo."
+    explica: "Simple y propio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo quiere construir su propio sistema de envío de correos «porque así tenemos control». Seis meses después, mantiene un sistema de colas, reintentos y plantillas que un servicio externo hace mejor por unos dólares al mes.
+
+## La idea
+
+Para cada subdominio, tres opciones:
+
+<Pizarra
+  titulo="Construir, comprar o contratar"
+  alto={300}
+  pista="Toca cada opción."
+  cajas={[
+    { id: 'c', x: 20, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Construir', lineas: ['control total', 'costo de equipo', 'núcleo y soporte'], color: 'naranja', info: 'Para el núcleo siempre; para soporte, si nada encaja.' },
+    { id: 'p', x: 280, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Comprar', lineas: ['un producto que', 'instalas y adaptas', 'soporte o genérico'], color: 'azul', info: 'Un software que corres tú: un ERP, un sistema de reservas.' },
+    { id: 's', x: 540, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Contratar', lineas: ['un servicio externo', 'pago por uso', 'genéricos'], color: 'lima', info: 'Una API de terceros: pasarela de pago, correo, mapas.' },
+  ]}
+/>
+
+### Preguntas para decidir
+
+| Pregunta | Si la respuesta es sí… |
+| --- | --- |
+| ¿Es nuestra ventaja? | Construir |
+| ¿Hay un servicio que lo hace bien y es estándar? | Contratar |
+| ¿Necesitamos correrlo nosotros por datos o regulación? | Comprar o construir |
+| ¿Cambiar de proveedor sería muy caro? | Aislar con una ACL desde el primer día |
+
+## En el código
+
+Al contratar, el modelo del proveedor no entra al tuyo:
+
+```ts title="contextos/pagos/anticorrupcion/pasarela.ts"
+// El resto de Pagos habla de Cobro y Reembolso; solo este archivo conoce al proveedor.
+export class PasarelaDePago implements Cobrador {
+  async cobrar(cobro: Cobro): Promise<ResultadoDeCobro> {
+    const r = await this.api.paymentIntents.create({ amount: cobro.monto.centavos, currency: 'usd' });
+    return r.status === 'succeeded' ? { ok: true, referencia: r.id } : { ok: false, motivo: traducirMotivo(r) };
+  }
+}
+```
+
+<Ojo>
+  - **«Tener control» no justifica construir un genérico.** Calcula el costo de mantenerlo años.
+  - **Contratar sin aislar** acopla tu modelo al del proveedor (lo verás en la capa anticorrupción, sección 6).
+</Ojo>
+
+<Resumen>
+  - **Construir:** el núcleo, y el soporte si nada encaja.
+  - **Comprar:** un producto que corres tú.
+  - **Contratar:** un servicio externo, para genéricos.
+  - Lo contratado se **aísla** desde el primer día.
+</Resumen>

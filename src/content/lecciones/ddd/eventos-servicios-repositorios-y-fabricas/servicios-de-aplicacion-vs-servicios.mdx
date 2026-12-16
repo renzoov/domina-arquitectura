@@ -1,0 +1,81 @@
+---
+minutos: 5
+resumen: "El servicio de aplicación (o el handler de una rebanada) orquesta: carga agregados, llama al dominio, guarda y publica. El servicio de dominio decide: aplica una regla del negocio. Confundirlos lleva reglas a la aplicación o infraestructura al dominio."
+preguntas:
+  - pregunta: "¿Qué hace un servicio de aplicación?"
+    opciones:
+      - texto: "Orquesta: carga, llama al dominio, guarda y publica eventos."
+        bien: true
+      - texto: "Contiene las reglas del negocio."
+      - texto: "Dibuja la interfaz."
+    explica: "No decide reglas."
+  - pregunta: "¿Qué hace un servicio de dominio?"
+    opciones:
+      - texto: "Aplica una regla del negocio que no pertenece a una entidad."
+        bien: true
+      - texto: "Abre transacciones."
+      - texto: "Llama a la base."
+    explica: "No conoce la infraestructura."
+  - pregunta: "¿Dónde va «solo se cancela si la comanda no está en cocina»?"
+    opciones:
+      - texto: "En el dominio (en Pedido.cancelar())."
+        bien: true
+      - texto: "En el servicio de aplicación."
+      - texto: "En el controlador."
+    explica: "Es una regla del negocio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El `ServicioDePedidos` de la capa de aplicación tiene 400 líneas: carga el pedido, calcula el envío, valida el cupón, decide si se puede cancelar, guarda y avisa. El `Pedido` es una bolsa de datos. Las reglas están en el lugar equivocado.
+
+## La idea
+
+Dos tipos de servicio con trabajos distintos:
+
+<Pizarra
+  titulo="Orquestar o decidir"
+  alto={300}
+  vistas={[
+    { id: 'app', nombre: 'Aplicación', texto: 'Orquesta: carga, llama, guarda, publica. <strong>No decide.</strong>' },
+    { id: 'dom', nombre: 'Dominio', texto: 'Decide: aplica reglas del negocio. <strong>No conoce la base.</strong>' },
+  ]}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 330, h: 220, forma: 'nota', nombre: 'Servicio de aplicación', lineas: ['1. cargar el pedido', '2. cargar el restaurante', '3. pedido.cancelar()', '4. guardar', '5. publicar eventos'], color: 'azul' },
+    { id: 'd', x: 450, y: 40, w: 330, h: 220, forma: 'nota', nombre: 'Dominio', lineas: ['Pedido.cancelar(): reglas', 'CalculadoraDeEnvio', 'ValidadorDeCupones'], color: 'naranja' },
+  ]}
+  flechas={[{ de: 'a', a: 'd' }]}
+/>
+
+| | Servicio de aplicación | Servicio de dominio |
+| --- | --- | --- |
+| Trabajo | Orquestar un caso de uso | Aplicar una regla |
+| Conoce la base | Sí (por repositorios) | No |
+| Transacciones | Sí | No |
+| Nombre | Caso de uso: `CancelarPedido` | Concepto: `CalculadoraDeEnvio` |
+
+## En el código
+
+```ts title="El handler de la rebanada es el servicio de aplicación"
+export const cancelarPedido = comando('cancelar-pedido', esquema, async ({ pedidoId, motivo }, deps) => {
+  const pedido = await deps.pedidos.obtener(pedidoId);   // orquesta
+  pedido.cancelar(motivo, deps.reloj.ahora());           // el dominio decide
+  await deps.pedidos.guardar(pedido);                    // orquesta
+  await deps.bus.publicar(pedido.extraerEventos());      // orquesta
+});
+```
+
+<Ojo>
+  - **Un `if` con una regla del negocio en el handler** es una señal: probablemente va en el dominio.
+  - **En Vertical Slice + DDD,** el handler de cada rebanada cumple el papel del servicio de aplicación.
+</Ojo>
+
+<Resumen>
+  - **Aplicación:** orquesta, no decide.
+  - **Dominio:** decide, no conoce la base.
+  - Las **reglas** van en el dominio.
+  - El **handler** de una rebanada es el servicio de aplicación.
+</Resumen>

@@ -1,0 +1,80 @@
+---
+minutos: 4
+resumen: "A veces lo mejor es no integrar. Caminos separados: dos contextos que podrían conectarse resuelven su necesidad cada uno por su lado, porque el costo de integrar supera al beneficio."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Qué propone el patrón de caminos separados?"
+    opciones:
+      - texto: "No integrar dos contextos cuando el costo supera el beneficio."
+        bien: true
+      - texto: "Separar la base de datos."
+      - texto: "Usar dos lenguajes."
+    explica: "Integrar siempre tiene un costo."
+  - pregunta: "¿Cuándo tiene sentido?"
+    opciones:
+      - texto: "Cuando la necesidad compartida es pequeña y cada contexto puede resolverla solo."
+        bien: true
+      - texto: "Cuando los contextos son socios."
+      - texto: "Nunca."
+    explica: "Por ejemplo, un reporte que puede hacerse a mano."
+  - pregunta: "¿Qué se pierde?"
+    opciones:
+      - texto: "Algo de duplicación o de automatización, a cambio de independencia."
+        bien: true
+      - texto: "Nada."
+      - texto: "Toda la funcionalidad."
+    explica: "Es una decisión consciente."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Marketing quiere que Notificaciones use la lista de clientes «frecuentes» de Pedidos para enviar promociones. Integrarlo exige un contrato nuevo, versiones y pruebas. La lista se usa una vez al mes.
+
+## La idea
+
+**Caminos separados** (*separate ways*): cuando integrar cuesta más de lo que aporta, **no se integra**. Cada contexto resuelve su necesidad por su cuenta.
+
+<Pizarra
+  titulo="¿Integrar o seguir caminos separados?"
+  alto={280}
+  vistas={[
+    { id: 'int', nombre: 'Integrar', texto: 'Un contrato nuevo, versionado y probado, para un uso mensual.' },
+    { id: 'sep', nombre: 'Caminos separados', texto: 'Un reporte mensual exportado a mano: sin acoplamiento.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 40, y: 100, w: 220, h: 90, nombre: 'Pedidos', color: 'naranja' },
+    { id: 'n', x: 540, y: 100, w: 220, h: 90, nombre: 'Notificaciones', color: 'azul' },
+    { id: 'c', x: 300, y: 110, w: 200, h: 70, forma: 'nota', nombre: 'ClientesFrecuentesV1', color: 'mal', vistas: ['int'] },
+    { id: 'r', x: 300, y: 205, w: 200, h: 70, forma: 'nota', nombre: 'reporte.csv', lineas: ['una vez al mes'], color: 'ok', vistas: ['sep'] },
+  ]}
+  flechas={[{ de: 'p', a: 'c', vistas: ['int'] }, { de: 'c', a: 'n', vistas: ['int'] }, { de: 'p', a: 'r', tipo: 'datos', vistas: ['sep'] }]}
+/>
+
+### Señales
+
+- El uso es **poco frecuente**.
+- La información **cambia poco**.
+- Un proceso manual o una herramienta genérica **alcanza**.
+
+## En el código
+
+A veces el código de caminos separados es **no escribir código**:
+
+```md title="docs/dominio/mapa-de-contextos.md (una relación que no existe)"
+| Pedidos | Notificaciones (promociones) | Caminos separados | Marketing exporta el reporte mensual de clientes frecuentes y lo sube a la herramienta de correo. Revisar si pasa a semanal. |
+```
+
+<Ojo>
+  - **Escríbelo en el mapa:** una relación ausente a propósito no es un olvido.
+  - **Revisa la decisión** si el uso se vuelve frecuente.
+</Ojo>
+
+<Resumen>
+  - **Caminos separados:** no integrar cuando no compensa.
+  - Sirve para necesidades **pequeñas y poco frecuentes**.
+  - Se gana **independencia**, se pierde algo de **automatización**.
+  - Se **documenta** en el mapa.
+</Resumen>

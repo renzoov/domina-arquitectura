@@ -1,0 +1,81 @@
+---
+minutos: 6
+resumen: "El mapa de contextos dibuja los contextos y cómo se relacionan: quién está río arriba (upstream) y quién río abajo (downstream), y qué patrón usan para integrarse. Muestra el poder entre equipos y dónde se traduce el lenguaje."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Qué significa que un contexto esté río arriba (upstream)?"
+    opciones:
+      - texto: "Que sus cambios afectan a los de río abajo, pero no al revés."
+        bien: true
+      - texto: "Que está más arriba en el dibujo."
+      - texto: "Que es más importante."
+    explica: "Como un río: lo que pasa arriba llega abajo."
+  - pregunta: "¿Qué muestra el mapa además de las conexiones?"
+    opciones:
+      - texto: "El patrón de cada relación y, con él, el poder entre equipos y dónde se traduce."
+        bien: true
+      - texto: "El tamaño de las bases."
+      - texto: "Los lenguajes de programación."
+    explica: "No es un diagrama técnico de llamadas."
+  - pregunta: "¿El mapa muestra cómo debería ser o cómo es?"
+    opciones:
+      - texto: "Cómo es hoy; el deseado se dibuja aparte."
+        bien: true
+      - texto: "Solo cómo debería ser."
+      - texto: "Da igual."
+    explica: "Un mapa idealizado no ayuda a decidir."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Seis contextos con fronteras. Pero se necesitan entre sí: Pedidos usa los platos de Menú, Cocina reacciona a Pedidos, Pagos depende de una pasarela externa. ¿Quién se adapta a quién? ¿Dónde se traduce?
+
+## La idea
+
+El **mapa de contextos** dibuja las relaciones. Es el dibujo más conocido del DDD estratégico. Toca los contextos y las relaciones:
+
+<MapaDeContextos />
+
+### Río arriba y río abajo
+
+En cada relación, un contexto está **río arriba** (*upstream*, **U**) y otro **río abajo** (*downstream*, **D**). Los cambios de río arriba afectan a río abajo, no al revés. Menú está río arriba de Pedidos: si Menú cambia cómo representa un plato, Pedidos tiene que adaptarse.
+
+### Los patrones
+
+Cada línea lleva el nombre de un patrón de la DDD Reference. Los verás uno por uno en esta sección:
+
+| Patrón | Abreviatura | Lección |
+| --- | --- | --- |
+| Socios y núcleo compartido | socios, SK | 2 |
+| Cliente-proveedor y conformista | C/S, CF | 3 |
+| Capa anticorrupción | ACL | 4 |
+| Servicio abierto y lenguaje publicado | OHS/PL | 5 |
+| Caminos separados | — | 6 |
+
+## En el código
+
+El mapa vive como documento junto al código, y se actualiza cuando cambia una relación:
+
+```md title="docs/dominio/mapa-de-contextos.md"
+| Río arriba | Río abajo      | Patrón  | Cómo                                    |
+| ---------- | -------------- | ------- | --------------------------------------- |
+| Menú       | Pedidos        | C/S     | menu/publico.ts: platosDisponibles()    |
+| Pedidos    | Cocina         | OHS/PL  | eventos.ts: PedidoAceptado v1           |
+| Pasarela   | Pagos          | ACL     | pagos/anticorrupcion/                   |
+| Mapas      | Reparto        | CF      | se usa su modelo de ruta tal cual       |
+```
+
+<Ojo>
+  - **Dibuja el mapa como es hoy,** con sus problemas. El mapa ideal va en otro dibujo.
+  - **Río arriba no significa más importante:** Menú está río arriba del núcleo.
+</Ojo>
+
+<Resumen>
+  - El **mapa de contextos** muestra relaciones entre contextos.
+  - **U** (río arriba) afecta a **D** (río abajo).
+  - Cada relación tiene un **patrón**.
+  - Se dibuja **como es**, no como debería ser.
+</Resumen>

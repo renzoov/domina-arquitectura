@@ -1,0 +1,76 @@
+---
+minutos: 6
+resumen: "El sistema de pedidos queda en seis contextos: Menú, Pedidos, Pagos, Cocina, Reparto y Notificaciones. Cada uno con su modelo, su lenguaje y su carpeta, y una frontera comprobada en el monolito."
+preguntas:
+  - pregunta: "¿Cuántos contextos tiene el sistema de pedidos en este curso?"
+    opciones:
+      - texto: "Seis: Menú, Pedidos, Pagos, Cocina, Reparto y Notificaciones."
+        bien: true
+      - texto: "Uno."
+      - texto: "Veinte."
+    explica: "Coinciden con los subdominios."
+  - pregunta: "¿Cómo se comunica Cocina con Pedidos?"
+    opciones:
+      - texto: "Escuchando los eventos publicados por Pedidos, sin importar su interior."
+        bien: true
+      - texto: "Leyendo la tabla de pedidos."
+      - texto: "Importando la clase Pedido."
+    explica: "Lo verás en el mapa de contextos."
+  - pregunta: "¿Cómo se despliegan estos contextos en este tema?"
+    opciones:
+      - texto: "Como módulos de un mismo monolito, con fronteras comprobadas."
+        bien: true
+      - texto: "Como seis microservicios."
+      - texto: "Como seis bases de datos."
+    explica: "El monolito modular es el tema siguiente."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Tienes las pistas. Toca aplicarlas al sistema de pedidos y decidir los contextos concretos.
+
+## La idea
+
+Seis contextos, uno por subdominio, cada uno con su modelo:
+
+<MapaDeContextos titulo="Los seis contextos del sistema de pedidos" />
+
+| Contexto | Modelo principal | Lenguaje propio |
+| --- | --- | --- |
+| Menú | Restaurante, Plato, Horario | «carta», «agotado» |
+| Pedidos | Pedido, Línea, Cupón | «realizar», «cancelar», «mínimo» |
+| Pagos | Cobro, Reembolso | «autorizado», «capturado» |
+| Cocina | Comanda | «en preparación», «lista» |
+| Reparto | Entrega, Repartidor | «asignado», «en camino» |
+| Notificaciones | Aviso | «enviado», «rebotado» |
+
+### Qué cruza las fronteras
+
+Solo **identificadores** y **eventos**: `pedidoId`, `PedidoRealizado`, `PagoConfirmado`. Ningún contexto lee las tablas de otro ni importa su modelo.
+
+## En el código
+
+```arbol title="api/src/contextos/"
+menu/             dominio/  funcionalidades/  publico.ts
+pedidos/          dominio/  funcionalidades/  publico.ts  eventos.ts
+pagos/            dominio/  funcionalidades/  anticorrupcion/  eventos.ts
+cocina/           funcionalidades/  reacciones/      (escucha PedidoAceptado)
+reparto/          funcionalidades/  reacciones/      (escucha ComandaLista)
+notificaciones/   reacciones/  notificador.ts
+compartido/       solo: Id, Dinero?, bus de eventos
+```
+
+<Ojo>
+  - **`compartido/` debe ser mínimo.** Incluso `Dinero` podría duplicarse si cada contexto lo usa distinto.
+  - **Cada contexto con su esquema de base** (`pedidos.*`, `pagos.*`) hace la frontera visible también en los datos.
+</Ojo>
+
+<Resumen>
+  - **Seis contextos**, uno por subdominio.
+  - Cada uno con su **modelo** y su **lenguaje**.
+  - Entre ellos cruzan **identificadores y eventos**.
+  - En este tema, **módulos de un monolito**.
+</Resumen>

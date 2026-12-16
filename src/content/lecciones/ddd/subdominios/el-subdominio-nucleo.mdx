@@ -1,0 +1,86 @@
+---
+minutos: 5
+resumen: "El subdominio núcleo es donde está la ventaja del negocio: lo que lo hace distinto de la competencia. Ahí va el mejor equipo, el modelo más cuidado y los patrones tácticos de DDD. En el resto, alcanza con algo simple o comprado."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Qué hace que un subdominio sea el núcleo?"
+    opciones:
+      - texto: "Que da ventaja frente a la competencia y es difícil de copiar."
+        bien: true
+      - texto: "Que tiene más tablas."
+      - texto: "Que es el más antiguo."
+    explica: "Es lo que hace que el negocio gane."
+  - pregunta: "¿Dónde conviene usar agregados, eventos y value objects con más cuidado?"
+    opciones:
+      - texto: "En el subdominio núcleo."
+        bien: true
+      - texto: "En todos por igual."
+      - texto: "En notificaciones."
+    explica: "El esfuerzo de modelado se concentra donde da ventaja."
+  - pregunta: "¿Por qué Pedidos es el núcleo en este curso?"
+    opciones:
+      - texto: "Porque sus reglas (cupones, horarios, cancelación) son lo que diferencia a la plataforma."
+        bien: true
+      - texto: "Porque es el más grande."
+      - texto: "Porque lo dijo el arquitecto."
+    explica: "Cobrar o mandar correos no diferencia a nadie."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo tiene tiempo limitado. Si dedica el mismo cuidado a las notificaciones que a las reglas de pedidos, el modelo importante queda a medias y el de notificaciones queda sobrediseñado.
+
+## La idea
+
+Evans llama **dominio núcleo** a la parte que da **ventaja**: lo que hace que los clientes elijan esta plataforma y no otra. Ahí va el esfuerzo:
+
+<Pizarra
+  titulo="¿Dónde está la ventaja?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos subdominios es el núcleo de una plataforma de pedidos que compite por su sistema de cupones y por cumplir horarios?', bien: '¡Bien! Las reglas de pedidos, cupones y horarios son la ventaja.', mal: 'Es importante, pero no es lo que diferencia a la plataforma.' }}
+  cajas={[
+    { id: 'p', x: 20, y: 60, w: 180, h: 170, nombre: 'Pedidos', lineas: ['cupones con condiciones', 'horarios y mínimos', 'cancelación'], color: 'naranja', correcta: true },
+    { id: 'g', x: 215, y: 60, w: 180, h: 170, nombre: 'Pagos', lineas: ['cobros con tarjeta', 'reembolsos'], color: 'lima', correcta: false },
+    { id: 'n', x: 410, y: 60, w: 180, h: 170, nombre: 'Notificaciones', lineas: ['correos', 'push'], color: 'azul', correcta: false },
+    { id: 'm', x: 605, y: 60, w: 175, h: 170, nombre: 'Menú', lineas: ['platos', 'precios'], color: 'azul', correcta: false },
+  ]}
+/>
+
+### Qué recibe el núcleo
+
+- **Las mejores personas** del equipo y acceso directo a los expertos.
+- **Un modelo rico**: entidades, value objects, agregados, eventos (secciones 8 a 11).
+- **Pruebas exhaustivas** de las reglas.
+- **Código propio**: nunca se compra hecho, porque es la ventaja.
+
+## En el código
+
+El núcleo se reconoce por la densidad de reglas:
+
+```ts title="contextos/pedidos/dominio/pedido.ts (núcleo)"
+static realizar(d: DatosParaRealizar): Pedido {
+  if (!d.restaurante.abiertoA(d.ahora)) throw new FueraDeHorario(d.restaurante.id);
+  const pedido = new Pedido(/* … */);
+  if (pedido.subtotal.esMenorQue(d.restaurante.minimo)) throw new NoAlcanzaElMinimo(d.restaurante.minimo);
+  return pedido.registrar({ tipo: 'PedidoRealizado', /* … */ });
+}
+```
+
+```ts title="contextos/notificaciones/enviar.ts (genérico)"
+export const enviarCorreo = (para: string, asunto: string, cuerpo: string) => proveedor.send({ to: para, subject: asunto, html: cuerpo });
+```
+
+<Ojo>
+  - **Pregunta al negocio, no al equipo técnico,** cuál es la ventaja. A veces sorprende.
+  - **El núcleo es pequeño.** Si todo es «núcleo», no se priorizó.
+</Ojo>
+
+<Resumen>
+  - El **núcleo** es donde está la **ventaja** del negocio.
+  - Recibe el **mejor equipo**, el **modelo más rico** y más **pruebas**.
+  - Nunca se **compra hecho**.
+  - Es **pequeño**: si todo es núcleo, nada lo es.
+</Resumen>

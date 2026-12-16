@@ -40,7 +40,7 @@ const EXTRA: Record<string, { corto: string; barrio: number; disponible?: boolea
   hexagonal: { corto: 'Hexagonal', barrio: 0, disponible: true },
   onion: { corto: 'Onion', barrio: 0, disponible: true },
   'vertical-slice': { corto: 'Vertical Slice', barrio: 0, disponible: true },
-  ddd: { corto: 'DDD', barrio: 1 },
+  ddd: { corto: 'DDD', barrio: 1, disponible: true },
   'monolito-modular': { corto: 'Monolito modular', barrio: 1 },
   cqrs: { corto: 'CQRS', barrio: 2 },
   'event-sourcing': { corto: 'Event Sourcing', barrio: 2 },

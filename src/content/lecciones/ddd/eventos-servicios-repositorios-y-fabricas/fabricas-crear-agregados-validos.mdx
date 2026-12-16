@@ -1,0 +1,88 @@
+---
+minutos: 5
+resumen: "Crear un pedido válido exige comprobar horario, mínimo, platos del mismo restaurante y copiar precios. Una fábrica concentra esa creación: un método estático como Pedido.realizar() o una clase aparte cuando la creación necesita mucho contexto."
+preguntas:
+  - pregunta: "¿Para qué sirve una fábrica?"
+    opciones:
+      - texto: "Para crear agregados que nacen cumpliendo todas sus invariantes."
+        bien: true
+      - texto: "Para crear tablas."
+      - texto: "Para instanciar controladores."
+    explica: "Un agregado nunca debería existir en estado inválido."
+  - pregunta: "¿Qué forma es la más simple?"
+    opciones:
+      - texto: "Un método estático con nombre del negocio, como Pedido.realizar()."
+        bien: true
+      - texto: "Una clase FabricaAbstractaDePedidos."
+      - texto: "Un constructor público con 12 parámetros."
+    explica: "Empieza por ahí."
+  - pregunta: "¿Qué diferencia hay entre realizar() y reconstruir()?"
+    opciones:
+      - texto: "realizar() crea uno nuevo aplicando reglas de creación; reconstruir() rehidrata uno existente desde la base."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "reconstruir() es más lento."
+    explica: "Las reglas de creación no se repiten al cargar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+`new Pedido(id, clienteId, restauranteId, lineas, direccion, envio, descuento, null, 'pendiente', 0)`. Diez parámetros, ninguna validación. Cualquiera puede crear un pedido con un estado arbitrario o líneas de dos restaurantes.
+
+## La idea
+
+Una **fábrica** concentra la creación y garantiza que el agregado **nace válido**:
+
+<Recorrido
+  titulo="Pedido.realizar(): nacer válido"
+  cajas={[
+    { id: 'f', nombre: 'Fábrica', color: 'lima', sub: 'Pedido.realizar()' },
+    { id: 'r', nombre: 'Reglas', color: 'amarillo', sub: 'de creación' },
+    { id: 'p', nombre: 'Pedido', color: 'naranja', sub: 'nuevo y válido' },
+  ]}
+  pasos={[
+    { en: 'f', ficha: 'peticion', texto: 'Recibe cliente, vista del restaurante, platos, cantidades, dirección y hora.' },
+    { en: 'r', marca: 'horario', texto: 'Comprueba horario, mismo restaurante y mínimo de compra.' },
+    { en: 'p', marca: 'nace', texto: 'Crea el pedido con id nuevo, precios copiados y estado pendiente.' },
+    { en: 'p', texto: 'Registra <code>PedidoRealizado</code>.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Una fábrica como método estático"
+export class Pedido extends RaizDeAgregado<EventoDePedido> {
+  private constructor(/* … */) { super(); }
+
+  static realizar(d: DatosParaRealizar): Pedido {
+    if (!d.restaurante.abiertoA(d.ahora)) throw new FueraDeHorario(d.restaurante.id);
+    const lineas = d.platos.map((pl) => {
+      if (pl.restauranteId !== d.restaurante.id) throw new PlatoDeOtroRestaurante(pl.platoId);
+      return Linea.de(pl, d.cantidades.get(pl.platoId)!);
+    });
+    const p = new Pedido(PedidoId.nuevo(), d.clienteId, d.restaurante.id, lineas, d.direccion, Dinero.cero(), Dinero.cero(), null, 'pendiente', 0);
+    if (p.subtotal.esMenorQue(d.restaurante.minimo)) throw new NoAlcanzaElMinimo(d.restaurante.minimo);
+    p.registrar({ tipo: 'PedidoRealizado', pedidoId: p.id, restauranteId: p.restauranteId, total: p.total, ocurrioEn: d.ahora });
+    return p;
+  }
+
+  static reconstruir(d: DatosDePedido): Pedido {   // desde la base: sin reglas de creación ni eventos
+    return new Pedido(d.id, d.clienteId, d.restauranteId, d.lineas, d.direccion, d.envio, d.descuento, d.cupon, d.estado, d.version);
+  }
+}
+```
+
+<Ojo>
+  - **Constructor privado:** obliga a pasar por la fábrica.
+  - **Una clase fábrica aparte** solo se justifica si la creación necesita mucho contexto o varias variantes.
+</Ojo>
+
+<Resumen>
+  - Una **fábrica** crea agregados **válidos desde el nacimiento**.
+  - Lo más simple: un **método estático** con nombre del negocio.
+  - **`realizar`** crea; **`reconstruir`** rehidrata.
+  - **Constructor privado.**
+</Resumen>

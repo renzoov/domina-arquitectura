@@ -1,0 +1,84 @@
+---
+minutos: 6
+resumen: "DDD siguió creciendo después del libro: los eventos de dominio entraron oficialmente en la DDD Reference de 2015, Brandolini creó Event Storming en 2013 y Vernon dio reglas prácticas para los agregados en 2011."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Qué patrón táctico no estaba en el libro original y Evans agregó en la DDD Reference?"
+    opciones:
+      - texto: "Los eventos de dominio."
+        bien: true
+      - texto: "Las entidades."
+      - texto: "Los repositorios."
+    explica: "La Reference los marca como término nuevo desde el libro de 2004."
+  - pregunta: "¿Qué es Event Storming?"
+    opciones:
+      - texto: "Un taller colaborativo para explorar un dominio con notas adhesivas, creado por Alberto Brandolini."
+        bien: true
+      - texto: "Una librería de eventos."
+      - texto: "Un tipo de base de datos."
+    explica: "Lo presentó en 2013."
+  - pregunta: "¿Qué aportó Vaughn Vernon en 2011?"
+    opciones:
+      - texto: "Reglas prácticas para diseñar agregados: pequeños, referenciados por identidad y con consistencia eventual entre ellos."
+        bien: true
+      - texto: "El lenguaje ubicuo."
+      - texto: "Los microservicios."
+    explica: "En su serie «Effective Aggregate Design»."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El libro azul es de 2003. Si solo lees el libro, te pierdes veinte años de práctica: herramientas para descubrir el dominio, patrones nuevos y lecciones sobre cómo **no** aplicar DDD.
+
+## La idea
+
+Una línea de tiempo con lo más importante que llegó después:
+
+<Pizarra
+  titulo="DDD después del libro azul"
+  alto={300}
+  pista="Toca cada hito."
+  cajas={[
+    { id: 'a', x: 10, y: 110, w: 140, h: 80, nombre: '2003', sub: 'el libro azul', color: 'naranja', info: 'Evans publica <em>Domain-Driven Design</em>.' },
+    { id: 'b', x: 170, y: 110, w: 140, h: 80, nombre: '2011', sub: 'agregados', color: 'lima', info: 'Vaughn Vernon publica <em>Effective Aggregate Design</em>: reglas prácticas para diseñar agregados.' },
+    { id: 'c', x: 330, y: 110, w: 140, h: 80, nombre: '2013', sub: 'Event Storming', color: 'amarillo', info: 'Alberto Brandolini presenta <em>Event Storming</em> en su blog.' },
+    { id: 'd', x: 490, y: 110, w: 140, h: 80, nombre: '2015', sub: 'DDD Reference', color: 'azul', info: 'Evans resume los patrones y agrega <strong>eventos de dominio</strong>, <strong>socios</strong> y <strong>gran bola de barro</strong>.' },
+    { id: 'e', x: 650, y: 110, w: 140, h: 80, nombre: '2022', sub: 'Domain Storytelling', color: 'rosa', info: 'Stefan Hofer y Henning Schwentner publican el primer libro de <em>Domain Storytelling</em>.' },
+  ]}
+  flechas={[{ de: 'a', a: 'b' }, { de: 'b', a: 'c' }, { de: 'c', a: 'd' }, { de: 'd', a: 'e' }]}
+/>
+
+### El DDD de hoy
+
+- **Más estratégico que táctico.** La comunidad insiste en que el valor está en los contextos y el lenguaje, no en usar «agregados» y «repositorios» en todo.
+- **Talleres colaborativos** (Event Storming, Domain Storytelling) como forma normal de descubrir el dominio.
+- **Eventos de dominio** como pieza central, que conecta con CQRS, Event Sourcing y arquitecturas dirigidas por eventos (rutas 8 a 10).
+
+## En el código
+
+Los eventos de dominio son lo que más cambió el código. Lo verás a fondo en la sección 10:
+
+```ts title="Un evento de dominio: algo que pasó, en el idioma del negocio"
+export interface PedidoRealizado {
+  tipo: 'PedidoRealizado';
+  pedidoId: string;
+  restauranteId: string;
+  totalCentavos: number;
+  ocurrioEn: Date;
+}
+```
+
+<Ojo>
+  - **No hay un «DDD oficial» que siga cambiando por decreto.** Es una comunidad; estas son las contribuciones más citadas.
+  - **Los patrones nuevos no invalidan el libro:** lo complementan.
+</Ojo>
+
+<Resumen>
+  - **2011:** reglas de Vernon para agregados.
+  - **2013:** Event Storming, de Brandolini.
+  - **2015:** la DDD Reference agrega **eventos de dominio**.
+  - **2022:** el primer libro de Domain Storytelling.
+</Resumen>

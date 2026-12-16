@@ -1,0 +1,90 @@
+---
+minutos: 6
+resumen: "Después de guardar el agregado, la aplicación extrae sus eventos y los publica en un bus en proceso. Los manejadores reaccionan: algunos dentro del contexto, otros traduciendo a eventos publicados para otros contextos."
+preguntas:
+  - pregunta: "¿Cuándo se publican los eventos?"
+    opciones:
+      - texto: "Después de guardar el agregado con éxito."
+        bien: true
+      - texto: "Antes de guardar."
+      - texto: "Nunca."
+    explica: "Si el guardado falla, el evento no debe salir."
+  - pregunta: "¿Qué hace un manejador que avisa a otro contexto?"
+    opciones:
+      - texto: "Traduce el evento de dominio al evento publicado (contrato versionado)."
+        bien: true
+      - texto: "Envía el agregado entero."
+      - texto: "Nada."
+    explica: "El modelo interno no sale del contexto."
+  - pregunta: "¿Qué riesgo tiene publicar en proceso sin guardar los eventos?"
+    opciones:
+      - texto: "Si el proceso se cae entre guardar y publicar, el evento se pierde."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Que se publique dos veces siempre."
+    explica: "El patrón outbox lo resuelve."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El agregado registró `PedidoCancelado`. Ahora alguien tiene que hacerlo llegar a quienes reaccionan, en el momento correcto y sin perderlo.
+
+## La idea
+
+La aplicación **guarda** el agregado, **extrae** sus eventos y los **publica**:
+
+<Recorrido
+  titulo="De registrar a reaccionar"
+  cajas={[
+    { id: 'h', nombre: 'Handler', color: 'azul', sub: 'aplicación' },
+    { id: 'r', nombre: 'Repositorio', color: 'gris', sub: 'guarda' },
+    { id: 'b', nombre: 'Bus', color: 'amarillo', sub: 'en proceso' },
+    { id: 'm', nombre: 'Manejadores', color: 'lima', sub: 'reaccionan' },
+  ]}
+  pasos={[
+    { en: 'h', marca: 'cancela', texto: 'El handler carga el pedido y llama a <code>cancelar()</code>.' },
+    { en: 'r', marca: 'outbox', texto: 'El repositorio guarda el pedido y sus eventos en la misma transacción.' },
+    { en: 'b', marca: 'publica', texto: 'Después del commit, se publican los eventos en el bus.' },
+    { en: 'm', marca: 'reacciona', texto: 'Los manejadores reaccionan: reembolso, aviso, evento publicado a Cocina.' },
+  ]}
+/>
+
+### Dos tipos de manejador
+
+- **Dentro del contexto:** actualizan otro agregado de Pedidos (consistencia eventual).
+- **Hacia otros contextos:** traducen el evento de dominio al **evento publicado** (v1) y lo envían.
+
+## En el código
+
+```ts title="infraestructura/bus.ts (en proceso, sin librerías)"
+type Manejador<E> = (e: E) => Promise<void>;
+export class BusDeEventos<E extends { tipo: string }> {
+  private manejadores = new Map<string, Manejador<any>[]>();
+  al<T extends E['tipo']>(tipo: T, m: Manejador<Extract<E, { tipo: T }>>) {
+    this.manejadores.set(tipo, [...(this.manejadores.get(tipo) ?? []), m]);
+  }
+  async publicar(eventos: E[]) {
+    for (const e of eventos) for (const m of this.manejadores.get(e.tipo) ?? []) await m(e);
+  }
+}
+```
+
+```ts title="Composición: quién reacciona a qué"
+bus.al('PedidoCancelado', (e) => pagos.solicitarReembolso({ pedidoId: e.pedidoId, monto: e.reembolsar.centavos }));
+bus.al('PedidoAceptado', (e) => publicarAOtrosContextos(aPedidoAceptadoV1(e)));   // lenguaje publicado
+```
+
+<Ojo>
+  - **Guarda los eventos con el agregado** (outbox) y publícalos desde ahí: si el proceso se cae, se publican al volver.
+  - **Los manejadores deben tolerar duplicados:** con outbox, un evento puede entregarse más de una vez.
+</Ojo>
+
+<Resumen>
+  - **Guardar**, **extraer** y **publicar** después del commit.
+  - Un **bus en proceso** reparte a los manejadores.
+  - Manejadores **internos** y **hacia otros contextos** (traducen).
+  - **Outbox** y manejadores que toleran **duplicados**.
+</Resumen>

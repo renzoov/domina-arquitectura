@@ -1,0 +1,96 @@
+---
+minutos: 6
+resumen: "Un único modelo para todo el sistema termina con un Pedido de cuarenta campos que cocina, pagos y reparto usan a medias, y con cambios que rompen a todos. Un modelo solo es coherente dentro de un alcance limitado."
+preguntas:
+  - pregunta: "¿Qué pasa con un modelo único para todo el sistema?"
+    opciones:
+      - texto: "Crece con campos que cada área ignora y los cambios de un área rompen a otras."
+        bien: true
+      - texto: "Todo es más simple."
+      - texto: "Se ejecuta más rápido."
+    explica: "Es el problema que motivó los contextos delimitados."
+  - pregunta: "¿Por qué no basta con un modelo «canónico» bien diseñado?"
+    opciones:
+      - texto: "Porque cada área necesita una vista distinta del mismo concepto, y forzar una sola complica a todas."
+        bien: true
+      - texto: "Porque es caro."
+      - texto: "Sí basta."
+    explica: "No existe una vista correcta para todos."
+  - pregunta: "¿Qué propone DDD en su lugar?"
+    opciones:
+      - texto: "Varios modelos, cada uno coherente dentro de su contexto delimitado."
+        bien: true
+      - texto: "Un modelo por tabla."
+      - texto: "No modelar."
+    explica: "Lo verás en la lección siguiente."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo decide hacer «un modelo de datos de la empresa»: una sola clase `Pedido` que sirva a todos. Al año:
+
+```ts title="El Pedido de toda la empresa"
+class Pedido {
+  id; clienteId; restauranteId; lineas; subtotal; envio; descuento; total; cupon;
+  estado; estadoCocina; estadoPago; estadoReparto;
+  medioDePago; referenciaPasarela; reembolsado; montoReembolsado;
+  platosParaCocina; notasCocina; tiempoPreparacion; cocineroAsignado;
+  direccion; repartidorId; ubicacionActual; horaEstimada; firmaDelCliente;
+  // … 15 campos más
+}
+```
+
+Cada área usa un tercio de los campos. Un cambio en reparto obliga a probar pagos. Nadie entiende la clase entera.
+
+## La idea
+
+Un modelo solo es **coherente** dentro de un alcance limitado. Mira cómo crece el modelo único y cómo se ve dividido:
+
+<Pizarra
+  titulo="Un modelo para todos o un modelo por contexto"
+  alto={310}
+  vistas={[
+    { id: 'uno', nombre: 'Un modelo', texto: 'Todas las áreas comparten un <strong>Pedido</strong> enorme: cada cambio afecta a todas.' },
+    { id: 'varios', nombre: 'Un modelo por contexto', texto: 'Cada área tiene <strong>su</strong> modelo, pequeño y coherente.' },
+  ]}
+  cajas={[
+    { id: 'gig', x: 260, y: 60, w: 280, h: 190, forma: 'nota', nombre: 'Pedido (40 campos)', lineas: ['estadoCocina, estadoPago', 'estadoReparto, cupon…'], color: 'mal', vistas: ['uno'] },
+    { id: 'c', x: 20, y: 20, w: 160, h: 60, nombre: 'Cocina', color: 'rosa' },
+    { id: 'g', x: 620, y: 20, w: 160, h: 60, nombre: 'Pagos', color: 'lima' },
+    { id: 'r', x: 20, y: 230, w: 160, h: 60, nombre: 'Reparto', color: 'amarillo' },
+    { id: 'p', x: 620, y: 230, w: 160, h: 60, nombre: 'Pedidos', color: 'naranja' },
+    { id: 'mc', x: 200, y: 20, w: 150, h: 60, forma: 'nota', nombre: 'Comanda', color: 'rosa', vistas: ['varios'] },
+    { id: 'mg', x: 450, y: 20, w: 150, h: 60, forma: 'nota', nombre: 'Cobro', color: 'lima', vistas: ['varios'] },
+    { id: 'mr', x: 200, y: 230, w: 150, h: 60, forma: 'nota', nombre: 'Entrega', color: 'amarillo', vistas: ['varios'] },
+    { id: 'mp', x: 450, y: 230, w: 150, h: 60, forma: 'nota', nombre: 'Pedido', color: 'naranja', vistas: ['varios'] },
+  ]}
+  flechas={[
+    { de: 'c', a: 'gig', vistas: ['uno'] }, { de: 'g', a: 'gig', vistas: ['uno'] }, { de: 'r', a: 'gig', vistas: ['uno'] }, { de: 'p', a: 'gig', vistas: ['uno'] },
+    { de: 'c', a: 'mc', vistas: ['varios'] }, { de: 'g', a: 'mg', vistas: ['varios'] }, { de: 'r', a: 'mr', vistas: ['varios'] }, { de: 'p', a: 'mp', vistas: ['varios'] },
+  ]}
+/>
+
+## En el código
+
+El síntoma más claro: campos que solo una parte del sistema lee, y estados por área.
+
+```ts title="Síntomas de un modelo único"
+pedido.estadoCocina = 'preparando';      // lo escribe Cocina
+pedido.estadoPago = 'reembolsado';       // lo escribe Pagos
+if (pedido.estado === 'cancelado' && pedido.estadoPago !== 'reembolsado') { /* ¿quién decide? */ }
+```
+
+<Ojo>
+  - **El «modelo canónico de la empresa»** es una idea tentadora que casi siempre termina así.
+  - **Compartir el identificador no es compartir el modelo:** `pedidoId` puede viajar por todas partes.
+</Ojo>
+
+<Resumen>
+  - Un **modelo único** crece sin control.
+  - Cada área usa **una parte** y los cambios afectan a **todas**.
+  - Un modelo es coherente solo en un **alcance limitado**.
+  - DDD propone **un modelo por contexto**.
+</Resumen>

@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "DDD exige acceso a expertos, un dominio con complejidad real y un equipo dispuesto a modelar. Sin esas tres cosas, cuesta más de lo que aporta. Aun así, el lenguaje ubicuo y pensar en contextos sirven casi siempre."
+preguntas:
+  - pregunta: "¿Qué tres condiciones necesita DDD para valer la pena?"
+    opciones:
+      - texto: "Expertos accesibles, complejidad real en el dominio y un equipo dispuesto a modelar."
+        bien: true
+      - texto: "Microservicios, Kubernetes y Java."
+      - texto: "Un presupuesto grande."
+    explica: "Sin ellas, el costo no se recupera."
+  - pregunta: "¿Qué partes sirven casi siempre?"
+    opciones:
+      - texto: "El lenguaje ubicuo y pensar en contextos."
+        bien: true
+      - texto: "Los agregados."
+      - texto: "Event Sourcing."
+    explica: "Son baratas y útiles en cualquier sistema."
+  - pregunta: "¿Qué sigue en el curso después de DDD?"
+    opciones:
+      - texto: "Monolito modular: los contextos como módulos con fronteras."
+        bien: true
+      - texto: "Frontend."
+      - texto: "Nada."
+    explica: "Es el tema 7."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Después de un tema entero, DDD parece la respuesta para todo. No lo es: tiene condiciones, y sin ellas es ceremonia.
+
+## La idea
+
+Tres condiciones. Toca cada una:
+
+<Pizarra
+  titulo="Cuándo DDD vale la pena"
+  alto={300}
+  pista="Toca cada condición."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 240, h: 200, forma: 'nota', nombre: 'Expertos accesibles', lineas: ['sin ellos, el modelo', 'es una suposición'], color: 'amarillo', info: 'Si nadie del negocio tiene tiempo para conversar, no hay lenguaje ni modelo que descubrir.' },
+    { id: 'b', x: 280, y: 30, w: 240, h: 200, forma: 'nota', nombre: 'Complejidad real', lineas: ['reglas que interactúan', 'en el núcleo'], color: 'naranja', info: 'Un CRUD o una integración simple no tienen modelo que proteger.' },
+    { id: 'c', x: 540, y: 30, w: 240, h: 200, forma: 'nota', nombre: 'Equipo dispuesto', lineas: ['a modelar y', 'refactorizar'], color: 'lima', info: 'DDD exige conversar, renombrar y refactorizar de forma continua.' },
+    { id: 'd', x: 150, y: 250, w: 500, h: 44, nombre: 'Casi siempre sirve: lenguaje ubicuo y contextos', color: 'ok', info: 'Son baratos y mejoran cualquier sistema, aunque no uses nada táctico.' },
+  ]}
+/>
+
+### Cuándo no
+
+- **Prototipos** y productos que todavía buscan su mercado.
+- **CRUDs** y paneles de administración.
+- **Integraciones** donde la lógica es transformar datos de un formato a otro.
+- **Equipos sin acceso** a quienes conocen el negocio.
+
+### El siguiente tema
+
+Los contextos de este tema viven como carpetas en un monolito. El tema 7, **Monolito modular**, los convierte en **módulos** con fronteras fuertes: datos propios, interfaces públicas y comunicación por eventos.
+
+## En el código
+
+```md title="Antes de empezar con DDD táctico"
+- [ ] ¿Identificamos el subdominio núcleo?
+- [ ] ¿Tenemos acceso semanal a expertos de ese subdominio?
+- [ ] ¿Hay reglas que interactúan (no solo validaciones de campos)?
+- [ ] ¿El equipo acepta renombrar y refactorizar con frecuencia?
+Si alguna es «no», empieza solo con lenguaje ubicuo y contextos.
+```
+
+<Ojo>
+  - **DDD no es todo o nada:** puedes usar la parte estratégica sin la táctica.
+  - **Revisa las condiciones** cuando el producto madure: un prototipo puede convertirse en un núcleo complejo.
+</Ojo>
+
+<Resumen>
+  - DDD necesita **expertos, complejidad y un equipo dispuesto**.
+  - No conviene en **prototipos, CRUDs e integraciones simples**.
+  - **Lenguaje y contextos** sirven casi siempre.
+  - Sigue **Monolito modular**.
+</Resumen>

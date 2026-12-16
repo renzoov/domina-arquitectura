@@ -1,0 +1,96 @@
+---
+minutos: 6
+resumen: "Un evento de dominio registra algo que pasó y que le importa al negocio: PedidoRealizado, PedidoCancelado. Se nombra en pasado, es inmutable y lo registra el agregado que tomó la decisión."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Cómo se nombra un evento de dominio?"
+    opciones:
+      - texto: "En pasado, con palabras del negocio: PedidoCancelado."
+        bien: true
+      - texto: "En imperativo: CancelarPedido."
+      - texto: "Con el nombre de la tabla."
+    explica: "Algo que ya pasó."
+  - pregunta: "¿Quién registra el evento?"
+    opciones:
+      - texto: "El agregado que tomó la decisión, dentro del método que cambia su estado."
+        bien: true
+      - texto: "El controlador."
+      - texto: "La base de datos."
+    explica: "El que sabe que pasó."
+  - pregunta: "¿Qué diferencia hay entre un evento de dominio y uno publicado a otros contextos?"
+    opciones:
+      - texto: "El de dominio es interno y puede cambiar; el publicado es un contrato versionado."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "El publicado es más corto siempre."
+    explica: "Lo viste en el lenguaje publicado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Cuando se cancela un pedido hay que reembolsar, avisar al restaurante y liberar el cupón. Si `cancelar()` llama a todo eso, el agregado conoce a Pagos, a Notificaciones y a Cupones. Y cada nueva reacción obliga a tocar el agregado.
+
+## La idea
+
+El agregado solo **registra que pasó algo**. Otros reaccionan. Eso es un **evento de dominio**, uno de los patrones que Evans agregó en la DDD Reference de 2015:
+
+<Recorrido
+  titulo="El agregado registra; otros reaccionan"
+  cajas={[
+    { id: 'p', nombre: 'Pedido', color: 'naranja', sub: 'cancelar()' },
+    { id: 'ev', nombre: 'Evento', color: 'amarillo', sub: 'PedidoCancelado' },
+    { id: 'r1', nombre: 'Reembolso', color: 'lima', sub: 'reacción' },
+    { id: 'r2', nombre: 'Aviso', color: 'azul', sub: 'reacción' },
+  ]}
+  pasos={[
+    { en: 'p', marca: 'decide', texto: '<code>pedido.cancelar()</code> comprueba las reglas y cambia el estado.' },
+    { en: 'ev', marca: 'registra', texto: 'Registra <code>PedidoCancelado</code> con lo que pasó: id, motivo, momento.' },
+    { en: 'r1', marca: 'reacciona', texto: 'Una reacción pide el reembolso a Pagos.' },
+    { en: 'r2', marca: 'reacciona', texto: 'Otra avisa al restaurante. El agregado no sabe que existen.' },
+  ]}
+/>
+
+### Características
+
+- **En pasado** y con palabras del negocio.
+- **Inmutable:** lo que pasó no cambia.
+- **Con lo necesario** para reaccionar: ids, motivo, momento.
+
+## En el código
+
+```ts title="contextos/pedidos/dominio/eventos.ts"
+export type EventoDePedido =
+  | { tipo: 'PedidoRealizado'; pedidoId: PedidoId; restauranteId: RestauranteId; total: Dinero; ocurrioEn: Date }
+  | { tipo: 'PedidoCancelado'; pedidoId: PedidoId; motivo: string; reembolsar: Dinero; ocurrioEn: Date }
+  | { tipo: 'CuponAplicado'; pedidoId: PedidoId; codigo: CodigoDeCupon; clienteId: ClienteId; ocurrioEn: Date };
+```
+
+```ts title="El agregado los registra"
+export abstract class RaizDeAgregado<E> {
+  private pendientes: E[] = [];
+  protected registrar(e: E) { this.pendientes.push(e); }
+  extraerEventos(): E[] { const e = this.pendientes; this.pendientes = []; return e; }
+}
+
+export class Pedido extends RaizDeAgregado<EventoDePedido> {
+  cancelar(motivo: string, ahora: Date) {
+    this.transicion(['pendiente', 'aceptado'], 'cancelado');
+    this.registrar({ tipo: 'PedidoCancelado', pedidoId: this.id, motivo, reembolsar: this.pagado, ocurrioEn: ahora });
+  }
+}
+```
+
+<Ojo>
+  - **El agregado no publica:** solo registra. Publicar es trabajo de la aplicación, después de guardar (siguiente lección).
+  - **Un evento no es un comando disfrazado:** `ReembolsoSolicitado` describe lo que pasó; `SolicitarReembolso` es una orden.
+</Ojo>
+
+<Resumen>
+  - Un **evento de dominio** registra algo que **pasó**.
+  - Se nombra **en pasado**, es **inmutable**.
+  - Lo **registra el agregado** que decidió.
+  - Otros **reaccionan** sin que el agregado los conozca.
+</Resumen>

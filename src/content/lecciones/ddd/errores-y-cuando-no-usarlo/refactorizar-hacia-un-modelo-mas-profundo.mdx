@@ -1,0 +1,83 @@
+---
+minutos: 6
+resumen: "Evans habla de refactorizar hacia un conocimiento más profundo: el modelo mejora cuando una conversación revela un concepto que faltaba. «Pedido programado» se convierte en Reserva; un booleano se convierte en un concepto con sus reglas."
+preguntas:
+  - pregunta: "¿Qué significa un modelo «más profundo»?"
+    opciones:
+      - texto: "Uno que captura mejor los conceptos del negocio, con nombres y reglas que antes eran implícitos."
+        bien: true
+      - texto: "Uno con más clases."
+      - texto: "Uno con más capas."
+    explica: "Es una mejora de entendimiento, no de tamaño."
+  - pregunta: "¿Cuál es una señal de que falta un concepto?"
+    opciones:
+      - texto: "Booleanos y ifs que se repiten para distinguir casos con reglas distintas."
+        bien: true
+      - texto: "Que el código compila."
+      - texto: "Que hay pruebas."
+    explica: "esProgramado + if por todos lados."
+  - pregunta: "¿Cómo se hace el cambio?"
+    opciones:
+      - texto: "Con pruebas en verde, introduciendo el concepto nuevo y moviendo las reglas paso a paso."
+        bien: true
+      - texto: "Reescribiendo el contexto entero."
+      - texto: "Agregando más ifs."
+    explica: "Refactorización, no reescritura."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El `Pedido` tiene `esProgramado: boolean`. Hay `if (pedido.esProgramado)` en el cobro, en la cancelación, en la cocina y en las notificaciones. Cada `if` tiene una regla distinta. Hablando con soporte, aparece una palabra que nadie usaba en el código: **reserva**.
+
+## La idea
+
+Evans llama **refactorizar hacia un conocimiento más profundo** a este proceso: el modelo mejora cuando una conversación revela un concepto que faltaba.
+
+<Recorrido
+  titulo="De un booleano a un concepto"
+  cajas={[
+    { id: 'a', nombre: 'Señal', color: 'mal', sub: 'ifs repetidos' },
+    { id: 'b', nombre: 'Conversación', color: 'amarillo', sub: 'expertos' },
+    { id: 'c', nombre: 'Concepto', color: 'lima', sub: 'Reserva' },
+    { id: 'd', nombre: 'Refactorizar', color: 'ok', sub: 'paso a paso' },
+  ]}
+  pasos={[
+    { en: 'a', marca: 'olor', texto: 'Cuatro <code>if (esProgramado)</code> con reglas distintas.' },
+    { en: 'b', marca: 'palabra', texto: 'Soporte dice «reserva»: se paga un anticipo, se cancela gratis hasta 2 horas antes.' },
+    { en: 'c', marca: 'nuevo', texto: 'Aparece <code>Reserva</code>, con su ciclo de vida y sus reglas.' },
+    { en: 'd', texto: 'Se mueve cada regla del <code>if</code> a <code>Reserva</code>, con pruebas en verde.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Antes: el concepto escondido"
+if (pedido.esProgramado && horasHasta(pedido.horaProgramada) > 2) reembolsarTotal();
+if (pedido.esProgramado) cobrarAnticipo(pedido.total.por(0.2));
+```
+
+```ts title="Después: el concepto con sus reglas"
+export class Reserva extends RaizDeAgregado<EventoDeReserva> {
+  static hacer(d: DatosDeReserva) { /* cobra anticipo del 20 % */ }
+  cancelar(ahora: Date) {
+    const gratis = horasEntre(ahora, this.para) > 2;
+    this.registrar({ tipo: 'ReservaCancelada', reservaId: this.id, reembolsar: gratis ? this.anticipo : Dinero.cero(), ocurrioEn: ahora });
+  }
+  convertirEnPedido(ahora: Date): Pedido { /* a la hora acordada */ }
+}
+```
+
+<Ojo>
+  - **Los momentos de «¡ah, era eso!»** con los expertos son los más valiosos: anótalos y actúa.
+  - **Actualiza el glosario y el mapa** junto con el código.
+</Ojo>
+
+<Resumen>
+  - El modelo mejora al descubrir **conceptos que faltaban**.
+  - Señal: **booleanos e ifs repetidos** con reglas distintas.
+  - Se refactoriza **paso a paso** con pruebas.
+  - Se actualizan **glosario y mapa**.
+</Resumen>

@@ -1,0 +1,82 @@
+---
+minutos: 6
+resumen: "Un bounded context es una frontera explícita dentro de la cual un modelo y su lenguaje son coherentes. Dentro, «pedido» significa una sola cosa. Fuera, puede significar otra. La frontera se ve en el código, en el equipo y en los datos."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Qué delimita un bounded context?"
+    opciones:
+      - texto: "El alcance dentro del cual un modelo y su lenguaje son coherentes."
+        bien: true
+      - texto: "Un microservicio."
+      - texto: "Una tabla."
+    explica: "Puede ser un módulo, un paquete o un servicio."
+  - pregunta: "¿Un bounded context tiene que ser un microservicio?"
+    opciones:
+      - texto: "No: puede ser un módulo dentro de un monolito."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo si usa Kubernetes."
+    explica: "Es una frontera de modelo, no de despliegue."
+  - pregunta: "¿Qué pasa con el lenguaje ubicuo en la frontera?"
+    opciones:
+      - texto: "Cambia: cada contexto tiene el suyo, y en la frontera se traduce."
+        bien: true
+      - texto: "Es el mismo en todos."
+      - texto: "Desaparece."
+    explica: "La traducción entre contextos es explícita (sección 6)."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Si cada área tiene su modelo, ¿dónde termina uno y empieza otro? Sin una frontera clara, los modelos se mezclan de nuevo: alguien importa `Comanda` desde Pedidos «porque está a mano».
+
+## La idea
+
+Un **bounded context** (contexto delimitado) es una **frontera explícita**. Dentro, un modelo y su lenguaje son coherentes: cada palabra significa **una** cosa.
+
+<MapaDeContextos resaltar="pedidos" titulo="Cada óvalo es un contexto delimitado" />
+
+### Qué marca la frontera
+
+| Aspecto | Dentro del contexto Pedidos |
+| --- | --- |
+| Lenguaje | «Pedido» = lo que el cliente pide a un restaurante |
+| Código | `contextos/pedidos/`: nadie de afuera importa su interior |
+| Datos | Sus tablas; otros contextos no las leen directamente |
+| Equipo | Idealmente, un equipo responsable |
+
+### No es un microservicio
+
+Un contexto delimitado es una frontera **de modelo**. Puede vivir como un módulo dentro de un monolito (tema 7) o como un servicio aparte (tema 11). Primero se decide la frontera; después, cómo desplegarla.
+
+## En el código
+
+```arbol title="Un contexto, con su frontera"
+contextos/pedidos/
+  dominio/            pedido.ts  cupon.ts  dinero.ts     (interior)
+  funcionalidades/    realizar-pedido/  cancelar-pedido/ (interior)
+  publico.ts          lo único que otros contextos pueden importar
+  eventos.ts          el lenguaje publicado: PedidoRealizado, PedidoCancelado
+  GLOSARIO.md
+```
+
+```js title=".dependency-cruiser.cjs (la frontera, comprobada)"
+{ name: 'frontera-de-contexto', severity: 'error',
+  from: { path: '^api/src/contextos/([^/]+)/' },
+  to: { path: '^api/src/contextos/', pathNot: ['^api/src/contextos/$1/', '^api/src/contextos/[^/]+/(publico|eventos)\\.ts$'] } }
+```
+
+<Ojo>
+  - **Un contexto sin frontera comprobada** se mezcla con el tiempo. Usa una regla automática.
+  - **No empieces con microservicios** para «tener contextos»: un módulo con frontera es suficiente para aprender dónde va la línea.
+</Ojo>
+
+<Resumen>
+  - Un **bounded context** es una frontera donde un modelo es **coherente**.
+  - Dentro, cada palabra significa **una** cosa.
+  - Se ve en el **lenguaje, el código, los datos y el equipo**.
+  - Es una frontera **de modelo**, no de despliegue.
+</Resumen>

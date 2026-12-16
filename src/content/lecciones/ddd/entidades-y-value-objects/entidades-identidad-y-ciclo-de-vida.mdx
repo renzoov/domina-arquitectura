@@ -1,0 +1,91 @@
+---
+minutos: 6
+resumen: "Una entidad tiene una identidad que no cambia y un ciclo de vida: nace, pasa por estados y termina. El Pedido nace pendiente, se acepta, se prepara, se entrega o se cancela. Sus métodos son las transiciones permitidas."
+preguntas:
+  - pregunta: "¿Quién genera la identidad de un pedido?"
+    opciones:
+      - texto: "Puede generarla la aplicación (un UUID) al crearlo, sin esperar a la base."
+        bien: true
+      - texto: "Siempre la base con autoincremento."
+      - texto: "El cliente."
+    explica: "Generarla antes permite publicar eventos con el id desde el principio."
+  - pregunta: "¿Qué representan los métodos de una entidad con ciclo de vida?"
+    opciones:
+      - texto: "Las transiciones permitidas entre estados."
+        bien: true
+      - texto: "Los setters de cada campo."
+      - texto: "Las consultas a la base."
+    explica: "aceptar(), cancelar(), marcarEntregado()."
+  - pregunta: "¿Por qué evitar un setter público de estado?"
+    opciones:
+      - texto: "Porque permite saltar a cualquier estado sin respetar las reglas."
+        bien: true
+      - texto: "Porque es lento."
+      - texto: "No hay que evitarlo."
+    explica: "Las transiciones protegen el ciclo de vida."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+`pedido.estado = 'entregado'` aparece en cinco lugares del código. Uno de ellos lo hace con un pedido cancelado. Nadie sabe qué estados pueden seguir a cuáles.
+
+## La idea
+
+Una entidad tiene **identidad** y **ciclo de vida**. Sus métodos son las **transiciones** permitidas:
+
+<Recorrido
+  titulo="El ciclo de vida de un pedido"
+  cajas={[
+    { id: 'pen', nombre: 'Pendiente', color: 'amarillo', sub: 'realizado' },
+    { id: 'ace', nombre: 'Aceptado', color: 'azul', sub: 'por el restaurante' },
+    { id: 'pre', nombre: 'En cocina', color: 'rosa', sub: 'en preparación' },
+    { id: 'ent', nombre: 'Entregado', color: 'ok', sub: 'fin' },
+  ]}
+  pasos={[
+    { en: 'pen', marca: 'nace', texto: '<code>Pedido.realizar()</code> crea el pedido con su id y estado pendiente.' },
+    { en: 'ace', marca: 'aceptar', texto: '<code>aceptar()</code>: solo desde pendiente. También puede <code>rechazar()</code>.' },
+    { en: 'pre', marca: 'cocina', texto: 'Cuando la comanda entra a cocina, ya no se puede cancelar.' },
+    { en: 'ent', marca: 'fin', texto: '<code>marcarEntregado()</code>: estado final. Cancelar solo era posible antes de cocina.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="contextos/pedidos/dominio/pedido.ts"
+type Estado = 'pendiente' | 'aceptado' | 'en_cocina' | 'entregado' | 'cancelado' | 'rechazado';
+
+export class Pedido {
+  private constructor(readonly id: PedidoId, private estado: Estado /* … */) {}
+
+  static realizar(d: DatosParaRealizar): Pedido {
+    return new Pedido(PedidoId.nuevo(), 'pendiente' /* … */);
+  }
+
+  aceptar() { this.transicion(['pendiente'], 'aceptado'); }
+  rechazar(motivo: MotivoDeRechazo) { this.transicion(['pendiente'], 'rechazado'); this.motivo = motivo; }
+  entrarACocina() { this.transicion(['aceptado'], 'en_cocina'); }
+  cancelar(motivo: string) { this.transicion(['pendiente', 'aceptado'], 'cancelado'); }
+  marcarEntregado() { this.transicion(['en_cocina'], 'entregado'); }
+
+  private transicion(desde: Estado[], hacia: Estado) {
+    if (!desde.includes(this.estado)) throw new TransicionInvalida(this.id, this.estado, hacia);
+    this.estado = hacia;
+  }
+  esElMismoQue(otro: Pedido) { return this.id.esIgualA(otro.id); }
+}
+```
+
+<Ojo>
+  - **Genera el id en el dominio** (`PedidoId.nuevo()`), no lo esperes de la base: así el evento `PedidoRealizado` ya lo lleva.
+  - **No expongas `estado` como propiedad modificable.** Léelo con un getter; cámbialo solo con transiciones.
+</Ojo>
+
+<Resumen>
+  - Una entidad tiene **identidad** y **ciclo de vida**.
+  - La identidad **no cambia** y conviene generarla en el dominio.
+  - Los métodos son **transiciones** permitidas.
+  - Nada de **setters** de estado.
+</Resumen>

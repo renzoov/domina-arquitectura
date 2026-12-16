@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "En DDD, el transaction script es la opción para contextos con procesos simples: un procedimiento por operación. Cocina lo usa: empezar a preparar una comanda y marcarla lista son dos funciones cortas."
+autoria: fowler-transaction-script
+preguntas:
+  - pregunta: "¿Qué contexto del sistema usa transaction scripts?"
+    opciones:
+      - texto: "Cocina: sus operaciones son procesos cortos con pocas reglas."
+        bien: true
+      - texto: "Pedidos."
+      - texto: "Ninguno."
+    explica: "Es soporte y sus reglas son simples."
+  - pregunta: "¿Qué tiene en común con Vertical Slice?"
+    opciones:
+      - texto: "Bogard propone empezar cada rebanada como transaction script."
+        bien: true
+      - texto: "Nada."
+      - texto: "Que usa eventos."
+    explica: "Lo viste en el tema 5."
+  - pregunta: "¿Cuándo dejar el transaction script?"
+    opciones:
+      - texto: "Cuando las reglas se repiten entre operaciones o empiezan a interactuar."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Al llegar a 10 líneas."
+    explica: "Son las señales del tema 5."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Cocina necesita dos operaciones: empezar a preparar una comanda y marcarla lista. Las reglas: solo se empieza si está pendiente, y solo se marca lista si se empezó. ¿Hace falta un agregado?
+
+## La idea
+
+Un **transaction script** por operación basta:
+
+<Recorrido
+  titulo="Marcar una comanda como lista"
+  cajas={[
+    { id: 'h', nombre: 'Script', color: 'rosa', sub: 'marcarLista()' },
+    { id: 'db', nombre: 'Base', color: 'gris', sub: 'cocina.comandas' },
+    { id: 'ev', nombre: 'Evento', color: 'naranja', sub: 'ComandaLista' },
+  ]}
+  pasos={[
+    { en: 'h', ficha: 'peticion', texto: 'Llega «marcar lista» para la comanda c-31.' },
+    { en: 'db', marca: 'update', texto: 'Un <code>update</code> con la condición <code>estado = en_preparacion</code>.' },
+    { en: 'h', marca: 'regla', texto: 'Si no actualizó ninguna fila, lanza <code>ComandaNoEnPreparacion</code>.' },
+    { en: 'ev', marca: 'publica', texto: 'Publica <code>ComandaLista</code> para que Reparto asigne repartidor.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="contextos/cocina/funcionalidades/marcar-lista/handler.ts"
+export async function marcarLista({ comandaId }: Entrada, { db, eventos, reloj }: Deps) {
+  const [c] = await db.update(comandas)
+    .set({ estado: 'lista', listaEn: reloj.ahora() })
+    .where(and(eq(comandas.id, comandaId), eq(comandas.estado, 'en_preparacion')))
+    .returning({ id: comandas.id, pedidoId: comandas.pedidoId });
+  if (!c) throw new ComandaNoEnPreparacion(comandaId);
+  await eventos.publicar({ tipo: 'ComandaLista', comandaId: c.id, pedidoId: c.pedidoId, ocurrioEn: reloj.ahora() });
+}
+```
+
+Las reglas viven en la condición del `update`, que además protege contra dos peticiones simultáneas.
+
+<Ojo>
+  - **Transaction script no significa sin pruebas:** cada script tiene su prueba contra una base real.
+  - **El lenguaje ubicuo sigue valiendo:** `marcarLista`, `ComandaNoEnPreparacion`.
+</Ojo>
+
+<Resumen>
+  - **Transaction script:** un procedimiento por operación.
+  - Ideal para contextos con **procesos simples**: Cocina.
+  - Las reglas pueden vivir en la **condición** de la consulta.
+  - Se deja cuando las reglas **interactúan**.
+</Resumen>

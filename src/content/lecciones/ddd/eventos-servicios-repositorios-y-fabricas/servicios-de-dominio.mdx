@@ -1,0 +1,83 @@
+---
+minutos: 5
+resumen: "Algunas reglas no pertenecen a ninguna entidad: calcular el envío necesita el pedido, el restaurante y la distancia. Un servicio de dominio es una operación sin estado, con nombre del negocio, que coordina varios objetos del dominio."
+preguntas:
+  - pregunta: "¿Cuándo una regla va en un servicio de dominio?"
+    opciones:
+      - texto: "Cuando no pertenece naturalmente a ninguna entidad o value object."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Cuando usa la base."
+    explica: "Primero intenta ponerla en una entidad."
+  - pregunta: "¿Un servicio de dominio tiene estado?"
+    opciones:
+      - texto: "No: recibe lo que necesita y devuelve un resultado."
+        bien: true
+      - texto: "Sí, guarda pedidos."
+      - texto: "Depende del día."
+    explica: "Es una operación."
+  - pregunta: "¿Puede un servicio de dominio usar el repositorio?"
+    opciones:
+      - texto: "Mejor que no: recibe los datos ya cargados; buscar es trabajo de la aplicación."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo los martes."
+    explica: "Así se prueba sin base."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El costo de envío depende del subtotal del pedido, de la tarifa por km del restaurante y de la distancia. ¿Es un método de `Pedido`? Entonces el pedido conoce las tarifas. ¿De `Restaurante`? Entonces el restaurante conoce los pedidos.
+
+## La idea
+
+Cuando una regla **no es de nadie**, va en un **servicio de dominio**: una operación sin estado, con nombre del negocio:
+
+<Pizarra
+  titulo="Una regla que no es de nadie"
+  alto={290}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'p', x: 20, y: 30, w: 200, h: 70, nombre: 'Pedido', sub: 'subtotal', color: 'naranja', info: 'Aporta el subtotal.' },
+    { id: 'r', x: 20, y: 120, w: 200, h: 70, nombre: 'Restaurante', sub: 'tarifa por km', color: 'azul', info: 'Aporta su tarifa (vista mínima).' },
+    { id: 'd', x: 20, y: 210, w: 200, h: 70, nombre: 'Distancia', sub: 'km', color: 'amarillo', info: 'La calcula un servicio de mapas fuera del dominio.' },
+    { id: 's', x: 300, y: 105, w: 240, h: 90, nombre: 'CalculadoraDeEnvio', sub: 'servicio de dominio', color: 'lima', grueso: true, info: 'Gratis desde US$ 30; si no, tarifa por km con mínimo de US$ 2.' },
+    { id: 'o', x: 620, y: 115, w: 160, h: 70, nombre: 'Dinero', sub: 'costo de envío', color: 'lima', info: 'El resultado, que se fija en el pedido.' },
+  ]}
+  flechas={[{ de: 'p', a: 's' }, { de: 'r', a: 's' }, { de: 'd', a: 's' }, { de: 's', a: 'o' }]}
+/>
+
+## En el código
+
+```ts title="contextos/pedidos/dominio/calculadora-de-envio.ts"
+const GRATIS_DESDE = Dinero.dolares(30);
+const MINIMO = Dinero.dolares(2);
+
+export class CalculadoraDeEnvio {
+  costo(subtotal: Dinero, tarifaPorKm: Dinero, km: number): Dinero {
+    if (!subtotal.esMenorQue(GRATIS_DESDE)) return Dinero.cero();
+    const calculado = tarifaPorKm.por(km);
+    return calculado.esMenorQue(MINIMO) ? MINIMO : calculado;
+  }
+}
+```
+
+```ts title="La aplicación junta las piezas"
+const km = await deps.distancias.entre(restaurante.ubicacion, p.direccion);
+pedido.fijarEnvio(new CalculadoraDeEnvio().costo(pedido.subtotal, restaurante.tarifaPorKm, km));
+```
+
+<Ojo>
+  - **No conviertas todo en servicios:** si la regla es de una entidad, va en la entidad. Muchos servicios es una señal de modelo anémico.
+  - **Sin repositorios adentro:** recibe los datos, para probarse con una línea.
+</Ojo>
+
+<Resumen>
+  - Un **servicio de dominio** aloja una regla que **no es de nadie**.
+  - **Sin estado**, con **nombre del negocio**.
+  - **Recibe** los datos; no los busca.
+  - Primero intenta ponerla en una **entidad**.
+</Resumen>

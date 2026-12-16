@@ -1,0 +1,88 @@
+---
+minutos: 6
+resumen: "Sigues los dos eventos principales de punta a punta: el agregado los registra, el repositorio los guarda en el outbox, un publicador los reparte, y los manejadores reaccionan dentro de Pedidos y traducen al lenguaje publicado para Cocina, Pagos y Notificaciones."
+preguntas:
+  - pregunta: "¿Qué reacción tiene PedidoCancelado en Pagos?"
+    opciones:
+      - texto: "Solicitar un reembolso por el monto que trae el evento."
+        bien: true
+      - texto: "Cancelar la cocina."
+      - texto: "Ninguna."
+    explica: "Pagos ejecuta lo que Pedidos decidió."
+  - pregunta: "¿Qué tabla guarda los eventos antes de publicarlos?"
+    opciones:
+      - texto: "La tabla outbox, en la misma transacción que el agregado."
+        bien: true
+      - texto: "La de pedidos."
+      - texto: "Ninguna."
+    explica: "Así no se pierden."
+  - pregunta: "¿Por qué se traduce PedidoRealizado antes de enviarlo a otros contextos?"
+    opciones:
+      - texto: "Para no exponer el modelo interno y mantener un contrato versionado."
+        bien: true
+      - texto: "Para comprimirlo."
+      - texto: "No se traduce."
+    explica: "Es el lenguaje publicado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Los eventos se registran en el agregado, pero ¿cómo llegan a Pagos, Cocina y Notificaciones sin perderse y sin que esos contextos conozcan el modelo de Pedidos?
+
+## La idea
+
+El recorrido completo de un evento:
+
+<Recorrido
+  titulo="PedidoCancelado, de punta a punta"
+  cajas={[
+    { id: 'ag', nombre: 'Pedido', color: 'naranja', sub: 'registra' },
+    { id: 'ob', nombre: 'Outbox', color: 'gris', sub: 'misma tx' },
+    { id: 'pu', nombre: 'Publicador', color: 'amarillo', sub: 'reparte' },
+    { id: 'pa', nombre: 'Pagos', color: 'lima', sub: 'reembolsa' },
+  ]}
+  pasos={[
+    { en: 'ag', marca: 'registra', texto: '<code>cancelar()</code> registra <code>PedidoCancelado</code>.' },
+    { en: 'ob', marca: 'guarda', texto: 'El repositorio guarda el pedido y el evento en la tabla outbox, en una transacción.' },
+    { en: 'pu', marca: 'traduce', texto: 'El publicador lee el outbox, traduce a <code>PedidoCanceladoV1</code> y lo reparte.' },
+    { en: 'pa', marca: 'reacciona', texto: 'Pagos solicita el reembolso. Notificaciones avisa. Cocina, si había comanda, la descarta.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="contextos/pedidos/infraestructura/outbox.ts"
+export async function guardarEventos(tx: Tx, eventos: EventoDePedido[]) {
+  if (eventos.length) await tx.insert(outbox).values(eventos.map((e) => ({ id: crypto.randomUUID(), tipo: e.tipo, datos: serializar(e), publicadoEn: null })));
+}
+
+export async function publicarPendientes(db: Db, bus: BusDeEventos<EventoPublicado>) {
+  const pendientes = await db.select().from(outbox).where(isNull(outbox.publicadoEn)).limit(100);
+  for (const f of pendientes) {
+    await bus.publicar([aEventoPublicado(deserializar(f))]);          // traducción al contrato v1
+    await db.update(outbox).set({ publicadoEn: new Date() }).where(eq(outbox.id, f.id));
+  }
+}
+```
+
+```ts title="contextos/pagos/reacciones/al-cancelar-pedido.ts"
+export const alCancelarPedido = async (e: PedidoCanceladoV1, deps: DepsPagos) => {
+  if (e.reembolsarCentavos === 0) return;
+  await deps.reembolsos.solicitarSiNoExiste({ pedidoId: e.pedidoId, monto: Dinero.centavos(e.reembolsarCentavos) });  // idempotente
+};
+```
+
+<Ojo>
+  - **`solicitarSiNoExiste`:** las reacciones deben ser idempotentes porque el outbox puede entregar dos veces.
+  - **En este tema todo corre en un proceso.** En las rutas de eventos verás qué cambia con un broker.
+</Ojo>
+
+<Resumen>
+  - El agregado **registra**; el repositorio **guarda en el outbox**.
+  - Un **publicador** traduce y reparte.
+  - Otros contextos reaccionan al **contrato publicado**.
+  - Las reacciones son **idempotentes**.
+</Resumen>

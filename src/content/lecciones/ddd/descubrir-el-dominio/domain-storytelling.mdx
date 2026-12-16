@@ -1,0 +1,83 @@
+---
+minutos: 5
+resumen: "Domain Storytelling cuenta un escenario concreto como una historia dibujada: actores, objetos de trabajo y actividades numeradas. Es más guiado que Event Storming y funciona muy bien para un caso específico con pocos expertos."
+autoria: hofer-schwentner-storytelling
+preguntas:
+  - pregunta: "¿Cómo se representa una historia de dominio?"
+    opciones:
+      - texto: "Actores, objetos de trabajo y flechas con actividades numeradas en orden."
+        bien: true
+      - texto: "Una línea de tiempo de eventos."
+      - texto: "Un diagrama de clases."
+    explica: "Se lee como una frase: «1. El cliente envía el pedido al restaurante»."
+  - pregunta: "¿Cuándo conviene más que Event Storming?"
+    opciones:
+      - texto: "Para entender un escenario concreto con pocos expertos."
+        bien: true
+      - texto: "Para ver todo el negocio de una vez."
+      - texto: "Nunca."
+    explica: "Event Storming es mejor para la vista general."
+  - pregunta: "¿Quién escribió el primer libro sobre Domain Storytelling?"
+    opciones:
+      - texto: "Stefan Hofer y Henning Schwentner."
+        bien: true
+      - texto: "Eric Evans."
+      - texto: "Alberto Brandolini."
+    explica: "Publicado en 2022."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Event Storming es potente pero exige mucha gente y una pared larga. A veces solo necesitas entender **un caso concreto** con una o dos personas: ¿qué pasa exactamente cuando un restaurante rechaza un pedido?
+
+## La idea
+
+**Domain Storytelling** cuenta un escenario como **una historia dibujada**: actores (personas o sistemas), objetos de trabajo (pedido, comanda, reembolso) y actividades **numeradas**. El experto la cuenta; alguien la dibuja en vivo.
+
+<Recorrido
+  titulo="Historia: el restaurante rechaza un pedido pagado"
+  cajas={[
+    { id: 'cli', nombre: 'Cliente', color: 'amarillo', sub: 'actor' },
+    { id: 'rest', nombre: 'Restaurante', color: 'rosa', sub: 'actor' },
+    { id: 'sop', nombre: 'Soporte', color: 'azul', sub: 'actor' },
+    { id: 'pag', nombre: 'Pagos', color: 'lima', sub: 'sistema' },
+  ]}
+  pasos={[
+    { en: 'cli', ficha: 'peticion', marca: '1', texto: '1. El cliente <strong>envía</strong> un pedido pagado al restaurante.' },
+    { en: 'rest', marca: '2', texto: '2. El restaurante <strong>rechaza</strong> el pedido: se quedó sin un plato.' },
+    { en: 'sop', marca: '3', texto: '3. Soporte <strong>ofrece</strong> al cliente cambiar el plato o cancelar.' },
+    { en: 'pag', marca: '4', texto: '4. Si cancela, Pagos <strong>emite</strong> un reembolso total.' },
+    { en: 'cli', ficha: 'respuesta', texto: '5. El cliente <strong>recibe</strong> la confirmación del reembolso.' },
+  ]}
+/>
+
+### Lo que aparece
+
+En el paso 3 surge algo que nadie había modelado: **ofrecer un cambio de plato**. Es una funcionalidad nueva, descubierta contando una historia.
+
+## En el código
+
+La historia deja nombres y una regla:
+
+```ts title="Lo que salió de la historia"
+// nuevo concepto: el rechazo con motivo
+pedido.rechazar({ motivo: 'plato_agotado', platoId });
+
+// nueva posibilidad: proponer un reemplazo antes de cancelar
+pedido.proponerReemplazo(platoId, platoAlternativoId);
+```
+
+<Ojo>
+  - **Una historia, un escenario.** No mezcles variantes («y si además…») en el mismo dibujo; haz otra historia.
+  - **Usa las palabras del experto** en las actividades, aunque no te gusten.
+</Ojo>
+
+<Resumen>
+  - **Domain Storytelling:** un escenario como historia dibujada.
+  - **Actores, objetos de trabajo y actividades numeradas.**
+  - Ideal para **un caso concreto** con pocos expertos.
+  - Descubre **funcionalidades y conceptos** nuevos.
+</Resumen>

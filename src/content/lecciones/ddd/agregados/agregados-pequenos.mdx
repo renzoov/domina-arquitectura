@@ -1,0 +1,89 @@
+---
+minutos: 5
+resumen: "Vernon recomienda diseñar agregados pequeños: idealmente la raíz y unos pocos value objects. Un agregado grande se carga entero, bloquea más en concurrencia y mezcla reglas. Si «Restaurante» contiene todos sus pedidos, cada pedido nuevo compite con los demás."
+autoria: vernon-agregados
+preguntas:
+  - pregunta: "¿Qué problema tiene un agregado Restaurante que contiene todos sus pedidos?"
+    opciones:
+      - texto: "Cargarlo trae miles de pedidos y dos pedidos simultáneos chocan al guardar el mismo agregado."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Es más rápido."
+    explica: "Es el ejemplo clásico de agregado gigante."
+  - pregunta: "¿Qué tan pequeño debe ser un agregado según Vernon?"
+    opciones:
+      - texto: "Lo más pequeño posible: la raíz y lo que sus invariantes verdaderas necesitan."
+        bien: true
+      - texto: "Lo más grande posible."
+      - texto: "Exactamente cinco clases."
+    explica: "Muchos agregados son solo una entidad con value objects."
+  - pregunta: "¿Cómo se respeta una regla entre dos agregados pequeños?"
+    opciones:
+      - texto: "Con consistencia eventual: eventos y reacciones, o un proceso que compensa."
+        bien: true
+      - texto: "Uniéndolos en uno."
+      - texto: "No se puede."
+    explica: "Lo verás en la lección 6."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Un restaurante tiene pedidos», así que alguien diseña `Restaurante` como raíz con una lista de `Pedido`. Para realizar un pedido se carga el restaurante con sus 40 000 pedidos. Dos clientes que piden a la vez chocan: los dos modificaron el mismo agregado.
+
+## La idea
+
+Vernon lo dice en su regla **«diseña agregados pequeños»**. Compara:
+
+<Pizarra
+  titulo="Agregado grande o agregados pequeños"
+  alto={300}
+  vistas={[
+    { id: 'gr', nombre: 'Grande', texto: 'Restaurante contiene sus pedidos: cargar y guardar es enorme y todo choca.' },
+    { id: 'pe', nombre: 'Pequeños', texto: 'Restaurante y Pedido separados: el pedido guarda <code>restauranteId</code>.' },
+  ]}
+  cajas={[
+    { id: 'g', x: 150, y: 20, w: 500, h: 260, forma: 'grupo', nombre: 'Restaurante (raíz)', color: 'mal', vistas: ['gr'] },
+    { id: 'g1', x: 180, y: 70, w: 130, h: 50, nombre: 'Pedido', color: 'naranja', vistas: ['gr'] },
+    { id: 'g2', x: 335, y: 70, w: 130, h: 50, nombre: 'Pedido', color: 'naranja', vistas: ['gr'] },
+    { id: 'g3', x: 490, y: 70, w: 130, h: 50, nombre: 'Pedido', color: 'naranja', vistas: ['gr'] },
+    { id: 'g4', x: 180, y: 140, w: 440, h: 50, nombre: '… 40 000 pedidos más', color: 'gris', vistas: ['gr'] },
+    { id: 'g5', x: 180, y: 210, w: 440, h: 50, nombre: 'Platos, horarios, reseñas', color: 'gris', vistas: ['gr'] },
+    { id: 'r', x: 40, y: 90, w: 240, h: 110, forma: 'grupo', nombre: 'Restaurante', color: 'azul', vistas: ['pe'] },
+    { id: 'p1', x: 500, y: 40, w: 240, h: 80, forma: 'grupo', nombre: 'Pedido p-1', color: 'naranja', vistas: ['pe'] },
+    { id: 'p2', x: 500, y: 170, w: 240, h: 80, forma: 'grupo', nombre: 'Pedido p-2', color: 'naranja', vistas: ['pe'] },
+  ]}
+  flechas={[{ de: 'p1', a: 'r', tipo: 'datos', vistas: ['pe'] }, { de: 'p2', a: 'r', tipo: 'datos', vistas: ['pe'] }]}
+/>
+
+### Por qué pequeños
+
+| Agregado grande | Agregados pequeños |
+| --- | --- |
+| Se carga mucho para cambiar poco | Se carga lo justo |
+| Más choques por concurrencia | Cada uno cambia por su lado |
+| Mezcla reglas de varias cosas | Cada uno con sus invariantes |
+
+## En el código
+
+```ts title="Dos agregados, unidos por id"
+class Restaurante { id: RestauranteId; horario: Horario; minimo: Dinero; /* sin pedidos */ }
+class Pedido { id: PedidoId; restauranteId: RestauranteId; lineas: Linea[]; /* … */ }
+
+// ¿Los pedidos de un restaurante? Es una consulta, no una propiedad del agregado.
+const deHoy = await lectura.pedidosDelRestaurante(restauranteId, hoy);
+```
+
+<Ojo>
+  - **«Tiene» en el lenguaje no significa «contiene» en el agregado.** Un restaurante «tiene» pedidos, pero no los protege.
+  - **Las listas para mostrar** son consultas, no colecciones dentro del agregado.
+</Ojo>
+
+<Resumen>
+  - Diseña **agregados pequeños** (Vernon).
+  - Uno grande **carga de más** y **choca** en concurrencia.
+  - «Tiene» no es «contiene».
+  - Las listas para mostrar son **consultas**.
+</Resumen>

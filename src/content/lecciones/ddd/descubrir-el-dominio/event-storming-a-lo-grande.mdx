@@ -1,0 +1,91 @@
+---
+minutos: 7
+resumen: "Event Storming es un taller con notas adhesivas: todos escriben los eventos importantes del negocio en pasado y los ordenan en una línea de tiempo. A lo grande, recorre el viaje completo de un pedido y saca a la luz problemas y fronteras."
+autoria: brandolini-event-storming
+preguntas:
+  - pregunta: "¿En qué tiempo verbal se escriben los eventos?"
+    opciones:
+      - texto: "En pasado: «Pedido realizado», «Pago confirmado»."
+        bien: true
+      - texto: "En futuro."
+      - texto: "En imperativo."
+    explica: "Un evento es algo que ya pasó y que le importa al negocio."
+  - pregunta: "¿Para qué sirven las notas de «punto caliente»?"
+    opciones:
+      - texto: "Para marcar dudas, conflictos o problemas que aparecen durante el taller."
+        bien: true
+      - texto: "Para decorar."
+      - texto: "Para los eventos más importantes."
+    explica: "Los puntos calientes son lo más valioso para priorizar."
+  - pregunta: "¿Quiénes deben estar en el taller?"
+    opciones:
+      - texto: "Expertos de varias áreas y desarrolladores, juntos."
+        bien: true
+      - texto: "Solo desarrolladores."
+      - texto: "Solo gerentes."
+    explica: "El valor está en juntar conocimiento repartido."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cada experto conoce **su parte**: atención a restaurantes no sabe qué pasa en reparto; reparto no sabe cómo se cobra. Nadie tiene la película completa, y las entrevistas una por una no la arman.
+
+## La idea
+
+En 2013, Alberto Brandolini presentó **Event Storming**: un taller donde expertos y desarrolladores, juntos frente a una pared larga, escriben **eventos del negocio en pasado** en notas naranjas y los ordenan en el tiempo.
+
+<Pizarra
+  titulo="El viaje de un pedido, en notas"
+  alto={330}
+  pista="Toca las notas rojas: son puntos calientes."
+  cajas={[
+    { id: 'e1', x: 10, y: 40, w: 120, h: 90, forma: 'nota', nombre: 'Pedido', lineas: ['realizado'], color: 'naranja' },
+    { id: 'e2', x: 140, y: 40, w: 120, h: 90, forma: 'nota', nombre: 'Pago', lineas: ['confirmado'], color: 'naranja' },
+    { id: 'e3', x: 270, y: 40, w: 120, h: 90, forma: 'nota', nombre: 'Pedido', lineas: ['aceptado'], color: 'naranja' },
+    { id: 'e4', x: 400, y: 40, w: 120, h: 90, forma: 'nota', nombre: 'Comanda', lineas: ['lista'], color: 'naranja' },
+    { id: 'e5', x: 530, y: 40, w: 120, h: 90, forma: 'nota', nombre: 'Repartidor', lineas: ['asignado'], color: 'naranja' },
+    { id: 'e6', x: 660, y: 40, w: 120, h: 90, forma: 'nota', nombre: 'Pedido', lineas: ['entregado'], color: 'naranja' },
+    { id: 'h1', x: 200, y: 180, w: 150, h: 100, forma: 'nota', nombre: '¿Y si rechaza?', lineas: ['nadie sabe quién', 'reembolsa'], color: 'mal', info: '<strong>Punto caliente:</strong> si el restaurante rechaza después del pago, ¿quién devuelve el dinero? Pagos y Pedidos se culpan mutuamente.' },
+    { id: 'h2', x: 470, y: 180, w: 150, h: 100, forma: 'nota', nombre: 'Sin repartidor', lineas: ['la comida se enfría'], color: 'mal', info: '<strong>Punto caliente:</strong> si no hay repartidor en 10 minutos, la comida espera. Nadie tiene una regla.' },
+  ]}
+  flechas={[{ de: 'h1', a: 'e3', tipo: 'datos' }, { de: 'h2', a: 'e5', tipo: 'datos' }]}
+/>
+
+### Cómo se hace
+
+1. **Tormenta:** cada persona escribe eventos en naranja, sin orden ni discusión.
+2. **Línea de tiempo:** se ordenan de izquierda a derecha y se eliminan duplicados.
+3. **Puntos calientes:** notas rojas en cada duda, conflicto o problema.
+4. **Fronteras:** se marcan los grupos de eventos que pertenecen a áreas distintas.
+
+### Lo que sale del taller
+
+- **El lenguaje:** los nombres de los eventos discutidos en voz alta.
+- **Los problemas que más duelen:** los puntos calientes.
+- **Las primeras fronteras** entre contextos (sección 5).
+
+## En el código
+
+Los eventos del taller se convierten casi literalmente en eventos de dominio:
+
+```ts title="De la pared al código"
+type EventoDePedidos =
+  | { tipo: 'PedidoRealizado'; pedidoId: string; ocurrioEn: Date }
+  | { tipo: 'PedidoAceptado'; pedidoId: string; ocurrioEn: Date }
+  | { tipo: 'PedidoRechazado'; pedidoId: string; motivo: string; ocurrioEn: Date };
+```
+
+<Ojo>
+  - **Una pared larga de verdad** (o una pizarra digital sin límites) es importante: el espacio cambia la conversación.
+  - **No modeles el software todavía.** A lo grande, el objetivo es entender el negocio.
+</Ojo>
+
+<Resumen>
+  - **Event Storming:** eventos del negocio en pasado, en notas, en una línea de tiempo.
+  - Junta a **expertos de varias áreas** con desarrolladores.
+  - Saca a la luz el **lenguaje**, los **puntos calientes** y las **fronteras**.
+  - Los eventos pasan casi tal cual al **código**.
+</Resumen>

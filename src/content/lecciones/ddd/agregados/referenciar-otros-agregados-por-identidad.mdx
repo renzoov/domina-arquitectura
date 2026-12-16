@@ -1,0 +1,83 @@
+---
+minutos: 5
+resumen: "Un agregado referencia a otro solo por su identidad: el Pedido guarda restauranteId, no un objeto Restaurante. Así cada agregado se carga solo, no hay navegación accidental entre ellos y es fácil separarlos más tarde."
+autoria: vernon-agregados
+preguntas:
+  - pregunta: "¿Cómo referencia el Pedido al Restaurante?"
+    opciones:
+      - texto: "Por su identidad: restauranteId."
+        bien: true
+      - texto: "Con una propiedad restaurante: Restaurante."
+      - texto: "No lo referencia."
+    explica: "Es una regla de Vernon."
+  - pregunta: "¿Qué problema evita?"
+    opciones:
+      - texto: "Que al cargar un pedido se cargue el restaurante y, sin querer, se modifiquen los dos en una transacción."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Problemas de red."
+    explica: "También evita grafos de objetos enormes."
+  - pregunta: "¿Qué pasa si el pedido necesita el horario del restaurante al realizarse?"
+    opciones:
+      - texto: "El servicio de aplicación carga el restaurante y se lo pasa al método que lo necesita."
+        bien: true
+      - texto: "Se agrega el restaurante al agregado."
+      - texto: "No se puede."
+    explica: "El agregado recibe lo que necesita como parámetro."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+`pedido.restaurante.horario.cambiar(...)`. Alguien navegó desde el pedido al restaurante y modificó su horario dentro de una operación sobre el pedido. Ahora una transacción toca dos agregados, y el ORM carga medio grafo de objetos para mostrar un pedido.
+
+## La idea
+
+Vernon lo resume en otra regla: **referencia otros agregados por identidad**.
+
+<Pizarra
+  titulo="Referencia por objeto o por identidad"
+  alto={280}
+  vistas={[
+    { id: 'obj', nombre: 'Por objeto', texto: 'El pedido contiene un Restaurante: se puede navegar y modificar sin querer.' },
+    { id: 'id', nombre: 'Por identidad', texto: 'El pedido guarda <code>restauranteId</code>: cada agregado se carga y cambia solo.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 40, y: 80, w: 260, h: 110, nombre: 'Pedido', color: 'naranja' },
+    { id: 'r', x: 500, y: 80, w: 260, h: 110, nombre: 'Restaurante', color: 'azul' },
+    { id: 'ro', x: 310, y: 100, w: 180, h: 70, forma: 'nota', nombre: 'restaurante', lineas: ['objeto completo'], color: 'mal', vistas: ['obj'] },
+    { id: 'ri', x: 310, y: 100, w: 180, h: 70, forma: 'nota', nombre: 'restauranteId', lineas: ['solo el id'], color: 'ok', vistas: ['id'] },
+  ]}
+  flechas={[{ de: 'ro', a: 'r', tipo: 'mal', color: 'mal', vistas: ['obj'] }, { de: 'ri', a: 'r', tipo: 'datos', vistas: ['id'] }]}
+/>
+
+### Cuando el agregado necesita datos del otro
+
+`Pedido.realizar()` necesita saber si el restaurante está abierto y su mínimo. No los navega: **los recibe** como parámetro. El servicio de aplicación (o el handler) carga el restaurante y se los pasa.
+
+## En el código
+
+```ts title="El agregado recibe lo que necesita"
+// el handler carga los dos agregados por separado
+const restaurante = await deps.menu.restaurante(p.restauranteId);    // de otro contexto, por su API pública
+const pedido = Pedido.realizar({
+  clienteId: p.clienteId,
+  restaurante: { id: restaurante.id, abiertoA: restaurante.abiertoA, minimo: restaurante.minimo },
+  platos, cantidades: p.platos, ahora: deps.reloj.ahora(),
+});
+await deps.pedidos.guardar(pedido);    // solo el pedido
+```
+
+<Ojo>
+  - **Pasar una vista mínima del otro agregado** (solo lo que la regla necesita) evita acoplarse a toda su forma.
+  - **Referenciar por id facilita separar** contextos o servicios más adelante: no hay objetos que cortar.
+</Ojo>
+
+<Resumen>
+  - Referencia otros agregados **por identidad**.
+  - Evita **navegaciones** y transacciones que tocan varios.
+  - Si hace falta un dato, el agregado lo **recibe como parámetro**.
+  - Facilita **separar** más adelante.
+</Resumen>

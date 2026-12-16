@@ -1,0 +1,88 @@
+---
+minutos: 6
+resumen: "Cuando muchos contextos consumen de uno, ese contexto ofrece un servicio abierto (open host service) con un lenguaje publicado: un contrato documentado y versionado. Pedidos publica eventos con un esquema estable que Cocina, Reparto y Notificaciones consumen."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Cuándo conviene un servicio abierto?"
+    opciones:
+      - texto: "Cuando varios contextos consumen del mismo y hacer una integración a medida para cada uno no escala."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Un contrato para todos."
+  - pregunta: "¿Qué es el lenguaje publicado?"
+    opciones:
+      - texto: "Un formato documentado y versionado para el intercambio: esquemas de eventos o de API."
+        bien: true
+      - texto: "El lenguaje ubicuo interno."
+      - texto: "Un idioma humano."
+    explica: "Es distinto del modelo interno."
+  - pregunta: "¿Por qué el lenguaje publicado no debe ser el modelo interno?"
+    opciones:
+      - texto: "Para poder cambiar el modelo interno sin romper a los consumidores."
+        bien: true
+      - texto: "Porque es más corto."
+      - texto: "Debe ser el mismo."
+    explica: "El contrato es estable; el modelo evoluciona."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Cocina, Reparto y Notificaciones necesitan saber cuándo se acepta un pedido. Si cada uno pide una integración a medida a Pedidos, Pedidos termina manteniendo tres formas de avisar lo mismo, y cada cambio interno rompe a alguien.
+
+## La idea
+
+Pedidos ofrece un **servicio abierto** (*open host service*): una forma única de integrarse para todos. Y lo hace con un **lenguaje publicado**: un formato **documentado y versionado**.
+
+<MapaDeContextos resaltar="ohs" titulo="Pedidos publica; tres contextos consumen" leyenda={false} />
+
+### Lenguaje publicado no es el modelo interno
+
+El evento publicado **no** es la entidad `Pedido` serializada. Es un contrato pensado para quien lo consume, que se mantiene estable aunque el modelo interno cambie.
+
+| Modelo interno | Lenguaje publicado |
+| --- | --- |
+| Cambia con cada refactorización | Cambia con versiones |
+| Tiene todo el detalle | Tiene lo que los consumidores necesitan |
+| Clases con comportamiento | Esquemas de datos documentados |
+
+## En el código
+
+```ts title="contextos/pedidos/eventos.ts (el lenguaje publicado)"
+import { z } from 'zod';
+
+/** Publicado cuando el restaurante acepta un pedido. Versión 1. */
+export const PedidoAceptadoV1 = z.object({
+  tipo: z.literal('PedidoAceptado'),
+  version: z.literal(1),
+  pedidoId: z.string(),
+  restauranteId: z.string(),
+  platos: z.array(z.object({ platoId: z.string(), cantidad: z.number().int() })),
+  direccionDeEntrega: z.object({ lat: z.number(), lng: z.number(), texto: z.string() }),
+  ocurrioEn: z.string().datetime(),
+});
+export type PedidoAceptadoV1 = z.infer<typeof PedidoAceptadoV1>;
+```
+
+```ts title="Publicar: traducir del modelo interno al contrato"
+const aEventoPublicado = (p: Pedido): PedidoAceptadoV1 => ({
+  tipo: 'PedidoAceptado', version: 1, pedidoId: p.id, restauranteId: p.restauranteId,
+  platos: p.lineas.map((l) => ({ platoId: l.platoId, cantidad: l.cantidad })),
+  direccionDeEntrega: p.direccion.aContrato(), ocurrioEn: p.aceptadoEn!.toISOString(),
+});
+```
+
+<Ojo>
+  - **Agrega campos, no los quites ni los renombres.** Un cambio incompatible es una versión nueva.
+  - **Documenta el contrato** junto al código y avisa a los consumidores antes de retirar una versión.
+</Ojo>
+
+<Resumen>
+  - **Servicio abierto:** una forma de integrarse para todos los consumidores.
+  - **Lenguaje publicado:** un contrato documentado y versionado.
+  - No es el **modelo interno** serializado.
+  - Los cambios incompatibles son **versiones nuevas**.
+</Resumen>

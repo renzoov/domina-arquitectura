@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "DDD tiene dos mitades. La estratégica decide cómo dividir el sistema: subdominios, contextos y sus relaciones. La táctica decide cómo modelar dentro de un contexto: entidades, value objects, agregados y eventos. Sin la primera, la segunda pierde casi todo su valor."
+preguntas:
+  - pregunta: "¿Qué decide el DDD estratégico?"
+    opciones:
+      - texto: "Cómo dividir el sistema: subdominios, contextos delimitados y sus relaciones."
+        bien: true
+      - texto: "Cómo escribir una entidad."
+      - texto: "Qué base de datos usar."
+    explica: "Es el «dónde» y el «con quién»."
+  - pregunta: "¿Qué decide el DDD táctico?"
+    opciones:
+      - texto: "Cómo modelar dentro de un contexto: entidades, value objects, agregados, eventos, repositorios."
+        bien: true
+      - texto: "Cuántos equipos hay."
+      - texto: "Qué subdominio es el núcleo."
+    explica: "Es el «cómo» dentro de una frontera."
+  - pregunta: "¿Qué pasa si aplicas solo la mitad táctica?"
+    opciones:
+      - texto: "Tienes agregados y repositorios, pero un modelo único y confuso para todo el sistema."
+        bien: true
+      - texto: "Funciona igual de bien."
+      - texto: "No se puede."
+    explica: "Es el error «DDD solo táctico» de la sección 12."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Mucha gente conoce DDD como «usar entidades, value objects y repositorios». Aplican los patrones a todo el sistema, con un único modelo gigante, y concluyen que DDD es complicado y no sirve.
+
+## La idea
+
+DDD tiene **dos mitades**. Mira cada una:
+
+<MapaDeContextos titulo="La mitad estratégica: el mapa del sistema" />
+
+<Pizarra
+  titulo="Estratégico y táctico"
+  alto={320}
+  vistas={[
+    { id: 'est', nombre: 'Estratégico', texto: '<strong>Cómo dividir</strong> el sistema: subdominios, contextos, relaciones.' },
+    { id: 'tac', nombre: 'Táctico', texto: '<strong>Cómo modelar</strong> dentro de un contexto: entidades, agregados, eventos.' },
+  ]}
+  cajas={[
+    { id: 'e1', x: 20, y: 30, w: 240, h: 60, nombre: 'Subdominios', sub: 'sección 4', color: 'azul', vistas: ['est'] },
+    { id: 'e2', x: 280, y: 30, w: 240, h: 60, nombre: 'Bounded contexts', sub: 'sección 5', color: 'azul', vistas: ['est'] },
+    { id: 'e3', x: 540, y: 30, w: 240, h: 60, nombre: 'Mapa de contextos', sub: 'sección 6', color: 'azul', vistas: ['est'] },
+    { id: 'e4', x: 150, y: 130, w: 500, h: 60, nombre: 'Lenguaje ubicuo', sub: 'en las dos mitades', color: 'amarillo' },
+    { id: 't1', x: 20, y: 230, w: 180, h: 60, nombre: 'Entidades y VO', sub: 'sección 8', color: 'naranja', vistas: ['tac'] },
+    { id: 't2', x: 215, y: 230, w: 180, h: 60, nombre: 'Agregados', sub: 'sección 9', color: 'naranja', vistas: ['tac'] },
+    { id: 't3', x: 410, y: 230, w: 180, h: 60, nombre: 'Eventos', sub: 'sección 10', color: 'naranja', vistas: ['tac'] },
+    { id: 't4', x: 605, y: 230, w: 175, h: 60, nombre: 'Repositorios', sub: 'sección 10', color: 'naranja', vistas: ['tac'] },
+  ]}
+/>
+
+### El orden importa
+
+Primero **estratégico**: decidir qué partes del sistema importan más y dónde están las fronteras. Después **táctico**, y solo donde vale la pena (el subdominio núcleo). Usar patrones tácticos en todo el sistema es el error más común.
+
+## En el código
+
+La estrategia se ve en **la forma del proyecto**; la táctica, **dentro** de cada parte:
+
+```arbol title="Estrategia afuera, táctica adentro"
+contextos/
+  pedidos/          ← núcleo: modelo rico (agregados, eventos, value objects)
+  menu/             ← soporte: CRUD con transaction scripts
+  pagos/            ← soporte: capa anticorrupción hacia la pasarela
+  notificaciones/   ← genérico: un servicio externo detrás de una interfaz
+```
+
+<Ojo>
+  - **La mitad estratégica sirve aunque nunca escribas un agregado.** Dividir bien un sistema ya es una gran ganancia.
+  - **La mitad táctica sin la estratégica** produce un modelo único, enorme y confuso.
+</Ojo>
+
+<Resumen>
+  - **Estratégico:** cómo dividir el sistema.
+  - **Táctico:** cómo modelar dentro de un contexto.
+  - El **lenguaje ubicuo** cruza las dos.
+  - Primero **estrategia**; táctica **solo donde vale la pena**.
+</Resumen>

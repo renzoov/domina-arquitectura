@@ -1,0 +1,96 @@
+---
+minutos: 6
+resumen: "Un agregado es un grupo de objetos que se trata como una unidad para los cambios: una raíz, sus entidades locales y sus value objects, dentro de una frontera. Desde afuera solo se habla con la raíz, que protege las invariantes."
+autoria: vernon-agregados
+preguntas:
+  - pregunta: "¿Qué es la raíz de un agregado?"
+    opciones:
+      - texto: "La entidad que es la única puerta de entrada al agregado."
+        bien: true
+      - texto: "La primera tabla."
+      - texto: "El objeto más grande."
+    explica: "Desde afuera solo se referencia la raíz."
+  - pregunta: "¿Por qué no se modifica una Línea directamente desde afuera?"
+    opciones:
+      - texto: "Porque la raíz no podría comprobar las invariantes (por ejemplo, el total)."
+        bien: true
+      - texto: "Porque es privada en la base."
+      - texto: "Sí se puede."
+    explica: "Todo cambio pasa por la raíz."
+  - pregunta: "¿Qué se guarda en una transacción?"
+    opciones:
+      - texto: "El agregado completo, como unidad."
+        bien: true
+      - texto: "Cada objeto por separado."
+      - texto: "Solo la raíz."
+    explica: "La frontera del agregado es la frontera de consistencia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Las invariantes del pedido involucran varias piezas: líneas, descuento, envío. Si cualquiera puede modificar una línea directamente, nadie garantiza que el total siga cuadrando.
+
+## La idea
+
+Un **agregado** es un grupo de objetos que se trata como **una unidad** para los cambios. Tiene una **raíz**, que es la única puerta de entrada:
+
+<Pizarra
+  titulo="El agregado Pedido"
+  alto={330}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'fr', x: 20, y: 15, w: 560, h: 300, forma: 'grupo', nombre: 'frontera del agregado', color: 'naranja', info: 'Todo lo de adentro se guarda junto y cumple sus invariantes en una transacción.' },
+    { id: 'raiz', x: 200, y: 55, w: 200, h: 70, nombre: 'Pedido', sub: 'raíz · entidad', color: 'naranja', grueso: true, info: '<strong>Raíz:</strong> la única puerta de entrada. Desde afuera solo se habla con ella.' },
+    { id: 'l1', x: 50, y: 175, w: 150, h: 56, nombre: 'Línea', sub: 'entidad local', color: 'amarillo', info: 'Entidad con identidad solo dentro del pedido.' },
+    { id: 'l2', x: 225, y: 175, w: 150, h: 56, nombre: 'Línea', sub: 'entidad local', color: 'amarillo', info: 'Otra línea. Nadie de afuera la referencia directamente.' },
+    { id: 'vo1', x: 400, y: 148, w: 160, h: 52, nombre: 'Dinero', sub: 'value object', color: 'lima', info: 'Total, envío y descuento son value objects.' },
+    { id: 'vo2', x: 400, y: 206, w: 160, h: 52, nombre: 'Dirección', sub: 'value object', color: 'lima', info: 'Dirección de entrega, inmutable.' },
+    { id: 'vo3', x: 400, y: 264, w: 160, h: 40, nombre: 'EstadoDelPedido', color: 'lima', info: 'Un valor de un conjunto cerrado.' },
+    { id: 'ext1', x: 620, y: 60, w: 160, h: 60, nombre: 'Restaurante', sub: 'otro agregado', color: 'azul', info: 'Se referencia <strong>por identidad</strong>: restauranteId.' },
+    { id: 'ext2', x: 620, y: 200, w: 160, h: 60, nombre: 'Cliente', sub: 'otro agregado', color: 'rosa', info: 'Se referencia <strong>por identidad</strong>: clienteId.' },
+  ]}
+  flechas={[{ de: 'raiz', a: 'l1' }, { de: 'raiz', a: 'l2' }, { de: 'raiz', a: 'ext1', tipo: 'datos', texto: 'por id' }, { de: 'raiz', a: 'ext2', tipo: 'datos' }]}
+/>
+
+### Tres reglas
+
+1. **Desde afuera, solo la raíz.** Nadie guarda una referencia a una `Linea`.
+2. **Todo cambio pasa por la raíz**, que comprueba las invariantes.
+3. **Se carga y se guarda entero**, en una transacción.
+
+## En el código
+
+```ts title="Las líneas no salen del agregado"
+export class Pedido {
+  private lineas: Linea[] = [];
+
+  // ✓ cambios a través de la raíz
+  cambiarCantidad(platoId: PlatoId, cantidad: Cantidad) {
+    this.lineaDe(platoId).cambiarCantidad(cantidad);
+    this.asegurarInvariantes();
+  }
+
+  // ✓ lectura sin exponer las entidades internas
+  get resumenDeLineas(): ReadonlyArray<{ platoId: PlatoId; cantidad: number; precio: Dinero }> {
+    return this.lineas.map((l) => ({ platoId: l.platoId, cantidad: l.cantidad.valor, precio: l.precio }));
+  }
+}
+
+// ✗ esto no debe poder escribirse
+pedido.lineas[0].cantidad = Cantidad.de(15);
+```
+
+<Ojo>
+  - **No devuelvas el arreglo interno** de líneas: alguien hará `.push()`. Devuelve copias o datos de lectura.
+  - **La frontera del agregado no es la de la tabla:** puede ocupar varias tablas (pedidos y lineas).
+</Ojo>
+
+<Resumen>
+  - Un **agregado** es una unidad de cambio.
+  - La **raíz** es la única puerta de entrada.
+  - Todo cambio **pasa por la raíz**, que protege las invariantes.
+  - Se **carga y guarda entero**.
+</Resumen>

@@ -1,0 +1,85 @@
+---
+minutos: 5
+resumen: "Un agregado gigante mete en una frontera cosas que no comparten invariantes: el restaurante con sus pedidos, el cliente con su historial. Se carga lento, choca en concurrencia y mezcla reglas. Se corrige dividiendo y usando consistencia eventual."
+autoria: vernon-agregados
+preguntas:
+  - pregunta: "¿Cuál es la causa típica de un agregado gigante?"
+    opciones:
+      - texto: "Modelar relaciones «tiene» como contención, sin preguntar por invariantes."
+        bien: true
+      - texto: "Usar TypeScript."
+      - texto: "Tener muchas pruebas."
+    explica: "«Un cliente tiene pedidos» no exige un agregado Cliente con pedidos."
+  - pregunta: "¿Qué síntoma en producción lo delata?"
+    opciones:
+      - texto: "Muchos conflictos de concurrencia y cargas lentas."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Que el CSS se rompe."
+    explica: "Todo el mundo modifica el mismo agregado."
+  - pregunta: "¿Cómo se divide?"
+    opciones:
+      - texto: "Separando lo que no comparte invariantes en agregados referenciados por id, con eventos entre ellos."
+        bien: true
+      - texto: "Agregando índices."
+      - texto: "No se puede."
+    explica: "Las reglas de Vernon."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+`Cliente` contiene sus pedidos, sus direcciones, sus cupones usados y sus reseñas. Realizar un pedido carga todo eso. Dos pedidos del mismo cliente desde dos dispositivos chocan. Y la regla «un cupón por cliente» quedó adentro «porque así se cumple siempre».
+
+## La idea
+
+Pregunta por cada pieza: **¿qué invariante se rompe si la saco?**
+
+<Pizarra
+  titulo="Dividir un agregado gigante"
+  alto={300}
+  vistas={[
+    { id: 'gi', nombre: 'Gigante', texto: 'Cliente contiene todo: carga lenta y choques.' },
+    { id: 'di', nombre: 'Dividido', texto: 'Cada cosa en su agregado, unidas por <code>clienteId</code>.' },
+  ]}
+  cajas={[
+    { id: 'g', x: 150, y: 20, w: 500, h: 260, forma: 'grupo', nombre: 'Cliente', color: 'mal', vistas: ['gi'] },
+    { id: 'g1', x: 180, y: 70, w: 210, h: 50, nombre: 'Pedidos (2 000)', color: 'naranja', vistas: ['gi'] },
+    { id: 'g2', x: 410, y: 70, w: 210, h: 50, nombre: 'Direcciones', color: 'lima', vistas: ['gi'] },
+    { id: 'g3', x: 180, y: 140, w: 210, h: 50, nombre: 'Cupones usados', color: 'amarillo', vistas: ['gi'] },
+    { id: 'g4', x: 410, y: 140, w: 210, h: 50, nombre: 'Reseñas', color: 'rosa', vistas: ['gi'] },
+    { id: 'd1', x: 20, y: 60, w: 180, h: 70, nombre: 'Cliente', sub: 'datos y direcciones', color: 'rosa', vistas: ['di'] },
+    { id: 'd2', x: 215, y: 60, w: 180, h: 70, nombre: 'Pedido', sub: 'uno por pedido', color: 'naranja', vistas: ['di'] },
+    { id: 'd3', x: 410, y: 60, w: 180, h: 70, nombre: 'UsoDeCupon', sub: 'único por cliente', color: 'amarillo', vistas: ['di'] },
+    { id: 'd4', x: 605, y: 60, w: 175, h: 70, nombre: 'Reseña', color: 'azul', vistas: ['di'] },
+    { id: 'n', x: 150, y: 190, w: 500, h: 70, forma: 'nota', nombre: 'unidos por clienteId', lineas: ['reglas entre ellos: eventos o restricción única'], color: 'ok', vistas: ['di'] },
+  ]}
+/>
+
+### «Un cupón por cliente» sin agregado gigante
+
+La regla se cumple con una **restricción única** en la tabla de usos (`unique(codigo, cliente_id)`) y consistencia eventual, como viste en la sección 9. No hace falta meter todos los pedidos en el cliente.
+
+## En el código
+
+```ts title="La regla, con una restricción en vez de un agregado gigante"
+export const usosDeCupones = pgTable('usos_de_cupones', {
+  codigo: text('codigo').notNull(),
+  clienteId: text('cliente_id').notNull(),
+  pedidoId: text('pedido_id').notNull(),
+}, (t) => [unique().on(t.codigo, t.clienteId)]);
+```
+
+<Ojo>
+  - **Mide antes de dividir:** cuántos objetos carga una operación típica y cuántos conflictos hay.
+  - **La base puede proteger reglas de unicidad** mejor que un agregado enorme.
+</Ojo>
+
+<Resumen>
+  - Un **agregado gigante** junta cosas sin invariantes comunes.
+  - Síntomas: **cargas lentas** y **conflictos**.
+  - Se divide en agregados **por id** con **eventos**.
+  - Algunas reglas se protegen con **restricciones** de la base.
+</Resumen>

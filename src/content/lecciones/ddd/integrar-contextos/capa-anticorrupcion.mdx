@@ -1,0 +1,98 @@
+---
+minutos: 7
+resumen: "Una capa anticorrupción traduce el modelo de un sistema externo al tuyo, para que sus conceptos y nombres no se filtren. Pagos la usa con la pasarela: el resto del contexto habla de Cobro y Reembolso, nunca de los objetos del proveedor."
+autoria: evans-referencia
+preguntas:
+  - pregunta: "¿Qué hace una capa anticorrupción?"
+    opciones:
+      - texto: "Traduce el modelo externo al propio, en los dos sentidos, para que no se filtre."
+        bien: true
+      - texto: "Encripta los datos."
+      - texto: "Bloquea a los usuarios."
+    explica: "Protege tu modelo del ajeno."
+  - pregunta: "¿Dónde vive la ACL?"
+    opciones:
+      - texto: "En el contexto río abajo, el que se protege."
+        bien: true
+      - texto: "En el servicio externo."
+      - texto: "En el frontend."
+    explica: "La mantiene quien necesita la protección."
+  - pregunta: "¿Qué ventaja da si cambias de proveedor de pagos?"
+    opciones:
+      - texto: "Solo cambia la ACL; el resto del contexto Pagos no se entera."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Hay que reescribir todo."
+    explica: "Es el mismo beneficio que un adaptador de Hexagonal, con traducción de modelo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+La pasarela de pago devuelve objetos con `status: 'requires_capture'`, `amount_received`, `last_payment_error.decline_code`. Si esos nombres entran a tu código, pronto tendrás `if (cobro.status === 'requires_capture')` en el dominio. Y si cambias de pasarela, todo eso cambia.
+
+## La idea
+
+Una **capa anticorrupción** (ACL) **traduce** el modelo externo al tuyo. Es lo único de tu contexto que conoce al proveedor:
+
+<MapaDeContextos resaltar="acl" titulo="Pagos se protege de la pasarela" leyenda={false} />
+
+<Recorrido
+  titulo="Un cobro atraviesa la capa anticorrupción"
+  cajas={[
+    { id: 'p', nombre: 'Pagos', color: 'lima', sub: 'Cobro, Reembolso' },
+    { id: 'acl', nombre: 'ACL', color: 'amarillo', sub: 'traduce' },
+    { id: 'pas', nombre: 'Pasarela', color: 'gris', sub: 'modelo externo' },
+  ]}
+  pasos={[
+    { en: 'p', ficha: 'peticion', texto: 'Pagos pide <code>cobrar(cobro)</code> con su propio modelo.' },
+    { en: 'acl', marca: 'a su idioma', texto: 'La ACL traduce: <code>Dinero</code> a <code>amount</code> en centavos y <code>currency</code>.' },
+    { en: 'pas', marca: 'responde', texto: 'La pasarela responde con <code>status</code> y <code>decline_code</code>.' },
+    { en: 'acl', texto: 'La ACL traduce de vuelta: <code>insufficient_funds</code> pasa a <code>FondosInsuficientes</code>.' },
+    { en: 'p', ficha: 'respuesta', texto: 'Pagos recibe un <code>ResultadoDeCobro</code> en su idioma.' },
+  ]}
+/>
+
+### Más que un adaptador
+
+En Hexagonal viste los adaptadores: cambian la **tecnología**. Una ACL además cambia el **modelo**: traduce conceptos, nombres, estados y errores.
+
+## En el código
+
+```ts title="contextos/pagos/anticorrupcion/traductor.ts"
+const MOTIVOS: Record<string, MotivoDeRechazo> = {
+  insufficient_funds: 'fondos_insuficientes',
+  card_declined: 'tarjeta_rechazada',
+  expired_card: 'tarjeta_vencida',
+};
+
+export const aResultado = (intento: IntentoDePagoExterno): ResultadoDeCobro =>
+  intento.status === 'succeeded'
+    ? { ok: true, referencia: intento.id, cobrado: Dinero.centavos(intento.amount_received) }
+    : { ok: false, motivo: MOTIVOS[intento.last_payment_error?.decline_code ?? ''] ?? 'desconocido' };
+```
+
+```ts title="contextos/pagos/anticorrupcion/pasarela.ts"
+export class CobradorPorPasarela implements Cobrador {
+  constructor(private api: ClienteDeLaPasarela) {}
+  async cobrar(c: Cobro) {
+    const intento = await this.api.crearIntento({ amount: c.monto.centavos, currency: 'usd', metadata: { cobroId: c.id } });
+    return aResultado(intento);
+  }
+}
+```
+
+<Ojo>
+  - **Ningún tipo del proveedor** debe aparecer fuera de `anticorrupcion/`. Compruébalo con dependency-cruiser.
+  - **La ACL tiene costo:** úsala donde proteger el modelo importa (núcleo o contextos con reglas), no en todo.
+</Ojo>
+
+<Resumen>
+  - La **ACL traduce** el modelo externo al tuyo.
+  - Vive en el contexto **que se protege**.
+  - Traduce **conceptos, estados y errores**, no solo tecnología.
+  - Cambiar de proveedor toca **solo la ACL**.
+</Resumen>

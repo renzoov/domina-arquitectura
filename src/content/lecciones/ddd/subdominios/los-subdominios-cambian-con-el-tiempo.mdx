@@ -1,0 +1,87 @@
+---
+minutos: 5
+resumen: "La clasificación no es eterna. Un subdominio de soporte puede volverse núcleo si el negocio decide competir ahí, y un núcleo puede volverse genérico cuando el mercado lo resuelve. Revisarla es parte de la estrategia."
+preguntas:
+  - pregunta: "¿Qué puede convertir Reparto en núcleo?"
+    opciones:
+      - texto: "Que la plataforma decida competir por la velocidad de entrega."
+        bien: true
+      - texto: "Que tenga más código."
+      - texto: "Nada."
+    explica: "La estrategia del negocio decide qué da ventaja."
+  - pregunta: "¿Qué pasa cuando un núcleo se vuelve genérico?"
+    opciones:
+      - texto: "Conviene simplificarlo o reemplazarlo por un servicio, y mover el esfuerzo a otra parte."
+        bien: true
+      - texto: "Hay que invertir más."
+      - texto: "Nada."
+    explica: "Lo que antes diferenciaba ahora lo tiene cualquiera."
+  - pregunta: "¿Cada cuánto revisar la clasificación?"
+    opciones:
+      - texto: "Cuando cambia la estrategia del negocio, o en una revisión periódica."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Cada commit."
+    explica: "Es una decisión estratégica, no técnica."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Hace dos años, Reparto era soporte: se asignaba al repartidor más cercano. Ahora la plataforma quiere entregar en menos de 20 minutos como ventaja. El código de Reparto sigue siendo un script simple, y el equipo de mayor experiencia sigue en Pedidos.
+
+## La idea
+
+Los subdominios **cambian de tipo** cuando cambia el negocio:
+
+<Pizarra
+  titulo="Movimientos de un subdominio"
+  alto={290}
+  pista="Toca cada movimiento."
+  cajas={[
+    { id: 'g', x: 20, y: 100, w: 200, h: 90, nombre: 'Genérico', color: 'gris' },
+    { id: 's', x: 300, y: 100, w: 200, h: 90, nombre: 'Soporte', color: 'azul' },
+    { id: 'n', x: 580, y: 100, w: 200, h: 90, nombre: 'Núcleo', color: 'naranja' },
+    { id: 'a', x: 300, y: 220, w: 200, h: 56, forma: 'nota', nombre: 'Reparto', lineas: ['soporte → núcleo'], color: 'amarillo', info: 'La plataforma decide competir por velocidad de entrega: Reparto pasa a núcleo.' },
+    { id: 'b', x: 300, y: 10, w: 200, h: 56, forma: 'nota', nombre: 'Cupones', lineas: ['núcleo → genérico'], color: 'lima', info: 'Si aparece un servicio de promociones estándar mejor que el propio, los cupones dejan de diferenciar.' },
+  ]}
+  flechas={[{ de: 's', a: 'n' }, { de: 'n', a: 'g', curva: -60 }]}
+/>
+
+### Qué hacer cuando cambia
+
+- **Soporte → núcleo:** mueve personas, dale un modelo más rico, habla más con los expertos.
+- **Núcleo → genérico:** simplifica o reemplaza, y libera esfuerzo.
+
+## En el código
+
+```md title="docs/decisiones/0040-reparto-pasa-a-nucleo.md"
+# Reparto pasa a subdominio núcleo
+
+Estado: aceptada
+
+## Contexto
+La estrategia 2027 compite por entregas en menos de 20 minutos.
+
+## Decisión
+Reparto pasa de soporte a núcleo. Se modela la asignación con reglas propias
+(zonas, carga del repartidor, tiempo de preparación previsto) en vez de «el más cercano».
+
+## Consecuencias
+- Dos personas del equipo de Pedidos pasan a Reparto.
+- Taller de Event Storming de procesos sobre la asignación.
+```
+
+<Ojo>
+  - **El código no avisa** cuando un subdominio cambia de tipo: hay que preguntarlo al negocio.
+  - **Revisa la clasificación** en la planificación anual o cuando cambie la estrategia.
+</Ojo>
+
+<Resumen>
+  - La clasificación **cambia** con el negocio.
+  - **Soporte → núcleo:** más modelo y mejores personas.
+  - **Núcleo → genérico:** simplificar o reemplazar.
+  - Se registra en un **ADR**.
+</Resumen>

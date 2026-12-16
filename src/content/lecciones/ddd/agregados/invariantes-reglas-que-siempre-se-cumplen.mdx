@@ -1,0 +1,87 @@
+---
+minutos: 5
+resumen: "Una invariante es una regla que debe cumplirse siempre, después de cada cambio: el total es la suma de las líneas más el envío menos el descuento; un pedido tiene al menos una línea; el descuento no supera el subtotal. Los agregados existen para protegerlas."
+autoria: vernon-agregados
+preguntas:
+  - pregunta: "¿Qué es una invariante?"
+    opciones:
+      - texto: "Una regla que debe cumplirse siempre, después de cualquier cambio."
+        bien: true
+      - texto: "Una variable constante."
+      - texto: "Una prueba unitaria."
+    explica: "No puede haber un momento visible en que no se cumpla."
+  - pregunta: "¿Cuál de estas es una invariante del Pedido?"
+    opciones:
+      - texto: "El descuento nunca supera el subtotal."
+        bien: true
+      - texto: "El restaurante tiene buena puntuación."
+      - texto: "El repartidor llega en 30 minutos."
+    explica: "Las otras no dependen solo del pedido o no son reglas que deban cumplirse siempre."
+  - pregunta: "¿Qué dice Vernon sobre las invariantes y las fronteras?"
+    opciones:
+      - texto: "Que hay que modelar las invariantes verdaderas dentro de fronteras de consistencia."
+        bien: true
+      - texto: "Que no importan."
+      - texto: "Que van en la base."
+    explica: "Es su primera regla para diseñar agregados."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El pedido tiene `lineas`, `subtotal`, `descuento` y `total`. Un servicio agrega una línea y olvida recalcular el total. Otro aplica un descuento mayor que el subtotal. La base guarda un pedido con total negativo.
+
+## La idea
+
+Una **invariante** es una regla que se cumple **siempre**, después de cada cambio. Las del pedido:
+
+<Pizarra
+  titulo="Las invariantes del Pedido"
+  alto={300}
+  pista="Toca cada invariante."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 370, h: 110, forma: 'nota', nombre: 'Total consistente', lineas: ['total = subtotal + envío − descuento'], color: 'naranja', info: 'Nunca puede haber un pedido con un total que no cuadre.' },
+    { id: 'b', x: 410, y: 30, w: 370, h: 110, forma: 'nota', nombre: 'Al menos una línea', lineas: ['un pedido vacío no existe'], color: 'naranja', info: 'Quitar la última línea no está permitido: se cancela el pedido.' },
+    { id: 'c', x: 20, y: 160, w: 370, h: 110, forma: 'nota', nombre: 'Descuento acotado', lineas: ['descuento ≤ subtotal'], color: 'naranja', info: 'El total nunca puede ser negativo.' },
+    { id: 'd', x: 410, y: 160, w: 370, h: 110, forma: 'nota', nombre: 'Un solo restaurante', lineas: ['todas las líneas, del mismo'], color: 'naranja', info: 'Un pedido es para un restaurante; platos de otro son otro pedido.' },
+  ]}
+/>
+
+### Invariantes verdaderas
+
+Vaughn Vernon, en *Effective Aggregate Design* (2011), insiste en modelar las **invariantes verdaderas**: las que el negocio exige que se cumplan **en el mismo instante**. «El restaurante tiene stock del plato» no es una invariante del pedido: puede verificarse después y compensarse.
+
+## En el código
+
+```ts title="La invariante se comprueba en cada cambio"
+export class Pedido {
+  agregarLinea(plato: PlatoDisponible, cantidad: Cantidad) {
+    if (plato.restauranteId !== this.restauranteId) throw new PlatoDeOtroRestaurante(plato.platoId);
+    this.lineas.push(Linea.de(plato, cantidad));
+    this.asegurarInvariantes();
+  }
+  aplicarDescuento(d: Dinero) {
+    this.descuento = d;
+    this.asegurarInvariantes();
+  }
+  private asegurarInvariantes() {
+    if (this.lineas.length === 0) throw new PedidoSinLineas(this.id);
+    if (this.subtotal.esMenorQue(this.descuento)) throw new DescuentoInvalido(this.id);
+  }
+  get total() { return this.subtotal.mas(this.envio).menos(this.descuento); }   // calculado: no puede no cuadrar
+}
+```
+
+<Ojo>
+  - **Lo que se puede calcular, calcúlalo:** `total` como getter no puede quedar desactualizado.
+  - **No todas las reglas son invariantes.** Las que pueden cumplirse «un poco después» se resuelven fuera del agregado (lección 6).
+</Ojo>
+
+<Resumen>
+  - Una **invariante** se cumple **siempre**.
+  - El Pedido tiene **cuatro**: total, líneas, descuento, restaurante.
+  - Modela solo las **invariantes verdaderas** (Vernon).
+  - Lo calculable, **calcúlalo**.
+</Resumen>

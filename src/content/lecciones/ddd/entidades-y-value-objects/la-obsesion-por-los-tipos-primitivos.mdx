@@ -1,0 +1,81 @@
+---
+minutos: 5
+resumen: "La obsesión por los tipos primitivos es usar number y string para todo: montos, ids, cantidades, correos. El compilador no distingue un pedidoId de un clienteId, y las reglas se repiten. Los value objects la curan."
+preguntas:
+  - pregunta: "¿Qué es la obsesión por los tipos primitivos?"
+    opciones:
+      - texto: "Usar number y string para conceptos del dominio que tienen reglas propias."
+        bien: true
+      - texto: "Usar demasiadas clases."
+      - texto: "Usar TypeScript."
+    explica: "Es un olor de código conocido."
+  - pregunta: "¿Qué error permite pasar (clienteId, pedidoId) como dos string?"
+    opciones:
+      - texto: "Invertir el orden de los argumentos sin que el compilador lo note."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Un error de red."
+    explica: "Los dos son string."
+  - pregunta: "¿Hay que convertir todos los primitivos en value objects?"
+    opciones:
+      - texto: "No: solo los que tienen reglas o se confunden entre sí."
+        bien: true
+      - texto: "Sí, todos."
+      - texto: "Ninguno."
+    explica: "Un nombre de plato puede seguir siendo string."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+```ts title="Todo es number o string"
+function aplicarCupon(pedidoId: string, clienteId: string, codigo: string, subtotal: number, minimo: number) { … }
+
+aplicarCupon(clienteId, pedidoId, 'BIENVENIDA', 1000, 25);   // ¿clienteId primero? ¿subtotal en centavos o dólares?
+```
+
+El compilador acepta la llamada. El orden de los ids está invertido y el subtotal está en centavos mientras el mínimo está en dólares.
+
+## La idea
+
+Cuando un primitivo representa un **concepto con reglas** o se **confunde** con otro, conviene un tipo propio:
+
+<Pizarra
+  titulo="¿Primitivo o value object?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos datos conviene más convertir en un value object?', bien: '¡Bien! El monto tiene reglas (centavos, moneda, suma) y se confunde fácil.', mal: 'Puede seguir siendo un primitivo: no tiene reglas propias ni se confunde.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 60, w: 240, h: 170, nombre: 'subtotal: number', lineas: ['¿centavos o dólares?', 'se suma, se compara'], color: 'lima', correcta: true },
+    { id: 'b', x: 280, y: 60, w: 240, h: 170, nombre: 'nombreDelPlato: string', lineas: ['solo se muestra'], color: 'gris', correcta: false },
+    { id: 'c', x: 540, y: 60, w: 240, h: 170, nombre: 'notas: string', lineas: ['texto libre', 'del cliente'], color: 'gris', correcta: false },
+  ]}
+/>
+
+### Señales
+
+- El mismo **if de validación** aparece en varios lugares.
+- Dos parámetros del **mismo tipo** que se pueden invertir.
+- Comentarios como `// en centavos`.
+
+## En el código
+
+```ts title="Con tipos del dominio"
+function aplicarCupon(pedidoId: PedidoId, clienteId: ClienteId, codigo: CodigoDeCupon, subtotal: Dinero, minimo: Dinero) { … }
+
+aplicarCupon(clienteId, pedidoId, /* … */);
+//           ~~~~~~~~~  error: ClienteId no es asignable a PedidoId
+```
+
+<Ojo>
+  - **No conviertas todo:** un `string` para un texto libre está bien.
+  - **Los ids son el caso más rentable:** confundirlos causa errores graves y cuesta poco evitarlo (siguiente lección).
+</Ojo>
+
+<Resumen>
+  - Usar **primitivos** para conceptos con reglas causa errores.
+  - Señales: **validaciones repetidas**, **parámetros intercambiables**, comentarios de unidad.
+  - Convierte en value object solo lo que **tiene reglas o se confunde**.
+  - Los **ids** son el caso más rentable.
+</Resumen>

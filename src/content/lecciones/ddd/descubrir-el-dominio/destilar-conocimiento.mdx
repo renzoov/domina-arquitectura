@@ -1,0 +1,97 @@
+---
+minutos: 6
+resumen: "Destilar conocimiento es convertir conversaciones en un modelo. Se hace con preguntas abiertas, ejemplos concretos y escenarios con «dado, cuando, entonces» que los expertos pueden leer y corregir."
+preguntas:
+  - pregunta: "¿Qué tipo de pregunta revela más reglas?"
+    opciones:
+      - texto: "«¿Qué pasa si…?» sobre un caso concreto."
+        bien: true
+      - texto: "«¿El sistema debe ser rápido?»."
+      - texto: "«¿Qué base de datos prefieren?»."
+    explica: "Los casos límite sacan a la luz las reglas implícitas."
+  - pregunta: "¿Para qué sirve escribir escenarios con «dado, cuando, entonces»?"
+    opciones:
+      - texto: "Para que expertos y desarrolladores lean y corrijan la misma descripción de una regla."
+        bien: true
+      - texto: "Para generar código automáticamente."
+      - texto: "Para documentar la base de datos."
+    explica: "Son un puente entre la conversación y las pruebas."
+  - pregunta: "¿Qué haces cuando un experto dice «depende»?"
+    opciones:
+      - texto: "Preguntar de qué depende: ahí suele haber un concepto o una regla sin nombre."
+        bien: true
+      - texto: "Elegir una opción."
+      - texto: "Cambiar de tema."
+    explica: "«Depende» es la palabra más valiosa de una entrevista."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Hablas una hora con soporte al cliente. Sales con muchas notas y anécdotas, pero no sabes cómo convertirlas en un modelo. La información está; falta **destilarla**.
+
+## La idea
+
+Tres herramientas, de lo más abierto a lo más preciso:
+
+<Pizarra
+  titulo="De la conversación al modelo"
+  alto={280}
+  pista="Toca cada paso."
+  cajas={[
+    { id: 'p', x: 20, y: 70, w: 230, h: 140, forma: 'nota', nombre: 'Preguntas', lineas: ['¿qué pasa si…?', '¿de qué depende?', '¿cuándo no se puede?'], color: 'amarillo', info: 'Preguntas abiertas sobre casos concretos y límites.' },
+    { id: 'e', x: 285, y: 70, w: 230, h: 140, forma: 'nota', nombre: 'Ejemplos', lineas: ['el pedido del martes', 'que llegó frío', 'y se reembolsó a medias'], color: 'rosa', info: 'Historias reales con números y nombres.' },
+    { id: 's', x: 550, y: 70, w: 230, h: 140, forma: 'nota', nombre: 'Escenarios', lineas: ['dado… cuando…', 'entonces…'], color: 'lima', info: 'Una regla escrita de forma que el experto puede leerla y corregirla.' },
+  ]}
+  flechas={[{ de: 'p', a: 'e' }, { de: 'e', a: 's' }]}
+/>
+
+### «Depende»
+
+Cuando un experto responde «depende», hay una regla o un concepto escondido. «¿Se reembolsa todo?» «Depende de si la comanda ya estaba en cocina.» Ahí apareció **comanda en cocina**, que no estaba en tu vocabulario.
+
+### Escenarios que el experto puede leer
+
+```md title="docs/escenarios/cancelacion.md"
+## Cancelar antes de que entre a cocina
+Dado un pedido pagado cuya comanda todavía no entró a cocina
+Cuando el cliente lo cancela
+Entonces se reembolsa el total y se avisa al restaurante
+
+## Cancelar con la comanda en preparación
+Dado un pedido cuya comanda está en preparación
+Cuando el cliente intenta cancelarlo
+Entonces no se cancela y se le ofrece hablar con soporte
+```
+
+## En el código
+
+Cada escenario se convierte en una prueba con las mismas palabras:
+
+```ts title="pedido.cancelacion.test.ts"
+describe('cancelar un pedido', () => {
+  it('antes de que la comanda entre a cocina: reembolsa el total', () => {
+    const pedido = unPedido().pagado().construir();
+    pedido.cancelar('el cliente se arrepintió');
+    expect(pedido.reembolso).toEqual(pedido.total);
+  });
+  it('con la comanda en preparación: no se cancela', () => {
+    const pedido = unPedido().conComandaEnPreparacion().construir();
+    expect(() => pedido.cancelar('tarde')).toThrow(NoSePuedeCancelar);
+  });
+});
+```
+
+<Ojo>
+  - **No escribas escenarios solo para el caso feliz.** Los casos límite son los que tienen las reglas.
+  - **Haz que el experto corrija el texto,** no el código: lee los escenarios con él.
+</Ojo>
+
+<Resumen>
+  - **Preguntas** sobre casos concretos y límites.
+  - **Ejemplos** reales con números.
+  - **Escenarios** «dado, cuando, entonces» que el experto corrige.
+  - Cada escenario se vuelve **una prueba** con las mismas palabras.
+</Resumen>

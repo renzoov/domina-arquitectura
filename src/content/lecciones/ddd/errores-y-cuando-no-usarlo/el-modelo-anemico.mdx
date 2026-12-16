@@ -1,0 +1,86 @@
+---
+minutos: 5
+resumen: "Un modelo anémico tiene clases con nombres del dominio pero sin comportamiento: solo datos y getters. Las reglas viven en servicios. Fowler lo describió como antipatrón en 2003: tiene el costo de un modelo de dominio sin sus beneficios."
+autoria: fowler-anemico
+preguntas:
+  - pregunta: "¿Qué caracteriza a un modelo anémico?"
+    opciones:
+      - texto: "Clases del dominio con datos pero sin comportamiento; las reglas están en servicios."
+        bien: true
+      - texto: "Pocas clases."
+      - texto: "Que no usa base de datos."
+    explica: "Fowler lo llamó Anemic Domain Model."
+  - pregunta: "¿Por qué es un problema?"
+    opciones:
+      - texto: "Se paga el mapeo y las clases de un modelo de dominio, pero las reglas siguen dispersas como en un transaction script."
+        bien: true
+      - texto: "Porque es lento."
+      - texto: "No lo es."
+    explica: "Lo peor de los dos mundos."
+  - pregunta: "¿Cuándo un modelo simple sin comportamiento está bien?"
+    opciones:
+      - texto: "Cuando es un contexto de soporte y se eligió transaction script a propósito."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Siempre."
+    explica: "El problema es creer que tienes un modelo de dominio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+`Pedido` tiene veinte propiedades públicas y ningún método. `ServicioDePedidos` tiene `cancelar(pedido)`, `aplicarCupon(pedido)`, `calcularTotal(pedido)`. Cualquiera puede hacer `pedido.estado = 'entregado'` sin pasar por el servicio.
+
+## La idea
+
+Martin Fowler llamó **modelo anémico** (*Anemic Domain Model*, 2003) a esta forma: objetos con nombres del dominio pero **sin comportamiento**.
+
+<Pizarra
+  titulo="Anémico o con comportamiento"
+  alto={290}
+  vistas={[
+    { id: 'an', nombre: 'Anémico', texto: 'Los datos en el objeto; las reglas en un servicio. Nada impide saltarse las reglas.' },
+    { id: 'ri', nombre: 'Con comportamiento', texto: 'Datos y reglas juntos: la única forma de cancelar es <code>pedido.cancelar()</code>.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 20, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Pedido', lineas: ['estado (público)', 'lineas (público)', 'total (público)'], color: 'mal', vistas: ['an'] },
+    { id: 's', x: 440, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'ServicioDePedidos', lineas: ['cancelar(pedido)', 'aplicarCupon(pedido)', 'calcularTotal(pedido)'], color: 'gris', vistas: ['an'] },
+    { id: 'r', x: 200, y: 50, w: 400, h: 190, forma: 'nota', nombre: 'Pedido', lineas: ['cancelar(motivo)', 'aplicarCupon(codigo, descuento)', 'get total', '(estado privado)'], color: 'ok', vistas: ['ri'] },
+  ]}
+  flechas={[{ de: 's', a: 'p', vistas: ['an'] }]}
+/>
+
+### Anémico a propósito
+
+Un contexto de soporte con transaction scripts **no** es un modelo anémico: es una elección consciente. El problema es tener **la ceremonia** de un modelo de dominio (entidades, repositorios, mapeos) **sin** las reglas dentro.
+
+## En el código
+
+```ts title="Mover la regla al objeto"
+// antes: en el servicio
+cancelar(pedido: Pedido) {
+  if (pedido.estado === 'en_cocina') throw new Error('no');
+  pedido.estado = 'cancelado';
+}
+
+// después: en el agregado, con el estado protegido
+class Pedido {
+  #estado: EstadoDelPedido;
+  cancelar(motivo: string, ahora: Date) { /* regla + transición + evento */ }
+  get estado() { return this.#estado; }
+}
+```
+
+<Ojo>
+  - **Muchos «servicios de dominio»** con nombres de verbos sobre una entidad son la señal más clara.
+  - **Mueve una regla a la vez**, con pruebas, empezando por las que más se repiten.
+</Ojo>
+
+<Resumen>
+  - **Modelo anémico:** datos sin comportamiento (Fowler, 2003).
+  - Tiene el **costo** de un modelo de dominio sin sus **beneficios**.
+  - Un transaction script **elegido** no es anémico.
+  - Se corrige **moviendo reglas** al objeto.
+</Resumen>

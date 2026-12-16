@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Los expertos del dominio son quienes conocen el negocio por hacerlo: la persona que atiende a los restaurantes, la que resuelve reclamos, el repartidor. No siempre son quienes piden el software. Sin hablar con ellos, el modelo es una suposición."
+preguntas:
+  - pregunta: "¿Quién es un experto del dominio?"
+    opciones:
+      - texto: "Alguien que conoce el negocio por practicarlo, aunque no sepa nada de software."
+        bien: true
+      - texto: "El arquitecto de software."
+      - texto: "Solo el gerente que paga el proyecto."
+    explica: "El conocimiento está en quien hace el trabajo."
+  - pregunta: "¿Por qué no basta con hablar con quien pide el software?"
+    opciones:
+      - texto: "Porque suele conocer el negocio a alto nivel y no los casos raros que aparecen en el día a día."
+        bien: true
+      - texto: "Porque miente."
+      - texto: "Porque no sabe programar."
+    explica: "Las reglas interesantes viven en los casos raros."
+  - pregunta: "¿Qué haces si dos expertos dicen cosas contradictorias?"
+    opciones:
+      - texto: "Explorar la contradicción: muchas veces revela dos contextos con significados distintos."
+        bien: true
+      - texto: "Elegir al de mayor cargo."
+      - texto: "Ignorarlos a los dos."
+    explica: "Las contradicciones son una pista de fronteras (sección 5)."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El gerente pide «un sistema de pedidos». Lo construyes según su descripción. Al lanzar, la persona que atiende a los restaurantes dice: «¿Y los pedidos programados? ¿Y cuando el restaurante se queda sin un plato?». Nadie se lo había preguntado.
+
+## La idea
+
+El conocimiento del negocio está repartido entre personas que **lo practican**. Para el sistema de pedidos:
+
+<Pizarra
+  titulo="¿Con quién hablar en el sistema de pedidos?"
+  alto={320}
+  pista="Toca cada persona."
+  cajas={[
+    { id: 'a', x: 30, y: 30, w: 130, h: 120, forma: 'persona', nombre: 'Atención a restaurantes', color: 'azul', info: 'Conoce horarios, platos agotados y por qué un restaurante rechaza pedidos.' },
+    { id: 'b', x: 230, y: 30, w: 130, h: 120, forma: 'persona', nombre: 'Soporte al cliente', color: 'rosa', info: 'Conoce los reclamos: cancelaciones tardías, reembolsos, cupones que no aplicaron.' },
+    { id: 'c', x: 430, y: 30, w: 130, h: 120, forma: 'persona', nombre: 'Jefe de cocina', color: 'naranja', info: 'Sabe cuándo una comanda ya no se puede detener y cuánto tarda cada plato.' },
+    { id: 'd', x: 630, y: 30, w: 130, h: 120, forma: 'persona', nombre: 'Repartidor', color: 'amarillo', info: 'Sabe qué pasa cuando la dirección está mal o el cliente no responde.' },
+    { id: 'e', x: 200, y: 200, w: 400, h: 90, forma: 'nota', nombre: 'Quien pide el software', lineas: ['conoce el objetivo, no siempre los casos raros'], color: 'gris', info: 'Importante para el porqué; insuficiente para las reglas.' },
+  ]}
+/>
+
+### Cómo trabajar con ellos
+
+- **En su idioma:** pide ejemplos concretos («cuéntame el último pedido que salió mal»), no abstracciones.
+- **Con frecuencia:** el modelo mejora en cada conversación, no en una reunión inicial.
+- **Mostrando lo que entendiste:** un dibujo o un escenario que puedan corregir.
+
+## En el código
+
+Lo que aprendes con los expertos se guarda donde todos lo vean: en las pruebas.
+
+```ts title="Una regla contada por el jefe de cocina"
+it('no se puede cancelar un pedido cuya comanda ya empezó a prepararse', () => {
+  const pedido = unPedido().conComandaEnPreparacion().construir();
+  expect(() => pedido.cancelar('el cliente se arrepintió')).toThrow(NoSePuedeCancelar);
+});
+```
+
+<Ojo>
+  - **No delegues las conversaciones** a una sola persona «de producto» que luego traduce: vuelves a la traducción.
+  - **Respeta su tiempo:** sesiones cortas con preguntas preparadas rinden más que reuniones largas.
+</Ojo>
+
+<Resumen>
+  - Los expertos del dominio **practican** el negocio.
+  - No siempre son **quienes piden** el software.
+  - Trabaja con **ejemplos concretos** y con frecuencia.
+  - Las **contradicciones** entre expertos son pistas valiosas.
+</Resumen>

@@ -1,0 +1,91 @@
+---
+minutos: 6
+resumen: "Después del taller tienes notas, historias y escenarios. Para pasar al modelo agrupas eventos alrededor de quien decide, encuentras las reglas que protege cada grupo y les das nombres del lenguaje. El primer modelo es un borrador que se refina con el código."
+preguntas:
+  - pregunta: "¿Alrededor de qué se agrupan los eventos para encontrar el modelo?"
+    opciones:
+      - texto: "Alrededor de quien decide si el comando se acepta (el futuro agregado)."
+        bien: true
+      - texto: "Alrededor de las tablas."
+      - texto: "Por orden alfabético."
+    explica: "Los eventos que decide el mismo objeto forman un grupo."
+  - pregunta: "¿Qué hacer con los puntos calientes?"
+    opciones:
+      - texto: "Convertirlos en preguntas para los expertos o en reglas explícitas del modelo."
+        bien: true
+      - texto: "Ignorarlos."
+      - texto: "Borrarlos."
+    explica: "Son reglas por decidir."
+  - pregunta: "¿El primer modelo es el definitivo?"
+    opciones:
+      - texto: "No: es un borrador que mejora al escribir código y hablar con los expertos."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo si lo aprueba el gerente."
+    explica: "Evans habla de refactorizar hacia un conocimiento más profundo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El taller fue un éxito: una pared llena de notas. Una semana después, nadie sabe qué hacer con ellas. Las fotos quedan en una carpeta compartida y el código se escribe como siempre.
+
+## La idea
+
+Cuatro pasos para pasar de la pared al modelo:
+
+<Recorrido
+  titulo="De las notas al modelo"
+  cajas={[
+    { id: 'n', nombre: 'Notas', color: 'naranja', sub: 'eventos y comandos' },
+    { id: 'g', nombre: 'Grupos', color: 'amarillo', sub: 'quién decide' },
+    { id: 'r', nombre: 'Reglas', color: 'rosa', sub: 'qué protege' },
+    { id: 'm', nombre: 'Modelo', color: 'lima', sub: 'borrador' },
+  ]}
+  pasos={[
+    { en: 'n', marca: 'foto', texto: 'Pasa la pared a texto: eventos, comandos y puntos calientes.' },
+    { en: 'g', marca: 'agrupa', texto: 'Agrupa los eventos según quién decide: Pedido, Comanda, Reembolso.' },
+    { en: 'r', marca: 'reglas', texto: 'Para cada grupo, escribe las reglas que protege: horario, mínimo, cancelación.' },
+    { en: 'm', marca: 'código', texto: 'Escribe un primer modelo con esos nombres y pruebas con los escenarios.' },
+  ]}
+/>
+
+### Un borrador
+
+El primer modelo **va a estar mal** en algo. Está bien: escribir el código revela preguntas que la pared no mostró. Vuelve con ellas a los expertos.
+
+## En el código
+
+```md title="docs/modelo/pedidos-borrador.md"
+## Pedido (decide: realizar, aceptar, rechazar, cancelar)
+Reglas:
+- Solo se realiza si el restaurante está abierto y supera el mínimo.
+- Solo se cancela si la comanda no entró en preparación.
+- ¿Punto caliente? Rechazo después del pago: ¿reembolso automático o soporte?
+
+## Comanda (decide: empezar preparación, marcar lista) → contexto Cocina
+## Reembolso (decide: emitir, confirmar) → contexto Pagos
+```
+
+```ts title="El primer esqueleto"
+export class Pedido {
+  static realizar(datos: DatosParaRealizar): Pedido { /* horario y mínimo */ }
+  aceptar() { /* … */ }
+  rechazar(motivo: MotivoDeRechazo) { /* … */ }
+  cancelar(motivo: string) { /* solo si la comanda no está en preparación */ }
+}
+```
+
+<Ojo>
+  - **Los grupos que pertenecen a otras áreas** (Comanda, Reembolso) son pistas de otros contextos, no clases de tu modelo.
+  - **No esperes a tener el modelo perfecto** para empezar a programar.
+</Ojo>
+
+<Resumen>
+  - Pasa la pared a **texto**.
+  - Agrupa los eventos por **quién decide**.
+  - Escribe las **reglas** de cada grupo.
+  - El primer modelo es un **borrador** que se refina.
+</Resumen>

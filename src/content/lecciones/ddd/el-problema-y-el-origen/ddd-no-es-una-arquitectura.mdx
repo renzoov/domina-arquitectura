@@ -1,0 +1,77 @@
+---
+minutos: 5
+resumen: "DDD no dice cómo organizar las carpetas ni hacia dónde apuntan las dependencias. Es una forma de entender y modelar el dominio. Por eso combina con Clean, Hexagonal, Onion o Vertical Slice: ellas dan la estructura, DDD da el modelo."
+preguntas:
+  - pregunta: "¿Qué tipo de cosa es DDD?"
+    opciones:
+      - texto: "Un enfoque para entender, dividir y modelar el dominio, no una arquitectura de carpetas."
+        bien: true
+      - texto: "Una arquitectura en capas."
+      - texto: "Un framework."
+    explica: "No prescribe capas ni carpetas."
+  - pregunta: "¿Con qué arquitecturas combina DDD?"
+    opciones:
+      - texto: "Con cualquiera que proteja el dominio o lo deje crecer: Clean, Hexagonal, Onion, Vertical Slice."
+        bien: true
+      - texto: "Solo con microservicios."
+      - texto: "Con ninguna."
+    explica: "Ellas dan la estructura; DDD, el modelo."
+  - pregunta: "En el libro azul aparece una «arquitectura en capas». ¿Es obligatoria?"
+    opciones:
+      - texto: "No: Evans la usa para aislar el dominio; hoy suele reemplazarse por Clean, Hexagonal u Onion."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo en Java."
+    explica: "La idea importante es aislar el dominio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import TresArquitecturas from '../../../../components/diagramas/TresArquitecturas.astro';
+
+## El problema
+
+«¿Usamos Clean o DDD?» es una pregunta que se escucha mucho. Está mal planteada: es como preguntar «¿usamos planos o arquitectura?». Responden cosas distintas.
+
+## La idea
+
+DDD responde **qué** modelar y **cómo dividir**. Las arquitecturas responden **dónde** poner el código y **hacia dónde** apuntan las dependencias:
+
+<TresArquitecturas titulo="Las arquitecturas dan el lugar; DDD llena el centro" />
+
+| Pregunta | Quién responde |
+| --- | --- |
+| ¿Qué reglas tiene el negocio y cómo se llaman? | DDD |
+| ¿Cómo divido el sistema en partes con su propio modelo? | DDD (estratégico) |
+| ¿Dónde vive el dominio y quién depende de quién? | Clean, Hexagonal, Onion |
+| ¿Organizo por capas o por funcionalidad? | N-capas, Vertical Slice |
+
+### La «arquitectura en capas» del libro
+
+El libro azul incluye una arquitectura en capas (interfaz, aplicación, dominio, infraestructura) para **aislar el dominio**. Lo importante es el aislamiento; hoy suele lograrse con Clean, Hexagonal u Onion, que viste en las rutas anteriores.
+
+## En el código
+
+El agregado `Pedido` de este tema puede vivir en cualquiera de las cinco formas:
+
+```arbol title="El mismo modelo de DDD, dos arquitecturas"
+# Con Onion
+packages/nucleo/src/dominio/modelo/pedido.ts
+
+# Con Vertical Slice
+api/src/contextos/pedidos/dominio/pedido.ts
+api/src/contextos/pedidos/funcionalidades/realizar-pedido/
+```
+
+En este tema usaremos **contextos por fuera, rebanadas dentro de cada contexto y un dominio puro**: lo que viste al final de Vertical Slice.
+
+<Ojo>
+  - **No digas «arquitectura DDD»** cuando quieras decir «Onion con agregados». Separa las dos decisiones.
+  - **DDD no exige una arquitectura sofisticada:** un contexto de soporte puede ser un CRUD simple.
+</Ojo>
+
+<Resumen>
+  - DDD **no es una arquitectura**: es una forma de entender y modelar el dominio.
+  - Las arquitecturas dan **la estructura**; DDD, **el modelo**.
+  - Combina con **Clean, Hexagonal, Onion y Vertical Slice**.
+  - En este tema: **contextos + rebanadas + dominio puro**.
+</Resumen>

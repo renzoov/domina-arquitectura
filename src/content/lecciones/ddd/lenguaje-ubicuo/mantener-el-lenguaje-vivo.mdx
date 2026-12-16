@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "El lenguaje cambia cuando cambia el entendimiento del negocio. Mantenerlo vivo es renombrar en el código cuando cambia una palabra, revisar el glosario en cada cambio importante y escuchar cuando los expertos usan una palabra nueva."
+preguntas:
+  - pregunta: "¿Qué haces cuando los expertos empiezan a usar una palabra nueva para algo que ya existe?"
+    opciones:
+      - texto: "Discutirlo y, si es mejor, renombrar en el código, el glosario y las pruebas."
+        bien: true
+      - texto: "Ignorarla."
+      - texto: "Agregar un alias en el código."
+    explica: "Si el código no sigue al lenguaje, vuelve la traducción."
+  - pregunta: "¿Por qué renombrar es barato hoy?"
+    opciones:
+      - texto: "Porque los editores y TypeScript renombran de forma segura en todo el proyecto."
+        bien: true
+      - texto: "No es barato."
+      - texto: "Porque nadie usa el código."
+    explica: "El costo real es no hacerlo."
+  - pregunta: "¿Cuándo revisar el glosario?"
+    opciones:
+      - texto: "En cada cambio importante del modelo y en las revisiones de código que tocan el dominio."
+        bien: true
+      - texto: "Una vez al año."
+      - texto: "Nunca."
+    explica: "Un glosario viejo confunde más que no tener ninguno."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Hace un año, el negocio decía «pedido programado». Ahora dice «reserva», porque descubrió que tiene reglas distintas. El código sigue con `esProgramado`, el glosario dice «programado» y las personas nuevas no entienden por qué todos hablan de reservas.
+
+## La idea
+
+El lenguaje **evoluciona**. Mantenerlo vivo es un hábito, no un proyecto:
+
+<Pizarra
+  titulo="Hábitos para mantener el lenguaje vivo"
+  alto={280}
+  pista="Toca cada hábito."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Escuchar', lineas: ['anota palabras nuevas', 'en las reuniones'], color: 'amarillo', info: 'Cuando un experto usa una palabra que no está en el código, pregunta qué significa.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Renombrar', lineas: ['código, glosario', 'y pruebas a la vez'], color: 'naranja', info: 'Renombrar con el editor es seguro y barato. Hazlo en un commit propio.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Revisar', lineas: ['el glosario en cada', 'cambio del modelo'], color: 'lima', info: 'Si un PR cambia el dominio y no toca el glosario, pregunta por qué.' },
+  ]}
+/>
+
+### Cuando una palabra se divide
+
+A veces una palabra se **divide**: «programado» resulta ser dos cosas, «reserva» (con anticipo) y «pedido para más tarde» (sin anticipo). Es una señal de que el modelo se volvió **más profundo**: dos conceptos con reglas propias en vez de un booleano.
+
+## En el código
+
+```bash title="Un renombre en su propio commit"
+git commit -m "Renombra PedidoProgramado a Reserva según el glosario
+
+El negocio distingue reserva (con anticipo) de pedido para más tarde.
+Ver docs/decisiones/0034-reservas.md"
+```
+
+```ts title="Antes y después de dividir el concepto"
+// antes
+class Pedido { esProgramado: boolean; horaProgramada?: Date }
+
+// después
+class Pedido { entregarA?: Date }                       // pedido para más tarde
+class Reserva { anticipo: Dinero; para: Date; confirmar() {} }   // concepto nuevo
+```
+
+<Ojo>
+  - **No agregues alias** («programado o reserva») para evitar el renombre: el código queda con dos idiomas.
+  - **Las APIs públicas** son la excepción: ahí el cambio se versiona (lo verás con el lenguaje publicado, sección 6).
+</Ojo>
+
+<Resumen>
+  - El lenguaje **evoluciona** con el entendimiento.
+  - **Escucha**, **renombra** y **revisa** el glosario.
+  - Una palabra que se **divide** es un modelo más profundo.
+  - Las **APIs públicas** se versionan en vez de renombrarse.
+</Resumen>

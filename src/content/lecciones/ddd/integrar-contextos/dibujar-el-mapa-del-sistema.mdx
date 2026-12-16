@@ -1,0 +1,82 @@
+---
+minutos: 6
+resumen: "Juntas todo en el mapa final del sistema de pedidos: seis contextos, dos servicios externos y una relación con su patrón en cada línea. Lo usas para decidir dónde poner una ACL, qué contratos versionar y qué equipo coordina con cuál."
+preguntas:
+  - pregunta: "¿Para qué sirve el mapa terminado?"
+    opciones:
+      - texto: "Para decidir integraciones, contratos y coordinación entre equipos."
+        bien: true
+      - texto: "Para decorar la wiki."
+      - texto: "Para generar código."
+    explica: "Es una herramienta de decisión."
+  - pregunta: "¿Qué relación del mapa es la más arriesgada?"
+    opciones:
+      - texto: "La que tiene un contexto río abajo sin protección frente a un cambio externo frecuente."
+        bien: true
+      - texto: "Todas iguales."
+      - texto: "Ninguna."
+    explica: "Ahí suele hacer falta una ACL."
+  - pregunta: "¿Cada cuánto se actualiza?"
+    opciones:
+      - texto: "Cada vez que cambia una relación, en el mismo PR."
+        bien: true
+      - texto: "Una vez."
+      - texto: "Cada año."
+    explica: "Un mapa viejo engaña."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Conoces todos los patrones. Falta juntarlos en un solo dibujo útil y saber leerlo para tomar decisiones.
+
+## La idea
+
+El mapa completo. Toca cada relación para repasar su patrón:
+
+<MapaDeContextos titulo="El mapa de contextos del sistema de pedidos" />
+
+### Cómo leerlo
+
+| Pregunta | Dónde mirar |
+| --- | --- |
+| ¿Qué contrato no podemos romper? | Las líneas **OHS/PL** que salen de Pedidos |
+| ¿Dónde nos protegemos de terceros? | **ACL** en Pagos |
+| ¿Qué equipos deben hablar seguido? | **Socios** (Pedidos–Pagos) y **SK** (Menú–Cocina) |
+| ¿Dónde aceptamos depender de un externo? | **CF** en Reparto |
+| ¿Quién negocia con quién? | **C/S** (Menú provee a Pedidos) |
+
+### Decisiones que salen del mapa
+
+- **Pedidos** debe versionar `PedidoAceptado`: tres contextos dependen de él.
+- Si **Reparto** pasa a núcleo, el conformismo con Mapas se vuelve riesgoso: planificar una ACL.
+- **Menú** debe incluir a Pedidos en su planificación: es su cliente.
+
+## En el código
+
+El mapa también se comprueba: cada línea tiene un punto de integración permitido.
+
+```js title=".dependency-cruiser.cjs (las relaciones del mapa)"
+// Solo publico.ts y eventos.ts cruzan fronteras
+{ name: 'solo-por-el-contrato', severity: 'error',
+  from: { path: '^api/src/contextos/([^/]+)/' },
+  to: { path: '^api/src/contextos/(?!$1/)[^/]+/(?!(publico|eventos)\\.ts$)' } },
+// Ningún tipo de la pasarela fuera de la ACL
+{ name: 'pasarela-solo-en-acl', severity: 'error',
+  from: { pathNot: '^api/src/contextos/pagos/anticorrupcion/' },
+  to: { path: 'node_modules/@proveedor/pagos' } },
+```
+
+<Ojo>
+  - **Actualiza el mapa en el mismo PR** que cambia una relación.
+  - **Un mapa por sistema, no por equipo:** su valor está en ver las relaciones entre todos.
+</Ojo>
+
+<Resumen>
+  - El mapa junta **contextos, externos y patrones**.
+  - Se usa para decidir **contratos, protecciones y coordinación**.
+  - Las relaciones se **comprueban** con reglas automáticas.
+  - Se actualiza **con cada cambio** de relación.
+</Resumen>

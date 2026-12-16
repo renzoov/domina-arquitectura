@@ -1,0 +1,81 @@
+---
+minutos: 6
+resumen: "Las fronteras se encuentran escuchando: donde cambia el significado de una palabra, donde cambian los expertos, donde un proceso pasa a otra área y donde los datos tienen dueños distintos. Event Storming las muestra como grupos en la pared."
+preguntas:
+  - pregunta: "¿Cuál es la pista más fuerte de una frontera?"
+    opciones:
+      - texto: "Que una misma palabra cambie de significado."
+        bien: true
+      - texto: "Que haya muchas tablas."
+      - texto: "Que un archivo sea largo."
+    explica: "El lenguaje marca dónde termina un modelo."
+  - pregunta: "¿Qué otra pista hay?"
+    opciones:
+      - texto: "Que cambien los expertos que saben del tema."
+        bien: true
+      - texto: "Que cambie el lenguaje de programación."
+      - texto: "Que cambie el color del diagrama."
+    explica: "Cada grupo de expertos suele tener su contexto."
+  - pregunta: "¿Las fronteras salen perfectas a la primera?"
+    opciones:
+      - texto: "No: se ajustan con el tiempo; mover una frontera dentro de un monolito es barato."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo con microservicios."
+    explica: "Por eso conviene empezar con módulos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Sabes que necesitas contextos, pero ¿dónde trazar las líneas? Si las trazas por tablas o por pantallas, terminas con contextos que se llaman entre sí todo el tiempo.
+
+## La idea
+
+Cuatro pistas para encontrar fronteras. Toca cada una:
+
+<Pizarra
+  titulo="Pistas de una frontera"
+  alto={300}
+  pista="Toca cada pista."
+  cajas={[
+    { id: 'a', x: 20, y: 20, w: 370, h: 120, nombre: 'Cambia el significado', sub: '«pedido» en cocina ≠ en pagos', color: 'amarillo', grueso: true, info: 'La pista más fuerte: si una palabra significa otra cosa, estás en otro modelo.' },
+    { id: 'b', x: 410, y: 20, w: 370, h: 120, nombre: 'Cambian los expertos', sub: 'jefe de cocina, soporte, repartidores', color: 'rosa', info: 'Cada grupo de expertos tiende a tener su propio lenguaje y sus reglas.' },
+    { id: 'c', x: 20, y: 160, w: 370, h: 120, nombre: 'El proceso cambia de manos', sub: '«pedido aceptado» → cocina', color: 'azul', info: 'Donde un proceso pasa de un área a otra, suele haber una frontera y un evento.' },
+    { id: 'd', x: 410, y: 160, w: 370, h: 120, nombre: 'Los datos tienen otro dueño', sub: '¿quién decide este campo?', color: 'lima', info: 'Si un campo lo decide otra área (estado del pago), ese campo es de otro contexto.' },
+  ]}
+/>
+
+### En la pared de Event Storming
+
+Después del taller, traza líneas verticales donde los eventos **cambian de dueño**: entre «Pedido aceptado» (Pedidos) y «Comanda lista» (Cocina) hay una frontera. Los eventos que cruzan la línea serán **eventos de integración**.
+
+### Empieza con fronteras gruesas
+
+Mejor pocos contextos grandes que muchos pequeños. Dividir un contexto que creció es más fácil que unir dos que se llaman todo el tiempo.
+
+## En el código
+
+Una prueba para una frontera candidata: ¿cuántas llamadas cruzan la línea por cada petición?
+
+```md title="Evaluar una frontera"
+Candidata: separar Cupones de Pedidos.
+- ¿Cambia el significado de alguna palabra? No: «cupón» es igual en los dos.
+- ¿Cambian los expertos? No: los mismos de marketing y pedidos.
+- Realizar un pedido necesitaría preguntar a Cupones en cada petición.
+→ Decisión: Cupones sigue dentro de Pedidos.
+```
+
+<Ojo>
+  - **No traces fronteras por tablas** ni por capas técnicas: salen contextos que no se entienden solos.
+  - **Una frontera que obliga a muchas llamadas** en cada petición probablemente está mal puesta.
+</Ojo>
+
+<Resumen>
+  - Pista principal: **cambia el significado** de una palabra.
+  - También: cambian los **expertos**, el **proceso** o el **dueño** de los datos.
+  - En Event Storming: donde los eventos **cambian de dueño**.
+  - Empieza con **pocas fronteras gruesas**.
+</Resumen>

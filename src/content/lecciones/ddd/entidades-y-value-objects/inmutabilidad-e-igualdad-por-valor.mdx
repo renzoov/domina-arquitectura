@@ -1,0 +1,93 @@
+---
+minutos: 5
+resumen: "Un value object no cambia: sumar dinero devuelve un Dinero nuevo. Así se puede compartir sin miedo y comparar por valor. Dos Dinero con los mismos centavos y moneda son iguales, aunque sean objetos distintos en memoria."
+autoria: evans-value-object
+preguntas:
+  - pregunta: "¿Qué devuelve total.mas(envio)?"
+    opciones:
+      - texto: "Un Dinero nuevo; total no cambia."
+        bien: true
+      - texto: "Modifica total."
+      - texto: "Nada."
+    explica: "Las operaciones de un value object no tienen efectos sobre él."
+  - pregunta: "¿Por qué la inmutabilidad evita errores?"
+    opciones:
+      - texto: "Porque un valor compartido no puede cambiar por sorpresa desde otro lugar."
+        bien: true
+      - texto: "Porque es más rápida."
+      - texto: "No evita errores."
+    explica: "Si dos pedidos comparten el mismo mínimo, ninguno puede alterarlo."
+  - pregunta: "¿Por qué === no sirve para comparar dos Dinero?"
+    opciones:
+      - texto: "Porque compara referencias en memoria, no valores."
+        bien: true
+      - texto: "Sí sirve."
+      - texto: "Porque es lento."
+    explica: "Hace falta esIgualA()."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+`const total = pedido.subtotal; total.agregar(envio);` Ahora el subtotal del pedido también cambió, porque era el mismo objeto. El error aparece días después, en un reporte con totales imposibles.
+
+## La idea
+
+Los value objects son **inmutables** y se comparan **por valor**:
+
+<Pizarra
+  titulo="Mutable o inmutable"
+  alto={290}
+  vistas={[
+    { id: 'mut', nombre: 'Mutable', texto: 'Dos variables apuntan al mismo objeto: cambiar una cambia la otra.' },
+    { id: 'inm', nombre: 'Inmutable', texto: 'Sumar devuelve un objeto nuevo: el original queda intacto.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 40, y: 40, w: 180, h: 60, nombre: 'subtotal', color: 'azul' },
+    { id: 'b', x: 40, y: 190, w: 180, h: 60, nombre: 'total', color: 'azul' },
+    { id: 'o', x: 340, y: 110, w: 220, h: 80, nombre: 'US$ 27.00', sub: '¡cambió!', color: 'mal', vistas: ['mut'] },
+    { id: 'o1', x: 340, y: 30, w: 220, h: 80, nombre: 'US$ 25.00', sub: 'intacto', color: 'lima', vistas: ['inm'] },
+    { id: 'o2', x: 340, y: 180, w: 220, h: 80, nombre: 'US$ 27.00', sub: 'nuevo', color: 'lima', vistas: ['inm'] },
+  ]}
+  flechas={[
+    { de: 'a', a: 'o', vistas: ['mut'] }, { de: 'b', a: 'o', vistas: ['mut'] },
+    { de: 'a', a: 'o1', vistas: ['inm'] }, { de: 'b', a: 'o2', vistas: ['inm'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="Inmutable en TypeScript"
+export class Dinero {
+  private constructor(readonly centavos: number, readonly moneda: 'USD' = 'USD') {
+    Object.freeze(this);                   // ni siquiera con un cast se puede cambiar
+  }
+  mas(o: Dinero) { return new Dinero(this.centavos + o.centavos); }   // nuevo objeto
+  esIgualA(o: Dinero) { return this.centavos === o.centavos && this.moneda === o.moneda; }
+}
+
+const a = Dinero.dolares(10);
+const b = Dinero.centavos(1_000);
+a === b;          // false: objetos distintos
+a.esIgualA(b);    // true: mismo valor
+```
+
+```ts title="En las pruebas"
+expect(pedido.total.esIgualA(Dinero.dolares(27))).toBe(true);
+// o con un comparador propio:
+expect(pedido.total).toEqual(Dinero.dolares(27));   // toEqual compara propiedades
+```
+
+<Ojo>
+  - **`readonly` solo protege en compilación;** `Object.freeze` también en ejecución.
+  - **No agregues setters** «por comodidad»: rompen todo lo que asume inmutabilidad.
+</Ojo>
+
+<Resumen>
+  - Los value objects son **inmutables**.
+  - Las operaciones devuelven **objetos nuevos**.
+  - Se comparan **por valor** con `esIgualA()`.
+  - Se pueden **compartir** sin miedo.
+</Resumen>

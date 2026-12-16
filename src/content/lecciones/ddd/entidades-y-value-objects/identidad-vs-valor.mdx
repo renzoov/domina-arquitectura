@@ -1,0 +1,81 @@
+---
+minutos: 5
+resumen: "Algunas cosas importan por quiénes son: un pedido sigue siendo el mismo aunque cambie todo. Otras importan por lo que valen: dos billetes de US$ 10 son intercambiables. Esa diferencia separa entidades de value objects."
+preguntas:
+  - pregunta: "¿Qué define a una entidad?"
+    opciones:
+      - texto: "Su identidad, que se mantiene aunque cambien sus atributos."
+        bien: true
+      - texto: "Que tiene muchos atributos."
+      - texto: "Que está en una tabla."
+    explica: "Un pedido cambia de estado y sigue siendo el mismo pedido."
+  - pregunta: "¿Qué define a un value object?"
+    opciones:
+      - texto: "Sus atributos: dos con los mismos valores son iguales e intercambiables."
+        bien: true
+      - texto: "Su id."
+      - texto: "Que es pequeño."
+    explica: "US$ 10 es US$ 10."
+  - pregunta: "¿Una dirección de entrega es entidad o value object?"
+    opciones:
+      - texto: "Value object en Pedidos: si cambia, se reemplaza por otra."
+        bien: true
+      - texto: "Entidad siempre."
+      - texto: "Ninguno."
+    explica: "En otro contexto (un registro de direcciones del cliente) podría ser entidad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Todo en el código parece un objeto con un id. El `Dinero` tiene id, la `Direccion` tiene id, la `Cantidad` tiene id. Comparar dos montos exige comparar ids que no significan nada, y las tablas se llenan de filas para valores.
+
+## La idea
+
+Dos preguntas separan dos tipos de objeto: **¿importa quién es?** o **¿importa cuánto vale?**
+
+<Pizarra
+  titulo="¿Identidad o valor?"
+  alto={290}
+  vistas={[
+    { id: 'ent', nombre: 'Entidad', texto: 'Importa <strong>quién es</strong>: sigue siendo el mismo aunque cambien sus datos.' },
+    { id: 'vo', nombre: 'Value object', texto: 'Importa <strong>cuánto vale</strong>: dos iguales son intercambiables.' },
+  ]}
+  cajas={[
+    { id: 'p1', x: 40, y: 50, w: 280, h: 90, nombre: 'Pedido p-7', sub: 'pendiente, US$ 25', color: 'naranja', vistas: ['ent'] },
+    { id: 'p2', x: 480, y: 50, w: 280, h: 90, nombre: 'Pedido p-7', sub: 'entregado, US$ 22', color: 'naranja', vistas: ['ent'] },
+    { id: 'n1', x: 200, y: 180, w: 400, h: 70, forma: 'nota', nombre: 'el mismo pedido', lineas: ['cambió todo menos su identidad'], color: 'amarillo', vistas: ['ent'] },
+    { id: 'd1', x: 40, y: 50, w: 280, h: 90, nombre: 'US$ 10.00', sub: 'Dinero', color: 'lima', vistas: ['vo'] },
+    { id: 'd2', x: 480, y: 50, w: 280, h: 90, nombre: 'US$ 10.00', sub: 'Dinero', color: 'lima', vistas: ['vo'] },
+    { id: 'n2', x: 200, y: 180, w: 400, h: 70, forma: 'nota', nombre: 'iguales', lineas: ['da igual cuál uses'], color: 'amarillo', vistas: ['vo'] },
+  ]}
+  flechas={[{ de: 'p1', a: 'p2', texto: 'tiempo', vistas: ['ent'] }]}
+/>
+
+### Depende del contexto
+
+La misma cosa puede ser entidad en un contexto y value object en otro. Para Pedidos, la **dirección** de entrega es un valor: si el cliente la corrige, se reemplaza. Para un contexto que gestiona la libreta de direcciones del cliente, cada dirección podría tener identidad propia.
+
+## En el código
+
+```ts title="La diferencia, en una comparación"
+// Entidad: se compara por identidad
+pedidoA.esElMismoQue(pedidoB);         // pedidoA.id === pedidoB.id
+
+// Value object: se compara por valor
+Dinero.dolares(10).esIgualA(Dinero.centavos(1_000));   // true
+```
+
+<Ojo>
+  - **Pregunta al negocio**, no a la base de datos: «si cambia su contenido, ¿es otra cosa?».
+  - **La mayoría de los objetos deberían ser value objects.** Las entidades son menos de las que parece.
+</Ojo>
+
+<Resumen>
+  - **Entidad:** importa su **identidad**.
+  - **Value object:** importa su **valor**.
+  - Depende del **contexto**.
+  - Usa más **value objects** de los que crees.
+</Resumen>

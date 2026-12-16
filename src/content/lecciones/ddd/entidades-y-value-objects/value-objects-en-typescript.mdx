@@ -1,0 +1,88 @@
+---
+minutos: 6
+resumen: "En TypeScript hay dos formas de hacer value objects: tipos de marca (branded types), livianos e ideales para ids, y clases, cuando el valor tiene operaciones. Las dos se validan en un único punto de creación."
+preguntas:
+  - pregunta: "¿Qué es un tipo de marca?"
+    opciones:
+      - texto: "Un primitivo con una marca de tipo que solo existe en compilación, como string & { __marca: \"PedidoId\" }."
+        bien: true
+      - texto: "Una clase con decoradores."
+      - texto: "Una interfaz vacía."
+    explica: "En ejecución sigue siendo un string."
+  - pregunta: "¿Cuándo conviene una clase en vez de un tipo de marca?"
+    opciones:
+      - texto: "Cuando el valor tiene operaciones (sumar, comparar) o varias partes."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Dinero es una clase; PedidoId puede ser marca."
+  - pregunta: "¿Cómo se garantiza que un tipo de marca es válido?"
+    opciones:
+      - texto: "Creándolo solo con una función que valida."
+        bien: true
+      - texto: "Con un cast en cualquier lugar."
+      - texto: "No se puede."
+    explica: "Evita los as PedidoId sueltos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Las clases son la forma clásica de un value object, pero para un id son pesadas: hay que llamar a `.valor` en cada consulta, serializarlas y deserializarlas. ¿Hay algo más liviano en TypeScript?
+
+## La idea
+
+Dos formas, según el caso:
+
+<Pizarra
+  titulo="Tipos de marca y clases"
+  alto={290}
+  vistas={[
+    { id: 'marca', nombre: 'Tipo de marca', texto: 'Liviano: en ejecución es un <code>string</code>; en compilación, un tipo distinto.' },
+    { id: 'clase', nombre: 'Clase', texto: 'Con operaciones y varias partes: <code>Dinero</code>, <code>Direccion</code>.' },
+  ]}
+  cajas={[
+    { id: 'm', x: 40, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'PedidoId', lineas: ['string & { __marca }', 'se serializa solo', 'sin operaciones'], color: 'amarillo', vistas: ['marca'] },
+    { id: 'mu', x: 420, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Para', lineas: ['ids', 'códigos (CodigoDeCupon)', 'correos'], color: 'gris', vistas: ['marca'] },
+    { id: 'c', x: 40, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Dinero', lineas: ['class con readonly', 'mas(), esIgualA()', 'Object.freeze'], color: 'lima', vistas: ['clase'] },
+    { id: 'cu', x: 420, y: 50, w: 340, h: 190, forma: 'nota', nombre: 'Para', lineas: ['montos', 'direcciones', 'rangos horarios'], color: 'gris', vistas: ['clase'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="contextos/pedidos/dominio/ids.ts (tipos de marca)"
+declare const marca: unique symbol;
+type Marca<T, M extends string> = T & { readonly [marca]: M };
+
+export type PedidoId = Marca<string, 'PedidoId'>;
+export type ClienteId = Marca<string, 'ClienteId'>;
+
+export const PedidoId = {
+  nuevo: () => crypto.randomUUID() as PedidoId,
+  desde(texto: string): PedidoId {
+    if (!/^[0-9a-f-]{36}$/.test(texto)) throw new IdInvalido('PedidoId', texto);
+    return texto as PedidoId;           // el único cast permitido
+  },
+};
+```
+
+```ts title="Uso: el compilador distingue, la base no se entera"
+const id = PedidoId.desde(c.req.param('id'));
+await db.select().from(pedidos).where(eq(pedidos.id, id));   // id es un string en ejecución
+cargarCliente(id);   // ✗ error de tipos: PedidoId no es ClienteId
+```
+
+<Ojo>
+  - **Prohíbe los `as PedidoId` sueltos** con una regla de lint: solo la función de creación puede hacer el cast.
+  - **Para validar en la frontera,** Zod ofrece `.brand<'PedidoId'>()` y deja el tipo de marca listo.
+</Ojo>
+
+<Resumen>
+  - **Tipos de marca:** livianos, ideales para **ids y códigos**.
+  - **Clases:** para valores con **operaciones**.
+  - Los dos se crean en **un único punto** que valida.
+  - Prohíbe los **casts sueltos**.
+</Resumen>

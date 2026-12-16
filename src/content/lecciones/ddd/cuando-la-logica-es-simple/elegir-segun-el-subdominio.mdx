@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "La clasificación de subdominios decide la forma de cada contexto: núcleo con modelo de dominio, soporte con transaction script o active record, genérico detrás de una interfaz. Una tabla resume la decisión para todo el sistema."
+preguntas:
+  - pregunta: "¿Qué opción corresponde al núcleo?"
+    opciones:
+      - texto: "Modelo de dominio rico."
+        bien: true
+      - texto: "Active record."
+      - texto: "Ninguna lógica."
+    explica: "Las reglas que interactúan necesitan un modelo."
+  - pregunta: "¿Qué opción corresponde a un genérico como Notificaciones?"
+    opciones:
+      - texto: "Un servicio externo detrás de una interfaz, con poca o ninguna lógica propia."
+        bien: true
+      - texto: "Agregados y eventos."
+      - texto: "Active record."
+    explica: "No se modela lo que no es tuyo."
+  - pregunta: "¿La elección es definitiva?"
+    opciones:
+      - texto: "No: cambia si cambian las reglas o la clasificación del subdominio."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo con un ADR firmado por todos."
+    explica: "Se revisa con el negocio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Tienes los subdominios clasificados y tres formas de organizar la lógica. Falta juntar las dos cosas en una decisión para cada contexto.
+
+## La idea
+
+La **clasificación** decide la **forma**:
+
+<Pizarra
+  titulo="De la clasificación a la forma"
+  alto={320}
+  pista="Toca cada contexto."
+  cajas={[
+    { id: 'n', x: 20, y: 20, w: 240, h: 60, nombre: 'Núcleo', color: 'naranja' },
+    { id: 's', x: 280, y: 20, w: 240, h: 60, nombre: 'Soporte', color: 'azul' },
+    { id: 'g', x: 540, y: 20, w: 240, h: 60, nombre: 'Genérico', color: 'gris' },
+    { id: 'p', x: 20, y: 120, w: 240, h: 80, nombre: 'Pedidos', sub: 'modelo de dominio', color: 'naranja', info: 'Agregados, value objects, eventos (secciones 8 a 11).' },
+    { id: 'm', x: 280, y: 120, w: 115, h: 80, nombre: 'Menú', sub: 'active record', color: 'azul', info: 'Platos pegados a su tabla.' },
+    { id: 'c', x: 405, y: 120, w: 115, h: 80, nombre: 'Cocina', sub: 'scripts', color: 'rosa', info: 'Procesos cortos.' },
+    { id: 'r', x: 280, y: 220, w: 240, h: 80, nombre: 'Reparto', sub: 'scripts + Mapas (CF)', color: 'amarillo', info: 'Scripts y el modelo del proveedor de mapas.' },
+    { id: 'pg', x: 540, y: 120, w: 240, h: 80, nombre: 'Pagos', sub: 'ACL + scripts', color: 'lima', info: 'Poco modelo propio; la ACL protege del proveedor.' },
+    { id: 'no', x: 540, y: 220, w: 240, h: 80, nombre: 'Notificaciones', sub: 'interfaz + servicio', color: 'azul', info: 'Un servicio externo detrás de <code>Notificador</code>.' },
+  ]}
+  flechas={[{ de: 'n', a: 'p' }, { de: 's', a: 'm' }, { de: 's', a: 'c' }, { de: 'g', a: 'pg' }]}
+/>
+
+## En el código
+
+```md title="docs/decisiones/0025-forma-de-cada-contexto.md"
+| Contexto        | Subdominio | Forma                         | Revisar si…                        |
+| --------------- | ---------- | ----------------------------- | ---------------------------------- |
+| pedidos         | Núcleo     | Modelo de dominio             | —                                  |
+| menu            | Soporte    | Active record                 | aparecen reglas entre platos       |
+| cocina          | Soporte    | Transaction script            | las reglas se repiten              |
+| reparto         | Soporte    | Scripts + conformista (Mapas) | pasa a núcleo (ver 0040)           |
+| pagos           | Genérico   | ACL + scripts                 | cambia de proveedor                |
+| notificaciones  | Genérico   | Interfaz + servicio externo   | —                                  |
+```
+
+<Ojo>
+  - **La columna «revisar si…»** es lo más útil del documento: dice cuándo cambiar de forma.
+  - **Desde aquí, el tema se concentra en Pedidos:** las secciones 8 a 11 son DDD táctico en el núcleo.
+</Ojo>
+
+<Resumen>
+  - **Núcleo:** modelo de dominio.
+  - **Soporte:** transaction script o active record.
+  - **Genérico:** interfaz + servicio externo, con ACL si hace falta.
+  - Se escribe con **cuándo revisar**.
+</Resumen>

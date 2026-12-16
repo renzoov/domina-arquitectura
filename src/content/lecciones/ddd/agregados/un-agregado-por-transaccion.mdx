@@ -1,0 +1,83 @@
+---
+minutos: 6
+resumen: "Cada transacción modifica un solo agregado. Si una operación afecta a otro (registrar el uso de un cupón al pedir), se resuelve después con un evento: consistencia eventual fuera de la frontera."
+autoria: vernon-agregados
+preguntas:
+  - pregunta: "¿Cuántos agregados debería modificar una transacción?"
+    opciones:
+      - texto: "Uno."
+        bien: true
+      - texto: "Todos los necesarios."
+      - texto: "Ninguno."
+    explica: "Es la regla que sigue de la frontera de consistencia."
+  - pregunta: "¿Cómo se actualiza otro agregado afectado?"
+    opciones:
+      - texto: "Con un evento que dispara otra transacción: consistencia eventual."
+        bien: true
+      - texto: "En la misma transacción."
+      - texto: "No se actualiza."
+    explica: "Vernon: usar consistencia eventual fuera de la frontera."
+  - pregunta: "¿Cuándo está bien romper la regla?"
+    opciones:
+      - texto: "Cuando el negocio exige de verdad que los dos cambios sean simultáneos y el costo es aceptable; es una excepción consciente."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca, bajo ninguna circunstancia."
+    explica: "Vernon también discute razones para romper las reglas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Al aplicar un cupón, el código guarda el pedido con su descuento **y** registra el uso del cupón en la misma transacción. Funciona, hasta que dos pedidos con el mismo cupón chocan y uno falla aunque su pedido era válido.
+
+## La idea
+
+Vernon propone **usar consistencia eventual fuera de la frontera**: cada transacción modifica **un** agregado; lo demás se actualiza **después**, reaccionando a un evento.
+
+<Recorrido
+  titulo="Aplicar un cupón con consistencia eventual"
+  cajas={[
+    { id: 'p', nombre: 'Pedido', color: 'naranja', sub: 'transacción 1' },
+    { id: 'ev', nombre: 'Evento', color: 'amarillo', sub: 'CuponAplicado' },
+    { id: 'c', nombre: 'Usos de cupón', color: 'lima', sub: 'transacción 2' },
+  ]}
+  pasos={[
+    { en: 'p', ficha: 'peticion', marca: 'tx 1', texto: 'El pedido aplica el descuento y se guarda. Registra <code>CuponAplicado</code>.' },
+    { en: 'ev', marca: 'publica', texto: 'Al confirmar la transacción, se publica el evento.' },
+    { en: 'c', marca: 'tx 2', texto: 'Una reacción registra el uso del cupón en otra transacción.' },
+    { en: 'c', texto: 'Si el cupón ya estaba usado (carrera), se publica <code>UsoDeCuponRechazado</code> y el pedido quita el descuento.' },
+  ]}
+/>
+
+### El costo
+
+Durante unos milisegundos, el pedido tiene descuento y el uso no está registrado. El negocio tiene que **aceptar** esa ventana y la **compensación** si algo falla. Pregúntalo: casi siempre la acepta.
+
+## En el código
+
+```ts title="Transacción 1: solo el pedido"
+pedido.aplicarCupon(codigo, resultado.descuento);   // registra CuponAplicado
+await deps.pedidos.guardar(pedido);                 // guarda pedido + eventos pendientes (outbox)
+```
+
+```ts title="Transacción 2: la reacción"
+eventos.al('CuponAplicado', async (e, { db }) => {
+  const ok = await registrarUsoSiNoExiste(db, e.codigo, e.clienteId, e.pedidoId);
+  if (!ok) await eventos.publicar({ tipo: 'UsoDeCuponRechazado', pedidoId: e.pedidoId, motivo: 'ya_usado' });
+});
+```
+
+<Ojo>
+  - **Guarda los eventos en la misma transacción** que el agregado (patrón *outbox*), o podrías perderlos si el proceso se cae. Lo verás a fondo en la ruta de eventos.
+  - **No es una regla absoluta:** si el negocio exige simultaneidad, documenta la excepción.
+</Ojo>
+
+<Resumen>
+  - **Un agregado por transacción.**
+  - Los demás se actualizan con **eventos**: consistencia eventual.
+  - El negocio debe **aceptar la ventana** y la **compensación**.
+  - Los eventos se guardan con el agregado (**outbox**).
+</Resumen>
