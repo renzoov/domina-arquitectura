@@ -1,0 +1,91 @@
+---
+minutos: 5
+resumen: "Vertical Slice organiza por funcionalidad; Clean y DDD protegen el dominio. Se combinan bien: rebanadas por fuera y un dominio puro por dentro, usado solo por las rebanadas que tienen reglas."
+preguntas:
+  - pregunta: "¿Se contradicen Vertical Slice y Clean?"
+    opciones:
+      - texto: "No: una organiza por funcionalidad y la otra protege el dominio; se pueden combinar."
+        bien: true
+      - texto: "Sí, son incompatibles."
+      - texto: "Solo en Java."
+    explica: "Responden preguntas distintas."
+  - pregunta: "En la combinación, ¿qué aporta Clean?"
+    opciones:
+      - texto: "La regla de que el dominio no depende de nada externo."
+        bien: true
+      - texto: "Las carpetas por funcionalidad."
+      - texto: "El pipeline."
+    explica: "Dentro de cada rebanada con reglas, la dirección sigue siendo hacia el dominio."
+  - pregunta: "¿Todas las rebanadas usan el dominio en esta combinación?"
+    opciones:
+      - texto: "No: solo las que tienen reglas; las consultas siguen leyendo directo."
+        bien: true
+      - texto: "Sí."
+      - texto: "Ninguna."
+    explica: "Esa es la ventaja frente a Clean puro."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Después de cuatro temas sobre proteger el dominio, Vertical Slice parece decir «olvídalo y escribe consultas». No es así: las dos ideas responden **preguntas distintas**.
+
+## La idea
+
+| Pregunta | Quién responde |
+| --- | --- |
+| ¿Cómo organizo las carpetas? | Vertical Slice: por funcionalidad |
+| ¿Cómo protejo las reglas? | Clean / DDD: dominio puro en el centro |
+
+Se combinan: **rebanadas por fuera, dominio por dentro**.
+
+<Pizarra
+  titulo="Rebanadas por fuera, dominio por dentro"
+  alto={290}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 'r1', x: 20, y: 20, w: 170, h: 70, nombre: 'realizar', color: 'naranja', info: 'Usa el dominio.' },
+    { id: 'r2', x: 215, y: 20, w: 170, h: 70, nombre: 'cancelar', color: 'azul', info: 'Usa el dominio.' },
+    { id: 'r3', x: 410, y: 20, w: 170, h: 70, nombre: 'cupón', color: 'amarillo', info: 'Usa el dominio.' },
+    { id: 'r4', x: 605, y: 20, w: 175, h: 70, nombre: 'listar', color: 'rosa', info: 'Consulta directa: no lo necesita.' },
+    { id: 'd', x: 120, y: 180, w: 360, h: 90, nombre: 'dominio/', sub: 'puro, como en Clean', color: 'naranja', grueso: true, info: 'Entidades y servicios de dominio. No importa nada de afuera.' },
+    { id: 'db', x: 560, y: 170, w: 200, h: 100, forma: 'cilindro', nombre: 'Postgres', color: 'gris', info: 'Las rebanadas leen y escriben aquí.' },
+  ]}
+  flechas={[{ de: 'r1', a: 'd' }, { de: 'r2', a: 'd' }, { de: 'r3', a: 'd' }, { de: 'r4', a: 'db', tipo: 'datos' }]}
+/>
+
+### Lo que ganas frente a Clean puro
+
+- **Sin interfaces de una implementación:** la rebanada usa Drizzle directo.
+- **Sin capa de casos de uso para todo:** el handler es el caso de uso.
+- **Las consultas no pagan el costo** del dominio.
+
+### Lo que conservas
+
+- **Reglas probadas sin base**, en el dominio.
+- **La dirección de las dependencias** hacia el dominio.
+
+## En el código
+
+```arbol title="La combinación"
+api/src/
+  funcionalidades/   rebanadas (el handler es el caso de uso)
+  dominio/           entidades y servicios de dominio, puros
+  infraestructura/   db, esquema, pipeline
+```
+
+En el tema de DDD, el dominio crecerá con agregados y eventos de dominio; las rebanadas seguirán siendo la forma de organizar las peticiones.
+
+<Ojo>
+  - **Si necesitas cambiar de base o de proveedor a menudo**, quizá sí te convienen puertos en esas rebanadas. Agrégalos donde duela, no en todas.
+  - **El dominio se prueba solo**, como en Clean.
+</Ojo>
+
+<Resumen>
+  - Vertical Slice organiza; Clean y DDD **protegen**.
+  - Se combinan: **rebanadas por fuera, dominio por dentro**.
+  - Solo las rebanadas **con reglas** usan el dominio.
+  - Se conserva la **dirección** hacia el dominio.
+</Resumen>

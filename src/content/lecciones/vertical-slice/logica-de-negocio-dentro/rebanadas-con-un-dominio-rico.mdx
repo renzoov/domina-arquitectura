@@ -1,0 +1,92 @@
+---
+minutos: 6
+resumen: "Algunas rebanadas terminan siendo casi un caso de uso de Clean: cargan un agregado, le piden que haga algo y lo guardan. Conviven con rebanadas simples en el mismo proyecto; cada una tiene la complejidad que necesita."
+preguntas:
+  - pregunta: "¿Pueden convivir rebanadas simples y rebanadas con dominio rico?"
+    opciones:
+      - texto: "Sí: es lo normal; cada rebanada elige su patrón."
+        bien: true
+      - texto: "No, todas deben ser iguales."
+      - texto: "Solo en proyectos pequeños."
+    explica: "Los patrones de lógica dejan de ser una elección para toda la aplicación."
+  - pregunta: "¿En qué se parece una rebanada con dominio rico a Clean?"
+    opciones:
+      - texto: "En que el handler orquesta y las reglas viven en entidades puras."
+        bien: true
+      - texto: "En que tiene cuatro círculos."
+      - texto: "En nada."
+    explica: "Dentro de la rebanada aparece la misma idea."
+  - pregunta: "¿Qué la diferencia de Clean?"
+    opciones:
+      - texto: "Que no hay interfaces de una implementación ni capas obligatorias: solo la rebanada que lo necesita usa el dominio."
+        bien: true
+      - texto: "Que no tiene reglas."
+      - texto: "Que no usa TypeScript."
+    explica: "El dominio rico aparece donde hace falta, no en todas partes."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import RebanadasVerticales from '../../../../components/diagramas/RebanadasVerticales.astro';
+
+## El problema
+
+Después de empujar la lógica, realizar un pedido y aplicar un cupón usan `Pedido` con muchas reglas. Ver y listar siguen siendo una consulta de diez líneas. ¿Es incoherente tener las dos cosas en el mismo proyecto?
+
+## La idea
+
+No: es **exactamente** lo que propone Vertical Slice. Cada rebanada tiene **la complejidad que necesita**:
+
+<RebanadasVerticales titulo="Cada rebanada con su propia profundidad" />
+
+<Pizarra
+  titulo="Rebanadas de distinta profundidad"
+  alto={300}
+  pista="Toca cada rebanada."
+  cajas={[
+    { id: 'r', x: 20, y: 20, w: 180, h: 260, forma: 'grupo', nombre: 'Realizar', color: 'naranja', info: 'Dominio rico: <code>Pedido</code>, <code>CalculadoraDeEnvio</code>.' },
+    { id: 'c', x: 215, y: 20, w: 180, h: 260, forma: 'grupo', nombre: 'Cancelar', color: 'azul', info: 'Script + dominio: usa <code>pedido.cancelar()</code>.' },
+    { id: 'v', x: 410, y: 20, w: 180, h: 260, forma: 'grupo', nombre: 'Ver', color: 'lima', info: 'Una consulta. Sin dominio.' },
+    { id: 'h', x: 605, y: 20, w: 175, h: 260, forma: 'grupo', nombre: 'Horario', color: 'gris', info: 'Transaction script de seis líneas.' },
+    { id: 'r1', x: 35, y: 60, w: 150, h: 36, nombre: 'endpoint', color: 'naranja' },
+    { id: 'r2', x: 35, y: 106, w: 150, h: 36, nombre: 'handler', color: 'naranja' },
+    { id: 'r3', x: 35, y: 152, w: 150, h: 36, nombre: 'Pedido', color: 'naranja' },
+    { id: 'r4', x: 35, y: 198, w: 150, h: 36, nombre: 'Calculadora', color: 'naranja' },
+    { id: 'c1', x: 230, y: 60, w: 150, h: 36, nombre: 'endpoint', color: 'azul' },
+    { id: 'c2', x: 230, y: 106, w: 150, h: 36, nombre: 'handler', color: 'azul' },
+    { id: 'c3', x: 230, y: 152, w: 150, h: 36, nombre: 'Pedido', color: 'azul' },
+    { id: 'v1', x: 425, y: 60, w: 150, h: 36, nombre: 'consulta', color: 'lima' },
+    { id: 'h1', x: 620, y: 60, w: 145, h: 36, nombre: 'script', color: 'gris' },
+  ]}
+/>
+
+### Lo que se parece a Clean y lo que no
+
+- **Se parece:** en las rebanadas con reglas, el handler orquesta y las entidades deciden, sin depender de la base.
+- **No se parece:** no hay una capa de casos de uso para todo, ni interfaces de repositorio con una sola implementación. El dominio aparece **solo donde hace falta**.
+
+## En el código
+
+```ts title="realizar-pedido/handler.ts (la rebanada más profunda)"
+const pedido = Pedido.nuevo({ clienteId, restaurante, platos, cantidades, ahora: reloj.ahora() });
+pedido.fijarEnvio(new CalculadoraDeEnvio().costo(pedido.subtotal, restaurante, km));
+if (p.cupon) pedido.aplicarDescuento(validarCupon(/* … */));
+await guardarPedido(db, pedido);
+```
+
+```ts title="cambiar-horario/handler.ts (la más simple)"
+if (abre >= cierra) throw new HorarioInvalido(abre, cierra);
+await db.update(restaurantes).set({ abre, cierra }).where(eq(restaurantes.id, restauranteId));
+```
+
+<Ojo>
+  - **No uniformes por estética.** Una consulta no gana nada con pasar por `Pedido`.
+  - **Documenta el criterio** en el README de `funcionalidades/`: cuándo se usa el dominio y cuándo no.
+</Ojo>
+
+<Resumen>
+  - Rebanadas **simples** y **con dominio rico** conviven.
+  - Las ricas se parecen a **Clean por dentro**.
+  - Sin capas obligatorias ni **interfaces de una implementación**.
+  - Cada rebanada tiene **la complejidad que necesita**.
+</Resumen>

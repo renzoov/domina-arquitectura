@@ -1,0 +1,81 @@
+---
+minutos: 6
+resumen: "Cuando dos rebanadas tienen código parecido, la reacción es abstraerlo. La regla de tres dice: la primera vez, escríbelo; la segunda, duplícalo; la tercera, abstrae. Y solo si las copias cambian por la misma razón."
+preguntas:
+  - pregunta: "¿Qué dice la regla de tres?"
+    opciones:
+      - texto: "Duplica la segunda vez; abstrae cuando aparezca la tercera."
+        bien: true
+      - texto: "Abstrae siempre a la primera."
+      - texto: "Nunca abstraigas."
+    explica: "Con tres casos ya ves qué es común de verdad."
+  - pregunta: "¿Cuándo dos fragmentos iguales NO deben unirse?"
+    opciones:
+      - texto: "Cuando cambian por razones distintas, aunque hoy se vean iguales."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Cuando están en el mismo archivo."
+    explica: "Es duplicación accidental: unirlos acopla dos cosas que divergirán."
+  - pregunta: "¿Qué es peor en Vertical Slice?"
+    opciones:
+      - texto: "Una abstracción equivocada compartida por muchas rebanadas."
+        bien: true
+      - texto: "Diez líneas repetidas en dos rebanadas."
+      - texto: "Ninguna."
+    explica: "Deshacer una abstracción mala es mucho más caro que juntar dos copias."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cargar un pedido por id y cliente aparece en cancelar, en aplicar un cupón y en ver el estado. La reacción instintiva es crear `cargarPedido()` compartido. Seis meses después tiene un parámetro `incluirLineas`, otro `paraActualizar` y otro `sinFiltrarCliente` «solo para el panel».
+
+## La idea
+
+La **regla de tres** (que Martin Fowler recoge en *Refactoring* y atribuye a Don Roberts): la primera vez, escribe el código; la segunda, **duplícalo** con una mueca; la tercera, **abstrae**.
+
+<Pizarra
+  titulo="¿Duplicar o abstraer?"
+  alto={300}
+  encontrar={{ pregunta: 'cancelar y aplicar-cupon validan «el pedido está pendiente» igual, por la misma regla del negocio. Aparece una tercera rebanada que la necesita. ¿Qué haces?', bien: '¡Bien! Tres usos de la misma regla del negocio: va al dominio.', mal: 'Es la tercera vez y es la misma regla: ya es momento de juntarla.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 60, w: 240, h: 170, nombre: 'Copiar otra vez', lineas: ['tres copias', 'de la misma regla'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 60, w: 240, h: 170, nombre: 'Pedido.estaPendiente()', lineas: ['la regla, en el', 'dominio'], color: 'naranja', correcta: true },
+    { id: 'c', x: 540, y: 60, w: 240, h: 170, nombre: 'Utilidad genérica', lineas: ['validarEstado(x, ...)', 'en compartido/'], color: 'mal', correcta: false },
+  ]}
+/>
+
+### La pregunta que importa
+
+Contar copias no basta. Pregunta: **¿cambian por la misma razón?**
+
+| Duplicación | ¿Misma razón? | Qué hacer |
+| --- | --- | --- |
+| «Solo se modifica un pedido pendiente» en 3 rebanadas | Sí: una regla del negocio | Juntar en el dominio |
+| Dos respuestas con `id, estado, total` | No: pantallas distintas | Dejar duplicado |
+| Convertir centavos a texto en 4 lugares | Sí: una sola forma de mostrar dinero | Juntar en `Dinero` |
+
+## En el código
+
+```ts title="Tercer uso: la regla sube al dominio"
+// dominio/pedido.ts
+asegurarQueSePuedeModificar() {
+  if (this.estado !== 'pendiente') throw new NoSePuedeModificar(this.id, this.estado);
+}
+// en cancelar, aplicar-cupon y cambiar-direccion:
+pedido.asegurarQueSePuedeModificar();
+```
+
+<Ojo>
+  - **La duplicación es más barata que la abstracción equivocada.** Juntar dos copias es fácil; separar una abstracción usada por diez rebanadas, no.
+  - **El destino de una regla compartida es el dominio**, no una carpeta `utils/`.
+</Ojo>
+
+<Resumen>
+  - **Regla de tres:** escribe, duplica, abstrae.
+  - Junta solo lo que **cambia por la misma razón**.
+  - La **abstracción equivocada** cuesta más que la duplicación.
+  - Las reglas compartidas van al **dominio**.
+</Resumen>

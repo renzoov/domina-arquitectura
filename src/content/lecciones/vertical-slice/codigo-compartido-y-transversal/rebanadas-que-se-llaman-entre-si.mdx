@@ -1,0 +1,101 @@
+---
+minutos: 6
+resumen: "Cuando una rebanada necesita algo de otra, la tentación es importarla. Eso las acopla y rompe la promesa de cambiar una sin tocar otra. Las salidas: mover la regla al dominio, duplicar la consulta o publicar un evento."
+preguntas:
+  - pregunta: "¿Por qué evitar que una rebanada importe otra?"
+    opciones:
+      - texto: "Porque un cambio en la importada puede romper a la que la usa, y se pierde la independencia."
+        bien: true
+      - texto: "Porque es más lento."
+      - texto: "Porque TypeScript no lo permite."
+    explica: "Es el acoplamiento entre rebanadas que Bogard pide minimizar."
+  - pregunta: "Realizar un pedido necesita el subtotal que calcula aplicar un cupón. ¿Qué haces?"
+    opciones:
+      - texto: "Mover el cálculo al dominio (Pedido.subtotal) y que las dos lo usen."
+        bien: true
+      - texto: "Importar el handler de aplicar-cupon."
+      - texto: "Llamar por HTTP a la otra rebanada."
+    explica: "Lo que comparten dos rebanadas suele ser una regla del dominio."
+  - pregunta: "¿Cuándo conviene un evento?"
+    opciones:
+      - texto: "Cuando una rebanada debe reaccionar a lo que hizo otra (al cancelar, devolver el uso del cupón)."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Quien publica no conoce a quien reacciona."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Al cancelar un pedido, el negocio quiere **devolver el uso del cupón** al cliente. La lógica de cupones está en `aplicar-cupon/`. Lo más rápido: importar una función de esa carpeta desde `cancelar-pedido/`. Funciona hoy, pero ahora cambiar la rebanada de cupones puede romper la cancelación.
+
+## La idea
+
+Una rebanada que importa otra **rompe la independencia**. Hay tres salidas, según qué se comparte:
+
+<Pizarra
+  titulo="Tres salidas cuando una rebanada necesita otra"
+  alto={320}
+  vistas={[
+    { id: 'mal', nombre: 'El problema', texto: '<strong>cancelar</strong> importa de <strong>aplicar-cupon</strong>: quedan acopladas.' },
+    { id: 'dom', nombre: 'Al dominio', texto: 'Si es una <strong>regla</strong>, súbela al dominio y que las dos la usen.' },
+    { id: 'ev', nombre: 'Un evento', texto: 'Si es una <strong>reacción</strong>, cancelar publica <code>PedidoCancelado</code> y otra rebanada reacciona.' },
+  ]}
+  cajas={[
+    { id: 'c', x: 40, y: 60, w: 220, h: 80, nombre: 'cancelar-pedido', color: 'azul' },
+    { id: 'a', x: 540, y: 60, w: 220, h: 80, nombre: 'aplicar-cupon', color: 'amarillo' },
+    { id: 'd', x: 290, y: 210, w: 220, h: 80, nombre: 'dominio/', sub: 'Cupon.devolverUso()', color: 'naranja', vistas: ['dom'] },
+    { id: 'e', x: 320, y: 60, w: 170, h: 80, forma: 'nota', nombre: 'PedidoCancelado', lineas: ['evento'], color: 'lima', vistas: ['ev'] },
+    { id: 'r', x: 540, y: 210, w: 220, h: 80, nombre: 'devolver-cupon', sub: 'reacciona', color: 'amarillo', vistas: ['ev'] },
+  ]}
+  flechas={[
+    { de: 'c', a: 'a', tipo: 'mal', color: 'mal', vistas: ['mal'] },
+    { de: 'c', a: 'd', vistas: ['dom'] }, { de: 'a', a: 'd', vistas: ['dom'] },
+    { de: 'c', a: 'e', tipo: 'datos', vistas: ['ev'] }, { de: 'e', a: 'r', tipo: 'datos', vistas: ['ev'] },
+  ]}
+/>
+
+### Cuál elegir
+
+| Qué se comparte | Salida |
+| --- | --- |
+| Una regla del negocio | Subirla al **dominio** |
+| Una consulta parecida | **Duplicarla** (regla de tres) |
+| «Cuando pase X, haz Y» | Un **evento** |
+
+## En el código
+
+```ts title="Mal: una rebanada importa otra"
+// funcionalidades/pedidos/cancelar-pedido/handler.ts
+import { liberarCupon } from '../../cupones/aplicar-cupon/datos';     // ✗ acopla las rebanadas
+```
+
+```ts title="Bien: un evento en proceso"
+// cancelar-pedido/handler.ts
+await deps.eventos.publicar({ tipo: 'PedidoCancelado', pedidoId, clienteId });
+
+// cupones/devolver-cupon/reaccion.ts
+export const alCancelar = async (e: PedidoCancelado, { db }: Deps) => {
+  await db.delete(usosDeCupones).where(eq(usosDeCupones.pedidoId, e.pedidoId));
+};
+
+// app.ts
+eventos.al('PedidoCancelado', alCancelar);
+```
+
+Los eventos en proceso son simples. En el tema de arquitectura dirigida por eventos verás qué cambia cuando cruzan procesos.
+
+<Ojo>
+  - **No llames por HTTP a tu propia API** para evitar el import: es el mismo acoplamiento, más lento y con más fallos.
+  - **Un evento en proceso no es atómico** con la transacción que lo publica, salvo que lo publiques al confirmarla.
+</Ojo>
+
+<Resumen>
+  - Una rebanada que **importa otra** pierde independencia.
+  - **Regla compartida** → dominio.
+  - **Consulta parecida** → duplicar.
+  - **Reacción** → evento.
+</Resumen>

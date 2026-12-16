@@ -1,0 +1,99 @@
+---
+minutos: 7
+resumen: "Cuando aparecen las señales, mueves las reglas del handler a una clase del dominio, paso a paso y con las pruebas en verde. El handler queda orquestando: carga, pide al dominio que decida y guarda."
+autoria: bogard-slices
+preguntas:
+  - pregunta: "¿Qué queda en el handler después de empujar la lógica?"
+    opciones:
+      - texto: "Cargar los datos, pedir al dominio que decida y guardar."
+        bien: true
+      - texto: "Nada."
+      - texto: "Todas las reglas."
+    explica: "El handler orquesta; el dominio decide."
+  - pregunta: "¿Por qué conviene escribir primero una prueba de la rebanada?"
+    opciones:
+      - texto: "Para asegurarte de que el comportamiento no cambia mientras mueves el código."
+        bien: true
+      - texto: "Para que la refactorización sea más lenta."
+      - texto: "No conviene."
+    explica: "Es refactorizar: misma conducta, otra estructura."
+  - pregunta: "¿El dominio puede importar Drizzle después de la refactorización?"
+    opciones:
+      - texto: "No: sigue siendo puro; el mapeo de filas a objetos queda en la rebanada."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo los tipos."
+    explica: "La regla de dependencias de Clean sigue valiendo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Las reglas de estado del pedido están copiadas en cancelar, cambiar dirección y aplicar cupón, y una de las copias ya divergió. Hay que juntarlas sin romper nada.
+
+## La idea
+
+Refactoriza **paso a paso**, con las pruebas de las rebanadas en verde:
+
+<Recorrido
+  titulo="Empujar la regla de estado al dominio"
+  cajas={[
+    { id: 't', nombre: 'Pruebas', color: 'ok', sub: 'de las rebanadas' },
+    { id: 'd', nombre: 'Pedido', color: 'naranja', sub: 'dominio/' },
+    { id: 'h', nombre: 'Handlers', color: 'azul', sub: '3 rebanadas' },
+  ]}
+  pasos={[
+    { en: 't', marca: 'verde', texto: 'Asegúrate de que cada rebanada tiene una prueba de «no se puede si ya está en cocina».' },
+    { en: 'd', marca: 'nuevo', texto: 'Crea <code>Pedido.sePuedeModificar()</code> con la regla correcta y pruébalo solo.' },
+    { en: 'h', marca: '1 a 1', texto: 'Reemplaza la copia en cada handler por la llamada al dominio, una rebanada a la vez.' },
+    { en: 't', texto: 'La prueba de aplicar cupón falla: la copia vieja estaba mal. Ahora queda corregida.' },
+  ]}
+/>
+
+### El handler, antes y después
+
+| Antes | Después |
+| --- | --- |
+| Lee filas | Carga un `Pedido` |
+| Decide con ifs | Llama a `pedido.cancelar()` |
+| Escribe con `update` | Guarda el pedido |
+
+## En el código
+
+```ts title="dominio/pedido.ts"
+export class Pedido {
+  private constructor(readonly id: string, private _estado: EstadoDelPedido, private enCocina: boolean /* … */) {}
+  static desde(datos: DatosDelPedido) { return new Pedido(datos.id, datos.estado, datos.enCocina); }
+
+  sePuedeModificar() { return this._estado === 'pendiente' || (this._estado === 'pagado' && !this.enCocina); }
+  cancelar() {
+    if (!this.sePuedeModificar()) throw new NoSePuedeCancelar(this.id, this._estado);
+    this._estado = 'cancelado';
+  }
+  get estado() { return this._estado; }
+}
+```
+
+```ts title="cancelar-pedido/handler.ts (después)"
+export async function cancelarPedido({ pedidoId, clienteId }: Entrada, { db }: Deps) {
+  const fila = await cargarFila(db, pedidoId, clienteId);
+  if (!fila) throw new PedidoNoEncontrado(pedidoId);
+  const pedido = Pedido.desde(fila);       // fila → dominio, en la rebanada
+  pedido.cancelar();                       // el dominio decide
+  await guardarEstado(db, pedido.id, pedido.estado);
+}
+```
+
+<Ojo>
+  - **Empuja solo lo que las señales piden.** No conviertas todas las rebanadas a dominio rico «para ser consistente».
+  - **El mapeo fila → `Pedido` vive en la rebanada** (o en infraestructura si varias lo repiten), nunca en el dominio.
+</Ojo>
+
+<Resumen>
+  - Se refactoriza **paso a paso**, con pruebas en verde.
+  - La regla va a **una clase del dominio**.
+  - El handler queda **orquestando**: carga, decide el dominio, guarda.
+  - El dominio sigue **puro**.
+</Resumen>

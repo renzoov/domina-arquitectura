@@ -1,0 +1,103 @@
+---
+// El dibujo clásico de Vertical Slice: las capas horizontales de siempre y, encima, rebanadas verticales
+// (una por funcionalidad) que las cruzan de arriba abajo. Dos vistas: «Por capas» (un cambio toca cada
+// banda) y «Por rebanadas» (un cambio vive en una columna). Tocar una rebanada la resalta.
+type Rebanada = 'realizar' | 'cancelar' | 'ver' | 'listar' | 'cupon';
+interface Props { resaltar?: Rebanada; vista?: 'capas' | 'rebanadas'; titulo?: string; sinCupon?: boolean }
+const { resaltar, vista = 'rebanadas', titulo = 'Rebanadas verticales sobre las capas de siempre', sinCupon = false } = Astro.props;
+
+const CAPAS = ['Endpoint', 'Validación', 'Lógica', 'Datos'];
+const TODAS: { id: Rebanada; n: string[]; c: string; info: string }[] = [
+  { id: 'realizar', n: ['Realizar', 'pedido'], c: 'var(--naranja)', info: '<strong>Realizar un pedido:</strong> POST /pedidos, su validación, su handler y su acceso a datos, en una carpeta.' },
+  { id: 'cancelar', n: ['Cancelar', 'pedido'], c: 'var(--azul)', info: '<strong>Cancelar un pedido:</strong> todo lo que hace falta para cancelar, junto. Cambiarla no toca las demás.' },
+  { id: 'ver', n: ['Ver', 'estado'], c: 'var(--lima)', info: '<strong>Ver el estado:</strong> una consulta. Puede leer con SQL directo, sin pasar por el dominio.' },
+  { id: 'listar', n: ['Listar', 'pedidos'], c: 'var(--rosa)', info: '<strong>Listar pedidos:</strong> otra consulta, con su propia forma de leer.' },
+  { id: 'cupon', n: ['Aplicar', 'cupón'], c: 'var(--amarillo)', info: '<strong>Aplicar un cupón:</strong> una funcionalidad nueva es una rebanada nueva. Solo se agrega código.' },
+];
+const REB = sinCupon ? TODAS.filter((r) => r.id !== 'cupon') : TODAS;
+const uid = 'rv' + Math.random().toString(36).slice(2, 7);
+const W = 800, H = 380, x0 = 150, y0 = 70, alto = 58, sep = 10;
+const ancho = 112, gap = (W - x0 - 20 - REB.length * ancho) / Math.max(REB.length - 1, 1);
+const desc = `Cuatro capas horizontales (${CAPAS.join(', ')}) y ${REB.length} rebanadas verticales que las cruzan: ${REB.map((r) => r.n.join(' ')).join(', ')}.`;
+---
+
+<figure class="diagrama rebanadas" data-vista={vista} data-resaltar={resaltar ?? ''}>
+  <div class="vistas" role="tablist">
+    <button type="button" role="tab" data-v="capas" aria-selected={vista === 'capas'}>Por capas</button>
+    <button type="button" role="tab" data-v="rebanadas" aria-selected={vista === 'rebanadas'}>Por rebanadas</button>
+  </div>
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <span class="solo-lector" id={`${uid}-d`}>{desc}</span>
+    <svg viewBox={`0 0 ${W} ${H}`} style="min-width:620px" role="img" aria-labelledby={`${uid}-t ${uid}-d`}>
+      {CAPAS.map((c, i) => {
+        const y = y0 + i * (alto + sep);
+        return (
+          <g class="capa">
+            <rect x={x0 - 12} y={y} width={W - x0 - 8} height={alto} rx="10" />
+            <text class="capa-t" x="20" y={y + alto / 2 + 6}>{c}</text>
+          </g>
+        );
+      })}
+      {REB.map((r, i) => {
+        const x = x0 + i * (ancho + gap);
+        return (
+          <g class={`reb ${resaltar && resaltar !== r.id ? 'apagado' : ''}`} data-r={r.id} data-info={r.info} style={`--k:${r.c}`} tabindex="0" role="button" aria-label={r.n.join(' ')}>
+            <rect class="col" x={x} y={y0 - 50} width={ancho} height={4 * (alto + sep) + 40} rx="14" />
+            <text class="reb-t" x={x + ancho / 2} y={y0 - 30} text-anchor="middle">{r.n[0]}</text>
+            <text class="reb-t" x={x + ancho / 2} y={y0 - 12} text-anchor="middle">{r.n[1]}</text>
+            {CAPAS.map((_, j) => <rect class="trozo" x={x + 14} y={y0 + j * (alto + sep) + 12} width={ancho - 28} height={alto - 24} rx="6" />)}
+          </g>
+        );
+      })}
+      <text class="nota-capas" x={W / 2} y={H - 8} text-anchor="middle">un cambio en una funcionalidad toca las cuatro capas</text>
+      <text class="nota-reb" x={W / 2} y={H - 8} text-anchor="middle">un cambio en una funcionalidad vive en una sola rebanada</text>
+    </svg>
+  </div>
+  <figcaption class="info" aria-live="polite">Toca una rebanada para ver qué contiene.</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.rebanadas').forEach((fig) => {
+    const info = fig.querySelector<HTMLElement>('.info')!;
+    const fijo = fig.dataset.resaltar ?? '';
+    let actual = fijo;
+    const pintar = () => fig.querySelectorAll<SVGGElement>('.reb').forEach((g) => g.classList.toggle('apagado', !!actual && g.dataset.r !== actual));
+    fig.querySelectorAll<HTMLButtonElement>('.vistas button').forEach((b) => b.addEventListener('click', () => {
+      fig.dataset.vista = b.dataset.v;
+      fig.querySelectorAll('.vistas button').forEach((o) => o.setAttribute('aria-selected', String(o === b)));
+    }));
+    fig.querySelectorAll<SVGGElement>('.reb').forEach((g) => {
+      const elegir = () => {
+        actual = actual === g.dataset.r ? fijo : g.dataset.r ?? '';
+        info.innerHTML = actual ? (fig.querySelector<SVGGElement>(`.reb[data-r="${actual}"]`)?.dataset.info ?? '') : 'Toca una rebanada para ver qué contiene.';
+        pintar();
+      };
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+    });
+  });
+</script>
+
+<style>
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .vistas { display: flex; gap: 6px; margin: 0 0 10px; }
+  .vistas button { font: 700 .85rem var(--fuente-texto); color: var(--texto-2); background: transparent; border: 1.5px solid var(--borde-fuerte); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  .vistas button[aria-selected='true'] { background: var(--azul); border-color: var(--azul); color: #0b0b0c; }
+  .capa rect { fill: var(--superficie); stroke: var(--borde-fuerte); stroke-width: 1.5; }
+  .capa-t { font: 700 17px var(--fuente-titulo); fill: var(--texto-2); }
+  .reb { cursor: pointer; outline: none; }
+  .reb .col { fill: color-mix(in srgb, var(--k) 14%, transparent); stroke: var(--k); stroke-width: 2.5; }
+  .reb:focus-visible .col { stroke-dasharray: 6 4; }
+  .reb-t { font: 700 15px var(--fuente-titulo); fill: var(--k); }
+  .reb .trozo { fill: color-mix(in srgb, var(--k) 40%, var(--superficie)); stroke: var(--k); stroke-width: 1.2; }
+  .apagado { opacity: .25; }
+  .nota-capas, .nota-reb { font: 700 15px var(--fuente-titulo); fill: var(--amarillo); }
+  .info { margin-top: 8px; color: var(--texto-2); font-size: .94rem; min-height: 1.5em; }
+  /* Vista «Por capas»: las bandas mandan, las columnas casi desaparecen. */
+  .rebanadas[data-vista='capas'] .reb .col { fill: transparent; stroke-opacity: .25; }
+  .rebanadas[data-vista='capas'] .reb-t { opacity: .35; }
+  .rebanadas[data-vista='capas'] .capa rect { fill: color-mix(in srgb, var(--azul) 14%, var(--superficie)); stroke: var(--azul); stroke-width: 2.5; }
+  .rebanadas[data-vista='capas'] .capa-t { fill: var(--azul); }
+  .rebanadas[data-vista='capas'] .nota-reb, .rebanadas[data-vista='rebanadas'] .nota-capas { display: none; }
+</style>

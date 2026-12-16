@@ -1,0 +1,89 @@
+---
+minutos: 5
+resumen: "Cada rebanada define la forma exacta de lo que recibe y la valida con su propio esquema de Zod. No hay un «DTO de pedido» compartido: cada petición pide solo lo suyo."
+preguntas:
+  - pregunta: "¿Por qué cada rebanada tiene su propio esquema?"
+    opciones:
+      - texto: "Porque cada petición necesita datos distintos; un esquema compartido obliga a campos opcionales y confusos."
+        bien: true
+      - texto: "Porque Zod no permite reutilizar."
+      - texto: "Por moda."
+    explica: "Realizar pide platos y dirección; cancelar, solo el id."
+  - pregunta: "¿Qué se valida en el esquema de la petición?"
+    opciones:
+      - texto: "La forma: tipos, campos obligatorios, rangos básicos."
+        bien: true
+      - texto: "Si el restaurante está abierto."
+      - texto: "Si el cupón ya se usó."
+    explica: "Las reglas del negocio van en el handler o en el dominio."
+  - pregunta: "¿Dónde se valida la petición?"
+    opciones:
+      - texto: "Al entrar, en el endpoint (o en el pipeline), antes de llamar al handler."
+        bien: true
+      - texto: "Dentro de la base."
+      - texto: "Al final."
+    explica: "El handler recibe datos que ya tienen la forma correcta."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En muchos proyectos hay un `PedidoDto` con veinte campos opcionales que sirve para crear, actualizar, cancelar y listar. Nadie sabe qué campos son obligatorios en cada caso, y la validación es un laberinto de `if`.
+
+## La idea
+
+Cada rebanada define **su petición**: solo los campos que necesita, con **su esquema** de Zod.
+
+<Pizarra
+  titulo="Una petición por rebanada"
+  alto={280}
+  vistas={[
+    { id: 'uno', nombre: 'Un DTO para todo', texto: 'Veinte campos opcionales: nadie sabe qué pide cada operación.' },
+    { id: 'cada', nombre: 'Una por rebanada', texto: 'Cada rebanada pide <strong>solo lo suyo</strong>, con campos obligatorios claros.' },
+  ]}
+  cajas={[
+    { id: 'dto', x: 250, y: 40, w: 300, h: 200, forma: 'nota', nombre: 'PedidoDto', lineas: ['id?  restauranteId?', 'platos?  direccion?', 'cupon?  motivo?', 'estado?  desde?  hasta?'], color: 'mal', vistas: ['uno'] },
+    { id: 'r', x: 20, y: 60, w: 240, h: 160, forma: 'nota', nombre: 'Realizar', lineas: ['restauranteId', 'platos[1..]', 'direccion', 'cupon?'], color: 'naranja', vistas: ['cada'] },
+    { id: 'c', x: 280, y: 60, w: 240, h: 160, forma: 'nota', nombre: 'Cancelar', lineas: ['pedidoId'], color: 'azul', vistas: ['cada'] },
+    { id: 'l', x: 540, y: 60, w: 240, h: 160, forma: 'nota', nombre: 'Listar', lineas: ['desde?', 'hasta?', 'pagina'], color: 'rosa', vistas: ['cada'] },
+  ]}
+/>
+
+### Forma, no reglas
+
+El esquema valida la **forma**: tipos, obligatorios, rangos simples (`cantidad` entre 1 y 20). Las **reglas del negocio** (restaurante abierto, mínimo del pedido) van en el handler o en el dominio, porque necesitan datos.
+
+## En el código
+
+```ts title="funcionalidades/realizar-pedido/peticion.ts"
+import { z } from 'zod';
+
+export const esquemaRealizar = z.object({
+  restauranteId: z.string().min(1),
+  platos: z.array(z.object({ platoId: z.string(), cantidad: z.number().int().min(1).max(20) })).min(1),
+  direccion: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
+  cupon: z.string().optional(),
+});
+export type PeticionRealizar = z.infer<typeof esquemaRealizar> & { clienteId: string };
+```
+
+```ts title="endpoint.ts (valida al entrar)"
+.post('/pedidos', zValidator('json', esquemaRealizar), async (c) => {
+  const r = await realizarPedido({ ...c.req.valid('json'), clienteId: c.get('clienteId') }, c.get('deps'));
+  return c.json(r, 201);
+});
+```
+
+<Ojo>
+  - **No compartas esquemas entre rebanadas** «para no repetir»: dos peticiones parecidas hoy pueden divergir mañana.
+  - **El `clienteId` viene de la sesión**, nunca del cuerpo de la petición.
+</Ojo>
+
+<Resumen>
+  - Cada rebanada define **su petición** y **su esquema**.
+  - Nada de **DTO compartido** con campos opcionales.
+  - El esquema valida la **forma**; las reglas van en el handler o el dominio.
+  - Se valida **al entrar**, antes del handler.
+</Resumen>

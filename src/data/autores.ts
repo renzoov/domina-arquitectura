@@ -273,6 +273,28 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'En <em>Explicit Architecture</em> junta las capas de DDD, puertos y adaptadores, Onion, Clean y CQRS en un solo modelo',
     fuente: { titulo: 'DDD, Hexagonal, Onion, Clean, CQRS… How I put it all together', url: 'https://herbertograca.com/2017/11/16/explicit-architecture-01-ddd-hexagonal-onion-clean-cqrs-how-i-put-it-all-together/' },
   },
+  // Fuentes revisadas el 2026-12-16 (tema Vertical Slice)
+  'bogard-slices': {
+    anio: '2018',
+    verbo: 'Idea de',
+    quien: 'Jimmy Bogard',
+    nota: 'En <em>Vertical Slice Architecture</em> (19 de abril de 2018): acoplar a lo largo del eje del cambio, minimizar el acoplamiento entre rebanadas y maximizarlo dentro de cada una. El artículo no depende de ninguna librería',
+    fuente: { titulo: 'Vertical Slice Architecture', url: 'https://www.jimmybogard.com/vertical-slice-architecture/' },
+  },
+  'fowler-transaction-script': {
+    anio: '2002',
+    verbo: 'Patrón descrito por',
+    quien: 'Martin Fowler',
+    nota: 'En <em>Patterns of Enterprise Application Architecture</em>: la lógica de cada petición en un procedimiento que habla con la base directamente o con una capa delgada',
+    fuente: { titulo: 'Transaction Script (catálogo de PoEAA)', url: 'https://martinfowler.com/eaaCatalog/transactionScript.html' },
+  },
+  'feature-sliced-design': {
+    anio: 'v2.1',
+    verbo: 'Metodología de',
+    quien: 'la comunidad de Feature-Sliced Design',
+    nota: 'Capas app, pages, widgets, features, entities y shared; la capa <em>processes</em> está obsoleta',
+    fuente: { titulo: 'Feature-Sliced Design: Overview', url: 'https://feature-sliced.design/docs/get-started/overview' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

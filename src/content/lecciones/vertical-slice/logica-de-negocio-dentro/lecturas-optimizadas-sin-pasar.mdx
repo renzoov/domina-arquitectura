@@ -1,0 +1,77 @@
+---
+minutos: 5
+resumen: "Las consultas no necesitan el dominio. Pueden usar SQL a medida, vistas o una tabla de lectura preparada para la pantalla. Es la mitad «Q» del CQRS que Vertical Slice trae de fábrica."
+preguntas:
+  - pregunta: "¿Por qué una consulta puede saltarse el dominio?"
+    opciones:
+      - texto: "Porque no cambia nada: no hay reglas que proteger."
+        bien: true
+      - texto: "Porque el dominio es lento siempre."
+      - texto: "No puede."
+    explica: "El dominio protege las escrituras."
+  - pregunta: "¿Qué opción conviene para un panel con totales por restaurante y día?"
+    opciones:
+      - texto: "Una consulta con agregación o una vista materializada, a la medida del panel."
+        bien: true
+      - texto: "Cargar todos los pedidos como entidades y sumar en memoria."
+      - texto: "Llamar al handler de realizar pedido."
+    explica: "La base agrega mucho mejor que un bucle en memoria."
+  - pregunta: "¿Qué riesgo tienen las lecturas directas?"
+    opciones:
+      - texto: "Que repitan una regla de visibilidad o de cálculo que debería estar en un solo lugar."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Que no compilen."
+    explica: "Si una regla de lectura se repite, también puede subir al dominio o a una función compartida."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El restaurante quiere un panel: pedidos y ventas por hora, del día. Si cargas cada pedido como entidad `Pedido` y sumas en memoria, traes miles de filas para mostrar 24 números.
+
+## La idea
+
+Las consultas pueden leer **como más convenga**, sin pasar por el dominio:
+
+<Pizarra
+  titulo="Tres formas de leer, de menos a más preparada"
+  alto={270}
+  pista="Toca cada forma."
+  cajas={[
+    { id: 'a', x: 20, y: 50, w: 220, h: 170, nombre: 'SQL a medida', lineas: ['select … group by', 'en la rebanada'], color: 'lima', info: 'La opción por defecto: una consulta que devuelve justo lo que la pantalla muestra.' },
+    { id: 'b', x: 290, y: 50, w: 220, h: 170, nombre: 'Vista materializada', lineas: ['la base la precalcula', 'se refresca cada X'], color: 'amarillo', info: 'Cuando la consulta es cara y se puede tolerar que esté unos minutos atrasada.' },
+    { id: 'c', x: 560, y: 50, w: 220, h: 170, nombre: 'Tabla de lectura', lineas: ['se actualiza con', 'cada evento'], color: 'rosa', info: 'Un modelo de lectura propio. Lo verás a fondo en el tema de CQRS.' },
+  ]}
+  flechas={[{ de: 'a', a: 'b' }, { de: 'b', a: 'c' }]}
+/>
+
+## En el código
+
+```ts title="funcionalidades/restaurantes/panel-del-dia/consulta.ts"
+export const ventasPorHora = (db: Db, restauranteId: string, dia: Date) =>
+  db.select({
+      hora: sql<number>`extract(hour from ${pedidos.creadoEn})`.as('hora'),
+      pedidos: count(),
+      ventasCentavos: sum(pedidos.totalCentavos).mapWith(Number),
+    })
+    .from(pedidos)
+    .where(and(eq(pedidos.restauranteId, restauranteId), ne(pedidos.estado, 'cancelado'), gte(pedidos.creadoEn, inicioDelDia(dia)), lt(pedidos.creadoEn, finDelDia(dia))))
+    .groupBy(sql`hora`).orderBy(sql`hora`);
+```
+
+Una consulta, 24 filas, y la base hace la suma.
+
+<Ojo>
+  - **Ojo con las reglas de lectura repetidas:** «los cancelados no cuentan como ventas» puede aparecer en varias consultas. Si se repite, júntalo.
+  - **Las lecturas directas también se prueban**, contra una base real con datos de ejemplo.
+</Ojo>
+
+<Resumen>
+  - Las consultas **no necesitan el dominio**.
+  - Por defecto, **SQL a medida**; si es lenta, **vista materializada**; si no alcanza, **tabla de lectura**.
+  - Es la mitad de lectura del **CQRS** de fábrica.
+  - Cuidado con las **reglas de lectura** repetidas.
+</Resumen>

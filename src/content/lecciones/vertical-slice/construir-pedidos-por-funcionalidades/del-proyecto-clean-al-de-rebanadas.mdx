@@ -1,0 +1,92 @@
+---
+minutos: 6
+resumen: "Pasas el sistema de pedidos de Onion a rebanadas. Desaparecen las interfaces de una sola implementación, los servicios de aplicación genéricos y el repositorio compartido. Se quedan el dominio que tiene reglas, la base y las pruebas."
+preguntas:
+  - pregunta: "¿Qué desaparece al pasar a rebanadas?"
+    opciones:
+      - texto: "Las interfaces con una sola implementación, el repositorio compartido y los servicios de aplicación como capa."
+        bien: true
+      - texto: "El dominio con reglas."
+      - texto: "Las pruebas."
+    explica: "Lo que existía solo porque la arquitectura lo pedía."
+  - pregunta: "¿Qué se conserva del proyecto anterior?"
+    opciones:
+      - texto: "Las clases del dominio que tienen reglas (Pedido, Dinero, CalculadoraDeEnvio), el esquema de la base y las pruebas."
+        bien: true
+      - texto: "Nada."
+      - texto: "Solo los controladores."
+    explica: "Vertical Slice no tira el dominio: lo usa donde hace falta."
+  - pregunta: "¿Cómo conviene hacer la migración?"
+    opciones:
+      - texto: "Rebanada por rebanada, con las pruebas de punta a punta en verde en cada paso."
+        bien: true
+      - texto: "Todo en un fin de semana."
+      - texto: "Borrando y reescribiendo."
+    explica: "Las pruebas de la API no cambian: protegen la migración."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El sistema de pedidos ya está en capas de cebolla: modelo, servicios de dominio, servicios de aplicación, interfaces y adaptadores. Funciona y está bien probado. Pero cada cambio toca cuatro o cinco carpetas, y algunas piezas existen solo porque la arquitectura las pide.
+
+## La idea
+
+Reorganizas **por funcionalidad**. Antes, haz inventario: qué se va, qué se queda y qué se mueve.
+
+<Pizarra
+  titulo="Inventario de la migración"
+  alto={320}
+  vistas={[
+    { id: 'va', nombre: 'Se va', texto: 'Lo que existía solo porque las capas lo pedían.' },
+    { id: 'queda', nombre: 'Se queda', texto: 'Lo que tiene <strong>reglas</strong> o es infraestructura real.' },
+    { id: 'mueve', nombre: 'Se mueve', texto: 'Lo que pasa a vivir <strong>dentro</strong> de cada rebanada.' },
+  ]}
+  cajas={[
+    { id: 'a1', x: 30, y: 40, w: 350, h: 56, nombre: 'Interfaces de una implementación', color: 'mal', vistas: ['va'] },
+    { id: 'a2', x: 420, y: 40, w: 350, h: 56, nombre: 'RepositorioDePedidos compartido', color: 'mal', vistas: ['va'] },
+    { id: 'a3', x: 30, y: 130, w: 350, h: 56, nombre: 'Servicios de aplicación como capa', color: 'mal', vistas: ['va'] },
+    { id: 'a4', x: 420, y: 130, w: 350, h: 56, nombre: 'Un archivo de rutas para todo', color: 'mal', vistas: ['va'] },
+    { id: 'b1', x: 30, y: 40, w: 350, h: 56, nombre: 'Pedido, Dinero', sub: 'tienen reglas', color: 'naranja', vistas: ['queda'] },
+    { id: 'b2', x: 420, y: 40, w: 350, h: 56, nombre: 'CalculadoraDeEnvio', sub: 'regla entre entidades', color: 'amarillo', vistas: ['queda'] },
+    { id: 'b3', x: 30, y: 130, w: 350, h: 56, nombre: 'Esquema y conexión', sub: 'infraestructura', color: 'gris', vistas: ['queda'] },
+    { id: 'b4', x: 420, y: 130, w: 350, h: 56, nombre: 'Pruebas de la API', sub: 'protegen la migración', color: 'ok', vistas: ['queda'] },
+    { id: 'c1', x: 30, y: 40, w: 350, h: 56, nombre: 'Cada caso de uso', sub: 'pasa a ser un handler', color: 'azul', vistas: ['mueve'] },
+    { id: 'c2', x: 420, y: 40, w: 350, h: 56, nombre: 'Cada consulta', sub: 'a la rebanada que la usa', color: 'rosa', vistas: ['mueve'] },
+    { id: 'c3', x: 30, y: 130, w: 350, h: 56, nombre: 'Cada ruta', sub: 'a su endpoint', color: 'azul', vistas: ['mueve'] },
+    { id: 'c4', x: 420, y: 130, w: 350, h: 56, nombre: 'Cada esquema de Zod', sub: 'a su petición', color: 'amarillo', vistas: ['mueve'] },
+    { id: 'n', x: 160, y: 230, w: 480, h: 70, forma: 'nota', nombre: 'Rebanada por rebanada', lineas: ['con las pruebas de punta a punta en verde'], color: 'lima' },
+  ]}
+/>
+
+### El orden
+
+1. Crea `funcionalidades/` y la primera rebanada: **ver pedido** (la más simple).
+2. Monta su ruta y borra la vieja. Pruebas en verde.
+3. Sigue con listar, cancelar y realizar.
+4. Cuando ninguna rebanada use una interfaz o el repositorio viejo, bórralos.
+
+## En el código
+
+```arbol title="Antes (Onion) → después (rebanadas)"
+packages/nucleo/src/dominio/modelo/        → api/src/dominio/            (se queda)
+packages/nucleo/src/dominio/servicios/     → api/src/dominio/            (se queda)
+packages/nucleo/src/aplicacion/            → api/src/funcionalidades/*/handler.ts
+packages/nucleo/src/aplicacion/interfaces/ → (se va)
+api/src/infraestructura/repositorio-*.ts   → api/src/funcionalidades/*/datos.ts
+api/src/interfaz/rutas-pedidos.ts          → api/src/funcionalidades/*/endpoint.ts
+```
+
+<Ojo>
+  - **No borres el dominio por entusiasmo.** `Pedido` y `CalculadoraDeEnvio` tienen reglas que siguen haciendo falta.
+  - **Migra con las pruebas de la API**, que no cambian. Las pruebas de servicios de aplicación se reescriben como pruebas de rebanada.
+</Ojo>
+
+<Resumen>
+  - Se van las **interfaces de una implementación**, el **repositorio compartido** y la capa de **servicios de aplicación**.
+  - Se quedan el **dominio con reglas**, la **base** y las **pruebas**.
+  - Cada caso de uso pasa a ser el **handler** de una rebanada.
+  - Se migra **rebanada por rebanada**.
+</Resumen>

@@ -1,0 +1,81 @@
+---
+minutos: 5
+resumen: "Ver el estado es una consulta: no cambia nada, así que no necesita el dominio. Lee con un select con join y devuelve justo lo que la pantalla muestra, incluido el tiempo estimado."
+preguntas:
+  - pregunta: "¿Por qué ver el estado no pasa por el dominio?"
+    opciones:
+      - texto: "Porque solo lee: no hay reglas que proteger al cambiar."
+        bien: true
+      - texto: "Porque el dominio está roto."
+      - texto: "Porque es más lento."
+    explica: "El dominio protege los cambios."
+  - pregunta: "¿Qué ventaja tiene leer con SQL directo aquí?"
+    opciones:
+      - texto: "Una sola consulta con join trae todo lo que la pantalla necesita, sin cargar entidades."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Que no hace falta base."
+    explica: "Menos idas a la base y una respuesta a la medida."
+  - pregunta: "¿Dónde se calcula el tiempo estimado?"
+    opciones:
+      - texto: "En la rebanada, con los datos que leyó; si se vuelve una regla compartida, pasa al dominio."
+        bien: true
+      - texto: "En el frontend."
+      - texto: "En la base."
+    explica: "Empieza local; se mueve si crece."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+En la versión Onion, ver un pedido cargaba la entidad `Pedido` con todas sus líneas, la mapeaba a un DTO y después buscaba el nombre del restaurante en otra consulta. Tres pasos para mostrar una pantalla.
+
+## La idea
+
+Una consulta **no cambia nada**: no necesita el dominio. Lee directo y devuelve la forma exacta:
+
+<Recorrido
+  titulo="Ver el estado, en una consulta"
+  cajas={[
+    { id: 'ep', nombre: 'Endpoint', color: 'azul', sub: 'GET /pedidos/:id' },
+    { id: 'q', nombre: 'Consulta', color: 'lima', sub: 'select + join' },
+    { id: 'db', nombre: 'PostgreSQL', color: 'rosa', sub: 'pedidos, lineas' },
+  ]}
+  pasos={[
+    { en: 'ep', ficha: 'peticion', texto: 'Llega <code>GET /pedidos/p-7</code> con la sesión del cliente.' },
+    { en: 'db', marca: '1 query', texto: 'Un <code>select</code> con <code>join</code> trae pedido, restaurante y líneas.' },
+    { en: 'q', marca: 'estimado', texto: 'Calcula el tiempo estimado con el estado y la hora de creación.' },
+    { en: 'ep', ficha: 'respuesta', texto: 'Devuelve <code>RespuestaVerPedido</code>.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="funcionalidades/pedidos/ver-pedido/ver-pedido.ts"
+export const rutaVerPedido = new Hono<Entorno>().get('/pedidos/:id', async (c) => {
+  const p = await c.get('deps').db.query.pedidos.findFirst({
+    where: and(eq(pedidos.id, c.req.param('id')), eq(pedidos.clienteId, c.get('clienteId'))),
+    columns: { id: true, estado: true, totalCentavos: true, creadoEn: true },
+    with: { restaurante: { columns: { nombre: true, minutosDePreparacion: true } }, lineas: { columns: { platoId: true, cantidad: true, precioCentavos: true } } },
+  });
+  if (!p) return c.json({ error: 'No encontrado' }, 404);
+  return c.json<RespuestaVerPedido>({ ...p, restaurante: p.restaurante.nombre, estimadoMin: estimado(p, new Date()) });
+});
+
+const estimado = (p: { estado: string; creadoEn: Date; restaurante: { minutosDePreparacion: number } }, ahora: Date) =>
+  p.estado === 'entregado' ? 0 : Math.max(0, p.restaurante.minutosDePreparacion + 20 - minutosEntre(p.creadoEn, ahora));
+```
+
+<Ojo>
+  - **Filtra siempre por el cliente** de la sesión: sin eso, cualquiera ve cualquier pedido.
+  - **Si «estimado» empieza a usarse en otras rebanadas**, muévelo al dominio.
+</Ojo>
+
+<Resumen>
+  - Ver el estado es una **consulta**: no usa el dominio.
+  - **Una sola consulta** con join trae todo.
+  - La respuesta es **a la medida** de la pantalla.
+  - Toda la rebanada cabe en **un archivo**.
+</Resumen>

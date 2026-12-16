@@ -1,0 +1,93 @@
+---
+minutos: 5
+resumen: "La regla de Vertical Slice: lo que cambia junto, vive junto. Dentro de una rebanada, todo está muy acoplado a propósito; entre rebanadas, casi nada. Es la cohesión de componentes aplicada a cada funcionalidad."
+autoria: bogard-slices
+preguntas:
+  - pregunta: "¿Qué significa máxima cohesión dentro de la rebanada?"
+    opciones:
+      - texto: "Que todo lo que una funcionalidad necesita está junto y cambia junto."
+        bien: true
+      - texto: "Que la rebanada tiene muchas clases."
+      - texto: "Que la rebanada se comparte con otras."
+    explica: "Es el principio de cierre común: lo que cambia por la misma razón, junto."
+  - pregunta: "¿Por qué se minimiza el acoplamiento entre rebanadas?"
+    opciones:
+      - texto: "Para que cambiar una funcionalidad no rompa otra."
+        bien: true
+      - texto: "Para que el código sea más corto."
+      - texto: "Porque TypeScript lo exige."
+    explica: "Si las rebanadas se importan entre sí, un cambio se propaga."
+  - pregunta: "¿Qué principio de Clean se parece a esta regla?"
+    opciones:
+      - texto: "El principio de cierre común (CCP)."
+        bien: true
+      - texto: "El principio de inversión de dependencias."
+      - texto: "Ninguno."
+    explica: "Lo viste en «Cohesión de componentes»: agrupar lo que cambia por la misma razón."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Alto acoplamiento» suena siempre mal. Pero en N-capas, el código de «cancelar pedido» está **desacoplado** en cuatro capas y, aun así, cambiar la cancelación duele. ¿Entonces el acoplamiento es malo o no?
+
+## La idea
+
+Depende de **dónde** esté. Vertical Slice lo dice así: **minimiza el acoplamiento entre rebanadas y maximízalo dentro de cada una**.
+
+<Pizarra
+  titulo="Acoplamiento adentro, no entre rebanadas"
+  alto={290}
+  vistas={[
+    { id: 'bien', nombre: 'Bien', texto: 'Mucho acoplamiento <strong>dentro</strong> de cada rebanada, casi nada <strong>entre</strong> ellas.' },
+    { id: 'mal', nombre: 'Mal', texto: 'Rebanadas que se importan entre sí: cambiar «Realizar» rompe «Cancelar».' },
+  ]}
+  cajas={[
+    { id: 'r1', x: 40, y: 40, w: 200, h: 210, forma: 'grupo', nombre: 'Realizar', color: 'naranja' },
+    { id: 'r2', x: 300, y: 40, w: 200, h: 210, forma: 'grupo', nombre: 'Cancelar', color: 'azul' },
+    { id: 'r3', x: 560, y: 40, w: 200, h: 210, forma: 'grupo', nombre: 'Listar', color: 'rosa' },
+    { id: 'a1', x: 60, y: 80, w: 160, h: 40, nombre: 'endpoint', color: 'naranja' },
+    { id: 'a2', x: 60, y: 190, w: 160, h: 40, nombre: 'handler', color: 'naranja' },
+    { id: 'b1', x: 320, y: 80, w: 160, h: 40, nombre: 'endpoint', color: 'azul' },
+    { id: 'b2', x: 320, y: 190, w: 160, h: 40, nombre: 'handler', color: 'azul' },
+    { id: 'c1', x: 580, y: 80, w: 160, h: 40, nombre: 'endpoint', color: 'rosa' },
+    { id: 'c2', x: 580, y: 190, w: 160, h: 40, nombre: 'consulta', color: 'rosa' },
+  ]}
+  flechas={[
+    { de: 'a1', a: 'a2' }, { de: 'b1', a: 'b2' }, { de: 'c1', a: 'c2' },
+    { de: 'b2', a: 'a2', tipo: 'mal', color: 'mal', vistas: ['mal'] },
+    { de: 'c2', a: 'b2', tipo: 'mal', color: 'mal', vistas: ['mal'] },
+  ]}
+/>
+
+### Ya lo conocías
+
+En el tema de Clean viste el **principio de cierre común**: agrupa lo que cambia por la misma razón. Vertical Slice lo aplica a cada funcionalidad: la razón de cambio de «cancelar» es la cancelación, así que todo lo de cancelar va junto.
+
+### Las dos preguntas
+
+- **¿Cambia junto?** Entonces va en la misma rebanada.
+- **¿Lo necesitan varias rebanadas?** Entonces quizá es dominio o infraestructura compartida (sección 4), no una rebanada que otra importa.
+
+## En el código
+
+```arbol title="Cada rebanada, autocontenida"
+funcionalidades/
+  realizar-pedido/     endpoint.ts  handler.ts  validacion.ts  realizar-pedido.test.ts
+  cancelar-pedido/     endpoint.ts  handler.ts  cancelar-pedido.test.ts
+  listar-pedidos/      endpoint.ts  consulta.ts  listar-pedidos.test.ts
+```
+
+<Ojo>
+  - **Acoplamiento alto dentro de la rebanada no es código desordenado.** Sigue habiendo funciones claras; solo que viven juntas.
+  - **Una rebanada que importa otra** es la primera señal de que el diseño se está degradando.
+</Ojo>
+
+<Resumen>
+  - **Mucho acoplamiento dentro** de la rebanada, **poco entre** rebanadas.
+  - Lo que **cambia junto** vive junto.
+  - Es el **principio de cierre común** aplicado a funcionalidades.
+  - Lo que comparten varias va a **dominio o infraestructura**, no a otra rebanada.
+</Resumen>

@@ -1,0 +1,88 @@
+---
+minutos: 5
+resumen: "Una rebanada tiene cinco partes: el endpoint, la petición con su validación, el handler, el acceso a datos y la respuesta. Todas en la misma carpeta y, si son cortas, en el mismo archivo."
+preguntas:
+  - pregunta: "¿Qué partes tiene una rebanada?"
+    opciones:
+      - texto: "Endpoint, petición y validación, handler, acceso a datos y respuesta."
+        bien: true
+      - texto: "Solo el handler."
+      - texto: "Controlador, servicio y repositorio en carpetas distintas."
+    explica: "Son las mismas responsabilidades de siempre, juntas."
+  - pregunta: "¿Deben ir en archivos separados?"
+    opciones:
+      - texto: "No necesariamente: si son cortas, un solo archivo; si crecen, varios en la misma carpeta."
+        bien: true
+      - texto: "Sí, siempre cinco archivos."
+      - texto: "Siempre en un archivo."
+    explica: "La regla es la carpeta, no la cantidad de archivos."
+  - pregunta: "¿Dónde va la prueba de una rebanada?"
+    opciones:
+      - texto: "En la misma carpeta, junto al código."
+        bien: true
+      - texto: "En una carpeta global de pruebas."
+      - texto: "No lleva pruebas."
+    explica: "Lo que cambia junto vive junto, también la prueba."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import RebanadasVerticales from '../../../../components/diagramas/RebanadasVerticales.astro';
+
+## El problema
+
+Si quitas las capas, ¿qué queda? Algunos equipos lo interpretan como «un archivo gigante por funcionalidad, con todo mezclado». Las responsabilidades no desaparecen: solo cambian de lugar.
+
+## La idea
+
+Una rebanada tiene **cinco partes**, las mismas responsabilidades de siempre, pero **juntas**:
+
+<RebanadasVerticales resaltar="realizar" titulo="Las partes de la rebanada «Realizar pedido»" />
+
+<Pizarra
+  titulo="Las cinco partes de una rebanada"
+  alto={300}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 'g', x: 180, y: 10, w: 440, h: 280, forma: 'grupo', nombre: 'funcionalidades/realizar-pedido/', color: 'naranja' },
+    { id: 'e', x: 210, y: 50, w: 380, h: 38, nombre: '1. Endpoint', color: 'azul', info: 'La ruta HTTP: recibe y responde. Lo verás en la lección siguiente.' },
+    { id: 'p', x: 210, y: 96, w: 380, h: 38, nombre: '2. Petición y validación', color: 'amarillo', info: 'La forma de los datos que llegan y su esquema de Zod.' },
+    { id: 'h', x: 210, y: 142, w: 380, h: 38, nombre: '3. Handler', color: 'naranja', info: 'El caso de uso: lo que hace la funcionalidad.' },
+    { id: 'd', x: 210, y: 188, w: 380, h: 38, nombre: '4. Acceso a datos', color: 'rosa', info: 'Las consultas que esta rebanada necesita, sin repositorio genérico.' },
+    { id: 'r', x: 210, y: 234, w: 380, h: 38, nombre: '5. Respuesta', color: 'lima', info: 'La forma exacta de lo que devuelve.' },
+  ]}
+/>
+
+### Uno o varios archivos
+
+- **Rebanada corta** (una consulta simple): todo en un archivo.
+- **Rebanada mediana:** un archivo por parte, en la misma carpeta.
+- **Siempre:** la prueba al lado.
+
+## En el código
+
+```arbol title="Dos tamaños de rebanada"
+funcionalidades/
+  ver-pedido/
+    ver-pedido.ts              endpoint + consulta + respuesta
+    ver-pedido.test.ts
+  realizar-pedido/
+    endpoint.ts
+    peticion.ts                tipos + esquema de Zod
+    handler.ts
+    datos.ts                   consultas de esta rebanada
+    respuesta.ts
+    realizar-pedido.test.ts
+```
+
+<Ojo>
+  - **No pongas las cinco partes en un archivo de 400 líneas.** Juntas, sí; mezcladas, no.
+  - **No crees cinco archivos para una consulta de diez líneas.** La estructura sigue al tamaño.
+</Ojo>
+
+<Resumen>
+  - Una rebanada tiene **cinco partes**: endpoint, petición, handler, datos y respuesta.
+  - Están **juntas** en una carpeta, con su **prueba**.
+  - **Uno o varios archivos**, según el tamaño.
+  - Las responsabilidades **no desaparecen**: cambian de lugar.
+</Resumen>

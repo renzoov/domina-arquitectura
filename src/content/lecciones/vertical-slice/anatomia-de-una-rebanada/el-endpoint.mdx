@@ -1,0 +1,86 @@
+---
+minutos: 5
+resumen: "El endpoint es la puerta de la rebanada: una ruta de Hono que lee la petición, llama al handler y devuelve la respuesta. Cada rebanada registra la suya, y la aplicación las monta todas."
+preguntas:
+  - pregunta: "¿Qué hace el endpoint de una rebanada?"
+    opciones:
+      - texto: "Lee la petición HTTP, la valida, llama al handler y traduce el resultado a una respuesta."
+        bien: true
+      - texto: "Contiene las reglas del negocio."
+      - texto: "Guarda en la base."
+    explica: "Es el adaptador HTTP, pero solo para esta funcionalidad."
+  - pregunta: "¿Cómo se juntan las rebanadas en la aplicación?"
+    opciones:
+      - texto: "Cada una exporta su router de Hono y la aplicación los monta."
+        bien: true
+      - texto: "Copiando todas las rutas en un archivo."
+      - texto: "Con un framework especial."
+    explica: "app.route() junta las rebanadas sin que se conozcan entre sí."
+  - pregunta: "¿Dónde se traducen los errores a códigos HTTP?"
+    opciones:
+      - texto: "En un manejador común de la aplicación, que todas las rebanadas comparten."
+        bien: true
+      - texto: "En cada handler, con códigos distintos."
+      - texto: "En la base de datos."
+    explica: "Es un comportamiento transversal: uno solo para todos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+En Clean, todas las rutas de pedidos estaban en un solo archivo de rutas. Agregar una funcionalidad era tocar ese archivo compartido, con conflictos de *merge* cuando dos personas agregaban rutas a la vez.
+
+## La idea
+
+Cada rebanada **registra su propia ruta**. La aplicación solo **monta** las rebanadas:
+
+<Recorrido
+  titulo="Una petición entra por el endpoint de su rebanada"
+  cajas={[
+    { id: 'app', nombre: 'App Hono', color: 'gris', sub: 'monta rebanadas' },
+    { id: 'ep', nombre: 'Endpoint', color: 'azul', sub: 'cancelar-pedido' },
+    { id: 'h', nombre: 'Handler', color: 'naranja', sub: 'cancelar-pedido' },
+  ]}
+  pasos={[
+    { en: 'app', ficha: 'peticion', texto: 'Llega <code>POST /pedidos/p-7/cancelar</code>. La app lo dirige a la rebanada que registró esa ruta.' },
+    { en: 'ep', marca: 'lee', texto: 'El endpoint lee el id y el cliente de la sesión.' },
+    { en: 'h', marca: 'ejecuta', texto: 'Llama al handler de la rebanada.' },
+    { en: 'ep', ficha: 'respuesta', texto: 'Traduce el resultado a <code>204</code>. Si hubo un error, lo traduce el manejador común.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="funcionalidades/cancelar-pedido/endpoint.ts"
+import { Hono } from 'hono';
+import { cancelarPedido } from './handler';
+
+export const rutaCancelarPedido = new Hono<Entorno>().post('/pedidos/:id/cancelar', async (c) => {
+  await cancelarPedido({ pedidoId: c.req.param('id'), clienteId: c.get('clienteId') }, c.get('deps'));
+  return c.body(null, 204);
+});
+```
+
+```ts title="app.ts (monta las rebanadas)"
+const app = new Hono<Entorno>()
+  .use(sesion, inyectarDependencias)
+  .route('/', rutaRealizarPedido)
+  .route('/', rutaCancelarPedido)
+  .route('/', rutaVerPedido)
+  .route('/', rutaListarPedidos);
+app.onError(traducirErrores);            // uno solo para todas
+```
+
+<Ojo>
+  - **El endpoint no decide reglas:** lee, llama y responde.
+  - **La lista de `.route()`** es el único lugar compartido al agregar una funcionalidad: una línea.
+</Ojo>
+
+<Resumen>
+  - Cada rebanada tiene **su endpoint**.
+  - La aplicación **monta** las rebanadas con `app.route()`.
+  - Los errores se traducen en **un manejador común**.
+  - Agregar una funcionalidad toca **una línea** compartida.
+</Resumen>

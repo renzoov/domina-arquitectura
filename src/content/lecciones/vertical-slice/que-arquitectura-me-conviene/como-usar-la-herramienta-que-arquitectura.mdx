@@ -1,0 +1,84 @@
+---
+minutos: 5
+resumen: "Cinco preguntas sobre tu proyecto y una recomendación entre las cinco arquitecturas, con el porqué. Úsala para empezar la conversación con tu equipo y escribe la decisión final en un ADR."
+preguntas:
+  - pregunta: "¿Qué devuelve la herramienta?"
+    opciones:
+      - texto: "Una orientación con la arquitectura que más encaja y el porqué, no un veredicto."
+        bien: true
+      - texto: "El código del proyecto."
+      - texto: "Una sola respuesta obligatoria."
+    explica: "La decisión final depende de tu contexto."
+  - pregunta: "Si la herramienta da un empate entre dos, ¿qué conviene?"
+    opciones:
+      - texto: "Leer el porqué de cada una y decidir con el equipo, o combinar (por ejemplo, rebanadas con dominio)."
+        bien: true
+      - texto: "Elegir al azar."
+      - texto: "Usar las dos en todo."
+    explica: "Muchas veces el empate sugiere una combinación."
+  - pregunta: "¿Dónde se registra la decisión?"
+    opciones:
+      - texto: "En un ADR, con el contexto y las respuestas que la justificaron."
+        bien: true
+      - texto: "En un mensaje de chat."
+      - texto: "En ningún lado."
+    explica: "Así se puede revisar cuando el contexto cambie."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import QueArquitectura from '../../../../components/diagramas/QueArquitectura.astro';
+
+## El problema
+
+Conoces las cinco arquitecturas y la tabla comparativa. Pero frente a un proyecto concreto, ¿por dónde empiezas? Hace falta traducir la tabla a preguntas sobre **tu** proyecto.
+
+## La idea
+
+Responde las cinco preguntas. La herramienta suma puntos para cada arquitectura y te dice por cuál empezar y por qué:
+
+<QueArquitectura />
+
+### Cómo leer el resultado
+
+- **Un ganador claro:** empieza por esa arquitectura, en el tema correspondiente.
+- **Un empate:** suele indicar una **combinación**. Por ejemplo, Vertical Slice con dominio (sección 6) o la arquitectura explícita (Onion, sección 5).
+- **N-capas arriba:** no es un premio de consolación. Para tu contexto, es la opción con mejor relación costo-beneficio.
+
+### Qué no hace
+
+- No conoce tu equipo, tus plazos ni tu presupuesto.
+- No sustituye una conversación. Úsala para **empezarla**.
+
+## En el código
+
+Al terminar, escribe la decisión:
+
+```md title="docs/decisiones/0001-arquitectura-del-sistema.md"
+# Arquitectura del sistema de pedidos
+
+Estado: aceptada
+
+## Contexto
+Reglas en 3 de 12 funcionalidades. Dos proveedores externos.
+Los cambios llegan casi siempre por funcionalidad. Equipo con experiencia media.
+
+## Decisión
+Vertical Slice, con un dominio puro para pedidos y cupones.
+
+## Consecuencias
+- Una carpeta por funcionalidad; dominio/ e infraestructura/ compartidos.
+- dependency-cruiser: las rebanadas no se importan entre sí.
+- Revisar si aparecen más proveedores (considerar puertos) o reglas compartidas.
+```
+
+<Ojo>
+  - **Repite la herramienta cuando cambie el contexto:** un equipo nuevo, más proveedores o más reglas.
+  - **Las próximas rutas** (DDD, monolito modular, CQRS…) se suman a estas cinco; la herramienta crecerá con ellas.
+</Ojo>
+
+<Resumen>
+  - **Cinco preguntas** sobre tu proyecto, una **recomendación** con su porqué.
+  - Un **empate** sugiere una **combinación**.
+  - Es una **orientación**, no un veredicto.
+  - La decisión final va en un **ADR**.
+</Resumen>

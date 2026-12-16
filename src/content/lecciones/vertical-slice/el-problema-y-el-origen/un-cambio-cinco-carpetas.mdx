@@ -1,0 +1,89 @@
+---
+minutos: 6
+resumen: "En las arquitecturas por capas, agregar un campo a «ver pedido» toca el controlador, el caso de uso, el puerto, el repositorio y el mapeo: cinco carpetas para un solo cambio. Vertical Slice parte de ese costo."
+preguntas:
+  - pregunta: "¿Qué costo de las capas horizontales señala Vertical Slice?"
+    opciones:
+      - texto: "Que un cambio en una funcionalidad obliga a tocar archivos en muchas carpetas distintas."
+        bien: true
+      - texto: "Que las capas son lentas en ejecución."
+      - texto: "Que las capas no se pueden probar."
+    explica: "El código de una funcionalidad queda repartido por capas técnicas."
+  - pregunta: "Agregar «tiempo estimado» a la vista de un pedido en Onion toca…"
+    opciones:
+      - texto: "El endpoint, el servicio de aplicación, la interfaz de lectura, el adaptador y los tipos de respuesta."
+        bien: true
+      - texto: "Solo el endpoint."
+      - texto: "Solo la base de datos."
+    explica: "Cada capa tiene su pedazo de la funcionalidad."
+  - pregunta: "¿Qué tienen en común los cambios más frecuentes de un sistema?"
+    opciones:
+      - texto: "Suelen ser de una funcionalidad: «que listar pedidos muestre X», «que cancelar avise a Y»."
+        bien: true
+      - texto: "Suelen ser de una capa: «cambiar todos los repositorios»."
+      - texto: "Suelen ser de infraestructura."
+    explica: "Por eso Vertical Slice propone agrupar por funcionalidad, que es el eje por donde llegan los cambios."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import RebanadasVerticales from '../../../../components/diagramas/RebanadasVerticales.astro';
+
+## El problema
+
+Te piden algo pequeño: que la pantalla de un pedido muestre el **tiempo estimado de entrega**. En el proyecto de Onion, ese cambio pasa por:
+
+1. El **endpoint** de Hono que devuelve el pedido.
+2. El **servicio de aplicación** `VerPedido`.
+3. El **tipo de respuesta** del núcleo.
+4. La **interfaz** de lectura.
+5. El **adaptador** de Drizzle que hace la consulta.
+
+Cinco archivos en cinco carpetas, revisados por quizá dos personas distintas, para **un** cambio de **una** funcionalidad.
+
+## La idea
+
+Las capas agrupan el código **por tipo técnico** (todos los controladores juntos, todos los repositorios juntos). Pero los cambios llegan **por funcionalidad**. Vertical Slice propone agrupar por el mismo eje por donde llegan los cambios. Mira el mismo sistema de las dos formas:
+
+<RebanadasVerticales vista="capas" resaltar="ver" titulo="El mismo cambio, por capas y por rebanadas">
+</RebanadasVerticales>
+
+Con **Por capas**, el cambio en «Ver estado» toca las cuatro bandas. Con **Por rebanadas**, vive en una sola columna.
+
+### Cuánto se repite el problema
+
+| Pedido del negocio | Carpetas que toca por capas | Por rebanadas |
+| --- | --- | --- |
+| Mostrar el tiempo estimado | 5 | 1 |
+| Cancelar avisa también al repartidor | 3 | 1 |
+| Listar pedidos con filtro por fecha | 4 | 1 |
+| Cambiar la base de datos | muchas | muchas |
+
+La última fila es importante: Vertical Slice **no** gana en todo. Los cambios **transversales** siguen tocando muchos lugares.
+
+## En el código
+
+```arbol title="Por capas: el cambio repartido"
+api/src/interfaz/rutas-pedidos.ts                     ← 1
+nucleo/src/aplicacion/ver-pedido.ts                   ← 2
+nucleo/src/aplicacion/tipos.ts                        ← 3
+nucleo/src/aplicacion/interfaces/lectura-de-pedidos.ts ← 4
+api/src/infraestructura/lectura-de-pedidos-drizzle.ts ← 5
+```
+
+```arbol title="Por rebanadas: el cambio en un lugar"
+api/src/funcionalidades/ver-pedido/
+  ver-pedido.ts         endpoint, consulta y respuesta   ← todo aquí
+  ver-pedido.test.ts
+```
+
+<Ojo>
+  - **No es que las capas estén mal:** protegen el dominio. El costo es que el código de una funcionalidad queda repartido.
+  - **Mide en tu proyecto:** mira los últimos diez cambios y cuenta cuántas carpetas tocó cada uno.
+</Ojo>
+
+<Resumen>
+  - Las capas agrupan **por tipo técnico**; los cambios llegan **por funcionalidad**.
+  - Un cambio pequeño puede tocar **cinco carpetas**.
+  - Vertical Slice agrupa por el **eje del cambio**.
+  - Los cambios **transversales** siguen tocando muchos lugares.
+</Resumen>

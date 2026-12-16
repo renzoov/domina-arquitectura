@@ -1,0 +1,82 @@
+---
+minutos: 6
+resumen: "Los dos errores típicos de Vertical Slice: rebanadas gigantes que nadie refactoriza, y una carpeta «compartido» que crece hasta reconstruir las capas que querías quitar. Más dos menores: rebanadas demasiado finas y copiar MediatR sin necesidad."
+preguntas:
+  - pregunta: "¿Qué pasa cuando la carpeta «compartido» crece sin control?"
+    opciones:
+      - texto: "Se reconstruyen las capas horizontales: todas las rebanadas dependen de ella y cambiarla rompe muchas."
+        bien: true
+      - texto: "Nada."
+      - texto: "El proyecto se vuelve más rápido."
+    explica: "Es volver a N-capas con otro nombre."
+  - pregunta: "¿Cuál es la causa de las rebanadas gigantes?"
+    opciones:
+      - texto: "No refactorizar cuando aparecen las señales."
+        bien: true
+      - texto: "Usar TypeScript."
+      - texto: "Tener pruebas."
+    explica: "Bogard lo advierte: el equipo tiene que saber refactorizar."
+  - pregunta: "¿Qué es una rebanada demasiado fina?"
+    opciones:
+      - texto: "Separar en varias rebanadas lo que es una sola funcionalidad (por ejemplo, validar el pedido en otra rebanada)."
+        bien: true
+      - texto: "Una rebanada con pocas líneas."
+      - texto: "Una consulta."
+    explica: "La rebanada es una petición completa, no un paso."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Vertical Slice da mucha libertad: cada rebanada decide. Sin criterio, esa libertad produce dos extremos opuestos, y los dos duelen.
+
+## La idea
+
+Cuatro errores. Toca cada uno:
+
+<Pizarra
+  titulo="Errores comunes en Vertical Slice"
+  alto={300}
+  pista="Toca cada error."
+  cajas={[
+    { id: 'a', x: 20, y: 20, w: 370, h: 120, nombre: 'Rebanadas gigantes', sub: 'nadie se atreve a tocarlas', lineas: ['realizar-pedido/handler.ts', '412 líneas'], color: 'mal', info: '<strong>Causa:</strong> no refactorizar a tiempo. <strong>Corrección:</strong> revisar las señales y empujar reglas al dominio.' },
+    { id: 'b', x: 410, y: 20, w: 370, h: 120, nombre: 'compartido/ se lo come todo', sub: 'las capas vuelven', lineas: ['compartido/servicios/', 'compartido/repositorios/'], color: 'mal', info: '<strong>Causa:</strong> abstraer a la primera repetición. <strong>Corrección:</strong> regla de tres; solo dominio e infraestructura se comparten.' },
+    { id: 'c', x: 20, y: 160, w: 370, h: 120, nombre: 'Rebanadas demasiado finas', sub: 'una petición, tres carpetas', lineas: ['validar-pedido/', 'calcular-envio/  guardar-pedido/'], color: 'amarillo', info: 'La rebanada es una <strong>petición completa</strong>, no un paso. Los pasos van dentro.' },
+    { id: 'd', x: 410, y: 160, w: 370, h: 120, nombre: 'Copiar MediatR', sub: 'indirección sin necesidad', lineas: ['mediator.send(new Cmd())', 'resuelto por reflexión'], color: 'amarillo', info: 'En TypeScript, importar el handler es más claro que despachar por un mediador genérico.' },
+  ]}
+/>
+
+### El más caro: «compartido»
+
+Empieza con una función útil. Luego alguien agrega `ServicioDePedidos` «porque tres rebanadas lo usan». Luego `RepositorioBase`. Un año después, todas las rebanadas dependen de `compartido/` y cambiarla rompe diez a la vez: **volviste a N-capas**, con peor nombre.
+
+## En el código
+
+```arbol title="Señal de alarma"
+funcionalidades/  (12 rebanadas, delgadas)
+compartido/
+  servicios/      servicio-de-pedidos.ts  servicio-de-cupones.ts
+  repositorios/   repositorio-base.ts  repositorio-de-pedidos.ts
+  dtos/           pedido-dto.ts
+  utils/          …
+```
+
+```arbol title="Corrección"
+funcionalidades/   (cada una con sus consultas y su respuesta)
+dominio/           reglas que usan varias rebanadas
+infraestructura/   db, esquema, pipeline, clientes externos
+```
+
+<Ojo>
+  - **Prohíbe la carpeta `compartido/`** con una regla de dependency-cruiser si el equipo tiende a llenarla.
+  - **Mide el tamaño de los handlers** en CI: un aviso a partir de 80 líneas basta.
+</Ojo>
+
+<Resumen>
+  - **Rebanadas gigantes:** refactoriza con las señales.
+  - **«compartido» que crece:** reconstruye las capas; usa la regla de tres.
+  - **Rebanadas demasiado finas:** una rebanada es una petición completa.
+  - **Copiar MediatR:** en TypeScript, funciones.
+</Resumen>

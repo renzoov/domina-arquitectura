@@ -1,0 +1,79 @@
+---
+minutos: 7
+resumen: "Las cinco arquitecturas de las rutas 1 a 5 en una tabla: cómo organizan, complejidad, curva de aprendizaje, tamaño de equipo y proyecto ideal. Ninguna gana en todo; cada una responde a un contexto."
+preguntas:
+  - pregunta: "¿Cuál tiene la menor curva de aprendizaje?"
+    opciones:
+      - texto: "N-capas."
+        bien: true
+      - texto: "Onion."
+      - texto: "Hexagonal."
+    explica: "Es la que casi todos conocen."
+  - pregunta: "¿Qué tienen en común Clean, Hexagonal y Onion en la tabla?"
+    opciones:
+      - texto: "Organizan alrededor del dominio, con dependencias hacia adentro."
+        bien: true
+      - texto: "Organizan por funcionalidad."
+      - texto: "No tienen dominio."
+    explica: "Son la familia centrada en el dominio."
+  - pregunta: "¿Qué columna distingue más a Vertical Slice?"
+    opciones:
+      - texto: "El eje de organización: por funcionalidad en vez de por capas."
+        bien: true
+      - texto: "El lenguaje."
+      - texto: "La base de datos."
+    explica: "Las otras cuatro organizan por capas o anillos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+import TresArquitecturas from '../../../../components/diagramas/TresArquitecturas.astro';
+
+## El problema
+
+Cinco temas, cinco arquitecturas. Cada una tiene sentido en su tema, pero al empezar un proyecto necesitas verlas **juntas** para comparar.
+
+## La idea
+
+<TresArquitecturas titulo="La familia centrada en el dominio" />
+
+Y la tabla completa, con N-capas y Vertical Slice:
+
+| | N-capas | Clean | Hexagonal | Onion | Vertical Slice |
+| --- | --- | --- | --- | --- | --- |
+| **Organiza por** | capas técnicas | círculos | frontera | anillos | funcionalidad |
+| **Dependencias** | hacia abajo (a la base) | hacia el centro | hacia el centro | hacia el centro | rebanada → dominio e infra |
+| **Complejidad** | baja | media-alta | media | media-alta | baja al inicio, crece por rebanada |
+| **Curva de aprendizaje** | baja | alta | media | alta | media (exige refactorizar) |
+| **Tamaño de equipo** | cualquiera | medio a grande | medio a grande | medio a grande | pequeño a grande |
+| **Proyecto ideal** | CRUD, apps pequeñas | dominio con reglas, larga vida | muchos actores y proveedores | dominio rico | muchas funcionalidades independientes |
+| **Costo principal** | el dominio depende de la base | capas e interfaces | adaptadores y puertos | anillos vacíos | rebanadas gigantes o «compartido» |
+
+<Pizarra
+  titulo="Complejidad inicial y qué tan bien protegen el dominio"
+  alto={320}
+  pista="Toca cada arquitectura."
+  cajas={[
+    { id: 'n', x: 40, y: 230, w: 150, h: 50, nombre: 'N-capas', color: 'azul', info: 'Simple de empezar, protege poco el dominio.' },
+    { id: 'v', x: 230, y: 150, w: 170, h: 50, nombre: 'Vertical Slice', color: 'amarillo', info: 'Simple de empezar; protege el dominio donde lo agregas.' },
+    { id: 'h', x: 440, y: 80, w: 150, h: 50, nombre: 'Hexagonal', color: 'lima', info: 'Más estructura, fuerte en la frontera.' },
+    { id: 'c', x: 610, y: 30, w: 150, h: 50, nombre: 'Clean', color: 'naranja', info: 'Mucha estructura, el dominio muy protegido.' },
+    { id: 'o', x: 610, y: 100, w: 150, h: 50, nombre: 'Onion', color: 'rosa', info: 'Mucha estructura, con anillos dentro del dominio.' },
+  ]}
+  textos={[
+    { x: 400, y: 312, t: 'complejidad inicial →', mano: true, color: 'amarillo', ancla: 'middle' },
+    { x: 20, y: 24, t: '↑ protección del dominio', mano: true, color: 'amarillo', ancla: 'start' },
+  ]}
+/>
+
+<Ojo>
+  - **La tabla simplifica.** «Media» o «alta» dependen del equipo y del proyecto.
+  - **No es una escalera obligatoria.** Puedes empezar en Vertical Slice y agregar dominio donde haga falta.
+</Ojo>
+
+<Resumen>
+  - **N-capas:** simple, protege poco.
+  - **Clean, Hexagonal, Onion:** centradas en el dominio, más estructura.
+  - **Vertical Slice:** por funcionalidad, crece por rebanada.
+  - Ninguna gana en todo: **elige por contexto**.
+</Resumen>

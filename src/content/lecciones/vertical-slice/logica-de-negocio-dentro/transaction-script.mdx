@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "Un transaction script pone toda la lógica de una petición en un procedimiento que habla con la base. Es el punto de partida de muchas rebanadas: simple, legible y suficiente mientras las reglas sean pocas."
+autoria: fowler-transaction-script
+preguntas:
+  - pregunta: "¿Qué es un transaction script?"
+    opciones:
+      - texto: "Un procedimiento por petición con toda su lógica, que habla con la base directamente o con una capa delgada."
+        bien: true
+      - texto: "Un script de migración de base."
+      - texto: "Una transacción de SQL."
+    explica: "Es uno de los patrones de lógica de dominio que describe Fowler en PoEAA."
+  - pregunta: "¿Cuándo basta un transaction script?"
+    opciones:
+      - texto: "Cuando la petición tiene pocas reglas y no se repiten en otras rebanadas."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Siempre, en cualquier sistema."
+    explica: "Por eso es el punto de partida, no el destino obligatorio."
+  - pregunta: "¿Qué tiene de bueno empezar así?"
+    opciones:
+      - texto: "Se lee de arriba abajo, sin saltar entre archivos, y no paga abstracciones que quizá no hagan falta."
+        bien: true
+      - texto: "Es más rápido en ejecución."
+      - texto: "No necesita pruebas."
+    explica: "Y si crece, se refactoriza."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Después de Clean y Onion, escribir lógica directamente junto a las consultas parece un pecado. Pero muchas funcionalidades tienen una o dos reglas. Ponerles entidades, servicios e interfaces es pagar por adelantado una complejidad que quizá nunca llegue.
+
+## La idea
+
+Martin Fowler describe el **transaction script** en *Patterns of Enterprise Application Architecture*: la lógica de cada petición en **un procedimiento** que lee, decide y escribe. Bogard lo propone como **punto de partida** de cada rebanada.
+
+<Pizarra
+  titulo="Tres formas de organizar la lógica, según cuántas reglas hay"
+  alto={300}
+  pista="Toca cada forma."
+  cajas={[
+    { id: 'ts', x: 20, y: 60, w: 220, h: 170, nombre: 'Transaction script', lineas: ['un procedimiento', 'lee, decide, escribe', '0 a 3 reglas'], color: 'lima', grueso: true, info: '<strong>Empieza aquí.</strong> Se lee de arriba abajo.' },
+    { id: 'mix', x: 290, y: 60, w: 220, h: 170, nombre: 'Script + dominio', lineas: ['el handler orquesta', 'las reglas, en clases', 'reglas que se repiten'], color: 'amarillo', info: 'Cuando una regla aparece en varias rebanadas.' },
+    { id: 'dom', x: 560, y: 60, w: 220, h: 170, nombre: 'Dominio rico', lineas: ['entidades con estado', 'y comportamiento', 'muchas reglas juntas'], color: 'naranja', info: 'Cuando las reglas interactúan entre sí (el tema de DDD).' },
+  ]}
+  textos={[{ x: 400, y: 275, t: 'cada paso, solo cuando las señales lo piden →', mano: true, color: 'amarillo', ancla: 'middle' }]}
+  flechas={[{ de: 'ts', a: 'mix' }, { de: 'mix', a: 'dom' }]}
+/>
+
+### La diferencia con N-capas
+
+Un transaction script en N-capas está **partido** en controlador, servicio y repositorio, aunque solo tenga una regla. En Vertical Slice está **entero**, en la rebanada. Si crece, lo refactorizas solo a él.
+
+## En el código
+
+```ts title="funcionalidades/restaurantes/cambiar-horario/handler.ts"
+export async function cambiarHorario({ restauranteId, abre, cierra }: Entrada, { db }: Deps) {
+  if (abre >= cierra) throw new HorarioInvalido(abre, cierra);                     // regla 1
+  const r = await db.update(restaurantes).set({ abre, cierra })
+    .where(eq(restaurantes.id, restauranteId)).returning({ id: restaurantes.id });
+  if (r.length === 0) throw new RestauranteNoEncontrado(restauranteId);
+}
+```
+
+Seis líneas, una regla, una consulta. No necesita una entidad `Restaurante` con un método `cambiarHorario`.
+
+<Ojo>
+  - **Transaction script no es «código sin cuidado».** Nombres claros, errores propios y pruebas.
+  - **Bogard advierte el costo:** el equipo tiene que saber cuándo refactorizar. La siguiente lección da las señales.
+</Ojo>
+
+<Resumen>
+  - Un **transaction script**: lee, decide y escribe en un procedimiento.
+  - Es el **punto de partida** de cada rebanada.
+  - Basta mientras haya **pocas reglas** que no se repiten.
+  - Si crece, se refactoriza **solo esa rebanada**.
+</Resumen>

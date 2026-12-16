@@ -1,0 +1,83 @@
+---
+minutos: 4
+resumen: "Cada rebanada devuelve exactamente la forma que su cliente necesita, con un tipo propio. No hay un PedidoResponse que sirva a todo: ver un pedido y listarlos devuelven cosas distintas."
+preguntas:
+  - pregunta: "¿Por qué cada rebanada tiene su propio tipo de respuesta?"
+    opciones:
+      - texto: "Porque cada pantalla necesita datos distintos; uno compartido manda de más o de menos."
+        bien: true
+      - texto: "Porque TypeScript lo exige."
+      - texto: "Porque Hono no permite reutilizar."
+    explica: "Listar necesita cuatro campos; ver, el detalle con líneas."
+  - pregunta: "¿Debería una rebanada devolver la fila de la base tal cual?"
+    opciones:
+      - texto: "No: devuelve un tipo propio, para no exponer columnas internas ni atarse al esquema."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo si es un comando."
+    explica: "La respuesta es un contrato con el cliente; la fila es un detalle."
+  - pregunta: "¿Dónde puede vivir el tipo de respuesta para que lo use el frontend?"
+    opciones:
+      - texto: "En el paquete compartido del monorepo, o inferido del endpoint con el cliente tipado de Hono."
+        bien: true
+      - texto: "En la base de datos."
+      - texto: "En ningún lado."
+    explica: "Así el frontend y la API comparten el contrato sin duplicarlo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un `PedidoResponse` compartido termina con todos los campos que alguna pantalla pidió alguna vez. «Listar» devuelve las líneas de cada pedido aunque no las muestre, y «ver» devuelve campos internos porque alguien los necesitó para depurar.
+
+## La idea
+
+Cada rebanada devuelve **exactamente** lo que su cliente necesita, con **un tipo propio**:
+
+| Rebanada | Respuesta |
+| --- | --- |
+| Realizar | `{ pedidoId, totalCentavos, envioCentavos }` |
+| Ver | `{ id, estado, restaurante, lineas[], totalCentavos, estimadoMin }` |
+| Listar | `{ pedidos: { id, restaurante, totalCentavos, estado }[], siguiente? }` |
+| Cancelar | nada (`204`) |
+
+<Pizarra
+  titulo="Una respuesta a la medida de cada pantalla"
+  alto={260}
+  pista="Toca cada respuesta."
+  cajas={[
+    { id: 'v', x: 20, y: 30, w: 360, h: 200, forma: 'nota', nombre: 'RespuestaVerPedido', lineas: ['id, estado, restaurante', 'lineas: plato, cantidad, precio', 'totalCentavos', 'estimadoMin'], color: 'lima', info: 'La pantalla de detalle: necesita todo, incluidas las líneas.' },
+    { id: 'l', x: 420, y: 30, w: 360, h: 200, forma: 'nota', nombre: 'RespuestaListar', lineas: ['pedidos: id, restaurante,', '  totalCentavos, estado', 'siguiente?'], color: 'rosa', info: 'La lista: cuatro campos por pedido y la página siguiente. Sin líneas.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="funcionalidades/listar-pedidos/respuesta.ts"
+export interface RespuestaListar {
+  pedidos: { id: string; restaurante: string; totalCentavos: number; estado: EstadoDelPedido }[];
+  siguiente?: number;
+}
+```
+
+```ts title="app-cliente: el tipo llega solo con el cliente de Hono"
+import { hc } from 'hono/client';
+import type { AppTipo } from '@pedidos/api';
+const api = hc<AppTipo>('/');
+const r = await api.pedidos.$get({ query: { pagina: '0' } });
+const datos = await r.json();          // tipo: RespuestaListar
+```
+
+<Ojo>
+  - **No devuelvas filas crudas:** expones columnas internas y te atas al esquema.
+  - **Dos respuestas parecidas pueden divergir.** No las unifiques por adelantado.
+</Ojo>
+
+<Resumen>
+  - Cada rebanada devuelve **su propio tipo**, a la medida de su pantalla.
+  - Nada de **respuesta compartida** con campos de más.
+  - No devuelvas **filas crudas**.
+  - El cliente tipado de Hono **comparte el contrato** con el frontend.
+</Resumen>

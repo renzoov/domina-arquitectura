@@ -1,0 +1,98 @@
+---
+minutos: 5
+resumen: "Si cada petición es una rebanada, aparecen solas dos clases: las que cambian algo (comandos) y las que solo leen (consultas). Bogard lo llama CQRS «de fábrica»: cada una puede leer y escribir a su manera."
+autoria: bogard-slices
+preguntas:
+  - pregunta: "¿Qué es un comando en Vertical Slice?"
+    opciones:
+      - texto: "Una petición que cambia el estado (realizar, cancelar)."
+        bien: true
+      - texto: "Una consulta a la base."
+      - texto: "Un comando de la terminal."
+    explica: "Las peticiones POST, PUT y DELETE suelen ser comandos."
+  - pregunta: "¿Por qué se dice que Vertical Slice da CQRS «de fábrica»?"
+    opciones:
+      - texto: "Porque al separar por petición, comandos y consultas quedan separados y cada uno puede usar su propio modelo."
+        bien: true
+      - texto: "Porque instala una librería de CQRS."
+      - texto: "Porque usa dos bases de datos."
+    explica: "No hace falta infraestructura especial: la separación sale de organizar por petición."
+  - pregunta: "¿Una consulta necesita pasar por el dominio?"
+    opciones:
+      - texto: "No necesariamente: puede leer con SQL directo y devolver la forma que la pantalla necesita."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo los martes."
+    explica: "El dominio protege los cambios; una lectura no cambia nada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En las arquitecturas por capas, «ver pedido» y «cancelar pedido» comparten el mismo repositorio, la misma entidad y el mismo mapeo. Pero no necesitan lo mismo: cancelar necesita las **reglas**; ver necesita **datos rápidos**, con el nombre del restaurante.
+
+## La idea
+
+Al organizar por petición, las peticiones se separan solas en dos clases:
+
+- **Comandos:** cambian algo. Realizar, cancelar, aplicar un cupón.
+- **Consultas:** solo leen. Ver el estado, listar pedidos.
+
+Bogard dice que así se obtiene **CQRS de fábrica**: cada clase usa el modelo que le conviene.
+
+<Pizarra
+  titulo="Comandos y consultas, cada uno a su manera"
+  alto={300}
+  vistas={[
+    { id: 'cmd', nombre: 'Comando', texto: '<strong>Cancelar</strong> carga el pedido, aplica las reglas y guarda.' },
+    { id: 'qry', nombre: 'Consulta', texto: '<strong>Listar</strong> hace un <code>select</code> con <code>join</code> y devuelve lo que la pantalla necesita.' },
+  ]}
+  cajas={[
+    { id: 'e', x: 20, y: 110, w: 170, h: 60, nombre: 'Endpoint', color: 'azul' },
+    { id: 'h', x: 250, y: 110, w: 170, h: 60, nombre: 'Handler', sub: 'comando', color: 'naranja', vistas: ['cmd'] },
+    { id: 'd', x: 480, y: 50, w: 140, h: 60, nombre: 'Pedido', sub: 'reglas', color: 'naranja', vistas: ['cmd'] },
+    { id: 'q', x: 250, y: 110, w: 170, h: 60, nombre: 'Consulta', sub: 'SQL directo', color: 'lima', vistas: ['qry'] },
+    { id: 'db', x: 650, y: 90, w: 130, h: 110, nombre: 'PostgreSQL', forma: 'cilindro', color: 'rosa' },
+  ]}
+  flechas={[
+    { de: 'e', a: 'h', vistas: ['cmd'] }, { de: 'h', a: 'd', vistas: ['cmd'] }, { de: 'h', a: 'db', tipo: 'datos', vistas: ['cmd'] },
+    { de: 'e', a: 'q', vistas: ['qry'] }, { de: 'q', a: 'db', tipo: 'datos', vistas: ['qry'] },
+  ]}
+/>
+
+### CQRS sin infraestructura
+
+No hace falta un bus de comandos, dos bases ni eventos. Es solo **separar el código** que cambia del que lee. El tema 8 (CQRS) lleva esta idea mucho más lejos.
+
+### Cómo distinguirlos
+
+| Petición | Tipo | Modelo |
+| --- | --- | --- |
+| `POST /pedidos` | Comando | Dominio con reglas |
+| `POST /pedidos/:id/cancelar` | Comando | Dominio con reglas |
+| `GET /pedidos/:id` | Consulta | SQL directo |
+| `GET /pedidos` | Consulta | SQL directo con `join` |
+
+## En el código
+
+```arbol title="La carpeta dice si es comando o consulta"
+funcionalidades/
+  realizar-pedido/     comando
+  cancelar-pedido/     comando
+  ver-pedido/          consulta
+  listar-pedidos/      consulta
+```
+
+<Ojo>
+  - **Una consulta no debe cambiar nada.** Si «ver pedido» marca el pedido como visto, es un comando escondido.
+  - **No todas las consultas deben saltarse el dominio:** si hay reglas de visibilidad complejas, quizá conviene usarlo.
+</Ojo>
+
+<Resumen>
+  - Al organizar por petición aparecen **comandos** (cambian) y **consultas** (leen).
+  - Es **CQRS de fábrica**: cada uno con su modelo.
+  - Las consultas pueden leer con **SQL directo**.
+  - No hace falta **infraestructura** especial.
+</Resumen>

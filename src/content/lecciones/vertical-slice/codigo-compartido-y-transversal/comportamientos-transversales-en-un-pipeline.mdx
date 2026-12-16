@@ -1,0 +1,91 @@
+---
+minutos: 6
+resumen: "Validación, registro, transacciones y medición de tiempos los necesitan todas las rebanadas. En vez de repetirlos, se ponen en un pipeline que envuelve a cada handler, como capas de una cebolla alrededor de la petición."
+preguntas:
+  - pregunta: "¿Qué es un comportamiento transversal?"
+    opciones:
+      - texto: "Algo que necesitan todas o casi todas las rebanadas: registro, validación, transacciones."
+        bien: true
+      - texto: "Una regla del negocio."
+      - texto: "Una consulta compartida."
+    explica: "Cruza todas las funcionalidades."
+  - pregunta: "¿Cómo funciona un pipeline?"
+    opciones:
+      - texto: "Cada paso envuelve al siguiente: hace algo antes, llama al siguiente y hace algo después."
+        bien: true
+      - texto: "Los pasos se ejecutan en paralelo."
+      - texto: "Solo corre al final."
+    explica: "Es el mismo patrón que los middleware de Hono o Express."
+  - pregunta: "¿Las transacciones deben ir en el pipeline para todas las rebanadas?"
+    opciones:
+      - texto: "Solo para los comandos; las consultas no necesitan transacción."
+        bien: true
+      - texto: "Sí, para todas."
+      - texto: "No, nunca."
+    explica: "El pipeline puede variar según el tipo de rebanada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Cada handler empieza con `console.time`, abre una transacción, captura errores para registrarlos y termina con `console.timeEnd`. Diez rebanadas, diez copias. Y cuando decides registrar también el usuario, cambias diez archivos.
+
+## La idea
+
+Los comportamientos que **todas** necesitan van en un **pipeline**: una cadena de pasos que envuelve a cada handler. Cada paso hace algo **antes**, llama al siguiente y hace algo **después**:
+
+<Recorrido
+  titulo="Un comando atraviesa el pipeline"
+  cajas={[
+    { id: 'log', nombre: 'Registro', color: 'gris', sub: 'mide y anota' },
+    { id: 'val', nombre: 'Validación', color: 'amarillo', sub: 'esquema' },
+    { id: 'tx', nombre: 'Transacción', color: 'rosa', sub: 'solo comandos' },
+    { id: 'h', nombre: 'Handler', color: 'naranja', sub: 'la rebanada' },
+  ]}
+  pasos={[
+    { en: 'log', ficha: 'peticion', marca: 'inicio', texto: 'El registro anota el inicio y el usuario.' },
+    { en: 'val', marca: 'ok', texto: 'La validación revisa la petición con el esquema de la rebanada.' },
+    { en: 'tx', marca: 'begin', texto: 'Se abre una transacción.' },
+    { en: 'h', marca: 'trabaja', texto: 'El handler hace su trabajo dentro de la transacción.' },
+    { en: 'tx', texto: 'Si todo salió bien, <code>commit</code>; si no, <code>rollback</code>.' },
+    { en: 'log', ficha: 'respuesta', texto: 'El registro anota la duración y el resultado.' },
+  ]}
+/>
+
+### Ya lo conoces
+
+Es el mismo patrón que los **middleware** de Hono. La diferencia: el pipeline envuelve **handlers** (funciones de la rebanada), no rutas HTTP. Así funciona también si el handler se llama desde una prueba, una cola o la CLI.
+
+### Qué va y qué no
+
+| Va en el pipeline | No va |
+| --- | --- |
+| Registro y métricas | Reglas del negocio |
+| Validación de la petición | Consultas de una rebanada |
+| Transacciones de comandos | Lógica de una sola funcionalidad |
+| Reintentos ante errores transitorios | Formato de respuesta de una pantalla |
+
+## En el código
+
+```ts title="Cómo se ve al usarlo"
+export const realizarPedido = comando(esquemaRealizar, async (p, deps) => {
+  // solo la lógica de la rebanada: el pipeline ya validó, abrió la transacción y registra
+});
+export const verPedido = consulta(esquemaVer, async (p, deps) => { /* sin transacción */ });
+```
+
+En la próxima lección construyes `comando()` y `consulta()`.
+
+<Ojo>
+  - **No metas reglas del negocio en el pipeline** «porque varias rebanadas las usan»: eso va al dominio.
+  - **Pocos pasos, bien elegidos.** Un pipeline de diez pasos es tan difícil de seguir como diez capas.
+</Ojo>
+
+<Resumen>
+  - Lo que **todas** las rebanadas necesitan va en un **pipeline**.
+  - Cada paso **envuelve** al siguiente: antes, siguiente, después.
+  - **Comandos** con transacción; **consultas** sin ella.
+  - Las **reglas** no van en el pipeline.
+</Resumen>

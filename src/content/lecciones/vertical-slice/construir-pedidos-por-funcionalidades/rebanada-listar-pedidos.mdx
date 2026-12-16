@@ -1,0 +1,83 @@
+---
+minutos: 5
+resumen: "Listar pedidos es otra consulta, con su propia forma de leer: paginación, filtro por fecha y solo cuatro campos por pedido. No comparte nada con «ver el estado», aunque lea las mismas tablas."
+preguntas:
+  - pregunta: "¿Por qué listar no reutiliza la consulta de ver el estado?"
+    opciones:
+      - texto: "Porque necesita otros campos, paginación y filtros: forzarlas a compartir complica las dos."
+        bien: true
+      - texto: "Porque Drizzle no lo permite."
+      - texto: "Por error."
+    explica: "Leer las mismas tablas no es razón para compartir la consulta."
+  - pregunta: "¿Dónde se validan los parámetros de la consulta (página, fechas)?"
+    opciones:
+      - texto: "En el esquema de Zod de la rebanada, al entrar."
+        bien: true
+      - texto: "En la base."
+      - texto: "No se validan."
+    explica: "Igual que el cuerpo de un comando."
+  - pregunta: "¿Qué índice conviene para esta consulta?"
+    opciones:
+      - texto: "Uno por cliente y fecha de creación."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Uno por total."
+    explica: "La rebanada sabe qué consulta hace; el índice la acompaña."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Ver el estado» y «listar pedidos» leen las mismas tablas. La tentación es escribir una función `buscarPedidos(filtros)` que sirva a las dos. Al poco tiempo tiene ocho parámetros opcionales y nadie sabe qué combinación usa cada pantalla.
+
+## La idea
+
+Cada consulta es **de su rebanada**, aunque lean las mismas tablas:
+
+<Pizarra
+  titulo="Mismas tablas, consultas distintas"
+  alto={270}
+  pista="Toca cada consulta."
+  cajas={[
+    { id: 'v', x: 20, y: 30, w: 300, h: 100, nombre: 'ver-pedido', lineas: ['1 pedido, con líneas', 'y tiempo estimado'], color: 'lima', info: 'Detalle completo de un pedido.' },
+    { id: 'l', x: 20, y: 150, w: 300, h: 100, nombre: 'listar-pedidos', lineas: ['20 por página, 4 campos', 'filtro por fecha'], color: 'rosa', info: 'Lista paginada, sin líneas, con filtro.' },
+    { id: 't', x: 520, y: 80, w: 260, h: 120, forma: 'cilindro', nombre: 'pedidos · lineas', sub: 'restaurantes', color: 'gris', info: 'Las tablas sí son compartidas: son la infraestructura.' },
+  ]}
+  flechas={[{ de: 'v', a: 't', tipo: 'datos' }, { de: 'l', a: 't', tipo: 'datos' }]}
+/>
+
+## En el código
+
+```ts title="funcionalidades/pedidos/listar-pedidos/listar-pedidos.ts"
+const esquema = z.object({
+  pagina: z.coerce.number().int().min(0).default(0),
+  desde: z.coerce.date().optional(),
+  hasta: z.coerce.date().optional(),
+});
+
+export const rutaListarPedidos = new Hono<Entorno>().get('/pedidos', zValidator('query', esquema), async (c) => {
+  const { pagina, desde, hasta } = c.req.valid('query');
+  const filas = await c.get('deps').db
+    .select({ id: pedidos.id, restaurante: restaurantes.nombre, totalCentavos: pedidos.totalCentavos, estado: pedidos.estado })
+    .from(pedidos).innerJoin(restaurantes, eq(restaurantes.id, pedidos.restauranteId))
+    .where(and(eq(pedidos.clienteId, c.get('clienteId')), desde && gte(pedidos.creadoEn, desde), hasta && lte(pedidos.creadoEn, hasta)))
+    .orderBy(desc(pedidos.creadoEn)).limit(21).offset(pagina * 20);
+  return c.json<RespuestaListar>({ pedidos: filas.slice(0, 20), siguiente: filas.length > 20 ? pagina + 1 : undefined });
+});
+```
+
+El truco de pedir **21** filas dice si hay página siguiente sin una segunda consulta de `count`.
+
+<Ojo>
+  - **Pagina siempre:** un cliente con mil pedidos no debe traerlos todos.
+  - **El índice `(cliente_id, creado_en)`** va en la migración junto con la rebanada que lo necesita.
+</Ojo>
+
+<Resumen>
+  - Listar es **otra consulta**, con su forma propia.
+  - **Mismas tablas** no significa **misma consulta**.
+  - Paginación, filtros y validación, **dentro de la rebanada**.
+  - El índice **acompaña** a la consulta.
+</Resumen>

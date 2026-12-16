@@ -1,0 +1,91 @@
+---
+minutos: 6
+resumen: "Cada rebanada escribe las consultas que necesita, sin un repositorio genérico que sirva a todas. Comparte la conexión y el esquema de la base, no las consultas."
+preguntas:
+  - pregunta: "¿Qué comparten las rebanadas en el acceso a datos?"
+    opciones:
+      - texto: "La conexión y el esquema de las tablas."
+        bien: true
+      - texto: "Un repositorio genérico con todos los métodos."
+      - texto: "Nada, cada una tiene su base."
+    explica: "La infraestructura se comparte; las consultas son de cada rebanada."
+  - pregunta: "¿Qué problema tiene un repositorio de pedidos compartido por todas las rebanadas?"
+    opciones:
+      - texto: "Crece con métodos que solo usa una rebanada y acopla a todas entre sí."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Es demasiado rápido."
+    explica: "Cada cambio en el repositorio puede afectar a todas las rebanadas que lo usan."
+  - pregunta: "¿Rompe algo que una consulta use SQL directo con Drizzle?"
+    opciones:
+      - texto: "No: en Vertical Slice es lo normal para muchas rebanadas."
+        bien: true
+      - texto: "Sí, siempre hay que usar un repositorio."
+      - texto: "Sí, Drizzle no permite SQL."
+    explica: "Cada rebanada elige: SQL directo, un repositorio o un dominio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un `RepositorioDePedidos` compartido empieza con `buscarPorId` y `guardar`. Un año después tiene `buscarPorClienteConRestaurante`, `buscarPendientesDeHoy`, `contarPorEstado`… Cada método lo usa **una** funcionalidad, pero todas dependen del mismo archivo.
+
+## La idea
+
+Cada rebanada escribe **sus consultas**. Lo que se comparte es la **infraestructura** (la conexión y el esquema de tablas), no las consultas.
+
+<Pizarra
+  titulo="Compartir la infraestructura, no las consultas"
+  alto={300}
+  vistas={[
+    { id: 'repo', nombre: 'Repositorio compartido', texto: 'Un repositorio que crece con métodos de todas las rebanadas: las acopla entre sí.' },
+    { id: 'prop', nombre: 'Consultas propias', texto: 'Cada rebanada con sus consultas; todas usan la misma conexión y el mismo esquema.' },
+  ]}
+  cajas={[
+    { id: 'r1', x: 20, y: 30, w: 160, h: 50, nombre: 'Realizar', color: 'naranja' },
+    { id: 'r2', x: 20, y: 120, w: 160, h: 50, nombre: 'Cancelar', color: 'azul' },
+    { id: 'r3', x: 20, y: 210, w: 160, h: 50, nombre: 'Listar', color: 'rosa' },
+    { id: 'rep', x: 280, y: 100, w: 240, h: 90, forma: 'nota', nombre: 'RepositorioDePedidos', lineas: ['17 métodos'], color: 'mal', vistas: ['repo'] },
+    { id: 'q1', x: 260, y: 30, w: 200, h: 50, nombre: 'datos.ts', sub: 'de realizar', color: 'naranja', vistas: ['prop'] },
+    { id: 'q2', x: 260, y: 120, w: 200, h: 50, nombre: 'handler.ts', sub: 'consulta de cancelar', color: 'azul', vistas: ['prop'] },
+    { id: 'q3', x: 260, y: 210, w: 200, h: 50, nombre: 'consulta.ts', sub: 'de listar', color: 'rosa', vistas: ['prop'] },
+    { id: 'inf', x: 590, y: 100, w: 190, h: 100, nombre: 'db + esquema', sub: 'compartido', forma: 'cilindro', color: 'gris' },
+  ]}
+  flechas={[
+    { de: 'r1', a: 'rep', vistas: ['repo'] }, { de: 'r2', a: 'rep', vistas: ['repo'] }, { de: 'r3', a: 'rep', vistas: ['repo'] }, { de: 'rep', a: 'inf', vistas: ['repo'] },
+    { de: 'r1', a: 'q1', vistas: ['prop'] }, { de: 'r2', a: 'q2', vistas: ['prop'] }, { de: 'r3', a: 'q3', vistas: ['prop'] },
+    { de: 'q1', a: 'inf', vistas: ['prop'] }, { de: 'q2', a: 'inf', vistas: ['prop'] }, { de: 'q3', a: 'inf', vistas: ['prop'] },
+  ]}
+/>
+
+### ¿Y si dos rebanadas necesitan la misma consulta?
+
+Primero, **duplícala**. Si una tercera rebanada la necesita y las tres cambian juntas, ahí piensa en compartirla (la regla de tres, en la sección 4).
+
+## En el código
+
+```ts title="funcionalidades/listar-pedidos/consulta.ts"
+import { db } from '../../infraestructura/db';               // compartido
+import { pedidos, restaurantes } from '../../infraestructura/esquema';   // compartido
+
+export function pedidosDelCliente(clienteId: string, pagina: number) {
+  return db.select({ id: pedidos.id, restaurante: restaurantes.nombre, totalCentavos: pedidos.totalCentavos, estado: pedidos.estado })
+    .from(pedidos).innerJoin(restaurantes, eq(restaurantes.id, pedidos.restauranteId))
+    .where(eq(pedidos.clienteId, clienteId))
+    .orderBy(desc(pedidos.creadoEn)).limit(20).offset(pagina * 20);
+}
+```
+
+<Ojo>
+  - **El esquema de tablas es compartido:** cambiar una columna afecta a todas las rebanadas que la usan. Las pruebas de cada rebanada lo detectan.
+  - **No es «sin capa de datos»:** es una capa de datos por funcionalidad.
+</Ojo>
+
+<Resumen>
+  - Cada rebanada escribe **sus consultas**.
+  - Se comparte la **conexión y el esquema**, no las consultas.
+  - Un **repositorio genérico** acopla a todas las rebanadas.
+  - Si se repite, **duplica primero**; comparte con la regla de tres.
+</Resumen>

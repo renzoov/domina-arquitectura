@@ -1,0 +1,99 @@
+---
+minutos: 5
+resumen: "La regla más importante de Vertical Slice se comprueba con dependency-cruiser: ninguna rebanada importa otra. A eso se suman las reglas de siempre: el dominio no importa nada de afuera, ni rebanadas ni infraestructura."
+preguntas:
+  - pregunta: "¿Qué regla de arquitectura es propia de Vertical Slice?"
+    opciones:
+      - texto: "Ninguna rebanada importa código de otra."
+        bien: true
+      - texto: "Todas las rebanadas usan el dominio."
+      - texto: "Las rebanadas tienen cinco archivos."
+    explica: "Es el poco acoplamiento entre rebanadas, comprobado."
+  - pregunta: "¿Cómo se expresa «solo puede importar de su propia rebanada» en dependency-cruiser?"
+    opciones:
+      - texto: "Con un grupo en el patrón de from y $1 en pathNot de to."
+        bien: true
+      - texto: "No se puede."
+      - texto: "Escribiendo una regla por rebanada."
+    explica: "Las referencias a grupos evitan una regla por carpeta."
+  - pregunta: "¿Qué otra regla sigue valiendo?"
+    opciones:
+      - texto: "El dominio no importa rebanadas, infraestructura ni librerías externas."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Las rebanadas no importan el dominio."
+    explica: "Lo de Clean y Onion sigue valiendo para el dominio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Las rebanadas no se importan entre sí» es fácil de decir y fácil de romper: el autocompletado del editor sugiere una función de otra carpeta y ya está. Nadie lo nota en la revisión.
+
+## La idea
+
+Lo comprueba una herramienta, como en Clean y Onion. Tres reglas:
+
+<Pizarra
+  titulo="Tres reglas que comprueba dependency-cruiser"
+  alto={300}
+  vistas={[
+    { id: 'r1', nombre: 'Entre rebanadas', texto: 'Una rebanada no importa otra.' },
+    { id: 'r2', nombre: 'Dominio puro', texto: 'El dominio no importa rebanadas, infraestructura ni librerías.' },
+    { id: 'r3', nombre: 'Infraestructura', texto: 'La infraestructura no importa rebanadas.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 30, y: 30, w: 200, h: 70, nombre: 'cancelar', color: 'azul' },
+    { id: 'b', x: 300, y: 30, w: 200, h: 70, nombre: 'aplicar-cupon', color: 'amarillo' },
+    { id: 'c', x: 570, y: 30, w: 200, h: 70, nombre: 'listar', color: 'rosa' },
+    { id: 'd', x: 120, y: 200, w: 240, h: 70, nombre: 'dominio/', color: 'naranja' },
+    { id: 'i', x: 440, y: 200, w: 240, h: 70, nombre: 'infraestructura/', color: 'gris' },
+  ]}
+  flechas={[
+    { de: 'a', a: 'b', tipo: 'mal', color: 'mal', vistas: ['r1'] },
+    { de: 'd', a: 'a', tipo: 'mal', color: 'mal', vistas: ['r2'] }, { de: 'd', a: 'i', tipo: 'mal', color: 'mal', vistas: ['r2'] },
+    { de: 'i', a: 'c', tipo: 'mal', color: 'mal', vistas: ['r3'] },
+  ]}
+/>
+
+## En el código
+
+```js title=".dependency-cruiser.cjs"
+const F = '^api/src/funcionalidades/([^/]+/[^/]+)/';   // área/rebanada
+module.exports = {
+  forbidden: [
+    { name: 'rebanadas-independientes', severity: 'error',
+      from: { path: F },
+      to: { path: '^api/src/funcionalidades/', pathNot: '^api/src/funcionalidades/$1/' } },
+    { name: 'dominio-puro', severity: 'error',
+      from: { path: '^api/src/dominio/' },
+      to: { path: '^api/src/(funcionalidades|infraestructura)/' } },
+    { name: 'dominio-sin-librerias', severity: 'error',
+      from: { path: '^api/src/dominio/' }, to: { dependencyTypes: ['npm'] } },
+    { name: 'infraestructura-sin-rebanadas', severity: 'error',
+      from: { path: '^api/src/infraestructura/' }, to: { path: '^api/src/funcionalidades/' } },
+  ],
+};
+```
+
+El `$1` en `pathNot` es el grupo capturado en `from`: «puedes importar de `funcionalidades/` solo si es tu propia carpeta».
+
+```bash title="Cuando alguien rompe la regla"
+$ npx depcruise api/src
+  error rebanadas-independientes: api/src/funcionalidades/pedidos/cancelar-pedido/handler.ts
+        → api/src/funcionalidades/cupones/aplicar-cupon/datos.ts
+```
+
+<Ojo>
+  - **`app.ts` monta todas las rebanadas**, así que queda fuera de la primera regla (no está en `funcionalidades/`).
+  - **Corre las reglas en CI** junto con las pruebas.
+</Ojo>
+
+<Resumen>
+  - **Ninguna rebanada importa otra**, comprobado con dependency-cruiser.
+  - El **dominio** sigue puro.
+  - La **infraestructura** no importa rebanadas.
+  - Los **grupos y `$1`** evitan una regla por carpeta.
+</Resumen>

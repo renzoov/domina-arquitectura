@@ -1,0 +1,77 @@
+---
+minutos: 6
+resumen: "En 2018, Jimmy Bogard propuso organizar el código por petición: cada petición es un caso de uso con todo lo que necesita, de punta a punta. Las capas se quitan de en medio y cada rebanada decide cómo resolver su problema."
+autoria: bogard-slices
+preguntas:
+  - pregunta: "¿Qué propone Bogard como unidad de organización?"
+    opciones:
+      - texto: "La petición: cada una es un caso de uso con todo su código junto."
+        bien: true
+      - texto: "La tabla de la base de datos."
+      - texto: "La capa técnica."
+    explica: "Agrupa todo lo de una petición, del frente al fondo."
+  - pregunta: "¿Qué critica Bogard de las arquitecturas por capas?"
+    opciones:
+      - texto: "Que imponen abstracciones (repositorios, servicios) a todas las peticiones, aunque solo una minoría las necesite."
+        bien: true
+      - texto: "Que no tienen pruebas."
+      - texto: "Que son nuevas."
+    explica: "Dice que esas arquitecturas solo son apropiadas para una minoría de las peticiones típicas."
+  - pregunta: "Según Bogard, ¿cada rebanada debe usar el mismo patrón de lógica?"
+    opciones:
+      - texto: "No: cada una puede empezar simple y refactorizar a lo que necesite."
+        bien: true
+      - texto: "Sí, todas iguales."
+      - texto: "Sí, todas con dominio rico."
+    explica: "Los patrones de lógica dejan de ser una elección para toda la aplicación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import RebanadasVerticales from '../../../../components/diagramas/RebanadasVerticales.astro';
+
+## El problema
+
+Después de años de N-capas, Onion y Clean, Jimmy Bogard notó algo en los proyectos que veía: muchas abstracciones (repositorios, servicios, interfaces) existían **porque la arquitectura las pedía**, no porque cada petición las necesitara. Una consulta simple pasaba por cinco capas para hacer un `select`.
+
+## La idea
+
+En abril de 2018, Bogard publicó *Vertical Slice Architecture*. La propuesta:
+
+- **Cada petición es un caso de uso**, con todo lo que necesita: del endpoint a la base.
+- **Se acopla a lo largo del eje del cambio**: lo que cambia junto, vive junto.
+- **Se minimiza el acoplamiento entre rebanadas y se maximiza dentro de cada una.**
+- Cada rebanada **decide** cómo resolver su problema: una consulta SQL directa, un *transaction script* o un dominio rico.
+
+<RebanadasVerticales titulo="Una rebanada por petición">
+</RebanadasVerticales>
+
+### Quitar las barreras
+
+Bogard lo describe así: toma una arquitectura en capas o hexagonal y **quita las barreras entre capas**. No desaparece el código de cada capa; desaparece la obligación de que **todas** las peticiones pasen por **todas** las capas.
+
+### Empezar simple, refactorizar después
+
+Una rebanada puede empezar como un *transaction script* (un procedimiento que hace todo) y **refactorizar** cuando aparecen señales en el código. Bogard advierte el costo: **el equipo tiene que saber reconocer esas señales y refactorizar**.
+
+## En el código
+
+```ts title="api/src/funcionalidades/ver-pedido/ver-pedido.ts"
+// Una petición, todo junto: ruta, consulta y forma de la respuesta.
+export const verPedido = new Hono().get('/pedidos/:id', async (c) => {
+  const [p] = await db.select({ id: pedidos.id, estado: pedidos.estado, totalCentavos: pedidos.totalCentavos })
+    .from(pedidos).where(and(eq(pedidos.id, c.req.param('id')), eq(pedidos.clienteId, c.get('clienteId'))));
+  return p ? c.json(p) : c.json({ error: 'No encontrado' }, 404);
+});
+```
+
+<Ojo>
+  - **Bogard no dice «nunca uses un dominio».** Dice que el patrón de lógica se elige por rebanada, no para toda la aplicación.
+  - **Sin práctica de refactorización, Vertical Slice se degrada** en rebanadas gigantes y duplicadas.
+</Ojo>
+
+<Resumen>
+  - Bogard (2018): organizar **por petición**.
+  - Acoplar **a lo largo del eje del cambio**.
+  - **Poco acoplamiento entre rebanadas, mucho dentro de cada una.**
+  - Cada rebanada **elige su patrón** y se **refactoriza** cuando hace falta.
+</Resumen>

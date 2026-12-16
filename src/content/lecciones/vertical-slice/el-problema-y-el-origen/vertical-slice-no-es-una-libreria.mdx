@@ -1,0 +1,84 @@
+---
+minutos: 5
+resumen: "En el mundo .NET, Vertical Slice suele presentarse junto a MediatR. Pero la idea no depende de ninguna librería: el artículo de Bogard ni la menciona, y en TypeScript se hace con funciones y carpetas."
+autoria: bogard-slices
+preguntas:
+  - pregunta: "¿Vertical Slice necesita MediatR o una librería parecida?"
+    opciones:
+      - texto: "No: es una forma de organizar el código; se hace con carpetas y funciones."
+        bien: true
+      - texto: "Sí, es obligatoria."
+      - texto: "Solo en TypeScript."
+    explica: "El artículo original de Bogard no menciona ninguna librería."
+  - pregunta: "¿Qué pasó con MediatR en 2025?"
+    opciones:
+      - texto: "Pasó a una licencia comercial, lo que llevó a muchos equipos a revisar si la necesitaban."
+        bien: true
+      - texto: "Se volvió parte de TypeScript."
+      - texto: "Desapareció."
+    explica: "Es una razón más para no confundir la idea con la herramienta."
+  - pregunta: "En este curso, ¿cómo se implementan las rebanadas?"
+    opciones:
+      - texto: "Con carpetas por funcionalidad, funciones de Hono y un pipeline escrito a mano."
+        bien: true
+      - texto: "Con MediatR."
+      - texto: "Con un framework de CQRS."
+    explica: "Lo verás en las secciones 2 a 4."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Si buscas «vertical slice architecture», casi todo lo que encuentras es C# con **MediatR**: `IRequest`, `IRequestHandler`, `IPipelineBehavior`. Es fácil concluir que Vertical Slice **es** MediatR, y que sin esa librería no se puede.
+
+## La idea
+
+Vertical Slice es **una forma de organizar el código**, no una librería. El artículo de Bogard no menciona ninguna. MediatR (de quien también es autor) es una herramienta que **ayuda** en .NET, pero no es la idea.
+
+<Pizarra
+  titulo="La idea y las herramientas"
+  alto={280}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'i', x: 260, y: 20, w: 280, h: 80, nombre: 'Vertical Slice', sub: 'organizar por petición', color: 'amarillo', grueso: true, info: 'La idea: cada petición con todo su código, poco acoplamiento entre rebanadas.' },
+    { id: 'n', x: 20, y: 170, w: 230, h: 80, nombre: 'En .NET', sub: 'MediatR (opcional)', color: 'gris', info: 'Una librería que despacha peticiones a handlers y arma un pipeline. Desde 2025, con licencia comercial.' },
+    { id: 't', x: 285, y: 170, w: 230, h: 80, nombre: 'En TypeScript', sub: 'carpetas + funciones', color: 'lima', info: 'Lo que harás en este tema: una carpeta por funcionalidad y un pipeline de funciones.' },
+    { id: 'o', x: 550, y: 170, w: 230, h: 80, nombre: 'En cualquier lenguaje', sub: 'la misma idea', color: 'azul', info: 'Python, Java, Go: la idea no depende del lenguaje.' },
+  ]}
+  flechas={[{ de: 'n', a: 'i', tipo: 'datos' }, { de: 't', a: 'i', tipo: 'datos' }, { de: 'o', a: 'i', tipo: 'datos' }]}
+/>
+
+### Lo que harás en TypeScript
+
+- **Carpetas** por funcionalidad.
+- **Funciones** de Hono para cada endpoint.
+- **Un pipeline** de funciones para validación, registro y transacciones (sección 4), sin librerías.
+
+### Por qué importa
+
+En 2025, MediatR y AutoMapper pasaron a **licencia comercial**. Muchos equipos descubrieron que usaban la librería por costumbre. Saber que la idea es independiente te deja elegir.
+
+## En el código
+
+```ts title="Sin librerías: una rebanada es una función"
+export async function cancelarPedido(entrada: EntradaCancelar, deps: Deps): Promise<void> {
+  const pedido = await deps.pedidos.buscar(entrada.pedidoId);
+  if (!pedido) throw new PedidoNoEncontrado(entrada.pedidoId);
+  pedido.cancelar();
+  await deps.pedidos.guardar(pedido);
+}
+```
+
+<Ojo>
+  - **No traduzcas MediatR a TypeScript** «para hacerlo bien»: un despachador genérico agrega indirección sin necesidad.
+  - **Los materiales con MediatR siguen siendo útiles** para entender la idea; solo no confundas la herramienta con la arquitectura.
+</Ojo>
+
+<Resumen>
+  - Vertical Slice es **una forma de organizar**, no una librería.
+  - El artículo original **no menciona** ninguna herramienta.
+  - En TypeScript: **carpetas, funciones y un pipeline** propio.
+  - MediatR pasó a **licencia comercial** en 2025.
+</Resumen>

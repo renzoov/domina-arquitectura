@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "Cinco señales de que un transaction script ya no alcanza: handlers largos, ifs anidados sobre el estado, la misma regla en varias rebanadas, pruebas difíciles de escribir y cambios que rompen reglas sin querer."
+preguntas:
+  - pregunta: "¿Cuál de estas es una señal de que la rebanada creció?"
+    opciones:
+      - texto: "La misma regla aparece copiada en tres rebanadas."
+        bien: true
+      - texto: "La rebanada tiene una prueba."
+      - texto: "La rebanada usa Drizzle."
+    explica: "Es la regla de tres aplicada a la lógica."
+  - pregunta: "¿Qué indica un handler lleno de ifs sobre el estado del pedido?"
+    opciones:
+      - texto: "Que hay una máquina de estados escondida que quizá deba vivir en el dominio."
+        bien: true
+      - texto: "Que está bien hecho."
+      - texto: "Que falta un índice."
+    explica: "Las transiciones de estado son reglas que conviene juntar."
+  - pregunta: "¿Por qué las pruebas difíciles son una señal?"
+    opciones:
+      - texto: "Porque si probar una regla exige montar la base, la regla está demasiado mezclada con el acceso a datos."
+        bien: true
+      - texto: "Porque las pruebas siempre son fáciles."
+      - texto: "No son una señal."
+    explica: "Separar la regla la hace probable con una línea."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Refactoriza cuando haga falta» es un buen consejo, pero ¿cómo sabes cuándo hace falta? Si esperas demasiado, la rebanada tiene 300 líneas y nadie se atreve a tocarla.
+
+## La idea
+
+Busca estas **cinco señales**. Toca cada una:
+
+<Pizarra
+  titulo="Cinco señales de que la rebanada creció"
+  alto={330}
+  pista="Toca cada señal."
+  cajas={[
+    { id: 'a', x: 20, y: 20, w: 370, h: 80, nombre: 'Handler de más de 60 líneas', sub: 'no se lee de una vez', color: 'amarillo', info: 'Si tienes que hacer scroll para entender qué hace, separa la decisión del acceso a datos.' },
+    { id: 'b', x: 410, y: 20, w: 370, h: 80, nombre: 'Ifs anidados sobre el estado', sub: 'una máquina de estados escondida', color: 'amarillo', info: '«si pendiente y no pagado, o si pagado y no en cocina…»: esas transiciones son del dominio.' },
+    { id: 'c', x: 20, y: 120, w: 370, h: 80, nombre: 'La misma regla en 3 rebanadas', sub: 'regla de tres', color: 'mal', info: 'Cambiar la regla obliga a recordar todas las copias.' },
+    { id: 'd', x: 410, y: 120, w: 370, h: 80, nombre: 'Probar una regla exige la base', sub: 'regla y datos mezclados', color: 'amarillo', info: 'Si para probar «mínimo de US$ 10» necesitas Postgres, la regla está enterrada.' },
+    { id: 'e', x: 215, y: 220, w: 370, h: 80, nombre: 'Cambios que rompen otra regla', sub: 'las reglas se pisan', color: 'mal', info: 'Cuando las reglas interactúan, conviene un objeto que las mantenga juntas.' },
+  ]}
+/>
+
+### No todas pesan igual
+
+- **Una señal sola** (un handler largo): quizá solo hace falta extraer funciones dentro de la misma rebanada.
+- **La regla repetida o las reglas que se pisan:** es momento de empujar lógica al dominio (siguiente lección).
+
+## En el código
+
+```ts title="Señal: ifs sobre el estado, repetidos en varias rebanadas"
+// cancelar-pedido/handler.ts
+if (p.estado !== 'pendiente' && !(p.estado === 'pagado' && !p.enCocina)) throw new NoSePuedeCancelar(p.id, p.estado);
+// cambiar-direccion/handler.ts
+if (p.estado !== 'pendiente' && !(p.estado === 'pagado' && !p.enCocina)) throw new NoSePuedeModificar(p.id, p.estado);
+// aplicar-cupon/handler.ts
+if (p.estado !== 'pendiente') throw new NoSePuedeModificar(p.id, p.estado);   // ✗ ya divergió
+```
+
+La tercera copia **ya es distinta**: alguien olvidó actualizarla. Es la señal más cara.
+
+<Ojo>
+  - **Revisa las señales en cada revisión de código**, no una vez al año.
+  - **Una rebanada que creció no es un fracaso:** es Vertical Slice funcionando. Refactorizas cuando el código lo pide.
+</Ojo>
+
+<Resumen>
+  - **Handlers largos**, **ifs sobre el estado**, **reglas repetidas**, **pruebas difíciles** y **reglas que se pisan**.
+  - Una señal sola: extrae funciones **dentro** de la rebanada.
+  - Reglas repetidas o que se pisan: **empuja al dominio**.
+  - Las copias de una regla **divergen** con el tiempo.
+</Resumen>

@@ -1,0 +1,95 @@
+---
+minutos: 6
+resumen: "El sistema de pedidos con las cinco arquitecturas, árbol por árbol. Mismo comportamiento, mismas pruebas de la API, cinco formas de ordenar el código."
+preguntas:
+  - pregunta: "¿Qué cambia entre los cinco árboles?"
+    opciones:
+      - texto: "La forma de ordenar el código; el comportamiento y las pruebas de la API son iguales."
+        bien: true
+      - texto: "Lo que hace el sistema."
+      - texto: "La base de datos."
+    explica: "Es lo que permitió comparar a lo largo del curso."
+  - pregunta: "¿En qué árbol encuentras «cancelar» abriendo una sola carpeta?"
+    opciones:
+      - texto: "Vertical Slice."
+        bien: true
+      - texto: "Onion."
+      - texto: "N-capas."
+    explica: "Las otras reparten la funcionalidad por capas."
+  - pregunta: "¿En qué árbol el dominio está en un paquete aparte?"
+    opciones:
+      - texto: "Onion (packages/nucleo)."
+        bien: true
+      - texto: "N-capas."
+      - texto: "Ninguno."
+    explica: "Así lo construiste en el tema 4."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import RebanadasVerticales from '../../../../components/diagramas/RebanadasVerticales.astro';
+
+## El problema
+
+Leer sobre arquitecturas en abstracto es una cosa; ver **el mismo sistema** ordenado de cinco formas es otra. A lo largo del curso construiste el núcleo de pedidos cinco veces.
+
+## La idea
+
+Mira dónde vive «cancelar un pedido» en cada árbol:
+
+<RebanadasVerticales vista="capas" resaltar="cancelar" titulo="«Cancelar» por capas y por rebanadas" sinCupon />
+
+```arbol title="1 · N-capas"
+src/presentacion/controladores/pedidos.controlador.ts     ← cancelar
+src/negocio/servicio-de-pedidos.ts                        ← cancelar
+src/datos/repositorio-de-pedidos.ts                       ← cancelar
+```
+
+```arbol title="2 · Clean"
+src/entidades/pedido.ts                                   ← regla
+src/casos-de-uso/cancelar-pedido.ts                       ← caso de uso
+src/adaptadores/controladores/pedidos.controlador.ts      ← ruta
+src/adaptadores/repositorios/repositorio-de-pedidos.ts    ← datos
+```
+
+```arbol title="3 · Hexagonal"
+src/aplicacion/dominio/pedido.ts                          ← regla
+src/aplicacion/cancelar-pedido.ts                         ← puerto de entrada
+src/adaptadores/conductores/http/pedidos.ts               ← ruta
+src/adaptadores/conducidos/drizzle/pedidos.ts             ← datos
+```
+
+```arbol title="4 · Onion"
+packages/nucleo/src/dominio/modelo/pedido.ts              ← regla
+packages/nucleo/src/aplicacion/cancelar-pedido.ts         ← servicio de aplicación
+api/src/interfaz/rutas-pedidos.ts                         ← ruta
+api/src/infraestructura/repositorio-de-pedidos-drizzle.ts ← datos
+```
+
+```arbol title="5 · Vertical Slice"
+api/src/funcionalidades/pedidos/cancelar-pedido/          ← todo
+api/src/dominio/pedido.ts                                 ← regla (compartida)
+```
+
+## En el código
+
+Lo que **no** cambió en ninguna de las cinco:
+
+```ts title="La misma prueba de la API pasa en las cinco"
+it('no cancela un pedido en cocina', async () => {
+  const { pedidoId } = await sembrar.pedidoEnCocina({ clienteId: 'c-1' });
+  const r = await app.request(`/pedidos/${pedidoId}/cancelar`, { method: 'POST', headers: comoCliente('c-1') });
+  expect(r.status).toBe(409);
+});
+```
+
+<Ojo>
+  - **Ningún árbol es el correcto.** Cada uno optimiza para un tipo de cambio.
+  - **Las pruebas de la API** fueron la red que permitió migrar entre arquitecturas sin romper nada.
+</Ojo>
+
+<Resumen>
+  - El **mismo sistema**, cinco árboles.
+  - «Cancelar» está en **3 o 4 carpetas** en las arquitecturas por capas y en **1** en Vertical Slice.
+  - El **comportamiento** y las **pruebas de la API** no cambian.
+  - Cada árbol optimiza para **un tipo de cambio**.
+</Resumen>

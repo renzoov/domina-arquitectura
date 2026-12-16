@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "Vertical Slice no significa no compartir nada. Se comparten el dominio (reglas que usan varias rebanadas) y la infraestructura (conexión, esquema, pipeline, clientes externos). Lo que no se comparte son las rebanadas entre sí."
+preguntas:
+  - pregunta: "¿Qué dos cosas se comparten entre rebanadas?"
+    opciones:
+      - texto: "El dominio y la infraestructura."
+        bien: true
+      - texto: "Los handlers y los endpoints."
+      - texto: "Nada."
+    explica: "Lo que todas usan y que no pertenece a ninguna funcionalidad."
+  - pregunta: "¿Hacia dónde apuntan las dependencias?"
+    opciones:
+      - texto: "De las rebanadas hacia el dominio y la infraestructura; nunca entre rebanadas."
+        bien: true
+      - texto: "Del dominio hacia las rebanadas."
+      - texto: "En todas direcciones."
+    explica: "Es la misma idea de dirección que en Clean, aplicada a otra forma."
+  - pregunta: "¿El dominio puede importar la infraestructura?"
+    opciones:
+      - texto: "No: el dominio sigue sin depender de nada."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo el esquema."
+    explica: "Lo que aprendiste en Clean y Onion sigue valiendo dentro de Vertical Slice."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Algunos equipos leen «poco acoplamiento entre rebanadas» como «no compartir nada». Cada rebanada termina con su propia conexión a la base, su propia clase `Dinero` y su propio cliente de pagos. Eso no es Vertical Slice: es copiar y pegar.
+
+## La idea
+
+Se comparten **dos cosas**. Toca cada parte:
+
+<Pizarra
+  titulo="Qué se comparte y hacia dónde apuntan las dependencias"
+  alto={330}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 'r1', x: 20, y: 20, w: 170, h: 70, nombre: 'realizar', color: 'naranja', info: 'Una rebanada: usa el dominio y la infraestructura.' },
+    { id: 'r2', x: 215, y: 20, w: 170, h: 70, nombre: 'cancelar', color: 'azul', info: 'Otra rebanada: no importa a realizar.' },
+    { id: 'r3', x: 410, y: 20, w: 170, h: 70, nombre: 'ver', color: 'lima', info: 'Una consulta: solo usa la infraestructura.' },
+    { id: 'r4', x: 605, y: 20, w: 170, h: 70, nombre: 'aplicar cupón', color: 'amarillo', info: 'Usa el dominio (validador) y la infraestructura.' },
+    { id: 'd', x: 60, y: 200, w: 300, h: 110, nombre: 'dominio/', lineas: ['Pedido, Dinero', 'CalculadoraDeEnvio', 'ValidadorDeCupones'], color: 'naranja', grueso: true, info: '<strong>Reglas</strong> que usan varias rebanadas. No importa nada de afuera.' },
+    { id: 'i', x: 440, y: 200, w: 300, h: 110, nombre: 'infraestructura/', lineas: ['db, esquema', 'pipeline, notificador', 'distancias'], color: 'gris', grueso: true, info: '<strong>Detalles técnicos</strong> que todas usan: conexión, esquema, pipeline, clientes externos.' },
+  ]}
+  flechas={[
+    { de: 'r1', a: 'd' }, { de: 'r2', a: 'd' }, { de: 'r4', a: 'd' },
+    { de: 'r1', a: 'i' }, { de: 'r2', a: 'i' }, { de: 'r3', a: 'i' }, { de: 'r4', a: 'i' },
+  ]}
+/>
+
+### Las reglas
+
+- **Rebanada → dominio:** permitido.
+- **Rebanada → infraestructura:** permitido.
+- **Rebanada → otra rebanada:** prohibido (lección 5 de esta sección).
+- **Dominio → cualquier cosa de afuera:** prohibido, como en Clean y Onion.
+
+## En el código
+
+```arbol title="api/src/"
+dominio/              pedido.ts  dinero.ts  calculadora-de-envio.ts  validador-de-cupones.ts
+infraestructura/      db.ts  esquema.ts  pipeline.ts  notificador.ts  distancias.ts  errores-http.ts
+funcionalidades/      … (cada rebanada importa de dominio/ e infraestructura/)
+```
+
+<Ojo>
+  - **`infraestructura/` no es `compartido/`.** Solo detalles técnicos; nada de lógica de una funcionalidad.
+  - **El dominio sigue siendo puro.** Todo lo que aprendiste en Clean y Onion vale aquí.
+</Ojo>
+
+<Resumen>
+  - Se comparten el **dominio** y la **infraestructura**.
+  - Las rebanadas **no se importan entre sí**.
+  - El dominio **no depende** de nada externo.
+  - Compartir lo correcto **no** es acoplar.
+</Resumen>

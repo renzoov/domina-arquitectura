@@ -1,0 +1,92 @@
+---
+minutos: 6
+resumen: "La prueba natural de una rebanada entra por su endpoint y llega a una base real: cubre la validación, el handler, las consultas y la respuesta. Las reglas del dominio, si las hay, se prueban aparte con pruebas unitarias."
+preguntas:
+  - pregunta: "¿Qué cubre una prueba de punta a punta de una rebanada?"
+    opciones:
+      - texto: "Endpoint, validación, handler, consultas y respuesta, contra una base real."
+        bien: true
+      - texto: "Solo el handler con dobles."
+      - texto: "Solo el frontend."
+    explica: "Como la rebanada es la unidad de cambio, también es la unidad de prueba."
+  - pregunta: "¿Por qué una base real y no un doble?"
+    opciones:
+      - texto: "Porque las consultas son parte de la rebanada: con un doble no se prueban."
+        bien: true
+      - texto: "Porque los dobles están prohibidos."
+      - texto: "Por velocidad."
+    explica: "En Vertical Slice muchas rebanadas son casi solo una consulta."
+  - pregunta: "¿Dónde se prueban las reglas del dominio?"
+    opciones:
+      - texto: "En pruebas unitarias del dominio, sin base, además de las pruebas de rebanada."
+        bien: true
+      - texto: "Solo de punta a punta."
+      - texto: "No se prueban."
+    explica: "Las reglas con muchos casos se prueban mejor de forma unitaria."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En Clean, las pruebas más valiosas eran las de casos de uso con repositorios en memoria. En Vertical Slice no hay repositorios que reemplazar: las consultas **son** parte de la rebanada. Un doble no las probaría.
+
+## La idea
+
+La prueba natural entra **por el endpoint** y llega a **una base real**:
+
+<Pizarra
+  titulo="Qué prueba cada tipo de prueba"
+  alto={290}
+  vistas={[
+    { id: 'e2e', nombre: 'De la rebanada', texto: 'Entra por HTTP con <code>app.request()</code> y llega a Postgres en un contenedor.' },
+    { id: 'uni', nombre: 'Del dominio', texto: 'Las reglas con muchos casos, sin base ni HTTP.' },
+  ]}
+  cajas={[
+    { id: 'ep', x: 20, y: 100, w: 160, h: 60, nombre: 'Endpoint', color: 'azul' },
+    { id: 'h', x: 220, y: 100, w: 160, h: 60, nombre: 'Handler', color: 'naranja' },
+    { id: 'd', x: 420, y: 30, w: 160, h: 60, nombre: 'Pedido', color: 'amarillo' },
+    { id: 'db', x: 620, y: 90, w: 160, h: 100, forma: 'cilindro', nombre: 'Postgres', color: 'rosa' },
+    { id: 'g1', x: 10, y: 15, w: 780, h: 200, forma: 'grupo', nombre: 'prueba de la rebanada', color: 'ok', vistas: ['e2e'] },
+    { id: 'g2', x: 405, y: 15, w: 190, h: 90, forma: 'grupo', nombre: 'unitaria', color: 'ok', vistas: ['uni'] },
+  ]}
+  flechas={[{ de: 'ep', a: 'h' }, { de: 'h', a: 'd' }, { de: 'h', a: 'db', tipo: 'datos' }]}
+/>
+
+## En el código
+
+```ts title="funcionalidades/cupones/aplicar-cupon/aplicar-cupon.test.ts"
+describe('aplicar un cupón', () => {
+  it('descuenta y registra el uso', async () => {
+    const { pedidoId } = await sembrar.pedidoPendiente({ clienteId: 'c-1', subtotalCentavos: 2_500 });
+    await sembrar.cupon({ codigo: 'BIENVENIDA', descuentoCentavos: 500, minimoCentavos: 1_000 });
+
+    const r = await app.request(`/pedidos/${pedidoId}/cupon`, { method: 'POST', headers: comoCliente('c-1'), body: JSON.stringify({ codigo: 'BIENVENIDA' }) });
+
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ totalCentavos: 2_000 + ENVIO });
+    expect(await usosDe('BIENVENIDA', 'c-1')).toBe(1);
+  });
+
+  it('responde 422 si el cliente ya lo usó', async () => {
+    /* … */ expect(await r.json()).toEqual({ error: 'cupon_rechazado', motivo: 'ya_usado' });
+  });
+});
+```
+
+### La base, rápida
+
+Un contenedor de Postgres por ejecución (con testcontainers) y una transacción por prueba que se deshace al final. Así cada prueba empieza limpia y la suite completa tarda segundos.
+
+<Ojo>
+  - **No pruebes cada motivo de rechazo de punta a punta.** Uno de punta a punta y el resto, unitarias del `ValidadorDeCupones`.
+  - **La prueba vive junto a la rebanada:** si borras la carpeta, se va con ella.
+</Ojo>
+
+<Resumen>
+  - La prueba de una rebanada entra **por el endpoint** y llega a **una base real**.
+  - Cubre **validación, handler, consultas y respuesta**.
+  - Las **reglas con muchos casos**, unitarias del dominio.
+  - Una **transacción por prueba** mantiene la suite rápida.
+</Resumen>

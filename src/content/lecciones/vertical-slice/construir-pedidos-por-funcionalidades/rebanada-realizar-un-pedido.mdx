@@ -1,0 +1,99 @@
+---
+minutos: 8
+resumen: "La rebanada más rica: valida la petición, carga el restaurante y los platos, usa el dominio para calcular el total y el envío, y guarda en una transacción. Es la que más se parece a un caso de uso de Clean."
+preguntas:
+  - pregunta: "¿Por qué esta rebanada sí usa el dominio?"
+    opciones:
+      - texto: "Porque tiene reglas de verdad: mínimo del pedido, envío, total."
+        bien: true
+      - texto: "Porque todas deben usarlo."
+      - texto: "Porque Hono lo exige."
+    explica: "El patrón se elige por rebanada: aquí hay reglas que proteger."
+  - pregunta: "¿Dónde están las consultas de esta rebanada?"
+    opciones:
+      - texto: "En su archivo datos.ts, dentro de la carpeta de la rebanada."
+        bien: true
+      - texto: "En un repositorio compartido."
+      - texto: "En el dominio."
+    explica: "Las consultas son de la rebanada; el dominio no sabe de la base."
+  - pregunta: "¿Qué devuelve la rebanada?"
+    opciones:
+      - texto: "Su propia respuesta: pedidoId, totalCentavos y envioCentavos."
+        bien: true
+      - texto: "La entidad Pedido."
+      - texto: "La fila de la base."
+    explica: "La respuesta es un contrato propio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Realizar un pedido es la funcionalidad con más reglas: el restaurante debe estar abierto, el pedido debe llegar al mínimo, el envío depende de la distancia. Si la escribes como un *transaction script* de 80 líneas, las reglas quedan enterradas entre consultas.
+
+## La idea
+
+Esta rebanada **sí usa el dominio**, porque tiene reglas. El handler orquesta; el dominio decide:
+
+<Recorrido
+  titulo="Realizar un pedido, de punta a punta"
+  cajas={[
+    { id: 'ep', nombre: 'Endpoint', color: 'azul', sub: 'valida con Zod' },
+    { id: 'h', nombre: 'Handler', color: 'naranja', sub: 'orquesta' },
+    { id: 'dom', nombre: 'Dominio', color: 'amarillo', sub: 'Pedido, envío' },
+    { id: 'db', nombre: 'datos.ts', color: 'rosa', sub: 'de la rebanada' },
+  ]}
+  pasos={[
+    { en: 'ep', ficha: 'peticion', marca: 'zod', texto: 'Llega <code>POST /pedidos</code>. El esquema valida la forma.' },
+    { en: 'db', marca: 'carga', texto: 'El handler carga restaurante y platos con las consultas de la rebanada.' },
+    { en: 'dom', marca: 'reglas', texto: 'Crea el <code>Pedido</code>: abierto, mínimo, envío y total.' },
+    { en: 'db', texto: 'Guarda el pedido y sus líneas en una transacción.' },
+    { en: 'ep', ficha: 'respuesta', texto: 'Responde <code>201</code> con el id, el total y el envío.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="funcionalidades/pedidos/realizar-pedido/handler.ts"
+import { Pedido } from '../../../dominio/pedido';
+import { CalculadoraDeEnvio } from '../../../dominio/calculadora-de-envio';
+import { cargarRestaurante, cargarPlatos, guardarPedido } from './datos';
+
+export async function realizarPedido(p: PeticionRealizar, { db, distancias, reloj }: Deps): Promise<RespuestaRealizar> {
+  const restaurante = await cargarRestaurante(db, p.restauranteId);
+  if (!restaurante) throw new RestauranteNoEncontrado(p.restauranteId);
+  const platos = await cargarPlatos(db, p.platos.map((x) => x.platoId));
+
+  const pedido = Pedido.nuevo({ clienteId: p.clienteId, restaurante, platos, cantidades: p.platos, ahora: reloj.ahora() });
+  const km = await distancias.entre(restaurante.ubicacion, p.direccion);
+  pedido.fijarEnvio(new CalculadoraDeEnvio().costo(pedido.subtotal, restaurante, km));
+
+  await guardarPedido(db, pedido);
+  return { pedidoId: pedido.id, totalCentavos: pedido.total.centavos, envioCentavos: pedido.envio.centavos };
+}
+```
+
+```ts title="funcionalidades/pedidos/realizar-pedido/datos.ts"
+export const cargarRestaurante = (db: Db, id: string) =>
+  db.query.restaurantes.findFirst({ where: eq(restaurantes.id, id) }).then((f) => f && aRestaurante(f));
+
+export async function guardarPedido(db: Db, p: Pedido) {
+  await db.transaction(async (tx) => {
+    await tx.insert(pedidos).values({ id: p.id, clienteId: p.clienteId, restauranteId: p.restauranteId, estado: p.estado, totalCentavos: p.total.centavos });
+    await tx.insert(lineas).values(p.lineas.map((l) => ({ pedidoId: p.id, platoId: l.platoId, cantidad: l.cantidad, precioCentavos: l.precio.centavos })));
+  });
+}
+```
+
+<Ojo>
+  - **El dominio no importa nada de la rebanada.** La rebanada importa el dominio, nunca al revés.
+  - **Las dependencias (`distancias`, `reloj`) llegan por parámetro**, para probar sin servicios reales.
+</Ojo>
+
+<Resumen>
+  - Realizar un pedido **usa el dominio**, porque tiene reglas.
+  - El handler **orquesta**; el dominio **decide**.
+  - Las consultas viven en **datos.ts** de la rebanada.
+  - Devuelve **su propia respuesta**.
+</Resumen>

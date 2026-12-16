@@ -1,0 +1,89 @@
+---
+minutos: 5
+resumen: "El árbol de carpetas de Vertical Slice grita lo que hace el sistema: una carpeta por funcionalidad, más dominio e infraestructura compartidos. Lo comparas con el árbol de Clean."
+preguntas:
+  - pregunta: "¿Qué se ve primero en el árbol de Vertical Slice?"
+    opciones:
+      - texto: "Las funcionalidades: realizar-pedido, cancelar-pedido, ver-pedido…"
+        bien: true
+      - texto: "Las capas: controllers, services, repositories."
+      - texto: "Los frameworks."
+    explica: "Es la «arquitectura que grita» de Martin llevada al extremo."
+  - pregunta: "¿Qué carpetas son compartidas?"
+    opciones:
+      - texto: "infraestructura/ (conexión, esquema, pipeline) y, si hace falta, dominio/."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Todas las de funcionalidades."
+    explica: "Lo que de verdad comparten todas las rebanadas."
+  - pregunta: "¿Se agrupan las funcionalidades por algo más?"
+    opciones:
+      - texto: "Sí, cuando crecen: por área del negocio (pedidos/, restaurantes/, cupones/)."
+        bien: true
+      - texto: "No, nunca."
+      - texto: "Por tipo de archivo."
+    explica: "Es el primer paso hacia los módulos del monolito modular."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import RebanadasVerticales from '../../../../components/diagramas/RebanadasVerticales.astro';
+
+## El problema
+
+Abres un proyecto y ves `controllers/`, `services/`, `repositories/`. ¿Qué hace el sistema? No lo sabes hasta abrir archivos. En Clean viste la idea de la **arquitectura que grita**: el árbol debería decir qué hace el sistema.
+
+## La idea
+
+En Vertical Slice, el árbol **grita las funcionalidades**:
+
+<RebanadasVerticales titulo="Cada columna es una carpeta" />
+
+```arbol title="api/src/"
+funcionalidades/
+  pedidos/
+    realizar-pedido/      endpoint.ts  peticion.ts  handler.ts  datos.ts  realizar-pedido.test.ts
+    cancelar-pedido/      endpoint.ts  handler.ts  cancelar-pedido.test.ts
+    ver-pedido/           ver-pedido.ts  ver-pedido.test.ts
+    listar-pedidos/       listar-pedidos.ts  listar-pedidos.test.ts
+  cupones/
+    aplicar-cupon/        …
+dominio/                  pedido.ts  dinero.ts            (si hace falta, sección 5)
+infraestructura/          db.ts  esquema.ts  pipeline.ts  notificador.ts
+app.ts                    monta las rebanadas
+```
+
+### Comparado con Clean
+
+```arbol title="El mismo sistema en Clean"
+entidades/                pedido.ts  dinero.ts
+casos-de-uso/             realizar-pedido.ts  cancelar-pedido.ts  ver-pedido.ts  listar-pedidos.ts
+adaptadores/
+  controladores/          pedidos.controlador.ts
+  repositorios/           repositorio-de-pedidos.ts
+  presentadores/          …
+main.ts
+```
+
+Los dos están bien organizados. La diferencia es el **primer nivel**: capas en Clean, funcionalidades en Vertical Slice.
+
+## En el código
+
+Una forma rápida de ver si el árbol grita: cuenta cuántas carpetas tienes que abrir para leer **toda** una funcionalidad.
+
+| Árbol | Carpetas para leer «cancelar» |
+| --- | --- |
+| N-capas | 3 |
+| Clean / Onion | 4 o 5 |
+| Vertical Slice | 1 |
+
+<Ojo>
+  - **Agrupa por área del negocio** cuando haya más de diez rebanadas: `pedidos/`, `cupones/`. Es el primer paso hacia el monolito modular.
+  - **`infraestructura/` no es un cajón de sastre:** solo lo que todas usan.
+</Ojo>
+
+<Resumen>
+  - El árbol de Vertical Slice **grita las funcionalidades**.
+  - Se comparten **infraestructura** y, si hace falta, **dominio**.
+  - Al crecer, se agrupan por **área del negocio**.
+  - Leer una funcionalidad entera es abrir **una carpeta**.
+</Resumen>

@@ -1,0 +1,89 @@
+---
+minutos: 6
+resumen: "La misma idea en el frontend: organizar por funcionalidad en vez de por tipo de archivo. Feature-Sliced Design la lleva más lejos con capas (app, pages, widgets, features, entities, shared) y rebanadas dentro de cada una."
+autoria: feature-sliced-design
+preguntas:
+  - pregunta: "¿Qué problema resuelve organizar el frontend por funcionalidad?"
+    opciones:
+      - texto: "Que el código de una funcionalidad no quede repartido entre components/, hooks/, services/ y store/."
+        bien: true
+      - texto: "Que React sea más rápido."
+      - texto: "Ninguno."
+    explica: "Es el mismo problema de las capas horizontales."
+  - pregunta: "¿Cuáles son las capas de Feature-Sliced Design hoy?"
+    opciones:
+      - texto: "app, pages, widgets, features, entities y shared (processes está obsoleta)."
+        bien: true
+      - texto: "models, views y controllers."
+      - texto: "Solo components."
+    explica: "Cada capa solo importa de las de abajo."
+  - pregunta: "En FSD, ¿puede una feature importar otra feature?"
+    opciones:
+      - texto: "No: las rebanadas de una misma capa no se importan entre sí."
+        bien: true
+      - texto: "Sí, libremente."
+      - texto: "Solo si están en la misma carpeta."
+    explica: "Es la misma regla que en Vertical Slice."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un frontend típico: `components/`, `hooks/`, `services/`, `store/`, `types/`. Agregar «aplicar cupón» en la pantalla del pedido toca un archivo en cada carpeta. Es el mismo problema de las capas horizontales, en el navegador.
+
+## La idea
+
+Organizar **por funcionalidad** también en el frontend:
+
+```arbol title="app-cliente/src/funcionalidades/"
+aplicar-cupon/       FormularioCupon.tsx  useAplicarCupon.ts  aplicar-cupon.test.tsx
+cancelar-pedido/     BotonCancelar.tsx  useCancelarPedido.ts
+ver-pedido/          PantallaPedido.tsx  useVerPedido.ts
+```
+
+### Feature-Sliced Design
+
+**Feature-Sliced Design** (FSD) es una metodología de la comunidad que lleva la idea más lejos: **capas** de arriba abajo, y **rebanadas** dentro de cada capa.
+
+<Pizarra
+  titulo="Las capas de Feature-Sliced Design"
+  alto={345}
+  pista="Toca cada capa."
+  cajas={[
+    { id: 'app', x: 100, y: 10, w: 600, h: 40, nombre: 'app · arranque, rutas, proveedores', color: 'gris', info: 'Lo que inicializa la aplicación.' },
+    { id: 'pages', x: 100, y: 58, w: 600, h: 40, nombre: 'pages · pantallas completas', color: 'azul', info: 'Una por ruta: <code>pages/pedido</code>.' },
+    { id: 'widgets', x: 100, y: 106, w: 600, h: 40, nombre: 'widgets · bloques grandes', color: 'lima', info: 'Bloques que juntan features y entities: <code>widgets/resumen-del-pedido</code>.' },
+    { id: 'features', x: 100, y: 154, w: 600, h: 40, nombre: 'features · acciones del usuario', color: 'amarillo', info: '<code>features/aplicar-cupon</code>, <code>features/cancelar-pedido</code>. Una feature no importa otra.' },
+    { id: 'entities', x: 100, y: 202, w: 600, h: 40, nombre: 'entities · conceptos del negocio', color: 'naranja', info: '<code>entities/pedido</code>: su tipo, su tarjeta, su formato de precio.' },
+    { id: 'shared', x: 100, y: 250, w: 600, h: 40, nombre: 'shared · sin negocio', color: 'rosa', info: 'Botones, cliente HTTP, utilidades sin conocimiento del negocio.' },
+    { id: 'n', x: 100, y: 304, w: 600, h: 30, forma: 'nota', nombre: 'cada capa importa solo de las de abajo', color: 'amarillo' },
+  ]}
+/>
+
+La antigua capa *processes* está **obsoleta** en la documentación actual.
+
+## En el código
+
+```arbol title="El cliente de pedidos con FSD"
+src/
+  app/          main.tsx  rutas.tsx
+  pages/        pedido/  mis-pedidos/
+  widgets/      resumen-del-pedido/
+  features/     aplicar-cupon/  cancelar-pedido/
+  entities/     pedido/  (tipo, TarjetaPedido, formatoDinero)
+  shared/       ui/  api/
+```
+
+<Ojo>
+  - **FSD es más estricto que Vertical Slice.** Para una app pequeña, carpetas por funcionalidad bastan.
+  - **El ramal de arquitectura frontend** del curso tratará FSD a fondo.
+</Ojo>
+
+<Resumen>
+  - El frontend tiene el **mismo problema** de las capas por tipo.
+  - Organizar **por funcionalidad** lo resuelve.
+  - **Feature-Sliced Design:** capas app, pages, widgets, features, entities y shared, con rebanadas.
+  - Las rebanadas de una capa **no se importan entre sí**.
+</Resumen>

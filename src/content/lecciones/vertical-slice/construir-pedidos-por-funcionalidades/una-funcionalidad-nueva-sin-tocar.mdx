@@ -1,0 +1,102 @@
+---
+minutos: 7
+resumen: "La prueba de fuego: aplicar un cupón a un pedido pendiente. Creas una carpeta nueva, usas el ValidadorDeCupones del dominio y montas una ruta. Las demás rebanadas no cambian ni una línea."
+preguntas:
+  - pregunta: "¿Qué archivos existentes se tocan para agregar «aplicar un cupón»?"
+    opciones:
+      - texto: "Solo app.ts, para montar la ruta (una línea)."
+        bien: true
+      - texto: "Todos los handlers."
+      - texto: "El repositorio compartido."
+    explica: "Las funcionalidades nuevas solo agregan código."
+  - pregunta: "¿Qué se reutiliza del dominio?"
+    opciones:
+      - texto: "ValidadorDeCupones y Pedido.aplicarDescuento()."
+        bien: true
+      - texto: "Nada."
+      - texto: "Los endpoints de otras rebanadas."
+    explica: "El dominio es lo que comparten las rebanadas que lo necesitan."
+  - pregunta: "¿Qué hace la rebanada si el cupón ya se usó?"
+    opciones:
+      - texto: "Devuelve 422 con el motivo ya_usado."
+        bien: true
+      - texto: "Lo aplica igual."
+      - texto: "Devuelve 500."
+    explica: "El validador devuelve el motivo; la rebanada lo traduce."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import RebanadasVerticales from '../../../../components/diagramas/RebanadasVerticales.astro';
+
+## El problema
+
+El negocio quiere que el cliente pueda **aplicar un cupón** a un pedido ya creado, mientras esté pendiente. En la versión Onion, esto tocaba el servicio de aplicación, la interfaz del repositorio, su implementación y el archivo de rutas.
+
+## La idea
+
+En Vertical Slice, una funcionalidad nueva es **una rebanada nueva**. Mira cómo aparece la columna amarilla sin mover las otras:
+
+<RebanadasVerticales resaltar="cupon" titulo="Aplicar un cupón: una columna nueva" />
+
+<Recorrido
+  titulo="Aplicar un cupón"
+  cajas={[
+    { id: 'ep', nombre: 'Endpoint', color: 'azul', sub: 'POST …/cupon' },
+    { id: 'h', nombre: 'Handler', color: 'amarillo', sub: 'aplicar-cupon' },
+    { id: 'dom', nombre: 'Dominio', color: 'naranja', sub: 'Validador' },
+    { id: 'db', nombre: 'datos.ts', color: 'rosa', sub: 'cupón y usos' },
+  ]}
+  pasos={[
+    { en: 'ep', ficha: 'peticion', texto: 'Llega <code>POST /pedidos/p-7/cupon</code> con el código <code>BIENVENIDA</code>.' },
+    { en: 'db', marca: 'carga', texto: 'Carga el pedido, el cupón y cuántas veces lo usó este cliente.' },
+    { en: 'dom', marca: 'valida', texto: 'El <code>ValidadorDeCupones</code> dice si aplica o por qué no.' },
+    { en: 'h', marca: 'aplica', texto: 'Aplica el descuento al pedido y registra el uso.' },
+    { en: 'ep', ficha: 'respuesta', texto: 'Responde <code>200</code> con el nuevo total, o <code>422</code> con el motivo.' },
+  ]}
+/>
+
+## En el código
+
+```arbol title="Lo único nuevo"
+funcionalidades/cupones/aplicar-cupon/      ← carpeta nueva
+  endpoint.ts  handler.ts  datos.ts  aplicar-cupon.test.ts
+app.ts                                       ← + .route('/', rutaAplicarCupon)
+```
+
+```ts title="funcionalidades/cupones/aplicar-cupon/handler.ts"
+export async function aplicarCupon({ pedidoId, clienteId, codigo }: EntradaCupon, { db, reloj }: Deps) {
+  const pedido = await cargarPedido(db, pedidoId, clienteId);
+  if (!pedido) throw new PedidoNoEncontrado(pedidoId);
+  if (pedido.estado !== 'pendiente') throw new NoSePuedeModificar(pedidoId, pedido.estado);
+  const cupon = await cargarCupon(db, codigo);
+  if (!cupon) throw new CuponNoEncontrado(codigo);
+
+  const r = new ValidadorDeCupones().validar(cupon, pedido.subtotal, await usosDe(db, codigo, clienteId), reloj.ahora());
+  if (!r.aplica) throw new CuponRechazado(r.motivo);          // el manejador común responde 422
+
+  pedido.aplicarDescuento(r.descuento);
+  await db.transaction(async (tx) => { await guardarTotales(tx, pedido); await registrarUso(tx, codigo, clienteId, pedidoId); });
+  return { totalCentavos: pedido.total.centavos };
+}
+```
+
+```bash title="git diff --stat"
+ api/src/app.ts                                            |  1 +
+ api/src/funcionalidades/cupones/aplicar-cupon/endpoint.ts | 12 ++++
+ api/src/funcionalidades/cupones/aplicar-cupon/handler.ts  | 18 ++++++
+ api/src/funcionalidades/cupones/aplicar-cupon/datos.ts    | 24 ++++++++
+ api/src/funcionalidades/cupones/aplicar-cupon/aplicar-cupon.test.ts | 61 ++++++++++++++
+```
+
+<Ojo>
+  - **El estado «pendiente» se revisa aquí y en cancelar.** Es la segunda vez: si aparece una tercera, muévelo a `Pedido` (regla de tres, sección 4).
+  - **Registrar el uso y guardar el total van en la misma transacción.** Si no, un cupón podría usarse dos veces.
+</Ojo>
+
+<Resumen>
+  - Una funcionalidad nueva es **una carpeta nueva** y **una línea** en app.ts.
+  - Las demás rebanadas **no cambian**.
+  - Reutiliza el **dominio** (`ValidadorDeCupones`).
+  - Es la promesa de Bogard: las funcionalidades nuevas **solo agregan código**.
+</Resumen>

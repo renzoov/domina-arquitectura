@@ -1,0 +1,113 @@
+---
+// Herramienta «¿Qué arquitectura me conviene?»: cinco preguntas sobre el proyecto y una recomendación
+// entre las cinco arquitecturas de las rutas 1 a 5, con el porqué y enlaces a cada tema.
+interface Props { titulo?: string }
+const { titulo = '¿Qué arquitectura me conviene?' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Puntos por respuesta: [n-capas, clean, hexagonal, onion, vertical-slice]
+const PREGUNTAS = [
+  { p: '¿Cuántas reglas del negocio tiene el sistema?', ops: [
+    ['Casi ninguna: leer y guardar formularios', [3, 0, 0, 0, 2]],
+    ['Algunas, en pocas funcionalidades', [1, 1, 1, 0, 3]],
+    ['Muchas, y cruzan varias entidades', [0, 2, 1, 3, 1]],
+  ] },
+  { p: '¿Con cuántos sistemas externos habla (pagos, correo, mapas, otras apps)?', ops: [
+    ['Solo con su base de datos', [2, 1, 0, 1, 2]],
+    ['Con dos o tres', [1, 2, 1, 1, 1]],
+    ['Con muchos, y cambian de proveedor', [0, 1, 3, 1, 0]],
+  ] },
+  { p: '¿Cómo llegan los cambios?', ops: [
+    ['Casi siempre en una funcionalidad a la vez', [0, 0, 0, 0, 3]],
+    ['Casi siempre en las reglas del núcleo', [0, 2, 1, 2, 0]],
+    ['Mezclados', [1, 1, 1, 1, 1]],
+  ] },
+  { p: '¿Qué experiencia tiene el equipo con arquitectura?', ops: [
+    ['Poca: viene de MVC o de N-capas', [3, 1, 0, 0, 1]],
+    ['Media: conoce SOLID e inversión de dependencias', [1, 2, 2, 1, 2]],
+    ['Alta: sabe refactorizar y modelar dominios', [0, 1, 1, 2, 2]],
+  ] },
+  { p: '¿Cuánto va a vivir el sistema?', ops: [
+    ['Meses: un prototipo o una campaña', [3, 0, 0, 0, 2]],
+    ['Algunos años', [1, 1, 1, 1, 2]],
+    ['Muchos años, con cambios del negocio', [0, 2, 2, 2, 1]],
+  ] },
+] as const;
+
+const ARQ = [
+  { slug: 'n-capas', n: 'N-capas', c: 'var(--azul)', por: 'Pocas reglas y un equipo que necesita algo conocido: las capas de siempre, bien hechas, alcanzan.' },
+  { slug: 'clean', n: 'Clean', c: 'var(--naranja)', por: 'Reglas que proteger y un equipo que agradece una regla simple: dependencias hacia adentro y casos de uso claros.' },
+  { slug: 'hexagonal', n: 'Hexagonal', c: 'var(--lima)', por: 'Muchos actores y proveedores que cambian: puertos y adaptadores explican mejor esa frontera.' },
+  { slug: 'onion', n: 'Onion', c: 'var(--rosa)', por: 'Un dominio rico con reglas entre entidades: el modelo en el centro y un anillo para los servicios de dominio.' },
+  { slug: 'vertical-slice', n: 'Vertical Slice', c: 'var(--amarillo)', por: 'Los cambios llegan por funcionalidad: una rebanada por petición, y dominio solo donde haga falta.' },
+];
+---
+
+<figure class="diagrama quearq" data-base={base} data-arq={JSON.stringify(ARQ)}>
+  <p class="qa-titulo">{titulo}</p>
+  <ol class="qa-preguntas">
+    {PREGUNTAS.map((q, i) => (
+      <li>
+        <fieldset>
+          <legend>{q.p}</legend>
+          {q.ops.map(([t, pts], j) => (
+            <label>
+              <input type="radio" name={`qa-${i}`} value={j} data-pts={JSON.stringify(pts)} />
+              <span>{t}</span>
+            </label>
+          ))}
+        </fieldset>
+      </li>
+    ))}
+  </ol>
+  <div class="qa-resultado" aria-live="polite">
+    <p class="qa-falta">Responde las cinco preguntas para ver la recomendación.</p>
+  </div>
+</figure>
+
+<script>
+  type Arq = { slug: string; n: string; c: string; por: string };
+  document.querySelectorAll<HTMLElement>('.quearq').forEach((fig) => {
+    const arq: Arq[] = JSON.parse(fig.dataset.arq!);
+    const base = fig.dataset.base ?? '';
+    const res = fig.querySelector<HTMLElement>('.qa-resultado')!;
+    const total = fig.querySelectorAll('fieldset').length;
+    const calcular = () => {
+      const marcadas = [...fig.querySelectorAll<HTMLInputElement>('input:checked')];
+      const puntos = [0, 0, 0, 0, 0];
+      marcadas.forEach((m) => (JSON.parse(m.dataset.pts!) as number[]).forEach((p, i) => (puntos[i] += p)));
+      const max = Math.max(...puntos, 1);
+      const orden = arq.map((a, i) => ({ ...a, p: puntos[i] })).sort((a, b) => b.p - a.p);
+      const barras = orden.map((a) => `<div class="qa-fila"><span class="qa-n" style="color:${a.c}">${a.n}</span><span class="qa-barra"><span style="width:${(a.p / max) * 100}%;background:${a.c}"></span></span><span class="qa-p">${a.p}</span></div>`).join('');
+      if (marcadas.length < total) {
+        res.innerHTML = `<p class="qa-falta">Llevas ${marcadas.length} de ${total}. Responde todas para ver la recomendación.</p>${marcadas.length ? barras : ''}`;
+        return;
+      }
+      const [g, s] = orden;
+      const empate = g.p - s.p <= 1;
+      res.innerHTML = `<p class="qa-gana">Empieza por <a href="${base}/${g.slug}" style="color:${g.c}">${g.n}</a>${empate ? ` (o <a href="${base}/${s.slug}" style="color:${s.c}">${s.n}</a>, muy cerca)` : ''}.</p><p class="qa-por">${g.por}</p>${barras}<p class="qa-nota">Es una orientación, no un veredicto: la decisión final va en un ADR, con tu contexto.</p>`;
+    };
+    fig.querySelectorAll('input').forEach((i) => i.addEventListener('change', calcular));
+  });
+</script>
+
+<style>
+  .quearq { border: 1.5px solid var(--borde-fuerte); border-radius: 14px; padding: 18px 20px; background: var(--superficie); }
+  .qa-titulo { font: 700 1.15rem var(--fuente-titulo); color: var(--amarillo); margin: 0 0 12px; }
+  .qa-preguntas { margin: 0; padding-left: 0; list-style: none; counter-reset: q; display: grid; gap: 14px; }
+  legend::before { counter-increment: q; content: counter(q) '. '; color: var(--naranja); }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 700; color: var(--texto); margin-bottom: 6px; }
+  label { display: flex; gap: 8px; align-items: center; padding: 4px 0; color: var(--texto-2); cursor: pointer; }
+  input { accent-color: var(--azul); }
+  input:checked + span { color: var(--texto); }
+  .qa-resultado { margin-top: 18px; border-top: 1px dashed var(--borde-fuerte); padding-top: 14px; }
+  .qa-resultado :global(.qa-falta), .qa-resultado :global(.qa-nota) { color: var(--texto-2); font-size: .92rem; }
+  .qa-resultado :global(.qa-gana) { font: 700 1.1rem var(--fuente-titulo); margin: 0 0 4px; }
+  .qa-resultado :global(.qa-por) { margin: 0 0 12px; color: var(--texto); }
+  .qa-resultado :global(.qa-fila) { display: grid; grid-template-columns: 120px 1fr 28px; gap: 10px; align-items: center; margin: 5px 0; font-size: .9rem; }
+  .qa-resultado :global(.qa-n) { font-weight: 700; }
+  .qa-resultado :global(.qa-barra) { height: 10px; border-radius: 6px; background: var(--borde); overflow: hidden; }
+  .qa-resultado :global(.qa-barra span) { display: block; height: 100%; border-radius: 6px; transition: width .3s; }
+  .qa-resultado :global(.qa-p) { color: var(--texto-2); text-align: right; }
+</style>

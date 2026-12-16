@@ -1,0 +1,108 @@
+---
+minutos: 7
+resumen: "Construyes el pipeline con funciones de TypeScript: un tipo Paso, una función que los compone y dos atajos, comando() y consulta(). Unas 40 líneas, sin MediatR ni ninguna otra librería."
+preguntas:
+  - pregunta: "¿Qué es un Paso en este pipeline?"
+    opciones:
+      - texto: "Una función que recibe la petición, el contexto y el siguiente paso, y devuelve el resultado."
+        bien: true
+      - texto: "Una clase con herencia."
+      - texto: "Una ruta HTTP."
+    explica: "Es la forma clásica de un middleware."
+  - pregunta: "¿Cómo se componen los pasos?"
+    opciones:
+      - texto: "Con reduceRight: el último envuelve al handler y cada anterior envuelve al resultado."
+        bien: true
+      - texto: "Con un bucle que los llama en orden sin anidar."
+      - texto: "Con eventos."
+    explica: "Así cada paso puede hacer algo antes y después."
+  - pregunta: "¿Por qué no hace falta una librería?"
+    opciones:
+      - texto: "Porque son pocas líneas de funciones y tipos; una librería agrega indirección sin ganar nada."
+        bien: true
+      - texto: "Porque TypeScript no las permite."
+      - texto: "Porque es ilegal."
+    explica: "En .NET, MediatR resuelve la inyección por tipos; en TypeScript, las funciones alcanzan."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Viste qué hace el pipeline. Lo fácil sería buscar una librería que lo dé hecho. Pero son pocas líneas, y entenderlas te deja adaptarlas sin depender de nadie.
+
+## La idea
+
+Tres piezas:
+
+1. **Un tipo `Paso`:** recibe la petición, el contexto y la función `siguiente`.
+2. **Una función `componer`:** envuelve el handler con los pasos, del último al primero.
+3. **Dos atajos**, `comando()` y `consulta()`, con los pasos de cada tipo.
+
+<Pizarra
+  titulo="Pasos que se envuelven"
+  alto={300}
+  pista="Toca cada anillo."
+  cajas={[
+    { id: 'l', x: 120, y: 20, w: 560, h: 260, forma: 'grupo', nombre: 'registrar', color: 'gris', info: 'El paso más externo: mide toda la ejecución.' },
+    { id: 'v', x: 170, y: 60, w: 460, h: 200, forma: 'grupo', nombre: 'validar(esquema)', color: 'amarillo', info: 'Valida la petición con Zod antes de seguir.' },
+    { id: 't', x: 220, y: 100, w: 360, h: 140, forma: 'grupo', nombre: 'enTransaccion', color: 'rosa', info: 'Solo en comandos: reemplaza <code>deps.db</code> por la transacción.' },
+    { id: 'h', x: 300, y: 150, w: 200, h: 60, nombre: 'handler', color: 'naranja', info: 'La lógica de la rebanada.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="infraestructura/pipeline.ts"
+export type Handler<P, R> = (peticion: P, deps: Deps) => Promise<R>;
+export type Paso = <P, R>(peticion: P, deps: Deps, siguiente: Handler<P, R>) => Promise<R>;
+
+export const componer = <P, R>(pasos: Paso[], handler: Handler<P, R>): Handler<P, R> =>
+  pasos.reduceRight<Handler<P, R>>((sig, paso) => (p, d) => paso(p, d, sig), handler);
+
+export const registrar = (nombre: string): Paso => async (p, deps, sig) => {
+  const t0 = performance.now();
+  try {
+    const r = await sig(p, deps);
+    deps.log.info({ nombre, ms: performance.now() - t0 }, 'ok');
+    return r;
+  } catch (e) {
+    deps.log.warn({ nombre, ms: performance.now() - t0, error: String(e) }, 'falló');
+    throw e;
+  }
+};
+
+export const validar = (esquema: z.ZodTypeAny): Paso => (p, deps, sig) => sig(esquema.parse(p), deps);
+
+export const enTransaccion: Paso = (p, deps, sig) => deps.db.transaction((tx) => sig(p, { ...deps, db: tx }));
+```
+
+```ts title="infraestructura/pipeline.ts (los atajos)"
+export const comando = <P, R>(nombre: string, esquema: z.ZodType<P>, h: Handler<P, R>) =>
+  componer([registrar(nombre), validar(esquema), enTransaccion], h);
+
+export const consulta = <P, R>(nombre: string, esquema: z.ZodType<P>, h: Handler<P, R>) =>
+  componer([registrar(nombre), validar(esquema)], h);
+```
+
+```ts title="pipeline.test.ts"
+it('los pasos se ejecutan de afuera hacia adentro y vuelven en orden inverso', async () => {
+  const orden: string[] = [];
+  const marca = (n: string): Paso => async (p, d, sig) => { orden.push('>' + n); const r = await sig(p, d); orden.push('<' + n); return r; };
+  await componer([marca('a'), marca('b')], async () => { orden.push('h'); })({}, deps);
+  expect(orden).toEqual(['>a', '>b', 'h', '<b', '<a']);
+});
+```
+
+<Ojo>
+  - **`enTransaccion` reemplaza `db` en las dependencias:** el handler no sabe si está dentro de una transacción.
+  - **Si validas en el endpoint con `zValidator`**, no repitas la validación en el pipeline; elige un solo lugar.
+</Ojo>
+
+<Resumen>
+  - Un **Paso** recibe la petición, las dependencias y el siguiente.
+  - **`componer`** los envuelve con `reduceRight`.
+  - **`comando()`** agrega la transacción; **`consulta()`**, no.
+  - Unas **40 líneas**, sin librerías.
+</Resumen>

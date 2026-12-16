@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "El handler es el corazón de la rebanada: recibe la petición validada y sus dependencias, hace lo que la funcionalidad necesita y devuelve el resultado. Es una función, no una jerarquía de clases."
+preguntas:
+  - pregunta: "¿Qué recibe un handler?"
+    opciones:
+      - texto: "La petición ya validada y sus dependencias (base, reloj, notificador)."
+        bien: true
+      - texto: "El objeto req de Hono."
+      - texto: "Nada."
+    explica: "Recibir dependencias lo hace fácil de probar."
+  - pregunta: "¿Por qué conviene que el handler no reciba el contexto de Hono?"
+    opciones:
+      - texto: "Para poder probarlo y reutilizarlo sin HTTP."
+        bien: true
+      - texto: "Porque Hono no lo permite."
+      - texto: "No importa."
+    explica: "El endpoint traduce HTTP; el handler hace la funcionalidad."
+  - pregunta: "¿Un handler debe ser una clase?"
+    opciones:
+      - texto: "No hace falta: una función con sus dependencias como parámetro basta."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Sí, con herencia."
+    explica: "En TypeScript, una función es la forma más simple."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Si el handler recibe el `Context` de Hono, solo se puede probar con peticiones HTTP. Si crea sus dependencias adentro (`new Pool()`), no se puede probar sin base. Y si cada handler hereda de un `BaseHandler` con quince métodos, ya volviste a las capas.
+
+## La idea
+
+El handler es **una función** que recibe:
+
+1. La **petición** ya validada.
+2. Sus **dependencias** (base de datos, reloj, notificador).
+
+Y devuelve el **resultado**. No sabe de HTTP.
+
+<Recorrido
+  titulo="El handler de cancelar pedido"
+  cajas={[
+    { id: 'ep', nombre: 'Endpoint', color: 'azul', sub: 'traduce HTTP' },
+    { id: 'h', nombre: 'Handler', color: 'naranja', sub: 'cancelarPedido()' },
+    { id: 'db', nombre: 'Datos', color: 'rosa', sub: 'consultas propias' },
+  ]}
+  pasos={[
+    { en: 'ep', ficha: 'peticion', texto: 'El endpoint arma <code>{ pedidoId, clienteId }</code> y pasa las dependencias.' },
+    { en: 'db', marca: 'carga', texto: 'El handler carga el pedido con su consulta.' },
+    { en: 'h', marca: 'regla', texto: 'Aplica la regla: si no está pendiente, lanza <code>NoSePuedeCancelar</code>.' },
+    { en: 'db', texto: 'Actualiza el estado y avisa al restaurante.' },
+    { en: 'ep', ficha: 'respuesta', texto: 'Devuelve; el endpoint responde <code>204</code>.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="funcionalidades/cancelar-pedido/handler.ts"
+export interface Deps { db: Db; notificador: Notificador }
+
+export async function cancelarPedido({ pedidoId, clienteId }: { pedidoId: string; clienteId: string }, { db, notificador }: Deps) {
+  const [p] = await db.select().from(pedidos).where(and(eq(pedidos.id, pedidoId), eq(pedidos.clienteId, clienteId)));
+  if (!p) throw new PedidoNoEncontrado(pedidoId);
+  if (p.estado !== 'pendiente') throw new NoSePuedeCancelar(pedidoId, p.estado);
+
+  await db.update(pedidos).set({ estado: 'cancelado' }).where(eq(pedidos.id, pedidoId));
+  await notificador.avisarCancelacion(pedidoId, p.restauranteId);
+}
+```
+
+Fíjate: la regla está **en el handler**. Es un *transaction script*. Para empezar, alcanza. En la sección 5 verás cuándo moverla al dominio.
+
+<Ojo>
+  - **No pases el `Context` de Hono al handler.** El endpoint lo traduce.
+  - **Las dependencias como parámetro** (no importadas como globales) hacen el handler probable con dobles.
+</Ojo>
+
+<Resumen>
+  - El handler es **una función**: petición + dependencias → resultado.
+  - **No sabe de HTTP.**
+  - Recibe sus **dependencias** para poder probarse.
+  - Puede empezar como **transaction script**.
+</Resumen>

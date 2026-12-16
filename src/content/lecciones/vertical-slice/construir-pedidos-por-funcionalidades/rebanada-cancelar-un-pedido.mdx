@@ -1,0 +1,91 @@
+---
+minutos: 5
+resumen: "Cancelar tiene una sola regla: solo se cancela un pedido pendiente. Puedes escribirla como transaction script o delegarla en Pedido.cancelar(). Ves las dos y cuándo conviene cada una."
+preguntas:
+  - pregunta: "¿Qué regla tiene cancelar un pedido?"
+    opciones:
+      - texto: "Solo se puede cancelar si está pendiente."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Solo los lunes."
+    explica: "Es una regla del negocio, aunque sea una sola."
+  - pregunta: "Si la regla de cancelación también la usa «el restaurante rechaza el pedido», ¿dónde conviene ponerla?"
+    opciones:
+      - texto: "En Pedido.cancelar(), para no repetirla."
+        bien: true
+      - texto: "Copiada en las dos rebanadas."
+      - texto: "En el endpoint."
+    explica: "Cuando una regla la necesitan dos rebanadas, el dominio es su lugar."
+  - pregunta: "¿Qué devuelve la rebanada al cancelar con éxito?"
+    opciones:
+      - texto: "204, sin cuerpo."
+        bien: true
+      - texto: "El pedido entero."
+      - texto: "200 con la fila."
+    explica: "No hay nada que devolver."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cancelar parece trivial, pero tiene una regla: solo los pedidos **pendientes** se cancelan. ¿La escribes en el handler o en el dominio?
+
+## La idea
+
+Las dos son válidas. Depende de **cuántas rebanadas** necesitan la regla:
+
+<Pizarra
+  titulo="Dos formas de cancelar"
+  alto={290}
+  vistas={[
+    { id: 'ts', nombre: 'Transaction script', texto: 'La regla en el handler: un <code>update</code> con condición. Suficiente si solo esta rebanada la usa.' },
+    { id: 'dom', nombre: 'Con el dominio', texto: 'La regla en <code>Pedido.cancelar()</code>: conviene si otra rebanada (rechazar) también la necesita.' },
+  ]}
+  cajas={[
+    { id: 'h', x: 40, y: 90, w: 220, h: 80, nombre: 'Handler', sub: 'cancelar-pedido', color: 'azul' },
+    { id: 'sql', x: 340, y: 90, w: 300, h: 80, forma: 'nota', nombre: 'update … where', lineas: ["estado = 'pendiente'"], color: 'rosa', vistas: ['ts'] },
+    { id: 'p', x: 340, y: 40, w: 240, h: 70, nombre: 'Pedido.cancelar()', sub: 'la regla', color: 'naranja', vistas: ['dom'] },
+    { id: 'r', x: 40, y: 200, w: 220, h: 70, nombre: 'Handler', sub: 'rechazar-pedido', color: 'lima', vistas: ['dom'] },
+    { id: 'db', x: 650, y: 150, w: 130, h: 100, forma: 'cilindro', nombre: 'Base', color: 'gris' },
+  ]}
+  flechas={[
+    { de: 'h', a: 'sql', vistas: ['ts'] }, { de: 'sql', a: 'db', tipo: 'datos', vistas: ['ts'] },
+    { de: 'h', a: 'p', vistas: ['dom'] }, { de: 'r', a: 'p', vistas: ['dom'] }, { de: 'h', a: 'db', tipo: 'datos', vistas: ['dom'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="Forma 1: transaction script (una sola consulta)"
+export async function cancelarPedido({ pedidoId, clienteId }: EntradaCancelar, { db }: Deps) {
+  const r = await db.update(pedidos).set({ estado: 'cancelado' })
+    .where(and(eq(pedidos.id, pedidoId), eq(pedidos.clienteId, clienteId), eq(pedidos.estado, 'pendiente')))
+    .returning({ id: pedidos.id });
+  if (r.length === 0) throw await motivoDelFallo(db, pedidoId, clienteId);   // no existe o no está pendiente
+}
+```
+
+```ts title="Forma 2: la regla en el dominio"
+export async function cancelarPedido({ pedidoId, clienteId }: EntradaCancelar, { db }: Deps) {
+  const pedido = await cargarPedido(db, pedidoId, clienteId);
+  if (!pedido) throw new PedidoNoEncontrado(pedidoId);
+  pedido.cancelar();                          // lanza NoSePuedeCancelar si no está pendiente
+  await guardarEstado(db, pedido);
+}
+```
+
+La forma 1 tiene una ventaja extra: la condición en el `where` evita que dos peticiones simultáneas cancelen un pedido que acaba de cambiar de estado.
+
+<Ojo>
+  - **No pases a la forma 2 «por si acaso».** Pasa cuando una segunda rebanada necesite la regla.
+  - **En la forma 2, protege la concurrencia** con una versión o con la condición en el `update`.
+</Ojo>
+
+<Resumen>
+  - Cancelar tiene **una regla**: solo pendientes.
+  - **Transaction script** si solo esta rebanada la usa.
+  - **Dominio** cuando otra rebanada también la necesita.
+  - Responde **204**.
+</Resumen>
