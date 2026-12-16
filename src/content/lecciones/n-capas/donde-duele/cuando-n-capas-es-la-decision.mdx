@@ -1,0 +1,109 @@
+---
+minutos: 7
+resumen: "Después de ver dónde duele, lo justo: N-capas sigue siendo la decisión correcta en muchos sistemas. Para cuáles, con qué señales saber que todavía alcanza y cuáles indican que es momento de cambiar."
+preguntas:
+  - pregunta: ¿En cuál de estos sistemas N-capas es probablemente la mejor opción?
+    opciones:
+      - texto: Una herramienta interna para cargar y consultar el menú, con pocas reglas, hecha por dos personas.
+        bien: true
+      - texto: Un sistema bancario con cientos de reglas que cambian cada mes y diez equipos.
+      - texto: Una plataforma con seis partes del negocio y equipos independientes.
+    explica: Pocas reglas, equipo chico y un dominio simple. Las arquitecturas más elaboradas costarían más de lo que dan.
+  - pregunta: ¿Qué señal indica que N-capas ya no alcanza?
+    opciones:
+      - texto: Las reglas del negocio crecen y probarlas exige la base de datos o muchas simulaciones.
+        bien: true
+      - texto: El sistema tiene más de diez archivos.
+      - texto: Alguien leyó un artículo sobre Clean.
+    explica: Es una señal concreta del propio sistema. La moda no es una razón.
+  - pregunta: El sistema en capas funciona, se entiende y casi no cambia. ¿Hay que migrarlo a Clean?
+    opciones:
+      - texto: Sí, siempre conviene la arquitectura más moderna.
+      - texto: No, si no hay un dolor concreto, cambiarlo es pagar costos sin beneficio.
+        bien: true
+      - texto: Sí, porque N-capas está obsoleta.
+    explica: Migrar cuesta tiempo y riesgo. Se hace cuando el dolor de quedarse supera el costo de moverse.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Después de las lecciones anteriores, es fácil salir con la idea de que N-capas es un error que hay que arreglar. El equipo se entusiasma con Clean, Hexagonal y DDD, y propone reescribir la herramienta interna donde los restaurantes cargan su menú: cuatro pantallas, casi sin reglas, que funciona hace dos años sin problemas.
+
+Sería pagar semanas de trabajo y riesgo para no ganar nada.
+
+## La idea
+
+Todo lo que viste en esta sección son **costos**, y la primera ley dice que todo es un *trade-off*. N-capas paga con esos costos a cambio de **simplicidad, familiaridad y rapidez para empezar**. En muchos sistemas, es un buen trato.
+
+### Cuándo N-capas es lo correcto
+
+- **Pocas reglas del negocio:** el sistema es sobre todo guardar, buscar y mostrar datos.
+- **Equipo chico**, o un equipo que conoce bien el estilo.
+- **Vida corta o cambios poco frecuentes:** prototipos, herramientas internas, sistemas que casi no evolucionan.
+- **Plazos cortos**, cuando la prioridad es salir y validar la idea.
+- **El costo** de las arquitecturas más elaboradas (más archivos, interfaces, traducciones) supera lo que protegen.
+
+### Señales de que todavía alcanza
+
+- Las pruebas de las reglas son pocas y rápidas.
+- Los servicios son chicos y se entienden.
+- Cambiar algo toca pocos archivos.
+- Nadie del equipo siente que «hay que pelear con la arquitectura».
+
+### Señales de que ya no alcanza
+
+- Las reglas **crecen** y se reparten entre servicios gigantes.
+- Probar el negocio exige **la base o muchas simulaciones**.
+- La base de datos **decide** cómo se modela el negocio.
+- Cambiar una librería **toca las reglas**.
+- Muchos equipos tocan las mismas capas y **chocan**.
+
+Fíjate en que las señales son **del sistema**, no de la moda. «Todos usan Clean» no está en la lista.
+
+### Cambiar es otro *trade-off*
+
+Migrar tiene costo y riesgo. Se cambia cuando **el dolor de quedarse supera el costo de moverse**. Y casi nunca hace falta reescribir todo: se puede empezar por la parte que más duele, como verás en el tema de evolución.
+
+## En el código
+
+Un ADR que decide **quedarse**, con las condiciones para revisar:
+
+```md title="docs/decisiones/0012-mantener-n-capas-en-el-panel-de-menu.md"
+# Mantener N-capas en el panel de carga del menú
+
+Estado: aceptada (enero)
+
+## Contexto
+El panel donde los restaurantes cargan sus platos tiene cuatro pantallas y dos reglas
+(precio positivo, nombre único por restaurante). Funciona hace dos años sin incidentes.
+Se propuso migrarlo a Clean, como la API de Pedidos.
+
+## Decisión
+Lo mantenemos en N-capas.
+
+## Consecuencias
+- No gastamos tiempo en un cambio sin beneficio visible.
+- Convivirán dos estilos en el proyecto; se documenta en el README.
+- Revisar si el panel suma reglas (promociones, stock) o si sus pruebas pasan de 30 segundos.
+```
+
+<EnElFrontend>
+  En el frontend vale lo mismo: una app chica con pocas pantallas no necesita una arquitectura elaborada. Las tres capas de la sección 6 alcanzan para mucho tiempo.
+</EnElFrontend>
+
+<Ojo>
+  - **Ninguna arquitectura es «la correcta» en general.** Lo es para un sistema, un equipo y un momento.
+  - **Quedarse también se decide y se escribe**, con las señales que harían cambiar de opinión.
+  - **No confundas aburrimiento con dolor.** Que una arquitectura sea conocida no es un problema.
+</Ojo>
+
+<Resumen>
+  - N-capas paga ciertos costos a cambio de **simplicidad y familiaridad**; muchas veces es un buen trato.
+  - Encaja con **pocas reglas, equipos chicos, plazos cortos** o sistemas que cambian poco.
+  - Hay que cambiar cuando aparecen **señales concretas del sistema**, no por moda.
+  - Migrar es otro *trade-off*: se hace cuando quedarse duele más que moverse.
+</Resumen>

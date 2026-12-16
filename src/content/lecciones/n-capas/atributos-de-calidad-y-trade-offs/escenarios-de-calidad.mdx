@@ -1,0 +1,99 @@
+---
+minutos: 8
+resumen: "Un escenario de calidad convierte un deseo vago («debe ser rápido») en algo que se puede medir y probar: qué pasa, en qué situación, cómo responde el sistema y con qué número se comprueba."
+preguntas:
+  - pregunta: ¿Cuál de estas frases es un escenario de calidad?
+    opciones:
+      - texto: El sistema debe ser rápido.
+      - texto: A la hora del almuerzo, con 300 pedidos por minuto, el 95 % de los pedidos se confirma en menos de 2 segundos.
+        bien: true
+      - texto: El sistema debe usar caché.
+    explica: El escenario dice la situación, la respuesta esperada y un número para comprobarla. «Usar caché» es una solución, no un escenario.
+  - pregunta: ¿Por qué se usa «el 95 % de los pedidos» en vez de «el promedio»?
+    opciones:
+      - texto: Porque el promedio esconde a los clientes que esperan mucho.
+        bien: true
+      - texto: Porque el 95 % es más fácil de calcular.
+      - texto: Porque el promedio siempre es mayor.
+    explica: Un promedio de 1 segundo puede esconder a uno de cada diez clientes esperando 8. El percentil dice cuánto espera casi todo el mundo.
+  - pregunta: «El código debe ser fácil de mantener». ¿Cómo lo conviertes en escenario?
+    opciones:
+      - texto: No se puede, la mantenibilidad no se mide.
+      - texto: Una persona del equipo agrega un tipo de cupón nuevo en menos de un día, sin tocar el código de Pagos.
+        bien: true
+      - texto: El código tiene muchos comentarios.
+    explica: La mantenibilidad también se mide, con un cambio concreto, quién lo hace, cuánto tarda y qué no debería tocar.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En la lección anterior saliste de la reunión con una lista: disponibilidad, fiabilidad del pago, mantenibilidad de las reglas. Pero «el sistema debe estar disponible» no te dice qué construir. ¿Disponible siempre? ¿Con cuántos servidores? ¿Y cómo sabrás si lo lograste?
+
+Un atributo sin número es un deseo. Para decidir una arquitectura hace falta algo que **se pueda comprobar**.
+
+## La idea
+
+Un **escenario de calidad** describe una situación concreta y la respuesta que esperas del sistema, con un número para comprobarla. Tiene seis piezas:
+
+| Pieza | Pregunta | Ejemplo |
+| --- | --- | --- |
+| **Fuente** | ¿Quién o qué lo provoca? | Los clientes |
+| **Estímulo** | ¿Qué pasa? | Hacen pedidos |
+| **Entorno** | ¿En qué situación? | A la hora del almuerzo, 300 pedidos por minuto |
+| **Artefacto** | ¿Qué parte del sistema lo recibe? | La API de Pedidos |
+| **Respuesta** | ¿Qué hace el sistema? | Confirma el pedido |
+| **Medida** | ¿Con qué número lo compruebas? | El 95 % en menos de 2 segundos |
+
+Dicho en una frase: *«A la hora del almuerzo, con 300 pedidos por minuto, la API de Pedidos confirma el 95 % de los pedidos en menos de 2 segundos»*.
+
+No hace falta escribir siempre la tabla; basta con que la frase tenga **situación, respuesta y medida**.
+
+### Más escenarios del sistema de pedidos
+
+- **Disponibilidad:** si se cae uno de los servidores de la API, los clientes pueden seguir pidiendo y, como mucho, se pierde un minuto de servicio.
+- **Fiabilidad:** si el proveedor de pagos no responde y el sistema reintenta, ningún pedido se cobra más de una vez.
+- **Mantenibilidad:** una persona del equipo agrega un tipo de cupón nuevo en menos de un día, sin tocar el código de Pagos.
+- **Testabilidad:** las pruebas de las reglas de Pedidos corren en menos de 10 segundos, sin base de datos.
+- **Desplegabilidad:** un arreglo pequeño llega a producción en menos de una hora, en horario de trabajo.
+
+### Por qué percentiles y no promedios
+
+Si nueve pedidos tardan 0,5 segundos y uno tarda 8, el promedio da 1,25 segundos: parece bien. Pero uno de cada diez clientes esperó 8 segundos y quizá se fue. Por eso se usa el **percentil**: «el 95 % en menos de 2 segundos» (se escribe p95) dice cuánto espera casi todo el mundo.
+
+## En el código
+
+Un buen escenario se puede convertir en una prueba. El de rendimiento, por ejemplo, en una prueba de carga con k6 (la herramienta que usarás en el tema de Escalabilidad):
+
+```js title="carga-almuerzo.js"
+export const options = {
+  scenarios: {
+    almuerzo: { executor: 'constant-arrival-rate', rate: 300, timeUnit: '1m', duration: '10m', preAllocatedVUs: 50 },
+  },
+  thresholds: {
+    'http_req_duration{endpoint:pedidos}': ['p(95)<2000'],  // la medida del escenario
+  },
+};
+```
+
+Si la prueba no pasa, el escenario no se cumple, y lo sabes **antes** del viernes.
+
+<EnElFrontend>
+  En el frontend, los escenarios se escriben con las métricas del navegador: «en un teléfono de gama baja con red 4G, el menú se muestra en menos de 2,5 segundos». Esa medida existe y se llama LCP (*Largest Contentful Paint*).
+</EnElFrontend>
+
+<Ojo>
+  - **Un escenario no dice cómo lograrlo.** «Usar caché» o «tener tres servidores» son soluciones. El escenario dice qué tiene que pasar; la arquitectura decide cómo.
+  - **Los números se acuerdan con el negocio.** No inventes «2 segundos»: pregunta cuánto espera un cliente antes de irse.
+  - **No escribas cien escenarios.** Cinco o seis bien elegidos, de los atributos que de verdad importan, valen más.
+</Ojo>
+
+<Resumen>
+  - Un **escenario de calidad** convierte un atributo en algo medible: **situación, respuesta y medida**.
+  - Sus piezas: fuente, estímulo, entorno, artefacto, respuesta y medida.
+  - Usa **percentiles** (p95) y no promedios, para no esconder a quien espera mucho.
+  - Un buen escenario se puede convertir en una **prueba**.
+</Resumen>

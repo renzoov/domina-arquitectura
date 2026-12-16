@@ -1,0 +1,104 @@
+---
+minutos: 7
+resumen: "Un módulo es cohesivo cuando todo lo que tiene adentro trabaja para lo mismo y cambia por la misma razón. Cómo reconocer la cohesión alta y la baja en el sistema de pedidos."
+autoria: constantine-cohesion
+preguntas:
+  - pregunta: ¿Cuándo tiene un módulo cohesión alta?
+    opciones:
+      - texto: Cuando tiene pocos archivos.
+      - texto: Cuando todo lo que tiene adentro trabaja para lo mismo y cambia por la misma razón.
+        bien: true
+      - texto: Cuando no depende de ningún otro módulo.
+    explica: El tamaño no importa. Importa que sus partes estén unidas por un propósito, y que un cambio del negocio caiga dentro del módulo y no repartido.
+  - pregunta: Una carpeta utils tiene formatearFecha, calcularPropina, validarEmail y enviarSms. ¿Qué cohesión tiene?
+    opciones:
+      - texto: Alta, porque todo son funciones pequeñas.
+      - texto: Baja, porque esas funciones no tienen nada que ver entre sí; solo comparten carpeta.
+        bien: true
+      - texto: No se puede saber sin ver el código.
+    explica: Es el caso típico de cohesión casual. Cada función cambia por una razón distinta y la usan módulos distintos.
+  - pregunta: Para cambiar la regla de cancelación tocas los archivos de controladores, servicios, repositorios y validaciones. ¿Qué indica?
+    opciones:
+      - texto: Que la regla está repartida y la cohesión respecto a «cancelar» es baja.
+        bien: true
+      - texto: Que el código está muy bien organizado en capas.
+      - texto: Que hay que agregar más pruebas.
+    explica: Algo que cambia junto está desperdigado. No siempre es malo (las capas lo hacen a propósito), pero hay que saber que se está pagando.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En el proyecto hay un archivo llamado `helpers.ts` con 1400 líneas. Adentro conviven el cálculo de la propina, el formato de las fechas, la validación de emails, el envío de SMS y la regla de si un restaurante está abierto. Cada vez que alguien necesita una función, la agrega ahí.
+
+Cambiar el horario de los restaurantes obliga a abrir un archivo donde nada más tiene que ver con horarios. Y cualquier cambio en `helpers.ts` hace que media aplicación se vuelva a compilar y a probar.
+
+## La idea
+
+La **cohesión** dice qué tan unidas están las cosas dentro de un módulo:
+
+- **Cohesión alta:** todo lo que hay adentro **trabaja para lo mismo** y **cambia por la misma razón**. Si el negocio cambia una regla, el cambio cae entero dentro del módulo.
+- **Cohesión baja:** las cosas están juntas por casualidad o por comodidad. Cada una cambia por motivos distintos.
+
+La frase que lo resume, y que vas a ver en muchas arquitecturas: **lo que cambia junto, vive junto**.
+
+### De la más débil a la más fuerte
+
+Larry Constantine clasificó la cohesión en varios niveles. No hace falta memorizarlos; alcanza con reconocer los extremos y uno del medio:
+
+| Tipo | Por qué están juntas las cosas | Ejemplo |
+| --- | --- | --- |
+| **Casual** | Por nada en especial | `helpers.ts` con propinas, fechas y SMS |
+| **Lógica** | Porque «son del mismo tipo» | Una carpeta `validaciones/` con validaciones de pedidos, pagos y usuarios |
+| **Funcional** | Porque trabajan para una sola tarea | Un módulo de horarios con `estaAbierto()`, `proximaApertura()` y los feriados |
+
+La cohesión funcional es la meta. La lógica es muy común y engañosa: **parece ordenada** (todas las validaciones juntas), pero un cambio en Pedidos te hace tocar una carpeta compartida con Pagos.
+
+### Cohesión y arquitectura
+
+Las arquitecturas de la escalera discuten justamente esto: **¿qué cosas tienen que vivir juntas?**
+
+- N-capas junta las cosas por **tipo técnico**: todos los controladores, todos los servicios, todos los repositorios.
+- Vertical Slice y el monolito modular las juntan por **funcionalidad del negocio**: todo lo de «cancelar pedido» en un mismo lugar.
+
+Ninguna es mala, pero cada una tiene cohesión alta respecto a una cosa y baja respecto a otra. Lo verás a fondo en la sección 4, cuando compares el particionado técnico con el particionado por dominio.
+
+## En el código
+
+El horario de los restaurantes, sacado de `helpers.ts` a un módulo cohesivo:
+
+```ts title="menu/horarios.ts"
+// Todo lo de este archivo cambia por la misma razón: las reglas de horario.
+export function estaAbierto(restaurante: Restaurante, ahora: Date): boolean {
+  if (esFeriado(ahora) && !restaurante.abreFeriados) return false;
+  const tramo = restaurante.horario[ahora.getDay()];
+  return tramo !== undefined && dentroDelTramo(tramo, ahora);
+}
+
+export function proximaApertura(restaurante: Restaurante, ahora: Date): Date { /* … */ }
+
+function esFeriado(fecha: Date): boolean { /* … */ }
+function dentroDelTramo(tramo: Tramo, fecha: Date): boolean { /* … */ }
+```
+
+Cuando el negocio decida que algunos restaurantes abren en feriados, el cambio cae aquí y en ningún otro lado.
+
+<EnElFrontend>
+  En el frontend se repite el dilema: carpetas `components/`, `hooks/` y `services/` (cohesión por tipo) o una carpeta por funcionalidad, `carrito/`, `pedido/`, `menu/`, cada una con sus componentes, *hooks* y llamadas a la API (cohesión por funcionalidad).
+</EnElFrontend>
+
+<Ojo>
+  - **Un archivo grande no es siempre poco cohesivo**, y uno chico no es siempre cohesivo. Mira por qué razón cambia cada cosa.
+  - **Las carpetas `utils`, `helpers` y `common` atraen la cohesión casual.** Si una función es de un módulo, va en ese módulo.
+  - **La cohesión es relativa a un cambio.** Pregunta: «si cambia esta regla del negocio, ¿cuántos módulos toco?».
+</Ojo>
+
+<Resumen>
+  - **Cohesión:** qué tan unidas están las cosas dentro de un módulo.
+  - **Lo que cambia junto, vive junto.**
+  - De peor a mejor: casual, lógica, funcional.
+  - Las arquitecturas discuten qué tiene que vivir junto: por tipo técnico o por funcionalidad.
+</Resumen>

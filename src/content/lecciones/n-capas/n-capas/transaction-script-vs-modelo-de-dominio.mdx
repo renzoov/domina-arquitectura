@@ -1,0 +1,114 @@
+---
+minutos: 7
+resumen: "Dos maneras de organizar la lógica del negocio: un procedimiento por operación (transaction script) o objetos que guardan sus propias reglas (modelo de dominio). Qué gana cada una y por qué N-capas suele usar la primera."
+autoria: fowler-transaction-script
+preguntas:
+  - pregunta: cancelarPedido(id) lee el pedido, revisa el estado, lo cambia y lo guarda, todo en una función. ¿Qué patrón es?
+    opciones:
+      - texto: Modelo de dominio.
+      - texto: Transaction script.
+        bien: true
+      - texto: Repositorio.
+    explica: Un procedimiento por operación, de arriba a abajo. Es la forma más directa de escribir la lógica.
+  - pregunta: ¿Dónde vive la regla «no se puede cancelar en cocina» en un modelo de dominio?
+    opciones:
+      - texto: En un método del propio pedido, como pedido.cancelar().
+        bien: true
+      - texto: En el *endpoint*.
+      - texto: En la base de datos.
+    explica: En un modelo de dominio, el objeto protege sus propias reglas. Nadie puede cancelar un pedido sin pasar por su método.
+  - pregunta: ¿Cuándo conviene más el transaction script?
+    opciones:
+      - texto: Cuando hay pocas reglas y las operaciones son sencillas.
+        bien: true
+      - texto: Cuando hay cientos de reglas que se combinan entre sí.
+      - texto: Nunca, siempre es peor.
+    explica: Con pocas reglas es lo más simple y claro. Cuando las reglas crecen y se repiten entre operaciones, el modelo de dominio empieza a ganar.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La capa de negocio está clara: ahí van las reglas. Pero, ¿**cómo** se escriben? ¿Una función grande por cada operación? ¿Clases con métodos? En la lección anterior viste que el `Pedido` de N-capas suele ser solo datos. Eso no es casualidad: es una forma concreta de organizar la lógica, y tiene una alternativa.
+
+## La idea
+
+Martin Fowler dio nombre a las dos formas en su libro de patrones de 2002.
+
+### Transaction script
+
+Un **procedimiento por operación**. Cada función hace todo lo que la operación necesita, de principio a fin: lee los datos, aplica las reglas, guarda y devuelve.
+
+- `realizarPedido(datos)`
+- `cancelarPedido(id)`
+- `verPedido(id)`
+- `listarPedidos(clienteId)`
+
+**Gana:** es directo, fácil de leer y de escribir. Para entender una operación, lees una función.
+**Paga:** las reglas que comparten varias operaciones tienden a repetirse. Y como el `Pedido` es solo datos, cualquier código puede cambiar su estado sin pasar por ninguna regla.
+
+### Modelo de dominio
+
+**Objetos que guardan datos y reglas juntos.** El pedido sabe cancelarse, agregar una línea y calcular su total; y no deja que nadie lo ponga en un estado inválido.
+
+- `pedido.cancelar()`
+- `pedido.agregarLinea(plato, cantidad)`
+- `pedido.total`
+
+**Gana:** cada regla vive en un solo lugar, junto a los datos que protege. Las reglas que comparten operaciones no se repiten.
+**Paga:** más diseño previo, y hace falta traducir entre objetos y tablas con más cuidado.
+
+### Cuál usa N-capas
+
+N-capas **no obliga** a ninguna, pero en la práctica casi siempre se escribe con **transaction scripts** en «servicios»: `PedidosServicio` con un método por operación. Para el núcleo de Pedidos de este tema, con cuatro operaciones y pocas reglas, es una buena elección.
+
+El modelo de dominio aparece en los temas de Clean y, sobre todo, **DDD**. Esta lección es solo un adelanto para que reconozcas la diferencia.
+
+## En el código
+
+La misma regla de cancelación, de las dos formas.
+
+```ts title="Transaction script"
+export async function cancelarPedido(id: string): Promise<Pedido> {
+  const pedido = await pedidos.buscarPorId(id);
+  if (!pedido) throw new PedidoNoEncontrado(id);
+  if (pedido.estado !== 'pendiente') throw new NoSePuedeCancelar(pedido.estado);
+  pedido.estado = 'cancelado';                 // cualquiera podría hacer esto, sin la regla
+  return pedidos.guardar(pedido);
+}
+```
+
+```ts title="Modelo de dominio"
+export class Pedido {
+  private constructor(readonly id: string, private _estado: EstadoPedido /* … */) {}
+
+  get estado() { return this._estado; }
+
+  cancelar(): void {
+    if (this._estado !== 'pendiente') throw new NoSePuedeCancelar(this._estado);
+    this._estado = 'cancelado';                // la única forma de llegar a «cancelado»
+  }
+}
+```
+
+En el segundo, el estado no se puede cambiar desde afuera: la regla **no se puede saltar**.
+
+<EnElFrontend>
+  En el frontend también se ve la diferencia: funciones sueltas que cambian el carrito (`agregarAlCarrito(carrito, plato)`) o un objeto carrito con sus métodos y reglas. En React suele preferirse la primera forma, con funciones puras y datos inmutables.
+</EnElFrontend>
+
+<Ojo>
+  - **Transaction script no es un error de principiante.** Fowler lo presenta como un patrón válido para lógica sencilla.
+  - **Una clase con métodos no es automáticamente un modelo de dominio.** Si los métodos solo leen y escriben campos sin reglas, sigue siendo anémica.
+  - **No cambies a modelo de dominio por moda.** Hazlo cuando las reglas se repitan o se puedan saltar.
+</Ojo>
+
+<Resumen>
+  - **Transaction script:** un procedimiento por operación, con las reglas adentro.
+  - **Modelo de dominio:** objetos que guardan datos y reglas juntos.
+  - N-capas suele usar **transaction scripts** en servicios; es correcto con pocas reglas.
+  - El modelo de dominio llega con Clean y DDD; aquí es solo un adelanto.
+</Resumen>

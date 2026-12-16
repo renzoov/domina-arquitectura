@@ -1,0 +1,125 @@
+---
+minutos: 8
+resumen: "Las otras tres operaciones del núcleo: cancelar (con la regla de no cancelar en cocina), ver el estado de un pedido y listar los del cliente. Y la regla de que nadie vea o cancele pedidos ajenos."
+preguntas:
+  - pregunta: Un pedido está en estado en_cocina y el cliente intenta cancelarlo. ¿Qué responde la API?
+    opciones:
+      - texto: 200, y el pedido queda cancelado.
+      - texto: 422, con el mensaje de que ya no se puede cancelar.
+        bien: true
+      - texto: "404."
+    explica: El negocio lanza NoSePuedeCancelar, que es un error del negocio. El manejador lo traduce a 422.
+  - pregunta: Un cliente pide ver un pedido que existe pero es de otro cliente. ¿Qué conviene responder?
+    opciones:
+      - texto: 200 con el pedido.
+      - texto: 404, como si no existiera, para no revelar que existe.
+        bien: true
+      - texto: "500."
+    explica: Responder 403 confirmaría que el pedido existe. Un 404 no da información a quien está probando ids ajenos.
+  - pregunta: listarPedidos no tiene ninguna regla, solo llama al repositorio. ¿Igual pasa por la capa de negocio?
+    opciones:
+      - texto: Sí, porque las capas son cerradas; es donde caerá la regla de mañana.
+        bien: true
+      - texto: No, se llama al repositorio desde la ruta.
+      - texto: Solo si el cliente tiene muchos pedidos.
+    explica: Es el precio de las capas cerradas. Si mañana hay que ocultar los pedidos de más de un año, ya existe el lugar.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Ya se pueden hacer pedidos. Faltan las otras tres operaciones del núcleo: **cancelar**, **ver el estado** y **listar**. Parecen sencillas, pero esconden dos reglas importantes: un pedido que la cocina ya empezó **no se puede cancelar**, y **ningún cliente puede ver ni cancelar pedidos ajenos**.
+
+## La idea
+
+Las tres operaciones siguen el mismo camino por las capas que `realizarPedido`. Lo nuevo son las reglas.
+
+### Cancelar
+
+- **Regla:** solo se cancela un pedido en estado `pendiente`. Si está `en_cocina`, `listo` o `entregado`, el negocio lanza `NoSePuedeCancelar`.
+- **Pertenencia:** si el pedido es de otro cliente, se trata **como si no existiera**: `PedidoNoEncontrado`, que termina en un 404.
+
+### Ver el estado
+
+- **Pertenencia:** igual que al cancelar. Responder `403 Prohibido` le confirmaría a alguien que está probando ids que ese pedido existe; un `404` no le dice nada.
+
+### Listar
+
+- No tiene reglas: devuelve los pedidos del cliente, del más nuevo al más viejo.
+- Aun así **pasa por el negocio**, porque las capas son cerradas. Hoy es un servicio de una línea; mañana será donde caiga «no mostrar pedidos de hace más de un año».
+
+### Tabla de la API completa
+
+| Operación | Petición | Bien | Errores |
+| --- | --- | --- | --- |
+| Hacer un pedido | `POST /pedidos` | `201` | `400`, `404`, `422` |
+| Cancelar | `POST /pedidos/:id/cancelar` | `200` | `404`, `422` |
+| Ver el estado | `GET /pedidos/:id` | `200` | `404` |
+| Listar | `GET /pedidos` | `200` | — |
+
+## En el código
+
+La regla de cancelación, pura:
+
+```ts title="api/src/negocio/reglas.ts"
+export function puedeCancelarse(pedido: Pedido): boolean {
+  return pedido.estado === 'pendiente';
+}
+```
+
+Los tres servicios:
+
+```ts title="api/src/negocio/pedidos.servicio.ts"
+async function buscarDelCliente(id: string, clienteId: string): Promise<Pedido> {
+  const pedido = await pedidos.buscarPorId(id);
+  if (!pedido || pedido.clienteId !== clienteId) throw new PedidoNoEncontrado(id);  // ajeno = no existe
+  return pedido;
+}
+
+export async function cancelarPedido(id: string, clienteId: string): Promise<Pedido> {
+  const pedido = await buscarDelCliente(id, clienteId);
+  if (!puedeCancelarse(pedido)) throw new NoSePuedeCancelar(pedido.estado);
+  await pedidos.cambiarEstado(id, 'cancelado');
+  return { ...pedido, estado: 'cancelado' };
+}
+
+export const verPedido = buscarDelCliente;
+
+export function listarPedidos(clienteId: string): Promise<Pedido[]> {
+  return pedidos.listarPorCliente(clienteId);
+}
+```
+
+Y sus rutas, delgadas como la primera:
+
+```ts title="api/src/presentacion/pedidos.rutas.ts"
+rutasDePedidos.post('/pedidos/:id/cancelar', async (req, res) => {
+  res.json(aPedidoDto(await cancelarPedido(req.params.id, req.clienteId)));
+});
+rutasDePedidos.get('/pedidos/:id', async (req, res) => {
+  res.json(aPedidoDto(await verPedido(req.params.id, req.clienteId)));
+});
+rutasDePedidos.get('/pedidos', async (req, res) => {
+  res.json((await listarPedidos(req.clienteId)).map(aPedidoDto));
+});
+```
+
+<EnElFrontend>
+  En la app, el botón «Cancelar» solo se muestra si el pedido está pendiente, con la misma regla `puedeCancelarse` del paquete compartido. Pero si la cocina lo empezó un segundo antes, la API responderá 422 y la app tiene que mostrar ese mensaje.
+</EnElFrontend>
+
+<Ojo>
+  - **Comprobar que el pedido es del cliente es una regla del negocio**, no un detalle de la ruta. Si se olvida en una operación, cualquiera ve pedidos ajenos.
+  - **Entre leer el pedido y cambiar su estado, la cocina pudo empezar.** Con mucho tráfico, conviene hacer el cambio con una condición (`where estado = 'pendiente'`). Lo verás en temas más adelante.
+  - **No saltes el negocio en `listar`** aunque hoy no haga nada.
+</Ojo>
+
+<Resumen>
+  - **Cancelar** solo es posible en estado `pendiente`; si no, `422`.
+  - Un pedido **ajeno se trata como inexistente**: `404`, sin revelar que existe.
+  - **Listar** pasa por el negocio aunque no tenga reglas: es donde caerá la próxima.
+  - Las rutas siguen delgadas: leer, llamar al negocio y responder con DTOs.
+</Resumen>

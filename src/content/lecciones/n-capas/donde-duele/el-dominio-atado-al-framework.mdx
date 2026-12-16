@@ -1,0 +1,97 @@
+---
+minutos: 7
+resumen: "Cuando las reglas del negocio usan tipos de Drizzle, de Express o de cualquier librería, cambiar la librería obliga a tocar las reglas. Cómo se nota en el sistema de pedidos y por qué en N-capas es fácil caer."
+preguntas:
+  - pregunta: La entidad Pedido se define como typeof pedidos.$inferSelect, el tipo que genera Drizzle. ¿Qué consecuencia tiene?
+    opciones:
+      - texto: Ninguna, es solo un tipo.
+      - texto: El negocio queda atado a Drizzle y a la forma de la tabla; si cambia una columna, cambia la entidad.
+        bien: true
+      - texto: Que el pedido se guarda más rápido.
+    explica: Es cómodo, pero une la entidad del negocio a la librería y al esquema. Cambiar cualquiera de los dos toca las reglas.
+  - pregunta: ¿Por qué es fácil caer en esto en N-capas?
+    opciones:
+      - texto: Porque el negocio ya importa la capa de datos, así que usar sus tipos parece natural.
+        bien: true
+      - texto: Porque N-capas obliga a usar Drizzle.
+      - texto: Porque TypeScript no permite tipos propios.
+    explica: Una vez que la flecha existe, cada atajo pequeño por esa flecha parece inofensivo.
+  - pregunta: El equipo quiere probar otro ORM. ¿Qué indica que el dominio está atado al framework?
+    opciones:
+      - texto: Que hay que modificar archivos de la carpeta negocio/.
+        bien: true
+      - texto: Que hay que modificar archivos de la carpeta datos/.
+      - texto: Que hay que modificar las migraciones.
+    explica: Cambiar el ORM debería tocar solo la capa de datos. Si toca el negocio, el negocio conocía detalles que no le correspondían.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El equipo decide probar otro ORM porque el actual se volvió lento para los reportes. Calculan dos días de trabajo: «total, solo hay que reescribir la capa de datos». A la semana siguiente siguen. Resulta que la entidad `Pedido` era el tipo que genera Drizzle, que tres reglas usaban funciones de Drizzle para comparar fechas y que un servicio recibía una transacción de Drizzle como parámetro.
+
+El ORM no estaba en la capa de datos: **se había metido en el negocio**.
+
+## La idea
+
+El dominio (las reglas y las entidades del negocio) está **atado al framework** cuando usa directamente tipos o funciones de librerías externas: el ORM, el *framework* web, una librería de validación, la de fechas.
+
+### Cómo se mete
+
+Casi nunca por una decisión. Por atajos cómodos:
+
+- **Tipos generados:** `type Pedido = typeof pedidos.$inferSelect`. Un tipo menos que escribir.
+- **Transacciones que viajan:** el servicio recibe `tx` para que dos repositorios compartan la transacción.
+- **Validaciones del framework:** el esquema de Zod de la ruta se reusa como tipo de la entidad.
+- **Objetos de la petición:** una regla recibe `req.user` porque «ya estaba ahí».
+
+### Por qué en N-capas es tan fácil
+
+El negocio **ya importa** la capa de datos. Si la flecha existe, usar un tipo o una función más de ese lado parece natural. Ninguna prueba de arquitectura lo prohíbe: la regla de N-capas permite esa dirección.
+
+### Por qué duele
+
+- **Cambiar la librería toca las reglas.** Lo que debería ser un cambio técnico se vuelve un cambio del negocio.
+- **Actualizar la librería** (una versión nueva con cambios) también toca las reglas.
+- **Probar las reglas** exige la librería, a veces con su conexión.
+- **Las reglas se leen peor:** mezclan el idioma del negocio con el de la librería.
+
+## En el código
+
+Las tres formas en que Drizzle se metió en el negocio:
+
+```ts title="api/src/negocio/ (atado a Drizzle)"
+import type { pedidos } from '../datos/esquema';
+import { and, eq, lt } from 'drizzle-orm';
+import type { PgTransaction } from 'drizzle-orm/pg-core';
+
+export type Pedido = typeof pedidos.$inferSelect;          // la entidad es la fila
+
+export async function cancelarVencidos(tx: PgTransaction<any, any, any>) {   // la transacción viaja
+  const limite = new Date(Date.now() - 2 * 60 * 60 * 1000);
+  await tx.update(pedidos).set({ estado: 'cancelado' })
+    .where(and(eq(pedidos.estado, 'pendiente'), lt(pedidos.creadoEn, limite)));  // la regla es una consulta
+}
+```
+
+La regla «un pedido pendiente por más de dos horas se cancela» existe, pero es imposible leerla o probarla sin Drizzle.
+
+<EnElFrontend>
+  En el frontend, el equivalente es una lógica de la app que usa tipos o funciones de React o de la librería de estado: reglas dentro de un *hook*, o tipos sacados de la librería de formularios. Cambiar de librería obliga a reescribir la lógica.
+</EnElFrontend>
+
+<Ojo>
+  - **No toda librería es un problema.** Usar la librería estándar de TypeScript en el negocio está bien; lo delicado son las que pueden cambiar o atan a la infraestructura.
+  - **Los tipos generados son cómodos en la capa de datos.** El problema es que salgan de ahí.
+  - **Pasar transacciones al negocio es una señal fuerte.** El negocio no debería saber qué es una transacción de base de datos.
+</Ojo>
+
+<Resumen>
+  - El dominio está **atado al framework** cuando usa tipos o funciones de librerías externas.
+  - Se mete por **atajos**: tipos generados, transacciones que viajan, objetos de la petición.
+  - En N-capas es fácil porque el negocio **ya importa** la capa de datos.
+  - Duele al cambiar o actualizar la librería, y al probar las reglas.
+</Resumen>

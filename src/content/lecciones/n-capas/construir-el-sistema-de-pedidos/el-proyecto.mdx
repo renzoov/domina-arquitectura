@@ -1,0 +1,123 @@
+---
+minutos: 8
+resumen: "El punto de partida del proyecto: un monorepo con pnpm, la API en api/ y la app en web/, PostgreSQL levantado con Docker Compose y los comandos para arrancar todo."
+preguntas:
+  - pregunta: ¿Para qué sirve que api/ y web/ estén en el mismo repositorio (monorepo)?
+    opciones:
+      - texto: Para que compartan tipos, como el del pedido, y se cambien juntos en un mismo commit.
+        bien: true
+      - texto: Para que se desplieguen siempre en el mismo servidor.
+      - texto: Para que la app pueda leer la base de datos.
+    explica: El monorepo es una decisión de organización del código, no de despliegue. La API y la app siguen siendo dos programas distintos.
+  - pregunta: ¿Qué levanta el archivo docker-compose.yml del proyecto?
+    opciones:
+      - texto: Solo PostgreSQL, para desarrollar en tu computadora sin instalarlo.
+        bien: true
+      - texto: Kubernetes.
+      - texto: La app de React en producción.
+    explica: Para desarrollar alcanza con la base de datos en un contenedor; la API y la app corren con pnpm, con recarga en caliente.
+  - pregunta: ¿Qué paquete del monorepo contiene los tipos que comparten la API y la app?
+    opciones:
+      - texto: packages/compartido.
+        bien: true
+      - texto: api/src/datos.
+      - texto: web/src/pantallas.
+    explica: Un paquete aparte evita que la app importe código de la API (o al revés). Ambas dependen de él.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Hasta ahora viste trozos de código sueltos. Para construir el núcleo de Pedidos hace falta un proyecto de verdad, con una estructura que soporte las cuatro operaciones, las pruebas y la app del cliente. Y que cualquiera pueda clonar y arrancar en cinco minutos, sin instalar PostgreSQL a mano ni preguntar «¿qué versión de Node uso?».
+
+## La idea
+
+El proyecto es un **monorepo**: un solo repositorio con varios paquetes, manejados con **pnpm workspaces**.
+
+```text title="proyectos/01-fundamentos-n-capas/final"
+api/                    la API de Pedidos (Node + Express)
+  src/
+    presentacion/       endpoints
+    negocio/            reglas y servicios
+    datos/              esquema y repositorios (Drizzle)
+    compartido/         errores, configuración, reloj
+    servidor.ts         arranca Express y conecta las capas
+  pruebas/
+web/                    la app del cliente (React + Vite)
+  src/
+    pantallas/  servicios/  api/
+packages/
+  compartido/           tipos que usan la API y la app (DTOs)
+docker-compose.yml      PostgreSQL para desarrollar
+pnpm-workspace.yaml
+```
+
+### Las decisiones de esta estructura
+
+- **Un repositorio, dos programas.** La API y la app se despliegan por separado (son dos contenedores de C4), pero viven juntas para cambiar los contratos en un mismo commit.
+- **Un paquete compartido solo con tipos.** La app no importa nada de `api/` ni la API nada de `web/`. Las dos dependen de `packages/compartido`.
+- **Las capas, en carpetas.** El particionado técnico de N-capas se ve a primera vista.
+- **PostgreSQL en Docker.** Nadie tiene que instalarlo; la versión es la misma para todos.
+
+### Inicio y final
+
+Como todos los temas, este tiene **dos proyectos descargables**:
+
+- **Inicio:** la estructura, las herramientas y PostgreSQL configurados, con las carpetas de las capas vacías.
+- **Final:** las cuatro operaciones, la app y todas las pruebas.
+
+Las próximas lecciones van del inicio al final, capa por capa.
+
+## En el código
+
+El archivo del espacio de trabajo y la base de datos:
+
+```yaml title="pnpm-workspace.yaml"
+packages:
+  - api
+  - web
+  - packages/*
+```
+
+```yaml title="docker-compose.yml"
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: pedidos
+      POSTGRES_PASSWORD: pedidos
+      POSTGRES_DB: pedidos
+    ports: ['5432:5432']
+    volumes: ['datos-db:/var/lib/postgresql/data']
+volumes:
+  datos-db:
+```
+
+Y los comandos para arrancar:
+
+```bash title="Terminal"
+pnpm install              # instala todo el monorepo
+docker compose up -d      # levanta PostgreSQL
+pnpm --filter api db:migrar
+pnpm dev                  # API en :3000 y app en :5173
+```
+
+<EnElFrontend>
+  La app de `web/` usa Vite: arranca en un segundo y recarga al guardar. Los tipos de `packages/compartido` hacen que, si la API cambia la forma de un pedido, la app deje de compilar en el mismo momento, y no en producción.
+</EnElFrontend>
+
+<Ojo>
+  - **Monorepo no es monolito.** Un repositorio puede tener varios programas que se despliegan por separado.
+  - **No pongas lógica en el paquete compartido.** Solo tipos y contratos; si no, la app y la API terminan acopladas por reglas.
+  - **No subas contraseñas reales al repositorio.** Las del `docker-compose.yml` son solo para desarrollar.
+</Ojo>
+
+<Resumen>
+  - El proyecto es un **monorepo con pnpm**: `api/`, `web/` y `packages/compartido`.
+  - La API tiene una carpeta por capa: **presentación, negocio, datos** y compartido.
+  - **PostgreSQL corre en Docker Compose**; nadie lo instala a mano.
+  - Cada tema ofrece el proyecto de **inicio** y el **final**.
+</Resumen>

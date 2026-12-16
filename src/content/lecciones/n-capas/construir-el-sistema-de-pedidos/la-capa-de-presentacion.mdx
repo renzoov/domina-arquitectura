@@ -1,0 +1,125 @@
+---
+minutos: 8
+resumen: "La capa de presentación con Express: el endpoint POST /pedidos que lee el JSON, llama al negocio y responde, el manejador que traduce los errores del negocio a HTTP y el archivo que arranca el servidor."
+preguntas:
+  - pregunta: ¿Qué hace el endpoint POST /pedidos antes de llamar a realizarPedido?
+    opciones:
+      - texto: Comprueba que el restaurante está abierto.
+      - texto: Comprueba que el JSON tiene la forma correcta y lo convierte en DatosPedido.
+        bien: true
+      - texto: Guarda el pedido en la base de datos.
+    explica: La presentación valida la forma de lo que llega (campos, tipos). Las reglas del negocio las comprueba el negocio.
+  - pregunta: ¿Dónde se decide que RestauranteCerrado se responde con un 422?
+    opciones:
+      - texto: En la capa de negocio.
+      - texto: En el manejador de errores de la presentación.
+        bien: true
+      - texto: En la base de datos.
+    explica: El negocio lanza el error con su nombre. La traducción a HTTP es trabajo de la presentación, en un solo lugar.
+  - pregunta: ¿Por qué conviene un único manejador de errores en vez de un try/catch con códigos en cada endpoint?
+    opciones:
+      - texto: Para que la traducción de errores a HTTP esté en un solo lugar y sea igual en toda la API.
+        bien: true
+      - texto: Porque Express no permite try/catch.
+      - texto: Para que los errores no se registren.
+    explica: Si cada endpoint traduce a su manera, el mismo error termina respondiendo 400 en un lado y 422 en otro.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El negocio ya sabe realizar pedidos, pero nadie puede usarlo: no hay forma de llegar desde afuera. Falta la capa que habla HTTP. Y hay que cuidar que esta capa **no se coma** al negocio: el riesgo de siempre es empezar a poner reglas en los *endpoints* «porque es más rápido».
+
+## La idea
+
+La presentación de la API tiene tres piezas:
+
+1. **Rutas (*endpoints*):** una por operación. Cada una lee la petición, la traduce a datos simples, llama al negocio y responde.
+2. **Manejador de errores:** un solo lugar que convierte los errores del negocio en respuestas HTTP.
+3. **El arranque (`servidor.ts`):** crea la app de Express, registra las rutas y el manejador, y escucha en un puerto.
+
+### Validar la forma, no las reglas
+
+La presentación comprueba que lo que llega **tiene la forma correcta**: que hay un `restauranteId`, que `lineas` es una lista, que las cantidades son números positivos. Para eso usa un esquema de validación (aquí, **Zod**). Si la forma está mal, responde `400` sin molestar al negocio.
+
+Lo que **no** comprueba son las reglas: si el restaurante está abierto lo decide el negocio.
+
+### Traducir errores en un solo lugar
+
+| Error | Quién lo lanza | Respuesta |
+| --- | --- | --- |
+| JSON con forma incorrecta | Presentación (Zod) | `400 Bad Request` |
+| `RestauranteNoEncontrado`, `PedidoNoEncontrado` | Negocio | `404 Not Found` |
+| `RestauranteCerrado`, `NoLlegaAlMinimo`, `NoSePuedeCancelar` | Negocio | `422 Unprocessable Content` |
+| Cualquier otro | Algo inesperado | `500`, sin detalles internos |
+
+## En el código
+
+La ruta para hacer un pedido:
+
+```ts title="api/src/presentacion/pedidos.rutas.ts"
+import { Router } from 'express';
+import { z } from 'zod';
+import { realizarPedido } from '../negocio/pedidos.servicio';
+import { aPedidoDto } from './pedidos.dto';
+
+const EsquemaPedido = z.object({
+  restauranteId: z.string().uuid(),
+  lineas: z.array(z.object({
+    plato: z.string().min(1), precio: z.number().int().positive(), cantidad: z.number().int().positive(),
+  })).min(1),
+});
+
+export const rutasDePedidos = Router();
+
+rutasDePedidos.post('/pedidos', async (req, res) => {
+  const cuerpo = EsquemaPedido.parse(req.body);                 // forma, no reglas
+  const pedido = await realizarPedido({ ...cuerpo, clienteId: req.clienteId });
+  res.status(201).json(aPedidoDto(pedido));
+});
+```
+
+El manejador de errores:
+
+```ts title="api/src/presentacion/errores.ts"
+export const manejarErrores: ErrorRequestHandler = (error, _req, res, _next) => {
+  if (error instanceof ZodError) return res.status(400).json({ mensaje: 'Datos inválidos', detalles: error.issues });
+  if (error instanceof NoEncontrado) return res.status(404).json({ mensaje: error.message });
+  if (error instanceof ErrorDeNegocio) return res.status(422).json({ mensaje: error.message });
+  registro.error(error);
+  res.status(500).json({ mensaje: 'Algo salió mal. Inténtalo de nuevo.' });
+};
+```
+
+Y el arranque:
+
+```ts title="api/src/servidor.ts"
+const app = express();
+app.use(express.json());
+app.use(identificarCliente);   // pone req.clienteId (la autenticación queda fuera de este tema)
+app.use(rutasDePedidos);
+app.use(manejarErrores);       // siempre al final
+app.listen(3000);
+```
+
+Express 5 pasa al manejador los errores de las funciones `async` sin necesidad de `try/catch`.
+
+<EnElFrontend>
+  Los mensajes del `422` están pensados para mostrarse tal cual al cliente («Faltan $3000 para llegar al mínimo»). La capa de acceso a la API de la app los lee y los convierte en errores que las pantallas muestran.
+</EnElFrontend>
+
+<Ojo>
+  - **Validar con Zod no es validar el negocio.** Zod dice que `cantidad` es un número positivo; el negocio dice si el restaurante está abierto.
+  - **Nunca devuelvas el error interno en un `500`.** Puede contener rutas, consultas o datos privados.
+  - **El manejador de errores va al final**, después de todas las rutas.
+</Ojo>
+
+<Resumen>
+  - La presentación tiene **rutas**, un **manejador de errores** y el **arranque**.
+  - Valida **la forma** de lo que llega (con Zod) y deja **las reglas** al negocio.
+  - Traduce los errores del negocio a HTTP **en un solo lugar**: 404, 422 o 500.
+  - Responde con **DTOs**, nunca con entidades o filas.
+</Resumen>

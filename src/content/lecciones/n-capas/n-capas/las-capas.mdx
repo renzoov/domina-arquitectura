@@ -1,0 +1,114 @@
+---
+minutos: 8
+resumen: "Las cuatro capas clásicas (presentación, negocio, acceso a datos y base de datos): qué hace cada una, qué no debe hacer y qué le toca a cada una en el sistema de pedidos."
+preguntas:
+  - pregunta: ¿En qué capa va la regla «no se aceptan pedidos fuera de horario»?
+    opciones:
+      - texto: Presentación.
+      - texto: Negocio.
+        bien: true
+      - texto: Acceso a datos.
+    explica: Es una regla del negocio. Vale igual si el pedido llega por la web, por teléfono o por otra app.
+  - pregunta: ¿Qué hace la capa de presentación de la API?
+    opciones:
+      - texto: Recibe la petición HTTP, la traduce a datos que entiende el negocio y devuelve la respuesta.
+        bien: true
+      - texto: Decide si el pedido se puede cancelar.
+      - texto: Escribe el SQL para guardar el pedido.
+    explica: La presentación habla el idioma de la web (HTTP, JSON, códigos de estado) y nada más.
+  - pregunta: ¿Por qué la capa de acceso a datos no debería decidir si un pedido llega al mínimo de compra?
+    opciones:
+      - texto: Porque es una regla del negocio y quedaría escondida donde nadie la busca.
+        bien: true
+      - texto: Porque la base de datos no sabe sumar.
+      - texto: Porque es más lento.
+    explica: Cada capa tiene su responsabilidad. Una regla en la capa de datos se repite, se olvida y no se puede probar sin base de datos.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Ya viste el *endpoint* que lo hace todo. La idea de separarlo en capas está clara; la duda es **qué va en cada una**. Si no hay un criterio, cada persona del equipo lo decide a su manera: una pone la validación del horario en el *endpoint*, otra en una función de la base de datos, otra en ambos lados «por si acaso».
+
+## La idea
+
+La arquitectura en **N-capas** (o en capas, *layered*) divide el sistema en niveles apilados. Cada capa tiene **una responsabilidad** y **solo habla con la de abajo**. La versión clásica tiene cuatro:
+
+### 1. Presentación
+
+Habla con el mundo exterior. En la API, recibe peticiones HTTP y devuelve respuestas.
+
+- **Hace:** leer los parámetros, convertir el JSON en datos, llamar al negocio, elegir el código de estado (201, 400, 404).
+- **No hace:** decidir reglas ni hablar con la base de datos.
+
+### 2. Negocio
+
+El corazón: **las reglas** del sistema.
+
+- **Hace:** comprobar el horario, el mínimo de compra y si un pedido se puede cancelar; calcular el total; coordinar los pasos de cada operación.
+- **No hace:** saber de HTTP ni escribir SQL.
+
+### 3. Acceso a datos (o persistencia)
+
+Sabe **guardar y recuperar** información.
+
+- **Hace:** convertir un pedido en filas y las filas en un pedido; escribir las consultas.
+- **No hace:** decidir si un pedido es válido.
+
+### 4. Base de datos
+
+No es código nuestro: es **PostgreSQL**, el programa que guarda los datos. Muchas descripciones la cuentan como capa porque está debajo de todo; otras la dejan fuera y hablan de tres capas. Las dos formas son comunes.
+
+### En el sistema de pedidos
+
+| Capa | En «hacer un pedido» le toca… |
+| --- | --- |
+| Presentación | Recibir `POST /pedidos`, leer el JSON, responder `201` con el pedido o `400` con el error |
+| Negocio | Comprobar que el restaurante está abierto y que se llega al mínimo; calcular el total |
+| Acceso a datos | Leer el restaurante y guardar el pedido con sus líneas |
+| Base de datos | Guardar las filas en las tablas `pedidos` y `lineas_de_pedido` |
+
+### La regla para decidir
+
+Ante una línea de código que no sabes dónde poner, pregunta: **¿esto cambiaría si cambiara…?**
+
+- …la forma de comunicarse (de HTTP a una cola de mensajes) → presentación.
+- …una regla del negocio → negocio.
+- …la base de datos (de PostgreSQL a otra) → acceso a datos.
+
+## En el código
+
+Las carpetas de la API reflejan las capas:
+
+```text title="api/src"
+presentacion/
+  pedidos.rutas.ts        POST /pedidos, POST /pedidos/:id/cancelar, GET…
+negocio/
+  pedidos.servicio.ts     realizarPedido, cancelarPedido, verPedido, listarPedidos
+  reglas.ts               estaAbierto, llegaAlMinimo, puedeCancelarse
+datos/
+  esquema.ts              tablas de Drizzle
+  pedidos.repositorio.ts  guardar, buscarPorId, listarPorCliente
+```
+
+En la sección 7 vas a escribir cada una de estas piezas.
+
+<EnElFrontend>
+  La app del cliente tiene sus propias capas, con nombres parecidos: pantallas (presentación), servicios con la lógica de la app (negocio del lado del cliente) y acceso a la API (el equivalente a la capa de datos). Lo verás en la última lección de esta sección.
+</EnElFrontend>
+
+<Ojo>
+  - **«N» quiere decir «varias».** Hay sistemas con dos, tres, cuatro o cinco capas; lo que importa es la regla, no el número.
+  - **Validar el formato no es una regla del negocio.** Que el JSON tenga un campo `restauranteId` lo comprueba la presentación; que el restaurante esté abierto, el negocio.
+  - **No repitas una regla en dos capas «por si acaso».** Cuando cambie, se cambiará en una sola.
+</Ojo>
+
+<Resumen>
+  - N-capas apila capas con **una responsabilidad cada una**.
+  - **Presentación:** habla con el exterior. **Negocio:** las reglas. **Acceso a datos:** guardar y recuperar. **Base de datos:** el programa que guarda.
+  - Cada capa **solo habla con la de abajo**.
+  - Para ubicar una línea: ¿qué tendría que cambiar para que esta línea cambie?
+</Resumen>

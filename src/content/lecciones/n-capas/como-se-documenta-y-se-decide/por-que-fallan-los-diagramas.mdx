@@ -1,0 +1,97 @@
+---
+minutos: 6
+resumen: "Los diagramas de cajas y flechas sin reglas confunden más de lo que explican: no se sabe qué es cada caja, qué significa cada flecha ni a qué nivel de detalle está el dibujo. Qué le falta a un buen diagrama."
+preguntas:
+  - pregunta: En un diagrama hay una flecha de Pedidos a Pagos. ¿Cuál es el problema si no tiene texto?
+    opciones:
+      - texto: Ninguno, una flecha siempre significa lo mismo.
+      - texto: No se sabe si Pedidos llama a Pagos, le envía datos, depende de su código o se despliega antes.
+        bien: true
+      - texto: Que debería ir en la otra dirección.
+    explica: Sin etiqueta, cada persona lee la flecha a su manera. Una flecha útil dice qué pasa, y si hace falta, cómo.
+  - pregunta: ¿Qué es mezclar niveles de detalle en un diagrama?
+    opciones:
+      - texto: Poner en el mismo dibujo el sistema completo, una tabla de la base y una clase concreta.
+        bien: true
+      - texto: Usar colores distintos para cada caja.
+      - texto: Dibujar a mano.
+    explica: Es como un mapa que muestra países y, al lado, el plano de una cocina. Cada nivel de detalle necesita su propio dibujo.
+  - pregunta: ¿Qué le falta casi siempre a un diagrama improvisado?
+    opciones:
+      - texto: Una leyenda que diga qué significan las formas, los colores y las flechas.
+        bien: true
+      - texto: Más cajas.
+      - texto: Un fondo blanco.
+    explica: Con una leyenda, quien llega puede leerlo sin preguntar. Sin ella, el diagrama solo lo entiende quien lo dibujó.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Llega una persona nueva al equipo y le muestras «el diagrama de la arquitectura»: una pizarra fotografiada con doce cajas, unas redondas y otras cuadradas, flechas que van y vienen, un cilindro que dice «BD» y una nube que dice «API».
+
+Te hace cinco preguntas: ¿por qué algunas cajas son redondas? ¿La flecha de Pedidos a Pagos es una llamada o un mensaje? ¿«API» es un programa o una carpeta? ¿Cuál de las dos «BD» es la de verdad? ¿Esto es todo el sistema o solo Pedidos? Tú tampoco sabes responder la mitad.
+
+## La idea
+
+Los diagramas de **cajas y flechas** son la herramienta más usada para hablar de arquitectura, y casi siempre fallan por las mismas razones:
+
+### 1. Las cajas no dicen qué son
+
+Una caja puede ser un sistema entero, un programa, una carpeta, una clase o una persona. Si todas se dibujan igual, quien mira no sabe si «Pagos» es un servicio aparte o un archivo.
+
+### 2. Las flechas no dicen qué significan
+
+Una flecha puede significar «llama a», «envía datos a», «depende del código de», «se despliega antes que» o «es parte de». Sin texto, cada persona elige su interpretación. Y la dirección a veces se dibuja al revés: ¿la flecha va de quien pide o de quien responde?
+
+### 3. Se mezclan niveles de detalle
+
+En el mismo dibujo aparecen el sistema completo, un *endpoint*, una tabla y una clase. Es como un mapa que muestra el país y, en una esquina, el plano de una cocina. Nada se lee bien.
+
+### 4. No tienen leyenda ni título
+
+¿Qué significan los colores? ¿Qué parte del sistema muestra? ¿Es como está hoy o como queremos que esté? Sin título ni leyenda, el diagrama solo lo entiende quien lo dibujó, y solo esa semana.
+
+### Lo que necesita un buen diagrama
+
+- **Un título** que diga qué muestra y a qué nivel.
+- **Un solo nivel de detalle** por dibujo.
+- **Cajas con tipo**: «Aplicación web», «Base de datos», «Persona».
+- **Flechas con texto**: «Hace pedidos usando», «Lee y escribe en».
+- **Una leyenda** para las formas y los colores.
+
+Eso es justo lo que ordena el **modelo C4**, que verás en la próxima lección y que usa toda esta web.
+
+## En el código
+
+La diferencia entre una flecha muda y una que se explica sola, en texto:
+
+```text title="Flecha muda"
+Pedidos ──► Pagos
+```
+
+```text title="Flecha que se explica"
+API de Pedidos ──── «Pide el cobro de un pedido» (HTTPS, JSON) ────► API de Pagos
+```
+
+Con la segunda, nadie tiene que preguntar quién llama a quién ni cómo.
+
+<EnElFrontend>
+  En el frontend pasa lo mismo con los diagramas de componentes: una flecha de `Carrito` a `Pedido` puede querer decir «lo contiene», «le pasa *props*» o «navega hacia». Escribe cuál.
+</EnElFrontend>
+
+<Ojo>
+  - **Un diagrama bonito no es un diagrama claro.** Los colores sin leyenda confunden más.
+  - **No intentes meter todo en un solo dibujo.** Dos o tres diagramas a distintos niveles se leen mejor que uno enorme.
+  - **Fecha cada diagrama**, o déjalo junto al código para que se actualice con él.
+</Ojo>
+
+<Resumen>
+  - Los diagramas improvisados fallan porque **las cajas no dicen qué son** y **las flechas no dicen qué significan**.
+  - Mezclar **niveles de detalle** en un mismo dibujo lo vuelve ilegible.
+  - Un buen diagrama tiene **título, un solo nivel, cajas con tipo, flechas con texto y leyenda**.
+  - El modelo C4 ordena todo eso; es el de la próxima lección.
+</Resumen>

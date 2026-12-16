@@ -1,0 +1,98 @@
+---
+minutos: 7
+resumen: "Un atributo de calidad que no se vigila se degrada sin que nadie lo note. Métricas en producción y funciones de aptitud: pruebas automáticas que avisan cuando la arquitectura se aleja de lo que importa."
+preguntas:
+  - pregunta: ¿Qué es una función de aptitud (*fitness function*)?
+    opciones:
+      - texto: Una función del código que calcula el precio de un pedido.
+      - texto: Una comprobación automática que dice si el sistema sigue cumpliendo un atributo de calidad.
+        bien: true
+      - texto: Un tipo de servidor en la nube.
+    explica: Puede ser una prueba de carga, una regla sobre las dependencias o una alarma en producción. Lo que tiene en común es que comprueba un atributo de forma automática.
+  - pregunta: «Las pruebas de las reglas de Pedidos corren en menos de 10 segundos». ¿Cómo lo vigilas?
+    opciones:
+      - texto: Preguntándole al equipo una vez al año.
+      - texto: Haciendo que la integración continua falle si las pruebas tardan más de 10 segundos.
+        bien: true
+      - texto: No hace falta vigilarlo si hoy se cumple.
+    explica: Lo que hoy se cumple se rompe de a poco, una prueba lenta a la vez. Una comprobación automática avisa en el primer paso.
+  - pregunta: ¿Por qué se degradan los atributos de calidad sin que nadie lo note?
+    opciones:
+      - texto: Porque cada cambio pequeño parece inofensivo, y nadie ve la suma.
+        bien: true
+      - texto: Porque los servidores se gastan con el tiempo.
+      - texto: Porque los lenguajes de programación cambian.
+    explica: Nadie decide «hagamos el sistema lento». Pasa por cien cambios razonables que, juntos, lo vuelven lento.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En marzo, la plataforma cumplía todo: los pedidos se confirmaban en un segundo, las pruebas de las reglas corrían en cinco segundos y la capa de presentación nunca tocaba la base de datos.
+
+En octubre, confirmar un pedido tarda cuatro segundos, las pruebas tardan dos minutos y hay doce lugares donde un *endpoint* consulta la base directamente. Nadie lo decidió. Fueron cien cambios pequeños, cada uno razonable, que nadie sumó.
+
+## La idea
+
+Los atributos de calidad **se degradan solos** si nadie los mira. La solución es la misma que con los errores del código: **comprobarlos de forma automática**, todo el tiempo.
+
+### Dos formas de vigilar
+
+- **Métricas en producción:** medir el sistema real mientras lo usan los clientes. Tiempo de respuesta (p95), errores por minuto, cuánto tiempo estuvo caído. Con una alarma cuando se pasa del límite del escenario.
+- **Funciones de aptitud** (*fitness functions*): comprobaciones automáticas, casi siempre en la integración continua, que dicen si el código **sigue cumpliendo** un atributo. El nombre viene de la idea de que la arquitectura *evoluciona*, y estas funciones dicen si sigue siendo «apta».
+
+### Ejemplos para el sistema de pedidos
+
+| Atributo | Función de aptitud |
+| --- | --- |
+| Rendimiento | Una prueba de carga semanal falla si el p95 pasa de 2 segundos |
+| Testabilidad | La integración continua falla si las pruebas de las reglas tardan más de 10 segundos |
+| Mantenibilidad | Una prueba falla si la presentación importa algo de la capa de datos |
+| Seguridad | Una revisión automática falla si una dependencia tiene una vulnerabilidad conocida |
+| Disponibilidad | Una alarma avisa si la API no responde durante un minuto |
+
+La tercera fila es una **prueba de arquitectura**: no prueba lo que hace el sistema, sino **cómo está organizado**. La escribirás en la sección 7 de este tema con dependency-cruiser.
+
+### Esto es un adelanto
+
+Las funciones de aptitud y las pruebas de arquitectura vuelven en casi todos los temas, y tienen su propio tema al final de la escalera: *Pruebas de arquitectura y evolución*. Por ahora basta con la idea: **si un atributo importa, una máquina lo comprueba**.
+
+## En el código
+
+La función de aptitud de la mantenibilidad, en una regla de dependency-cruiser:
+
+```js title=".dependency-cruiser.cjs"
+module.exports = {
+  forbidden: [
+    {
+      name: 'presentacion-no-toca-datos',
+      comment: 'Los endpoints pasan por la capa de negocio; nunca consultan la base directamente.',
+      severity: 'error',
+      from: { path: '^src/presentacion' },
+      to: { path: '^src/datos' },
+    },
+  ],
+};
+```
+
+Si alguien agrega el *import* prohibido, la integración continua falla con el nombre de la regla y su porqué. Uno de esos doce atajos de octubre ya no podría haber entrado.
+
+<EnElFrontend>
+  En el frontend, las funciones de aptitud más comunes son un **presupuesto de peso** (la compilación falla si el JavaScript pasa de cierto tamaño) y una medición automática de rendimiento y accesibilidad en cada cambio, por ejemplo con Lighthouse.
+</EnElFrontend>
+
+<Ojo>
+  - **Vigila los atributos que priorizaste, no todos.** Diez alarmas que suenan todo el tiempo se ignoran.
+  - **Una función de aptitud que falla y nadie arregla no sirve.** Si el límite ya no tiene sentido, cámbialo por escrito; no lo desactives en silencio.
+  - **No reemplazan a las pruebas normales.** Las pruebas dicen si el sistema hace lo correcto; las funciones de aptitud, si lo hace con la calidad acordada.
+</Ojo>
+
+<Resumen>
+  - Los atributos de calidad **se degradan solos**, con cambios pequeños que nadie suma.
+  - Se vigilan con **métricas en producción** y **funciones de aptitud** automáticas.
+  - Una **prueba de arquitectura** comprueba cómo está organizado el código; la escribirás en la sección 7.
+  - Si un atributo importa, **una máquina lo comprueba**.
+</Resumen>

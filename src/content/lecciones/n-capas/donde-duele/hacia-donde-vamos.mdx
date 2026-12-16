@@ -1,0 +1,120 @@
+---
+minutos: 7
+resumen: "El puente a Clean: casi todos los dolores de esta sección tienen la misma raíz, el negocio depende de los datos. Qué cambia al invertir esa flecha, qué se gana, qué se paga y cómo empieza el próximo tema."
+autoria: martin-dip
+preguntas:
+  - pregunta: ¿Cuál es la raíz común de casi todos los dolores de esta sección?
+    opciones:
+      - texto: Que el negocio depende de la capa de datos.
+        bien: true
+      - texto: Que hay demasiadas pruebas.
+      - texto: Que se usa TypeScript.
+    explica: El diseño guiado por la base, el dominio atado al ORM y las pruebas lentas salen todos de esa flecha.
+  - pregunta: Al invertir la dependencia, ¿hacia dónde apunta la flecha entre negocio y datos?
+    opciones:
+      - texto: De los datos hacia el negocio, porque los datos implementan una interfaz que define el negocio.
+        bien: true
+      - texto: Del negocio hacia los datos, igual que antes.
+      - texto: Desaparece.
+    explica: Es la inversión de dependencias de la sección 3, aplicada a toda la arquitectura.
+  - pregunta: ¿Qué cuesta pasar a Clean?
+    opciones:
+      - texto: Nada, solo trae ventajas.
+      - texto: Más piezas (interfaces, casos de uso, traducciones) y un poco más de diseño al principio.
+        bien: true
+      - texto: Tener que dejar de usar PostgreSQL.
+    explica: Es otro *trade-off*. Se gana independencia del negocio y pruebas rápidas, y se paga con más estructura.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Esta sección recorrió cinco dolores: el diseño guiado por la base de datos, el dominio atado al ORM, las pruebas lentas y frágiles, los casos de uso escondidos y el sumidero. Parecen problemas distintos, cada uno con su arreglo. Pero si los miras juntos, casi todos apuntan al mismo lugar.
+
+## La idea
+
+Vuelve a la dirección de las flechas de N-capas:
+
+> Presentación → Negocio → Datos
+
+**El negocio depende de los datos.** De esa sola flecha salen casi todos los dolores:
+
+| Dolor | Cómo sale de la flecha |
+| --- | --- |
+| Diseño guiado por la base | Lo que está abajo y todos usan marca la forma del resto |
+| Dominio atado al ORM | El negocio ya importa la capa de datos; sus tipos se cuelan |
+| Pruebas lentas o frágiles | Probar el negocio exige la base o simular sus archivos |
+| Casos de uso escondidos | Los servicios por entidad agrupan alrededor de las tablas |
+
+(El sumidero es otra historia: sale de que las capas sean cerradas para todo. Lo resuelven CQRS y Vertical Slice.)
+
+### Invertir la flecha
+
+En la sección 3 viste la herramienta: la **inversión de dependencias**. El negocio define **interfaces** con lo que necesita (`RepositorioDePedidos`), y la capa de datos las **implementa**:
+
+> Presentación → Negocio ← Datos
+
+Ahora el negocio **no conoce a nadie**. Está en el centro, y todo lo demás (la web, la base, los *frameworks*) depende de él. Eso tiene consecuencias inmediatas:
+
+- **El negocio se modela primero**, en su propio idioma; la base se acomoda.
+- **Cambiar el ORM** solo toca la capa de datos.
+- **Las pruebas** usan repositorios en memoria: rápidas y estables.
+- **Cada caso de uso** puede tener su lugar, con solo las interfaces que necesita.
+
+### Eso es Clean (y Hexagonal, y Onion)
+
+Aplicar esa inversión a todo el sistema, con el negocio en el centro y las dependencias apuntando hacia adentro, es la idea central de **Clean Architecture**, el próximo tema. Hexagonal y Onion llegan a lo mismo por caminos un poco distintos, y los verás después.
+
+### Y también cuesta
+
+No hay decisiones gratis. Clean agrega **más piezas**: interfaces, casos de uso, traducciones en cada frontera. Pide **un poco más de diseño** al principio. Para el panel del menú de la lección anterior, no compensa. Para el núcleo de Pedidos, con reglas que crecen, sí.
+
+### El mismo sistema, otra vez
+
+En el tema 2 vas a construir **el mismo núcleo de Pedidos**: las mismas cuatro operaciones, las mismas reglas, la misma app. Solo cambia la dirección de las flechas. Como el problema es el mismo, todo lo que mejore (o empeore) será culpa de la arquitectura.
+
+## En el código
+
+La flecha que cambia, en un solo archivo:
+
+```ts title="N-capas: el negocio importa los datos"
+import * as pedidos from '../datos/pedidos.repositorio';
+
+export async function cancelarPedido(id: string, clienteId: string) {
+  const pedido = await pedidos.buscarPorId(id);
+  // …
+}
+```
+
+```ts title="Clean: el negocio recibe lo que necesita"
+import type { RepositorioDePedidos } from './puertos';   // definido por el negocio
+
+export function cancelarPedido(repo: RepositorioDePedidos) {
+  return async (id: string, clienteId: string) => {
+    const pedido = await repo.buscarPorId(id);
+    // …
+  };
+}
+```
+
+Las reglas no cambian. Cambia **quién conoce a quién**.
+
+<EnElFrontend>
+  En la app del cliente, el mismo paso se hará en Clean: las reglas y los casos de uso quedan en TypeScript puro, y React y la API pasan a ser adaptadores que se enchufan. Las pantallas dependen del negocio de la app, no al revés.
+</EnElFrontend>
+
+<Ojo>
+  - **Clean no arregla todo.** El sumidero, por ejemplo, sigue pudiendo aparecer.
+  - **No hace falta migrar todo de golpe.** Se puede invertir la flecha en el caso de uso que más duele y avanzar de a uno.
+  - **Las capas no desaparecen en Clean**: cambian de forma y de dirección.
+</Ojo>
+
+<Resumen>
+  - Casi todos los dolores de N-capas salen de una flecha: **el negocio depende de los datos**.
+  - La **inversión de dependencias** pone el negocio en el centro y hace que los datos dependan de él.
+  - Eso es la idea central de **Clean**, el próximo tema, con el mismo sistema de pedidos.
+  - Gana independencia y pruebas rápidas; **paga con más piezas** y más diseño al principio.
+</Resumen>

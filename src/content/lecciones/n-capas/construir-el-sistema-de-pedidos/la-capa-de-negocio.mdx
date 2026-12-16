@@ -1,0 +1,129 @@
+---
+minutos: 9
+resumen: "La capa de negocio de Pedidos: las reglas como funciones puras (horario y mínimo de compra), los errores con nombre del negocio y el servicio realizarPedido que las coordina usando la capa de datos."
+preguntas:
+  - pregunta: ¿Por qué estaAbierto recibe la hora como parámetro en vez de llamar a new Date() adentro?
+    opciones:
+      - texto: Para poder probarla con cualquier hora, sin esperar a que sea de noche.
+        bien: true
+      - texto: Porque new Date() no funciona en Node.
+      - texto: Para que sea más rápida.
+    explica: Una función que lee el reloj por dentro da resultados distintos según cuándo la pruebes. Recibir la hora la vuelve pura y fácil de probar.
+  - pregunta: ¿Qué lanza la capa de negocio cuando el restaurante está cerrado?
+    opciones:
+      - texto: Un error con código HTTP 422.
+      - texto: Un error con nombre del negocio, RestauranteCerrado, sin nada de HTTP.
+        bien: true
+      - texto: Nada, devuelve null.
+    explica: El negocio no sabe de HTTP. La presentación será quien traduzca RestauranteCerrado a un 422.
+  - pregunta: En N-capas, ¿cómo obtiene realizarPedido el restaurante?
+    opciones:
+      - texto: Importa el repositorio de restaurantes de la capa de datos y lo llama.
+        bien: true
+      - texto: Lo recibe en el JSON de la petición.
+      - texto: Hace una consulta SQL directamente.
+    explica: En N-capas el negocio depende de la capa de datos. Funciona, pero ata el negocio a esa capa; en Clean esa flecha se invierte.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La capa de datos ya sabe guardar pedidos. Ahora falta lo importante: **las reglas**. Un pedido solo se acepta si el restaurante está abierto y si el total llega al mínimo de compra. Esas reglas tienen que vivir en un solo lugar, ser fáciles de leer y, sobre todo, fáciles de probar.
+
+## La idea
+
+La capa de negocio tiene tres tipos de piezas:
+
+### 1. Reglas: funciones puras
+
+Cada regla es una **función pura**: recibe datos y devuelve un resultado, sin leer la base, el reloj ni nada externo.
+
+- `estaAbierto(restaurante, ahora)`
+- `calcularTotal(lineas)`
+- `llegaAlMinimo(total, minimo)`
+
+Al ser puras, se prueban con una línea y en milisegundos. Fíjate en el detalle de `estaAbierto`: **recibe la hora**, en lugar de llamar a `new Date()`. Así la puedes probar a las 3 de la mañana o a mediodía sin esperar.
+
+### 2. Errores del negocio
+
+Cuando una regla dice que no, se lanza un **error con nombre del negocio**: `RestauranteCerrado`, `NoLlegaAlMinimo`. Ninguno sabe de HTTP. La presentación decidirá cómo mostrarlos.
+
+### 3. Servicios: los *transaction scripts*
+
+Un servicio por operación, que **coordina**: pide datos a la capa de datos, aplica las reglas en orden y pide guardar. Es el *transaction script* de la sección anterior.
+
+## En el código
+
+Las reglas:
+
+```ts title="api/src/negocio/reglas.ts"
+export function estaAbierto(r: Restaurante, ahora: Date): boolean {
+  const minutos = ahora.getHours() * 60 + ahora.getMinutes();
+  return minutos >= r.abre && minutos < r.cierra;   // abre y cierra, en minutos desde medianoche
+}
+
+export function calcularTotal(lineas: LineaDePedido[]): number {
+  return lineas.reduce((suma, l) => suma + l.precio * l.cantidad, 0);
+}
+
+export function llegaAlMinimo(total: number, minimo: number): boolean {
+  return total >= minimo;
+}
+```
+
+Los errores:
+
+```ts title="api/src/negocio/errores.ts"
+export class ErrorDeNegocio extends Error {}
+
+export class RestauranteCerrado extends ErrorDeNegocio {
+  constructor(readonly abre: number) { super(`El restaurante está cerrado. Abre a las ${aHora(abre)}.`); }
+}
+
+export class NoLlegaAlMinimo extends ErrorDeNegocio {
+  constructor(readonly falta: number) { super(`Faltan ${aPesos(falta)} para llegar al mínimo de compra.`); }
+}
+```
+
+El servicio que lo coordina:
+
+```ts title="api/src/negocio/pedidos.servicio.ts"
+import * as restaurantes from '../datos/restaurantes.repositorio';
+import * as pedidos from '../datos/pedidos.repositorio';
+import { reloj } from '../compartido/reloj';
+
+export async function realizarPedido(datos: DatosPedido): Promise<Pedido> {
+  const restaurante = await restaurantes.buscarPorId(datos.restauranteId);
+  if (!restaurante) throw new RestauranteNoEncontrado(datos.restauranteId);
+  if (!estaAbierto(restaurante, reloj.ahora())) throw new RestauranteCerrado(restaurante.abre);
+
+  const total = calcularTotal(datos.lineas);
+  if (!llegaAlMinimo(total, restaurante.minimoDeCompra)) {
+    throw new NoLlegaAlMinimo(restaurante.minimoDeCompra - total);
+  }
+
+  return pedidos.guardar({ ...datos, total, estado: 'pendiente' });
+}
+```
+
+Las reglas no saben nada de nadie. El servicio sí: **importa la capa de datos**. Así es N-capas, y es la flecha que Clean va a invertir.
+
+<EnElFrontend>
+  La app reusa las reglas para ayudar al cliente: con `calcularTotal` y `llegaAlMinimo` muestra «te faltan $3000 para el mínimo» antes de enviar. Como son funciones puras, se pueden poner en `packages/compartido` y usar en los dos lados, sabiendo que la API las vuelve a comprobar.
+</EnElFrontend>
+
+<Ojo>
+  - **Cuidado con las funciones que leen el reloj, la base o el azar por dentro**: son difíciles de probar. Pásales lo que necesitan.
+  - **Los errores del negocio no llevan códigos HTTP.** Si mañana los pedidos llegan por una cola de mensajes, los mismos errores siguen sirviendo.
+  - **Un servicio que crece a cientos de líneas** suele esconder varias operaciones. Lo verás en la sección 8.
+</Ojo>
+
+<Resumen>
+  - Las **reglas** son funciones puras: reciben datos, devuelven un resultado.
+  - Los **errores del negocio** tienen nombre del negocio y nada de HTTP.
+  - El **servicio** coordina: pide datos, aplica reglas y guarda.
+  - En N-capas, el servicio **importa la capa de datos**; Clean invertirá esa flecha.
+</Resumen>

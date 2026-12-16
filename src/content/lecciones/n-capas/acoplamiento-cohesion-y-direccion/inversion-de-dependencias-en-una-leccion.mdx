@@ -1,0 +1,132 @@
+---
+minutos: 8
+resumen: "Cómo hacer que una flecha apunte al revés: lo importante define una interfaz con lo que necesita, y el detalle la implementa. El principio de inversión de dependencias aplicado a Pedidos y su base de datos."
+autoria: martin-dip
+preguntas:
+  - pregunta: Con inversión de dependencias, ¿quién define la interfaz RepositorioDePedidos?
+    opciones:
+      - texto: El módulo de base de datos, porque es quien sabe guardar.
+      - texto: El módulo del negocio, porque es quien sabe qué necesita.
+        bien: true
+      - texto: Un tercer módulo neutral.
+    explica: La interfaz vive del lado de quien la usa. Así el negocio no depende de la base de datos; es la base de datos la que depende del negocio, al implementar su interfaz.
+  - pregunta: Antes, Negocio → BaseDeDatos. Después de invertir, ¿cómo quedan las flechas?
+    opciones:
+      - texto: Negocio → BaseDeDatos, igual que antes.
+      - texto: BaseDeDatos → Negocio (implementa la interfaz que define el negocio).
+        bien: true
+      - texto: Sin flechas entre ellos.
+    explica: El código del negocio sigue llamando a guardar en tiempo de ejecución, pero en el código fuente la dependencia apunta del detalle hacia el negocio.
+  - pregunta: ¿Qué se gana al invertir esa dependencia?
+    opciones:
+      - texto: Que el negocio se puede probar con un repositorio en memoria, sin base de datos.
+        bien: true
+      - texto: Que la base de datos va más rápido.
+      - texto: Que ya no hacen falta pruebas.
+    explica: Como el negocio solo conoce la interfaz, cualquier cosa que la cumpla sirve, incluida una versión en memoria para las pruebas.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Profundiza from '../../../../components/leccion/Profundiza.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En la lección anterior quedó una tarea pendiente. Las reglas de Pedidos ya no conocen a Express, pero todavía conocen a la base de datos: para hacer un pedido, el negocio llama a Drizzle para guardarlo. La flecha va de lo importante (el negocio) al detalle (la base de datos).
+
+No puedes simplemente quitar la flecha: el negocio **necesita** guardar el pedido. ¿Cómo hace algo que necesita, sin conocer a quien lo hace?
+
+## La idea
+
+La respuesta es la **inversión de dependencias**. En lugar de que el negocio importe la base de datos:
+
+1. **El negocio define una interfaz** con lo que necesita, en sus propias palabras: «necesito algo que sepa guardar un pedido y buscarlo por su id».
+2. **La base de datos implementa esa interfaz.**
+3. **Alguien los conecta** al arrancar el programa.
+
+| | Antes | Después |
+| --- | --- | --- |
+| ¿Quién importa a quién? | Negocio → Base de datos | Base de datos → Negocio |
+| ¿Dónde vive la interfaz? | No hay; se usa Drizzle directamente | En el negocio: `RepositorioDePedidos` |
+| ¿Qué conoce el negocio? | Drizzle, las tablas, SQL | Solo su interfaz |
+
+En tiempo de ejecución, el negocio sigue llamando a `guardar()`, y el pedido termina en PostgreSQL. Lo que se invirtió es la flecha **en el código fuente**: ahora es la base de datos la que depende del negocio.
+
+Robert C. Martin lo formuló en 1996 en dos frases:
+
+- Los módulos de alto nivel no deben depender de los de bajo nivel; **ambos deben depender de abstracciones**.
+- Las abstracciones no deben depender de los detalles; **los detalles deben depender de las abstracciones**.
+
+### Por qué importa tanto
+
+Esta técnica es la que hace posible casi todo lo que viene en la escalera:
+
+- **Probar el negocio sin base de datos:** una versión en memoria del repositorio cumple la misma interfaz.
+- **Cambiar de base de datos o de *framework*** sin tocar las reglas.
+- **Clean, Hexagonal y Onion** son, en buena parte, esta idea aplicada a todo el sistema.
+
+<Profundiza web="domina-patrones" href="https://domina-patrones.pages.dev/principios/solid/dip">
+  El principio de inversión de dependencias es la D de SOLID. Allí está explicado a fondo, con más ejemplos y sus errores comunes.
+</Profundiza>
+
+## En el código
+
+El negocio define lo que necesita:
+
+```ts title="negocio/repositorio-de-pedidos.ts"
+export interface RepositorioDePedidos {
+  guardar(pedido: Pedido): Promise<void>;
+  buscarPorId(id: string): Promise<Pedido | null>;
+}
+```
+
+Y lo usa sin saber quién lo cumple:
+
+```ts title="negocio/realizar-pedido.ts"
+export async function realizarPedido(datos: DatosPedido, repo: RepositorioDePedidos) {
+  const pedido = crearPedido(datos);  // aplica las reglas
+  await repo.guardar(pedido);
+  return pedido;
+}
+```
+
+La base de datos implementa la interfaz (y por eso la importa):
+
+```ts title="datos/repositorio-postgres.ts"
+import type { RepositorioDePedidos } from '../negocio/repositorio-de-pedidos';
+
+export const repositorioPostgres: RepositorioDePedidos = {
+  async guardar(pedido) { await db.insert(pedidos).values(aFila(pedido)); },
+  async buscarPorId(id) { /* … */ },
+};
+```
+
+Para las pruebas, otra implementación, en memoria:
+
+```ts title="pruebas/repositorio-en-memoria.ts"
+export function repositorioEnMemoria(): RepositorioDePedidos {
+  const pedidos = new Map<string, Pedido>();
+  return {
+    async guardar(p) { pedidos.set(p.id, p); },
+    async buscarPorId(id) { return pedidos.get(id) ?? null; },
+  };
+}
+```
+
+<EnElFrontend>
+  En la app del cliente se usa igual: los componentes dependen de una interfaz `ApiDePedidos` y no de `fetch`. En las pruebas se les pasa una versión falsa que responde al instante; en producción, la que llama a la API real.
+</EnElFrontend>
+
+<Ojo>
+  - **Poner una interfaz no basta: tiene que vivir del lado del negocio.** Si `RepositorioDePedidos` vive en la carpeta de datos, la flecha sigue igual.
+  - **La interfaz habla el idioma del negocio**, no el de la base de datos: `buscarPorId`, no `selectWhere`.
+  - **No inviertas todo.** Vale la pena en las fronteras con detalles que cambian o que estorban en las pruebas: base de datos, servicios externos, reloj, correo.
+</Ojo>
+
+<Resumen>
+  - Para que el negocio use algo **sin conocerlo**, define una **interfaz** con lo que necesita.
+  - El detalle (la base de datos) **implementa** esa interfaz, y así la flecha se invierte.
+  - La interfaz vive **del lado de quien la usa**.
+  - Es la base de Clean, Hexagonal y Onion, y lo que permite probar el negocio sin base de datos.
+</Resumen>

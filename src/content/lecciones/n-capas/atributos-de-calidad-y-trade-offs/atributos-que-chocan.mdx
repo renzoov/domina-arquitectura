@@ -1,0 +1,95 @@
+---
+minutos: 7
+resumen: "Mejorar un atributo de calidad casi siempre empeora otro. Las parejas que más chocan en el sistema de pedidos y por qué el objetivo es elegir la arquitectura «menos mala», no la perfecta."
+preguntas:
+  - pregunta: Separar Pagos en un servicio aparte mejora su desplegabilidad. ¿Qué empeora casi seguro?
+    opciones:
+      - texto: Nada, si se hace bien.
+      - texto: La simplicidad y el costo de operación, porque aparece la red entre los dos.
+        bien: true
+      - texto: La seguridad de los datos de la tarjeta.
+    explica: Con dos programas aparecen la red, los reintentos y dos despliegues que vigilar. Se gana independencia y se paga en complejidad.
+  - pregunta: ¿Qué quiere decir elegir la arquitectura «menos mala»?
+    opciones:
+      - texto: Elegir siempre la más simple.
+      - texto: Elegir la que paga con los atributos que menos te importan, para ganar en los que más importan.
+        bien: true
+      - texto: Elegir la que ya conoce el equipo, aunque no sirva.
+    explica: Como no existe la arquitectura sin costos, se elige dónde pagar. Lo «menos malo» es pagar con lo que tu negocio puede ceder.
+  - pregunta: Guardar en caché el menú de cada restaurante hace que cargue más rápido. ¿Qué atributo se resiente?
+    opciones:
+      - texto: Que el menú puede mostrar un precio viejo durante un rato.
+        bien: true
+      - texto: La testabilidad de las reglas de Pedidos.
+      - texto: La seguridad del pago.
+    explica: La caché gana rendimiento a cambio de frescura de los datos. Si un plato se agota, quizá se siga viendo unos minutos.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La lista de atributos de la plataforma dice que importan la disponibilidad, la fiabilidad del pago, la mantenibilidad y el costo. Alguien propone: «Pongamos tres copias de todo, una caché delante, una cola para los pagos y un servicio por cada parte». La disponibilidad sube, claro. Pero la cuenta de servidores se triplica, y para agregar un cupón ahora hay que tocar cuatro programas.
+
+Se arregló un atributo y se rompieron otros dos.
+
+## La idea
+
+Los atributos de calidad **no son independientes**: muchas veces, mejorar uno empuja a otro hacia abajo. Es la primera ley de la sección 1 (todo es un *trade-off*), aplicada a los atributos.
+
+### Las parejas que más chocan
+
+| Si mejoras… | …suele empeorar | En el sistema de pedidos |
+| --- | --- | --- |
+| **Disponibilidad** (copias, reintentos) | **Costo** y **simplicidad** | Tres servidores encendidos aunque sea un martes tranquilo |
+| **Rendimiento** (caché) | **Frescura de los datos** | El menú puede mostrar un plato que ya se agotó |
+| **Desplegabilidad independiente** (servicios separados) | **Simplicidad** y **consistencia** | Pedido y pago ya no se guardan en una sola transacción |
+| **Seguridad** (más controles) | **Facilidad de uso** y **rendimiento** | Pedir un código por SMS en cada pago espanta clientes |
+| **Flexibilidad** (todo configurable) | **Mantenibilidad** | Nadie entiende ya qué hace el sistema con cada combinación |
+| **Rendimiento** (atajos) | **Mantenibilidad** | Una consulta a mano que salta todas las capas «porque es más rápida» |
+
+No son leyes físicas: a veces una buena idea mejora dos atributos a la vez. Pero si tu propuesta mejora todo, **lo más probable es que todavía no viste lo que cuesta**.
+
+### Elegir la menos mala
+
+Como no existe la arquitectura que gana en todo, la pregunta cambia. Ya no es «¿cuál es la mejor?», sino **«¿con qué atributos estoy dispuesto a pagar?»**.
+
+Para la plataforma en su primer año:
+
+- Puede pagar con **escalabilidad**: hoy hay 200 pedidos al día.
+- **No** puede pagar con **fiabilidad del pago**: un cobro doble es inaceptable.
+- **No** puede pagar con **costo**: el presupuesto es chico.
+
+Con eso, un monolito bien ordenado, con el pedido y el pago en una sola transacción, es la opción «menos mala». No es perfecta (escalará peor), pero paga justo con lo que el negocio puede ceder hoy.
+
+## En el código
+
+El choque entre rendimiento y frescura aparece en una sola línea:
+
+```ts title="Menú en caché: más rápido, menos fresco"
+const menu = await cache.obtenerOCalcular(`menu:${restauranteId}`, {
+  duracion: 5 * 60,  // 5 minutos: un plato agotado puede seguir viéndose hasta 5 minutos
+  calcular: () => repositorioDeMenus.buscar(restauranteId),
+});
+```
+
+El número 5 **es** el *trade-off*. Si lo bajas a 10 segundos, el menú es más fresco y la base de datos trabaja más; si lo subes a una hora, es más rápido y más viejo. Ninguno es correcto en general; depende de qué tanto le duele al negocio vender un plato agotado.
+
+<EnElFrontend>
+  En el frontend choca la riqueza de la interfaz con el peso de la página: cada librería de animaciones o de gráficos hace la app más vistosa y más lenta de abrir en un teléfono barato.
+</EnElFrontend>
+
+<Ojo>
+  - **Desconfía de las propuestas sin costos.** Si nadie puede decir qué empeora, falta pensar.
+  - **El choque cambia con el tiempo.** Hoy la escalabilidad se puede sacrificar; con diez mil pedidos al día, quizá no. Revisa la decisión cuando cambie el contexto.
+  - **«Menos mala» no es resignación.** Es elegir a propósito dónde pagar, en lugar de pagar sin darte cuenta.
+</Ojo>
+
+<Resumen>
+  - Mejorar un atributo de calidad **suele empeorar otro**.
+  - Parejas típicas: disponibilidad y costo, rendimiento y frescura, independencia y simplicidad.
+  - La pregunta no es «¿cuál es la mejor?», sino **«¿con qué atributos puedo pagar?»**.
+  - La arquitectura «menos mala» paga con lo que el negocio puede ceder hoy.
+</Resumen>

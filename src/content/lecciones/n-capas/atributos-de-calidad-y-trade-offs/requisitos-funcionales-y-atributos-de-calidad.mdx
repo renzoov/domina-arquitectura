@@ -1,0 +1,93 @@
+---
+minutos: 6
+resumen: "Lo que el sistema hace (requisitos funcionales) y cómo tiene que comportarse mientras lo hace (atributos de calidad). Por qué la arquitectura se decide sobre todo por lo segundo."
+preguntas:
+  - pregunta: ¿Cuál de estas frases es un atributo de calidad?
+    opciones:
+      - texto: El cliente puede cancelar un pedido que la cocina no empezó.
+      - texto: El sistema sigue aceptando pedidos aunque se caiga un servidor.
+        bien: true
+      - texto: El restaurante puede cambiar el precio de un plato.
+    explica: Las otras dos dicen qué hace el sistema. Esta dice cómo se comporta cuando algo falla, y eso es un atributo de calidad (la disponibilidad).
+  - pregunta: Dos equipos construyen la misma plataforma de pedidos con las mismas funciones. ¿Qué es lo que más probablemente los lleve a arquitecturas distintas?
+    opciones:
+      - texto: Los requisitos funcionales.
+      - texto: Los atributos de calidad que cada uno necesita.
+        bien: true
+      - texto: El nombre de las tablas de la base de datos.
+    explica: Con las mismas funciones, lo que cambia la arquitectura es cuánto tráfico aguantar, qué tan seguido desplegar, cuánto puede costar… es decir, los atributos de calidad.
+  - pregunta: ¿Por qué los atributos de calidad suelen quedar sin escribir?
+    opciones:
+      - texto: Porque el negocio los da por sentados y casi nunca los dice en voz alta.
+        bien: true
+      - texto: Porque no afectan al código.
+      - texto: Porque solo importan en sistemas muy grandes.
+    explica: Nadie pide «que no se caiga a la hora del almuerzo» hasta que se cae. Por eso hay que salir a buscarlos.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La dueña de la plataforma de pedidos te pasa la lista de lo que necesita: el cliente elige platos, paga, puede cancelar si la cocina no empezó y ve en qué estado está su pedido. Cuatro funciones. Las construyes, funcionan y las pruebas pasan.
+
+El primer viernes, a la una de la tarde, entran tres mil pedidos en diez minutos. La página tarda veinte segundos en responder, algunos pagos se cobran dos veces y el sistema se cae. La dueña llama furiosa: «¡Eso era obvio!».
+
+Para ella era obvio. En tu lista no estaba.
+
+## La idea
+
+Lo que se le pide a un sistema tiene dos partes:
+
+- **Requisitos funcionales:** **qué hace**. Hacer un pedido, cancelarlo, ver su estado, listarlos. Se pueden probar con un «sí» o un «no»: ¿se puede cancelar? Sí.
+- **Atributos de calidad** (en inglés, *quality attributes*; a veces también «requisitos no funcionales»): **cómo se comporta mientras lo hace**. Qué tan rápido responde, cuánta gente aguanta a la vez, qué pasa si se cae un servidor, qué tan fácil es cambiarlo, cuánto cuesta tenerlo encendido.
+
+Las funciones casi nunca deciden la arquitectura. Las cuatro operaciones de Pedidos se pueden escribir en un solo archivo, en capas, en módulos o en diez servicios: **todas funcionan**. Lo que hace que una opción sea mejor que otra es el comportamiento que necesitas:
+
+| Si el negocio necesita… | …la arquitectura tiene que… |
+| --- | --- |
+| Aguantar la hora del almuerzo | Poder crecer con más servidores |
+| No cobrar dos veces | Manejar los reintentos con cuidado |
+| Agregar cupones cada semana | Dejar cambiar las reglas sin romper el resto |
+| Gastar poco el primer año | Ser sencilla de operar |
+
+Por eso, en este tema, vas a dedicar una sección entera a los atributos de calidad antes de tocar una sola capa.
+
+### Por qué nadie los dice
+
+Los requisitos funcionales salen solos en cualquier reunión: el negocio sabe lo que quiere que haga el sistema. Los atributos de calidad, en cambio, **se dan por sentados**. Nadie pide «que no se caiga» o «que se pueda cambiar el precio sin llamar al programador»; simplemente se espera.
+
+El trabajo de quien decide la arquitectura es **sacarlos a la luz** antes de que aparezcan en forma de llamada furiosa.
+
+## En el código
+
+Una misma función puede cumplir el requisito y fallar en calidad. Esta versión hace un pedido correctamente:
+
+```ts title="Cumple la función, falla la calidad"
+app.post('/pedidos', async (req, res) => {
+  const pedido = await db.insert(pedidos).values(req.body).returning();
+  await cobrarConTarjeta(pedido.total);   // si el banco tarda 15 s, el cliente espera 15 s
+  await enviarCorreo(pedido.clienteId);   // si el correo falla, el pedido "falla" aunque ya se cobró
+  res.json(pedido);
+});
+```
+
+El requisito («el cliente puede hacer un pedido») se cumple. Pero el tiempo de respuesta depende del banco, y un fallo del correo hace creer al cliente que el pedido no se hizo, aunque se cobró. Ningún requisito funcional detecta eso; solo los atributos de calidad.
+
+<EnElFrontend>
+  En la app del cliente pasa lo mismo: el requisito es «mostrar el menú»; los atributos son que cargue rápido en un teléfono con mala señal, que se pueda usar con lector de pantalla y que una versión nueva no rompa a quien ya la tiene abierta.
+</EnElFrontend>
+
+<Ojo>
+  - **«No funcional» no quiere decir «secundario».** Un sistema que hace todo pero se cae cada viernes no sirve.
+  - **No los dejes para el final.** Agregar escalabilidad o seguridad a un sistema terminado cuesta mucho más que pensarlas desde el principio.
+  - **Que el negocio no los mencione no significa que no existan.** Pregunta.
+</Ojo>
+
+<Resumen>
+  - Los **requisitos funcionales** dicen qué hace el sistema; los **atributos de calidad**, cómo se comporta mientras lo hace.
+  - Las funciones casi nunca deciden la arquitectura: **los atributos de calidad sí**.
+  - El negocio da los atributos por sentados; hay que **salir a buscarlos**.
+</Resumen>

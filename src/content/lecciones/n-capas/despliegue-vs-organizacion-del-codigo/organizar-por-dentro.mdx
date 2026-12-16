@@ -1,0 +1,117 @@
+---
+minutos: 8
+resumen: "Dos maneras de repartir el código de un sistema: por tipo técnico (presentación, negocio, datos) o por parte del negocio (Pedidos, Pagos, Cocina). Qué gana y qué paga cada una."
+preguntas:
+  - pregunta: Las carpetas del proyecto son controllers/, services/ y repositories/. ¿Qué particionado es?
+    opciones:
+      - texto: Por dominio.
+      - texto: Técnico.
+        bien: true
+      - texto: Físico.
+    explica: Cada carpeta junta código del mismo tipo técnico, sin importar a qué parte del negocio pertenece.
+  - pregunta: Para agregar cupones con particionado técnico, ¿cuántas carpetas tocas probablemente?
+    opciones:
+      - texto: Una.
+      - texto: Casi todas, porque el cupón tiene su parte web, sus reglas y su acceso a datos.
+        bien: true
+      - texto: Ninguna.
+    explica: Una funcionalidad del negocio atraviesa todas las capas técnicas. Con particionado por dominio, el cambio cae casi entero en una carpeta.
+  - pregunta: ¿Cuál es una ventaja real del particionado técnico?
+    opciones:
+      - texto: Es fácil de entender para quien llega y separa bien la web, el negocio y los datos.
+        bien: true
+      - texto: Permite desplegar cada parte del negocio por separado.
+      - texto: Hace que cada equipo del negocio sea dueño de una carpeta.
+    explica: Es el particionado más conocido y deja claro qué código es de la web y cuál de los datos. Paga en cohesión respecto al negocio.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Ya sabes que un monolito no tiene por qué ser una bola de barro. Ahora toca la pregunta práctica: **¿qué carpetas creo?** Abres un proyecto nuevo y tienes que decidir el primer nivel de la estructura, el que todos van a ver primero.
+
+Parece una decisión pequeña, pero marca cuántos lugares vas a tocar en cada cambio durante años.
+
+## La idea
+
+Hay dos maneras básicas de repartir el código en el primer nivel.
+
+### Particionado técnico
+
+Se agrupa por **tipo de código**: todo lo que habla con la web junto, todas las reglas juntas, todo lo que habla con la base de datos junto.
+
+```text
+src/
+  presentacion/    pedidos.ts, pagos.ts, cocina.ts
+  negocio/         pedidos.ts, pagos.ts, cocina.ts
+  datos/           pedidos.ts, pagos.ts, cocina.ts
+```
+
+Es lo que hace **N-capas**, y lo que vas a construir en este tema.
+
+### Particionado por dominio
+
+Se agrupa por **parte del negocio**: todo lo de Pedidos junto, todo lo de Pagos junto. Dentro de cada parte puede haber capas.
+
+```text
+src/
+  pedidos/    presentacion.ts, negocio.ts, datos.ts
+  pagos/      presentacion.ts, negocio.ts, datos.ts
+  cocina/     presentacion.ts, negocio.ts, datos.ts
+```
+
+Es lo que hacen el **monolito modular** y **Vertical Slice**, más adelante en la escalera.
+
+### Qué gana y qué paga cada una
+
+| | Técnico | Por dominio |
+| --- | --- | --- |
+| **Un cambio del negocio** (agregar cupones) | Toca todas las carpetas | Cae casi entero en una |
+| **Un cambio técnico** (cambiar de ORM) | Cae en una carpeta | Toca todas |
+| **Entender el sistema** | Muy conocido | Se lee como el negocio: «aquí está Pedidos» |
+| **Equipos** | Tienden a organizarse por especialidad | Cada equipo puede ser dueño de una parte del negocio |
+| **Separar en servicios algún día** | Difícil: cada parte está repartida | Más fácil: cada carpeta ya tiene límites |
+
+La pregunta para elegir sale de la cohesión: **¿qué cambia más seguido, el negocio o la tecnología?** En casi todos los sistemas, el negocio. Por eso muchas arquitecturas modernas prefieren el particionado por dominio.
+
+### ¿Entonces N-capas está mal?
+
+No. Para un sistema chico, con una sola parte del negocio (como el núcleo de Pedidos de este tema), el particionado técnico es claro, conocido y suficiente. Los problemas aparecen cuando el sistema crece y las partes se multiplican. Lo vas a vivir en la sección 8 y a resolver en los temas siguientes.
+
+## En el código
+
+El mismo cambio, «agregar cupones», en los dos particionados:
+
+```text title="Técnico: el cambio se reparte"
+src/presentacion/cupones.ts      ← nuevo
+src/presentacion/pedidos.ts      ← acepta un código de cupón
+src/negocio/cupones.ts           ← nuevo
+src/negocio/pedidos.ts           ← aplica el descuento
+src/datos/cupones.ts             ← nuevo
+src/datos/esquema.ts             ← tabla de cupones
+```
+
+```text title="Por dominio: el cambio se concentra"
+src/cupones/                     ← carpeta nueva con todo
+src/pedidos/negocio.ts           ← aplica el descuento
+```
+
+<EnElFrontend>
+  En React, el particionado técnico son las carpetas `components/`, `hooks/` y `services/`; el particionado por dominio, carpetas como `carrito/`, `menu/` y `pedido/`. Feature-Sliced Design, que verás en el ramal de frontend, es una versión ordenada del segundo.
+</EnElFrontend>
+
+<Ojo>
+  - **Se pueden combinar:** por dominio en el primer nivel y por capas dentro de cada parte. Es lo más común en sistemas medianos.
+  - **El particionado por dominio no garantiza nada** si cada carpeta importa las entrañas de las otras. Hacen falta límites, no solo carpetas.
+  - **No reorganices por moda.** Si el sistema es chico y casi no cambia, el particionado técnico funciona bien.
+</Ojo>
+
+<Resumen>
+  - **Particionado técnico:** carpetas por tipo de código. Es el de N-capas.
+  - **Particionado por dominio:** carpetas por parte del negocio. Es el del monolito modular y Vertical Slice.
+  - El técnico concentra los cambios técnicos; el de dominio, **los cambios del negocio**.
+  - Como el negocio suele cambiar más que la tecnología, muchas arquitecturas prefieren el de dominio.
+</Resumen>

@@ -1,0 +1,100 @@
+---
+minutos: 8
+resumen: "Acoplamiento es cuánto tiene que saber un módulo de otro para funcionar. Las formas de depender, de la más dañina a la más sana, con ejemplos del sistema de pedidos."
+autoria: constantine-cohesion
+preguntas:
+  - pregunta: Pedidos lee directamente la tabla pagos para saber si un pedido está pagado. ¿Qué tipo de acoplamiento es?
+    opciones:
+      - texto: Por datos, el más sano.
+      - texto: Por contenido o por datos compartidos, de los más fuertes, porque Pedidos conoce las entrañas de Pagos.
+        bien: true
+      - texto: No hay acoplamiento, porque es solo una consulta.
+    explica: Si Pagos cambia el nombre de una columna, Pedidos se rompe sin que nadie de Pagos lo sepa. Lo sano es preguntarle a Pagos por su interfaz.
+  - pregunta: ¿Qué es el acoplamiento por control?
+    opciones:
+      - texto: Pasar un parámetro que le dice al otro módulo qué camino tomar por dentro.
+        bien: true
+      - texto: Llamar a otro módulo con los datos que necesita.
+      - texto: Usar un *framework* de inyección de dependencias.
+    explica: Un parámetro como modo con valores «rapido» o «completo» obliga a quien llama a conocer la lógica interna del otro módulo.
+  - pregunta: ¿Cuál es la forma más sana de que Pedidos sepa si un pedido está pagado?
+    opciones:
+      - texto: Consultar la tabla de Pagos.
+      - texto: Llamar a una función de la interfaz de Pagos, como estaPagado(pedidoId), que devuelve solo lo necesario.
+        bien: true
+      - texto: Copiar el código de Pagos dentro de Pedidos.
+    explica: Pedidos depende de una pregunta simple, no de cómo Pagos guarda sus datos. Pagos puede cambiar por dentro sin romper a nadie.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El equipo de Pagos cambia el nombre de una columna: `estado` pasa a llamarse `estado_cobro`. Es un cambio interno, nada que ver con nadie más. Al día siguiente, la pantalla de Pedidos muestra todos los pedidos como «sin pagar», y el reporte del restaurante falla.
+
+Resulta que Pedidos y Reportes leían esa tabla directamente. Nadie de Pagos lo sabía.
+
+## La idea
+
+El **acoplamiento** es **cuánto tiene que saber un módulo de otro** para funcionar. Si dos módulos están muy acoplados, un cambio en uno obliga a cambiar el otro.
+
+Algo de acoplamiento es inevitable: si Pedidos necesita saber si un pedido está pagado, depende de Pagos. La pregunta no es «¿hay acoplamiento?», sino **«¿de qué manera?»**.
+
+### Las formas de depender
+
+Ordenadas de la más dañina a la más sana (son las que clasificó Constantine, con ejemplos actuales):
+
+| Forma | Qué sabe uno del otro | En el sistema de pedidos |
+| --- | --- | --- |
+| **Por contenido** | Sus entrañas: lee o cambia su estado interno | Pedidos lee la tabla `pagos` |
+| **Por datos globales** | Comparten una variable o una tabla que ambos escriben | Pedidos y Cocina escriben la misma columna `estado` |
+| **Por control** | Le dice qué camino tomar por dentro | `notificar(pedido, { modo: 'sinSms' })` |
+| **Por estructura** | Le pasa un objeto enorme del que usa una parte | Le pasa el `Pedido` completo a una función que solo usa el `id` |
+| **Por datos** | Le pasa justo lo que necesita | `estaPagado(pedidoId)` devuelve `true` o `false` |
+
+La de abajo es la meta: cada módulo conoce la **interfaz** del otro y nada más.
+
+### Lo que cuesta cada una
+
+- **Por contenido y por datos globales:** cualquier cambio interno rompe a otros, y nadie sabe a quiénes. Fue lo que pasó con la columna.
+- **Por control:** quien llama tiene que entender la lógica interna del otro para elegir el modo.
+- **Por estructura:** quien recibe el objeto se ata a su forma; si el `Pedido` cambia, se rompe aunque no use la parte que cambió.
+- **Por datos:** el otro puede cambiar todo lo de adentro mientras siga respondiendo la misma pregunta.
+
+## En el código
+
+Antes, Pedidos con acoplamiento por contenido:
+
+```ts title="Pedidos conoce las tablas de Pagos"
+const pago = await db.select().from(pagos).where(eq(pagos.pedidoId, id));
+const pagado = pago[0]?.estado === 'aprobado';  // se rompió cuando la columna cambió de nombre
+```
+
+Después, con acoplamiento por datos, a través de la interfaz de Pagos:
+
+```ts title="Pedidos le pregunta a Pagos"
+import { estaPagado } from '../pagos';  // la interfaz pública de Pagos
+
+const pagado = await estaPagado(id);
+```
+
+Ahora Pagos puede renombrar columnas, cambiar de tabla o de base de datos, y Pedidos ni se entera.
+
+<EnElFrontend>
+  En el frontend, el acoplamiento por contenido aparece cuando un componente lee el estado interno de otro (por ejemplo, con una referencia al DOM de un componente hermano). Lo sano es pasar *props* o compartir un estado bien definido.
+</EnElFrontend>
+
+<Ojo>
+  - **Compartir una base de datos entre módulos es el acoplamiento más común y el más silencioso.** No aparece en ningún *import*, pero está.
+  - **Acoplamiento bajo no es cero acoplamiento.** Un sistema sin dependencias no hace nada útil.
+  - **Pasar «todo el objeto por si acaso» parece cómodo**, pero ata a quien lo recibe a una forma que no necesita.
+</Ojo>
+
+<Resumen>
+  - **Acoplamiento:** cuánto tiene que saber un módulo de otro para funcionar.
+  - La pregunta es **de qué manera** se depende, no si se depende.
+  - De peor a mejor: por contenido, por datos globales, por control, por estructura y **por datos**.
+  - La meta: conocer solo la **interfaz** del otro módulo.
+</Resumen>

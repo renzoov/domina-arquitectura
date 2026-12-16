@@ -1,0 +1,99 @@
+---
+minutos: 7
+resumen: "Un módulo es una parte del sistema con un límite claro: algo que muestra hacia afuera y algo que esconde. Es la pieza con la que se piensa toda arquitectura, y la regla de Parnas para trazar sus límites."
+autoria: parnas-modulos
+preguntas:
+  - pregunta: ¿Qué es un módulo, en el sentido de esta lección?
+    opciones:
+      - texto: Un archivo de TypeScript.
+      - texto: Una parte del sistema con un límite claro, que muestra una interfaz y esconde sus detalles.
+        bien: true
+      - texto: Una carpeta llamada «modules».
+    explica: Un módulo puede ser una clase, una carpeta, un paquete o un servicio. Lo que lo define es el límite entre lo que muestra y lo que esconde.
+  - pregunta: Según Parnas, ¿qué conviene esconder dentro de cada módulo?
+    opciones:
+      - texto: Una decisión que puede cambiar.
+        bien: true
+      - texto: Un paso del proceso.
+      - texto: Una tabla de la base de datos, siempre.
+    explica: Si cada decisión que puede cambiar vive escondida en un módulo, el día que cambia solo tocas ese módulo.
+  - pregunta: Cómo se calcula el total de un pedido cambia cada mes. ¿Dónde debería vivir ese cálculo?
+    opciones:
+      - texto: Copiado en cada lugar que lo necesita.
+      - texto: En un solo módulo que lo esconde detrás de una función como calcularTotal().
+        bien: true
+      - texto: En la base de datos, en un procedimiento almacenado, para que sea más rápido.
+    explica: Así, cuando cambie la regla, se cambia en un lugar. Quien llama a calcularTotal() no se entera.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El negocio decide que los cupones ahora se aplican **antes** del costo de envío, y no después. Un cambio de una línea, en teoría. Buscas dónde se calcula el total del pedido y lo encuentras en cinco lugares: en el *endpoint* que crea el pedido, en el que muestra el carrito, en el correo de confirmación, en el reporte para el restaurante y en el cálculo de la propina.
+
+El cambio de una línea se convierte en cinco cambios, con cinco formas de equivocarse.
+
+## La idea
+
+Toda arquitectura se piensa con **módulos**: partes del sistema con un **límite** claro. Un módulo tiene dos lados:
+
+- **Lo que muestra** (su interfaz): las funciones, tipos o *endpoints* que los demás pueden usar.
+- **Lo que esconde** (su implementación): cómo lo hace por dentro.
+
+Un módulo puede tener muchos tamaños: una clase, una carpeta, un paquete del monorepo, un servicio entero. La idea es la misma en todos.
+
+### Cómo trazar los límites
+
+En 1972, David Parnas comparó dos maneras de dividir el mismo programa en módulos. La primera seguía **los pasos del proceso**: leer, ordenar, imprimir. La segunda escondía **las decisiones que podían cambiar**: el formato de los datos, el orden, la forma de guardarlos. Cuando llegaba un cambio, la primera obligaba a tocar casi todos los módulos; la segunda, uno solo.
+
+De ahí sale la regla que vas a usar en toda la web:
+
+> Cada decisión que puede cambiar vive escondida dentro de un módulo.
+
+En el ejemplo, la decisión «cómo se calcula el total» cambia seguido. Debería estar en **un** módulo, detrás de una función como `calcularTotal()`, y los otros cinco lugares deberían llamar a esa función sin saber cómo calcula.
+
+### Los módulos de la plataforma
+
+A gran escala, ya conoces los módulos del sistema de pedidos: Menú, Pedidos, Pagos, Cocina, Reparto y Notificaciones. Cada uno esconde sus decisiones: Pagos esconde qué proveedor de tarjetas usa; Reparto, cómo elige al repartidor.
+
+Dentro de cada uno hay módulos más chicos. Pensar en módulos de varios tamaños, unos dentro de otros, es lo que hace la arquitectura.
+
+## En el código
+
+El cálculo del total, escondido en un módulo:
+
+```ts title="pedidos/total.ts"
+// La regla puede cambiar; quien llama a calcularTotal() no se entera.
+export function calcularTotal(pedido: Pedido): number {
+  const subtotal = pedido.lineas.reduce((suma, l) => suma + l.precio * l.cantidad, 0);
+  const conCupon = aplicarCupon(subtotal, pedido.cupon);  // antes del envío, desde marzo
+  return conCupon + pedido.costoDeEnvio;
+}
+
+function aplicarCupon(monto: number, cupon?: Cupon): number {
+  // no se exporta: es un detalle de este módulo
+  return cupon ? Math.max(0, monto - cupon.descuento) : monto;
+}
+```
+
+`calcularTotal` es lo que el módulo muestra; `aplicarCupon`, lo que esconde. En TypeScript, `export` es justo esa frontera.
+
+<EnElFrontend>
+  En una app de React, un componente bien hecho es un módulo: muestra sus *props* y esconde su estado y su HTML. Si el carrito recalcula el total por su cuenta en lugar de usar el de Pedidos, vuelve el problema de los cinco lugares.
+</EnElFrontend>
+
+<Ojo>
+  - **Una carpeta no es un módulo si todo lo de adentro se puede importar desde afuera.** Sin un límite, es solo un lugar donde guardar archivos.
+  - **No dividas por pasos del proceso** («validar», «guardar», «notificar») si las decisiones que cambian quedan repartidas entre todos.
+  - **Módulo no quiere decir servicio aparte.** Puedes tener módulos muy bien separados dentro de un solo programa.
+</Ojo>
+
+<Resumen>
+  - Un **módulo** es una parte con límite claro: **muestra** una interfaz y **esconde** su implementación.
+  - Existe en muchos tamaños: clase, carpeta, paquete, servicio.
+  - **Regla de Parnas:** cada decisión que puede cambiar vive escondida dentro de un módulo.
+  - Así, cuando la decisión cambia, se toca un solo lugar.
+</Resumen>

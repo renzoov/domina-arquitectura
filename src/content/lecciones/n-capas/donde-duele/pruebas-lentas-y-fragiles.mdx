@@ -1,0 +1,110 @@
+---
+minutos: 7
+resumen: "Las pruebas del negocio en N-capas terminan lentas (necesitan base de datos) o frágiles (dependen de simulaciones de archivos). Cómo pasa, por qué el equipo deja de correrlas y qué tiene que ver con la dirección de las dependencias."
+preguntas:
+  - pregunta: ¿Por qué las pruebas de los servicios con vi.mock son frágiles?
+    opciones:
+      - texto: Porque dependen de la ruta y los nombres de los archivos que importa el servicio, no del comportamiento.
+        bien: true
+      - texto: Porque vi.mock tiene errores.
+      - texto: Porque son lentas.
+    explica: Mover un repositorio de carpeta rompe pruebas de reglas que no cambiaron. La prueba sabe demasiado de cómo está hecho el código.
+  - pregunta: Las pruebas tardan 8 minutos. ¿Qué es lo más probable que pase?
+    opciones:
+      - texto: Que el equipo deje de correrlas antes de cada cambio y los errores se descubran tarde.
+        bien: true
+      - texto: Que el equipo escriba más pruebas.
+      - texto: Nada, 8 minutos es poco.
+    explica: Una prueba que no se corre no protege. La velocidad es parte de lo que hace útil a una prueba.
+  - pregunta: ¿Qué cambio de diseño haría que las pruebas del negocio fueran rápidas y estables?
+    opciones:
+      - texto: Que el negocio dependa de interfaces propias, y en las pruebas reciba versiones en memoria.
+        bien: true
+      - texto: Comprar computadoras más rápidas.
+      - texto: Borrar las pruebas de integración.
+    explica: Es la inversión de dependencias de la sección 3. Las pruebas usan otra implementación de la interfaz, sin base ni simulaciones de archivos.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Al principio, las pruebas de la plataforma corrían en 20 segundos. Un año después, tardan 8 minutos y fallan una de cada cinco veces sin que nadie haya roto nada. El equipo empezó a correrlas solo antes de publicar. Después, solo en la integración continua. Después, alguien las desactivó «un rato» porque bloqueaban un arreglo urgente.
+
+Los errores que esas pruebas tendrían que haber detectado ahora los encuentran los clientes.
+
+## La idea
+
+En la sección 7 viste que los servicios del negocio cuestan de probar, porque **importan la capa de datos**. Con el tiempo, esa incomodidad crece en dos direcciones:
+
+### Lentas: probar con la base real
+
+Para no simular, muchas pruebas del negocio usan PostgreSQL. Cada prueba inserta datos, ejecuta y limpia. Con cinco pruebas no se nota; con quinientas, son minutos. Y comparten la base: si una no limpia bien, otra falla según el orden. Eso es lo que las vuelve **intermitentes**.
+
+### Frágiles: simular los archivos
+
+Para ir rápido, otras pruebas usan `vi.mock('../src/datos/pedidos.repositorio')`. Pero eso ata la prueba a **qué archivo importa el servicio** y **qué funciones llama**:
+
+- Mueves el repositorio de carpeta → fallan pruebas de reglas que no cambiaron.
+- Divides un repositorio en dos → hay que rehacer las simulaciones.
+- El servicio llama a `buscarPorId` en vez de `buscar` → la prueba falla aunque el comportamiento sea el mismo.
+
+La prueba no comprueba **qué hace** el negocio, sino **cómo está escrito**.
+
+### La raíz
+
+Las dos formas de sufrir tienen la misma causa: **el negocio depende de la capa de datos**. Para probarlo hay que llevar la base o hacerse pasar por sus archivos. No es un problema de las pruebas: es un problema de **la dirección de las dependencias**.
+
+| | Con la base real | Con `vi.mock` |
+| --- | --- | --- |
+| Velocidad | Lenta | Rápida |
+| Estabilidad | Intermitente (datos compartidos) | Se rompe al reorganizar |
+| Qué comprueba | El comportamiento | Detalles de implementación |
+
+### Lo que viene
+
+Con la inversión de dependencias (sección 3), el negocio depende de **una interfaz propia**, `RepositorioDePedidos`. En las pruebas se le pasa una versión en memoria: rápida, estable y sin saber nada de archivos. Es exactamente lo que harás en Clean.
+
+## En el código
+
+Una prueba frágil, atada a nombres de archivos:
+
+```ts title="Se rompe al reorganizar"
+vi.mock('../src/datos/pedidos.repositorio');
+vi.mock('../src/datos/restaurantes.repositorio');
+
+it('cancela un pedido pendiente', async () => {
+  vi.mocked(pedidos.buscarPorId).mockResolvedValue(pedidoPendiente);
+  await cancelarPedido('p1', 'cliente-1');
+  expect(pedidos.cambiarEstado).toHaveBeenCalledWith('p1', 'cancelado');   // comprueba la llamada, no el resultado
+});
+```
+
+La misma prueba, como será en Clean:
+
+```ts title="Estable: comprueba el comportamiento"
+it('cancela un pedido pendiente', async () => {
+  const repo = repositorioEnMemoria([pedidoPendiente]);
+  await cancelarPedido('p1', 'cliente-1', repo);
+  expect((await repo.buscarPorId('p1'))?.estado).toBe('cancelado');
+});
+```
+
+<EnElFrontend>
+  En el frontend, las pruebas de pantallas que hacen `fetch` directamente sufren igual: hay que simular `fetch` o levantar un servidor falso. Con la capa de acceso a la API separada, basta con pasarle a la pantalla una versión falsa del módulo.
+</EnElFrontend>
+
+<Ojo>
+  - **Una prueba intermitente es peor que ninguna**: enseña a ignorar los fallos.
+  - **No culpes a la herramienta de pruebas.** Si probar el negocio cuesta, el diseño lo está diciendo.
+  - **Las pruebas de integración con base real siguen siendo necesarias**, pero pocas. El problema es usarlas para cada regla.
+</Ojo>
+
+<Resumen>
+  - En N-capas, las pruebas del negocio terminan **lentas** (base real) o **frágiles** (simulaciones de archivos).
+  - Las simulaciones de módulos prueban **cómo está escrito** el código, no qué hace.
+  - Pruebas lentas o intermitentes **dejan de correrse**.
+  - La raíz es que **el negocio depende de la capa de datos**; la inversión de dependencias lo resuelve.
+</Resumen>

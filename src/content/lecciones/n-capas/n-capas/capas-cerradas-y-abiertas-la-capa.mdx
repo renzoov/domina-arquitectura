@@ -1,0 +1,105 @@
+---
+minutos: 7
+resumen: "Una capa cerrada obliga a pasar por ella; una abierta se puede saltar. Cuándo conviene abrir una capa, qué es la capa de servicios compartidos y por qué saltarse capas sin regla lleva al desorden."
+preguntas:
+  - pregunta: Si la capa de negocio es cerrada, ¿puede la presentación llamar directamente a la capa de datos?
+    opciones:
+      - texto: Sí, siempre.
+      - texto: No, tiene que pasar por el negocio.
+        bien: true
+      - texto: Solo para leer.
+    explica: Cerrada quiere decir que no se puede saltar. Toda petición atraviesa esa capa.
+  - pregunta: ¿Qué se gana con las capas cerradas?
+    opciones:
+      - texto: Aislamiento, porque un cambio en la capa de datos solo afecta a la capa de negocio.
+        bien: true
+      - texto: Más velocidad.
+      - texto: Menos archivos.
+    explica: Cada capa solo conoce a la de abajo, así que los cambios no se propagan más allá de un nivel.
+  - pregunta: El registro de errores (logging) lo usan todas las capas. ¿Dónde se pone?
+    opciones:
+      - texto: Copiado en cada capa.
+      - texto: En una capa de servicios compartidos, abierta, que todas pueden usar.
+        bien: true
+      - texto: Solo en la presentación.
+    explica: Es un servicio transversal. Una capa compartida y abierta evita copiarlo sin obligar a atravesar capas para usarlo.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La pantalla de «mis pedidos» solo necesita listar los pedidos del cliente. No hay ninguna regla: es leer y mostrar. Alguien escribe el *endpoint* llamando directamente al repositorio («¿para qué pasar por el negocio si no hace nada?»). Tiene sentido.
+
+Seis meses después, la mitad de los *endpoints* llaman al repositorio directamente. Cuando llega la regla «un cliente bloqueado no puede ver sus pedidos», hay que buscarla en doce lugares.
+
+## La idea
+
+Cada capa puede ser de dos tipos:
+
+- **Cerrada:** **no se puede saltar**. Para llegar a la capa de abajo hay que pasar por ella.
+- **Abierta:** **se puede saltar**. Las capas de arriba pueden ir directo a la de abajo.
+
+### Por qué cerrarlas
+
+Con todas las capas cerradas, cada una solo conoce a la de inmediatamente abajo. Eso da **aislamiento**: si cambia la capa de datos, solo se entera la de negocio; la presentación ni lo nota. Y da **un solo camino**: cualquier regla nueva del negocio tiene un único lugar donde vivir.
+
+El precio es que a veces una capa **solo pasa los datos** sin hacer nada (el caso de «mis pedidos»). En la sección 8 verás cuándo eso se vuelve un problema, el «sumidero».
+
+### Cuándo abrir una
+
+Abrir una capa a propósito, **como regla escrita**, tiene sentido para servicios que usan todas las capas y que no son parte del negocio. Ahí aparece la **capa de servicios compartidos**:
+
+- Registro de errores (*logging*).
+- Configuración.
+- Manejo de fechas y del reloj.
+- Utilidades de formato.
+
+Esta capa se dibuja al costado y está **abierta**: cualquier capa la puede usar sin atravesar a las otras.
+
+### Saltar sin regla
+
+Lo que no funciona es lo del ejemplo: abrir capas **caso por caso**, porque esta vez «no hace falta». Cada salto parece inofensivo, pero juntos borran las capas. Si decides que una capa es abierta, que sea **una decisión de arquitectura**, escrita y para todos.
+
+| | Todas cerradas | Abiertas por regla | Saltos caso por caso |
+| --- | --- | --- | --- |
+| Aislamiento | Alto | Medio | Se pierde |
+| Pasos sin trabajo | Algunos | Menos | Pocos |
+| Dónde va una regla nueva | Un lugar | Un lugar | Hay que buscar |
+
+## En el código
+
+En N-capas, este tema elige **capas cerradas** y una capa compartida abierta. Escrito para que una herramienta lo compruebe:
+
+```js title=".dependency-cruiser.cjs (fragmento)"
+forbidden: [
+  // Capas cerradas: la presentación no salta el negocio
+  { name: 'presentacion-no-toca-datos', severity: 'error',
+    from: { path: '^src/presentacion' }, to: { path: '^src/datos' } },
+  // Hacia arriba nunca: los datos no conocen al negocio ni a la presentación
+  { name: 'datos-no-conocen-arriba', severity: 'error',
+    from: { path: '^src/datos' }, to: { path: '^src/(negocio|presentacion)' } },
+  // src/compartido no tiene reglas: cualquiera lo usa (capa abierta)
+],
+```
+
+La primera regla es la prueba de arquitectura que escribirás en la sección 7.
+
+<EnElFrontend>
+  En la app del cliente, la tentación es la misma: una pantalla que llama a `fetch` directamente «porque solo lista». Si la capa de servicios es cerrada, el día que haga falta un caché o un reintento, se agrega en un solo lugar.
+</EnElFrontend>
+
+<Ojo>
+  - **Una capa abierta tiene que ser una decisión escrita**, no un atajo de un día.
+  - **La capa compartida no es un cajón de sastre.** Si algo tiene reglas del negocio, no va ahí.
+  - **Que una capa solo pase datos en un caso no la hace inútil.** Es el lugar donde caerá la regla de mañana.
+</Ojo>
+
+<Resumen>
+  - Una capa **cerrada** no se puede saltar; una **abierta**, sí.
+  - Cerrar capas da **aislamiento** y **un solo camino** para cada regla.
+  - La **capa de servicios compartidos** (registro, configuración, fechas) suele ser abierta.
+  - Abrir capas **caso por caso** las va borrando; si se abre, que sea una regla escrita.
+</Resumen>

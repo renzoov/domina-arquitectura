@@ -1,0 +1,106 @@
+---
+minutos: 7
+resumen: "La arquitectura lógica es cómo se reparte el código en partes y quién conoce a quién; la física, en cuántos programas se despliega y dónde corren. Son dos decisiones distintas que se suelen mezclar."
+preguntas:
+  - pregunta: «El sistema tiene tres capas». ¿Es una afirmación sobre la arquitectura lógica o la física?
+    opciones:
+      - texto: Lógica, porque habla de cómo se organiza el código.
+        bien: true
+      - texto: Física, porque habla de servidores.
+      - texto: Las dos, siempre.
+    explica: Tres capas pueden vivir en un solo programa, en un solo servidor. Que estén en tres máquinas es otra decisión, la física.
+  - pregunta: Pedidos y Pagos son módulos bien separados, pero se despliegan juntos en un solo programa. ¿Es posible?
+    opciones:
+      - texto: No, si están separados tienen que ser servicios distintos.
+      - texto: Sí, la separación lógica no obliga a separarlos físicamente.
+        bien: true
+      - texto: Solo si usan bases de datos distintas.
+    explica: Es justo la idea del monolito modular, que verás más adelante. Lógicamente separados, físicamente juntos.
+  - pregunta: ¿Qué es un *tier*, a diferencia de un *layer*?
+    opciones:
+      - texto: Son sinónimos.
+      - texto: Un *tier* es una separación física (corre en otro proceso o máquina); un *layer*, una separación lógica del código.
+        bien: true
+      - texto: Un *tier* es una capa de la base de datos.
+    explica: En español se traducen igual («capa»), por eso conviene aclarar. Este tema trata sobre todo de *layers*.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En una reunión, alguien dice: «Tenemos que separar Pagos». Media sala entiende «sacar el código de Pagos a su propia carpeta, con una interfaz clara». La otra media entiende «hacer un servicio aparte, con su servidor y su base de datos». Discuten veinte minutos sin darse cuenta de que hablan de cosas distintas.
+
+## La idea
+
+Toda arquitectura tiene dos caras:
+
+- **Arquitectura lógica:** cómo se reparte el **código** en partes (módulos, capas, componentes) y **quién conoce a quién**. Se ve en las carpetas y en los *imports*.
+- **Arquitectura física** (o de despliegue): en **cuántos programas** se ejecuta el sistema, **dónde** corre cada uno y cómo se comunican. Se ve en los servidores, los contenedores y la red.
+
+Son **decisiones distintas**. Cada combinación es posible:
+
+| | Un solo programa | Varios programas |
+| --- | --- | --- |
+| **Código desordenado** | La gran bola de barro | El «monolito distribuido»: lo peor de los dos mundos |
+| **Código en partes claras** | Monolito bien organizado (capas o módulos) | Servicios bien separados |
+
+Ver las dos caras por separado evita errores caros. Por ejemplo, separar en servicios un código que todavía está desordenado no lo ordena: solo reparte el desorden entre varios servidores, con la red en el medio.
+
+### *Layers* y *tiers*
+
+En inglés hay dos palabras que en español se traducen igual, «capa»:
+
+- ***Layer*:** separación **lógica**. La capa de negocio es código que vive en una carpeta y sigue reglas sobre quién puede importarla.
+- ***Tier*:** separación **física**. Un *tier* corre en otro proceso o en otra máquina: el navegador, el servidor de la API, el servidor de la base de datos.
+
+En este tema, «capa» quiere decir *layer*, salvo que se diga lo contrario.
+
+### En la plataforma
+
+En N-capas, el sistema de pedidos tendrá:
+
+- **Lógicamente:** tres capas en la API (presentación, negocio y datos) y otras tres en la app web.
+- **Físicamente:** tres *tiers*. El navegador con la app de React, un programa de Node con la API y un servidor de PostgreSQL.
+
+Las tres capas lógicas de la API viven **en un solo programa**. No hace falta un servidor por capa.
+
+## En el código
+
+La arquitectura lógica se ve en las carpetas:
+
+```text title="api/src (lógica: tres capas)"
+presentacion/   endpoints de Express
+negocio/        reglas de Pedidos
+datos/          repositorios con Drizzle
+```
+
+La física, en el archivo que dice qué se ejecuta y dónde:
+
+```yaml title="docker-compose.yml (física: tres programas)"
+services:
+  web:   { build: ./web, ports: ['5173:5173'] }     # la app de React
+  api:   { build: ./api, ports: ['3000:3000'] }     # las tres capas, en un solo proceso
+  db:    { image: postgres:17 }                      # PostgreSQL
+```
+
+Mirar solo las carpetas o solo el `docker-compose.yml` cuenta la mitad de la historia.
+
+<EnElFrontend>
+  En el frontend, la decisión física aparece al elegir dónde se genera la página: en el navegador, en el servidor, o una mezcla. La organización lógica del código de React puede ser exactamente la misma en los tres casos.
+</EnElFrontend>
+
+<Ojo>
+  - **Separar físicamente no ordena el código.** Ordénalo primero; separa después, si hace falta.
+  - **No pongas cada capa lógica en un servidor aparte** sin una razón concreta: cada salto de red suma latencia, fallos y costo.
+  - **Cuando alguien diga «separar», pregunta si es lógico o físico.** Ahorra reuniones.
+</Ojo>
+
+<Resumen>
+  - **Arquitectura lógica:** cómo se reparte el código y quién conoce a quién.
+  - **Arquitectura física:** en cuántos programas se despliega y dónde corren.
+  - Son **decisiones distintas**; se puede tener código bien separado en un solo programa.
+  - ***Layer*** es una capa lógica; ***tier***, una física.
+</Resumen>

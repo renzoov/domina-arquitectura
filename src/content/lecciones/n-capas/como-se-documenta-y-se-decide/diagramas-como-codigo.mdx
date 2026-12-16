@@ -1,0 +1,99 @@
+---
+minutos: 6
+resumen: "Escribir los diagramas como texto, junto al código, en lugar de dibujarlos en una herramienta gráfica. Qué se gana (revisión, historial, que no queden viejos), qué se pierde y cuándo conviene cada opción."
+preguntas:
+  - pregunta: ¿Cuál es la principal ventaja de un diagrama escrito como código?
+    opciones:
+      - texto: Que queda más bonito.
+      - texto: Que vive en el repositorio, se revisa con los cambios y tiene historial.
+        bien: true
+      - texto: Que no hace falta saber nada del sistema.
+    explica: Si el cambio en el código y el cambio en el diagrama van en el mismo *pull request*, es mucho menos probable que el diagrama quede viejo.
+  - pregunta: El equipo va a pasar una tarde explorando ideas para separar Pagos. ¿Qué herramienta conviene?
+    opciones:
+      - texto: Un lenguaje de diagramas como código.
+      - texto: Una pizarra o una herramienta de dibujo libre.
+        bien: true
+      - texto: Ninguna, se discute de memoria.
+    explica: Para explorar, lo libre y rápido gana. El diagrama como código conviene para lo que hay que mantener.
+  - pregunta: ¿Qué se pierde al escribir los diagramas como código?
+    opciones:
+      - texto: Control fino sobre la posición de cada caja; el resultado a veces se ve desordenado.
+        bien: true
+      - texto: La posibilidad de verlos.
+      - texto: El historial.
+    explica: Las herramientas acomodan las cajas solas. Se gana mantenimiento y se pierde control del dibujo.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El diagrama de contenedores de la plataforma está en una herramienta de dibujo, en la cuenta de alguien que ya no trabaja en el equipo. Hace seis meses que no se actualiza: no aparece el servicio de SMS ni la caché del menú. Nadie se anima a cambiarlo porque nadie tiene el archivo original.
+
+Un diagrama que no se puede cambiar fácil deja de cambiarse, y un diagrama viejo engaña.
+
+## La idea
+
+Los **diagramas como código** se escriben en un lenguaje de texto y una herramienta los convierte en dibujo. Algunos conocidos:
+
+- **Structurizr DSL:** pensado para C4. Defines el modelo una vez y generas los distintos niveles.
+- **Mermaid:** muy extendido; GitHub y muchos editores de Markdown lo dibujan directamente.
+- **PlantUML** y **D2:** otras opciones con sus propias fortalezas.
+
+### Lo que gana
+
+- **Vive en el repositorio**, junto al código que describe.
+- **Se revisa** en el mismo *pull request* que el cambio: si agregas el servicio de SMS, el diagrama cambia en el mismo commit.
+- **Tiene historial**: puedes ver cómo era la arquitectura hace un año.
+- **Nadie es dueño del archivo**: cualquiera con acceso al repositorio puede editarlo.
+- En el caso de Structurizr, **un modelo, varios dibujos**: defines los elementos una vez y salen todos los niveles.
+
+### Lo que paga
+
+- **Menos control del dibujo:** la herramienta acomoda las cajas sola, y a veces queda desordenado.
+- **Otra sintaxis que aprender.**
+- **No sirve para explorar:** en una reunión de ideas, una pizarra es mucho más rápida.
+
+### Cuándo conviene cada uno
+
+| Situación | Mejor opción |
+| --- | --- |
+| Explorar ideas en una reunión | Pizarra o dibujo libre |
+| La documentación que el equipo mantiene | Diagramas como código |
+| Una presentación única, para afuera | Herramienta de dibujo, con cuidado del aspecto |
+
+## En el código
+
+El diagrama de contenedores en Mermaid, que GitHub dibuja dentro de cualquier archivo Markdown:
+
+````md title="docs/arquitectura.md"
+```mermaid
+flowchart LR
+  cliente([Cliente]) -- "Hace pedidos usando" --> web[App del cliente<br/>React]
+  web -- "Envía pedidos a<br/>HTTPS, JSON" --> api[API de Pedidos<br/>Node + Express]
+  api -- "Lee y escribe en" --> db[(PostgreSQL)]
+  api -. "Pide cobros a" .-> pagos[Proveedor de pagos<br/>externo]
+```
+````
+
+Si mañana agregas el servicio de SMS, es una línea más, revisada junto al código que lo llama.
+
+<EnElFrontend>
+  En el frontend también se escriben como código los diagramas de navegación entre pantallas o de estados (por ejemplo, los estados de un pedido en la app). Mermaid tiene un tipo de diagrama para cada caso.
+</EnElFrontend>
+
+<Ojo>
+  - **Como código no quiere decir automático.** Alguien tiene que actualizarlo; la ventaja es que es fácil y se revisa.
+  - **No pierdas una hora acomodando cajas** en un diagrama como código. Si el aspecto importa tanto, es un dibujo para afuera.
+  - **Hay herramientas que generan diagramas desde el código real** (por ejemplo, las dependencias entre carpetas). Sirven para el nivel 4, no reemplazan a los niveles 1 a 3.
+</Ojo>
+
+<Resumen>
+  - Los **diagramas como código** se escriben en texto y se guardan en el repositorio.
+  - Ganan **revisión, historial y mantenimiento**; pierden control del dibujo.
+  - Para **explorar**, pizarra; para **mantener**, diagramas como código.
+  - Structurizr DSL encaja con C4; Mermaid se ve directamente en GitHub.
+</Resumen>

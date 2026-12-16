@@ -1,0 +1,93 @@
+---
+minutos: 7
+resumen: "Un ADR (registro de decisión de arquitectura) es un archivo corto que guarda una decisión importante con su contexto y sus consecuencias. Por qué el resultado no alcanza y cómo se usan en el día a día."
+autoria: nygard-adr
+preguntas:
+  - pregunta: ¿Qué guarda un ADR que el código no muestra?
+    opciones:
+      - texto: Cómo está implementada la decisión.
+      - texto: Por qué se tomó, qué alternativas había y qué se aceptó perder.
+        bien: true
+      - texto: Quién escribió cada línea.
+    explica: El código muestra el resultado. El ADR guarda el razonamiento, que es lo que se olvida primero.
+  - pregunta: Una decisión registrada en un ADR ya no sirve. ¿Qué se hace con el ADR?
+    opciones:
+      - texto: Se borra.
+      - texto: Se edita para que diga lo contrario.
+      - texto: Se marca como reemplazado y se escribe uno nuevo que lo reemplaza.
+        bien: true
+    explica: "Los ADR no se reescriben: son un historial. Así se puede ver qué se decidió en cada momento y por qué cambió."
+  - pregunta: ¿Qué decisiones merecen un ADR?
+    opciones:
+      - texto: Todas, incluido el nombre de cada variable.
+      - texto: Las que son caras de cambiar o que alguien va a cuestionar más adelante.
+        bien: true
+      - texto: Solo las que toma el arquitecto.
+    explica: Es el mismo criterio de la sección 1. Si una decisión es cara de cambiar, su porqué merece quedar escrito.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Llega una persona al equipo, mira el código y pregunta: «¿Por qué el pedido y el pago se guardan en la misma transacción? Sería más limpio separarlos». Nadie sabe responder. Quien lo decidió ya no está. Se separan, y tres semanas después aparecen pedidos cobrados que no existen.
+
+La decisión tenía una razón muy buena. Pero solo había quedado el resultado.
+
+## La idea
+
+En la sección 1 viste la segunda ley: el porqué importa más que el cómo. Un **ADR** (*Architecture Decision Record*, registro de decisión de arquitectura) es la forma práctica de cumplirla. Michael Nygard propuso el formato en 2011: un **archivo de texto corto por decisión**, guardado en el repositorio.
+
+### Qué tiene un ADR
+
+- **Título:** la decisión, en pocas palabras.
+- **Estado:** propuesta, aceptada, reemplazada…
+- **Contexto:** la situación y las fuerzas en juego. ¿Qué problema había? ¿Qué se sabía?
+- **Decisión:** qué se decidió, dicho con claridad.
+- **Consecuencias:** qué se gana, qué se pierde y qué cambia a partir de ahora.
+
+Una o dos páginas como mucho. Si es más largo, nadie lo lee ni lo escribe.
+
+### Cómo se usan
+
+- **Viven en el repositorio**, por ejemplo en `docs/decisiones/`, numerados: `0001-…`, `0002-…`.
+- **Se revisan como el código**, en un *pull request*. La conversación de la revisión mejora la decisión.
+- **No se reescriben.** Si una decisión cambia, el ADR viejo se marca como **reemplazado** y se escribe uno nuevo que lo explica. Así queda el historial completo: qué se pensaba en cada momento.
+- **Se escriben cuando se decide**, no meses después. Después ya nadie recuerda las alternativas.
+
+### Qué merece un ADR
+
+Las decisiones **caras de cambiar** (el criterio de la sección 1) o las que alguien **va a cuestionar**. Elegir PostgreSQL, guardar el pedido y el pago juntos, usar N-capas: sí. El nombre de una variable: no.
+
+## En el código
+
+La carpeta de decisiones del proyecto de pedidos:
+
+```text title="docs/decisiones/"
+0001-registrar-decisiones-con-adr.md
+0002-typescript-de-punta-a-punta.md
+0003-pedido-y-pago-en-la-misma-transaccion.md
+0004-arquitectura-en-n-capas.md
+0005-postgresql-con-drizzle.md
+```
+
+Con solo leer los títulos, quien llega entiende las decisiones principales en un minuto. Y el primero es una decisión en sí: usar ADR.
+
+<EnElFrontend>
+  En el frontend también hay decisiones caras que merecen un ADR: generar las páginas en el servidor o en el navegador, qué librería de estado usar, cómo se maneja la autenticación.
+</EnElFrontend>
+
+<Ojo>
+  - **Un ADR no es un documento de diseño completo.** Es una decisión con su porqué, en una o dos páginas.
+  - **No borres los ADR viejos.** El historial de por qué algo cambió vale tanto como la decisión actual.
+  - **Si nadie los lee, revisa dónde están.** En el repositorio, cerca del código, se leen; en una wiki olvidada, no.
+</Ojo>
+
+<Resumen>
+  - Un **ADR** guarda una decisión importante con su **contexto, decisión y consecuencias**.
+  - Vive en el repositorio, se revisa como el código y **no se reescribe**: se reemplaza.
+  - Se escribe **cuando se decide**.
+  - Merecen ADR las decisiones caras de cambiar o que alguien va a cuestionar.
+</Resumen>

@@ -1,0 +1,111 @@
+---
+minutos: 8
+resumen: "No hace falta eliminar el acoplamiento, sino ponerlo donde duele menos. Tres preguntas para juzgarlo: qué tan fuerte es, qué tan lejos están los módulos y qué tan seguido cambia aquello de lo que dependes."
+autoria: page-jones-connascence
+preguntas:
+  - pregunta: Dos funciones del mismo archivo dependen fuertemente una de otra. ¿Es grave?
+    opciones:
+      - texto: Sí, todo acoplamiento fuerte es grave.
+      - texto: Casi nunca, porque están cerca y quien cambia una ve la otra.
+        bien: true
+      - texto: Sí, hay que separarlas en dos servicios.
+    explica: El acoplamiento fuerte a corta distancia es barato. Lo caro es el acoplamiento fuerte entre módulos lejanos, de equipos distintos.
+  - pregunta: ¿Qué es la volatilidad de un módulo?
+    opciones:
+      - texto: Qué tan seguido cambia.
+        bien: true
+      - texto: Cuántas líneas tiene.
+      - texto: Si guarda datos en memoria.
+    explica: Depender de algo que casi nunca cambia (la librería estándar, el tipo Date) es barato. Depender de algo que cambia cada semana, caro.
+  - pregunta: ¿Cuál es la regla práctica que sale de fuerza y distancia?
+    opciones:
+      - texto: Cuanto más lejos están dos módulos, más débil debe ser su acoplamiento.
+        bien: true
+      - texto: Cuanto más cerca están, más débil debe ser.
+      - texto: La distancia no importa, solo la fuerza.
+    explica: Dentro de un módulo se tolera mucho acoplamiento; entre módulos, menos; entre servicios de equipos distintos, el mínimo posible.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Después de la lección anterior, alguien del equipo se entusiasma: «Hay que desacoplar todo». Pone una interfaz delante de cada clase, un evento entre cada par de funciones y un DTO en cada frontera. Al mes, para agregar un campo al pedido hay que tocar once archivos, y nadie entiende el camino que sigue una petición.
+
+Desacoplar también cuesta. La pregunta útil no es «¿cómo quito el acoplamiento?», sino **«¿dónde me molesta?»**.
+
+## La idea
+
+Meilir Page-Jones propuso pensar el acoplamiento con más matices que «alto o bajo». De sus ideas (que llamó *connascence*) salen tres preguntas prácticas:
+
+### 1. ¿Qué tan fuerte es?
+
+No todas las dependencias obligan a lo mismo. De más débil a más fuerte:
+
+- Depender del **nombre** de algo: `estaPagado(id)`. Si cambia el nombre, el editor te avisa.
+- Depender del **orden** de los parámetros: `crearPedido(clienteId, restauranteId)`. Si alguien los invierte, compila igual y falla.
+- Depender del **significado** de un valor: `estado === 3` quiere decir «en cocina». Nadie lo ve escrito.
+- Depender del **momento**: «hay que llamar a `reservarStock()` antes que a `cobrar()`». Ni el compilador ni el nombre lo dicen.
+
+Cuanto más fuerte, más fácil es romperlo sin darse cuenta.
+
+### 2. ¿Qué tan lejos están?
+
+Un acoplamiento fuerte **entre dos funciones del mismo archivo** es barato: quien cambia una tiene la otra delante. El mismo acoplamiento **entre dos módulos de equipos distintos** es caro: nadie ve las dos partes a la vez.
+
+De ahí la regla:
+
+> Cuanto más lejos están dos partes, más débil tiene que ser su acoplamiento.
+
+Dentro de un módulo, mucho acoplamiento está bien (eso es la cohesión). Entre módulos, poco. Entre servicios que se despliegan por separado, el mínimo posible.
+
+### 3. ¿Qué tan seguido cambia lo otro?
+
+La **volatilidad** es qué tan seguido cambia un módulo. Depender de algo estable (la librería estándar, el tipo `Date`, una regla del negocio que no cambia hace años) casi no cuesta. Depender de algo que cambia cada semana, como las reglas de cupones, cuesta cada semana.
+
+### Juntando las tres
+
+| Fuerza | Distancia | Volatilidad | ¿Preocupa? |
+| --- | --- | --- | --- |
+| Alta | Mismo archivo | Cualquiera | Casi nunca |
+| Baja (por nombre) | Otro módulo | Baja | No |
+| Alta (por significado) | Otro módulo | Alta | **Sí: arreglarlo primero** |
+
+En vez de desacoplar todo, **busca la última fila**.
+
+## En el código
+
+Una dependencia por significado entre Pedidos y Cocina, a distancia y con algo que cambia:
+
+```ts title="Antes: el número 3 significa «en cocina»"
+if (pedido.estado === 3) throw new Error('No se puede cancelar');
+```
+
+Se convierte en una dependencia por nombre, mucho más débil:
+
+```ts title="Después: el significado está escrito"
+export const EstadoPedido = { Pendiente: 'pendiente', EnCocina: 'en_cocina', Listo: 'listo' } as const;
+
+if (pedido.estado === EstadoPedido.EnCocina) throw new Error('No se puede cancelar');
+```
+
+Si Cocina agrega un estado o cambia el orden, nadie se rompe en silencio.
+
+<EnElFrontend>
+  En el frontend, la dependencia por significado más común es la respuesta de la API: el componente asume que `estado: 3` es «en cocina». Un tipo compartido entre `api/` y `web/` en el monorepo la vuelve una dependencia por nombre, que el compilador revisa.
+</EnElFrontend>
+
+<Ojo>
+  - **No desacoples lo que está cerca y cambia junto.** Separarlo solo agrega pasos.
+  - **Los acoplamientos más peligrosos no se ven en los *imports*:** el orden de las llamadas, el significado de un número, la tabla compartida.
+  - **Convertir un acoplamiento fuerte en uno débil suele ser barato** (un nombre en vez de un número). Empieza por ahí antes de separar servicios.
+</Ojo>
+
+<Resumen>
+  - No se trata de eliminar el acoplamiento, sino de **ponerlo donde duele menos**.
+  - Tres preguntas: **fuerza** (nombre, orden, significado, momento), **distancia** y **volatilidad**.
+  - Regla: cuanto más lejos están dos partes, **más débil** tiene que ser su acoplamiento.
+  - Lo que hay que arreglar primero: acoplamiento fuerte, a distancia, con algo que cambia seguido.
+</Resumen>

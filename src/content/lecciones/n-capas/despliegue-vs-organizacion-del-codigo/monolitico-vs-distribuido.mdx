@@ -1,0 +1,110 @@
+---
+minutos: 9
+resumen: "Un sistema distribuido corre en varios programas que se hablan por la red. Gana independencia y escala por partes, pero choca con ocho suposiciones falsas sobre la red: las falacias de la computación distribuida."
+autoria: deutsch-falacias
+preguntas:
+  - pregunta: Pedidos llama a Pagos por la red sin límite de tiempo, y Pagos se cuelga. ¿Qué falacia ignoraste?
+    opciones:
+      - texto: Que la red es fiable.
+        bien: true
+      - texto: Que hay un solo administrador.
+      - texto: Que el ancho de banda es infinito.
+    explica: La red puede no responder nunca. Sin un límite de tiempo, Pedidos se queda esperando y, con él, el cliente.
+  - pregunta: ¿Qué gana un sistema distribuido frente a un monolito?
+    opciones:
+      - texto: Que es más simple de depurar.
+      - texto: Que cada parte se despliega, escala y falla por separado.
+        bien: true
+      - texto: Que las transacciones son más simples.
+    explica: Es su gran ventaja. A cambio, pierde simplicidad, y una transacción que abarca varias partes se vuelve difícil.
+  - pregunta: ¿Por qué «la latencia es cero» es una falacia peligrosa?
+    opciones:
+      - texto: Porque cada llamada por la red tarda milisegundos, y diez llamadas en cadena suman mucho.
+        bien: true
+      - texto: Porque las redes modernas no tienen latencia.
+      - texto: Porque solo afecta a los videojuegos.
+    explica: Una llamada a una función tarda microsegundos; una por la red, milisegundos. Lo que en un monolito es gratis, distribuido se acumula.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El equipo separa Pagos en un servicio aparte. En la computadora de cada uno, todo funciona perfecto. En producción, un viernes, la nube tiene un problema de red de treinta segundos. Pedidos se queda esperando a Pagos, se le acaban las conexiones y deja de responder. Algunos pagos se cobraron y sus pedidos no se guardaron.
+
+Nada de esto podía pasar cuando Pagos era una función dentro del mismo programa.
+
+## La idea
+
+Un **sistema distribuido** corre en **varios programas que se comunican por la red**. Lo contrario, un sistema **monolítico**, corre en uno solo.
+
+### Lo que gana distribuir
+
+- **Independencia:** cada parte se despliega cuando quiere su equipo.
+- **Escala por partes:** si Pedidos tiene mucha carga, se copian solo los servidores de Pedidos.
+- **Aislamiento de fallos:** si Reportes se cae, la toma de pedidos sigue (si está bien hecho).
+- **Tecnologías distintas** donde de verdad haga falta.
+
+### Lo que cuesta: las ocho falacias
+
+En 1994, L. Peter Deutsch y otros ingenieros de Sun Microsystems escribieron una lista de **suposiciones falsas** que casi todos hacemos al programar sistemas distribuidos. La lista final tiene ocho:
+
+| Falacia | La realidad | En la plataforma |
+| --- | --- | --- |
+| La red es fiable | Se cae, pierde mensajes, se corta a mitad | Un pago se cobra y su respuesta se pierde |
+| La latencia es cero | Cada llamada tarda milisegundos | Diez llamadas en cadena suman medio segundo |
+| El ancho de banda es infinito | Mandar muchos datos cuesta | Enviar el menú completo en cada pedido satura la red |
+| La red es segura | Hay que cifrar y autenticar cada llamada | Cualquiera en la red interna podría llamar a Pagos |
+| La topología no cambia | Los servidores aparecen, desaparecen y cambian de dirección | Pagos escala y sus direcciones cambian |
+| Hay un solo administrador | Distintos equipos y proveedores controlan partes | El proveedor de pagos cambia su API sin avisar |
+| El transporte no cuesta | Serializar, cifrar y enviar consume tiempo y dinero | La nube cobra el tráfico entre zonas |
+| La red es homogénea | Hay equipos, protocolos y versiones distintas | La app vieja del cliente habla con la API nueva |
+
+Cada falacia es un problema que **un monolito no tiene** y que un sistema distribuido debe resolver con código: límites de tiempo, reintentos, operaciones que se pueden repetir sin efecto doble, cifrado, versiones de la API.
+
+### La decisión
+
+Distribuir no es mejor ni peor: es un *trade-off* enorme. Por eso esta web recorre capas y módulos antes de llegar a microservicios. **Conviene distribuir cuando el costo de no hacerlo supera el costo de las falacias.**
+
+## En el código
+
+Una llamada distribuida que respeta la primera falacia:
+
+```ts title="Pedidos llama a Pagos, sabiendo que la red falla"
+async function confirmarPago(pedidoId: string, intentos = 3): Promise<boolean> {
+  for (let i = 1; i <= intentos; i++) {
+    try {
+      const r = await fetch(`${PAGOS_URL}/pagos`, {
+        method: 'POST',
+        headers: { 'Idempotency-Key': `pedido-${pedidoId}` },  // reintentar no cobra dos veces
+        body: JSON.stringify({ pedidoId }),
+        signal: AbortSignal.timeout(2000),                     // no esperar para siempre
+      });
+      if (r.ok) return true;
+    } catch { /* red caída o tiempo agotado: se reintenta */ }
+    await esperar(200 * 2 ** i);                               // cada vez espera más
+  }
+  return false;
+}
+```
+
+En un monolito, todo esto era `await cobrar(pedido)`.
+
+<EnElFrontend>
+  El frontend siempre es distribuido: la app corre en el teléfono y habla con la API por una red móvil que se corta. Por eso tiene que manejar errores, mostrar estados de carga y no enviar el pedido dos veces si el cliente toca el botón de nuevo.
+</EnElFrontend>
+
+<Ojo>
+  - **Probar en tu computadora esconde las falacias**: ahí la red es rápida y nunca falla. Prueba con errores y demoras simuladas.
+  - **Toda llamada por la red necesita un límite de tiempo.** Sin él, un servicio lento contagia a todos los que lo llaman.
+  - **Un reintento sin clave de idempotencia puede duplicar efectos**: dos cobros, dos pedidos.
+</Ojo>
+
+<Resumen>
+  - Un sistema **distribuido** corre en varios programas que se hablan por la red.
+  - Gana **independencia, escala por partes y aislamiento de fallos**.
+  - Paga con las **ocho falacias**: la red no es fiable, tiene latencia, no es segura, cambia…
+  - Conviene distribuir solo cuando compensa ese costo.
+</Resumen>

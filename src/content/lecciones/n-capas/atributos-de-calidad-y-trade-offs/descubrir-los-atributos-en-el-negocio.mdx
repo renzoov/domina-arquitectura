@@ -1,0 +1,105 @@
+---
+minutos: 7
+resumen: "Los atributos de calidad no se inventan: salen de cómo funciona el negocio. Tres momentos de la plataforma de pedidos (la hora del almuerzo, el pago y la cocina) y las preguntas que los revelan."
+preguntas:
+  - pregunta: El restaurante dice que «si la pantalla de la cocina se congela un minuto, se acumulan veinte pedidos». ¿Qué atributo descubriste?
+    opciones:
+      - texto: Costo.
+      - texto: Disponibilidad de la parte de Cocina.
+        bien: true
+      - texto: Mantenibilidad.
+    explica: Un minuto sin pantalla tiene un costo real para el negocio. Eso convierte la disponibilidad de Cocina en un atributo importante.
+  - pregunta: ¿Cuál es la mejor pregunta para descubrir atributos de calidad con el negocio?
+    opciones:
+      - texto: «¿Qué tan escalable lo quieren?»
+      - texto: «¿Qué pasa si esto falla o tarda el viernes a la una de la tarde?»
+        bien: true
+      - texto: «¿Prefieren PostgreSQL o MongoDB?»
+    explica: El negocio no habla de escalabilidad, habla de lo que le pasa a su negocio. Las preguntas sobre situaciones concretas sacan los atributos solos.
+  - pregunta: En el pago, ¿qué es peor para el negocio?
+    opciones:
+      - texto: Que el pago tarde tres segundos.
+      - texto: Que se cobre dos veces el mismo pedido.
+        bien: true
+      - texto: Que el botón de pagar sea gris.
+    explica: Un cobro doble destruye la confianza del cliente. Ahí la fiabilidad pesa más que la velocidad.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Ya tienes el catálogo de ocho atributos. Ahora viene la tentación: marcarlos todos como «muy importantes» y pasar a programar. El resultado es un sistema que intenta ser rápido, barato, seguro, escalable y simple a la vez, y no es bueno en nada.
+
+Los atributos que importan **no se eligen de una lista**: se descubren mirando cómo funciona el negocio y **dónde le duele** cuando algo sale mal.
+
+## La idea
+
+La técnica es sencilla: recorre los momentos clave del negocio y pregunta **qué pasa si esto falla, tarda o cambia**. En la plataforma de pedidos hay tres momentos que lo revelan casi todo.
+
+### La hora del almuerzo
+
+Entre las 12:30 y las 14:00 llega la mitad de los pedidos del día. Fuera de esa hora, el sistema casi duerme.
+
+- *¿Qué pasa si a esa hora tarda?* El cliente se va a otra aplicación. → **Rendimiento** en los picos.
+- *¿Y si se cae?* Se pierde la mitad de la venta del día. → **Disponibilidad** y **escalabilidad**.
+- *¿Y el resto del día?* Pagar servidores grandes para la hora pico es caro. → **Costo**: conviene poder crecer y achicarse.
+
+### El pago
+
+El cliente confirma y se le cobra con tarjeta, a través de un proveedor externo que a veces tarda o no responde.
+
+- *¿Qué pasa si se cobra dos veces?* El cliente reclama y no vuelve. → **Fiabilidad**: un pedido, un cobro, aunque haya reintentos.
+- *¿Quién puede ver los datos de la tarjeta?* Nadie de la plataforma. → **Seguridad**.
+- *¿Y si el proveedor tarda?* Mejor avisar «estamos confirmando tu pago» que dejar la pantalla congelada. → **Rendimiento percibido**.
+
+### La cocina
+
+El restaurante ve los pedidos en una pantalla y los va marcando.
+
+- *¿Qué pasa si la pantalla se congela un minuto?* Se acumulan pedidos y la comida sale fría. → **Disponibilidad** de esa parte.
+- *¿Con qué frecuencia cambian sus reglas?* Cada restaurante quiere algo distinto: horarios especiales, platos agotados. → **Mantenibilidad**: cambiar reglas sin miedo.
+
+### Del recorrido sale una lista corta
+
+| Atributo | Dónde aparece | ¿Importa mucho? |
+| --- | --- | --- |
+| Disponibilidad | Almuerzo, cocina | Sí |
+| Fiabilidad del pago | Pago | Sí |
+| Mantenibilidad de las reglas | Cocina, cupones | Sí |
+| Escalabilidad | Almuerzo | Más adelante, cuando crezca |
+| Costo | Fuera de la hora pico | Sí, el primer año |
+
+Fíjate en que **no salieron los ocho**, y que uno aparece como «más adelante». Esa lista corta es la que guiará la arquitectura.
+
+## En el código
+
+Lo que descubriste en el pago se traduce en una decisión de código concreta: el cobro lleva una **clave única por pedido**, para que un reintento no cobre dos veces.
+
+```ts title="Un pedido, un cobro, aunque se reintente"
+await proveedorDePagos.cobrar({
+  monto: pedido.total,
+  claveDeIdempotencia: `pedido-${pedido.id}`,  // el proveedor ignora el segundo intento con la misma clave
+});
+```
+
+Sin la conversación con el negocio, esta línea no existiría. Con ella, un fallo de red ya no se convierte en un cobro doble.
+
+<EnElFrontend>
+  Las mismas preguntas sirven para la app del cliente: ¿en qué teléfono la usan? (casi siempre uno barato y con mala señal, saliendo del trabajo). De ahí salen atributos como el peso de la página y que funcione con conexión lenta.
+</EnElFrontend>
+
+<Ojo>
+  - **No preguntes por atributos; pregunta por situaciones.** «¿Qué tan disponible lo quieren?» recibe un «100 %». «¿Qué pasa si se cae diez minutos el viernes?» recibe una respuesta útil.
+  - **No te quedes solo con la dueña.** El cocinero, el repartidor y quien atiende reclamos conocen dolores que ella no ve.
+  - **Anota lo que es «para más adelante».** No hacer algo ahora es una decisión; que quede escrita.
+</Ojo>
+
+<Resumen>
+  - Los atributos importantes **se descubren** recorriendo los momentos clave del negocio.
+  - La pregunta mágica: **¿qué pasa si esto falla, tarda o cambia?**
+  - En la plataforma de pedidos: la hora del almuerzo, el pago y la cocina revelan casi todo.
+  - El resultado es una **lista corta**, no los ocho atributos marcados como «muy importantes».
+</Resumen>

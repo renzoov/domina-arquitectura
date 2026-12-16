@@ -1,0 +1,104 @@
+---
+minutos: 6
+resumen: "El antipatrón del sumidero: peticiones que atraviesan todas las capas sin que ninguna haga nada, solo pasar los datos de una a otra. Cuándo es normal, cuándo es un problema y cómo medirlo."
+preguntas:
+  - pregunta: ¿Qué es el antipatrón del sumidero?
+    opciones:
+      - texto: Que muchas peticiones atraviesan las capas sin que ninguna aplique lógica, solo pasan los datos.
+        bien: true
+      - texto: Que la base de datos pierde datos.
+      - texto: Que una capa tiene demasiada lógica.
+    explica: Cada capa recibe y devuelve lo mismo. Hay ceremonia sin trabajo.
+  - pregunta: ¿Cuándo es normal tener algo de sumidero?
+    opciones:
+      - texto: Siempre hay algunas peticiones simples; un porcentaje pequeño es normal.
+        bien: true
+      - texto: Nunca, cualquier caso es un error.
+      - texto: Solo en el frontend.
+    explica: Listar los pedidos del cliente no tiene reglas, y está bien. El problema es cuando la mayoría de las peticiones son así.
+  - pregunta: Si casi todas las peticiones atraviesan las capas sin lógica, ¿qué indica?
+    opciones:
+      - texto: Que quizá N-capas cerradas no es la mejor forma para este sistema, o que conviene abrir alguna capa por regla.
+        bien: true
+      - texto: Que hay que agregar más capas.
+      - texto: Que hay que escribir más pruebas.
+    explica: Las capas cuestan; si casi nunca trabajan, se paga sin recibir nada. Es una señal para revisar la arquitectura.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La plataforma sumó un panel para los restaurantes: ver sus platos, sus horarios, sus pedidos del día, sus datos de contacto. Treinta *endpoints* nuevos. Casi todos siguen el mismo camino: la ruta llama al servicio, el servicio llama al repositorio, el repositorio consulta, y la respuesta sube sin que nadie la toque.
+
+Para agregar un campo al panel hay que tocar la ruta, el DTO, el servicio, el repositorio y el esquema. Cinco archivos para pasar un dato de la base a la pantalla.
+
+## La idea
+
+Mark Richards describe este antipatrón de las arquitecturas en capas como el **sumidero** (*architecture sinkhole*): **peticiones que atraviesan todas las capas sin que ninguna haga nada útil**, salvo pasar los datos a la siguiente.
+
+### Es normal tener un poco
+
+Toda aplicación tiene operaciones simples. En el núcleo de Pedidos, **listar** no tiene reglas: el servicio es una línea. Y está bien: en la sección 7 viste que esa capa es el lugar donde caerá la regla de mañana.
+
+Una regla práctica: si **una minoría** de las peticiones (digamos, una de cada cinco) son sumidero, es normal. Si **la mayoría** lo son, es una señal.
+
+### Cuando es la mayoría
+
+Si casi todas las peticiones solo pasan datos:
+
+- Se paga el **costo de las capas** (archivos, traducciones, tiempo de cada cambio) sin recibir su beneficio (proteger reglas).
+- Los cambios simples se vuelven lentos: cinco archivos para un campo.
+- El equipo empieza a **saltarse capas** caso por caso, y las capas se borran sin regla (sección 6).
+
+### Qué se puede hacer
+
+- **Abrir una capa por regla, por escrito:** por ejemplo, permitir que las consultas de solo lectura sin reglas vayan de la presentación a los datos. Es una decisión de arquitectura, con su ADR.
+- **Separar lecturas y escrituras:** las escrituras pasan por el negocio; las lecturas simples tienen su propio camino corto. Es la idea base de **CQRS**, un tema de la escalera.
+- **Organizar por funcionalidad:** en Vertical Slice, cada caso decide cuántas capas necesita. Un listado simple puede ser una sola función.
+
+## En el código
+
+El sumidero, en las tres capas:
+
+```ts title="presentacion/restaurantes.rutas.ts"
+rutas.get('/restaurantes/:id/platos', async (req, res) => res.json(await verPlatos(req.params.id)));
+```
+
+```ts title="negocio/restaurantes.servicio.ts"
+export function verPlatos(restauranteId: string) {
+  return platos.listarPorRestaurante(restauranteId);   // no agrega nada
+}
+```
+
+```ts title="datos/platos.repositorio.ts"
+export function listarPorRestaurante(restauranteId: string) {
+  return db.query.platos.findMany({ where: eq(platos.restauranteId, restauranteId) });
+}
+```
+
+Para medirlo, basta con contar: ¿cuántas funciones del negocio son una sola línea que llama al repositorio?
+
+```bash title="Terminal (una medición rápida)"
+grep -cE "^export (async )?function .*\{$" src/negocio/*.servicio.ts
+grep -cE "^\s+return \w+\.\w+\(.*\);\s*(//.*)?$" src/negocio/*.servicio.ts
+```
+
+<EnElFrontend>
+  En el frontend aparece cuando un servicio de la app solo reenvía lo que devuelve el módulo de la API, sin transformar nada. Con unos pocos está bien; si son todos, quizá la capa de servicios sobra para esas pantallas.
+</EnElFrontend>
+
+<Ojo>
+  - **No borres la capa de negocio porque hoy un caso no hace nada.** Mira la proporción, no un caso suelto.
+  - **Abrir capas «solo esta vez»** es peor que el sumidero: borra la arquitectura sin decidirlo.
+  - **Medir es fácil.** Antes de discutir si hay sumidero, cuenta.
+</Ojo>
+
+<Resumen>
+  - El **sumidero** son peticiones que cruzan todas las capas sin que ninguna haga nada.
+  - **Un poco es normal**; si es la mayoría, las capas cuestan sin dar beneficio.
+  - Salidas: abrir una capa **por regla escrita**, separar lecturas y escrituras (CQRS) u organizar por funcionalidad.
+  - Antes de decidir, **cuenta**.
+</Resumen>

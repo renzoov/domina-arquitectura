@@ -1,0 +1,108 @@
+---
+minutos: 8
+resumen: "Cada capa valida lo suyo: la presentación, la forma de los datos; el negocio, las reglas; la base de datos, la integridad. Cómo viajan los errores hacia arriba sin que ninguna capa haga el trabajo de otra."
+preguntas:
+  - pregunta: ¿Qué valida la base de datos?
+    opciones:
+      - texto: Las reglas del negocio, como el horario.
+      - texto: La integridad, como que un pedido apunte a un restaurante que existe y que los campos obligatorios no falten.
+        bien: true
+      - texto: El formato del JSON.
+    explica: Las restricciones de la base son la última red de seguridad. No reemplazan a las reglas del negocio.
+  - pregunta: La base de datos rechaza una inserción porque falta un campo obligatorio. ¿Cómo debería responder la API?
+    opciones:
+      - texto: Con un 500, porque es un error que no debería pasar y hay que investigarlo.
+        bien: true
+      - texto: Con un 422 con el mensaje de PostgreSQL.
+      - texto: Con un 200.
+    explica: Si las capas de arriba hicieron su trabajo, esto no pasa. Si pasa, es un error del programa, no del cliente.
+  - pregunta: ¿Por qué no conviene que cada capa repita todas las validaciones de las demás?
+    opciones:
+      - texto: Porque cuando cambie una regla habrá que cambiarla en tres lugares, y alguno se olvidará.
+        bien: true
+      - texto: Porque es más lento.
+      - texto: Porque TypeScript no lo permite.
+    explica: Cada validación tiene un dueño. Repetirlas no da más seguridad, da más lugares donde equivocarse.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Con las cuatro operaciones escritas, aparecen dudas en cada revisión de código: «¿no deberíamos comprobar el mínimo también en la ruta, por si acaso?», «¿y si la base recibe una cantidad negativa?», «¿quién convierte el error de PostgreSQL en algo que entienda el cliente?». Sin un criterio, las validaciones se duplican y los errores llegan al cliente con mensajes como `violates foreign key constraint "pedidos_restaurante_id_fkey"`.
+
+## La idea
+
+Cada capa valida **lo que le corresponde**, una sola vez:
+
+| Capa | Valida | Ejemplo | Si falla |
+| --- | --- | --- | --- |
+| **Presentación** | La **forma** de lo que llega | `cantidad` es un entero positivo | `400`, con los campos mal escritos |
+| **Negocio** | Las **reglas** | El restaurante está abierto | Error del negocio → `422` |
+| **Base de datos** | La **integridad** | El restaurante existe; nada obligatorio es nulo | Error inesperado → `500` |
+
+### La base de datos como red de seguridad
+
+Las restricciones de PostgreSQL (`not null`, claves foráneas, `check (cantidad > 0)`) **no reemplazan** a las otras validaciones: son la **última red**. Si una se activa, quiere decir que una capa de arriba dejó pasar algo que no debía. Por eso se responde `500` y se registra: es un error del programa, no del cliente.
+
+### Cómo suben los errores
+
+1. Cada capa lanza **sus** errores, con nombres de su mundo: `ZodError`, `RestauranteCerrado`, un error de PostgreSQL.
+2. **Nadie los atrapa en el camino** salvo para agregar información útil.
+3. El **manejador de la presentación** los traduce a HTTP en un solo lugar.
+
+Las capas del medio no hacen `try/catch` para «devolver un error bonito»: eso le toca a una sola pieza.
+
+### La excepción: traducir errores de datos
+
+A veces un error de la base **sí** es del negocio: por ejemplo, si dos clientes usan a la vez un cupón de un solo uso, la base rechaza el segundo por una restricción `unique`. En ese caso, la capa de datos **traduce** ese error concreto a uno del negocio (`CuponYaUsado`), para que no llegue como `500`.
+
+## En el código
+
+Las tres redes en el esquema, el negocio y la ruta:
+
+```ts title="Base de datos: integridad"
+cantidad: integer('cantidad').notNull(),
+// en la migración: CHECK (cantidad > 0)
+restauranteId: uuid('restaurante_id').notNull().references(() => restaurantes.id),
+```
+
+```ts title="Negocio: reglas"
+if (!estaAbierto(restaurante, reloj.ahora())) throw new RestauranteCerrado(restaurante.abre);
+```
+
+```ts title="Presentación: forma"
+cantidad: z.number().int().positive(),
+```
+
+Y la traducción de un error concreto de la base a uno del negocio:
+
+```ts title="api/src/datos/cupones.repositorio.ts"
+export async function marcarUsado(codigo: string, pedidoId: string): Promise<void> {
+  try {
+    await db.insert(usosDeCupon).values({ codigo, pedidoId });
+  } catch (e) {
+    if (esViolacionUnique(e)) throw new CuponYaUsado(codigo);   // de PostgreSQL al idioma del negocio
+    throw e;                                                      // lo demás sigue subiendo
+  }
+}
+```
+
+<EnElFrontend>
+  La app agrega una cuarta red, la más amable: el formulario no deja escribir una cantidad negativa y muestra «te faltan $3000» antes de enviar. Es para ayudar al cliente; las tres redes del servidor siguen siendo las que protegen.
+</EnElFrontend>
+
+<Ojo>
+  - **No muestres mensajes de PostgreSQL al cliente.** Revelan la estructura interna y no ayudan a nadie.
+  - **Validar «por si acaso» en todas las capas** duplica reglas que después cambian en un solo lado.
+  - **Un `500` es un error tuyo.** Regístralo y míralo; no lo escondas con un mensaje genérico y nada más.
+</Ojo>
+
+<Resumen>
+  - **Presentación:** la forma (`400`). **Negocio:** las reglas (`422`). **Base de datos:** la integridad (`500` si salta).
+  - Los errores **suben sin atraparse** hasta el manejador de la presentación.
+  - Las restricciones de la base son la **última red**, no la primera.
+  - Un error de datos que es del negocio se **traduce** en la capa de datos.
+</Resumen>

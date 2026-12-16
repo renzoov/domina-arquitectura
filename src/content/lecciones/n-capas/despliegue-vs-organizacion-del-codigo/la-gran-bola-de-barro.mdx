@@ -1,0 +1,107 @@
+---
+minutos: 7
+resumen: "La gran bola de barro es un sistema sin estructura reconocible, donde todo depende de todo. Nadie la diseña: se llega a ella de a poco. Por qué pasa, cómo se nota y por qué duele."
+autoria: foote-yoder-barro
+preguntas:
+  - pregunta: ¿Cómo se llega casi siempre a una gran bola de barro?
+    opciones:
+      - texto: Porque alguien la diseña así a propósito.
+      - texto: De a poco, con muchos atajos razonables bajo presión, sin que nadie ordene la suma.
+        bien: true
+      - texto: Por usar un lenguaje de programación equivocado.
+    explica: Cada atajo tiene sentido en su momento. El problema es que nadie paga la deuda y los atajos se acumulan.
+  - pregunta: ¿Cuál de estas señales indica que el sistema se está volviendo una bola de barro?
+    opciones:
+      - texto: Cambiar la regla de cancelación rompe el reporte de ventas, y nadie sabe por qué.
+        bien: true
+      - texto: El sistema tiene muchas pruebas.
+      - texto: El sistema usa PostgreSQL.
+    explica: Que un cambio rompa algo que no tiene nada que ver es la señal típica de que todo depende de todo.
+  - pregunta: ¿Por qué dividir una bola de barro en microservicios no la arregla?
+    opciones:
+      - texto: Porque el desorden se reparte entre servicios y se suma la red; es un «monolito distribuido».
+        bien: true
+      - texto: Porque los microservicios son más lentos.
+      - texto: Sí la arregla, es la solución recomendada.
+    explica: Si no hay límites claros en el código, no los habrá entre servicios. Primero hay que ordenar.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Tres años después de lanzar la plataforma, nadie quiere tocar el código de los pedidos. Cambiar el texto de un correo rompió el cálculo de la propina. La función `procesarPedido` tiene 900 líneas y la llaman desde once lugares. Las pruebas, las pocas que hay, fallan una de cada tres veces por razones que nadie entiende.
+
+Nadie decidió que fuera así. Pero así quedó.
+
+## La idea
+
+En 1997, Brian Foote y Joseph Yoder describieron el estilo de arquitectura más usado del mundo, aunque nadie lo elija: la **gran bola de barro** (*big ball of mud*). Es un sistema **sin una estructura reconocible**, donde cualquier parte puede depender de cualquier otra y la información se comparte por donde sea más cómodo.
+
+Lo interesante de su artículo es que no se burla de quien la construye: explica **por qué es tan común**.
+
+### Cómo se llega
+
+Casi nunca por incompetencia. Se llega por **fuerzas muy normales**:
+
+- **Presión de tiempo:** «lo arreglo bien la semana que viene» se convierte en «nunca».
+- **El negocio todavía no se entiende:** al principio no sabes dónde van los límites, así que no pones ninguno.
+- **Rotación de personas:** quien conocía la estructura se fue, y quien llega pone el código donde puede.
+- **Éxito:** el sistema funciona y vende, así que crece más rápido de lo que se ordena.
+
+Cada atajo es **razonable por separado**. El problema es la suma, que nadie paga.
+
+### Cómo se nota
+
+- Un cambio pequeño rompe algo que no tiene nada que ver.
+- Para entender una función hay que leer diez archivos.
+- Hay funciones y tablas que «mejor no tocar».
+- Las estimaciones crecen: lo que antes llevaba un día ahora lleva una semana.
+- Nadie puede dibujar el sistema en una pizarra.
+
+### Por qué duele
+
+La bola de barro ataca los atributos de calidad que se notan con el tiempo: **mantenibilidad**, **testabilidad** y **desplegabilidad**. El sistema sigue funcionando, pero cada cambio cuesta más que el anterior, hasta que el negocio deja de poder moverse.
+
+### Lo que no la arregla
+
+Dividirla en microservicios. Si el código no tiene límites claros, los servicios tampoco los tendrán: cada uno llamará a los demás para todo, y al desorden se sumará la red. Eso tiene nombre: **monolito distribuido**, lo peor de los dos mundos.
+
+Lo que sí funciona es **ordenar por dentro**, poco a poco: poner límites, separar responsabilidades, cuidar la dirección de las dependencias. Exactamente lo que enseñan los temas de esta web.
+
+## En el código
+
+Un trozo típico de bola de barro, en el *endpoint* de cancelar:
+
+```ts title="Todo mezclado en un solo lugar"
+app.post('/pedidos/:id/cancelar', async (req, res) => {
+  const p = await db.execute(sql`select * from pedidos where id = ${req.params.id}`);
+  if (p.rows[0].estado == 3) return res.status(400).send('ya en cocina');  // ¿qué es 3?
+  await db.execute(sql`update pedidos set estado = 9 where id = ${req.params.id}`);
+  await db.execute(sql`update cocina_cola set activo = false where pedido = ${req.params.id}`); // toca tablas de Cocina
+  globalThis.ultimoCancelado = req.params.id;  // lo lee el reporte de ventas
+  await enviarSms(p.rows[0].telefono, 'Cancelado');
+  res.send('ok');
+});
+```
+
+Reglas del negocio, SQL, tablas de otra parte, una variable global y una notificación, todo en un mismo lugar. Cada línea tuvo su razón; juntas forman barro.
+
+<EnElFrontend>
+  En el frontend, la bola de barro es un componente de 1500 líneas que llama a la API, guarda estado global, calcula precios y dibuja la pantalla, y del que dependen otros diez componentes que leen su estado interno.
+</EnElFrontend>
+
+<Ojo>
+  - **No culpes a quien vino antes.** La bola de barro casi siempre es el resultado de decisiones razonables bajo presión.
+  - **No hace falta reescribir todo.** Ordenar de a poco, empezando por lo que más cambia, suele salir mejor que una reescritura completa.
+  - **Separar en servicios no ordena.** Primero límites claros en el código; después, si hace falta, servicios.
+</Ojo>
+
+<Resumen>
+  - La **gran bola de barro** es un sistema sin estructura, donde todo depende de todo.
+  - Se llega **de a poco**: presión de tiempo, rotación, éxito, atajos que nadie paga.
+  - Señal típica: un cambio pequeño **rompe algo que no tiene nada que ver**.
+  - Dividirla en servicios crea un **monolito distribuido**; lo que funciona es ordenar por dentro.
+</Resumen>

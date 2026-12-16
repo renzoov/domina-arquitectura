@@ -1,0 +1,105 @@
+---
+minutos: 7
+resumen: "PedidosServicio empezó con cuatro funciones y terminó con cuarenta. Cómo los servicios de N-capas crecen hasta esconder los casos de uso del sistema, y por qué darle a cada caso de uso su propio lugar ayuda."
+preguntas:
+  - pregunta: ¿Qué es un caso de uso?
+    opciones:
+      - texto: Una operación que el sistema ofrece a un usuario, como «cancelar un pedido».
+        bien: true
+      - texto: Una clase de la base de datos.
+      - texto: Un tipo de prueba.
+    explica: Es una de las cosas que alguien puede hacer con el sistema. Los casos de uso describen el sistema desde afuera.
+  - pregunta: PedidosServicio tiene 2000 líneas y 40 métodos. ¿Cuál es el principal problema?
+    opciones:
+      - texto: Que los casos de uso del sistema quedan escondidos y mezclados, y cada cambio toca un archivo que todos tocan.
+        bien: true
+      - texto: Que TypeScript no compila archivos tan grandes.
+      - texto: Ninguno, mientras funcione.
+    explica: Nadie puede ver de un vistazo qué hace el sistema, y los cambios de distintas personas chocan en el mismo archivo.
+  - pregunta: ¿Por qué el servicio crece así?
+    opciones:
+      - texto: Porque se organiza por entidad (todo lo del pedido junto) y no por operación del usuario.
+        bien: true
+      - texto: Porque alguien lo hizo mal a propósito.
+      - texto: Porque Express lo exige.
+    explica: Todo lo que toca un pedido cae en PedidosServicio. Con el tiempo, eso es casi todo el sistema.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En la sección 7, `pedidos.servicio.ts` tenía cuatro funciones: realizar, cancelar, ver y listar. Un año después tiene cuarenta: aplicar cupón, repetir un pedido anterior, programar un pedido, calcular la propina, generar el resumen semanal del restaurante, reembolsar parcialmente, marcar como entregado, reasignar repartidor…
+
+Tiene 2000 líneas. Tres personas lo tocan cada semana y sus cambios chocan. Alguien nuevo pregunta «¿qué puede hacer un cliente en la plataforma?» y nadie sabe responder sin leer el archivo entero.
+
+## La idea
+
+Un **caso de uso** es una operación que el sistema ofrece a alguien: *el cliente hace un pedido*, *el cliente cancela un pedido*, *el restaurante marca un pedido como listo*. Juntos describen **qué hace el sistema**, visto desde afuera.
+
+En N-capas, los casos de uso existen, pero **no tienen un lugar propio**: viven como métodos dentro de servicios organizados **por entidad**. `PedidosServicio` junta todo lo que tiene que ver con pedidos. Y como casi todo en una plataforma de pedidos tiene que ver con pedidos, el servicio se come el sistema.
+
+### Cómo se nota
+
+- **Archivos enormes** que todos tocan y que generan conflictos en cada *merge*.
+- **Dependencias de todo:** el servicio importa una docena de repositorios, aunque cada método use dos.
+- **Métodos que se llaman entre sí**, con parámetros opcionales para «el caso especial».
+- **No se ve qué hace el sistema:** los casos de uso están mezclados con funciones auxiliares.
+
+### Por qué duele
+
+Es un problema de **cohesión** (sección 3): el servicio junta cosas que cambian por razones distintas. Cambiar cómo se reembolsa toca el mismo archivo que cambiar cómo se programa un pedido, aunque no tengan nada que ver.
+
+### Lo que viene
+
+Clean da a cada caso de uso **su propio lugar**: un archivo, una clase o una función por operación (`RealizarPedido`, `CancelarPedido`), cada uno con solo las dependencias que necesita. Vertical Slice va más allá: cada caso de uso tiene su carpeta, con todo lo suyo. Mirar la lista de archivos ya responde «¿qué puede hacer el sistema?».
+
+## En el código
+
+El servicio un año después:
+
+```ts title="api/src/negocio/pedidos.servicio.ts (2000 líneas)"
+import * as pedidos from '../datos/pedidos.repositorio';
+import * as restaurantes from '../datos/restaurantes.repositorio';
+import * as cupones from '../datos/cupones.repositorio';
+import * as clientes from '../datos/clientes.repositorio';
+import * as pagos from '../datos/pagos.repositorio';
+import * as repartidores from '../datos/repartidores.repositorio';
+// … seis repositorios más
+
+export async function realizarPedido(datos: DatosPedido, opciones?: { programadoPara?: Date; repetirDe?: string }) { /* 120 líneas */ }
+export async function cancelarPedido(id: string, clienteId: string, motivo?: string, reembolso?: 'total' | 'parcial') { /* 90 líneas */ }
+export async function aplicarCupon(pedidoId: string, codigo: string) { /* … */ }
+export async function generarResumenSemanal(restauranteId: string) { /* … */ }
+// … treinta y seis funciones más
+```
+
+Los casos de uso con su propio lugar, como en Clean:
+
+```text title="api/src/casos-de-uso/"
+realizar-pedido.ts
+cancelar-pedido.ts
+aplicar-cupon.ts
+programar-pedido.ts
+repetir-pedido.ts
+generar-resumen-semanal.ts
+```
+
+<EnElFrontend>
+  En el frontend pasa con los servicios o *stores* globales: un `usePedidosStore` que empezó guardando el carrito y terminó con la lógica de cupones, el historial, la propina y la pantalla de seguimiento.
+</EnElFrontend>
+
+<Ojo>
+  - **No es culpa de quien agregó el método 40.** El servicio por entidad no tenía otro lugar donde ponerlo.
+  - **Partir el servicio en `PedidosServicio1` y `PedidosServicio2` no ayuda.** La división tiene que seguir los casos de uso.
+  - **Los parámetros opcionales para «el caso especial»** suelen ser dos casos de uso pegados.
+</Ojo>
+
+<Resumen>
+  - Un **caso de uso** es una operación que el sistema ofrece a alguien.
+  - En N-capas viven como métodos de **servicios por entidad**, que crecen sin límite.
+  - Duele por **baja cohesión**: cosas que cambian por razones distintas en el mismo archivo.
+  - Clean y Vertical Slice dan a cada caso de uso **su propio lugar**.
+</Resumen>

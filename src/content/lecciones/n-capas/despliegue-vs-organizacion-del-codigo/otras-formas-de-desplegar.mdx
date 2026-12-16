@@ -1,0 +1,98 @@
+---
+minutos: 7
+resumen: "Contenedores y serverless, en una mirada: qué son, qué resuelven y qué cuestan. Son formas de desplegar, no arquitecturas; el código bien organizado sirve en cualquiera de ellas."
+preguntas:
+  - pregunta: ¿Qué resuelve principalmente un contenedor?
+    opciones:
+      - texto: Que el programa corra igual en tu computadora, en las pruebas y en producción.
+        bien: true
+      - texto: Que el código quede mejor organizado.
+      - texto: Que el sistema se divida en microservicios.
+    explica: El contenedor empaqueta el programa con todo lo que necesita. No cambia cómo está organizado el código.
+  - pregunta: ¿Cuál es un costo típico de serverless?
+    opciones:
+      - texto: "El arranque en frío: la primera petición después de un rato sin uso tarda más."
+        bien: true
+      - texto: Que hay que mantener servidores encendidos todo el tiempo.
+      - texto: Que no se puede usar TypeScript.
+    explica: Como la función se apaga cuando no se usa, a veces hay que esperar a que arranque. También ata al proveedor y complica la depuración.
+  - pregunta: ¿Es serverless una arquitectura, como N-capas o Hexagonal?
+    opciones:
+      - texto: Sí, reemplaza a las capas.
+      - texto: No, es un modelo de despliegue; el código de adentro se puede organizar en capas, en Clean o como quieras.
+        bien: true
+      - texto: Solo si se usa con microservicios.
+    explica: Serverless decide dónde y cómo corre el código, no cómo se organiza. Por eso no es un tema propio de esta web.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+«Funciona en mi computadora». La API de Pedidos anda perfecto en tu máquina, pero en el servidor falla: allí hay otra versión de Node y falta una variable de entorno. Y aunque la arregles, queda la otra pregunta: **¿dónde corre esto?** ¿Un servidor alquilado que pagas aunque nadie pida comida a las cuatro de la mañana? ¿Algo que se encienda solo cuando llega un pedido?
+
+## La idea
+
+Más allá de «monolito o distribuido», hay varias formas de **poner el programa a correr**. Dos aparecen en todas las conversaciones.
+
+### Contenedores
+
+Un **contenedor** empaqueta el programa **con todo lo que necesita** (la versión de Node, las librerías, la configuración) en una imagen que corre igual en cualquier máquina. Docker es la herramienta más conocida.
+
+- **Gana:** se acaba el «en mi computadora funciona». El mismo paquete va a las pruebas y a producción. Levantar la base de datos para desarrollar es un comando.
+- **Paga:** una pieza más que aprender y mantener. Si hay muchos contenedores, hace falta algo que los coordine (como Kubernetes), y eso es mucha complejidad.
+
+En esta web, **todos los proyectos se levantan con Docker Compose**: la API, la app web y PostgreSQL.
+
+### Serverless
+
+Con **serverless** (en particular, funciones como servicio), no administras servidores: subes **funciones** y el proveedor las ejecuta cuando llega una petición, cobrando solo por el tiempo de uso.
+
+- **Gana:** pagas casi nada cuando no hay tráfico, y escala solo si llega mucho. Para tareas sueltas (redimensionar la foto de un plato, mandar un correo) es muy cómodo.
+- **Paga:** el **arranque en frío** (la primera petición tras un rato sin uso tarda más), la **dependencia del proveedor**, límites de tiempo por ejecución y una depuración más difícil.
+
+### No son arquitecturas
+
+Contenedores y serverless deciden **dónde y cómo corre** el código, no **cómo se organiza**. Puedes meter un monolito en capas en un contenedor, o una API hecha con Clean en funciones serverless. Por eso no son temas propios de esta web: serverless vuelve con una lección completa en Microservicios, donde sí cambia el diseño.
+
+| | Servidor propio | Contenedor | Serverless |
+| --- | --- | --- | --- |
+| Qué despliegas | El programa | Una imagen con el programa | Funciones |
+| Cuándo pagas | Siempre | Mientras corre | Por uso |
+| Escalar | A mano | Con un orquestador | Automático |
+| Costo típico | Mantener el servidor | Aprender y orquestar | Arranque en frío y proveedor |
+
+## En el código
+
+El contenedor de la API de Pedidos:
+
+```dockerfile title="api/Dockerfile"
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build
+CMD ["node", "dist/servidor.js"]
+```
+
+El mismo código de las capas, sin cambiar nada, podría ir en una función serverless; solo cambiaría el archivo de entrada que recibe la petición.
+
+<EnElFrontend>
+  La app del cliente, una vez compilada, son archivos estáticos (HTML, JavaScript y CSS). Se publica en un servicio de archivos estáticos con red de distribución (CDN), como Cloudflare Pages, donde vive también esta web. Es la forma más barata y simple de desplegar un frontend.
+</EnElFrontend>
+
+<Ojo>
+  - **Un contenedor no ordena el código.** Una bola de barro en un contenedor sigue siendo una bola de barro.
+  - **No necesitas Kubernetes para tres contenedores.** Docker Compose o un servicio administrado alcanzan durante mucho tiempo.
+  - **Serverless no es gratis a gran escala.** Con tráfico constante y alto, puede salir más caro que un servidor.
+</Ojo>
+
+<Resumen>
+  - Un **contenedor** empaqueta el programa con todo lo que necesita y corre igual en todas partes.
+  - **Serverless** ejecuta funciones bajo demanda y cobra por uso; paga con el arranque en frío y la dependencia del proveedor.
+  - Los dos son **formas de desplegar**, no arquitecturas.
+  - En esta web, todos los proyectos se levantan con **Docker Compose**.
+</Resumen>

@@ -1,0 +1,95 @@
+---
+minutos: 8
+resumen: "El modelo C4 dibuja un sistema en cuatro niveles de zoom, como un mapa: contexto, contenedores, componentes y código. Qué muestra cada nivel, para quién es y por qué casi nunca hace falta el cuarto."
+autoria: brown-c4
+preguntas:
+  - pregunta: En C4, ¿qué es un contenedor?
+    opciones:
+      - texto: Un contenedor de Docker, siempre.
+      - texto: Algo que se ejecuta o guarda datos por separado, como una aplicación web, una API o una base de datos.
+        bien: true
+      - texto: Una carpeta del código.
+    explica: El nombre se eligió antes de que Docker fuera popular. Puede coincidir con un contenedor de Docker, pero no tiene por qué.
+  - pregunta: La dueña de la plataforma quiere entender con qué otros sistemas se conecta. ¿Qué nivel le muestras?
+    opciones:
+      - texto: Contexto.
+        bien: true
+      - texto: Componentes.
+      - texto: Código.
+    explica: El diagrama de contexto muestra el sistema como una caja, sus usuarios y los sistemas externos. No hace falta saber programar para leerlo.
+  - pregunta: ¿Por qué casi nunca se dibuja el nivel 4, el de código?
+    opciones:
+      - texto: Porque está prohibido.
+      - texto: Porque el código cambia muy seguido y el propio código, o el editor, ya lo muestra mejor.
+        bien: true
+      - texto: Porque C4 no lo incluye.
+    explica: Un diagrama de clases hecho a mano queda viejo en una semana. Si hace falta, se genera desde el código.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En la lección anterior viste por qué fallan los diagramas improvisados. La solución no es dibujar más, sino ponerse de acuerdo en **qué se dibuja a cada nivel** y **cómo**. Cuando cada equipo inventa su notación, cada diagrama hay que aprenderlo de nuevo.
+
+## La idea
+
+Simon Brown creó el **modelo C4** para resolver esto con una idea sencilla: dibujar el sistema **como un mapa con zoom**. Primero el país, después la ciudad, después el barrio. Cada nivel tiene su propio diagrama, con su propio público.
+
+### Los cuatro niveles
+
+| Nivel | Qué muestra | Para quién | En la plataforma |
+| --- | --- | --- | --- |
+| **1. Contexto** | El sistema como una sola caja, las personas que lo usan y los sistemas externos | Todos, incluido el negocio | Cliente, restaurante, repartidor, plataforma, proveedor de pagos, servicio de SMS |
+| **2. Contenedores** | Las piezas que se ejecutan o guardan datos por separado | Desarrollo y operación | App web, API de Pedidos, PostgreSQL |
+| **3. Componentes** | Las partes principales dentro de un contenedor | Desarrollo | Presentación, negocio y datos dentro de la API |
+| **4. Código** | Clases, funciones, tablas | Quien toca ese código | `Pedido`, `RepositorioDePedidos` |
+
+### Palabras que conviene aclarar
+
+- **Contenedor**, en C4, es «algo que se ejecuta o guarda datos por separado»: una app web, una API, una base de datos, una app de móvil. El nombre es anterior a Docker; a veces coinciden, pero no siempre.
+- **Componente** es un grupo de código con una responsabilidad, **dentro** de un contenedor. No se despliega solo.
+
+### Las reglas que lo hacen funcionar
+
+- **Un nivel por diagrama.** Nada de mezclar el sistema completo con una tabla.
+- **Cada caja dice qué es**: nombre, tipo y una línea de qué hace.
+- **Cada flecha tiene texto** y, en los niveles 2 y 3, la tecnología («HTTPS, JSON»).
+- **Título y leyenda** en cada dibujo.
+
+### Casi siempre alcanza con dos
+
+En la práctica, el **contexto** y los **contenedores** cubren la mayoría de las conversaciones. Los componentes se dibujan cuando hay que discutir cómo se organiza un contenedor por dentro, que es justo lo que hacen las arquitecturas de esta web. El código casi nunca se dibuja a mano: cambia demasiado y el editor ya lo muestra.
+
+## En el código
+
+El nivel 1 del sistema de pedidos, descrito en texto:
+
+```text title="Nivel 1 · Contexto: plataforma de pedidos"
+[Persona] Cliente          ── «Pide comida y paga usando» ──►  [Sistema] Plataforma de pedidos
+[Persona] Restaurante      ── «Recibe y prepara pedidos en» ──► [Sistema] Plataforma de pedidos
+[Persona] Repartidor       ── «Ve los pedidos que debe llevar en» ──► [Sistema] Plataforma de pedidos
+[Sistema] Plataforma       ── «Cobra con tarjeta usando» ──►   [Sistema externo] Proveedor de pagos
+[Sistema] Plataforma       ── «Envía avisos por» ──►           [Sistema externo] Servicio de SMS
+```
+
+En la próxima lección verás los niveles 1 a 3 dibujados, con la notación que usa toda esta web.
+
+<EnElFrontend>
+  La app del cliente es un contenedor del nivel 2 («Aplicación web, React»). Si hace falta discutir cómo se organiza por dentro, se dibuja su nivel 3, con sus componentes: pantallas, servicios y acceso a la API.
+</EnElFrontend>
+
+<Ojo>
+  - **C4 no es una notación de formas**: no obliga a usar cuadrados ni colores concretos. Obliga a ser claro sobre qué es cada cosa.
+  - **No confundas contenedor con contenedor de Docker.**
+  - **No dibujes los cuatro niveles por obligación.** Dibuja los que ayuden a la conversación que tienes.
+</Ojo>
+
+<Resumen>
+  - **C4** dibuja el sistema en cuatro niveles de zoom: **contexto, contenedores, componentes y código**.
+  - Cada nivel tiene su público: el contexto es para todos; el código, para quien lo toca.
+  - Un **contenedor** es algo que se ejecuta o guarda datos por separado.
+  - Casi siempre alcanza con los niveles 1 y 2, y el 3 para discutir la arquitectura por dentro.
+</Resumen>

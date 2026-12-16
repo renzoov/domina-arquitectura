@@ -1,0 +1,113 @@
+---
+minutos: 8
+resumen: "Cuántos módulos dependen de uno (aferente) y de cuántos depende él (eferente). Con esos dos números se calcula su inestabilidad, y se entiende por qué lo que muchos usan tiene que cambiar poco."
+autoria: martin-estabilidad
+preguntas:
+  - pregunta: Del módulo de Pedidos dependen Cocina, Reparto, Notificaciones y Reportes, y Pedidos no depende de nadie. ¿Cómo es?
+    opciones:
+      - texto: Muy inestable (I = 1).
+      - texto: Muy estable (I = 0), y por eso le cuesta cambiar.
+        bien: true
+      - texto: Ni estable ni inestable.
+    explica: Ca = 4, Ce = 0, así que I = 0 / (0 + 4) = 0. Cualquier cambio en Pedidos puede afectar a cuatro módulos.
+  - pregunta: ¿Qué es el acoplamiento eferente (Ce) de un módulo?
+    opciones:
+      - texto: Cuántos módulos dependen de él.
+      - texto: De cuántos módulos depende él.
+        bien: true
+      - texto: Cuántas funciones exporta.
+    explica: "Eferente es «hacia afuera»: las dependencias que salen del módulo. Aferente es «hacia adentro»: las que llegan."
+  - pregunta: ¿Por qué conviene que un módulo inestable (I cercano a 1) dependa de módulos estables, y no al revés?
+    opciones:
+      - texto: Porque así lo que cambia seguido no arrastra a lo que muchos usan.
+        bien: true
+      - texto: Porque los módulos estables son más rápidos.
+      - texto: Porque los inestables no se pueden probar.
+    explica: Si algo que muchos usan dependiera de algo que cambia cada semana, cada semana se rompería media aplicación.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Alguien hace un cambio chiquito en el tipo `Pedido`: agrega un campo obligatorio. Al compilar, fallan Cocina, Reparto, Notificaciones, Reportes y las pruebas de Pagos. Un cambio de una línea en un lugar se vuelve un día de arreglos en cinco.
+
+Otro día, alguien reescribe por completo el módulo que genera el PDF del reporte semanal. No se rompe nada más.
+
+¿Por qué un cambio chico rompe tanto y uno grande no rompe nada? Por **quién depende de quién**.
+
+## La idea
+
+Robert C. Martin propuso dos números para cada módulo:
+
+- **Acoplamiento aferente (Ca):** cuántos módulos **dependen de él**. Las flechas que **llegan**.
+- **Acoplamiento eferente (Ce):** de cuántos módulos **depende él**. Las flechas que **salen**.
+
+Con ellos se calcula la **inestabilidad**:
+
+> I = Ce / (Ce + Ca)
+
+Va de 0 a 1:
+
+- **I = 0, estable:** muchos dependen de él y él no depende de nadie. Le cuesta cambiar, porque cada cambio afecta a otros. Es el tipo `Pedido`.
+- **I = 1, inestable:** depende de otros y nadie depende de él. Cambiarlo es barato, porque no rompe a nadie. Es el reporte en PDF.
+
+«Inestable» no es un insulto: solo quiere decir «fácil de cambiar sin consecuencias».
+
+### En la plataforma
+
+| Módulo | Ca (llegan) | Ce (salen) | I |
+| --- | --- | --- | --- |
+| Tipos de Pedido | 5 | 0 | 0 |
+| Reglas de Pedidos | 2 | 1 | 0,33 |
+| *Endpoints* de Pedidos | 0 | 2 | 1 |
+| Reporte en PDF | 0 | 3 | 1 |
+
+### La regla de las dependencias estables
+
+De los números sale una regla:
+
+> Las dependencias apuntan hacia lo más estable.
+
+Es decir, lo que cambia seguido (los *endpoints*, los reportes) depende de lo que cambia poco (los tipos y las reglas del negocio), y nunca al revés. Si las reglas de Pedidos dependieran del reporte en PDF, cada cambio en el reporte podría romper las reglas.
+
+Y una consecuencia incómoda: **lo estable tiene que estar bien pensado**, porque cambiarlo será caro. Por eso las arquitecturas de la escalera ponen en el centro, lo más estable, **las reglas del negocio**, y en los bordes lo que cambia: la web, la base de datos, los *frameworks*.
+
+## En el código
+
+No hace falta contar a mano. dependency-cruiser puede calcular estas métricas para cada carpeta:
+
+```bash title="Terminal"
+npx depcruise src --include-only "^src" --output-type metrics
+```
+
+Una salida resumida:
+
+```text title="Salida"
+name                     Ca  Ce  I
+src/pedidos/tipos         5   0  0.00
+src/pedidos/reglas        2   1  0.33
+src/pedidos/endpoints     0   2  1.00
+src/reportes/pdf          0   3  1.00
+```
+
+Si un día ves que `pedidos/reglas` subió a 0,9, algo empezó a depender de cosas que cambian: vale la pena mirarlo.
+
+<EnElFrontend>
+  En la app del cliente, los componentes de pantalla (la página del carrito, la del pedido) suelen ser inestables, y está bien. Los tipos compartidos con la API y los componentes base (botones, campos) son estables: muchos dependen de ellos, así que cambiarlos se piensa dos veces.
+</EnElFrontend>
+
+<Ojo>
+  - **Inestable no es malo.** Un sistema necesita partes fáciles de cambiar; el problema es cuando lo estable depende de ellas.
+  - **Los números orientan, no deciden.** Úsalos para encontrar sorpresas, no como nota.
+  - **Lo más estable debería ser lo que menos cambia en el negocio**, no lo que más se usa por accidente (como un `utils.ts` del que todos dependen).
+</Ojo>
+
+<Resumen>
+  - **Aferente (Ca):** cuántos dependen de un módulo. **Eferente (Ce):** de cuántos depende él.
+  - **Inestabilidad:** I = Ce / (Ce + Ca), de 0 (estable) a 1 (inestable).
+  - **Las dependencias apuntan hacia lo más estable.**
+  - Por eso las reglas del negocio, que cambian poco, van en el centro de las arquitecturas.
+</Resumen>

@@ -1,0 +1,105 @@
+---
+minutos: 9
+resumen: "Ocho atributos de calidad que vas a usar en toda la web, cada uno con una pregunta concreta sobre el sistema de pedidos: mantenibilidad, testabilidad, escalabilidad, rendimiento, disponibilidad, seguridad, costo y desplegabilidad."
+preguntas:
+  - pregunta: A la hora del almuerzo, la plataforma necesita atender diez veces más pedidos que a las cuatro de la tarde. ¿Qué atributo está en juego?
+    opciones:
+      - texto: Mantenibilidad.
+      - texto: Escalabilidad.
+        bien: true
+      - texto: Testabilidad.
+    explica: La escalabilidad es la capacidad de aguantar más carga agregando recursos. El rendimiento mide qué tan rápido responde una petición; la escalabilidad, qué pasa cuando llegan muchas.
+  - pregunta: ¿Cuál es la diferencia entre rendimiento y escalabilidad?
+    opciones:
+      - texto: Son lo mismo con distinto nombre.
+      - texto: El rendimiento es qué tan rápido responde una petición; la escalabilidad, si puede seguir respondiendo bien cuando crece la carga.
+        bien: true
+      - texto: El rendimiento es del frontend y la escalabilidad del backend.
+    explica: Un sistema puede responder en 50 ms con un usuario y caerse con mil. Es rápido, pero no escala.
+  - pregunta: Para probar la regla «no se aceptan pedidos fuera de horario» hay que levantar la base de datos y el servidor web. ¿Qué atributo está flojo?
+    opciones:
+      - texto: La testabilidad.
+        bien: true
+      - texto: La disponibilidad.
+      - texto: La seguridad.
+    explica: Si una regla del negocio no se puede probar sola, en milisegundos, el sistema es poco testable. Varias arquitecturas de la escalera nacen para arreglar justo eso.
+  - pregunta: ¿Qué mide la desplegabilidad?
+    opciones:
+      - texto: Cuántos servidores tiene el sistema.
+      - texto: Qué tan fácil, seguido y seguro es poner en producción una versión nueva.
+        bien: true
+      - texto: Cuántos usuarios descargaron la app.
+    explica: Un sistema que solo se puede desplegar un domingo a las 3 de la mañana, con todo el equipo despierto, tiene mala desplegabilidad.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+«Queremos que sea rápido, que escale, que sea seguro y fácil de mantener». Eso se escucha en casi todas las reuniones de inicio de proyecto. Suena bien y no sirve para nada: cada persona entiende algo distinto por «rápido» y por «fácil de mantener».
+
+Para discutir atributos de calidad hace falta un **vocabulario común**, con palabras que signifiquen lo mismo para todos.
+
+## La idea
+
+Hay listas con decenas de atributos. Estos ocho son los que más vas a usar en esta web, porque son los que más cambian de una arquitectura a otra. Para cada uno, la pregunta que lo vuelve concreto en el sistema de pedidos:
+
+| Atributo | Qué significa | La pregunta en el sistema de pedidos |
+| --- | --- | --- |
+| **Mantenibilidad** | Qué tan fácil es entender y cambiar el código | ¿Cuánto tardo en agregar un tipo de cupón nuevo? |
+| **Testabilidad** | Qué tan fácil es probarlo, y qué tan rápido | ¿Puedo probar la regla del mínimo de compra sin base de datos? |
+| **Escalabilidad** | Si aguanta más carga cuando se le dan más recursos | ¿Qué pasa a la hora del almuerzo, con diez veces más pedidos? |
+| **Rendimiento** | Qué tan rápido responde una petición | ¿Cuánto tarda en confirmar un pedido? |
+| **Disponibilidad** | Qué parte del tiempo está funcionando | ¿Se puede pedir si se cae un servidor o la base de datos? |
+| **Seguridad** | Que solo pase lo que tiene que pasar, solo a quien corresponde | ¿Puede un cliente ver o cancelar el pedido de otro? |
+| **Costo** | Cuánto cuesta construirlo y tenerlo encendido | ¿Cuánto pago al mes de servidores con 200 pedidos al día? |
+| **Desplegabilidad** | Qué tan fácil, seguido y seguro es publicar una versión nueva | ¿Puedo publicar un arreglo un martes a mediodía sin miedo? |
+
+### Parejas que se confunden
+
+- **Rendimiento y escalabilidad.** El rendimiento es la velocidad de **una** petición. La escalabilidad es lo que pasa cuando llegan **muchas**. Un sistema puede responder en 50 ms con un cliente y caerse con mil.
+- **Disponibilidad y fiabilidad.** Disponible es que responda; fiable es que responda **bien**. Un sistema que responde siempre pero a veces cobra dos veces está disponible y no es fiable.
+- **Mantenibilidad y testabilidad.** Van muy juntas: lo que es fácil de probar suele ser fácil de cambiar, porque las pruebas te avisan si rompiste algo.
+
+### Los que vas a ver mejorar en la escalera
+
+Cada arquitectura de esta web promete mejorar algunos atributos y paga con otros. N-capas es simple y barata; Clean y Hexagonal suben la testabilidad y la mantenibilidad; el monolito modular ordena para crecer; microservicios suben la escalabilidad independiente y la desplegabilidad de cada parte, y pagan en costo y complejidad. Con este catálogo podrás leer cada tema con la pregunta correcta: **¿qué atributo mejora y cuál empeora?**
+
+## En el código
+
+La testabilidad se nota enseguida en el código. Compara dos maneras de escribir la regla del mínimo de compra:
+
+```ts title="Difícil de probar: la regla está pegada a la base de datos"
+async function realizarPedido(datos: DatosPedido) {
+  const restaurante = await db.query.restaurantes.findFirst({ where: eq(restaurantes.id, datos.restauranteId) });
+  if (datos.total < restaurante.minimoDeCompra) throw new Error('No llega al mínimo');
+  // …
+}
+```
+
+```ts title="Fácil de probar: la regla es una función pura"
+export function llegaAlMinimo(total: number, minimoDeCompra: number): boolean {
+  return total >= minimoDeCompra;
+}
+```
+
+La segunda se prueba con una línea y sin levantar nada. Ese tipo de diferencia es la que vas a buscar en cada arquitectura.
+
+<EnElFrontend>
+  En el frontend aparecen dos atributos más que conviene sumar al catálogo: la **accesibilidad** (que se pueda usar con teclado, lector de pantalla o letra grande) y el **rendimiento percibido** (cuánto tarda en *parecer* lista, aunque siga cargando por detrás).
+</EnElFrontend>
+
+<Ojo>
+  - **No hace falta medir los ocho siempre.** En cada sistema, dos o tres importan de verdad; el resto alcanza con no descuidarlo.
+  - **«Escalable» no es un adjetivo de marketing.** Siempre hay que preguntar: ¿escalable hasta cuánto, y con qué costo?
+  - **La seguridad no es un atributo que se agrega al final.** Quién puede ver qué pedido se decide en el diseño.
+</Ojo>
+
+<Resumen>
+  - Ocho atributos para toda la web: **mantenibilidad, testabilidad, escalabilidad, rendimiento, disponibilidad, seguridad, costo y desplegabilidad**.
+  - Cada uno se vuelve útil cuando se convierte en una **pregunta concreta** sobre el sistema.
+  - Rendimiento es la velocidad de una petición; escalabilidad, lo que pasa cuando llegan muchas.
+  - Cada arquitectura de la escalera mejora unos atributos y paga con otros.
+</Resumen>

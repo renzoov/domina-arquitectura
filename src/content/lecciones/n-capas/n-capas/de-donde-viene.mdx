@@ -1,0 +1,98 @@
+---
+minutos: 7
+resumen: "De dónde salen las capas: las aplicaciones de escritorio que mezclaban todo en la pantalla, el paso a cliente-servidor y la arquitectura en tres capas. Y el antipatrón que vino a corregir, la «UI inteligente»."
+autoria: n-capas-sin-autor
+preguntas:
+  - pregunta: ¿Qué es el antipatrón de la «UI inteligente»?
+    opciones:
+      - texto: Una interfaz con inteligencia artificial.
+      - texto: Poner las reglas del negocio y el acceso a datos dentro del código de la pantalla.
+        bien: true
+      - texto: Una interfaz que se adapta al tamaño del teléfono.
+    explica: Cada botón contiene su regla y su consulta. Funciona al principio, pero las reglas se repiten en cada pantalla y no se pueden reusar ni probar solas.
+  - pregunta: ¿Quién inventó la arquitectura en capas?
+    opciones:
+      - texto: Robert C. Martin.
+      - texto: No tiene un creador claro; se fue extendiendo con las aplicaciones cliente-servidor.
+        bien: true
+      - texto: Eric Evans.
+    explica: Muchas empresas y libros la usaron y la describieron a la vez. Por eso la franja de esta lección no nombra a nadie.
+  - pregunta: ¿Qué problema principal resolvía separar en capas?
+    opciones:
+      - texto: Que la misma regla del negocio no tuviera que repetirse en cada pantalla, y que se pudiera cambiar la pantalla sin tocar las reglas.
+        bien: true
+      - texto: Que el programa fuera más rápido.
+      - texto: Que hiciera falta menos gente.
+    explica: Separar responsabilidades permite reusar las reglas desde varias pantallas y cambiar cada parte por su lado.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Imagina la primera versión de la plataforma hecha como se hacían muchos programas de escritorio en los 90: una ventana con un botón «Hacer pedido». Al tocarlo, el código del botón revisa si el restaurante está abierto, calcula el total, aplica el mínimo de compra, escribe en la base de datos y muestra un mensaje. Todo en el mismo lugar.
+
+Después llega una segunda pantalla, la del teléfono del local, que también hace pedidos. El código del botón se copia. Luego cambia la regla del mínimo de compra, y hay que encontrar y cambiar todas las copias. Una queda sin cambiar.
+
+## La idea
+
+Ese estilo tiene nombre: la **UI inteligente** (*smart UI*). La pantalla lo sabe todo: cómo se ve, qué reglas aplica y cómo guardar los datos. Es rápido para empezar y se vuelve inmanejable cuando el sistema crece. Eric Evans lo describió en 2003 como un antipatrón, justamente para contrastarlo con lo que él proponía.
+
+### De la pantalla al servidor
+
+Las capas aparecieron de a poco, empujadas por la tecnología:
+
+1. **Todo en una máquina:** la pantalla, las reglas y los datos en el mismo programa.
+2. **Cliente-servidor (dos *tiers*):** la base de datos pasa a un servidor compartido; la pantalla y las reglas siguen juntas en cada computadora. Cambiar una regla obliga a reinstalar el programa en todas.
+3. **Tres *tiers*:** las reglas se mueven a un servidor de aplicación en el medio. La pantalla solo muestra, el servidor del medio decide y la base de datos guarda. Una regla cambia en un solo lugar.
+
+Con la web, la pantalla pasó al navegador y el modelo de tres partes se volvió el estándar. De ahí salieron las **capas lógicas** que usan casi todos los sistemas de empresa: presentación, negocio y datos.
+
+### Sin un inventor
+
+Nadie inventó las capas en un artículo o un libro. Las usaron y describieron muchos fabricantes, libros y equipos a la vez, durante los años 90. Por eso la franja de esta lección **no nombra a nadie**: sería inventar.
+
+### Lo que ganó
+
+- **Las reglas viven en un solo lugar**, y cualquier pantalla las usa.
+- **Cada parte cambia por su lado**: se puede rediseñar la pantalla sin tocar las reglas.
+- **Cada capa tiene una responsabilidad** que cualquiera entiende.
+
+Por eso N-capas sigue siendo, décadas después, la arquitectura más usada y el primer paso de esta escalera.
+
+## En el código
+
+La UI inteligente, en un *endpoint* moderno (sigue existiendo, solo cambió de forma):
+
+```ts title="Todo en el manejador: la UI inteligente de hoy"
+app.post('/pedidos', async (req, res) => {
+  const r = await db.query.restaurantes.findFirst({ where: eq(restaurantes.id, req.body.restauranteId) });
+  const hora = new Date().getHours();
+  if (hora < r.abre || hora >= r.cierra) return res.status(400).send('Cerrado');
+  const total = req.body.lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
+  if (total < r.minimoDeCompra) return res.status(400).send('No llega al mínimo');
+  const [p] = await db.insert(pedidos).values({ ...req.body, total }).returning();
+  res.status(201).json(p);
+});
+```
+
+Funciona. Pero si mañana los pedidos también llegan por teléfono, todas esas reglas habrá que copiarlas. En las próximas lecciones las vas a separar en capas.
+
+<EnElFrontend>
+  En React, la UI inteligente es el componente que hace el `fetch`, calcula precios, valida reglas y dibuja, todo junto. En la última lección de esta sección verás cómo se separa en capas.
+</EnElFrontend>
+
+<Ojo>
+  - **La UI inteligente no es siempre un error.** Para un prototipo o una herramienta interna de una sola pantalla, puede ser lo correcto.
+  - **No confundas *tiers* con capas.** Las capas lógicas pueden correr todas en un solo programa.
+  - **Moverse a la web no eliminó el antipatrón**: hoy aparece en manejadores de rutas y en componentes enormes.
+</Ojo>
+
+<Resumen>
+  - La **UI inteligente** pone reglas y datos dentro de la pantalla; es rápida al principio e inmanejable después.
+  - Las capas nacieron con **cliente-servidor** y la arquitectura en **tres *tiers***.
+  - **No tienen un creador claro**: se difundieron en los años 90, en muchas empresas a la vez.
+  - Ganaron porque ponen cada regla **en un solo lugar** y dejan cambiar cada parte por su lado.
+</Resumen>

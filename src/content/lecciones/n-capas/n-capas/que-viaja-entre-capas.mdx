@@ -1,0 +1,127 @@
+---
+minutos: 8
+resumen: "Qué objetos cruzan de una capa a otra: entidades, DTOs y filas de la base de datos. Por qué conviene no usar el mismo objeto para todo, y qué es un modelo anémico."
+autoria: fowler-anemico
+preguntas:
+  - pregunta: ¿Qué es un DTO?
+    opciones:
+      - texto: Un objeto con reglas del negocio.
+      - texto: Un objeto simple, solo con datos, hecho para llevar información a través de un límite (por ejemplo, la respuesta JSON).
+        bien: true
+      - texto: Una tabla de la base de datos.
+    explica: DTO quiere decir *Data Transfer Object*. Su trabajo es transportar datos con la forma que necesita quien los recibe.
+  - pregunta: La API devuelve directamente la fila de la tabla pedidos, con columnas internas como costo_interno. ¿Qué problema hay?
+    opciones:
+      - texto: Ninguno, es más simple.
+      - texto: Se expone información interna, y cualquier cambio en la tabla cambia la respuesta de la API y rompe a la app.
+        bien: true
+      - texto: Que la API es más lenta.
+    explica: La forma de la tabla y la forma de la respuesta cambian por razones distintas. Separarlas con un DTO evita que un cambio en una rompa la otra.
+  - pregunta: ¿Qué es un modelo anémico?
+    opciones:
+      - texto: Clases del dominio que solo guardan datos, mientras todas las reglas viven en otro lado, en servicios.
+        bien: true
+      - texto: Una base de datos con pocas tablas.
+      - texto: Un modelo con muchas pruebas.
+    explica: Fowler lo llamó así porque a esas clases les falta lo vital, el comportamiento. En N-capas es muy común y no siempre es un error.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Para ir rápido, el equipo usa **el mismo objeto en todas partes**: la fila de la tabla `pedidos`, tal como la devuelve Drizzle, viaja hasta el negocio y de ahí sale como respuesta JSON.
+
+Un día alguien agrega a la tabla la columna `comision_plataforma`, para los reportes internos. Sin que nadie lo decida, la API empieza a mostrar a cada cliente cuánto cobra la plataforma al restaurante. Y cuando renombran `creado_en` a `fecha_creacion`, la app del cliente deja de mostrar la fecha.
+
+## La idea
+
+Entre las capas viajan objetos. Conviene distinguir tres tipos, porque **cambian por razones distintas**:
+
+| Tipo | Qué es | Dónde vive | Cambia cuando… |
+| --- | --- | --- | --- |
+| **Fila** (modelo de persistencia) | La forma de la tabla | Capa de datos | Cambia la base de datos |
+| **Entidad** (modelo del dominio) | El pedido como lo entiende el negocio | Capa de negocio | Cambian las reglas |
+| **DTO** (*Data Transfer Object*) | Los datos con la forma que necesita quien los recibe | Presentación | Cambia el contrato de la API |
+
+Si los tres son el mismo objeto, un cambio en cualquiera rompe a los otros dos. Es lo que pasó con la columna nueva.
+
+### Los traductores
+
+Separar los tipos obliga a **traducir** en cada frontera:
+
+- La capa de datos convierte **fila → entidad** al leer y **entidad → fila** al guardar.
+- La presentación convierte **entidad → DTO** al responder y **JSON → datos de entrada** al recibir.
+
+Es código aburrido, pero es el que protege a cada capa de los cambios de las otras.
+
+### ¿Siempre tres?
+
+No. En un sistema chico, la entidad y la fila pueden coincidir por un tiempo. Lo que **no** conviene nunca es devolver la fila directamente en la API: el contrato con la app tiene que ser una decisión, no un efecto secundario de la tabla.
+
+### El modelo anémico
+
+En N-capas, la entidad suele ser **solo datos**: un `Pedido` con campos y sin métodos. Todas las reglas viven en los servicios del negocio (`realizarPedido`, `cancelarPedido`). Martin Fowler llamó a esto **modelo de dominio anémico**: a las clases les falta lo vital, el comportamiento.
+
+Fowler lo describe como un antipatrón cuando se pretende tener un modelo de dominio. Pero en N-capas con pocas reglas es lo más común y funciona bien. El problema aparece cuando las reglas crecen y se reparten entre muchos servicios: lo verás en la sección 8, y en DDD verás la alternativa.
+
+## En el código
+
+Los tres tipos del pedido:
+
+```ts title="datos/esquema.ts (fila)"
+export const pedidos = pgTable('pedidos', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  clienteId: uuid('cliente_id').notNull(),
+  restauranteId: uuid('restaurante_id').notNull(),
+  estado: text('estado').notNull(),
+  total: integer('total').notNull(),                 // en centavos
+  comisionPlataforma: integer('comision_plataforma'),  // interno: nunca sale de la API
+  creadoEn: timestamp('creado_en').defaultNow().notNull(),
+});
+```
+
+```ts title="negocio/tipos.ts (entidad, anémica)"
+export interface Pedido {
+  id: string;
+  clienteId: string;
+  restauranteId: string;
+  estado: 'pendiente' | 'en_cocina' | 'listo' | 'entregado' | 'cancelado';
+  lineas: LineaDePedido[];
+  total: number;
+  creadoEn: Date;
+}
+```
+
+```ts title="presentacion/pedidos.dto.ts (DTO de respuesta)"
+export function aPedidoDto(p: Pedido) {
+  return {
+    id: p.id,
+    estado: p.estado,
+    total: p.total / 100,               // la app recibe pesos, no centavos
+    creadoEn: p.creadoEn.toISOString(),
+    lineas: p.lineas.map((l) => ({ plato: l.nombre, cantidad: l.cantidad })),
+  };
+}
+```
+
+La comisión ni siquiera llega a la entidad; renombrar una columna solo toca la capa de datos.
+
+<EnElFrontend>
+  En la app del cliente, el DTO que llega de la API también conviene traducirlo a un tipo propio de la app (por ejemplo, convertir la fecha de texto a `Date`). Así, si la API cambia, se arregla en la capa de acceso a la API y no en cada pantalla.
+</EnElFrontend>
+
+<Ojo>
+  - **Nunca devuelvas filas de la base directamente en la API.** El contrato público debe ser una decisión.
+  - **Traducir no es duplicar lógica.** Las funciones de traducción solo copian y renombran; las reglas siguen en un solo lugar.
+  - **Anémico no es sinónimo de malo.** Con pocas reglas, es simple y suficiente; se vuelve un problema cuando las reglas crecen.
+</Ojo>
+
+<Resumen>
+  - Entre capas viajan **filas** (datos), **entidades** (negocio) y **DTOs** (presentación).
+  - Cambian por razones distintas; **usar el mismo objeto para todo** une esos cambios.
+  - Cada frontera **traduce** de un tipo a otro.
+  - Un **modelo anémico** tiene entidades sin comportamiento; es típico de N-capas.
+</Resumen>

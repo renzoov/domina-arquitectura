@@ -1,0 +1,110 @@
+---
+minutos: 7
+resumen: "Cuando el diseño empieza por las tablas, el negocio termina hablando el idioma de la base de datos: estados como números, reglas repartidas en consultas y cambios del negocio que se vuelven migraciones. Por qué N-capas empuja hacia ahí."
+preguntas:
+  - pregunta: ¿Qué es el diseño guiado por la base de datos?
+    opciones:
+      - texto: Diseñar primero las tablas y dejar que el resto del sistema se acomode a ellas.
+        bien: true
+      - texto: Usar PostgreSQL en vez de otra base.
+      - texto: Escribir pruebas contra la base de datos.
+    explica: El modelo del negocio queda definido por la forma de las tablas, y no al revés.
+  - pregunta: ¿Por qué N-capas empuja hacia este tipo de diseño?
+    opciones:
+      - texto: Porque la capa de datos está abajo y se construye primero; el negocio depende de ella y se adapta a su forma.
+        bien: true
+      - texto: Porque N-capas no permite usar tipos en TypeScript.
+      - texto: Porque N-capas prohíbe las migraciones.
+    explica: Lo que está abajo y de lo que todos dependen marca la forma del resto. En N-capas, eso es la base de datos.
+  - pregunta: ¿Qué señal indica diseño guiado por la base de datos?
+    opciones:
+      - texto: Para entender una regla del negocio hay que leer una consulta SQL.
+        bien: true
+      - texto: El sistema tiene pruebas de integración.
+      - texto: La API devuelve JSON.
+    explica: Las reglas deberían leerse en el idioma del negocio. Si viven en consultas, el negocio se volvió un detalle de la base.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Un año después, la plataforma creció. Llegaron los cupones, las promociones por horario y los pedidos programados. Pides a alguien del equipo que te explique cuándo un cupón se puede usar, y te muestra una consulta de 40 líneas con tres `join` y un `case when`. La regla del negocio existe, pero está escrita en SQL.
+
+Y cuando el negocio pide «un cupón que valga solo para el primer pedido del cliente», la primera pregunta del equipo es: «¿qué columna agregamos?».
+
+## La idea
+
+El **diseño guiado por la base de datos** pasa cuando **las tablas se diseñan primero** y todo lo demás se acomoda a ellas. El negocio termina hablando el idioma de la base:
+
+- Los estados se guardan como **números o letras** (`estado = 3`), y ese código se filtra hasta las reglas.
+- Las entidades son **copias de las filas**: un campo por columna, sin comportamiento.
+- Las reglas viven en **consultas**: «un pedido se puede cancelar» es un `where estado = 'pendiente'` repetido en varios lugares.
+- Cada cambio del negocio empieza por una **migración**.
+
+### Por qué N-capas empuja hacia ahí
+
+No es mala suerte. Es la dirección de las flechas:
+
+1. La capa de datos está **abajo**, y todo depende de ella.
+2. Se construye **primero** (lo hiciste así en la sección 7).
+3. El negocio la **importa**, y por eso usa sus tipos y su forma.
+
+En la sección 3 viste que lo que está abajo y es muy usado se vuelve estable y difícil de cambiar, y marca la forma de lo que tiene encima. En N-capas, **la base de datos tiene ese lugar**. Lo natural es que el negocio se le parezca.
+
+### Por qué duele
+
+- Las reglas son **difíciles de encontrar**: están en consultas, repetidas.
+- Son **difíciles de probar**: hace falta una base de datos para comprobar una regla.
+- El negocio queda **atado a la base**: cambiar de motor o de esquema arrastra las reglas.
+- La conversación con el negocio se traduce dos veces: de «cupón de primer pedido» a columnas, y de vuelta.
+
+### Lo que viene
+
+Clean, Hexagonal y DDD empiezan por el otro lado: **primero el modelo del negocio**, y la base de datos se acomoda a él. La base pasa de ser el cimiento a ser un detalle que se enchufa.
+
+## En el código
+
+La regla del cupón, escondida en una consulta:
+
+```ts title="La regla vive en el SQL"
+const cuponValido = await db.execute(sql`
+  select c.* from cupones c
+  left join usos_de_cupon u on u.codigo = c.codigo and u.cliente_id = ${clienteId}
+  where c.codigo = ${codigo} and c.activo = 1
+    and now() between c.desde and c.hasta
+    and (c.tipo <> 2 or not exists (select 1 from pedidos where cliente_id = ${clienteId}))
+    and u.codigo is null
+`);
+```
+
+¿Qué es `tipo <> 2`? Es «cupón de primer pedido». Para saberlo, hay que preguntar o buscar en la base.
+
+La misma regla, en el idioma del negocio:
+
+```ts title="La regla vive en el negocio"
+export function puedeUsarse(cupon: Cupon, cliente: HistorialDelCliente, ahora: Date): boolean {
+  if (!cupon.activo || !cupon.vigencia.incluye(ahora)) return false;
+  if (cupon.soloPrimerPedido && cliente.pedidosAnteriores > 0) return false;
+  return !cliente.yaUso(cupon.codigo);
+}
+```
+
+<EnElFrontend>
+  En el frontend aparece la versión espejo: pantallas diseñadas a partir de la forma de la respuesta de la API, con los nombres y los códigos de la base («estado 3»), en lugar de lo que el cliente necesita ver.
+</EnElFrontend>
+
+<Ojo>
+  - **Diseñar bien la base de datos no es el problema.** El problema es que su forma **decida** el modelo del negocio.
+  - **No todo SQL es una regla escondida.** Filtrar y ordenar es trabajo de la base; decidir si un cupón vale, no.
+  - **Para un CRUD simple, guiarse por la base es razonable.** Duele cuando las reglas crecen.
+</Ojo>
+
+<Resumen>
+  - El **diseño guiado por la base de datos** empieza por las tablas y acomoda el negocio a ellas.
+  - Señales: estados como números, reglas en consultas, cambios que empiezan por migraciones.
+  - N-capas empuja hacia ahí porque **todo depende de la capa de datos**.
+  - Clean, Hexagonal y DDD empiezan por el modelo del negocio.
+</Resumen>

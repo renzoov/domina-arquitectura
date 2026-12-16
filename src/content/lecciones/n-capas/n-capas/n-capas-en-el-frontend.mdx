@@ -1,0 +1,126 @@
+---
+minutos: 7
+resumen: "Las mismas capas, del lado de la app del cliente en React: pantallas que solo muestran, servicios con la lógica de la app y una capa de acceso a la API que es la única que hace fetch."
+preguntas:
+  - pregunta: ¿Qué capa de la app del cliente debería hacer el fetch a la API?
+    opciones:
+      - texto: Cada pantalla, cuando lo necesita.
+      - texto: Solo la capa de acceso a la API.
+        bien: true
+      - texto: Los servicios y las pantallas.
+    explica: Si solo una capa conoce la API, cambiar una URL, agregar un encabezado o un reintento se hace en un solo lugar.
+  - pregunta: El total del carrito se calcula en tres componentes distintos. ¿Dónde debería vivir ese cálculo?
+    opciones:
+      - texto: En la capa de servicios de la app, en una función que usan los tres.
+        bien: true
+      - texto: En el componente más grande.
+      - texto: En la API, y la app lo pide cada vez que cambia algo.
+    explica: Es lógica de la app, no de la pantalla. Así se calcula igual en todas partes y se prueba sin dibujar nada.
+  - pregunta: ¿Quién tiene la última palabra sobre la regla «no se aceptan pedidos fuera de horario»?
+    opciones:
+      - texto: La app del cliente.
+      - texto: La API; la app puede avisar antes, pero la decisión final es del servidor.
+        bien: true
+      - texto: Los dos por igual.
+    explica: La app puede mostrar «cerrado» para ayudar, pero el servidor nunca debe confiar en lo que decide el navegador.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La API ya está ordenada en capas, pero la app del cliente no. La pantalla del carrito hace `fetch` a la API, calcula el total, decide si mostrar el botón «Pedir», guarda el carrito en `localStorage` y dibuja todo. La pantalla del pedido hace lo mismo con su propio `fetch`. Cuando la API cambia la URL de `/pedidos` a `/v1/pedidos`, hay que buscar en ocho componentes.
+
+Es la UI inteligente de la primera lección de esta sección, en versión React.
+
+## La idea
+
+Las mismas ideas de las capas sirven en el frontend. La app del cliente se organiza en tres:
+
+### 1. Presentación: pantallas y componentes
+
+Componentes de React que **muestran** y **reciben** lo que hace el usuario.
+
+- **Hacen:** dibujar, manejar el estado de la pantalla (qué pestaña está abierta), llamar a un servicio cuando el usuario toca un botón.
+- **No hacen:** `fetch`, cálculos del negocio ni guardar en `localStorage`.
+
+### 2. Servicios: la lógica de la app
+
+Funciones y *hooks* con lo que la app **sabe hacer**, sin dibujar nada.
+
+- **Hacen:** calcular el total del carrito, decidir si mostrar «Pedir» (hay platos y se llega al mínimo), coordinar «hacer el pedido y vaciar el carrito».
+- **No hacen:** HTML ni `fetch` directo.
+
+### 3. Acceso a la API
+
+Un módulo que es **el único que habla con el servidor**.
+
+- **Hace:** `fetch`, URLs, encabezados, convertir los DTOs que llegan en tipos de la app, transformar los errores HTTP en errores con nombre.
+- **No hace:** decidir nada.
+
+### Quién decide qué
+
+La app puede tener reglas **para ayudar**: mostrar «cerrado» o desactivar «Pedir» si no se llega al mínimo. Pero son **una copia amable**: la decisión final siempre es de la API, porque el navegador está en manos del usuario y se puede manipular. Por eso la regla de verdad vive en la capa de negocio del servidor.
+
+| Capa | En «hacer un pedido» le toca… |
+| --- | --- |
+| Pantalla | Mostrar el carrito y el botón; al tocarlo, llamar a `hacerPedido()` |
+| Servicio | Armar los datos, llamar a la API, vaciar el carrito si salió bien |
+| Acceso a la API | `POST /pedidos` y traducir un 422 en un error `RestauranteCerrado` |
+
+## En el código
+
+```ts title="web/src/api/pedidos.ts (acceso a la API)"
+export async function crearPedido(datos: DatosPedido): Promise<Pedido> {
+  const r = await fetch(`${API_URL}/pedidos`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos),
+  });
+  if (r.status === 422) throw new ErrorDeNegocio((await r.json()).mensaje);
+  if (!r.ok) throw new Error('No se pudo conectar con la plataforma');
+  return aPedido(await r.json());     // DTO → tipo de la app
+}
+```
+
+```ts title="web/src/servicios/carrito.ts (servicio)"
+export async function hacerPedido(carrito: Carrito): Promise<Pedido> {
+  const pedido = await api.crearPedido({ restauranteId: carrito.restauranteId, lineas: carrito.lineas });
+  vaciarCarrito();
+  return pedido;
+}
+```
+
+```tsx title="web/src/pantallas/Carrito.tsx (presentación)"
+export function Carrito() {
+  const { carrito, total, puedePedir } = useCarrito();
+  const [error, setError] = useState<string>();
+  return (
+    <section>
+      {/* … lista de platos … */}
+      <p>Total: {formatearPrecio(total)}</p>
+      <button disabled={!puedePedir} onClick={() => hacerPedido(carrito).catch((e) => setError(e.message))}>
+        Pedir
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
+```
+
+<EnElFrontend>
+  Esta lección es, entera, sobre el frontend: es el recuadro «En el frontend» de toda la sección. En la sección 7 construirás esta app completa, con las cuatro funciones del núcleo de Pedidos.
+</EnElFrontend>
+
+<Ojo>
+  - **Un *hook* que hace `fetch` y calcula reglas mezcla dos capas.** Que el *hook* llame a un servicio y el servicio a la API.
+  - **Las reglas del frontend son una ayuda, no una protección.** La API las vuelve a comprobar siempre.
+  - **No dupliques la lógica entre la app y la API sin necesidad.** Si la regla es compleja, que la app pregunte a la API en lugar de copiarla.
+</Ojo>
+
+<Resumen>
+  - La app del cliente usa tres capas: **pantallas**, **servicios** y **acceso a la API**.
+  - Solo la capa de acceso a la API hace **`fetch`**.
+  - La lógica de la app vive en **servicios**, que se prueban sin dibujar.
+  - Las reglas del negocio en la app son una ayuda; **la API decide**.
+</Resumen>

@@ -1,0 +1,117 @@
+---
+minutos: 9
+resumen: "Probar el sistema en capas con Vitest: las reglas puras se prueban solas y al instante; los servicios necesitan base de datos o simulaciones; la API completa, una prueba de integración. Qué dice esto de N-capas."
+preguntas:
+  - pregunta: ¿Qué parte del sistema en capas es la más fácil de probar?
+    opciones:
+      - texto: Las reglas puras, como estaAbierto o llegaAlMinimo.
+        bien: true
+      - texto: Los servicios como realizarPedido.
+      - texto: Los endpoints.
+    explica: Reciben datos y devuelven un resultado, sin base de datos ni red. Se prueban en milisegundos.
+  - pregunta: Para probar realizarPedido sin base de datos, en N-capas, ¿qué hay que hacer?
+    opciones:
+      - texto: Nada, se prueba solo.
+      - texto: Simular los módulos de la capa de datos que el servicio importa (por ejemplo, con vi.mock).
+        bien: true
+      - texto: Es imposible probarlo.
+    explica: Como el servicio importa la capa de datos directamente, hay que reemplazar esos módulos. Funciona, pero las pruebas quedan atadas a cómo se llaman los archivos.
+  - pregunta: ¿Qué comprueba una prueba de integración de POST /pedidos?
+    opciones:
+      - texto: Que todas las capas funcionan juntas, desde la petición HTTP hasta PostgreSQL.
+        bien: true
+      - texto: Solo la regla del horario.
+      - texto: Que el código está bien formateado.
+    explica: Es la prueba más completa y la más lenta. Conviene tener pocas, para los caminos principales.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El sistema funciona: lo probaste a mano con la app. Pero cada cambio obliga a repetir esa prueba, y a mano siempre se olvida un caso: ¿qué pasaba si el restaurante cerraba justo a esa hora? ¿Y si el pedido era de otro cliente? Hacen falta pruebas automáticas. Al escribirlas vas a descubrir algo sobre N-capas: **no todo es igual de fácil de probar**.
+
+## La idea
+
+Con **Vitest**, el sistema en capas tiene tres tipos de pruebas, de la más barata a la más cara.
+
+### 1. Reglas puras: fáciles
+
+`estaAbierto`, `calcularTotal`, `llegaAlMinimo`, `puedeCancelarse`. Reciben datos y devuelven un resultado. Se prueban sin preparar nada, cientos por segundo.
+
+### 2. Servicios: cuestan
+
+`realizarPedido` **importa** los repositorios de la capa de datos. Para probarlo hay dos caminos:
+
+- **Con la base de datos real** (en Docker): realista, pero más lento y hay que limpiar datos entre pruebas.
+- **Simulando los módulos** de datos con `vi.mock`: rápido, pero la prueba depende de **qué archivos importa** el servicio. Si mueves un repositorio de carpeta, se rompen pruebas que no tienen nada que ver con las reglas.
+
+Esa incomodidad es una **señal**: el negocio depende de la capa de datos, y las pruebas lo sienten.
+
+### 3. Integración: completas y lentas
+
+Una petición HTTP real contra la API, con PostgreSQL de verdad. Comprueban que todo encaja. Son las más lentas, así que se escriben pocas: el camino feliz y los errores principales de cada operación.
+
+| Tipo | Qué prueba | Velocidad | Cuántas |
+| --- | --- | --- | --- |
+| Reglas | Una regla | Milisegundos | Muchas |
+| Servicios | Una operación | Rápida con simulaciones; lenta con base | Algunas |
+| Integración | La API entera | Segundos | Pocas |
+
+## En el código
+
+Una regla, probada en todos sus bordes:
+
+```ts title="api/pruebas/reglas.test.ts"
+const laEsquina = { abre: 12 * 60, cierra: 23 * 60, minimoDeCompra: 10_000 } as Restaurante;
+
+describe('estaAbierto', () => {
+  it('abre justo a las 12:00', () => expect(estaAbierto(laEsquina, hora('12:00'))).toBe(true));
+  it('a las 23:00 ya cerró', () => expect(estaAbierto(laEsquina, hora('23:00'))).toBe(false));
+  it('a las 11:59 todavía no abrió', () => expect(estaAbierto(laEsquina, hora('11:59'))).toBe(false));
+});
+```
+
+Un servicio, simulando la capa de datos:
+
+```ts title="api/pruebas/pedidos.servicio.test.ts"
+vi.mock('../src/datos/restaurantes.repositorio');   // atada a la ruta del archivo
+vi.mock('../src/datos/pedidos.repositorio');
+vi.mock('../src/compartido/reloj');
+
+it('rechaza un pedido si el restaurante está cerrado', async () => {
+  vi.mocked(restaurantes.buscarPorId).mockResolvedValue(laEsquina);
+  vi.mocked(reloj.ahora).mockReturnValue(hora('03:00'));
+  await expect(realizarPedido(datosDePrueba)).rejects.toBeInstanceOf(RestauranteCerrado);
+  expect(pedidos.guardar).not.toHaveBeenCalled();
+});
+```
+
+Y una prueba de integración, con Supertest:
+
+```ts title="api/pruebas/api.test.ts"
+it('POST /pedidos crea el pedido y responde 201', async () => {
+  const r = await request(app).post('/pedidos').send({ restauranteId: laEsquinaId, lineas: [pizza(2)] });
+  expect(r.status).toBe(201);
+  expect(r.body.estado).toBe('pendiente');
+});
+```
+
+<EnElFrontend>
+  En la app pasa lo mismo: los servicios puros (`calcularTotal` del carrito) se prueban solos; las pantallas se prueban con Testing Library simulando el módulo de la API. Las pantallas que hacen `fetch` directamente son las más difíciles de probar.
+</EnElFrontend>
+
+<Ojo>
+  - **Si una prueba necesita muchas simulaciones, el diseño te está hablando.** En N-capas, es el negocio atado a los datos.
+  - **No pruebes solo el camino feliz.** Los bordes (12:00 exactas, el mínimo exacto) son donde viven los errores.
+  - **Las pruebas de integración necesitan una base limpia** en cada ejecución; si no, fallan según el orden.
+</Ojo>
+
+<Resumen>
+  - Las **reglas puras** se prueban solas, en milisegundos: son lo más fácil.
+  - Los **servicios** necesitan base de datos o **simular los módulos** que importan.
+  - Las pruebas de **integración** recorren todas las capas; pocas y para lo principal.
+  - Que el negocio cueste probarlo es la primera señal de lo que verás en la sección 8.
+</Resumen>

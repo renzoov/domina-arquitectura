@@ -1,0 +1,121 @@
+---
+minutos: 8
+resumen: "El viaje completo de un pedido por las capas, paso a paso: desde que el cliente toca «Pedir» hasta que recibe la confirmación, y el camino de vuelta cuando una regla dice que no."
+preguntas:
+  - pregunta: El restaurante está cerrado. ¿En qué capa se detiene la petición?
+    opciones:
+      - texto: En la presentación.
+      - texto: En el negocio, que lanza un error; la presentación lo convierte en una respuesta 422 o 400.
+        bien: true
+      - texto: En la base de datos.
+    explica: La regla vive en el negocio. La presentación no decide, pero sí traduce el error del negocio a una respuesta HTTP.
+  - pregunta: ¿Qué viaja de la presentación al negocio?
+    opciones:
+      - texto: El objeto req completo de Express.
+      - texto: Los datos del pedido, ya leídos del JSON, sin nada de HTTP.
+        bien: true
+      - texto: Una consulta SQL.
+    explica: La presentación traduce la petición a datos simples. Así el negocio no se entera de que llegó por HTTP.
+  - pregunta: ¿En qué orden se recorren las capas al hacer un pedido?
+    opciones:
+      - texto: Datos, negocio, presentación.
+      - texto: Presentación, negocio, datos, y la respuesta vuelve en sentido contrario.
+        bien: true
+      - texto: Negocio, presentación, datos.
+    explica: La petición baja capa por capa y la respuesta sube por el mismo camino.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Las capas, dibujadas una encima de otra, se entienden. Lo que cuesta ver es **cómo trabajan juntas**: qué le pasa cada una a la siguiente, dónde se decide algo, por dónde vuelve la respuesta y qué pasa cuando una regla dice que no. Sin ese recorrido claro, depurar un error es adivinar.
+
+## La idea
+
+Sigue un pedido entero. El cliente elige dos platos de «La Esquina» y toca **Pedir**.
+
+### El camino de ida
+
+1. **La app del cliente** arma un JSON con el restaurante y las líneas, y envía `POST /pedidos` a la API.
+2. **Presentación.** El *endpoint* recibe la petición, comprueba que el JSON tiene la forma correcta y lo convierte en un objeto `DatosPedido`. Llama a `realizarPedido(datos)`. Aquí se acaba todo lo que sabe de HTTP.
+3. **Negocio.** `realizarPedido` pide a la capa de datos el restaurante, comprueba que **está abierto**, calcula el **total** y comprueba que **llega al mínimo**. Crea el pedido en estado `pendiente` y pide guardarlo.
+4. **Acceso a datos.** El repositorio convierte el pedido en filas e inserta en `pedidos` y `lineas_de_pedido`, en una transacción.
+5. **Base de datos.** PostgreSQL guarda las filas y devuelve el id generado.
+
+### El camino de vuelta
+
+6. **Acceso a datos** devuelve el pedido guardado, con su id.
+7. **Negocio** lo devuelve tal cual: ya cumplió todas las reglas.
+8. **Presentación** lo convierte en JSON y responde **`201 Created`**.
+9. **La app** muestra «¡Pedido realizado!» y el número de pedido.
+
+### Cuando una regla dice que no
+
+Ahora el restaurante está cerrado:
+
+- En el paso 3, el negocio detecta que está cerrado y **lanza un error del negocio**: `RestauranteCerrado`.
+- Las capas de datos y la base **nunca se enteran**: no se guarda nada.
+- La presentación **atrapa el error** y lo traduce a HTTP: **`422`** con el mensaje «El restaurante está cerrado. Abre a las 19:00».
+- La app muestra el mensaje.
+
+Fíjate en el reparto: el negocio **decide** (está cerrado), la presentación **traduce** (eso es un 422). Ninguna hace el trabajo de la otra.
+
+| Paso | Capa | Qué sabe | Qué no sabe |
+| --- | --- | --- | --- |
+| Leer el JSON | Presentación | HTTP, JSON | Las reglas |
+| Comprobar horario y mínimo | Negocio | Las reglas | HTTP, SQL |
+| Insertar las filas | Datos | Las tablas, SQL | Las reglas, HTTP |
+
+## En el código
+
+El recorrido, en tres funciones (simplificadas):
+
+```ts title="presentacion/pedidos.rutas.ts"
+rutas.post('/pedidos', async (req, res, next) => {
+  try {
+    const datos = leerDatosPedido(req.body);          // 2. traducir de HTTP a datos
+    const pedido = await realizarPedido(datos);       // → negocio
+    res.status(201).json(pedido);                     // 8. traducir de vuelta
+  } catch (error) { next(error); }                    // los errores van al manejador
+});
+```
+
+```ts title="negocio/pedidos.servicio.ts"
+export async function realizarPedido(datos: DatosPedido): Promise<Pedido> {
+  const restaurante = await restaurantes.buscarPorId(datos.restauranteId);   // → datos
+  if (!estaAbierto(restaurante, new Date())) throw new RestauranteCerrado(restaurante);  // 3. decidir
+  const total = calcularTotal(datos.lineas);
+  if (!llegaAlMinimo(total, restaurante.minimoDeCompra)) throw new NoLlegaAlMinimo(total);
+  return pedidos.guardar({ ...datos, total, estado: 'pendiente' });          // → datos
+}
+```
+
+```ts title="datos/pedidos.repositorio.ts"
+export async function guardar(nuevo: NuevoPedido): Promise<Pedido> {
+  return db.transaction(async (tx) => {                                       // 4. filas
+    const [fila] = await tx.insert(pedidos).values(aFila(nuevo)).returning();
+    await tx.insert(lineasDePedido).values(nuevo.lineas.map((l) => ({ ...l, pedidoId: fila.id })));
+    return aPedido(fila, nuevo.lineas);
+  });
+}
+```
+
+<EnElFrontend>
+  En la app, el recorrido empieza un paso antes: la pantalla llama a un servicio (`hacerPedido`), que llama al acceso a la API (`api.pedidos.crear`), que hace el `fetch`. La respuesta sube igual, y el error 422 se convierte en un mensaje para el cliente.
+</EnElFrontend>
+
+<Ojo>
+  - **El negocio no elige códigos HTTP.** Lanza errores con nombre del negocio; la presentación los traduce.
+  - **Validar la forma del JSON no es validar las reglas.** Lo primero es de la presentación; lo segundo, del negocio.
+  - **Si una regla falla antes de llegar a los datos, no se guarda nada.** Por eso las comprobaciones van antes de escribir.
+</Ojo>
+
+<Resumen>
+  - La petición **baja** por presentación, negocio y datos, y la respuesta **sube** por el mismo camino.
+  - Cada capa solo sabe lo suyo: HTTP, reglas o SQL.
+  - Cuando una regla dice que no, **el negocio decide y la presentación traduce** el error a HTTP.
+  - Si una regla falla, las capas de abajo ni se enteran.
+</Resumen>

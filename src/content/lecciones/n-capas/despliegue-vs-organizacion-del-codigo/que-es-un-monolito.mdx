@@ -1,0 +1,104 @@
+---
+minutos: 7
+resumen: "Un monolito es un sistema que se despliega como una sola unidad. No es sinónimo de código desordenado: es una decisión física con ventajas reales, y la forma recomendada de empezar."
+preguntas:
+  - pregunta: ¿Qué define a un monolito?
+    opciones:
+      - texto: Que el código está desordenado.
+      - texto: Que todo el sistema se despliega como una sola unidad.
+        bien: true
+      - texto: Que usa una sola tabla en la base de datos.
+    explica: Monolito es una decisión física. Un monolito puede tener un código muy bien organizado por dentro.
+  - pregunta: ¿Cuál es una ventaja real del monolito frente a varios servicios?
+    opciones:
+      - texto: Que guardar el pedido y el pago a la vez es una sola transacción en una sola base de datos.
+        bien: true
+      - texto: Que cada parte escala por separado.
+      - texto: Que cada equipo despliega cuando quiere.
+    explica: Las otras dos son ventajas de los servicios separados. El monolito gana en simplicidad, consistencia y costo.
+  - pregunta: El equipo de la plataforma son tres personas y hay 200 pedidos al día. ¿Qué conviene?
+    opciones:
+      - texto: Microservicios desde el principio, por si crece.
+      - texto: Un monolito bien organizado por dentro.
+        bien: true
+      - texto: Un servicio por cada tabla.
+    explica: Con un equipo chico y poca carga, los costos de distribuir superan de lejos sus ventajas. Si se organiza bien por dentro, separar después es posible.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+«Monolito» se dice muchas veces con tono de insulto: algo viejo, enorme y desordenado que hay que reemplazar. Con esa idea, muchos equipos empiezan un sistema nuevo directamente con diez servicios, y pasan los primeros meses peleando con la red, los despliegues y los datos repartidos, en lugar de construir el negocio.
+
+El problema es la definición. Si «monolito» significa «desordenado», nadie quiere uno. Pero no significa eso.
+
+## La idea
+
+Un **monolito** es un sistema que se **despliega como una sola unidad**: un solo programa (o un solo paquete) que contiene todas sus funciones. Para cambiar cualquier parte, se publica una versión nueva del todo.
+
+Es una decisión de **arquitectura física**, no de organización del código. Por dentro, un monolito puede ser:
+
+- Un desorden sin forma: la gran bola de barro (próxima lección).
+- Un código en capas (este tema).
+- Un código en módulos con límites claros: el monolito modular (tema 7).
+
+### Lo que gana
+
+- **Simplicidad:** un solo programa que levantar, desplegar, vigilar y depurar.
+- **Consistencia:** el pedido y el pago se guardan en una sola transacción. Se guardan los dos o ninguno.
+- **Rendimiento:** llamar a otra parte es una llamada a una función, no un viaje por la red.
+- **Costo:** un servidor (o pocos) en lugar de muchos, sin infraestructura extra.
+- **Refactorizar es fácil:** mover código de un módulo a otro es cambiar un *import*.
+
+### Lo que paga
+
+- **Todo se despliega junto:** un cambio en Pagos obliga a publicar también Pedidos y Cocina.
+- **Todo escala junto:** si solo Pedidos tiene mucha carga, igual hay que copiar todo el programa.
+- **Un fallo grave puede tumbar todo:** si Reportes se queda sin memoria, se cae también la toma de pedidos.
+- **Con muchos equipos**, todos tocan el mismo programa y los despliegues se vuelven una coordinación.
+
+### Empezar por el monolito
+
+Muchas voces de referencia recomiendan **empezar con un monolito bien organizado** y separar servicios solo cuando una razón concreta lo pida: un equipo que crece mucho, una parte con una carga muy distinta, un requisito de aislamiento. Al principio, además, todavía no sabes bien dónde están los límites del negocio, y moverlos dentro de un monolito es mucho más barato que entre servicios.
+
+Esa es la ruta de esta web: capas, luego módulos y, recién en el tema 12, microservicios.
+
+## En el código
+
+Dentro de un monolito, que Pedidos le pregunte algo a Pagos es una llamada a una función:
+
+```ts title="En un monolito"
+import { estaPagado } from '../pagos';
+
+const pagado = await estaPagado(pedido.id);  // microsegundos, sin red, sin fallos parciales
+```
+
+Con Pagos en un servicio aparte, la misma pregunta viaja por la red:
+
+```ts title="Con un servicio aparte"
+const respuesta = await fetch(`${PAGOS_URL}/pagos/${pedido.id}`, { signal: AbortSignal.timeout(2000) });
+if (!respuesta.ok) { /* ¿reintentar? ¿asumir que no está pagado? ¿fallar? */ }
+const { pagado } = await respuesta.json();
+```
+
+La segunda versión no es mala, pero trae preguntas que la primera no tiene.
+
+<EnElFrontend>
+  En el frontend existe el mismo dilema: una sola app de React (el «monolito del frontend») o varias apps independientes, los micro-frontends. Lo verás en el ramal opcional de arquitectura frontend; para la app del cliente, una sola app es lo correcto.
+</EnElFrontend>
+
+<Ojo>
+  - **Monolito no es sinónimo de desorden.** El desorden es un problema del código, y se puede tener igual con microservicios.
+  - **Que todo se despliegue junto no significa que todo tenga que estar mezclado.** Organiza por dentro como si un día fueras a separarlo.
+  - **«Por si crece» no es una razón para distribuir.** Separar cuando crezca cuesta menos que pagar la distribución desde el primer día.
+</Ojo>
+
+<Resumen>
+  - Un **monolito** se despliega como **una sola unidad**; es una decisión física.
+  - Por dentro puede estar desordenado, en capas o en módulos.
+  - **Gana** en simplicidad, consistencia, rendimiento y costo; **paga** con despliegues y escala en bloque.
+  - Empezar por un monolito bien organizado es una decisión sensata, no un atraso.
+</Resumen>

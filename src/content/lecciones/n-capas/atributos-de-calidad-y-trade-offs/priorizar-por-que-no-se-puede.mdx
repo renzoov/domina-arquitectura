@@ -1,0 +1,101 @@
+---
+minutos: 7
+resumen: "Si todos los atributos son prioridad, ninguno lo es. Cómo ordenar los atributos con el negocio, quedarte con los tres que mandan y dejar escrito el orden para las decisiones que vienen."
+preguntas:
+  - pregunta: El negocio dice que los ocho atributos son «prioridad alta». ¿Qué haces?
+    opciones:
+      - texto: Diseñar para cumplir los ocho.
+      - texto: Obligar a ordenarlos, por ejemplo preguntando cuál cederían primero si hubiera que elegir.
+        bien: true
+      - texto: Elegir tú los tres que te parezcan más interesantes.
+    explica: Si todo es prioridad, nada lo es. Forzar una elección entre dos («¿prefieres que sea más barato o que nunca se caiga?») revela el orden real.
+  - pregunta: ¿Por qué conviene quedarse con unos tres atributos principales?
+    opciones:
+      - texto: Porque más de tres no se pueden medir.
+      - texto: Porque cada atributo extra que se persigue suma complejidad, y con muchos la arquitectura no se optimiza para ninguno.
+        bien: true
+      - texto: Porque es una regla del estándar ISO.
+    explica: Es una recomendación práctica, no una ley. Pocos atributos claros permiten tomar decisiones; muchos, paralizan.
+  - pregunta: ¿Para qué sirve dejar escrito el orden de los atributos?
+    opciones:
+      - texto: Para desempatar las decisiones futuras sin volver a discutir desde cero.
+        bien: true
+      - texto: Para que nadie pueda cambiarlo nunca.
+      - texto: Para cumplir con un trámite.
+    explica: Cuando dos opciones chocan, el orden acordado dice cuál gana. Y si el negocio cambia, se actualiza.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Le muestras a la dueña de la plataforma la tabla de atributos y le preguntas cuáles importan. Respuesta: «Todos». Quiere que sea rápida, que no se caiga, que sea barata, que se pueda cambiar fácil, que sea segura y que aguante si mañana salen en la tele.
+
+Es una respuesta honesta, y no sirve. Ya viste que los atributos chocan. Sin un orden, cada decisión técnica será una discusión eterna, y cada persona del equipo resolverá los empates a su manera.
+
+## La idea
+
+Priorizar es **ordenar**, no marcar. Se trata de saber, cuando dos atributos choquen, **cuál gana**.
+
+### Cómo sacar el orden
+
+Preguntar «¿cuál es más importante?» no funciona: la respuesta es «los dos». Funciona mejor **obligar a elegir entre dos**, con una situación concreta:
+
+- «Si tuvieras que elegir: ¿una plataforma que nunca se cae pero cuesta el triple, o una que puede caerse diez minutos al mes y es barata?»
+- «¿Prefieres poder agregar cupones nuevos cada semana, o que la página cargue medio segundo más rápido?»
+- «Si salen en la tele y la plataforma se cae esa noche, ¿qué tan grave es, comparado con un cobro doble?»
+
+Con unas cuantas comparaciones así aparece el orden real. Para la plataforma en su primer año quedó así:
+
+1. **Fiabilidad del pago:** nunca cobrar dos veces ni perder un pedido pagado.
+2. **Mantenibilidad de las reglas:** el negocio está aprendiendo; las reglas cambian cada semana.
+3. **Costo:** el presupuesto del primer año es chico.
+4. Disponibilidad: importa, pero diez minutos de caída al mes se toleran.
+5. Escalabilidad: hoy no; revisar al llegar a 2000 pedidos al día.
+
+### Pocos y claros
+
+Los tres primeros son los que **mandan**: la arquitectura se optimiza para ellos. Los demás no se descuidan, pero tampoco se persiguen a costa de los primeros.
+
+¿Por qué tres? No es una ley, es práctica: cada atributo que se persigue agrega piezas, y una arquitectura que intenta optimizar ocho cosas acaba sin optimizar ninguna.
+
+### Y se deja escrito
+
+El orden se anota junto al proyecto. Así, cuando dentro de tres meses alguien proponga una caché que complica el código, la respuesta está escrita: la mantenibilidad va antes que el rendimiento. Si el negocio cambia (llegó la inversión y ahora hay que crecer rápido), **se cambia el orden**, también por escrito.
+
+## En el código
+
+Un archivo corto en el repositorio basta:
+
+```md title="docs/atributos.md"
+# Atributos de calidad (revisado en marzo)
+
+1. Fiabilidad del pago: nunca cobrar dos veces ni perder un pedido pagado.
+2. Mantenibilidad de las reglas: un cupón nuevo en menos de un día.
+3. Costo: menos de 50 dólares al mes de servidores.
+
+No priorizados por ahora:
+- Escalabilidad: revisar al llegar a 2000 pedidos al día.
+- Disponibilidad: se toleran 10 minutos de caída al mes.
+```
+
+Fíjate en que cada uno lleva su escenario medible y en que lo no priorizado dice **cuándo revisarlo**.
+
+<EnElFrontend>
+  La app del cliente tiene su propio orden. Para la plataforma: primero que funcione bien en teléfonos baratos, después la accesibilidad y recién después las animaciones. Con eso escrito, discutir si sumar una librería pesada se resuelve en un minuto.
+</EnElFrontend>
+
+<Ojo>
+  - **No priorices tú solo.** Los atributos son del negocio; tú los traduces y propones, pero el orden lo acuerdan juntos.
+  - **Lo que no se prioriza no se olvida.** Se deja en un mínimo aceptable y se anota cuándo revisarlo.
+  - **El orden caduca.** Revísalo cuando cambie algo grande: más clientes, un inversor, una ley nueva.
+</Ojo>
+
+<Resumen>
+  - Si todos los atributos son prioridad, **ninguno lo es**.
+  - Para sacar el orden, **obliga a elegir entre dos** con situaciones concretas.
+  - Quédate con unos **tres atributos que mandan**; el resto, en un mínimo aceptable.
+  - Deja el orden **escrito**, con sus escenarios y cuándo revisarlo.
+</Resumen>

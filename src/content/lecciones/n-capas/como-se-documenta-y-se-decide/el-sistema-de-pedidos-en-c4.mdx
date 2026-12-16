@@ -1,0 +1,123 @@
+---
+minutos: 8
+resumen: "El sistema de pedidos dibujado en los niveles 1, 2 y 3 de C4, y la notación que usa toda la web: qué forma tiene cada cosa, qué significan los colores y los dos tipos de flecha."
+autoria: brown-c4
+preguntas:
+  - pregunta: En la notación de esta web, ¿qué diferencia hay entre una flecha continua y una punteada?
+    opciones:
+      - texto: Ninguna, es solo estilo.
+      - texto: La continua es «depende de» (conoce su código); la punteada, «envía datos a» (en tiempo de ejecución).
+        bien: true
+      - texto: La continua es de N-capas y la punteada de Clean.
+    explica: Separar las dos evita la confusión más común. En la inversión de dependencias, por ejemplo, el código depende hacia un lado y los datos viajan hacia el otro.
+  - pregunta: ¿En qué nivel de C4 aparecen las capas de la API de Pedidos?
+    opciones:
+      - texto: Nivel 1, contexto.
+      - texto: Nivel 2, contenedores.
+      - texto: Nivel 3, componentes.
+        bien: true
+    explica: Las capas son partes de un contenedor (la API). Por eso viven en el nivel de componentes.
+  - pregunta: El proveedor de pagos aparece en el diagrama de contexto. ¿Cómo se distingue del sistema propio?
+    opciones:
+      - texto: Con una forma o color de «sistema externo», porque no es nuestro ni lo controlamos.
+        bien: true
+      - texto: No se distingue.
+      - texto: No se dibuja, porque no es nuestro.
+    explica: Los sistemas externos se dibujan porque el nuestro depende de ellos, pero marcados como ajenos.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Ya conoces C4 en teoría. Falta lo práctico: ver el sistema de pedidos dibujado así, y fijar **una sola notación** para toda la web. Durante trece temas vas a ver diagramas de capas, anillos, hexágonos, módulos y servicios; si cada uno usara formas distintas, compararlos sería imposible.
+
+## La idea
+
+### La notación de esta web
+
+| Elemento | Cómo se dibuja |
+| --- | --- |
+| **Persona** | Caja con una figura, en amarillo |
+| **Nuestro sistema o contenedor** | Caja con borde a mano, en el color del tema |
+| **Sistema externo** | Caja punteada y gris: no es nuestro |
+| **Base de datos** | Cilindro |
+| **Componente** | Caja más chica dentro de su contenedor |
+| **«Depende de»** | Flecha **continua**: el código de uno conoce al otro |
+| **«Envía datos a»** | Flecha **punteada**: algo viaja en tiempo de ejecución |
+
+Las dos flechas son la clave. Muchas veces coinciden (el *endpoint* depende del negocio y le envía datos), pero no siempre: con la inversión de dependencias, el código del repositorio depende del negocio, mientras los datos viajan del negocio a la base. Con una sola flecha no se puede mostrar eso.
+
+### Nivel 1 · Contexto
+
+Una sola caja para la plataforma. Alrededor:
+
+- **Personas:** cliente, restaurante y repartidor.
+- **Sistemas externos:** proveedor de pagos y servicio de SMS.
+
+Lo lee cualquiera, incluida la dueña del negocio.
+
+### Nivel 2 · Contenedores (en N-capas)
+
+Abrimos la plataforma:
+
+- **App del cliente** (React, en el navegador) → envía pedidos a → **API de Pedidos** (Node + Express).
+- **API de Pedidos** → lee y escribe en → **Base de datos** (PostgreSQL).
+- **API de Pedidos** → pide cobros a → **Proveedor de pagos** (externo).
+
+Tres contenedores nuestros. En el tema de Microservicios este diagrama tendrá muchos más.
+
+### Nivel 3 · Componentes de la API
+
+Abrimos la API de Pedidos y aparecen las tres capas:
+
+- **Presentación** (*endpoints* de Express) → depende de → **Negocio** (reglas de Pedidos).
+- **Negocio** → depende de → **Datos** (repositorios con Drizzle).
+- **Datos** → lee y escribe en → **PostgreSQL**.
+
+Este es el diagrama que más cambia de tema en tema: en Clean, la flecha entre Negocio y Datos se da vuelta.
+
+## En el código
+
+En la web, los diagramas son componentes de Astro que dibujan SVG a mano. En los proyectos, para que viajen con el código, se escriben como texto. El nivel 3 en Structurizr DSL, el lenguaje del propio creador de C4:
+
+```text title="docs/arquitectura.dsl"
+workspace {
+  model {
+    cliente = person "Cliente"
+    plataforma = softwareSystem "Plataforma de pedidos" {
+      web = container "App del cliente" "React"
+      api = container "API de Pedidos" "Node + Express" {
+        presentacion = component "Presentación" "Endpoints de Express"
+        negocio = component "Negocio" "Reglas de Pedidos"
+        datos = component "Datos" "Repositorios con Drizzle"
+      }
+      db = container "Base de datos" "PostgreSQL"
+    }
+    cliente -> web "Hace pedidos usando"
+    web -> api "Envía pedidos a" "HTTPS, JSON"
+    presentacion -> negocio "Usa"
+    negocio -> datos "Usa"
+    datos -> db "Lee y escribe en" "SQL"
+  }
+}
+```
+
+<EnElFrontend>
+  La app del cliente también tiene su nivel 3, con tres capas: pantallas (React), servicios (lógica de la app) y acceso a la API. Lo construirás en la sección 7.
+</EnElFrontend>
+
+<Ojo>
+  - **No dibujes una flecha sin decidir cuál de las dos es.** Si dudas, probablemente son las dos y conviene escribirlo.
+  - **El diagrama de contenedores cambia con la arquitectura física**; el de componentes, con la lógica. Mira el que corresponde a lo que discutes.
+  - **Los sistemas externos se dibujan aunque no sean tuyos**: dependes de ellos.
+</Ojo>
+
+<Resumen>
+  - El sistema de pedidos en C4: **contexto** (personas y sistemas externos), **contenedores** (web, API y base) y **componentes** (las capas).
+  - Toda la web usa **la misma notación**: personas, sistemas propios, externos, bases de datos y componentes.
+  - Dos flechas: **continua** para «depende de» y **punteada** para «envía datos a».
+  - El nivel 3 es el que cambia de un tema a otro.
+</Resumen>

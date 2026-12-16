@@ -1,0 +1,115 @@
+---
+minutos: 8
+resumen: "Cómo escribir cada parte de un ADR para que sirva de verdad: un título que es la decisión, un contexto sin la solución adentro, alternativas reales y consecuencias que incluyen lo malo. Con el ADR de N-capas como ejemplo."
+autoria: nygard-adr
+preguntas:
+  - pregunta: ¿Cuál es un buen título para un ADR?
+    opciones:
+      - texto: «Base de datos»
+      - texto: «Usar PostgreSQL como base de datos principal»
+        bien: true
+      - texto: «Reunión del martes»
+    explica: El título dice la decisión. Leyendo solo la lista de títulos se entiende qué se decidió.
+  - pregunta: En las consecuencias de un ADR solo aparecen ventajas. ¿Qué indica?
+    opciones:
+      - texto: Que la decisión es perfecta.
+      - texto: Que falta pensar qué se paga; toda decisión tiene costos.
+        bien: true
+      - texto: Que está bien escrito.
+    explica: Es la primera ley otra vez. Si no aparece lo que se pierde, quien lo lea después no sabrá cuándo revisar la decisión.
+  - pregunta: ¿Qué no debería tener la sección de contexto?
+    opciones:
+      - texto: Las fuerzas en juego.
+      - texto: Lo que se sabía en ese momento.
+      - texto: La solución ya decidida, presentada como si fuera un hecho.
+        bien: true
+    explica: El contexto describe el problema y sus fuerzas. Si ya trae la solución, las alternativas parecen de adorno.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El equipo adopta los ADR con entusiasmo. Un mes después hay veinte, y casi ninguno sirve: «ADR 7: Base de datos. Decisión: PostgreSQL. Consecuencias: mejor rendimiento». No dice por qué, no dice qué otras opciones se miraron y no dice qué se pierde. Es un ADR que cumple el formato y no guarda nada.
+
+## La idea
+
+Cada parte de un ADR tiene un trabajo. Así se escribe bien cada una.
+
+### Título: la decisión, no el tema
+
+- Mal: «Base de datos», «Arquitectura».
+- Bien: «Usar PostgreSQL como base de datos principal», «Organizar la API en N-capas».
+
+Leyendo solo la lista de títulos se tiene que entender qué se decidió.
+
+### Estado
+
+Uno de: **propuesta**, **aceptada**, **rechazada**, **obsoleta** o **reemplazada por ADR-00XX**. Con la fecha. Una propuesta rechazada también se guarda: evita que dentro de un año se vuelva a discutir lo mismo desde cero.
+
+### Contexto: el problema, sin la solución
+
+Describe la situación como si todavía no supieras la respuesta: qué hace falta, qué limita, qué se sabe y qué no. Si el contexto ya dice «como vamos a usar N-capas…», las alternativas parecen de adorno.
+
+### Alternativas consideradas
+
+No es obligatorio en el formato original, pero conviene mucho. Dos o tres opciones **reales**, cada una con lo que gana y lo que paga. Si la única alternativa es «no hacer nada», probablemente no se pensó lo suficiente.
+
+### Decisión: corta y en voz activa
+
+«Organizamos la API en tres capas: presentación, negocio y datos». No «se consideró oportuno evaluar la posibilidad de…».
+
+### Consecuencias: lo bueno, lo malo y cuándo revisar
+
+La parte más importante y la que más se descuida. Tiene que incluir **lo que se pierde** y, si se puede, **cuándo dejaría de valer**. Así, quien lo lea después sabrá si todavía aplica.
+
+## En el código
+
+El ADR de la arquitectura de este tema:
+
+```md title="docs/decisiones/0004-arquitectura-en-n-capas.md"
+# Organizar la API de Pedidos en N-capas
+
+Estado: aceptada (marzo)
+
+## Contexto
+La API tiene cuatro operaciones (hacer, cancelar, ver y listar pedidos) y pocas reglas
+(horario, mínimo de compra, no cancelar en cocina). El equipo son tres personas que
+conocen bien el estilo en capas. Queremos salir en seis semanas.
+
+## Alternativas
+- Todo en los endpoints: lo más rápido de escribir, pero las reglas quedan mezcladas con Express.
+- N-capas (presentación, negocio, datos): separa responsabilidades y es conocida por todos.
+- Clean / Hexagonal: aísla el negocio de la base de datos, a cambio de más piezas e
+  interfaces que hoy no necesitamos.
+
+## Decisión
+Organizamos la API en tres capas cerradas: presentación, negocio y datos.
+
+## Consecuencias
+- Cada capa tiene una responsabilidad clara; es fácil de explicar a quien llega.
+- El negocio depende de la capa de datos: probar las reglas exige base de datos o simulaciones.
+- Si las reglas crecen (cupones, promociones) o las pruebas se vuelven lentas,
+  revisar el paso a Clean (ver tema 2).
+```
+
+La última consecuencia es la que hará que, dentro de un año, alguien sepa que ya es momento de cambiar.
+
+<EnElFrontend>
+  Un ADR de frontend se escribe igual. Por ejemplo, «Generar la app del cliente en el navegador (SPA)», con la alternativa de generarla en el servidor y la consecuencia de una primera carga más lenta.
+</EnElFrontend>
+
+<Ojo>
+  - **No escribas el ADR para justificar algo ya hecho.** Si las alternativas se inventan después, se nota y no sirve.
+  - **Sin desventajas, no hay ADR.** Si no encuentras qué se pierde, sigue buscando.
+  - **Plantillas más largas existen** (con supuestos, implicaciones, notas), pero empezar con estas partes alcanza.
+</Ojo>
+
+<Resumen>
+  - **Título:** la decisión, no el tema.
+  - **Contexto:** el problema y sus fuerzas, **sin la solución adentro**.
+  - **Alternativas reales**, cada una con lo que gana y lo que paga.
+  - **Consecuencias:** lo bueno, **lo malo** y cuándo revisar la decisión.
+</Resumen>

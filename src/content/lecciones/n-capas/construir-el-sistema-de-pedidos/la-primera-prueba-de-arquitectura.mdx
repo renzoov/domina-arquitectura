@@ -1,0 +1,121 @@
+---
+minutos: 8
+resumen: "Una prueba que no comprueba qué hace el sistema, sino cómo está organizado: con dependency-cruiser, la integración continua falla si la presentación importa algo de la capa de datos o si las capas apuntan hacia arriba."
+preguntas:
+  - pregunta: ¿Qué comprueba una prueba de arquitectura?
+    opciones:
+      - texto: Que el sistema responde rápido.
+      - texto: Que el código respeta las reglas de organización, por ejemplo quién puede importar a quién.
+        bien: true
+      - texto: Que la base de datos tiene las tablas correctas.
+    explica: No prueba el comportamiento sino la estructura. Es una función de aptitud de la mantenibilidad.
+  - pregunta: Alguien agrega en una ruta import { buscarPorId } from '../datos/pedidos.repositorio'. ¿Qué pasa?
+    opciones:
+      - texto: Nada, compila bien.
+      - texto: La regla presentacion-no-toca-datos falla y la integración continua no deja integrar el cambio.
+        bien: true
+      - texto: Se borra el archivo.
+    explica: Compila, sí, pero rompe la regla de capas cerradas. La prueba lo detecta en el momento, con el nombre de la regla y su porqué.
+  - pregunta: ¿Por qué cada regla de dependency-cruiser lleva un comentario?
+    opciones:
+      - texto: Para que quien la rompa entienda por qué existe, en lugar de desactivarla.
+        bien: true
+      - texto: Porque la herramienta no funciona sin comentarios.
+      - texto: Para que el archivo sea más largo.
+    explica: Una regla sin porqué se siente como un capricho. Con su porqué, es una decisión que se puede discutir o respetar.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Las capas están bien hoy. Pero en la sección 2 viste cómo los atributos se degradan solos, cambio a cambio. Un viernes por la tarde, alguien necesita mostrar el nombre del restaurante en la lista de pedidos y lo resuelve con un *import* del repositorio de restaurantes directo en la ruta. Compila, funciona, pasa todas las pruebas. Y la capa de negocio acaba de quedar saltada.
+
+Las pruebas normales no lo detectan, porque **el comportamiento es correcto**. Lo que se rompió es la **organización**.
+
+## La idea
+
+Una **prueba de arquitectura** comprueba **cómo está organizado el código**, no qué hace. Es la función de aptitud de la mantenibilidad que adelantaste en la sección 2.
+
+Para TypeScript, la herramienta es **dependency-cruiser**: lee todos los *imports* del proyecto y comprueba una lista de reglas. Si alguna se rompe, termina con error, y la integración continua no deja integrar el cambio.
+
+### Las reglas de N-capas
+
+1. **La presentación no toca los datos:** nada de `src/presentacion` importa `src/datos`. (Capas cerradas.)
+2. **Los datos no conocen a la presentación:** las flechas no apuntan hacia arriba.
+3. **El negocio no conoce a la presentación:** ni a Express.
+4. **Sin ciclos:** ningún módulo depende de sí mismo dando la vuelta.
+
+Fíjate en lo que **no** hay: una regla que impida al negocio importar los datos. En N-capas, esa flecha está permitida. En Clean, será la primera regla que agregues.
+
+### Por qué escribir el porqué
+
+Cada regla lleva un comentario con su razón. Cuando alguien la rompa, el mensaje de error le dirá **por qué existe**. Así la conversación es «¿esta regla sigue teniendo sentido?» y no «¿cómo la desactivo?».
+
+## En el código
+
+El archivo de reglas:
+
+```js title="api/.dependency-cruiser.cjs"
+module.exports = {
+  forbidden: [
+    {
+      name: 'presentacion-no-toca-datos',
+      comment: 'Capas cerradas: los endpoints pasan por el negocio, que es donde viven las reglas.',
+      severity: 'error',
+      from: { path: '^src/presentacion' },
+      to: { path: '^src/datos' },
+    },
+    {
+      name: 'nada-apunta-hacia-arriba',
+      comment: 'Los datos y el negocio no saben que existe HTTP.',
+      severity: 'error',
+      from: { path: '^src/(datos|negocio)' },
+      to: { path: '^src/presentacion' },
+    },
+    {
+      name: 'negocio-sin-express',
+      comment: 'Las reglas no dependen del framework web.',
+      severity: 'error',
+      from: { path: '^src/negocio' },
+      to: { path: 'node_modules/express' },
+    },
+    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
+  ],
+  options: { tsConfig: { fileName: 'tsconfig.json' }, doNotFollow: { path: 'node_modules' } },
+};
+```
+
+El script y lo que se ve cuando alguien rompe la regla:
+
+```json title="api/package.json (fragmento)"
+"scripts": { "test:arquitectura": "depcruise src --config .dependency-cruiser.cjs" }
+```
+
+```text title="Salida"
+  error presentacion-no-toca-datos: src/presentacion/pedidos.rutas.ts → src/datos/restaurantes.repositorio.ts
+        Capas cerradas: los endpoints pasan por el negocio, que es donde viven las reglas.
+
+x 1 dependency violations (1 errors, 0 warnings). 42 modules, 87 dependencies cruised.
+```
+
+La integración continua ejecuta `pnpm test:arquitectura` junto con las demás pruebas. El atajo del viernes no llega a integrarse.
+
+<EnElFrontend>
+  En `web/` se escribe la misma regla para el frontend: nada de `src/pantallas` importa `src/api`. Así ninguna pantalla vuelve a hacer `fetch` por su cuenta.
+</EnElFrontend>
+
+<Ojo>
+  - **Empieza con pocas reglas, las que de verdad importan.** Cincuenta reglas que nadie entiende terminan desactivadas.
+  - **Si una regla ya no tiene sentido, cámbiala con un ADR**, no la borres en silencio.
+  - **Una prueba de arquitectura no reemplaza la revisión de código**: detecta *imports*, no malas ideas.
+</Ojo>
+
+<Resumen>
+  - Una **prueba de arquitectura** comprueba la organización del código, no su comportamiento.
+  - **dependency-cruiser** revisa los *imports* contra una lista de reglas.
+  - Las reglas de N-capas: presentación sin datos, nada hacia arriba, negocio sin Express, sin ciclos.
+  - Cada regla lleva su **porqué**; la integración continua no deja pasar lo que la rompe.
+</Resumen>
