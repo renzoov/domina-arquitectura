@@ -2,12 +2,33 @@
 minutos: 7
 resumen: "La arquitectura de software son las decisiones que cuesta mucho cambiar después. Qué decisiones del sistema de pedidos lo son, por qué, y qué no es arquitectura."
 autoria: johnson-decisiones-caras
+preguntas:
+  - pregunta: ¿Qué convierte una decisión en una decisión de arquitectura?
+    opciones:
+      - texto: Que la tome una persona con el cargo de arquitecto.
+      - texto: Que aparezca en un diagrama.
+      - texto: Que cueste mucho cambiarla después.
+        bien: true
+    explica: "Lo que importa es el costo de cambio: cuánto trabajo, riesgo y coordinación hace falta para echarla atrás. Ni el cargo ni el diagrama la definen."
+  - pregunta: En la plataforma de pedidos, ¿cuál de estas es una decisión de arquitectura?
+    opciones:
+      - texto: Separar los pagos en un servicio con su propia base de datos.
+        bien: true
+      - texto: Cambiar el nombre de la función `calcularTotal`.
+      - texto: Corregir cómo se redondea el descuento de un cupón.
+    explica: Separar los pagos cambia cómo se guardan los datos, cómo se despliega y qué pasa cuando algo falla. Las otras dos se resuelven en un solo lugar del código.
+  - pregunta: ¿Por qué una buena arquitectura protege las reglas del negocio?
+    opciones:
+      - texto: Porque las reglas del negocio nunca cambian.
+      - texto: Porque cambian a menudo, y conviene que tocarlas sea barato.
+        bien: true
+      - texto: Porque así no hace falta probarlas.
+    explica: No todo puede ser fácil de cambiar. Se elige mantener flexible lo que se espera que cambie, y en este sistema los mínimos, los cupones y las cancelaciones cambian seguido.
 ---
 
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
-import Comprueba from '../../../../components/leccion/Comprueba.astro';
 
 ## El problema
 
@@ -91,34 +112,3 @@ Hablar con la base de datos directamente desde cada ruta es una decisión. Mient
   - Una arquitectura tiene estructura, características, decisiones y principios; el diagrama solo muestra la primera.
 </Resumen>
 
-<Comprueba
-  preguntas={[
-    {
-      pregunta: '¿Qué convierte una decisión en una decisión de arquitectura?',
-      opciones: [
-        { texto: 'Que la tome una persona con el cargo de arquitecto.' },
-        { texto: 'Que aparezca en un diagrama.' },
-        { texto: 'Que cueste mucho cambiarla después.', bien: true },
-      ],
-      explica: 'Lo que importa es el costo de cambio: cuánto trabajo, riesgo y coordinación hace falta para echarla atrás. Ni el cargo ni el diagrama la definen.',
-    },
-    {
-      pregunta: 'En la plataforma de pedidos, ¿cuál de estas es una decisión de arquitectura?',
-      opciones: [
-        { texto: 'Separar los pagos en un servicio con su propia base de datos.', bien: true },
-        { texto: 'Cambiar el nombre de la función `calcularTotal`.' },
-        { texto: 'Corregir cómo se redondea el descuento de un cupón.' },
-      ],
-      explica: 'Separar los pagos cambia cómo se guardan los datos, cómo se despliega y qué pasa cuando algo falla. Las otras dos se resuelven en un solo lugar del código.',
-    },
-    {
-      pregunta: '¿Por qué una buena arquitectura protege las reglas del negocio?',
-      opciones: [
-        { texto: 'Porque las reglas del negocio nunca cambian.' },
-        { texto: 'Porque cambian a menudo, y conviene que tocarlas sea barato.', bien: true },
-        { texto: 'Porque así no hace falta probarlas.' },
-      ],
-      explica: 'No todo puede ser fácil de cambiar. Se elige mantener flexible lo que se espera que cambie, y en este sistema los mínimos, los cupones y las cancelaciones cambian seguido.',
-    },
-  ]}
-/>

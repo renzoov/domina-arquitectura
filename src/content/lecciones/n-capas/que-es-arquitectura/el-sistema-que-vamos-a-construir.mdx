@@ -1,13 +1,34 @@
 ---
 minutos: 6
 resumen: "El sistema que construirás y rehará cada arquitectura de la web, una plataforma de pedidos de comida, con sus seis partes, sus reglas y cómo crece tema a tema."
+preguntas:
+  - pregunta: ¿Por qué la web usa el mismo sistema en todos los temas?
+    opciones:
+      - texto: Porque así hay que escribir menos código.
+      - texto: Porque si el problema no cambia, las diferencias entre temas se deben solo a la arquitectura.
+        bien: true
+      - texto: Porque una plataforma de pedidos solo se puede construir con microservicios.
+    explica: Con el mismo problema puedes comparar arquitecturas de verdad. Si cambiaran el problema y la arquitectura a la vez, no sabrías cuál explica la diferencia.
+  - pregunta: ¿Qué parte del sistema se construye en N-capas?
+    opciones:
+      - texto: Las seis partes, para tener el sistema completo desde el principio.
+      - texto: Solo Pagos y Reparto.
+      - texto: "Solo el núcleo de Pedidos: hacer, cancelar, ver y listar pedidos."
+        bien: true
+    explica: Los primeros temas trabajan solo con Pedidos. El sistema completo aparece por primera vez en Monolito modular.
+  - pregunta: ¿Cuál de estas es una regla de negocio que la arquitectura tiene que proteger?
+    opciones:
+      - texto: Un pedido no se puede cancelar si la cocina ya lo está preparando.
+        bien: true
+      - texto: La API responde en formato JSON.
+      - texto: El frontend está hecho con React.
+    explica: "Las otras dos son decisiones técnicas que podrían cambiar. La regla de cancelación es del negocio: vale igual con cualquier base de datos o framework."
 ---
 
 import MapaContextos from '../../../../components/diagramas/MapaContextos.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
-import Comprueba from '../../../../components/leccion/Comprueba.astro';
 
 ## El problema
 
@@ -78,34 +99,3 @@ Las cuatro operaciones se mantienen iguales en todos los temas. Lo que cambia es
   - El sistema crece con los temas; como el problema no cambia, las diferencias son de la arquitectura.
 </Resumen>
 
-<Comprueba
-  preguntas={[
-    {
-      pregunta: '¿Por qué la web usa el mismo sistema en todos los temas?',
-      opciones: [
-        { texto: 'Porque así hay que escribir menos código.' },
-        { texto: 'Porque si el problema no cambia, las diferencias entre temas se deben solo a la arquitectura.', bien: true },
-        { texto: 'Porque una plataforma de pedidos solo se puede construir con microservicios.' },
-      ],
-      explica: 'Con el mismo problema puedes comparar arquitecturas de verdad. Si cambiaran el problema y la arquitectura a la vez, no sabrías cuál explica la diferencia.',
-    },
-    {
-      pregunta: '¿Qué parte del sistema se construye en N-capas?',
-      opciones: [
-        { texto: 'Las seis partes, para tener el sistema completo desde el principio.' },
-        { texto: 'Solo Pagos y Reparto.' },
-        { texto: 'Solo el núcleo de Pedidos: hacer, cancelar, ver y listar pedidos.', bien: true },
-      ],
-      explica: 'Los primeros temas trabajan solo con Pedidos. El sistema completo aparece por primera vez en Monolito modular.',
-    },
-    {
-      pregunta: '¿Cuál de estas es una regla de negocio que la arquitectura tiene que proteger?',
-      opciones: [
-        { texto: 'Un pedido no se puede cancelar si la cocina ya lo está preparando.', bien: true },
-        { texto: 'La API responde en formato JSON.' },
-        { texto: 'El frontend está hecho con React.' },
-      ],
-      explica: 'Las otras dos son decisiones técnicas que podrían cambiar. La regla de cancelación es del negocio: vale igual con cualquier base de datos o framework.',
-    },
-  ]}
-/>

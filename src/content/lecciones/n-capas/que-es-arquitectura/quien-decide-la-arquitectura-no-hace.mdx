@@ -2,12 +2,33 @@
 minutos: 6
 resumen: "Todo sistema tiene arquitectura, aunque nadie la haya decidido. Quién toma esas decisiones en un equipo real, qué hace bien quien cumple ese papel y qué pasa cuando nadie lo cumple."
 autoria: fowler-quien-decide
+preguntas:
+  - pregunta: Un equipo sin arquitecto construye un sistema durante un año. ¿Tiene arquitectura?
+    opciones:
+      - texto: No, porque nadie la diseñó.
+      - texto: Solo si alguien dibujó un diagrama.
+      - texto: "Sí: la que salió de la suma de sus decisiones, aunque nadie la haya elegido."
+        bien: true
+    explica: Todo sistema tiene arquitectura. Si nadie la decide, es accidental, y suele costar más cambiarla.
+  - pregunta: ¿Qué distingue a quien decide la arquitectura con el equipo?
+    opciones:
+      - texto: Toma todas las decisiones al principio y entrega los diagramas.
+      - texto: Programa con el equipo y busca que todos entiendan el porqué de las decisiones.
+        bien: true
+      - texto: No toma ninguna decisión y deja que cada persona haga lo que quiera.
+    explica: Decide pocas cosas, ayuda a decidir las demás y comparte el porqué. Así el equipo sigue decidiendo bien aunque esa persona no esté.
+  - pregunta: ¿Cuál de estas tareas es parte del papel de decidir la arquitectura?
+    opciones:
+      - texto: Elegir el color de los botones de la app.
+      - texto: Revisar que el código siga respetando las decisiones tomadas.
+        bien: true
+      - texto: Escribir todo el código difícil.
+    explica: Una decisión que nadie revisa se olvida pronto. Revisar, idealmente con pruebas automáticas, es parte del papel.
 ---
 
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
-import Comprueba from '../../../../components/leccion/Comprueba.astro';
 
 ## El problema
 
@@ -69,34 +90,3 @@ En un equipo pequeño, este papel lo cumplen las personas con más experiencia, 
   - El papel consiste en notar las decisiones caras, entender el negocio, comparar *trade-offs*, escribir el porqué y revisar que se cumpla.
 </Resumen>
 
-<Comprueba
-  preguntas={[
-    {
-      pregunta: 'Un equipo sin arquitecto construye un sistema durante un año. ¿Tiene arquitectura?',
-      opciones: [
-        { texto: 'No, porque nadie la diseñó.' },
-        { texto: 'Solo si alguien dibujó un diagrama.' },
-        { texto: 'Sí: la que salió de la suma de sus decisiones, aunque nadie la haya elegido.', bien: true },
-      ],
-      explica: 'Todo sistema tiene arquitectura. Si nadie la decide, es accidental, y suele costar más cambiarla.',
-    },
-    {
-      pregunta: '¿Qué distingue a quien decide la arquitectura con el equipo?',
-      opciones: [
-        { texto: 'Toma todas las decisiones al principio y entrega los diagramas.' },
-        { texto: 'Programa con el equipo y busca que todos entiendan el porqué de las decisiones.', bien: true },
-        { texto: 'No toma ninguna decisión y deja que cada persona haga lo que quiera.' },
-      ],
-      explica: 'Decide pocas cosas, ayuda a decidir las demás y comparte el porqué. Así el equipo sigue decidiendo bien aunque esa persona no esté.',
-    },
-    {
-      pregunta: '¿Cuál de estas tareas es parte del papel de decidir la arquitectura?',
-      opciones: [
-        { texto: 'Elegir el color de los botones de la app.' },
-        { texto: 'Revisar que el código siga respetando las decisiones tomadas.', bien: true },
-        { texto: 'Escribir todo el código difícil.' },
-      ],
-      explica: 'Una decisión que nadie revisa se olvida pronto. Revisar, idealmente con pruebas automáticas, es parte del papel.',
-    },
-  ]}
-/>

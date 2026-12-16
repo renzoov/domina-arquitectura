@@ -1,11 +1,13 @@
 ---
 // Página de una lección. El contenido sale de src/content/lecciones/<tema>/<seccion>/<leccion>.mdx
 // y el título, del temario. Estructura fija (docs/decisiones.md, Lecciones): El problema, La idea,
-// En el código, En el frontend, Ojo con esto, En resumen y Comprueba.
+// En el código, En el frontend, Ojo con esto y En resumen. El cuadro «Ponte a prueba» va fijo a la
+// derecha del texto en pantallas anchas (como en domina-patrones) y debajo en las angostas.
 import { render } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
 import QuienLoCreo from '../../../components/leccion/QuienLoCreo.astro';
 import MarcarEstudiada from '../../../components/leccion/MarcarEstudiada.astro';
+import PontePrueba from '../../../components/leccion/PontePrueba.astro';
 import { BARRIOS, tituloHtml, tituloPlano } from '../../../data/temario';
 import { leccionesEscritas, rutasEscritas, rutaLeccion, vecinas } from '../../../lib/lecciones';
 
@@ -25,6 +27,7 @@ const d = entrada.data;
 <Layout titulo={tituloPlano(leccion.titulo)} descripcion={d.resumen} tema={tema.slug} seccion={seccion.slug} leccion={leccion.slug}>
   <div class="franja" style={`--c:${color}`}>
     <article class="leccion" data-pagefind-body>
+      <header class="cabeza">
       <nav class="migas" aria-label="Estás en">
         <a href={`/${tema.slug}`}>{tema.corto}</a>{' › '}
         <a href={`/${tema.slug}#${seccion.slug}`} set:html={tituloHtml(seccion.titulo)} />{' › '}
@@ -33,9 +36,13 @@ const d = entrada.data;
       <h1 set:html={tituloHtml(leccion.titulo)} />
       <p class="datos">{d.minutos} min de lectura</p>
       {d.autoria && <QuienLoCreo clave={d.autoria} />}
+      </header>
 
       <div class="cuerpo"><Content /></div>
 
+      <aside class="practica" aria-label="Ejercicios de la lección"><PontePrueba preguntas={d.preguntas} /></aside>
+
+      <div class="cierre">
       <MarcarEstudiada id={rutaLeccion(tema.slug, seccion.slug, leccion.slug)} />
 
       <nav class="vecinas" aria-label="Otras lecciones">
@@ -50,31 +57,43 @@ const d = entrada.data;
             : <span class="vecina sig prox"><small>Siguiente · próximamente</small><span set:html={tituloHtml(siguiente.l.titulo)} /></span>
         ) : <a class="vecina sig" href={`/${tema.slug}`}><small>Fin del tema ›</small><span>Temario de {tema.corto}</span></a>}
       </nav>
+      </div>
     </article>
   </div>
 </Layout>
 
 <style>
   .franja { padding: 18px var(--margen) 56px; }
-  .leccion { max-width: 780px; }
+  /* Grilla: cabecera arriba; el texto y el cierre a la izquierda; «Ponte a prueba» fijo a la derecha.
+     Bajo 1500 px, una sola columna con los ejercicios entre el texto y el cierre. */
+  .leccion { display: grid; grid-template-columns: minmax(0, 780px); column-gap: 72px; align-items: start; }
+  .practica { margin-top: 40px; min-width: 0; max-width: 780px; }
+  @media (min-width: 1500px) {
+    .leccion { grid-template-columns: minmax(0, 780px) minmax(400px, 500px); }
+    .cabeza { grid-column: 1 / -1; max-width: 780px; }
+    .cuerpo, .cierre { grid-column: 1; }
+    .practica { grid-column: 2; grid-row: 2 / span 2; align-self: stretch; margin-top: 0; max-width: none; }
+    .practica > :global(*) { position: sticky; top: 28px; max-height: calc(100vh - 56px); overflow-y: auto; scrollbar-width: thin; }
+  }
   .migas { font-size: .88rem; color: var(--texto-3); margin-bottom: 12px; }
   .migas a { color: var(--texto-2); text-decoration: none; }
   .migas a:hover { color: var(--texto); text-decoration: underline; }
-  h1 { font-size: clamp(32px, 3.8vw, 48px); }
+  h1 { font-size: clamp(32px, 3.8vw, 48px); color: var(--naranja); }
   .datos { margin: 10px 0 24px; font-size: .88rem; color: var(--texto-3); }
 
   /* Cuerpo escrito en MDX: los h2 son los bloques de la lección, numerados */
   .cuerpo { counter-reset: bloque; }
-  .cuerpo :global(> h2), .cuerpo :global(h2.bloque) { counter-increment: bloque; font-size: 1.6rem; margin: 34px 0 12px; display: flex; align-items: center; gap: 12px; }
+  .cuerpo :global(> h2), .cuerpo :global(h2.bloque) { counter-increment: bloque; font-size: 1.6rem; margin: 34px 0 12px; color: #ffb199; display: flex; align-items: center; gap: 12px; }
   .cuerpo :global(> h2::before), .cuerpo :global(h2.bloque::before) {
     content: counter(bloque); flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px;
     border-radius: 7px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--texto); font: 700 .95rem var(--fuente-mono);
   }
   .cuerpo :global(> h2:first-child) { margin-top: 0; }
-  .cuerpo :global(h3) { font-size: 1.25rem; margin: 22px 0 8px; }
-  .cuerpo :global(p), .cuerpo :global(li) { color: var(--texto-2); }
+  .cuerpo :global(h3) { font-size: 1.25rem; margin: 22px 0 8px; color: #8fc1ff; }
+  .cuerpo :global(p), .cuerpo :global(li) { color: #c9c9d1; }
   .cuerpo :global(p) { margin: 0 0 14px; }
-  .cuerpo :global(strong) { color: var(--texto); }
+  .cuerpo :global(strong) { color: var(--amarillo); font-weight: 700; }
+  .cuerpo :global(em) { color: #e8e8ec; }
   .cuerpo :global(ul), .cuerpo :global(ol) { margin: 0 0 16px; padding-left: 1.4em; display: grid; gap: 6px; }
   .cuerpo :global(li::marker) { color: var(--c); }
   .cuerpo :global(a) { color: var(--texto); text-decoration-color: var(--naranja); text-underline-offset: 3px; }
@@ -83,9 +102,9 @@ const d = entrada.data;
   .cuerpo :global(blockquote) { margin: 0 0 18px; padding: 14px 20px; border-left: 4px solid var(--c); border-radius: 0 var(--radio) var(--radio) 0; background: color-mix(in srgb, var(--c) 9%, var(--superficie)); }
   .cuerpo :global(blockquote p) { margin: 0; font: 700 1.3rem/1.35 var(--fuente-titulo); color: var(--texto); }
   .cuerpo :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 22px; font-size: .94rem; display: block; overflow-x: auto; }
-  .cuerpo :global(th) { text-align: left; font: 700 1rem var(--fuente-titulo); color: var(--texto); border-bottom: 2px solid var(--c); padding: 8px 12px; }
-  .cuerpo :global(td) { padding: 9px 12px; border-bottom: 1px solid var(--borde); color: var(--texto-2); vertical-align: top; }
-  .cuerpo :global(td:first-child) { color: var(--texto); font-weight: 700; min-width: 170px; }
+  .cuerpo :global(th) { text-align: left; font: 700 1rem var(--fuente-titulo); color: #ffb199; border-bottom: 2px solid var(--c); padding: 8px 12px; }
+  .cuerpo :global(td) { padding: 9px 12px; border-bottom: 1px solid var(--borde); color: #c9c9d1; vertical-align: top; }
+  .cuerpo :global(td:first-child) { color: #f0f0f3; font-weight: 700; min-width: 170px; }
 
   .vecinas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; padding-top: 24px; border-top: 1px dashed var(--borde-fuerte); }
   .vecina { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; color: var(--texto); min-height: 44px; }

@@ -1,0 +1,165 @@
+---
+// Cuadro «Ponte a prueba» de cada lección, como en domina-patrones: una pregunta a la vez, con las
+// alternativas mezcladas, corrección inmediata, explicación y el puntaje al final. En pantallas anchas
+// va fijo a la derecha del texto; en las angostas, debajo. Las preguntas salen del frontmatter de la
+// lección (campo `preguntas`). Sin JavaScript se ven todas, una tras otra, sin el botón.
+import { tituloHtml } from '../../data/temario';
+
+interface Opcion { texto: string; bien?: boolean }
+interface Pregunta { pregunta: string; opciones: Opcion[]; explica: string }
+interface Props { preguntas: Pregunta[] }
+const { preguntas } = Astro.props;
+---
+
+<section class="cuadro" data-ponte-prueba aria-labelledby="prueba-titulo">
+  <div class="cabeza">
+    <h2 id="prueba-titulo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.6M12 16.6v.2" /></svg>
+      Ponte a prueba
+    </h2>
+    <span class="paso" data-paso aria-live="polite"></span>
+  </div>
+  <div class="barra" aria-hidden="true"><i data-barra></i></div>
+
+  {preguntas.map((p, i) => (
+    <div class="pregunta" data-pregunta={i}>
+      <p class="enunciado" set:html={tituloHtml(p.pregunta)} />
+      <div class="opciones" role="group" aria-label="Alternativas">
+        {p.opciones.map((o) => <button type="button" data-bien={o.bien ? '1' : '0'} set:html={tituloHtml(o.texto)} />)}
+      </div>
+      <p class="pista" hidden aria-live="polite"><b>No es esa.</b> Prueba con otra.</p>
+      <p class="explica" hidden aria-live="polite"><b class="veredicto ok"></b> <span set:html={tituloHtml(p.explica)} /></p>
+    </div>
+  ))}
+
+  <div class="final" data-final hidden>
+    <strong data-puntaje></strong>
+    <span data-mensaje></span>
+  </div>
+  <div class="pie" data-pie hidden><button type="button" class="avanzar" data-avanzar></button></div>
+</section>
+
+<script>
+  // Una pregunta a la vez. «Siguiente» está a la vista desde el principio, pero solo se habilita al
+  // elegir la alternativa correcta; las incorrectas se marcan y se puede seguir probando. El puntaje
+  // cuenta las preguntas acertadas al primer intento.
+  const barajar = <T,>(xs: T[]) => {
+    const c = [...xs];
+    for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+    return c;
+  };
+
+  for (const cuadro of document.querySelectorAll<HTMLElement>('[data-ponte-prueba]')) {
+    const preguntas = [...cuadro.querySelectorAll<HTMLElement>('[data-pregunta]')];
+    const paso = cuadro.querySelector<HTMLElement>('[data-paso]')!;
+    const barra = cuadro.querySelector<HTMLElement>('[data-barra]')!;
+    const final = cuadro.querySelector<HTMLElement>('[data-final]')!;
+    const pie = cuadro.querySelector<HTMLElement>('[data-pie]')!;
+    const avanzar = cuadro.querySelector<HTMLButtonElement>('[data-avanzar]')!;
+    let orden: HTMLElement[] = [];
+    let n = 0;
+    let aciertos = 0;
+    let fallo = false;
+
+    const mostrar = () => {
+      preguntas.forEach((p) => (p.hidden = true));
+      barra.style.width = `${(n / orden.length) * 100}%`;
+      pie.hidden = false;
+      if (n === orden.length) {
+        paso.textContent = `${orden.length}/${orden.length}`;
+        final.hidden = false;
+        final.querySelector('[data-puntaje]')!.textContent = `${aciertos}/${orden.length}`;
+        final.querySelector('[data-mensaje]')!.textContent = aciertos === orden.length ? '¡Perfecto! Todas a la primera.' : 'acertadas a la primera';
+        avanzar.textContent = 'Otra vez';
+        avanzar.disabled = false;
+        return;
+      }
+      final.hidden = true;
+      fallo = false;
+      paso.textContent = `${n + 1}/${orden.length}`;
+      orden[n].hidden = false;
+      avanzar.textContent = n + 1 === orden.length ? 'Ver resultado' : 'Siguiente →';
+      avanzar.disabled = true;
+      avanzar.title = 'Elige la respuesta correcta para seguir';
+    };
+
+    const empezar = () => {
+      orden = barajar(preguntas);
+      n = 0;
+      aciertos = 0;
+      for (const p of preguntas) {
+        const grupo = p.querySelector<HTMLElement>('.opciones')!;
+        const botones = barajar([...grupo.querySelectorAll<HTMLButtonElement>('button')]);
+        botones.forEach((b) => { b.classList.remove('bien', 'mal'); b.disabled = false; grupo.append(b); });
+        p.querySelector<HTMLElement>('.explica')!.hidden = true;
+        p.querySelector<HTMLElement>('.pista')!.hidden = true;
+      }
+      mostrar();
+    };
+
+    for (const p of preguntas) {
+      const botones = [...p.querySelectorAll<HTMLButtonElement>('.opciones button')];
+      const explica = p.querySelector<HTMLElement>('.explica')!;
+      const pista = p.querySelector<HTMLElement>('.pista')!;
+      for (const b of botones) {
+        b.addEventListener('click', () => {
+          if (b.dataset.bien !== '1') {
+            fallo = true;
+            b.classList.add('mal');
+            b.disabled = true;
+            pista.hidden = false;
+            return;
+          }
+          if (!fallo) aciertos++;
+          botones.forEach((x) => (x.disabled = true));
+          b.classList.add('bien');
+          pista.hidden = true;
+          explica.querySelector<HTMLElement>('.veredicto')!.textContent = fallo ? '¡Ahora sí!' : '¡Correcto!';
+          explica.hidden = false;
+          avanzar.disabled = false;
+          avanzar.removeAttribute('title');
+          avanzar.focus();
+        });
+      }
+    }
+    avanzar.addEventListener('click', () => {
+      if (n === orden.length) empezar();
+      else { n++; mostrar(); }
+    });
+    cuadro.classList.add('listo');
+    empezar();
+  }
+</script>
+
+<style>
+  .cuadro { padding: 28px 28px 26px; border-radius: 18px; background: var(--superficie); border: 1px solid color-mix(in srgb, var(--lima) 40%, var(--borde)); }
+  .cuadro [hidden] { display: none; }
+  .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.85rem; color: var(--lima); }
+  h2 svg { width: 28px; height: 28px; fill: none; stroke: var(--lima); stroke-width: 2; stroke-linecap: round; }
+  .paso { font: 600 1rem var(--fuente-mono); color: var(--texto-2); }
+  .barra { height: 6px; margin: 16px 0 22px; border-radius: 3px; background: var(--superficie-2); overflow: hidden; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--lima); transition: width .3s; }
+  /* Sin JavaScript se ven todas las preguntas */
+  .cuadro:not(.listo) .barra, .cuadro:not(.listo) .paso { display: none; }
+  .cuadro:not(.listo) .pregunta + .pregunta { margin-top: 22px; }
+  .enunciado { margin: 0 0 16px; font-size: 1.15rem; font-weight: 700; line-height: 1.45; color: #f4f4f5; }
+  .opciones { display: grid; gap: 10px; }
+  .opciones button { text-align: left; padding: 14px 18px; min-height: 52px; border-radius: 10px; border: 1.5px solid var(--borde); background: var(--hundido); color: #d4d4da; font: 1.04rem/1.45 var(--fuente-texto); cursor: pointer; }
+  .opciones button:not(:disabled):hover { border-color: var(--lima); color: var(--texto); }
+  .opciones button:disabled { cursor: default; }
+  .opciones button.bien { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--texto); }
+  .opciones button.mal { border-color: var(--mal); background: color-mix(in srgb, var(--mal) 16%, transparent); color: var(--texto); }
+  .explica { margin: 16px 0 0; font-size: 1.02rem; line-height: 1.55; color: #cfcfd6; }
+  .veredicto.ok { color: var(--ok); }
+  .pista { margin: 14px 0 0; font-size: 1rem; color: #d4d4da; }
+  .pista b { color: var(--mal); }
+  .final { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 0 4px; color: var(--texto-2); }
+  .final strong { font: 700 3.6rem var(--fuente-mono); color: var(--lima); }
+  .pie { display: flex; justify-content: flex-end; margin-top: 18px; }
+  .avanzar { padding: 12px 24px; min-height: 48px; border: 0; border-radius: 999px; background: var(--lima); color: #0b0b0c; font: 700 1.02rem var(--fuente-texto); cursor: pointer; }
+  .avanzar:not(:disabled):hover { background: color-mix(in srgb, var(--lima) 85%, #fff); }
+  .avanzar:disabled { background: var(--superficie-2); color: var(--texto-3); cursor: not-allowed; }
+  .cuadro :global(code) { font-size: .9em; color: var(--c-tipo); }
+  @media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }
+</style>

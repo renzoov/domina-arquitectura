@@ -1,12 +1,33 @@
 ---
 minutos: 5
 resumen: "Cómo está organizada la web (temas, secciones y lecciones), cómo moverte por ella, qué trae cada lección, cómo se guarda tu progreso y qué son los proyectos de cada tema."
+preguntas:
+  - pregunta: ¿Dónde se guarda tu progreso?
+    opciones:
+      - texto: En tu cuenta de la web, para verlo en cualquier dispositivo.
+      - texto: Solo en este navegador.
+        bien: true
+      - texto: "No se guarda: hay que empezar de nuevo cada vez."
+    explica: No hace falta crear una cuenta, pero si cambias de navegador o borras sus datos, el progreso empieza de cero.
+  - pregunta: ¿Qué traen los proyectos de cada tema?
+    opciones:
+      - texto: Solo diagramas para imprimir.
+      - texto: Un ejemplo distinto al de las lecciones, para practicar con otro problema.
+      - texto: El punto de partida y el proyecto final del sistema de pedidos, con la API, la app y sus pruebas.
+        bien: true
+    explica: Los fragmentos de las lecciones salen de esos mismos proyectos, así que lo que lees es lo que vas a ejecutar.
+  - pregunta: ¿Qué bloques aparecen en todas las lecciones?
+    opciones:
+      - texto: El problema, En resumen y Ponte a prueba.
+        bien: true
+      - texto: En el frontend y Profundiza en…
+      - texto: Solo el diagrama.
+    explica: Esos tres siempre están. Los demás aparecen cuando aportan algo a la lección.
 ---
 
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
-import Comprueba from '../../../../components/leccion/Comprueba.astro';
 
 ## El problema
 
@@ -40,7 +61,7 @@ Todas siguen el mismo orden, para que sepas qué esperar:
 | **En el frontend** | Cómo aplica la idea en la app de React, cuando aplica. |
 | **Ojo con esto** | Errores comunes y malentendidos. |
 | **En resumen** | De tres a cinco ideas para llevarte. Siempre está. |
-| **Comprueba** | Preguntas para ver si quedó claro. Siempre está. |
+| **Ponte a prueba** | Preguntas para ver si quedó claro, una a la vez y con tu puntaje al final. Está a la derecha del texto (o debajo, en pantallas angostas). Siempre está. |
 
 Bajo el título, algunas lecciones tienen una **nota lima con quién creó la idea**, el año y la fuente original. Y cuando una lección usa algo que otra web de la familia explica a fondo (por ejemplo, un patrón de diseño en domina-patrones), lo verás en un recuadro **Profundiza en…**. La lección siempre se entiende sin seguir el enlace.
 
@@ -76,7 +97,7 @@ Cada proyecto trae un `README` con los requisitos y los pasos completos.
 </EnElFrontend>
 
 <Ojo>
-  - **No te saltes Comprueba.** Si fallas una pregunta, la explicación te dice qué repasar.
+  - **No te saltes Ponte a prueba.** Si fallas una pregunta, la explicación te dice qué repasar.
   - **No intentes memorizar las definiciones.** Lo importante es poder explicar los *trade-offs* con el sistema de pedidos como ejemplo.
   - **Construye, no solo leas.** Las arquitecturas se entienden de verdad cuando mueves el código de un lado a otro con tus manos.
 </Ojo>
@@ -84,39 +105,8 @@ Cada proyecto trae un `README` con los requisitos y los pasos completos.
 <Resumen>
   - La web tiene **temas** (uno por arquitectura), divididos en **secciones** y **lecciones** cortas; lo normal es seguirlos en orden.
   - Arriba cambias de tema; a la izquierda ves las secciones y lecciones del tema actual.
-  - Todas las lecciones siguen el mismo orden, de **El problema** a **Comprueba**.
+  - Todas las lecciones siguen el mismo orden, de **El problema** a **En resumen**, con **Ponte a prueba** al lado.
   - Marca cada lección como estudiada: tu progreso se guarda **solo en este navegador**.
   - Cada tema tiene un **proyecto descargable** con el punto de partida y el final.
 </Resumen>
 
-<Comprueba
-  preguntas={[
-    {
-      pregunta: '¿Dónde se guarda tu progreso?',
-      opciones: [
-        { texto: 'En tu cuenta de la web, para verlo en cualquier dispositivo.' },
-        { texto: 'Solo en este navegador.', bien: true },
-        { texto: 'No se guarda: hay que empezar de nuevo cada vez.' },
-      ],
-      explica: 'No hace falta crear una cuenta, pero si cambias de navegador o borras sus datos, el progreso empieza de cero.',
-    },
-    {
-      pregunta: '¿Qué traen los proyectos de cada tema?',
-      opciones: [
-        { texto: 'Solo diagramas para imprimir.' },
-        { texto: 'Un ejemplo distinto al de las lecciones, para practicar con otro problema.' },
-        { texto: 'El punto de partida y el proyecto final del sistema de pedidos, con la API, la app y sus pruebas.', bien: true },
-      ],
-      explica: 'Los fragmentos de las lecciones salen de esos mismos proyectos, así que lo que lees es lo que vas a ejecutar.',
-    },
-    {
-      pregunta: '¿Qué bloques aparecen en todas las lecciones?',
-      opciones: [
-        { texto: 'El problema, En resumen y Comprueba.', bien: true },
-        { texto: 'En el frontend y Profundiza en…' },
-        { texto: 'Solo el diagrama.' },
-      ],
-      explica: 'Esos tres siempre están. Los demás aparecen cuando aportan algo a la lección.',
-    },
-  ]}
-/>

@@ -2,13 +2,34 @@
 minutos: 6
 resumen: "No hay una línea que separe la arquitectura del diseño: es un espectro que va de lo barato a lo caro de cambiar. Tres preguntas para ubicar una decisión y por qué una misma decisión puede moverse."
 autoria: booch-arquitectura-diseno
+preguntas:
+  - pregunta: ¿Cómo se relacionan la arquitectura y el diseño?
+    opciones:
+      - texto: "Son dos etapas: primero se hace la arquitectura y después el diseño."
+      - texto: Son extremos de un mismo espectro, sin una línea clara entre ellos.
+        bien: true
+      - texto: La arquitectura es el servidor y el diseño es el código.
+    explica: Toda arquitectura es diseño, pero no todo diseño es arquitectura. Lo que cambia es cuánto cuesta revertir la decisión.
+  - pregunta: El formato de la API empieza a usarlo también la app de los restaurantes. ¿Qué le pasa a esa decisión?
+    opciones:
+      - texto: "Nada: un formato es siempre un detalle de diseño."
+      - texto: Se vuelve más barata de cambiar, porque hay más gente probándola.
+      - texto: Se vuelve más cara de cambiar, porque ahora hay que coordinar con otro equipo.
+        bien: true
+    explica: Cuantas más partes y personas dependen de una decisión, más se mueve hacia la arquitectura.
+  - pregunta: ¿Qué hace una buena arquitectura con las decisiones caras?
+    opciones:
+      - texto: Las vuelve más baratas, para poder tomarlas más tarde.
+        bien: true
+      - texto: Las toma todas el primer día, para no tener que pensarlas después.
+      - texto: Las evita, porque las decisiones caras siempre son un error.
+    explica: Reunir, por ejemplo, el acceso a la base de datos en un solo lugar hace que cambiarla cueste menos. Así puedes decidir cuando sepas más.
 ---
 
 import EspectroDecisiones from '../../../../components/diagramas/EspectroDecisiones.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
-import Comprueba from '../../../../components/leccion/Comprueba.astro';
 
 ## El problema
 
@@ -62,34 +83,3 @@ Esto último es la idea más importante del tema: **una buena arquitectura mueve
   - Una buena arquitectura **mueve decisiones hacia lo barato**, para poder tomarlas más tarde.
 </Resumen>
 
-<Comprueba
-  preguntas={[
-    {
-      pregunta: '¿Cómo se relacionan la arquitectura y el diseño?',
-      opciones: [
-        { texto: 'Son dos etapas: primero se hace la arquitectura y después el diseño.' },
-        { texto: 'Son extremos de un mismo espectro, sin una línea clara entre ellos.', bien: true },
-        { texto: 'La arquitectura es el servidor y el diseño es el código.' },
-      ],
-      explica: 'Toda arquitectura es diseño, pero no todo diseño es arquitectura. Lo que cambia es cuánto cuesta revertir la decisión.',
-    },
-    {
-      pregunta: 'El formato de la API empieza a usarlo también la app de los restaurantes. ¿Qué le pasa a esa decisión?',
-      opciones: [
-        { texto: 'Nada: un formato es siempre un detalle de diseño.' },
-        { texto: 'Se vuelve más barata de cambiar, porque hay más gente probándola.' },
-        { texto: 'Se vuelve más cara de cambiar, porque ahora hay que coordinar con otro equipo.', bien: true },
-      ],
-      explica: 'Cuantas más partes y personas dependen de una decisión, más se mueve hacia la arquitectura.',
-    },
-    {
-      pregunta: '¿Qué hace una buena arquitectura con las decisiones caras?',
-      opciones: [
-        { texto: 'Las vuelve más baratas, para poder tomarlas más tarde.', bien: true },
-        { texto: 'Las toma todas el primer día, para no tener que pensarlas después.' },
-        { texto: 'Las evita, porque las decisiones caras siempre son un error.' },
-      ],
-      explica: 'Reunir, por ejemplo, el acceso a la base de datos en un solo lugar hace que cambiarla cueste menos. Así puedes decidir cuando sepas más.',
-    },
-  ]}
-/>

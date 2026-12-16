@@ -2,12 +2,33 @@
 minutos: 7
 resumen: "Primera ley, todo en arquitectura es un trade-off; segunda, el porqué importa más que el cómo. Qué significan con un ejemplo del sistema de pedidos y cómo dejar escrito el porqué."
 autoria: richards-ford-leyes
+preguntas:
+  - pregunta: Alguien propone una opción que, según dice, "no tiene ninguna desventaja". ¿Qué es lo más probable?
+    opciones:
+      - texto: Que sea la mejor opción y haya que elegirla.
+      - texto: Que todavía no se haya visto lo que cuesta.
+        bien: true
+      - texto: Que la opción no sea de arquitectura.
+    explica: En arquitectura no hay decisiones gratis. Si no encuentras lo que se paga, sigue buscando antes de decidir.
+  - pregunta: ¿Qué se gana al guardar el pedido y el pago en la misma base de datos?
+    opciones:
+      - texto: Que Pagos se pueda desplegar sin tocar el resto.
+      - texto: Que cada equipo trabaje por su cuenta.
+      - texto: Que nunca quede un pedido sin su pago, porque se guardan juntos o no se guarda ninguno.
+        bien: true
+    explica: Esa es la ventaja de tenerlos juntos. A cambio, para cambiar Pagos hay que desplegar todo el programa.
+  - pregunta: ¿Por qué el porqué de una decisión importa más que el cómo?
+    opciones:
+      - texto: Porque el cómo se puede ver en el código y el porqué no.
+        bien: true
+      - texto: Porque el código no importa si la decisión está bien explicada.
+      - texto: Porque así no hace falta escribir pruebas.
+    explica: Sin el porqué, nadie sabe si una decisión rara tiene una razón o si ya se puede cambiar.
 ---
 
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
-import Comprueba from '../../../../components/leccion/Comprueba.astro';
 
 ## El problema
 
@@ -85,34 +106,3 @@ Fíjate en la última línea: el porqué también dice **cuándo dejaría de val
   - El porqué se deja escrito en un archivo corto por decisión, con el contexto y las consecuencias.
 </Resumen>
 
-<Comprueba
-  preguntas={[
-    {
-      pregunta: 'Alguien propone una opción que, según dice, "no tiene ninguna desventaja". ¿Qué es lo más probable?',
-      opciones: [
-        { texto: 'Que sea la mejor opción y haya que elegirla.' },
-        { texto: 'Que todavía no se haya visto lo que cuesta.', bien: true },
-        { texto: 'Que la opción no sea de arquitectura.' },
-      ],
-      explica: 'En arquitectura no hay decisiones gratis. Si no encuentras lo que se paga, sigue buscando antes de decidir.',
-    },
-    {
-      pregunta: '¿Qué se gana al guardar el pedido y el pago en la misma base de datos?',
-      opciones: [
-        { texto: 'Que Pagos se pueda desplegar sin tocar el resto.' },
-        { texto: 'Que cada equipo trabaje por su cuenta.' },
-        { texto: 'Que nunca quede un pedido sin su pago, porque se guardan juntos o no se guarda ninguno.', bien: true },
-      ],
-      explica: 'Esa es la ventaja de tenerlos juntos. A cambio, para cambiar Pagos hay que desplegar todo el programa.',
-    },
-    {
-      pregunta: '¿Por qué el porqué de una decisión importa más que el cómo?',
-      opciones: [
-        { texto: 'Porque el cómo se puede ver en el código y el porqué no.', bien: true },
-        { texto: 'Porque el código no importa si la decisión está bien explicada.' },
-        { texto: 'Porque así no hace falta escribir pruebas.' },
-      ],
-      explica: 'Sin el porqué, nadie sabe si una decisión rara tiene una razón o si ya se puede cambiar.',
-    },
-  ]}
-/>
