@@ -1,0 +1,73 @@
+---
+// Lección «Arquitectura y diseño»: decisiones del sistema de pedidos ubicadas en un espectro,
+// de lo barato de cambiar (diseño de detalle) a lo caro (arquitectura). No hay una línea que separe
+// las dos zonas: el color pasa de una a otra sin corte.
+const W = 880, H = 300;
+const X0 = 40, X1 = 840, Y = 150;
+const decisiones = [
+  { x: 0.03, arriba: true, t: 'Nombre de una función', s: 'minutos' },
+  { x: 0.2, arriba: false, t: 'Cómo se calcula el descuento de un cupón', s: 'una tarde' },
+  { x: 0.42, arriba: true, t: 'Dónde validar el mínimo de compra', s: 'unos días' },
+  { x: 0.58, arriba: false, t: 'El formato de la API pública', s: 'semanas: hay apps que la usan' },
+  { x: 0.76, arriba: true, t: 'La base de datos', s: 'semanas o meses' },
+  { x: 0.96, arriba: false, t: 'Uno o varios servicios', s: 'meses' },
+];
+const px = (f: number) => X0 + f * (X1 - X0);
+---
+
+<figure class="diagrama">
+  <div class="desliza">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="esp-titulo esp-desc">
+      <title id="esp-titulo">De diseño a arquitectura: un espectro</title>
+      <desc id="esp-desc">Seis decisiones del sistema de pedidos, ordenadas por lo que cuesta cambiarlas: el nombre de una función (minutos), cómo se calcula el descuento de un cupón (una tarde), dónde se valida el mínimo de compra (unos días), el formato de la API pública (semanas), la base de datos (semanas o meses) y si es un solo despliegue o varios servicios (meses). Las primeras se suelen llamar diseño y las últimas arquitectura, pero no hay una línea que las separe.</desc>
+      <defs>
+        <linearGradient id="esp-grad" gradientUnits="userSpaceOnUse" x1={X0} y1={Y} x2={X1} y2={Y}>
+          <stop offset="0" stop-color="var(--azul)" />
+          <stop offset="1" stop-color="var(--naranja)" />
+        </linearGradient>
+        <marker id="esp-punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--naranja)" /></marker>
+      </defs>
+
+      <text class="extremo" x={X0} y="28">Diseño</text>
+      <text class="extremo-sub" x={X0} y="46">barato de cambiar · afecta a una parte</text>
+      <text class="extremo" x={X1} y="28" text-anchor="end">Arquitectura</text>
+      <text class="extremo-sub" x={X1} y="46" text-anchor="end">caro de cambiar · afecta a todo el sistema</text>
+
+      <line class="eje" x1={X0} y1={Y} x2={X1 + 10} y2={Y} stroke="url(#esp-grad)" marker-end="url(#esp-punta)" />
+
+      {decisiones.map((d) => {
+        const x = px(d.x);
+        const yTexto = d.arriba ? Y - 46 : Y + 50;
+        const ancla = d.x < 0.1 ? 'start' : d.x > 0.9 ? 'end' : 'middle';
+        return (
+          <g>
+            <line class="hilo" x1={x} y1={Y} x2={x} y2={d.arriba ? Y - 30 : Y + 30} />
+            <circle class="punto" cx={x} cy={Y} r="7" style={`--k:color-mix(in srgb, var(--naranja) ${Math.round(d.x * 100)}%, var(--azul))`} />
+            <text class="dec" x={x} y={yTexto} text-anchor={ancla}>{d.t}</text>
+            <text class="costo" x={x} y={yTexto + 18} text-anchor={ancla}>{d.s}</text>
+          </g>
+        );
+      })}
+
+      <text class="pregunta" x={W / 2} y={H - 18} text-anchor="middle">¿Dónde termina el diseño y empieza la arquitectura? No hay una línea: hay una pendiente.</text>
+    </svg>
+  </div>
+  <figcaption>Debajo de cada decisión, <b>lo que cuesta cambiarla</b> en el sistema de pedidos. Cuanto más a la derecha, más partes toca y más gente tiene que ponerse de acuerdo.</figcaption>
+</figure>
+
+<style>
+  .diagrama { margin: 0 0 22px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); overflow: hidden; }
+  .desliza { overflow-x: auto; }
+  .desliza > svg { display: block; width: 100%; min-width: 680px; height: auto; padding: 14px 14px 4px; }
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .extremo { font: 700 22px var(--fuente-titulo); }
+  .extremo-sub { font-size: 12px; fill: var(--texto-2); }
+  .eje { stroke-width: 5; stroke-linecap: round; filter: url(#trazo-mano); }
+  .hilo { stroke: rgba(255, 255, 255, .35); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .punto { fill: var(--superficie); stroke: var(--k); stroke-width: 3.5; }
+  .dec { font-size: 13.5px; font-weight: 700; }
+  .costo { font: 600 11.5px var(--fuente-mono); fill: var(--c-cadena, var(--lima)); }
+  .pregunta { font: 700 15px var(--fuente-titulo); fill: var(--texto-2); }
+  figcaption { padding: 10px 16px; border-top: 1px solid var(--borde); font-size: .9rem; color: var(--texto-2); }
+  figcaption b { color: var(--naranja); }
+</style>

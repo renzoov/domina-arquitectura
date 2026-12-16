@@ -1,0 +1,102 @@
+---
+minutos: 6
+resumen: "Todo sistema tiene arquitectura, aunque nadie la haya decidido. Quién toma esas decisiones en un equipo real, qué hace bien quien cumple ese papel y qué pasa cuando nadie lo cumple."
+autoria: fowler-quien-decide
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Comprueba from '../../../../components/leccion/Comprueba.astro';
+
+## El problema
+
+La plataforma de pedidos la empezaron tres personas. Nadie tenía el cargo de arquitecto, así que nadie pensó en "la arquitectura". Cada una resolvió lo suyo como le pareció mejor:
+
+- Una guardaba los pedidos desde las rutas de la API.
+- Otra puso las reglas de los cupones en la app de React.
+- La tercera copió la validación del mínimo de compra en dos lugares, para ir más rápido.
+
+Un año después, el sistema **tiene** una arquitectura: la que salió de esas decisiones sueltas. Nadie la eligió, pero existe, y ahora cuesta cambiarla.
+
+## La idea
+
+Todo sistema tiene arquitectura. La pregunta no es si la tiene, sino **si alguien la decidió** o si salió sola. A la que sale sola se le suele llamar *arquitectura accidental*, y casi siempre termina en lo que verás en la sección 4: una gran bola de barro.
+
+Por eso, decidir la arquitectura **es un papel, no un cargo**. Lo cumple quien se ocupa de las decisiones caras de cambiar, tenga el título que tenga.
+
+### Dos formas de cumplir el papel
+
+Hay dos estilos muy distintos de ser "quien decide":
+
+| El que decide desde arriba | El que decide con el equipo |
+| --- | --- |
+| Toma todas las decisiones importantes al principio, solo. | Toma pocas decisiones y ayuda al equipo a tomar las demás. |
+| Entrega diagramas y espera que se sigan. | Programa con el equipo y ve cómo se usan sus decisiones. |
+| Es el único que entiende el sistema completo. | Busca que todos entiendan el porqué de cada decisión. |
+| Si se va, nadie sabe seguir. | Si se va, el equipo sigue decidiendo bien. |
+
+El segundo estilo es el que funciona en equipos que cambian rápido, porque las decisiones se toman cerca de donde se ven sus efectos.
+
+### Qué hace bien quien cumple el papel
+
+No hace falta saber todo. Hace falta ocuparse de:
+
+1. **Darse cuenta de qué decisiones son caras**, antes de que se tomen sin pensar.
+2. **Entender el negocio**: en este sistema, que la hora del almuerzo concentra los pedidos o que un pedido sin pago es el peor error.
+3. **Comparar opciones con sus *trade-offs***, como viste en la lección anterior, y elegir la "menos mala" para este momento.
+4. **Dejar escrito el porqué**, para que el resto pueda decidir igual de bien.
+5. **Revisar que el código siga las decisiones**, idealmente con pruebas automáticas (las verás al final de este tema).
+
+### En la práctica
+
+En un equipo pequeño, este papel lo cumplen las personas con más experiencia, o se reparte: cada decisión cara se conversa y se deja escrita. En una empresa grande puede haber personas dedicadas a eso, pero las decisiones del día a día siguen tomándose en cada equipo.
+
+<EnElFrontend>
+  En muchos equipos el frontend queda fuera de "la arquitectura", como si fuera solo pantallas. Pero dónde viven las reglas (como la del mínimo de compra) o cómo se organiza el estado de la app son decisiones caras de cambiar. Alguien del frontend tiene que estar cuando se toman.
+</EnElFrontend>
+
+<Ojo>
+  - **No esperes a tener el cargo para pensar así.** Cualquier persona que nota "esto va a costar cambiarlo" ya está haciendo trabajo de arquitectura.
+  - **Que decida una sola persona no es más rápido a la larga.** Si nadie más entiende el porqué, cada duda pasa por ella y el equipo se frena.
+  - **Que nadie decida tampoco es libertad.** Es dejar que la arquitectura salga sola, de la suma de decisiones sueltas.
+</Ojo>
+
+<Resumen>
+  - **Todo sistema tiene arquitectura**, decidida o accidental.
+  - Decidir la arquitectura **es un papel, no un cargo**: lo cumple quien se ocupa de las decisiones caras.
+  - Funciona mejor quien **decide con el equipo**, programa cerca de él y comparte el porqué.
+  - El papel consiste en notar las decisiones caras, entender el negocio, comparar *trade-offs*, escribir el porqué y revisar que se cumpla.
+</Resumen>
+
+<Comprueba
+  preguntas={[
+    {
+      pregunta: 'Un equipo sin arquitecto construye un sistema durante un año. ¿Tiene arquitectura?',
+      opciones: [
+        { texto: 'No, porque nadie la diseñó.' },
+        { texto: 'Solo si alguien dibujó un diagrama.' },
+        { texto: 'Sí: la que salió de la suma de sus decisiones, aunque nadie la haya elegido.', bien: true },
+      ],
+      explica: 'Todo sistema tiene arquitectura. Si nadie la decide, es accidental, y suele costar más cambiarla.',
+    },
+    {
+      pregunta: '¿Qué distingue a quien decide la arquitectura con el equipo?',
+      opciones: [
+        { texto: 'Toma todas las decisiones al principio y entrega los diagramas.' },
+        { texto: 'Programa con el equipo y busca que todos entiendan el porqué de las decisiones.', bien: true },
+        { texto: 'No toma ninguna decisión y deja que cada persona haga lo que quiera.' },
+      ],
+      explica: 'Decide pocas cosas, ayuda a decidir las demás y comparte el porqué. Así el equipo sigue decidiendo bien aunque esa persona no esté.',
+    },
+    {
+      pregunta: '¿Cuál de estas tareas es parte del papel de decidir la arquitectura?',
+      opciones: [
+        { texto: 'Elegir el color de los botones de la app.' },
+        { texto: 'Revisar que el código siga respetando las decisiones tomadas.', bien: true },
+        { texto: 'Escribir todo el código difícil.' },
+      ],
+      explica: 'Una decisión que nadie revisa se olvida pronto. Revisar, idealmente con pruebas automáticas, es parte del papel.',
+    },
+  ]}
+/>

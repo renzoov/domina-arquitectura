@@ -1,0 +1,118 @@
+---
+minutos: 7
+resumen: "Primera ley, todo en arquitectura es un trade-off; segunda, el porqué importa más que el cómo. Qué significan con un ejemplo del sistema de pedidos y cómo dejar escrito el porqué."
+autoria: richards-ford-leyes
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Comprueba from '../../../../components/leccion/Comprueba.astro';
+
+## El problema
+
+Alguien del equipo vuelve de una conferencia convencido: "Tenemos que pasar la plataforma a microservicios. Es lo que usan las empresas grandes, escala mejor y cada equipo trabaja por su cuenta".
+
+Todo lo que dice puede ser cierto. Pero falta la mitad de la historia: **qué se pierde**. Y seis meses después, cuando el equipo pase más tiempo arreglando fallos de red que agregando funciones, nadie recordará por qué se tomó la decisión.
+
+Dos ideas sencillas habrían evitado los dos problemas.
+
+## La idea
+
+### Primera ley: todo es un *trade-off*
+
+En arquitectura **no hay decisiones gratis**. Cada opción gana algo y paga algo. *Trade-off* es la palabra en inglés para eso: un intercambio en el que, para obtener una cosa, cedes otra.
+
+Mira una decisión real del sistema de pedidos: cuando el cliente paga, ¿el pedido y el pago se guardan juntos o por separado?
+
+| | Pedido y pago en el mismo programa y la misma base de datos | Pagos en un servicio aparte |
+| --- | --- | --- |
+| **Ganas** | Se guardan juntos o no se guarda ninguno: nunca queda un pedido sin pago. Fácil de probar y de entender. | Pagos se despliega y escala solo. Un fallo en pagos no tumba el resto. |
+| **Pagas** | Para cambiar pagos hay que desplegar todo. Todo crece junto. | Pueden quedar pedidos sin pago si algo falla entre los dos. Hay que manejar la red, los reintentos y los datos repetidos. |
+
+Ninguna columna es "la buena". Cuál conviene **depende**: del tamaño del equipo, de cuánto tráfico hay, de lo que exige el banco. Por eso, en arquitectura, "depende" es una respuesta honesta, siempre que digas **de qué depende**.
+
+Si alguna vez crees haber encontrado una opción que solo tiene ventajas, lo más probable es que todavía no viste lo que cuesta.
+
+### Segunda ley: el porqué importa más que el cómo
+
+Seis meses después de una decisión, cualquiera puede mirar el código y ver **cómo** está hecho el sistema. Lo que no se ve en el código es **por qué** se hizo así: qué opciones se compararon, qué se priorizó, qué se sabía en ese momento.
+
+Sin el porqué pasan dos cosas malas:
+
+- Alguien "arregla" una decisión que parecía rara y rompe la razón por la que existía.
+- Nadie se anima a cambiar una decisión que ya no tiene sentido, porque no sabe si todavía lo tiene.
+
+## En el código
+
+El porqué se deja escrito junto al código, en un archivo corto por decisión. Así se vería la decisión de la tabla anterior:
+
+```md title="docs/decisiones/0003-pedido-y-pago-juntos.md"
+# Pedido y pago se guardan juntos
+
+Estado: aceptada (marzo)
+
+## Contexto
+Somos tres personas y tenemos poco tráfico. El banco no exige separar los pagos.
+Un pedido sin pago es el peor error posible: el restaurante cocina y nadie cobra.
+
+## Decisión
+Pedidos y Pagos viven en el mismo programa y guardan en la misma base de datos,
+dentro de una sola transacción.
+
+## Consecuencias
+- Nunca queda un pedido sin pago.
+- Para cambiar Pagos hay que desplegar todo.
+- Revisar si el equipo pasa de 10 personas o el banco pide aislar los pagos.
+```
+
+Fíjate en la última línea: el porqué también dice **cuándo dejaría de valer** la decisión. Este formato se llama ADR, y lo verás a fondo en la sección 5 de este tema.
+
+<EnElFrontend>
+  En el frontend se elige, por ejemplo, entre generar las páginas en el servidor o en el navegador. En el servidor, la primera carga es más rápida y los buscadores leen mejor la página, a cambio de necesitar un servidor siempre encendido. En el navegador, se publica como archivos estáticos, a cambio de una primera carga más lenta. Ninguna es mejor en general.
+</EnElFrontend>
+
+<Ojo>
+  - **"Lo usan las empresas grandes" no es un porqué.** Esas empresas tienen otros problemas, otros equipos y otro presupuesto. El porqué tiene que hablar de **tu** sistema.
+  - **"Depende" sin decir de qué es esquivar la pregunta.** Nombra los factores: tamaño del equipo, tráfico, plazos, reglas del negocio.
+  - **Escribir el porqué no es burocracia.** Son diez líneas que le ahorran horas de dudas a quien llegue después, incluido tú.
+</Ojo>
+
+<Resumen>
+  - **Primera ley:** todo en arquitectura es un *trade-off*; cada opción gana algo y paga algo.
+  - "Depende" es una buena respuesta **si dices de qué depende**.
+  - **Segunda ley:** el porqué de una decisión importa más que el cómo, porque el cómo se ve en el código y el porqué no.
+  - El porqué se deja escrito en un archivo corto por decisión, con el contexto y las consecuencias.
+</Resumen>
+
+<Comprueba
+  preguntas={[
+    {
+      pregunta: 'Alguien propone una opción que, según dice, "no tiene ninguna desventaja". ¿Qué es lo más probable?',
+      opciones: [
+        { texto: 'Que sea la mejor opción y haya que elegirla.' },
+        { texto: 'Que todavía no se haya visto lo que cuesta.', bien: true },
+        { texto: 'Que la opción no sea de arquitectura.' },
+      ],
+      explica: 'En arquitectura no hay decisiones gratis. Si no encuentras lo que se paga, sigue buscando antes de decidir.',
+    },
+    {
+      pregunta: '¿Qué se gana al guardar el pedido y el pago en la misma base de datos?',
+      opciones: [
+        { texto: 'Que Pagos se pueda desplegar sin tocar el resto.' },
+        { texto: 'Que cada equipo trabaje por su cuenta.' },
+        { texto: 'Que nunca quede un pedido sin su pago, porque se guardan juntos o no se guarda ninguno.', bien: true },
+      ],
+      explica: 'Esa es la ventaja de tenerlos juntos. A cambio, para cambiar Pagos hay que desplegar todo el programa.',
+    },
+    {
+      pregunta: '¿Por qué el porqué de una decisión importa más que el cómo?',
+      opciones: [
+        { texto: 'Porque el cómo se puede ver en el código y el porqué no.', bien: true },
+        { texto: 'Porque el código no importa si la decisión está bien explicada.' },
+        { texto: 'Porque así no hace falta escribir pruebas.' },
+      ],
+      explica: 'Sin el porqué, nadie sabe si una decisión rara tiene una razón o si ya se puede cambiar.',
+    },
+  ]}
+/>

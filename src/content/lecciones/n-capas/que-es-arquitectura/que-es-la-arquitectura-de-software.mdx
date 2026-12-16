@@ -1,0 +1,124 @@
+---
+minutos: 7
+resumen: "La arquitectura de software son las decisiones que cuesta mucho cambiar después. Qué decisiones del sistema de pedidos lo son, por qué, y qué no es arquitectura."
+autoria: johnson-decisiones-caras
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Comprueba from '../../../../components/leccion/Comprueba.astro';
+
+## El problema
+
+Imagina dos cambios en la plataforma de pedidos, pedidos el mismo lunes:
+
+1. Renombrar la función `calcularTotal` a `calcularTotalConDescuento`.
+2. Sacar los pagos a un servicio aparte, con su propia base de datos, porque el banco lo exige.
+
+Los dos son "cambiar el código". Pero el primero se hace en cinco minutos con el editor, y el segundo puede llevar meses: hay que separar tablas que hoy se consultan juntas, decidir qué pasa si el servicio de pagos no responde y coordinar a varias personas.
+
+¿Qué hace tan distinto al segundo? No es que sea más código. Es que **toca una decisión que se tomó al principio y de la que depende todo lo demás**.
+
+## La idea
+
+Hay muchas definiciones de arquitectura de software. La más útil para empezar es esta:
+
+> La arquitectura son **las decisiones que cuesta mucho cambiar después**.
+
+No importa si son sobre carpetas, servidores o bases de datos. Lo que convierte una decisión en "de arquitectura" es **su costo de cambio**: cuánto trabajo, cuánto riesgo y cuánta gente hace falta para echarla atrás.
+
+Mira algunas decisiones del sistema de pedidos ordenadas así:
+
+| Decisión | Si te equivocas, cambiarla cuesta… |
+| --- | --- |
+| El nombre de una variable | Minutos. El editor la renombra en todo el proyecto. |
+| Cómo se calcula el descuento de un cupón | Unas horas. Está en un solo lugar y las pruebas te avisan. |
+| El framework web | Días o semanas. Todas las rutas dependen de él. |
+| Dónde se guardan los pedidos | Semanas. Hay datos reales que migrar sin perder ninguno. |
+| Un solo programa o varios servicios separados | Meses. Cambia cómo se despliega, cómo se prueba y cómo se organiza el equipo. |
+
+Las primeras filas no son arquitectura: equivocarse sale barato. Las últimas sí: equivocarse sale muy caro.
+
+### La otra cara: decidir qué se mantiene fácil de cambiar
+
+En teoría, **todo** el software se puede cambiar. Lo que no se puede es que todo sea fácil de cambiar a la vez. Cada vez que facilitas una cosa (por ejemplo, cambiar de base de datos), pagas con otra (más código intermedio, más piezas que entender).
+
+Por eso, la arquitectura también es **elegir qué partes del sistema quieres que sean fáciles de cambiar**, porque crees que van a cambiar. En la plataforma de pedidos, las reglas del negocio (mínimos, cupones, cancelaciones) cambian todo el tiempo; el formato de la API, casi nunca. Una buena arquitectura protege las reglas para que tocarlas sea barato.
+
+### Qué tiene una arquitectura
+
+Cuando alguien describe la arquitectura de un sistema, suele hablar de cuatro cosas:
+
+- **Su estructura:** en qué partes se divide (capas, módulos, servicios).
+- **Sus características:** lo que el sistema tiene que lograr además de funcionar (que aguante la hora del almuerzo, que sea fácil de probar…). Las verás en la próxima sección como *atributos de calidad*.
+- **Sus decisiones:** las reglas que todos siguen ("la pantalla nunca habla directo con la base de datos").
+- **Sus principios:** las guías para decidir lo que no está escrito ("ante la duda, preferimos lo simple").
+
+La estructura es lo que se ve en un diagrama. Las otras tres son las que explican **por qué** el diagrama tiene esa forma.
+
+## En el código
+
+La diferencia entre una decisión de diseño y una de arquitectura se nota en cuántos archivos toca. Renombrar una función cambia una línea y sus llamadas. Esta otra decisión, en cambio, aparece en **cada archivo** que guarda o lee un pedido:
+
+```ts title="Una decisión que se repite en todo el proyecto"
+// En la ruta que crea un pedido…
+const pedido = await db.query('INSERT INTO pedidos …');
+
+// …en la que lo cancela…
+await db.query('UPDATE pedidos SET estado = $1 …', ['cancelado']);
+
+// …y en la que lista los pedidos del cliente.
+const pedidos = await db.query('SELECT * FROM pedidos WHERE cliente_id = $1', [id]);
+```
+
+Hablar con la base de datos directamente desde cada ruta es una decisión. Mientras el sistema sea pequeño, no pasa nada. Pero el día que haya que cambiar la base de datos, o probar una ruta sin ella, hay que tocar **todos** esos lugares. Esa es la marca de una decisión cara de cambiar. Durante este tema verás cómo N-capas la reúne en un solo lugar.
+
+<EnElFrontend>
+  En una app de React también hay decisiones caras de cambiar: cómo se guarda el estado (el carrito, el usuario), si las páginas se generan en el servidor o en el navegador, o cómo se habla con la API. Cambiar el color de un botón es diseño; cambiar de dónde salen los datos de **todas** las pantallas es arquitectura.
+</EnElFrontend>
+
+<Ojo>
+  - **La arquitectura no son los diagramas.** El diagrama describe decisiones; si el código hace otra cosa, la arquitectura real es la del código.
+  - **No es algo que se hace solo al principio.** Las decisiones caras aparecen durante toda la vida del sistema: cuando crece el equipo, cuando llega más tráfico, cuando el negocio cambia.
+  - **Que algo sea complicado no lo vuelve arquitectura.** Un algoritmo difícil que vive en una sola función se cambia sin afectar a nadie.
+</Ojo>
+
+<Resumen>
+  - La arquitectura son **las decisiones que cuesta mucho cambiar después**.
+  - Lo que la define es el **costo de cambio**, no el tema de la decisión.
+  - Como no todo puede ser fácil de cambiar, la arquitectura también decide **qué partes conviene mantener flexibles**.
+  - Una arquitectura tiene estructura, características, decisiones y principios; el diagrama solo muestra la primera.
+</Resumen>
+
+<Comprueba
+  preguntas={[
+    {
+      pregunta: '¿Qué convierte una decisión en una decisión de arquitectura?',
+      opciones: [
+        { texto: 'Que la tome una persona con el cargo de arquitecto.' },
+        { texto: 'Que aparezca en un diagrama.' },
+        { texto: 'Que cueste mucho cambiarla después.', bien: true },
+      ],
+      explica: 'Lo que importa es el costo de cambio: cuánto trabajo, riesgo y coordinación hace falta para echarla atrás. Ni el cargo ni el diagrama la definen.',
+    },
+    {
+      pregunta: 'En la plataforma de pedidos, ¿cuál de estas es una decisión de arquitectura?',
+      opciones: [
+        { texto: 'Separar los pagos en un servicio con su propia base de datos.', bien: true },
+        { texto: 'Cambiar el nombre de la función `calcularTotal`.' },
+        { texto: 'Corregir cómo se redondea el descuento de un cupón.' },
+      ],
+      explica: 'Separar los pagos cambia cómo se guardan los datos, cómo se despliega y qué pasa cuando algo falla. Las otras dos se resuelven en un solo lugar del código.',
+    },
+    {
+      pregunta: '¿Por qué una buena arquitectura protege las reglas del negocio?',
+      opciones: [
+        { texto: 'Porque las reglas del negocio nunca cambian.' },
+        { texto: 'Porque cambian a menudo, y conviene que tocarlas sea barato.', bien: true },
+        { texto: 'Porque así no hace falta probarlas.' },
+      ],
+      explica: 'No todo puede ser fácil de cambiar. Se elige mantener flexible lo que se espera que cambie, y en este sistema los mínimos, los cupones y las cancelaciones cambian seguido.',
+    },
+  ]}
+/>

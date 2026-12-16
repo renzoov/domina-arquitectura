@@ -21,7 +21,37 @@ export interface Atribucion {
 }
 
 /** Atribuciones por clave; las lecciones la indican en su campo `autoria`. */
-export const ATRIBUCIONES: Record<string, Atribucion> = {};
+export const ATRIBUCIONES: Record<string, Atribucion> = {
+  // Fuentes revisadas el 2026-12-15
+  'johnson-decisiones-caras': {
+    anio: '2003',
+    verbo: 'Idea de',
+    quien: 'Ralph Johnson',
+    nota: 'Martin Fowler la difundió en su columna <em>Who Needs an Architect?</em> (IEEE Software, 2003), escrita a partir de un correo de Johnson',
+    fuente: { titulo: 'Who Needs an Architect? (PDF)', url: 'https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf' },
+  },
+  'booch-arquitectura-diseno': {
+    anio: '2016',
+    verbo: 'Frase atribuida a',
+    quien: 'Grady Booch',
+    nota: '«Toda arquitectura es diseño, pero no todo diseño es arquitectura». Circula desde hace años; Booch volvió a definir la arquitectura como las decisiones caras de cambiar en su charla de SATURN 2016',
+    fuente: { titulo: 'Olaf Zimmermann, From Architectural Decisions to Design Decisions', url: 'https://medium.com/olzzio/from-architectural-decisions-to-design-decisions-f05f6d57032b' },
+  },
+  'richards-ford-leyes': {
+    anio: '2020',
+    verbo: 'Formuladas por',
+    quien: 'Mark Richards y Neal Ford',
+    nota: 'En el libro <em>Fundamentals of Software Architecture</em> (O’Reilly, 2020; segunda edición en 2025)',
+    fuente: { titulo: 'O’Reilly', url: 'https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/' },
+  },
+  'fowler-quien-decide': {
+    anio: '2003',
+    verbo: 'Idea de',
+    quien: 'Martin Fowler',
+    nota: 'En <em>Who Needs an Architect?</em> contrasta al arquitecto que decide todo desde arriba con el que trabaja dentro del equipo y lo ayuda a decidir mejor',
+    fuente: { titulo: 'Who Needs an Architect? (PDF)', url: 'https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf' },
+  },
+};
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */
 export interface Hito {

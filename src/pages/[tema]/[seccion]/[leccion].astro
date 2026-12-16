@@ -67,8 +67,8 @@ const d = entrada.data;
   .cuerpo { counter-reset: bloque; }
   .cuerpo :global(> h2), .cuerpo :global(h2.bloque) { counter-increment: bloque; font-size: 1.6rem; margin: 34px 0 12px; display: flex; align-items: center; gap: 12px; }
   .cuerpo :global(> h2::before), .cuerpo :global(h2.bloque::before) {
-    content: counter(bloque); flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px;
-    border-radius: 6px; background: var(--c); color: #0b0b0c; font: 600 .8rem var(--fuente-mono);
+    content: counter(bloque); flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px;
+    border-radius: 7px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--texto); font: 700 .95rem var(--fuente-mono);
   }
   .cuerpo :global(> h2:first-child) { margin-top: 0; }
   .cuerpo :global(h3) { font-size: 1.25rem; margin: 22px 0 8px; }
@@ -80,6 +80,8 @@ const d = entrada.data;
   .cuerpo :global(a) { color: var(--texto); text-decoration-color: var(--naranja); text-underline-offset: 3px; }
   .cuerpo :global(:not(pre) > code) { font-size: .88em; padding: 1px 6px; border-radius: 5px; background: var(--superficie-2); color: var(--c-tipo); }
   .cuerpo :global(.expressive-code) { margin: 0 0 22px; }
+  .cuerpo :global(blockquote) { margin: 0 0 18px; padding: 14px 20px; border-left: 4px solid var(--c); border-radius: 0 var(--radio) var(--radio) 0; background: color-mix(in srgb, var(--c) 9%, var(--superficie)); }
+  .cuerpo :global(blockquote p) { margin: 0; font: 700 1.3rem/1.35 var(--fuente-titulo); color: var(--texto); }
   .cuerpo :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 22px; font-size: .94rem; display: block; overflow-x: auto; }
   .cuerpo :global(th) { text-align: left; font: 700 1rem var(--fuente-titulo); color: var(--texto); border-bottom: 2px solid var(--c); padding: 8px 12px; }
   .cuerpo :global(td) { padding: 9px 12px; border-bottom: 1px solid var(--borde); color: var(--texto-2); vertical-align: top; }

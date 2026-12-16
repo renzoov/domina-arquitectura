@@ -1,0 +1,95 @@
+---
+minutos: 6
+resumen: "No hay una línea que separe la arquitectura del diseño: es un espectro que va de lo barato a lo caro de cambiar. Tres preguntas para ubicar una decisión y por qué una misma decisión puede moverse."
+autoria: booch-arquitectura-diseno
+---
+
+import EspectroDecisiones from '../../../../components/diagramas/EspectroDecisiones.astro';
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Comprueba from '../../../../components/leccion/Comprueba.astro';
+
+## El problema
+
+En una reunión del equipo de la plataforma de pedidos aparece esta discusión:
+
+- "Dónde validamos el mínimo de compra es un detalle de diseño, que lo decida quien lo programe."
+- "No, es arquitectura: si cada pantalla lo valida por su cuenta, terminamos con tres reglas distintas."
+
+Los dos tienen algo de razón. Y la discusión no avanza, porque intentan poner la decisión **de un lado u otro de una línea** que en realidad no existe.
+
+## La idea
+
+En la lección anterior viste que la arquitectura son las decisiones caras de cambiar. Si lo piensas, eso no da dos grupos, da **una escala**: hay decisiones baratísimas, algo caras, bastante caras y carísimas. Toda arquitectura es diseño, pero no todo diseño es arquitectura; entre los dos extremos no hay un corte, hay una pendiente:
+
+<EspectroDecisiones />
+
+A la izquierda está lo que se suele llamar **diseño**: decisiones que afectan a una parte pequeña y se cambian rápido. A la derecha, lo que se suele llamar **arquitectura**: decisiones que afectan a todo el sistema y cuesta mucho revertir. En el medio hay de todo, y no hace falta ponerle una etiqueta a cada decisión.
+
+### Tres preguntas para ubicar una decisión
+
+En lugar de preguntar "¿esto es arquitectura?", conviene preguntar:
+
+1. **¿Cuántas partes del sistema toca?** Si solo afecta a una función, está a la izquierda. Si la usan Pedidos, Pagos y la app del cliente, se mueve a la derecha.
+2. **¿Cuánto cuesta deshacerla?** Si se revierte con un cambio y unas pruebas, es barata. Si exige migrar datos o avisar a otros equipos, es cara.
+3. **¿Cuánta gente tiene que ponerse de acuerdo?** Si la decide una persona sola, está a la izquierda. Si necesita al equipo entero, a la derecha.
+
+Con estas preguntas, la discusión del principio se resuelve: validar el mínimo de compra **en un solo lugar** es una decisión que toca varias partes y que, una vez repartida en tres pantallas, cuesta juntar. Está más cerca de la derecha de lo que parecía. Cómo se escribe esa validación por dentro, en cambio, queda a la izquierda.
+
+### Una misma decisión puede moverse
+
+El lugar de una decisión en el espectro **no es fijo**. Depende del momento:
+
+- El formato de las respuestas de la API es barato de cambiar mientras solo lo usa tu app. El día que lo usan las apps de los restaurantes, cambiarlo exige avisarles y esperar a que se actualicen: se movió a la derecha.
+- La base de datos es carísima de cambiar si todas las rutas la usan directamente. Si el acceso está reunido en un solo lugar, cambiarla cuesta menos: la arquitectura la movió a la izquierda.
+
+Esto último es la idea más importante del tema: **una buena arquitectura mueve decisiones hacia la izquierda**. Convierte decisiones caras en baratas, para que puedas tomarlas más tarde, cuando sepas más.
+
+<EnElFrontend>
+  En el frontend pasa igual. El nombre de un componente o el color de un botón están a la izquierda. Cómo se organizan las rutas de la app o dónde vive el estado compartido (el carrito, la sesión) están mucho más a la derecha, porque todas las pantallas dependen de eso.
+</EnElFrontend>
+
+<Ojo>
+  - **No pierdas tiempo clasificando.** Lo útil no es decidir si algo "es arquitectura", sino darte cuenta de **cuánto costará cambiarlo** y tratarlo con el cuidado que merece.
+  - **Las decisiones pequeñas se suman.** Muchas decisiones de diseño tomadas igual en todo el proyecto (por ejemplo, que cada ruta hable con la base de datos) terminan formando una decisión de arquitectura sin que nadie la haya tomado.
+</Ojo>
+
+<Resumen>
+  - Entre arquitectura y diseño **no hay una línea**: hay un espectro de lo barato a lo caro de cambiar.
+  - Para ubicar una decisión, pregunta **cuántas partes toca, cuánto cuesta deshacerla y cuánta gente decide**.
+  - El lugar de una decisión **cambia con el tiempo**: lo que era barato puede volverse caro, y al revés.
+  - Una buena arquitectura **mueve decisiones hacia lo barato**, para poder tomarlas más tarde.
+</Resumen>
+
+<Comprueba
+  preguntas={[
+    {
+      pregunta: '¿Cómo se relacionan la arquitectura y el diseño?',
+      opciones: [
+        { texto: 'Son dos etapas: primero se hace la arquitectura y después el diseño.' },
+        { texto: 'Son extremos de un mismo espectro, sin una línea clara entre ellos.', bien: true },
+        { texto: 'La arquitectura es el servidor y el diseño es el código.' },
+      ],
+      explica: 'Toda arquitectura es diseño, pero no todo diseño es arquitectura. Lo que cambia es cuánto cuesta revertir la decisión.',
+    },
+    {
+      pregunta: 'El formato de la API empieza a usarlo también la app de los restaurantes. ¿Qué le pasa a esa decisión?',
+      opciones: [
+        { texto: 'Nada: un formato es siempre un detalle de diseño.' },
+        { texto: 'Se vuelve más barata de cambiar, porque hay más gente probándola.' },
+        { texto: 'Se vuelve más cara de cambiar, porque ahora hay que coordinar con otro equipo.', bien: true },
+      ],
+      explica: 'Cuantas más partes y personas dependen de una decisión, más se mueve hacia la arquitectura.',
+    },
+    {
+      pregunta: '¿Qué hace una buena arquitectura con las decisiones caras?',
+      opciones: [
+        { texto: 'Las vuelve más baratas, para poder tomarlas más tarde.', bien: true },
+        { texto: 'Las toma todas el primer día, para no tener que pensarlas después.' },
+        { texto: 'Las evita, porque las decisiones caras siempre son un error.' },
+      ],
+      explica: 'Reunir, por ejemplo, el acceso a la base de datos en un solo lugar hace que cambiarla cueste menos. Así puedes decidir cuando sepas más.',
+    },
+  ]}
+/>

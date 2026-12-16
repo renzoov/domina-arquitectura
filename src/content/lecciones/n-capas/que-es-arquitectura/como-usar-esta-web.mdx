@@ -1,0 +1,122 @@
+---
+minutos: 5
+resumen: "Cómo está organizada la web (temas, secciones y lecciones), cómo moverte por ella, qué trae cada lección, cómo se guarda tu progreso y qué son los proyectos de cada tema."
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Comprueba from '../../../../components/leccion/Comprueba.astro';
+
+## El problema
+
+Esta web tiene 13 temas, más de cien secciones y casi seiscientas lecciones. Con tanto contenido es fácil perderse: no saber por dónde seguir, saltarse algo que después hace falta o no recordar hasta dónde llegaste.
+
+Esta lección es el mapa para que eso no pase.
+
+## La idea
+
+### Temas, secciones y lecciones
+
+- Cada **tema** es una arquitectura: N-capas, Clean, Hexagonal… hasta Microservicios, más un **ramal opcional** de arquitectura frontend.
+- Cada tema se divide en **secciones**, y cada sección en **lecciones** cortas, de cinco a diez minutos.
+- Los temas van **en orden**: cada uno rehace el sistema de pedidos con su arquitectura y se apoya en lo que viste antes. Si ya conoces una arquitectura, puedes saltar al tema siguiente, pero lo normal es avanzar uno tras otro.
+
+### Cómo moverte
+
+- **Arriba a la derecha** están los temas como notas de pizarra: el anterior, el tuyo y el siguiente. El botón **Todas** muestra los 13 temas y el ramal.
+- **A la izquierda**, la barra muestra las secciones del tema en el que estás. Haz clic en una para ver sus lecciones.
+- **Al final de cada lección** tienes la anterior y la siguiente.
+
+### Qué trae cada lección
+
+Todas siguen el mismo orden, para que sepas qué esperar:
+
+| Bloque | Para qué sirve |
+| --- | --- |
+| **El problema** | Una situación concreta del sistema de pedidos que duele. Siempre está. |
+| **La idea** | El concepto, con un diagrama cuando ayuda. |
+| **En el código** | Cómo se ve la idea en el proyecto, o un ejemplo de lo que no hay que hacer. |
+| **En el frontend** | Cómo aplica la idea en la app de React, cuando aplica. |
+| **Ojo con esto** | Errores comunes y malentendidos. |
+| **En resumen** | De tres a cinco ideas para llevarte. Siempre está. |
+| **Comprueba** | Preguntas para ver si quedó claro. Siempre está. |
+
+Bajo el título, algunas lecciones tienen una **nota lima con quién creó la idea**, el año y la fuente original. Y cuando una lección usa algo que otra web de la familia explica a fondo (por ejemplo, un patrón de diseño en domina-patrones), lo verás en un recuadro **Profundiza en…**. La lección siempre se entiende sin seguir el enlace.
+
+### Tu progreso
+
+Al terminar una lección, pulsa **Marcar lección como estudiada**. En la barra lateral verás cuántas llevas de cada sección (por ejemplo, 2/6) y del tema completo.
+
+Tu progreso se guarda **solo en este navegador**. No hace falta crear una cuenta, pero si cambias de navegador o borras sus datos, el progreso empieza de cero.
+
+### Los proyectos de cada tema
+
+Cada tema tiene su **proyecto descargable** con el sistema de pedidos hecho con esa arquitectura, en TypeScript:
+
+- **El punto de partida**, para que construyas siguiendo las lecciones.
+- **El proyecto final**, para comparar tu versión o ver la solución completa.
+
+Los dos incluyen la API (`api/`) y la app del cliente (`web/`), con sus pruebas. Los fragmentos de código que ves en las lecciones salen de esos proyectos, así que lo que lees es lo mismo que vas a ejecutar.
+
+## En el código
+
+Cuando descargues un proyecto, lo pondrás en marcha con unos pocos comandos:
+
+```sh title="Poner en marcha un proyecto"
+pnpm install    # instala las dependencias
+pnpm test       # ejecuta las pruebas
+pnpm dev        # levanta la API y la app del cliente
+```
+
+Cada proyecto trae un `README` con los requisitos y los pasos completos.
+
+<EnElFrontend>
+  Si te interesa sobre todo el frontend, igual conviene seguir el recorrido en orden: las ideas de los primeros temas (capas, dependencias, reglas protegidas) son la base del ramal de arquitectura frontend. Además, cada lección tiene su recuadro **En el frontend** como este.
+</EnElFrontend>
+
+<Ojo>
+  - **No te saltes Comprueba.** Si fallas una pregunta, la explicación te dice qué repasar.
+  - **No intentes memorizar las definiciones.** Lo importante es poder explicar los *trade-offs* con el sistema de pedidos como ejemplo.
+  - **Construye, no solo leas.** Las arquitecturas se entienden de verdad cuando mueves el código de un lado a otro con tus manos.
+</Ojo>
+
+<Resumen>
+  - La web tiene **temas** (uno por arquitectura), divididos en **secciones** y **lecciones** cortas; lo normal es seguirlos en orden.
+  - Arriba cambias de tema; a la izquierda ves las secciones y lecciones del tema actual.
+  - Todas las lecciones siguen el mismo orden, de **El problema** a **Comprueba**.
+  - Marca cada lección como estudiada: tu progreso se guarda **solo en este navegador**.
+  - Cada tema tiene un **proyecto descargable** con el punto de partida y el final.
+</Resumen>
+
+<Comprueba
+  preguntas={[
+    {
+      pregunta: '¿Dónde se guarda tu progreso?',
+      opciones: [
+        { texto: 'En tu cuenta de la web, para verlo en cualquier dispositivo.' },
+        { texto: 'Solo en este navegador.', bien: true },
+        { texto: 'No se guarda: hay que empezar de nuevo cada vez.' },
+      ],
+      explica: 'No hace falta crear una cuenta, pero si cambias de navegador o borras sus datos, el progreso empieza de cero.',
+    },
+    {
+      pregunta: '¿Qué traen los proyectos de cada tema?',
+      opciones: [
+        { texto: 'Solo diagramas para imprimir.' },
+        { texto: 'Un ejemplo distinto al de las lecciones, para practicar con otro problema.' },
+        { texto: 'El punto de partida y el proyecto final del sistema de pedidos, con la API, la app y sus pruebas.', bien: true },
+      ],
+      explica: 'Los fragmentos de las lecciones salen de esos mismos proyectos, así que lo que lees es lo que vas a ejecutar.',
+    },
+    {
+      pregunta: '¿Qué bloques aparecen en todas las lecciones?',
+      opciones: [
+        { texto: 'El problema, En resumen y Comprueba.', bien: true },
+        { texto: 'En el frontend y Profundiza en…' },
+        { texto: 'Solo el diagrama.' },
+      ],
+      explica: 'Esos tres siempre están. Los demás aparecen cuando aportan algo a la lección.',
+    },
+  ]}
+/>
