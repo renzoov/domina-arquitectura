@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · 13 bocetos de diseño</title>
+<meta name="claude:search" content="Galería de diez bocetos de diseño en modo oscuro para un curso web de arquitectura de software. Cada tarjeta muestra una miniatura en vivo de la portada o de una lección y abre el boceto completo. Metáforas: plano, maqueta, metro, ciudad, pizarra, comanda, obra, constelación, revista y bloques.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f1012; color: #e9e8e4; font: 16px/1.55 system-ui, sans-serif; padding: 36px clamp(16px, 4vw, 56px) 70px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .intro { color: #a9a9a4; max-width: 80ch; margin: 0 0 18px; }
+  .controles { display: flex; gap: 8px; margin-bottom: 28px; align-items: center; flex-wrap: wrap; }
+  .controles span { color: #8a8a85; font-size: .9rem; margin-right: 4px; }
+  .controles button { font: inherit; font-size: .9rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: none; color: #e9e8e4; cursor: pointer; }
+  .controles button[aria-pressed="true"] { background: #e9e8e4; color: #0f1012; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 26px; }
+  .tarjeta { background: #17181b; border: 1px solid rgba(255,255,255,.09); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .vista { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; background: #000; }
+  .vista iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .info h2 { margin: 0; font-size: 1.12rem; }
+  .info h2 span { color: #8a8a85; font-weight: 500; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .info p { margin: 0; color: #a9a9a4; font-size: .92rem; }
+  .muestras { display: flex; gap: 5px; }
+  .muestras i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255,255,255,.15); }
+  .ficha { font-size: .8rem; color: #8a8a85; }
+  .enlaces { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .enlaces a { color: #0f1012; background: #e9e8e4; text-decoration: none; font-weight: 700; padding: 6px 14px; border-radius: 6px; font-size: .9rem; }
+  .enlaces a + a { background: none; color: #e9e8e4; border: 1px solid rgba(255,255,255,.25); }
+</style>
+</head>
+<body>
+<h1>13 bocetos para domina-arquitectura · ronda final</h1>
+<p class="intro">Ronda final, todos en modo oscuro: los tres que te quedaste (01, 05 y 14) y diez nuevos (26 a 35), todos en el mundo del diseño de arquitectura: planos, diagramas, notas y bocetos. Cada uno tiene la misma estructura que tus otros domina: el temario a la izquierda y, a la derecha, la portada (con el mapa de los 13 temas y «Nadie la inventó sola») o la lección «La regla de dependencias», con la franja «Quién lo creó», la animación paso a paso y un ejercicio. Cambia las miniaturas entre portada y lección, abre cada boceto y pulsa «Empieza por N-capas» o el tema Clean del lateral para ver la lección; el logo vuelve a la portada.</p>
+<div class="controles" role="group" aria-label="Qué mostrar en las miniaturas"><span>Miniaturas:</span><button type="button" data-vista="portada" aria-pressed="true">Portada</button><button type="button" data-vista="leccion" aria-pressed="false">Lección</button></div>
+<div class="rejilla" id="rejilla"></div>
+<script>
+  const BOCETOS = [["01-plano-de-arquitecto", "Plano de arquitecto", "Un plano azul de los de antes: cuadrícula blanca, cotas y trazo técnico. Los temas suben como peldaños de una escalera dibujada a escuadra.", ["#0b2a4a", "#ffd166", "#ff8fab", "#ffd166"], "Archivo Narrow · IBM Plex Sans · IBM Plex Mono", "escalera"], ["05-cuaderno", "Cuaderno de diseño", "La pizarra de una sesión de diseño: tiza, cajas y flechas dibujadas a mano, notas adhesivas. Cercano y nada intimidante.", ["#1d2320", "#ffe066", "#ff9fb2", "#ffe066"], "Caveat · Nunito · Fira Code", "escalera"], ["14-pizarra-blanca", "Pizarra digital", "Como una pizarra colaborativa de diagramas: cajas y flechas con trazo irregular, notas de colores y cursores de compañeros. Es el lenguaje de C4 hecho a mano.", ["#1e1e24", "#a5d8ff", "#ffc9c9", "#ffec99"], "Kalam · Atkinson Hyperlegible · Victor Mono", "marcos"], ["26-plano-anotado", "Plano anotado", "El plano azul del 01 corregido a mano: encima del trazo técnico hay notas, flechas y cotas en rotulador amarillo, como cuando el arquitecto revisa el plano con el equipo.", ["#0f2d52", "#ffe14d", "#ffe14d", "#ffe14d"], "Barlow Condensed · IBM Plex Sans · IBM Plex Mono", "escalera"], ["27-diagrama-c4", "Diagrama C4", "La notación C4 tal cual: el mapa es un diagrama de contenedores donde cada tema es una caja con su versión y las flechas punteadas dicen cómo evoluciona. Azules C4, limpio y técnico.", ["#0d1117", "#438dd5", "#85bbf0", "#85bbf0"], "Manrope · Inter · JetBrains Mono", "diagrama C4"], ["28-diario-punteado", "Diario punteado", "Una libreta de puntos en modo noche, con títulos a mano y resaltadores pastel. El mapa es la lista de temas con casillas marcadas, como un plan de estudio personal.", ["#1b1a20", "#ffadc7", "#9de0c8", "#ffe08a"], "Patrick Hand · Nunito · Fira Code", "lista de temas"], ["29-notas-adhesivas", "Notas adhesivas", "La pared de una sala de reuniones después de una sesión de diseño: cada tema es una nota adhesiva de color, un poco torcida, con letra de rotulador. Las que faltan, todavía en blanco.", ["#1c1d21", "#ffd84d", "#ff9ec4", "#ffd84d"], "Permanent Marker · Shantell Sans · Fira Mono", "notas adhesivas"], ["30-arbol-a-mano", "Árbol a mano", "El árbol evolutivo dibujado con rotulador sobre una pizarra negra: de qué idea desciende cada arquitectura, con trazo irregular y letra de arquitecto. Une la idea del árbol con el estilo de la pizarra.", ["#16181d", "#7ee0b5", "#ffb86b", "#ffb86b"], "Architects Daughter · Lexend · Victor Mono", "árbol evolutivo"], ["31-cad", "Programa de CAD", "La pantalla de un programa de diseño asistido: fondo negro, líneas cian, cotas magenta, coordenadas y retícula. El plano del 01, pero en la versión digital de hoy.", ["#0b0c0e", "#00e5ff", "#ff4fd8", "#ffe14d"], "Chakra Petch · IBM Plex Sans Condensed · IBM Plex Mono", "escalera"], ["32-lienzo-de-diseno", "Lienzo de diseño", "Un lienzo de una herramienta de diseño moderna: marcos con su nombre arriba, la selección azul con tiradores sobre lo disponible y fondo gris de canvas. Se siente como un producto actual.", ["#1e1e1e", "#0d99ff", "#ff7262", "#ffc700"], "Geist · Geist · Geist Mono", "marcos"], ["33-documentacion", "Documentación técnica", "Sin metáforas: el aspecto de una buena documentación moderna, sobria y muy legible. El mapa es una tabla de temas con barras de lecciones. Lo más parecido a una herramienta de trabajo.", ["#0f1011", "#2dd4bf", "#f472b6", "#fbbf24"], "Onest · Onest · Geist Mono", "lista de temas"], ["34-isometrico-a-mano", "Isométrico a mano", "Torres isométricas dibujadas a mano con rotulador y rellenos pastel, como un boceto rápido en la pizarra para explicar qué tan grande es cada tema.", ["#1c1f26", "#ffb3a7", "#a7d8ff", "#ffe3a3"], "Itim · Nunito · Fira Code", "torres isométricas"], ["35-diagrama-de-flujo", "Diagrama de flujo", "El mapa es un diagrama de decisión: qué problema te lleva de una arquitectura a la siguiente (¿la lógica está atada a la base de datos?, ¿el dominio es complejo?…). Enseña el porqué desde la portada.", ["#101317", "#5cc8ff", "#ffb547", "#ffb547"], "Hanken Grotesk · Hanken Grotesk · Fira Code", "diagrama de decisión"]];
+  const rejilla = document.getElementById('rejilla');
+  const pintar = (vista) => {
+    rejilla.innerHTML = BOCETOS.map(([archivo, nombre, texto, colores, fuentes, mapa]) => `
+      <article class="tarjeta">
+        <div class="vista"><iframe src="${archivo}.html?vista=${vista}" title="Vista previa: ${nombre}" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="info">
+          <h2><span>${archivo.slice(0, 2)}</span>${nombre}</h2>
+          <p>${texto}</p>
+          <div class="muestras">${colores.map((c) => `<i style="background:${c}" title="${c}"></i>`).join('')}</div>
+          <div class="ficha">${fuentes} · mapa en ${mapa}</div>
+          <div class="enlaces"><a href="${archivo}.html">Abrir portada ›</a><a href="${archivo}.html?vista=leccion">Abrir lección ›</a></div>
+        </div>
+      </article>`).join('');
+    escalar();
+  };
+  const escalar = () => document.querySelectorAll('.vista').forEach((v) => { v.querySelector('iframe').style.transform = `scale(${v.clientWidth / 1440})`; });
+  addEventListener('resize', escalar);
+  document.querySelectorAll('.controles button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.controles button').forEach((o) => o.setAttribute('aria-pressed', o === b));
+    pintar(b.dataset.vista);
+  }));
+  pintar('portada');
+</script>
+</body>
+</html>

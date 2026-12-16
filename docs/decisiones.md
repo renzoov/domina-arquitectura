@@ -133,6 +133,7 @@ Reglas:
 - Proceso en tres pasos, **siempre con varias alternativas para elegir**:
   1. **Unos 10 bocetos** en `docs/bocetos/` (en oscuro), cada uno con una metáfora distinta (planos de arquitecto, maqueta isométrica, mapa de metro, plano urbano por barrios, circuito, cuaderno de diseño…). Cada boceto muestra la portada con el mapa de temas y una lección.
   2. **Varias paletas** sobre el boceto elegido.
+- **Boceto elegido (2026-12-15): 14 · Pizarra digital** (`docs/bocetos/14-pizarra-blanca.html`), tras cuatro rondas (las demás en `docs/bocetos/descartados/`). Es una pizarra colaborativa de diagramas en oscuro: fondo con puntos, cajas y flechas con trazo irregular, notas de colores y letra a mano en los títulos (Kalam), texto en Atkinson Hyperlegible y código en Victor Mono. Encaja con la notación C4 hecha a mano y con los diagramas de las lecciones. El mapa de la portada agrupa los temas por barrios (capas y fronteras, dominio, eventos, escala, cierre); se puede ajustar en el paso de paletas.
   3. **Logo, favicon e imagen para redes**, también con alternativas.
 
 ## Fuentes y método para el temario

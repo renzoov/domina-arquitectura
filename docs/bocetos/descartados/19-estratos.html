@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 19 · Estratos · domina-arquitectura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comun/comun.css">
+<style>
+  /* Estratos: Las capas de una roca vistas de lado: el primer tema es el estrato más profundo y cada arquitectura se apoya en las de abajo. Arena, óxido y basalto. */
+  :root { --fondo: #1a1512; --lateral: #1d1814; --superficie: #261f1a; --superficie-2: #3a2f27; --borde: rgba(240,210,170,.1); --borde-fuerte: rgba(240,210,170,.4); --texto: #f7ecdd; --texto-2: #d8c4aa; --texto-3: #9e8a73; --acento: #e9a23b; --sobre-acento: #1a1512; --l1: #e9a23b; --l2: #5fb3b3; --l3: #c8553d; --l4: #e8d5b5; --oro: #e9c46a; --ok: #9cc98a; --mal: #e76f51; --codigo-fondo: #14100d; --k: #e9a23b; --t: #5fb3b3; --s: #e9c46a; --c: #7d6d5d; --radio: 6px; --radio-chico: 4px; --fuente-titulo: 'Young Serif', sans-serif; --fuente-texto: 'Figtree', sans-serif; --fuente-mono: 'Martian Mono', monospace; }
+  .estrato:nth-child(4n+1) .estrato-capa{fill:#4a3a2e}.estrato:nth-child(4n+2) .estrato-capa{fill:#5c4636}.estrato:nth-child(4n+3) .estrato-capa{fill:#3d3029}.estrato:nth-child(4n) .estrato-capa{fill:#6b5240}
+.estrato.disp .estrato-capa{fill:#e9a23b!important}.estrato.disp text{fill:#1a1512!important}.mapa{background:linear-gradient(#2a3b44,#1a1512 40%)}
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>window.BOCETO = {"mapa": "estratos", "lema": "Capa sobre capa", "titular": "Cada arquitectura se apoya en <em>la anterior</em>", "logo": "<svg viewBox=\"0 0 40 40\"><path d=\"M2 30c10-3 26 3 36 0v8H2z\" fill=\"#6b5240\"/><path d=\"M2 21c10-3 26 3 36 0v9c-10 3-26-3-36 0z\" fill=\"#e9a23b\"/><path d=\"M2 12c10-3 26 3 36 0v9c-10 3-26-3-36 0z\" fill=\"#5c4636\"/></svg>"};</script>
+<script src="../comun/comun.js"></script>
+</body>
+</html>
