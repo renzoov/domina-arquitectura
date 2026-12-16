@@ -1,0 +1,173 @@
+# domina-arquitectura: decisiones
+
+Acordadas el 2026-12-14 (conversación inicial, ver [`ideas/domina-arquitectura.md`](../../ideas/domina-arquitectura.md)) y el 2026-12-15 en una sesión de preguntas y respuestas (grill-me, una pregunta a la vez). El temario irá en [`temario.md`](temario.md) cuando se analicen los libros.
+
+Desde ahora, este documento es la referencia. El documento de `ideas/` queda como historia de cómo nació la web.
+
+## Producto
+
+- Web de la familia domina-*, en español, para aprender **a fondo** arquitecturas de software **mientras se construye** un sistema.
+- Es el siguiente escalón de la familia: domina-csharp (el lenguaje) → domina-patrones (diseño de **clases**) → domina-arquitectura (diseño de **sistemas**). domina-net aplica las arquitecturas a alto nivel y enlaza aquí para la explicación profunda.
+- **Público:** quien ya programa en **cualquier** lenguaje. No se asume que pasó por domina-patrones ni por domina-net.
+- **Conceptos agnósticos del lenguaje**; el código se muestra en TypeScript (ver "Código").
+- En cada arquitectura: el "por qué", **"cuándo NO usarla"**, qué gana y qué cuesta. Todo es un *trade-off*.
+
+## Temas y mapa
+
+- Cada arquitectura es un **tema propio** con secciones numeradas, y cada sección con 4 a 8 lecciones.
+- **Escalera principal (13 temas, en orden):** Fundamentos y N-capas → Clean → Hexagonal → Onion → Vertical Slice → DDD → Monolito modular → CQRS → Event Sourcing → Orientada a eventos → Escalabilidad y alta disponibilidad → Microservicios → Pruebas de arquitectura y evolución.
+- **Escalabilidad y alta disponibilidad** (agregado el 2026-12-15): tema propio **antes de Microservicios**. Trata de cómo se despliega y se opera el sistema para aguantar carga y fallas (escalar horizontalmente, balanceo, caché, réplicas, *failover*, respaldos, colas, *rate limiting*, observabilidad y pruebas de carga). Escala el monolito modular **sin** microservicios, para desarmar el mito de que hacen falta para escalar; Microservicios parte de "cuando esto ya no alcanza". Lo profundo de sistemas distribuidos (consenso, funcionamiento interno de bases de datos, diseño de sistemas al estilo de entrevistas) queda fuera.
+- **Ramal opcional "Arquitectura frontend"** (más adelante): MVC / MVVM / MVP, Flux / Redux, arquitectura de componentes, Feature-Sliced Design, micro-frontends y BFF.
+- **Serverless no es tema propio** (es un modelo de despliegue), pero **tiene una lección completa** en Microservicios: qué es (funciones como servicio), cómo encaja con los servicios y los eventos, su costo (arranque en frío, dependencia del proveedor, depuración), cuándo conviene y cuándo no. Además, se menciona en la ruta 1, en la sección "despliegue vs. organización del código", como otra forma de desplegar.
+- **El monolito a secas no es tema propio:** aparece en la ruta 1 y al inicio de Monolito modular.
+- Molde de secciones de cada tema (se adapta a cada uno): el problema y el origen · principios de base · anatomía · cómo fluye una petición · construcción paso a paso · infraestructura · pruebas · errores, variantes y cuándo no usarla.
+- **Versiones:** v1 = Fundamentos y N-capas + Clean; v2 Hexagonal; v3 Onion; v4 Vertical Slice; v5 DDD; v6 Monolito modular; v7 CQRS, Event Sourcing y orientada a eventos; v8 Escalabilidad y alta disponibilidad; v9 Microservicios; al final, Pruebas de arquitectura y evolución (que también va dentro de cada tema desde la v1).
+
+## Navegación y páginas
+
+- **Portada con el mapa de todos los temas**, en el orden de la escalera. Los temas sin publicar aparecen como **"próximamente"**. El aspecto del mapa se decide en los bocetos.
+- Dentro de un tema, una **barra lateral** con sus secciones y lecciones. Arriba: el tema actual (con un menú para cambiar de tema), el buscador y el acceso a Proyectos.
+- **En la v1:** glosario bilingüe, Mi progreso (con exportar e importar), buscador (Pagefind) y Proyectos.
+- **Desde la v4:** la **tabla comparativa** (complejidad, curva de aprendizaje, tamaño de equipo, proyecto ideal) y la herramienta **"¿qué arquitectura me conviene?"**.
+
+## El sistema: plataforma de pedidos de comida
+
+- **Un solo sistema** como hilo principal, para comparar: con el mismo problema, solo cambia la arquitectura. El sistema evoluciona con las rutas.
+- **Contextos:** Menú/Restaurantes · Pedidos · Pagos · Cocina · Reparto · Notificaciones.
+- **Reglas reales:** no aceptar pedidos fuera de horario, mínimo de compra, no cancelar un pedido que ya se cocina, cupones con condiciones.
+- **Eventos:** `PedidoRealizado` → `PagoConfirmado` → `PedidoEnPreparacion` → `PedidoListo` → `RepartidorAsignado` → `PedidoEntregado`. Saga de compensación si falla el pago o el restaurante rechaza el pedido.
+- **Qué se construye en cada ruta:**
+  - Fundamentos y N-capas, Clean, Hexagonal, Onion y Vertical Slice: **solo el núcleo de Pedidos** (hacer un pedido, cancelarlo, ver su estado, listarlos).
+  - DDD: modela Pedidos a fondo y dibuja el mapa de contextos.
+  - Monolito modular: primera ruta con **el sistema completo**.
+  - CQRS, Event Sourcing y orientada a eventos: pantalla de cocina y seguimiento en vivo, historial de pagos y la saga.
+  - Escalabilidad y alta disponibilidad: el monolito modular con varias instancias, balanceador, caché, réplica de lectura y pruebas de carga de la "hora del almuerzo".
+  - Microservicios: extrae servicios del monolito modular.
+- **Frontend:** en la v1, solo la **app del cliente** en React, con las cuatro funciones del núcleo. En N-capas se organiza en capas; en Clean, el dominio y los casos de uso van en TypeScript puro, y React y la API son adaptadores. Las demás apps llegan con las rutas que las necesitan (la cocina con CQRS, el repartidor con eventos).
+- Cada ruta tiene un recuadro **"En el frontend"** cuando aplica; si no aplica, se dice y se explica por qué.
+- **Ejemplos de contraste** (CRUD de tareas, blog) para el "cuándo no": **solo dentro de las lecciones**, con el árbol de carpetas de la versión simple y la "ceremoniosa" lado a lado. Como mejora posible queda anotada su versión descargable.
+
+## Stack de los proyectos
+
+- **TypeScript de punta a punta**, en un monorepo con **pnpm workspaces**. Fijo para todas las rutas.
+- **Backend:** Node + **Express**; en la ruta Hexagonal se cambia por **Hono** sin tocar el dominio, para mostrar en vivo qué es un adaptador.
+- **Datos:** **PostgreSQL** con **Drizzle** detrás de repositorios; adaptadores en memoria para las pruebas.
+- **Pruebas:** **Vitest**. Pruebas de arquitectura con **dependency-cruiser**.
+- **Frontend:** **React + Vite + TypeScript**. Angular y Vue, solo como notas comparativas.
+- **Eventos (más adelante):** bus en memoria (monolito modular), después **RabbitMQ**, con Outbox en PostgreSQL. Event Sourcing con una tabla de eventos en PostgreSQL.
+- Tiempo real (cuando llegue): WebSockets o *Server-Sent Events*.
+- **Escalabilidad (v8, orientativo):** caché con **Redis o Valkey** (por decidir: Redis cambió de licencia en 2024 y Valkey es el *fork* abierto), un balanceador (nginx o Caddy), una réplica de lectura de PostgreSQL y pruebas de carga con **k6**.
+- Todo se levanta con **Docker Compose**.
+- **Más adelante:** versión en C# / ASP.NET Core de los proyectos clave, enlazando con domina-net.
+
+## Proyectos descargables
+
+- Viven en **este repositorio**, en `proyectos/`, con una carpeta por ruta y dentro `inicio/` y `final/` (por ejemplo, `proyectos/01-fundamentos-n-capas/final`). Cada proyecto es un monorepo con `api/` y `web/`.
+- Cada ruta ofrece **dos .zip**: el **punto de partida** y el **proyecto final**. Se generan con un script **al compilar el sitio**. No se usan ramas de git.
+- **Verificación:**
+  - La compilación en **Cloudflare Pages** ejecuta las pruebas **unitarias y de arquitectura** de todos los proyectos, y falla si alguna no pasa.
+  - Una **GitHub Action** levanta PostgreSQL en cada *push* y corre **todas** las pruebas, incluidas las de integración.
+
+## Código en las lecciones
+
+- **Solo TypeScript en la v1.** La pestaña de C# llega junto con la versión en C# de los proyectos.
+- **Dominio en español** con las convenciones de TypeScript: `Pedido`, `realizarPedido()`, `PedidoRealizado`, `RepositorioDePedidos`. Lo que nadie traduce se queda en inglés: *handler*, DTO, *middleware*, *endpoint*.
+- La primera aparición de cada término enlaza al **glosario bilingüe** (por ejemplo, "agregado / *aggregate*").
+- **De dónde sale el código:**
+  - El código del sistema de pedidos **se extrae del proyecto** al compilar, por regiones marcadas en comentarios (`// #region realizar-pedido`). La lección nunca muestra algo que no existe o no compila.
+  - Los **contraejemplos** (espagueti, "Clean mal entendido", CRUD de contraste) se escriben a mano.
+- Resaltado con **Expressive Code** (marcar líneas, antes y después, pestañas por archivo).
+- **Sin ejecución de código en la web en la v1.** El código ejecutable está en los proyectos (`pnpm test`). Queda anotado como mejora posible para alguna lección donde ejecutar aporte de verdad.
+
+## Lecciones
+
+Estructura fija, siempre en este orden. Los bloques marcados con (*) son obligatorios; los demás, según la lección:
+
+1. **El problema** (*): una situación concreta del sistema de pedidos que duele.
+2. **La idea**: el concepto, con diagrama o animación.
+3. **En el código**: fragmento extraído del proyecto o contraejemplo.
+4. **En el frontend**: recuadro, cuando aplica.
+5. **Ojo con esto**: errores comunes y malentendidos.
+6. **En resumen** (*): 3 a 5 ideas clave.
+7. **Comprueba** (*): cuadro de preguntas.
+
+**TDD** (decidido el 2026-12-15): no es tema propio (es una práctica de desarrollo, no de arquitectura). Entra en dos lecciones donde la arquitectura lo hace posible: "TDD de afuera hacia adentro" (Clean, sección 8) y "TDD por los puertos: marcha alta y marcha baja" (Hexagonal, sección 6). Las pruebas a fondo quedan para una futura web **domina-pruebas** (ver `ideas/domina-pruebas.md`), a la que se enlazará con "Profundiza en…".
+
+**Enlaces a la familia:** recuadros **"Profundiza en…"** (con el logo de la web hermana) donde la lección usa algo que otra web explica (un patrón GoF, SOLID, la inyección de dependencias → domina-patrones). La lección siempre se entiende sola.
+
+**Fuentes:** al final de cada tema, una sección pública **"Para leer más"** con las fuentes originales (Cockburn 2005, Palermo 2008, Martin 2012, Bogard, Fowler…) y los libros recomendados por título y autor.
+
+## Quién lo creó (decidido el 2026-12-15)
+
+La arquitectura de software no tiene un creador: es un relevo de muchas personas. Se muestra en tres niveles, como una mezcla de domina-web y domina-patrones:
+
+1. **Portada de la web: "Nadie la inventó sola".** Línea de tiempo de hitos (de Conway, 1968, a Cockburn, 2024), cada uno enlazado a su lección.
+2. **Portada de cada tema: "Quién la creó".** Los autores principales destacados (por ejemplo, Robert C. Martin en Clean) y debajo quienes también contribuyeron (Jacobson, Cockburn, Palermo…), como `Origenes.astro` de domina-patrones.
+3. **Bajo el título de la lección**, cuando el concepto tiene autor: una franja con año, quién lo propuso ("Formulado por", "Idea de"…), una nota corta con la obra y **la fuente enlazada**, como `QuienLoCreo.astro` de domina-web.
+
+Reglas:
+- **Cada atribución se verifica con una fuente** al escribir la lección. Si las fuentes discrepan en una fecha, se dice.
+- **Si no hay un creador claro** (por ejemplo, N-capas), la franja lo dice. Nunca se inventa uno.
+- Los datos viven en **un solo archivo**, `src/data/autores.ts` (personas, obras, fuentes), del que salen la portada, los temas y las lecciones.
+- El diseño de las tres piezas entra en los bocetos, con alternativas.
+
+## Ejercicios
+
+- **Elige la respuesta:** cuadro de preguntas con alternativas en cada lección.
+- **¿Dónde va este código?:** arrastrar un fragmento a la capa o al módulo correcto.
+- **Detecta la dependencia prohibida:** encontrar la flecha o el *import* que rompe la regla de dependencias.
+- **Elige el *trade-off*:** un escenario (equipo, plazo, dominio) y elegir una opción; la respuesta explica qué se gana y qué se pierde con cada una.
+- **Autoevaluación** al cerrar cada sección: 4 preguntas, una sola oportunidad, puntaje y enlaces a las lecciones que conviene repasar.
+- **Reto** práctico al final de cada sección, sobre el proyecto de pedidos.
+
+## Diagramas y animaciones
+
+- **Un mismo lenguaje visual en toda la web, basado en C4** (que se enseña en la ruta 1): las mismas formas para sistema, contenedor y componente, y flechas distintas para "depende de" y "envía datos a".
+- Diagramas en **SVG hecho a mano como componentes Astro** (no imágenes exportadas ni Mermaid).
+- Animaciones con **GSAP y línea de tiempo**, con controles para **reproducir, pausar y avanzar paso a paso**. Solo donde una animación explica más que un diagrama fijo.
+- **Animación central:** el mismo sistema evolucionando (espagueti → capas → módulos → microservicios), mostrando qué gana y qué cuesta cada paso.
+
+## Diseño
+
+- **Solo modo oscuro.** No hay modo claro ni botón para cambiar.
+- Proceso en tres pasos, **siempre con varias alternativas para elegir**:
+  1. **Unos 10 bocetos** en `docs/bocetos/` (en oscuro), cada uno con una metáfora distinta (planos de arquitecto, maqueta isométrica, mapa de metro, plano urbano por barrios, circuito, cuaderno de diseño…). Cada boceto muestra la portada con el mapa de temas y una lección.
+  2. **Varias paletas** sobre el boceto elegido.
+  3. **Logo, favicon e imagen para redes**, también con alternativas.
+
+## Fuentes y método para el temario
+
+1. **Libros que proporcionará el usuario.** Se analizan sin profundizar, solo como referencia de qué temas se tocan. **Nada del contenido de los libros pasa a la web** (ni textos, ni ejemplos, ni estructura copiada).
+2. **Investigación propia en internet** para cubrir los huecos y lo desactualizado: artículos de los autores originales, blogs de referencia, *papers* y documentación.
+3. **Este documento** y el de ideas.
+
+- `docs/temario.md` incluye una tabla de libros (año, para qué sirve, qué tiene desactualizado) y las fuentes de internet consultadas por tema.
+- **Profundidad:** todos los temas (13 + el ramal de frontend) detallados hasta el nivel de **lecciones** (cambio pedido por el usuario el 2026-12-15; antes eran solo las lecciones de la v1). Antes de escribir cada tema de la v2 en adelante, se repasa la investigación por si hubo novedades.
+
+## Publicación y licencias
+
+- **Cloudflare Pages**, en `https://domina-arquitectura.pages.dev`.
+- Repositorio **`renzoov/domina-arquitectura`** en GitHub.
+- Licencia **MIT** para el código (incluidos los proyectos) y **CC BY 4.0** para el contenido (`LICENSE-CONTENIDO.md`).
+- El repositorio en GitHub y Cloudflare se configuran en la fase 1.
+
+## Fases
+
+Antes de las fases:
+- **Temario:** análisis de los libros + investigación → `docs/temario.md`.
+- **Diseño:** bocetos (con alternativas) → paleta → logo.
+
+Después:
+1. **Fase 1, corte vertical:**
+   - Infraestructura: layout, portada con el mapa, barra lateral, plantilla de lección, los formatos de ejercicio, Mi progreso, glosario y buscador, más `autores.ts` y las tres piezas de "Quién lo creó" (con las atribuciones de las lecciones de la fase 1).
+   - Contenido: secciones 1 a 3 de la ruta 1 (qué es arquitectura, atributos de calidad y *trade-offs*, acoplamiento y cohesión).
+   - La animación central.
+   - El sistema de pedidos en capas (inicio y final, `api/` y `web/`), con sus pruebas, los .zip generados al compilar y al menos un fragmento extraído en una lección.
+2. **Fase 2:** el resto de la ruta 1.
+3. **Fase 3:** Clean completo. Con eso se cierra la **v1**.
+
+## Pendiente
+
+- [x] Recibir los libros y escribir `docs/temario.md` (borrador v1, 2026-12-15).
+- [x] Revisar el temario con el usuario: **aprobado** el 2026-12-15 (13 temas + ramal de frontend, 102 secciones, 592 lecciones).
+- [ ] Bocetos de diseño.
