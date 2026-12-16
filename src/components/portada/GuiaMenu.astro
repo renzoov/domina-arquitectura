@@ -1,0 +1,52 @@
+---
+// Portada: explica cómo se usa el menú de arriba (las notas de las rutas) y la barra lateral.
+// Muestra una copia de las notas con anotaciones escritas a mano, como en una pizarra.
+import { TEMAS, BARRIOS } from '../../data/temario';
+
+const [a, b, c] = [TEMAS[0], TEMAS[1], TEMAS[2]];
+const color = (t: (typeof TEMAS)[number]) => BARRIOS[t.barrio].color;
+---
+
+<section class="guia" aria-labelledby="guia-titulo">
+  <h2 id="guia-titulo">Cómo moverte por la web</h2>
+  <p class="texto">Arriba a la derecha tienes los temas como notas de pizarra. Siempre ves dónde estás, de dónde vienes y a dónde sigues.</p>
+
+  <div class="pizarra">
+    <div class="demo" aria-hidden="true">
+      <span class="nota lado" style={`--c:${color(a)};--r:-3deg`}><small>‹ {a.num}</small><b>{a.corto}</b></span>
+      <span class="nota actual" style={`--c:${color(b)};--r:1deg`}><small>Tema {b.num}</small><b>{b.corto}</b></span>
+      <span class="nota lado" style={`--c:${color(c)};--r:2.5deg`}><small>{c.num} ›</small><b>{c.corto}</b></span>
+      <span class="todas">Todas ({TEMAS.length})</span>
+    </div>
+    <ol class="notas-guia">
+      <li><span><b>El tema anterior</b>, por si quieres volver.</span></li>
+      <li><span><b>El tema en el que estás</b>, más grande y del color de su barrio.</span></li>
+      <li><span><b>El siguiente</b>: el recorrido va en orden, así que casi siempre avanzarás a este.</span></li>
+      <li><span><b>Todas</b> abre los {TEMAS.length} temas para saltar a cualquiera.</span></li>
+    </ol>
+  </div>
+
+  <p class="lado-texto"><span class="flecha" aria-hidden="true">←</span><span>A la izquierda, la barra muestra <b>las secciones del tema en el que estás</b>. Al entrar a una lección, su sección se abre con todas sus lecciones.</span></p>
+</section>
+
+<style>
+  .guia { margin-top: 48px; }
+  h2 { font-size: clamp(28px, 3vw, 38px); }
+  .texto { margin: 8px 0 0; max-width: 64ch; color: var(--texto-2); }
+  .pizarra { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px 40px; align-items: center; margin-top: 20px; padding: 24px 26px; border: 1.5px dashed rgba(255, 255, 255, .28); border-radius: var(--radio); background: var(--hundido); }
+  .demo { display: flex; align-items: center; gap: 12px; }
+  .nota { display: block; padding: 7px 13px 6px; border-radius: 3px; line-height: 1.1; color: #141414; background: color-mix(in srgb, var(--c) 72%, #fff); box-shadow: 2px 4px 0 rgba(0, 0, 0, .45); transform: rotate(var(--r)); }
+  .nota small { display: block; font: 600 .68rem var(--fuente-mono); opacity: .78; }
+  .nota b { font: 700 1.02rem var(--fuente-titulo); white-space: nowrap; }
+  .nota.lado { opacity: .78; transform: rotate(var(--r)) scale(.9); }
+  .nota.actual { background: var(--c); padding: 9px 17px 8px; }
+  .nota.actual b { font-size: 1.25rem; }
+  .todas { padding: 7px 13px; border: 1.5px dashed var(--borde-fuerte); border-radius: var(--radio-chico); font-size: .88rem; color: var(--texto-2); white-space: nowrap; }
+  .notas-guia { counter-reset: n; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .notas-guia li { counter-increment: n; display: grid; grid-template-columns: 24px 1fr; gap: 10px; color: var(--texto-2); }
+  .notas-guia li::before { content: counter(n); flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--naranja); color: var(--naranja); font: 600 .76rem var(--fuente-mono); }
+  .notas-guia b, .lado-texto b { color: var(--texto); }
+  .lado-texto { display: flex; gap: 10px; align-items: baseline; margin: 16px 0 0; color: var(--texto-2); max-width: 80ch; }
+  .flecha { font: 700 1.4rem var(--fuente-titulo); color: var(--naranja); }
+  @media (max-width: 1000px) { .pizarra { grid-template-columns: minmax(0, 1fr); } .demo { flex-wrap: wrap; } }
+</style>

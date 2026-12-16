@@ -1,0 +1,75 @@
+---
+// Portada: «Nadie la inventó sola» (Quién lo creó, nivel 1). Línea de tiempo con los momentos clave,
+// como la portada de domina-patrones; cada hito lleva a su tema, donde se presenta a todos sus autores.
+import { HITOS } from '../../data/autores';
+import { TEMAS, BARRIOS } from '../../data/temario';
+
+const hitos = HITOS.map((h) => {
+  const t = TEMAS.find((x) => x.slug === h.tema)!;
+  return { ...h, t, color: BARRIOS[t.barrio].color };
+});
+const conAutores = TEMAS.filter((t) => t.n != null);
+---
+
+<section class="historia" aria-labelledby="historia-titulo">
+  <p class="etiqueta">Quién la creó</p>
+  <h2 id="historia-titulo">Nadie la inventó sola</h2>
+  <p class="texto">La arquitectura de software no tiene un autor: es un relevo de personas que resolvieron un problema cada una. Estos son los momentos clave; en cada tema conocerás a todos los que lo crearon.</p>
+
+  <ol class="hitos" style={`--colores:${hitos.map((h) => h.color).join(', ')}`}>
+    {hitos.map((h, i) => (
+      <li class="hito" style={`--c:${h.color};--i:${i}`}>
+        <a href={`/${h.t.slug}`}>
+          <span class="punto" aria-hidden="true"></span>
+          <span class="anio">{h.anio}</span>
+          <span class="obra">{h.obra}</span>
+          <span class="quien">{h.quien}</span>
+          <span class="que">{h.texto}</span>
+          <span class="tema">Tema {h.t.corto} ›</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+
+  <p class="pie">
+    Conoce a todos los autores en cada tema:{' '}
+    {conAutores.map((t, i) => (
+      <>{i > 0 && (i === conAutores.length - 1 ? ' y ' : ', ')}<a href={`/${t.slug}`} style={`--c:${BARRIOS[t.barrio].color}`}>{t.corto}</a></>
+    ))}.
+  </p>
+</section>
+
+<style>
+  .historia { margin-top: 56px; }
+  .etiqueta { margin: 0 0 6px; font-size: .9rem; font-weight: 700; color: var(--lima); }
+  h2 { font-size: clamp(28px, 3vw, 38px); }
+  .texto { margin: 8px 0 0; max-width: 70ch; color: var(--texto-2); }
+  .hitos { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px; margin: 26px 0 0; padding: 0; list-style: none; }
+  /* La línea que une los puntos, con los colores de los barrios */
+  .hitos::before { content: ''; position: absolute; left: 8px; right: 8px; top: 7px; height: 2px; border-radius: 2px; opacity: .7; background: linear-gradient(to right, var(--colores)); }
+  .hito { display: flex; animation: entrar .5s ease-out both; animation-delay: calc(200ms + var(--i) * 80ms); }
+  .hito a { flex: 1; display: flex; flex-direction: column; gap: 5px; text-decoration: none; }
+  .punto { position: relative; z-index: 1; width: 16px; height: 16px; margin-bottom: 8px; border-radius: 50%; background: var(--fondo); border: 3px solid var(--c); transition: transform .2s, background-color .2s; }
+  .hito a:hover .punto { transform: scale(1.25); background: var(--c); }
+  .anio { font: 700 1.6rem/1 var(--fuente-mono); color: var(--c); }
+  .obra { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); }
+  .quien { font: 700 1.08rem/1.2 var(--fuente-titulo); color: var(--texto); }
+  .hito a:hover .quien { text-decoration: underline; text-decoration-color: var(--c); text-underline-offset: 3px; }
+  .que { font-size: .86rem; line-height: 1.5; color: var(--texto-2); }
+  .tema { margin-top: auto; padding-top: 4px; font-size: .8rem; font-weight: 700; color: var(--c); }
+  .pie { margin: 26px 0 0; font-size: .92rem; line-height: 1.8; color: var(--texto-3); }
+  .pie a { color: var(--c); font-weight: 700; text-decoration: none; }
+  .pie a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @keyframes entrar { from { opacity: 0; transform: translateY(8px); } }
+  @media (max-width: 1250px) {
+    .hitos { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 28px; }
+    .hitos::before { display: none; }
+  }
+  @media (max-width: 700px) {
+    .hitos { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-left: 30px; }
+    .hitos::before { display: block; left: 7px; right: auto; top: 8px; bottom: 8px; width: 2px; height: auto; background: linear-gradient(to bottom, var(--colores)); }
+    .hito a { position: relative; }
+    .punto { position: absolute; left: -30px; top: 4px; margin: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hito { animation: none; } .punto { transition: none; } }
+</style>
