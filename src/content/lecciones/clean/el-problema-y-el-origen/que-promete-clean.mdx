@@ -1,0 +1,101 @@
+---
+minutos: 6
+resumen: "Lo que Clean promete de verdad (independencia del framework, de la interfaz y de la base, y reglas fáciles de probar), lo que no promete y lo que cuesta. Con expectativas realistas para el resto del tema."
+preguntas:
+  - pregunta: ¿Cuál de estas es una promesa real de Clean?
+    opciones:
+      - texto: Que las reglas del negocio se pueden probar sin la interfaz, la base de datos ni el servidor.
+        bien: true
+      - texto: Que el sistema va a ser más rápido.
+      - texto: Que se escribe menos código.
+    explica: Es la promesa central. La velocidad no cambia y, de hecho, se escribe algo más de código.
+  - pregunta: ¿Qué no promete Clean?
+    opciones:
+      - texto: Que cambiar la base de datos no toque las reglas.
+      - texto: Que el sistema escale solo.
+        bien: true
+      - texto: Que las reglas sean independientes del framework.
+    explica: Clean organiza el código; no dice nada de cuántos servidores aguantan la hora del almuerzo. Eso es tema de Escalabilidad.
+  - pregunta: ¿Qué cuesta Clean?
+    opciones:
+      - texto: Más piezas (interfaces, casos de uso, traducciones) y más decisiones de diseño.
+        bien: true
+      - texto: Una licencia.
+      - texto: Tener que usar microservicios.
+    explica: Cada frontera agrega una interfaz y una traducción. Vale la pena cuando las reglas lo justifican.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Cuando una arquitectura se vuelve famosa, se le atribuyen poderes que no tiene. Se escucha que Clean «hace el código limpio», «escala mejor» o «evita los errores». Con esas expectativas, cualquier equipo se decepciona a los tres meses. Conviene saber desde el principio **qué promete y qué no**.
+
+## La idea
+
+### Lo que promete
+
+Martin enumera las propiedades que tiene un sistema que sigue la regla de dependencias. En el sistema de pedidos se traducen así:
+
+| Promesa | En el sistema de pedidos |
+| --- | --- |
+| **Independiente del *framework*** | Cambiar Express por Hono no toca las reglas (lo harás en el tema de Hexagonal) |
+| **Fácil de probar** | Las reglas y los casos de uso se prueban sin base, sin servidor y sin navegador |
+| **Independiente de la interfaz** | La misma lógica sirve para la web, una app móvil o una línea de comandos |
+| **Independiente de la base de datos** | Cambiar PostgreSQL por otra base solo toca un adaptador |
+| **Independiente de lo externo** | Las reglas no saben que existe el proveedor de pagos |
+
+Todas salen de lo mismo: **el centro no conoce lo de afuera**.
+
+### Lo que no promete
+
+- **Rendimiento:** no hace el sistema más rápido. Agrega alguna traducción, en general despreciable.
+- **Escalabilidad:** no dice nada de servidores ni de carga.
+- **Código limpio por sí sola:** se puede escribir código malo en cualquier círculo.
+- **Menos código:** al revés, aparecen interfaces, modelos de petición y respuesta, y adaptadores.
+- **Saber dónde están los límites del negocio:** eso es trabajo de DDD.
+
+### Lo que cuesta
+
+- **Más piezas:** cada frontera es una interfaz y una traducción.
+- **Más decisiones:** qué es entidad, qué es caso de uso, dónde va cada cosa.
+- **Curva de aprendizaje** para el equipo.
+- **Riesgo de exagerar:** interfaces para todo, capas que solo pasan datos. Lo verás en la sección 9.
+
+### Cuándo compensa
+
+Cuando las reglas del negocio son importantes, crecen y tienen que durar más que las librerías que las rodean. El núcleo de Pedidos, con reglas que el negocio cambia cada mes, es un buen caso. Un CRUD de cuatro pantallas, no.
+
+## En el código
+
+La promesa central, en una prueba: la regla de cancelación probada **sin nada más**.
+
+```ts title="aplicacion/cancelar-pedido.test.ts"
+it('no cancela un pedido que ya está en cocina', async () => {
+  const repo = new RepositorioDePedidosEnMemoria([pedidoEnCocina]);
+  const cancelar = new CancelarPedido(repo);
+  await expect(cancelar.ejecutar({ pedidoId: pedidoEnCocina.id, clienteId: 'c1' }))
+    .rejects.toBeInstanceOf(NoSePuedeCancelar);
+});
+```
+
+Sin PostgreSQL, sin Express, sin `vi.mock`. Corre en milisegundos. Si Clean no lograra esto, no valdría lo que cuesta.
+
+<EnElFrontend>
+  En el frontend la promesa es la misma: el carrito y los casos de uso de la app se prueban sin React ni navegador. Y el costo también: más archivos para una app que quizá no los necesita. Lo verás en «Cuándo es demasiado en el frontend».
+</EnElFrontend>
+
+<Ojo>
+  - **Clean no es sinónimo de buena calidad.** Es una forma de organizar las dependencias.
+  - **Si nadie va a cambiar la base ni el *framework*, la independencia vale menos**, pero las pruebas rápidas siguen valiendo.
+  - **Mide el costo**: si un cambio simple ahora toca seis archivos, pregúntate si la frontera lo justifica.
+</Ojo>
+
+<Resumen>
+  - Clean promete independencia del ***framework*, la interfaz, la base y lo externo**, y reglas **fáciles de probar**.
+  - No promete rendimiento, escalabilidad ni menos código.
+  - Cuesta **más piezas y más decisiones**.
+  - Compensa cuando las reglas son importantes y tienen que durar.
+</Resumen>

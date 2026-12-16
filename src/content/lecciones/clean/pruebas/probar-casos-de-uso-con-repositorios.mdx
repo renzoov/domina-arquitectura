@@ -1,0 +1,114 @@
+---
+minutos: 8
+resumen: "Probar los casos de uso con implementaciones en memoria de los puertos. La diferencia entre fakes (implementaciones simples que funcionan) y mocks (que comprueban llamadas), y por qué en Clean conviene preferir los fakes."
+autoria: fowler-dobles
+preguntas:
+  - pregunta: ¿Qué es un fake?
+    opciones:
+      - texto: Una implementación simple pero funcional de un puerto, como un repositorio que guarda en un Map.
+        bien: true
+      - texto: Una prueba que siempre pasa.
+      - texto: Un dato inventado.
+    explica: Se comporta como el real en lo que importa, sin la infraestructura.
+  - pregunta: ¿Qué comprueba un mock?
+    opciones:
+      - texto: Que se llamó a ciertos métodos con ciertos argumentos.
+        bien: true
+      - texto: El estado final del sistema.
+      - texto: La velocidad del código.
+    explica: Verifica la interacción, no el resultado.
+  - pregunta: ¿Por qué en Clean conviene preferir fakes a mocks para los repositorios?
+    opciones:
+      - texto: Porque la prueba comprueba el resultado (el pedido quedó cancelado) y no se rompe si cambia cómo se llega a él.
+        bien: true
+      - texto: Porque los mocks no existen en Vitest.
+      - texto: Porque los fakes son más lentos.
+    explica: Las pruebas de estado sobreviven a la reorganización interna del caso de uso.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Los casos de uso reciben puertos, así que en las pruebas se pueden pasar otras implementaciones. Pero, ¿cuáles? El equipo empieza con `vi.fn()` para todo y escribe `expect(repo.guardar).toHaveBeenCalledWith(...)`. Cuando alguien cambia `guardar` por `actualizarEstado` (con el mismo resultado), fallan veinte pruebas.
+
+## La idea
+
+Martin Fowler, en *Mocks Aren't Stubs*, explicó la diferencia entre los tipos de **dobles de prueba** y dos estilos de comprobar.
+
+### Los dobles
+
+| Doble | Qué es | Ejemplo |
+| --- | --- | --- |
+| ***Stub*** | Devuelve respuestas fijas | Un reloj que siempre dice las 23:30 |
+| ***Fake*** | Implementación simple que funciona | Repositorio que guarda en un `Map` |
+| ***Spy*** | Anota lo que le pasaron | Notificador que guarda los avisos en una lista |
+| ***Mock*** | Espera ciertas llamadas y falla si no llegan | `expect(repo.guardar).toHaveBeenCalledWith(…)` |
+
+### Dos estilos
+
+- **Comprobar el estado:** después de ejecutar, ¿cómo quedaron las cosas? «El pedido está cancelado».
+- **Comprobar la interacción:** ¿se llamó a tal método con tales argumentos? «Se llamó a `guardar`».
+
+### Por qué preferir *fakes* en Clean
+
+Con un repositorio en memoria (*fake*), la prueba comprueba **el resultado**: busca el pedido y mira su estado. Si el caso de uso se reorganiza por dentro, la prueba sigue pasando mientras el resultado sea el mismo.
+
+Los *mocks* tienen su lugar: cuando **la interacción es el resultado**. «Se avisó al restaurante» es una interacción que importa; para eso, un *spy* que anota los avisos es claro.
+
+### Los *fakes* también se prueban
+
+Un *fake* que se comporta distinto que el real da falsa confianza. Una técnica: escribir **una sola batería de pruebas del contrato** del puerto y correrla contra las dos implementaciones (memoria y PostgreSQL).
+
+## En el código
+
+```ts title="pruebas/dobles/repositorio-de-pedidos-en-memoria.ts"
+export class RepositorioDePedidosEnMemoria implements RepositorioDePedidos {
+  private readonly datos = new Map<string, Pedido>();
+  constructor(iniciales: Pedido[] = []) { iniciales.forEach((p) => this.datos.set(p.id, p)); }
+
+  async buscarPorId(id: string) { return this.datos.get(id) ?? null; }
+  async delCliente(clienteId: string) { return [...this.datos.values()].filter((p) => p.clienteId === clienteId); }
+  async guardar(pedido: Pedido) { this.datos.set(pedido.id, pedido); }
+}
+```
+
+```ts title="pruebas/dobles/notificador-que-anota.ts (spy)"
+export class NotificadorQueAnota implements Notificador {
+  readonly enviados: { restauranteId: string; mensaje: string }[] = [];
+  async avisarRestaurante(restauranteId: string, mensaje: string) { this.enviados.push({ restauranteId, mensaje }); }
+}
+```
+
+```ts title="pruebas/contratos/repositorio-de-pedidos.contrato.ts"
+export function contratoRepositorioDePedidos(crear: () => Promise<RepositorioDePedidos>) {
+  it('devuelve lo que se guardó', async () => {
+    const repo = await crear();
+    await repo.guardar(unPedido({ id: 'p-9' }));
+    expect((await repo.buscarPorId('p-9'))?.id).toBe('p-9');
+  });
+  it('devuelve null si no existe', async () => {
+    expect(await (await crear()).buscarPorId('no-existe')).toBeNull();
+  });
+}
+// se llama con () => new RepositorioDePedidosEnMemoria() y con el de PostgreSQL
+```
+
+<EnElFrontend>
+  En la app, una `ApiDePedidosEnMemoria` (*fake*) que guarda los pedidos enviados y puede simular errores permite probar los casos de uso y las pantallas sin servidor.
+</EnElFrontend>
+
+<Ojo>
+  - **No hagas un *mock* de lo que puedes resolver con un *fake*.** Las pruebas de estado son más robustas.
+  - **Un *fake* con lógica complicada** es una señal de que el puerto es demasiado grande.
+  - **Corre el contrato contra los dos** para que el *fake* no mienta.
+</Ojo>
+
+<Resumen>
+  - Los dobles de prueba: ***stub***, ***fake***, ***spy*** y ***mock***.
+  - **Comprobar el estado** sobrevive a la reorganización; **comprobar la interacción**, no tanto.
+  - En Clean, conviene **preferir *fakes*** para los repositorios y ***spies*** para los avisos.
+  - Una **prueba de contrato** asegura que el *fake* se comporta como el real.
+</Resumen>

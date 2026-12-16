@@ -1,0 +1,100 @@
+---
+minutos: 6
+resumen: "Clean completo en una app chica puede costar más de lo que protege. Señales de que es demasiado, qué partes conviene conservar casi siempre (el acceso a la API detrás de un módulo, la lógica fuera de los componentes) y cuáles dejar para cuando hagan falta."
+preguntas:
+  - pregunta: ¿Cuál es una señal de que Clean es demasiado en una pantalla?
+    opciones:
+      - texto: El caso de uso solo llama al puerto y devuelve lo mismo, y el presentador solo copia campos.
+        bien: true
+      - texto: La pantalla tiene reglas del negocio.
+      - texto: La pantalla tiene pruebas.
+    explica: "Es el sumidero en el frontend: piezas que no traducen ni deciden nada."
+  - pregunta: ¿Qué conviene conservar casi siempre, incluso en apps chicas?
+    opciones:
+      - texto: El acceso a la API en su propio módulo y la lógica fuera de los componentes.
+        bien: true
+      - texto: Un puerto de entrada por cada botón.
+      - texto: Un presentador por cada componente.
+    explica: Son baratos y ya resuelven los dolores más comunes (cambios de la API, pruebas).
+  - pregunta: Una pantalla de «Acerca de» con texto fijo. ¿Necesita caso de uso y presentador?
+    opciones:
+      - texto: No, es solo un componente.
+        bien: true
+      - texto: Sí, toda pantalla lo necesita.
+      - texto: Solo el presentador.
+    explica: Sin reglas ni datos que traducir, las piezas de Clean no aportan nada.
+---
+
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El equipo, entusiasmado, aplica Clean completo a todas las pantallas de la app: también a «Mis datos», que muestra el nombre y el correo, y a «Ayuda», que es texto fijo. Para mostrar el nombre del cliente hay un puerto, un adaptador, un caso de uso, un presentador, un *hook* y un componente. Seis archivos para un dato.
+
+## La idea
+
+En el frontend, **el costo de Clean se nota más**: muchas pantallas son solo mostrar datos, y React ya trae su propia forma de organizar. Conviene ser selectivo.
+
+### Lo que casi siempre vale la pena
+
+Incluso en apps chicas, dos cosas son baratas y resuelven los dolores más comunes:
+
+1. **El acceso a la API en su propio módulo** (un puerto o, al menos, un módulo con funciones). Protege de los cambios de la API y permite una versión falsa.
+2. **La lógica fuera de los componentes**: en funciones puras o *hooks*. Se prueba sin renderizar.
+
+Es, más o menos, lo que tenía la app en capas de N-capas.
+
+### Lo que vale cuando hay reglas
+
+- **Entidades** como el `Carrito`: cuando hay reglas reales (mínimo, un restaurante, cantidades).
+- **Casos de uso**: cuando una acción coordina varios pasos (comprobar, llamar a la API, limpiar).
+- **Presentadores**: cuando la pantalla decide muchos textos, formatos y visibilidades.
+
+### Señales de que es demasiado
+
+- El **caso de uso** solo llama al puerto y devuelve lo mismo.
+- El **presentador** solo copia campos.
+- Para agregar un campo a una pantalla de solo lectura hay que tocar **cinco archivos**.
+- El equipo **no recuerda** dónde va cada cosa.
+
+### En la app del sistema de pedidos
+
+| Parte | Nivel razonable |
+| --- | --- |
+| Carrito y hacer el pedido | Clean completo: entidad, caso de uso, puertos |
+| Seguimiento | *Hook* + presentador + componente humilde |
+| Mis pedidos (lista) | Módulo de la API + componente |
+| Mis datos, Ayuda | Solo componentes |
+
+Distintas partes de la misma app con distinto nivel de estructura, decidido según las reglas que tenga cada una.
+
+## En el código
+
+«Mis pedidos», sin caso de uso ni presentador, usando directamente el puerto de la API:
+
+```tsx title="web/src/pantallas/MisPedidos.tsx"
+export function MisPedidos() {
+  const { api } = useAdaptadores();
+  const [pedidos, setPedidos] = useState<ResumenDePedido[] | null>(null);
+  useEffect(() => { api.misPedidos().then(setPedidos); }, [api]);
+
+  if (!pedidos) return <Cargando />;
+  return <ul>{pedidos.map((p) => <FilaDePedido key={p.id} pedido={p} />)}</ul>;
+}
+```
+
+Sigue sin hacer `fetch` directamente (usa el puerto, que se puede falsear en pruebas), pero sin capas que no aportan.
+
+<Ojo>
+  - **Elige el nivel de estructura por parte de la app**, no para toda la app.
+  - **Empieza simple y sube cuando aparezcan reglas.** Es más fácil agregar un caso de uso que sacar seis archivos.
+  - **Escribe la decisión** («las pantallas de solo lectura no llevan caso de uso») para que el equipo no discuta en cada revisión.
+</Ojo>
+
+<Resumen>
+  - En el frontend, **el costo de Clean se nota más**.
+  - Casi siempre vale: **acceso a la API en un módulo** y **lógica fuera de los componentes**.
+  - Entidades, casos de uso y presentadores, **cuando hay reglas**.
+  - Cada parte de la app puede tener **un nivel distinto** de estructura.
+</Resumen>

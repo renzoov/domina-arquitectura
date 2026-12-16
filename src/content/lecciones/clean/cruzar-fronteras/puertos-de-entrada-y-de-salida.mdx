@@ -1,0 +1,107 @@
+---
+minutos: 7
+resumen: "Los puertos son las interfaces por las que el núcleo se comunica con el exterior. Los de entrada dicen qué ofrece la aplicación; los de salida, qué necesita. Cómo se nombran, quién los define y cuándo hace falta escribirlos."
+preguntas:
+  - pregunta: ¿Qué es un puerto de salida?
+    opciones:
+      - texto: Una interfaz que define la aplicación con lo que necesita de afuera, como guardar pedidos o avisar.
+        bien: true
+      - texto: Un puerto de red.
+      - texto: Una ruta de Express.
+    explica: Lo implementa un adaptador. La aplicación solo conoce la interfaz.
+  - pregunta: ¿Qué es un puerto de entrada?
+    opciones:
+      - texto: La interfaz de lo que la aplicación ofrece, por ejemplo cancelar un pedido.
+        bien: true
+      - texto: El formulario de la app.
+      - texto: La conexión a la base.
+    explica: Los adaptadores de entrada (controladores) lo usan para pedirle cosas a la aplicación.
+  - pregunta: ¿Quién define los puertos de salida?
+    opciones:
+      - texto: La aplicación, según lo que necesita.
+        bien: true
+      - texto: El adaptador, según lo que ofrece la base.
+      - texto: El framework.
+    explica: Si el puerto lo dicta la base, la aplicación vuelve a depender de su forma.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El equipo escribe la interfaz `RepositorioDePedidos` mirando las tablas: `insertarPedido`, `insertarLineas`, `actualizarEstado`, `ejecutarEnTransaccion`. Funciona, pero la aplicación sigue pensando en filas y tablas. Cambió de lugar la dependencia sin cambiar de idioma.
+
+## La idea
+
+Un **puerto** es una interfaz por la que el núcleo se comunica con el exterior. El término viene de Hexagonal (Cockburn) y Clean lo usa con el mismo sentido. Hay dos tipos.
+
+### Puertos de entrada: lo que la aplicación ofrece
+
+Describen las **operaciones** que se le pueden pedir a la aplicación: hacer un pedido, cancelarlo, verlo, listarlos. Los usan los **adaptadores de entrada** (el controlador de Express, una línea de comandos, una prueba).
+
+En TypeScript, muchas veces el puerto de entrada es simplemente **la firma pública del caso de uso**: `CancelarPedido.ejecutar(peticion)`. Escribir una interfaz aparte solo vale la pena si hay más de una implementación o si quieres aislar al controlador del caso de uso concreto.
+
+### Puertos de salida: lo que la aplicación necesita
+
+Describen lo que la aplicación **necesita de afuera**: guardar y buscar pedidos, saber la hora, cobrar, avisar. Los implementan los **adaptadores de salida** (*gateways*).
+
+### Quién manda en el puerto
+
+El puerto de salida lo define **la aplicación, en su idioma**, según lo que necesita. No el adaptador según lo que ofrece la base:
+
+| Mal (dicta la base) | Bien (dicta la aplicación) |
+| --- | --- |
+| `insertarPedido(fila)`, `insertarLineas(filas)` | `guardar(pedido)` |
+| `ejecutarEnTransaccion(fn)` | (la transacción es un detalle del adaptador; sección 6) |
+| `select(where)` | `buscarPorId(id)`, `pendientesDe(restauranteId)` |
+
+### Pequeños y por necesidad
+
+Siguiendo la segregación de interfaces, un puerto tiene **solo lo que usan** sus casos de uso. Es mejor `BuscarRestaurantes` con un método que `RepositorioGeneral` con veinte.
+
+## En el código
+
+Los puertos del núcleo de Pedidos:
+
+```ts title="aplicacion/puertos.ts"
+// Salida: lo que la aplicación necesita
+export interface RepositorioDePedidos {
+  buscarPorId(id: string): Promise<Pedido | null>;
+  delCliente(clienteId: string): Promise<Pedido[]>;
+  guardar(pedido: Pedido): Promise<void>;
+}
+export interface CatalogoDeRestaurantes {
+  buscarPorId(id: string): Promise<Restaurante | null>;
+}
+export interface Reloj { ahora(): Date; }
+export interface Notificador {
+  avisarRestaurante(restauranteId: string, mensaje: string): Promise<void>;
+}
+```
+
+```ts title="aplicacion/puertos-de-entrada.ts (opcional)"
+export interface CancelarPedidoPuerto {
+  ejecutar(peticion: PeticionCancelar): Promise<void>;
+}
+```
+
+`Reloj` parece exagerado, pero hace posible probar «el restaurante está cerrado a las 23:30» sin esperar a las 23:30.
+
+<EnElFrontend>
+  En la app, el puerto de salida `ApiDePedidos` se define desde lo que necesitan los casos de uso de la app (`enviarPedido(carrito)`, `verEstado(id)`), no copiando las rutas de la API.
+</EnElFrontend>
+
+<Ojo>
+  - **No escribas puertos de entrada por reflejo.** Si hay un solo caso de uso y un solo controlador, la clase ya es el puerto.
+  - **Un puerto con nombres de SQL** (`insert`, `select`, `join`) es la base metida en la aplicación.
+  - **El reloj y los generadores de identificadores también son puertos** si quieres pruebas deterministas.
+</Ojo>
+
+<Resumen>
+  - Un **puerto** es una interfaz entre el núcleo y el exterior.
+  - **Entrada:** lo que la aplicación ofrece; lo usan los controladores.
+  - **Salida:** lo que la aplicación necesita; lo implementan los adaptadores.
+  - Los define **la aplicación, en su idioma**, y son pequeños.
+</Resumen>

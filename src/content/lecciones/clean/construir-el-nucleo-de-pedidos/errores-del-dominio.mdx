@@ -1,0 +1,116 @@
+---
+minutos: 7
+resumen: "Dos formas de expresar que una regla falló: lanzar una excepción o devolver un resultado. Cómo se ven en TypeScript, qué gana y qué pierde cada una, y por qué el sistema de pedidos usa excepciones de negocio con una jerarquía clara."
+preguntas:
+  - pregunta: ¿Qué ventaja tiene devolver un resultado (éxito o error) en vez de lanzar?
+    opciones:
+      - texto: El tipo de retorno obliga a quien llama a manejar el error; no puede olvidarlo.
+        bien: true
+      - texto: Es más rápido de escribir.
+      - texto: No necesita tipos.
+    explica: Con un tipo Resultado, el error es parte de la firma. Con una excepción, puede olvidarse.
+  - pregunta: ¿Qué ventaja tienen las excepciones en el sistema de pedidos?
+    opciones:
+      - texto: Los errores suben solos hasta el manejador de Express, sin código de propagación en cada paso.
+        bien: true
+      - texto: Que nunca fallan.
+      - texto: Que no hace falta manejarlas.
+    explica: El caso de uso queda limpio y un solo lugar traduce todos los errores a HTTP.
+  - pregunta: ¿Por qué todas las excepciones del negocio heredan de ErrorDeNegocio?
+    opciones:
+      - texto: Para distinguirlas de los errores inesperados (fallos de red, errores de programación) y responderlas distinto.
+        bien: true
+      - texto: Porque JavaScript lo obliga.
+      - texto: Para que sean más rápidas.
+    explica: Un ErrorDeNegocio se responde con un mensaje claro; un error inesperado, con un 500 y un registro.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Cuando una regla falla, el núcleo tiene que decirlo. En N-capas, a veces se lanzaba `new Error('restaurante cerrado')`, a veces se devolvía `null`, a veces `{ ok: false }`. El controlador tenía que adivinar, y los mensajes de error comparaban textos: `if (e.message.includes('cerrado'))`.
+
+## La idea
+
+Hay dos formas principales de expresar un error del dominio.
+
+### Excepciones
+
+La regla **lanza** un error con tipo propio. Sube por la pila hasta que alguien lo atrapa.
+
+```ts
+pedido.cancelar();   // puede lanzar NoSePuedeCancelar
+```
+
+- **Gana:** el código del camino feliz queda limpio; un solo lugar (el manejador de errores) traduce todo.
+- **Paga:** la firma no dice qué puede fallar; es fácil olvidar un caso.
+
+### Resultados
+
+La función **devuelve** un valor que es éxito o error. Quien llama tiene que mirarlo.
+
+```ts
+const r = pedido.cancelar();   // Resultado<void, NoSePuedeCancelar>
+if (!r.ok) return r;
+```
+
+- **Gana:** el error es parte del tipo; TypeScript obliga a manejarlo.
+- **Paga:** código de propagación en cada paso; más ruido.
+
+### Qué usa el sistema de pedidos
+
+**Excepciones de negocio**, con una regla clara:
+
+1. Todas heredan de **`ErrorDeNegocio`**, con un `codigo` estable (`'restaurante_cerrado'`).
+2. El núcleo **no las atrapa**; suben hasta el adaptador.
+3. El **manejador de errores** traduce cada tipo a un código HTTP.
+4. Cualquier otro error (red, programación) es **inesperado**: 500 y registro.
+
+Los resultados son una buena opción cuando el error es **muy esperado** y quien llama **siempre** tiene que decidir algo (por ejemplo, validar un cupón). Se pueden mezclar, siempre que el equipo lo decida y lo escriba.
+
+## En el código
+
+```ts title="dominio/errores.ts"
+export abstract class ErrorDeNegocio extends Error {
+  abstract readonly codigo: string;
+}
+
+export class RestauranteCerrado extends ErrorDeNegocio {
+  readonly codigo = 'restaurante_cerrado';
+  constructor(restaurante: string) { super(`${restaurante} está cerrado en este momento`); }
+}
+
+export class NoLlegaAlMinimo extends ErrorDeNegocio {
+  readonly codigo = 'no_llega_al_minimo';
+  constructor(readonly minimo: Dinero, readonly total: Dinero) {
+    super(`El pedido mínimo es de ${minimo.centavos} centavos`);
+  }
+}
+
+export class NoSePuedeCancelar extends ErrorDeNegocio {
+  readonly codigo = 'no_se_puede_cancelar';
+  constructor(estado: EstadoDelPedido) { super(`Un pedido ${estado} ya no se puede cancelar`); }
+}
+```
+
+Así, el manejador de errores de la sección 4 pregunta `error instanceof ErrorDeNegocio` y usa `error.codigo`, sin comparar textos.
+
+<EnElFrontend>
+  En la app, el `codigo` estable es lo que permite mostrar un mensaje propio («Este restaurante abre a las 12:00») sin depender del texto que mande la API.
+</EnElFrontend>
+
+<Ojo>
+  - **No compares mensajes de error.** Usa tipos o códigos.
+  - **No atrapes una excepción de negocio para relanzarla igual.** Deja que suba.
+  - **Un `null` no es un error con nombre.** Si «no encontrado» importa, que sea un error con tipo.
+</Ojo>
+
+<Resumen>
+  - **Excepciones:** código limpio, un lugar que traduce todo; la firma no avisa qué falla.
+  - **Resultados:** el error es parte del tipo; más código de propagación.
+  - El sistema de pedidos usa **excepciones de negocio** que heredan de `ErrorDeNegocio`, con un `codigo` estable.
+  - El adaptador traduce cada tipo a HTTP; lo inesperado es 500.
+</Resumen>

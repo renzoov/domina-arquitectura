@@ -1,0 +1,102 @@
+---
+minutos: 6
+resumen: "El círculo de afuera: Express, Drizzle, PostgreSQL, React y los SDK de terceros. Por qué Martin los llama detalles, qué código propio vive aquí y cómo se mantienen lejos del centro."
+preguntas:
+  - pregunta: ¿Qué hay en el círculo de frameworks y drivers?
+    opciones:
+      - texto: Las herramientas concretas (Express, Drizzle, PostgreSQL, React) y el poco código que las configura.
+        bien: true
+      - texto: Las reglas del negocio.
+      - texto: Los casos de uso.
+    explica: Es lo más externo. Casi todo es código de otros; lo propio es configuración y conexión.
+  - pregunta: ¿Por qué Martin llama «detalles» a la base de datos y a la web?
+    opciones:
+      - texto: Porque el negocio no debería depender de ellos, aunque sean importantes para el sistema.
+        bien: true
+      - texto: Porque no importan.
+      - texto: Porque son baratos.
+    explica: Son decisiones que se pueden postergar o cambiar sin tocar las reglas.
+  - pregunta: ¿Qué ventaja tiene tratar la base de datos como detalle?
+    opciones:
+      - texto: Se puede empezar a construir el negocio y probarlo antes de decidir qué base usar.
+        bien: true
+      - texto: La base funciona más rápido.
+      - texto: No hace falta base de datos.
+    explica: Martin insiste en postergar las decisiones de detalle; así se decide con más información.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En N-capas, lo primero que se decidía era la base de datos y el *framework*, y todo se construía encima. Cuando apareció un *framework* web más moderno, cambiarlo significaba tocar casi todo. Las herramientas, que deberían servir al sistema, lo tenían atrapado.
+
+## La idea
+
+El círculo de afuera es el de los ***frameworks* y *drivers***: las herramientas concretas.
+
+- El servidor web: **Express**.
+- La base de datos y su acceso: **PostgreSQL**, el *driver* `pg`, **Drizzle**.
+- La interfaz: **React**, el navegador.
+- Los servicios de terceros: el SDK del proveedor de pagos, el de SMS.
+
+### Código propio, poco
+
+Casi todo aquí es código de otros. Lo propio es **pegamento**: crear la app de Express, abrir la conexión, definir el esquema de Drizzle, leer la configuración. Martin dice que en este círculo no se escribe mucho código, y que debería ser así.
+
+### Los detalles
+
+Martin los llama **detalles**. No quiere decir que no importen: sin base de datos no hay sistema. Quiere decir que **el negocio no debería depender de ellos**. Las consecuencias:
+
+- **Se pueden cambiar** tocando solo este círculo y el de adaptadores.
+- **Se pueden postergar**: el núcleo de Pedidos se puede construir y probar con repositorios en memoria antes de decidir la base.
+- **No se filtran**: ningún tipo de Express o Drizzle llega al centro.
+
+### No casarse con el *framework*
+
+Martin usa una imagen: el *framework* quiere un **matrimonio** (que heredes de sus clases, uses sus tipos en todos lados, organices el proyecto a su manera). Clean propone una relación más distante: usarlo **en el borde**, a través de adaptadores.
+
+## En el código
+
+El esquema de Drizzle y la conexión viven afuera de todo:
+
+```ts title="adaptadores/postgres/esquema.ts (detalle)"
+export const pedidos = pgTable('pedidos', {
+  id: uuid('id').primaryKey(),
+  clienteId: uuid('cliente_id').notNull(),
+  restauranteId: uuid('restaurante_id').notNull(),
+  estado: text('estado').notNull(),
+  creadoEn: timestamp('creado_en').notNull().defaultNow(),
+});
+```
+
+```ts title="adaptadores/http/servidor.ts (detalle)"
+export function crearServidor(rutas: Router) {
+  const app = express();
+  app.use(express.json());
+  app.use('/api', rutas);
+  app.use(manejarErrores);
+  return app;
+}
+```
+
+Fíjate en que el esquema de la tabla **no es** la entidad `Pedido`. Son dos cosas distintas, conectadas por la traducción del *gateway*.
+
+<EnElFrontend>
+  En la app, React es el *framework* del círculo de afuera. Clean en el frontend propone que las reglas y los casos de uso de la app no sepan que React existe. Lo verás en la sección 7, junto con cuándo eso es demasiado.
+</EnElFrontend>
+
+<Ojo>
+  - **Detalle no es sinónimo de «poco importante».** Una mala elección de base de datos igual duele; solo duele menos.
+  - **Cambiar de *framework* no es el objetivo principal.** Es una consecuencia de que el centro esté protegido.
+  - **El esquema de la tabla y la entidad pueden parecerse mucho**, y no pasa nada. Lo importante es que no son el mismo tipo.
+</Ojo>
+
+<Resumen>
+  - El círculo de afuera tiene las **herramientas concretas**: Express, Drizzle, PostgreSQL, React, SDK.
+  - El código propio aquí es **poco**: configuración y pegamento.
+  - Son **detalles**: el negocio no depende de ellos, así que se pueden cambiar o postergar.
+  - Usa el *framework* en el borde; no te cases con él.
+</Resumen>

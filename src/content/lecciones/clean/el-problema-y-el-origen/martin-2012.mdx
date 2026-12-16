@@ -1,0 +1,101 @@
+---
+minutos: 8
+resumen: "El diagrama de los círculos de Robert C. Martin: entidades, casos de uso, adaptadores de interfaz y frameworks. La regla que lo gobierna (las dependencias solo apuntan hacia adentro) y cómo leerlo sin malentendidos."
+autoria: martin-clean
+preguntas:
+  - pregunta: En el diagrama de Clean, ¿qué hay en el círculo del centro?
+    opciones:
+      - texto: La base de datos.
+      - texto: Las entidades, con las reglas del negocio.
+        bien: true
+      - texto: Los controladores.
+    explica: El centro es lo más importante y lo que menos cambia. La base de datos está en el círculo de afuera.
+  - pregunta: ¿Qué dice la regla de dependencias?
+    opciones:
+      - texto: Las dependencias del código fuente solo pueden apuntar hacia adentro.
+        bien: true
+      - texto: Cada círculo depende del de afuera.
+      - texto: No puede haber dependencias.
+    explica: Lo de adentro no sabe nada de lo de afuera. Ni sus nombres, ni sus tipos, ni sus funciones.
+  - pregunta: En Clean, ¿qué es la base de datos?
+    opciones:
+      - texto: El centro del sistema.
+      - texto: Un detalle, en el círculo de afuera.
+        bien: true
+      - texto: Un caso de uso.
+    explica: "Para Martin, la base de datos, la web y los *frameworks* son detalles: importantes, pero cambiables sin tocar el negocio."
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Hay muchas formas de dibujar «el negocio en el centro». Cada autor tenía la suya, y cada equipo la interpretaba distinto. Faltaba algo simple, que cupiera en una pizarra y que todos leyeran igual.
+
+## La idea
+
+En agosto de 2012, Robert C. Martin publicó en su blog *The Clean Architecture* con un diagrama de **cuatro círculos concéntricos**.
+
+### Los círculos, de adentro hacia afuera
+
+1. **Entidades** (*Entities*): las reglas del negocio que valdrían aunque no existiera el software. «Un pedido no se cancela si está en cocina».
+2. **Casos de uso** (*Use Cases*): las reglas de **esta aplicación**. «Para cancelar: buscar el pedido, comprobar que es del cliente, cancelarlo, guardarlo».
+3. **Adaptadores de interfaz** (*Interface Adapters*): traducen entre el formato de los casos de uso y el de afuera. Controladores, presentadores, *gateways* (los repositorios).
+4. **Frameworks y *drivers***: lo de afuera de todo. Express, Drizzle, PostgreSQL, React. Martin los llama **detalles**.
+
+### La regla
+
+Todo el diagrama existe para mostrar una sola regla:
+
+> **Las dependencias del código fuente solo apuntan hacia adentro.**
+
+Nada de un círculo interior puede **nombrar** algo de un círculo exterior: ni una función, ni una clase, ni un tipo. Las entidades no saben que existen los casos de uso; los casos de uso no saben que existe Express ni Drizzle.
+
+### ¿Y cómo guarda un caso de uso, si no conoce la base?
+
+Con la inversión de dependencias: el caso de uso define una **interfaz** («algo que guarde pedidos»), y el adaptador de afuera la **implementa**. El control va de adentro hacia afuera (el caso de uso pide guardar), pero la dependencia del código va de afuera hacia adentro.
+
+### Lo que cambia respecto a N-capas
+
+| | N-capas | Clean |
+| --- | --- | --- |
+| ¿Qué está en el fondo? | La base de datos | Las entidades |
+| ¿El negocio conoce a la base? | Sí | No |
+| ¿Qué es la base? | El cimiento | Un detalle |
+
+## En el código
+
+La regla, vista en los *imports*. Esto **sí** está permitido:
+
+```ts title="adaptadores/postgres/repositorio-de-pedidos.ts (afuera → adentro)"
+import type { RepositorioDePedidos } from '../../aplicacion/puertos';
+import { Pedido } from '../../dominio/pedido';
+```
+
+Esto **no**:
+
+```ts title="dominio/pedido.ts (adentro → afuera: prohibido)"
+import { db } from '../adaptadores/postgres/conexion';   // ✗ el centro no conoce la base
+import type { Request } from 'express';                     // ✗ ni el framework web
+```
+
+Si un archivo de `dominio/` o `aplicacion/` importa algo de `adaptadores/` o de una librería de infraestructura, la regla está rota.
+
+<EnElFrontend>
+  En la app, el mismo dibujo: en el centro, el carrito y sus reglas; luego los casos de uso de la app («hacer un pedido»); luego los adaptadores (los *hooks* que conectan con React y el cliente de la API); y afuera, React y `fetch`.
+</EnElFrontend>
+
+<Ojo>
+  - **Los cuatro círculos son un ejemplo**, no una obligación. Lo verás en la sección 3.
+  - **«Detalle» no quiere decir «sin importancia».** Quiere decir que el negocio no debe depender de él.
+  - **La regla habla del código fuente**, no del flujo de ejecución. En tiempo de ejecución, el caso de uso sí llama a la base (a través de la interfaz).
+</Ojo>
+
+<Resumen>
+  - El diagrama de Martin (2012) tiene cuatro círculos: **entidades, casos de uso, adaptadores y frameworks**.
+  - **Regla de dependencias:** el código solo depende hacia adentro.
+  - La base de datos, la web y los *frameworks* son **detalles** en el círculo de afuera.
+  - La inversión de dependencias permite que el centro use lo de afuera sin conocerlo.
+</Resumen>

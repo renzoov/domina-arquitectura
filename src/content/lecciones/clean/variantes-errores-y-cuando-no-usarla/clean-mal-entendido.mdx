@@ -1,0 +1,103 @@
+---
+minutos: 6
+resumen: "El error más común al adoptar Clean: copiar las carpetas sin la idea. Entidades sin reglas, casos de uso que solo pasan datos al repositorio y una regla de dependencias que nadie comprueba. Cómo reconocerlo y qué hacer."
+preguntas:
+  - pregunta: ¿Cuál es la señal más clara de un Clean mal entendido?
+    opciones:
+      - texto: Las entidades son solo campos y los casos de uso solo llaman al repositorio, mientras las reglas siguen en los controladores.
+        bien: true
+      - texto: El proyecto tiene una carpeta dominio/.
+      - texto: Hay pruebas unitarias.
+    explica: "La estructura está, pero la idea no: las reglas no viven en el centro."
+  - pregunta: Un equipo tiene las carpetas de Clean, pero el dominio importa Drizzle. ¿Es Clean?
+    opciones:
+      - texto: No, la regla de dependencias es lo que define Clean, no los nombres de las carpetas.
+        bien: true
+      - texto: Sí, porque tiene las carpetas.
+      - texto: Sí, si el dominio es chico.
+    explica: Sin la regla, son las mismas capas de antes con otros nombres.
+  - pregunta: ¿Qué conviene hacer al encontrar casos de uso vacíos?
+    opciones:
+      - texto: Mover las reglas que están en los controladores o adaptadores hacia las entidades y casos de uso.
+        bien: true
+      - texto: Agregar más capas.
+      - texto: Borrar las pruebas.
+    explica: Los casos de uso parecen vacíos porque las reglas se quedaron en otro lado.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Un equipo anuncia que migró a Clean. Tienen `domain/`, `application/`, `infrastructure/`. Pero al abrir el código:
+
+- `Pedido` es una interfaz con campos.
+- `CancelarPedidoUseCase` tiene una línea: `return this.repo.updateStatus(id, 'cancelled')`.
+- La regla de cocina está en el controlador.
+- `domain/pedido.ts` importa el tipo de Drizzle.
+
+Tienen más archivos que antes y los mismos problemas.
+
+## La idea
+
+El error más común al adoptar Clean es **copiar la forma sin la idea**: las carpetas, los nombres, el diagrama, sin la regla que los justifica.
+
+### Las señales
+
+| Señal | Qué falta |
+| --- | --- |
+| Entidades que son solo campos | Las reglas no viven en el centro (modelo anémico) |
+| Casos de uso de una línea que llaman al repositorio | Las reglas están en otro lado, o el caso no necesitaba caso de uso |
+| Reglas en los controladores o en el SQL | El centro no es el centro |
+| El dominio importa el ORM o el *framework* | No hay regla de dependencias |
+| Nadie puede probar una regla sin base de datos | El beneficio principal no existe |
+
+### Por qué pasa
+
+- Se aprende Clean por el **diagrama**, no por la regla.
+- Se migra **moviendo archivos**, sin mover las reglas.
+- No hay una **prueba de arquitectura** que vigile la dirección.
+
+### Qué hacer
+
+1. **Agregar la prueba de arquitectura** (sección 8). Mostrará dónde está rota la regla.
+2. **Mover las reglas hacia adentro**, una por una: de los controladores a los casos de uso, de los casos de uso a las entidades.
+3. **Escribir pruebas del núcleo** para cada regla movida. Si no se puede probar sin la base, todavía no está en el centro.
+4. **Aceptar que algunos casos no necesitan Clean** (lección 5 de esta sección).
+
+## En el código
+
+Antes (Clean de nombre):
+
+```ts title="application/cancelar-pedido.use-case.ts"
+export class CancelarPedidoUseCase {
+  constructor(private repo: PedidoRepository) {}
+  execute(id: string) { return this.repo.updateStatus(id, 'cancelled'); }   // ¿y la regla?
+}
+```
+
+```ts title="infrastructure/http/pedido.controller.ts"
+if (pedido.estado !== 'pendiente') return res.status(409).json({ error: 'no se puede' });   // la regla, aquí
+await this.cancelarUseCase.execute(id);
+```
+
+Después (Clean de verdad): la regla en la entidad, el caso de uso coordinando y el controlador solo traduciendo, como en la sección 5.
+
+<EnElFrontend>
+  En el frontend se ve igual: carpetas `domain/` con tipos sin comportamiento, `use-cases/` que solo llaman a `fetch`, y toda la lógica real dentro de los componentes.
+</EnElFrontend>
+
+<Ojo>
+  - **Las carpetas no hacen la arquitectura.** La dirección de las dependencias, sí.
+  - **Un caso de uso de una línea no siempre es un error**: puede ser un caso simple. El problema es cuando todos lo son y las reglas están en otro lado.
+  - **Si no puedes probar una regla sin infraestructura, no estás haciendo Clean.**
+</Ojo>
+
+<Resumen>
+  - El error más común: **copiar las carpetas sin la idea**.
+  - Señales: entidades sin reglas, casos de uso vacíos, reglas en los controladores, dominio que importa el ORM.
+  - La causa: aprender por el diagrama y migrar moviendo archivos.
+  - Arreglo: **prueba de arquitectura** y **mover las reglas hacia adentro** con pruebas.
+</Resumen>

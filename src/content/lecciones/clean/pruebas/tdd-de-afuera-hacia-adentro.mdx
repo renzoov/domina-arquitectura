@@ -1,0 +1,113 @@
+---
+minutos: 8
+resumen: "Escribir «cancelar un pedido» empezando por la prueba del caso de uso: la prueba falla, aparecen los puertos que hacen falta, se escribe lo mínimo para que pase y se repite hacia adentro, hasta la entidad."
+autoria: freeman-pryce-tdd
+preguntas:
+  - pregunta: En TDD de afuera hacia adentro, ¿por dónde se empieza?
+    opciones:
+      - texto: Por una prueba del comportamiento visible (el caso de uso), que todavía no se puede cumplir.
+        bien: true
+      - texto: Por la base de datos.
+      - texto: Por la entidad más pequeña.
+    explica: Se empieza por lo que el usuario necesita y se descubre hacia adentro qué piezas hacen falta.
+  - pregunta: Al escribir la prueba de CancelarPedido, ¿qué ayuda a descubrir?
+    opciones:
+      - texto: Qué puertos necesita el caso de uso y qué forma deben tener.
+        bien: true
+      - texto: El nombre de las tablas.
+      - texto: El framework web.
+    explica: La prueba usa el caso de uso como lo usaría un controlador. Los puertos aparecen como necesidades.
+  - pregunta: ¿Cuál es el ciclo básico de TDD?
+    opciones:
+      - texto: Rojo (prueba que falla), verde (lo mínimo para que pase), refactorizar.
+        bien: true
+      - texto: Escribir todo el código y después las pruebas.
+      - texto: Probar en producción.
+    explica: Pasos cortos, siempre con una prueba que dice si vas bien.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Hasta ahora, en este tema escribiste el código y después las pruebas. Funciona, pero a veces el diseño sale con puertos más grandes de lo necesario o con métodos que nadie usa. Hay otra forma: **dejar que las pruebas guíen el diseño**.
+
+## La idea
+
+**TDD** (desarrollo guiado por pruebas) sigue un ciclo corto:
+
+1. **Rojo:** escribe una prueba que falle.
+2. **Verde:** escribe lo **mínimo** para que pase.
+3. **Refactorizar:** mejora el código con la prueba como red.
+
+Steve Freeman y Nat Pryce, en *Growing Object-Oriented Software, Guided by Tests*, describieron cómo hacerlo **de afuera hacia adentro**: empezar por el comportamiento que ve el usuario e ir descubriendo, hacia adentro, qué piezas hacen falta.
+
+### Por qué encaja con Clean
+
+Los casos de uso son la API del sistema. Empezar por la prueba del caso de uso obliga a pensar:
+
+- ¿Qué **recibe**? → el modelo de petición.
+- ¿Qué **necesita de afuera**? → los puertos, con **solo** los métodos que usa.
+- ¿Qué **reglas** aplica? → lo que tendrá que hacer la entidad.
+
+Los puertos nacen pequeños, porque solo aparece lo que la prueba pide.
+
+## En el código
+
+Construyendo «cancelar un pedido» desde cero:
+
+**Paso 1 · Rojo.** La prueba del caso de uso, sin que exista nada:
+
+```ts title="aplicacion/cancelar-pedido.test.ts"
+it('cancela un pedido pendiente del cliente', async () => {
+  const repo = new RepositorioDePedidosEnMemoria([unPedido({ id: 'p-1', clienteId: 'c-1' })]);
+  await new CancelarPedido(repo, new NotificadorQueAnota()).ejecutar({ pedidoId: 'p-1', clienteId: 'c-1' });
+  expect((await repo.buscarPorId('p-1'))?.estado).toBe('cancelado');
+});
+```
+
+No compila: no existen `CancelarPedido`, el puerto ni el método `cancelar` de la entidad.
+
+**Paso 2 · Descubrir los puertos.** La prueba pide `buscarPorId` y `guardar`. Nada más:
+
+```ts title="aplicacion/puertos.ts"
+export interface RepositorioDePedidos {
+  buscarPorId(id: string): Promise<Pedido | null>;
+  guardar(pedido: Pedido): Promise<void>;
+}
+```
+
+**Paso 3 · Verde.** Lo mínimo:
+
+```ts title="aplicacion/cancelar-pedido.ts"
+async ejecutar({ pedidoId }: PeticionCancelar) {
+  const pedido = (await this.pedidos.buscarPorId(pedidoId))!;
+  pedido.cancelar();
+  await this.pedidos.guardar(pedido);
+}
+```
+
+Y en la entidad, un `cancelar()` que cambia el estado. Pasa.
+
+**Paso 4 · Siguiente prueba, siguiente regla.** «No cancela en cocina» → rojo → la regla aparece en la entidad (con su propia prueba unitaria). «No cancela el de otro cliente» → rojo → la comprobación aparece en el caso de uso. «Avisa al restaurante» → rojo → aparece el puerto `Notificador`.
+
+**Paso 5 · Refactorizar.** Con todas las pruebas en verde, se ordena: se quita el `!`, se lanza `PedidoNoEncontrado`, se mejoran los nombres.
+
+<EnElFrontend>
+  En la app se puede hacer igual: empezar por la prueba del caso de uso «hacer el pedido» con una API falsa, y dejar que aparezcan el puerto `ApiDePedidos` y las reglas del carrito.
+</EnElFrontend>
+
+<Ojo>
+  - **Pasos cortos de verdad.** Si llevas diez minutos en rojo, el paso era demasiado grande.
+  - **TDD no es obligatorio para hacer Clean**, pero se complementan muy bien.
+  - **No escribas el adaptador de PostgreSQL con TDD de afuera hacia adentro**: para eso están las pruebas de integración de la próxima lección.
+</Ojo>
+
+<Resumen>
+  - **TDD:** rojo, verde, refactorizar, en pasos cortos.
+  - **De afuera hacia adentro** (Freeman y Pryce): empezar por el comportamiento visible.
+  - En Clean, empezar por la **prueba del caso de uso** hace aparecer **puertos pequeños** y reglas en la entidad.
+  - Cada regla nueva empieza con una prueba que falla.
+</Resumen>

@@ -1,0 +1,97 @@
+---
+minutos: 6
+resumen: "SOLID ordena las clases; los principios de componentes ordenan los grupos de clases. Un repaso de SOLID en clave de arquitectura y el salto de escala que hace Clean."
+preguntas:
+  - pregunta: ¿A qué escala trabajan los principios SOLID?
+    opciones:
+      - texto: Clases y módulos pequeños.
+        bien: true
+      - texto: Servidores.
+      - texto: Equipos de personas.
+    explica: SOLID habla de cómo se arman las clases y sus relaciones. Para grupos de clases hacen falta otros principios.
+  - pregunta: ¿Qué principio de SOLID es la base de la regla de dependencias de Clean?
+    opciones:
+      - texto: El de responsabilidad única (S).
+      - texto: El de inversión de dependencias (D).
+        bien: true
+      - texto: El de sustitución de Liskov (L).
+    explica: Gracias a la D, el centro define interfaces y lo de afuera las implementa, y así las flechas apuntan hacia adentro.
+  - pregunta: ¿Por qué hacen falta principios para los componentes, además de SOLID?
+    opciones:
+      - texto: Porque una buena clase no garantiza que los grupos de clases estén bien armados y bien relacionados.
+        bien: true
+      - texto: Porque SOLID está obsoleto.
+      - texto: Porque los componentes no tienen clases.
+    explica: Cien clases perfectas pueden formar componentes con ciclos y dependencias hacia lo inestable.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Profundiza from '../../../../components/leccion/Profundiza.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Un equipo aplica SOLID con cuidado: clases pequeñas, una responsabilidad cada una, interfaces bien pensadas. Y aun así, el sistema es difícil de cambiar: el paquete de pedidos depende del de reportes, el de reportes del de pagos y el de pagos otra vez del de pedidos. Cada clase está bien; **los grupos de clases no**.
+
+## La idea
+
+SOLID son cinco principios para **diseñar clases**. Clean los toma como base y sube un nivel: los **principios de componentes**, para diseñar **grupos de clases**.
+
+### SOLID, en clave de arquitectura
+
+| Principio | Qué dice | Qué le aporta a Clean |
+| --- | --- | --- |
+| **S** · Responsabilidad única | Un módulo responde a un solo actor | Separar lo que cambia por razones distintas: reglas, formato, base |
+| **O** · Abierto/cerrado | Extender sin modificar | Agregar un adaptador nuevo sin tocar el centro |
+| **L** · Sustitución de Liskov | Las implementaciones cumplen el contrato | Cualquier repositorio (en memoria o PostgreSQL) sirve igual |
+| **I** · Segregación de interfaces | No depender de lo que no se usa | Cada caso de uso pide solo los puertos que necesita |
+| **D** · Inversión de dependencias | Depender de abstracciones | La base de la regla de dependencias |
+
+### El salto de escala
+
+Clean agrega seis principios de **componentes**, en dos grupos:
+
+- **Cohesión** (qué clases van juntas): REP, CCP y CRP. Próximas dos lecciones.
+- **Acoplamiento** (cómo se relacionan los componentes): ADP, SDP y SAP. Las tres siguientes.
+
+Vas a reconocer varios: son versiones más precisas de lo que viste en la sección 3 de N-capas (cohesión, estabilidad, ciclos).
+
+<Profundiza web="domina-patrones" href="https://domina-patrones.pages.dev/principios/solid">
+  SOLID está explicado a fondo, principio por principio, con ejemplos y errores comunes.
+</Profundiza>
+
+## En el código
+
+La I de SOLID en un caso de uso: pide **solo** lo que usa.
+
+```ts title="aplicacion/puertos.ts"
+export interface BuscarPedidos { buscarPorId(id: string): Promise<Pedido | null>; }
+export interface GuardarPedidos { guardar(pedido: Pedido): Promise<void>; }
+```
+
+```ts title="aplicacion/ver-pedido.ts"
+export class VerPedido {
+  constructor(private readonly pedidos: BuscarPedidos) {}   // no necesita guardar
+  // …
+}
+```
+
+Así, `VerPedido` no se entera si cambia la forma de guardar.
+
+<EnElFrontend>
+  SOLID también vale en React: un componente con una sola responsabilidad, *props* mínimas (la I) y dependencias que llegan desde afuera (la D, con *props* o contexto) en vez de importarse directamente.
+</EnElFrontend>
+
+<Ojo>
+  - **SOLID no es un fin.** Es una herramienta para que el código sea fácil de cambiar.
+  - **Un sistema con clases SOLID puede tener componentes mal armados.** Son dos niveles distintos.
+  - **No hace falta memorizar las siglas.** Importa reconocer el problema que resuelve cada principio.
+</Ojo>
+
+<Resumen>
+  - **SOLID** ordena las clases; los **principios de componentes**, los grupos de clases.
+  - La **D** (inversión de dependencias) es la base de la regla de dependencias.
+  - Los principios de componentes son de **cohesión** (REP, CCP, CRP) y de **acoplamiento** (ADP, SDP, SAP).
+  - Clases bien hechas no garantizan componentes bien relacionados.
+</Resumen>

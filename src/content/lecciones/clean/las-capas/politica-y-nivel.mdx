@@ -1,0 +1,98 @@
+---
+minutos: 6
+resumen: "Qué quiere decir «alto nivel» y «bajo nivel» en Clean: el nivel de una política es su distancia a las entradas y salidas. Lo más lejano a la web y la base es lo más alto, y por eso todo debe depender de ello."
+preguntas:
+  - pregunta: Según Clean, ¿qué define el nivel de una política?
+    opciones:
+      - texto: Su distancia a las entradas y salidas del sistema.
+        bien: true
+      - texto: Cuántas líneas de código tiene.
+      - texto: Quién la escribió.
+    explica: Cuanto más lejos de la web, la base o la pantalla, más alto el nivel.
+  - pregunta: ¿Cuál de estas políticas es de más alto nivel?
+    opciones:
+      - texto: Calcular el total de un pedido.
+        bien: true
+      - texto: Convertir el total a texto con el símbolo de la moneda.
+      - texto: Escribir el total en la columna total_centavos.
+    explica: El cálculo no toca ni la pantalla ni la base. Las otras dos están pegadas a una salida.
+  - pregunta: ¿Por qué lo de bajo nivel debe depender de lo de alto nivel y no al revés?
+    opciones:
+      - texto: Porque lo de bajo nivel cambia por razones técnicas más seguido, y no debe arrastrar las reglas.
+        bien: true
+      - texto: Porque lo de bajo nivel es más rápido.
+      - texto: Por convención, sin razón.
+    explica: Un cambio de formato o de columna no debería tocar el cálculo del total.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La regla de dependencias habla de «políticas de más alto nivel», y la palabra «nivel» se usa de muchas formas: alto nivel como «importante», como «abstracto», como «arriba en el diagrama». En N-capas, la presentación estaba arriba y los datos abajo. ¿Eso es alto y bajo nivel? Para Clean, no exactamente.
+
+## La idea
+
+Un sistema es un conjunto de **políticas**: reglas que transforman entradas en salidas. «Calcular el total», «comprobar que el restaurante está abierto», «leer el JSON de la petición», «escribir la fila».
+
+Martin define el **nivel** de una política así:
+
+> El nivel es la distancia a las entradas y salidas.
+
+- Lo que está **pegado** a una entrada o salida (leer la petición, escribir la fila, dibujar la pantalla) es de **bajo nivel**.
+- Lo que está **lejos** de todas ellas (calcular el total, decidir si se puede cancelar) es de **alto nivel**.
+
+### En el sistema de pedidos
+
+| Política | Distancia a la E/S | Nivel |
+| --- | --- | --- |
+| Leer `req.params.id` | Pegada a la entrada HTTP | Bajo |
+| Escribir en `total_centavos` | Pegada a la base | Bajo |
+| Formatear «S/ 45,90» | Pegada a la salida en pantalla | Bajo |
+| Orquestar «cancelar un pedido» | Intermedia | Medio |
+| Calcular el total, decidir si se cancela | Lejos de todo | Alto |
+
+### Por qué importa
+
+Las políticas de bajo nivel cambian por **razones técnicas**: otro formato, otra columna, otro proveedor. Las de alto nivel cambian por **razones del negocio**. Si lo alto dependiera de lo bajo, cada cambio técnico amenazaría las reglas. Por eso las flechas van **de lo bajo hacia lo alto**: los círculos de Clean están ordenados por nivel, con lo más alto en el centro.
+
+### La diferencia con N-capas
+
+En N-capas, «abajo» estaba la base de datos, y todo dependía de ella: **lo alto dependía de lo bajo**. Clean corrige exactamente eso.
+
+## En el código
+
+Un mismo dato, el total, en tres niveles:
+
+```ts title="dominio/pedido.ts (alto nivel)"
+get total(): Dinero { return this.lineas.reduce((s, l) => s.sumar(l.subtotal), Dinero.cero()); }
+```
+
+```ts title="adaptadores/http/presentador.ts (bajo nivel: salida a pantalla)"
+const totalTexto = formatearSoles(pedido.total.centavos);   // «S/ 45,90»
+```
+
+```ts title="adaptadores/postgres/repositorio-de-pedidos.ts (bajo nivel: salida a base)"
+await db.insert(pedidos).values({ id: pedido.id, totalCentavos: pedido.total.centavos /* … */ });
+```
+
+Si mañana el total se muestra en dólares o se guarda en otra columna, el cálculo no se entera.
+
+<EnElFrontend>
+  En la app, mostrar el botón deshabilitado es bajo nivel; decidir que el carrito no llega al mínimo es alto nivel. El componente pregunta al carrito; el carrito no sabe que existe un botón.
+</EnElFrontend>
+
+<Ojo>
+  - **Alto nivel no quiere decir más importante para el usuario.** Una pantalla linda importa mucho, pero es de bajo nivel.
+  - **No confundas «arriba en el diagrama» con «alto nivel».** En N-capas la presentación está arriba y es de bajo nivel.
+  - **Para ubicar una regla, pregunta**: ¿cuántos pasos hay entre esto y la red, la base o la pantalla?
+</Ojo>
+
+<Resumen>
+  - El **nivel** de una política es su **distancia a las entradas y salidas**.
+  - Lo pegado a HTTP, la base o la pantalla es **bajo nivel**; las reglas del negocio, **alto nivel**.
+  - Lo bajo cambia por razones técnicas; lo alto, por el negocio. Por eso **lo bajo depende de lo alto**.
+  - N-capas lo hacía al revés; Clean lo corrige.
+</Resumen>

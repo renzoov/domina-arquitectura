@@ -1,0 +1,128 @@
+---
+minutos: 7
+resumen: "La regla de dependencias de Clean escrita como prueba con dependency-cruiser: el dominio no conoce a nadie, la aplicación solo al dominio, nada importa a main, sin ciclos y sin librerías de infraestructura en el centro."
+preguntas:
+  - pregunta: ¿Qué comprueba la regla «sin-infraestructura-en-el-centro»?
+    opciones:
+      - texto: Que dominio/ y aplicacion/ no importen paquetes como express, drizzle-orm o pg.
+        bien: true
+      - texto: Que no haya servidores.
+      - texto: Que la base de datos esté en Docker.
+    explica: Las librerías también son dependencias. Un import de drizzle-orm en el dominio rompe la regla aunque no importe ningún archivo propio.
+  - pregunta: ¿Por qué prohibir que algo importe main.ts?
+    opciones:
+      - texto: Porque main es el componente más externo; si algo lo importa, se forma un ciclo con todo el sistema.
+        bien: true
+      - texto: Porque main.ts es muy grande.
+      - texto: No hace falta prohibirlo.
+    explica: Main depende de todo. Si algo depende de main, depende de todo también.
+  - pregunta: ¿En qué se diferencia esta prueba de la de N-capas?
+    opciones:
+      - texto: En N-capas se prohibía saltar capas; en Clean se prohíbe que el centro mire hacia afuera.
+        bien: true
+      - texto: Son iguales.
+      - texto: En Clean no se usa dependency-cruiser.
+    explica: Cambió la dirección permitida. Ahora los datos dependen del negocio, no al revés.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La regla de dependencias es fácil de enunciar y fácil de romper. Un `import type { Request } from 'express'` en un caso de uso pasa la revisión de código un viernes por la tarde. Un mes después, hay seis. La arquitectura se degrada de a un *import* por vez, y nadie lo decidió.
+
+## La idea
+
+Como en N-capas, la regla se escribe como **prueba de arquitectura** con dependency-cruiser, y se corre en cada cambio. Lo que cambia es **qué se prohíbe**.
+
+### Las reglas
+
+1. **El dominio no conoce a nadie:** `dominio/` solo importa de `dominio/`.
+2. **La aplicación solo conoce al dominio:** `aplicacion/` importa de `aplicacion/` y `dominio/`.
+3. **Sin infraestructura en el centro:** ni `dominio/` ni `aplicacion/` importan `express`, `drizzle-orm`, `pg`, `zod` ni el SDK de pagos.
+4. **Nada importa `main.ts`.**
+5. **Sin ciclos**, en ningún lado.
+
+### Comparado con N-capas
+
+| N-capas | Clean |
+| --- | --- |
+| La presentación no salta al acceso a datos | El centro no mira hacia afuera |
+| El negocio **puede** importar los datos | El dominio y la aplicación **no pueden** importar los adaptadores |
+| (no se controlaban librerías) | Las librerías de infraestructura están prohibidas en el centro |
+
+### En la integración continua
+
+La prueba corre junto con las demás. Si alguien rompe la regla, el cambio no se puede integrar, y el mensaje explica **por qué** (el campo `comment`).
+
+## En el código
+
+```js title="api/.dependency-cruiser.cjs"
+/** @type {import('dependency-cruiser').IConfiguration} */
+module.exports = {
+  forbidden: [
+    {
+      name: 'dominio-no-conoce-a-nadie',
+      comment: 'Las entidades son el centro: solo dependen de otras entidades y de la librería estándar.',
+      severity: 'error',
+      from: { path: '^src/dominio' },
+      to: { pathNot: '^src/dominio' , dependencyTypesNot: ['core'] },
+    },
+    {
+      name: 'aplicacion-solo-conoce-al-dominio',
+      comment: 'Los casos de uso definen puertos; no conocen adaptadores ni librerías de infraestructura.',
+      severity: 'error',
+      from: { path: '^src/aplicacion' },
+      to: { pathNot: '^src/(aplicacion|dominio)', dependencyTypesNot: ['core'] },
+    },
+    {
+      name: 'sin-infraestructura-en-el-centro',
+      comment: 'Express, Drizzle, pg, Zod y los SDK externos viven en adaptadores/.',
+      severity: 'error',
+      from: { path: '^src/(dominio|aplicacion)' },
+      to: { path: 'node_modules/(express|drizzle-orm|pg|zod|@pasarela)' },
+    },
+    {
+      name: 'nadie-importa-main',
+      comment: 'Main es el componente más externo: depende de todo y nada depende de él.',
+      severity: 'error',
+      from: {},
+      to: { path: '^src/main\\.ts$' },
+    },
+    {
+      name: 'sin-ciclos',
+      severity: 'error',
+      from: {},
+      to: { circular: true },
+    },
+  ],
+  options: { doNotFollow: { path: 'node_modules' }, tsConfig: { fileName: 'tsconfig.json' } },
+};
+```
+
+```json title="api/package.json (fragmento)"
+"scripts": {
+  "test:arquitectura": "depcruise src --config .dependency-cruiser.cjs"
+}
+```
+
+`dependencyTypesNot: ['core']` permite los módulos propios de Node (como `node:crypto`) en el centro. Si prefieres prohibirlos también, quita esa línea y pasa el generador de identificadores por un puerto, como ya hace el proyecto.
+
+<EnElFrontend>
+  En la app, dependency-cruiser también sirve, pero para el frontend es habitual eslint-plugin-boundaries, que avisa mientras escribes, en el editor. Es la próxima lección.
+</EnElFrontend>
+
+<Ojo>
+  - **Escribe el `comment` de cada regla**: es lo que lee quien la rompe.
+  - **Empieza con la regla en modo `error`** desde el principio; es más fácil que limpiar después.
+  - **No hagas excepciones caso por caso.** Si una excepción es necesaria, decídela y anótala en un ADR.
+</Ojo>
+
+<Resumen>
+  - La regla de dependencias se escribe como **prueba con dependency-cruiser**.
+  - El **dominio** no conoce a nadie; la **aplicación**, solo al dominio; nada importa **main**.
+  - Las **librerías de infraestructura** están prohibidas en el centro.
+  - Corre en cada cambio y explica por qué falla.
+</Resumen>

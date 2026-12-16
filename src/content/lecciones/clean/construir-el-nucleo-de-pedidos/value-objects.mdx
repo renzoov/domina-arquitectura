@@ -1,0 +1,112 @@
+---
+minutos: 7
+resumen: "Un value object se define por su valor, no por una identidad: dos Dinero de 4590 centavos son iguales. Cómo Dinero y Cantidad sacan reglas sueltas del código y las ponen en un tipo. Un adelanto del tema de DDD."
+autoria: evans-value-object
+preguntas:
+  - pregunta: ¿Qué distingue a un value object de una entidad?
+    opciones:
+      - texto: El value object se define por su valor; la entidad, por una identidad que dura aunque cambien sus datos.
+        bien: true
+      - texto: El value object no tiene métodos.
+      - texto: El value object se guarda en otra base.
+    explica: Dos montos de S/ 10 son el mismo valor. Dos pedidos con los mismos platos siguen siendo pedidos distintos.
+  - pregunta: ¿Por qué un value object es inmutable?
+    opciones:
+      - texto: Porque cambiar su valor sería cambiar de objeto; las operaciones devuelven uno nuevo.
+        bien: true
+      - texto: Para que ocupe menos memoria.
+      - texto: Porque TypeScript lo obliga.
+    explica: Así se puede compartir sin miedo a que alguien lo modifique por debajo.
+  - pregunta: ¿Qué gana el sistema al usar Dinero en vez de un number?
+    opciones:
+      - texto: Las reglas del dinero (centavos enteros, no negativo) viven en un solo lugar y el tipo evita confundir montos con cantidades.
+        bien: true
+      - texto: Nada, es lo mismo.
+      - texto: Los cálculos son más rápidos.
+    explica: Un number puede ser cualquier cosa. Un Dinero solo puede ser un monto válido.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En N-capas, los montos eran `number` en centavos. En un lugar alguien sumó `precio * 1.18` y quedó un número con decimales. En otro, alguien pasó la cantidad donde iba el precio, y TypeScript no se quejó: los dos eran `number`. La regla «los montos son enteros en centavos y nunca negativos» estaba en la cabeza del equipo, no en el código.
+
+## La idea
+
+Un ***value object*** (objeto de valor) es un objeto que se define **por su valor**, no por una identidad. Es una de las piezas de *Domain-Driven Design*, de Eric Evans, que verás a fondo en ese tema.
+
+### Sus características
+
+- **Se compara por valor:** dos `Dinero` de 4590 centavos son iguales.
+- **Es inmutable:** sumar devuelve un `Dinero` **nuevo**; el original no cambia.
+- **Se valida al crearse:** no puede existir un `Dinero` negativo o con fracciones de centavo.
+- **Tiene comportamiento:** sumar, multiplicar por una cantidad, comparar.
+
+### Entidad vs. *value object*
+
+| | Entidad (`Pedido`) | *Value object* (`Dinero`) |
+| --- | --- | --- |
+| Identidad | Sí (`id`) | No |
+| Igualdad | Por identidad | Por valor |
+| ¿Cambia? | Sí (su estado) | No: se reemplaza |
+
+### Qué ganas
+
+- Las reglas del dinero viven **en un solo lugar**.
+- El tipo **evita confusiones**: no se puede pasar una `Cantidad` donde va un `Dinero`.
+- El código se lee en el idioma del negocio: `precio.por(cantidad)`.
+
+## En el código
+
+```ts title="dominio/dinero.ts"
+export class Dinero {
+  private constructor(readonly centavos: number) {}
+
+  static centavos(valor: number): Dinero {
+    if (!Number.isInteger(valor) || valor < 0) throw new MontoInvalido(valor);
+    return new Dinero(valor);
+  }
+  static cero() { return new Dinero(0); }
+
+  sumar(otro: Dinero) { return new Dinero(this.centavos + otro.centavos); }
+  por(cantidad: Cantidad) { return new Dinero(this.centavos * cantidad.valor); }
+  esMenorQue(otro: Dinero) { return this.centavos < otro.centavos; }
+  igualA(otro: Dinero) { return this.centavos === otro.centavos; }
+}
+```
+
+```ts title="dominio/cantidad.ts"
+export class Cantidad {
+  private constructor(readonly valor: number) {}
+  static de(valor: number): Cantidad {
+    if (!Number.isInteger(valor) || valor < 1 || valor > 50) throw new CantidadInvalida(valor);
+    return new Cantidad(valor);
+  }
+}
+```
+
+```ts title="dominio/linea-de-pedido.ts"
+get subtotal(): Dinero { return this.precio.por(this.cantidad); }
+```
+
+Ahora `precio.por(precio)` no compila, y `Dinero.centavos(45.9)` falla en el momento.
+
+<EnElFrontend>
+  En la app, el mismo `Dinero` (compartido desde el paquete del dominio) evita los errores clásicos de redondeo con decimales al sumar el carrito.
+</EnElFrontend>
+
+<Ojo>
+  - **No conviertas todo en *value object*.** Vale la pena cuando el valor tiene reglas o se confunde con otros.
+  - **Si usas una sola moneda, no la modeles todavía.** Agrégala cuando aparezca la segunda.
+  - **Compáralos con un método (`igualA`)**, no con `===`, que compara referencias.
+</Ojo>
+
+<Resumen>
+  - Un ***value object*** se define por su valor, es **inmutable** y se valida al crearse.
+  - **Entidad:** identidad que dura. ***Value object*:** valor que se reemplaza.
+  - `Dinero` y `Cantidad` sacan reglas sueltas del código y las ponen en un tipo.
+  - Es un adelanto de DDD.
+</Resumen>

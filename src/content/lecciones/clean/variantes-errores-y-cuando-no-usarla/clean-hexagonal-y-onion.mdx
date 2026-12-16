@@ -1,0 +1,104 @@
+---
+minutos: 6
+resumen: "Clean, Hexagonal y Onion comparten la idea central: el negocio en el centro, independiente de lo técnico. Qué cambia entre ellas (vocabulario, dibujo, énfasis) y qué vas a encontrar en los próximos temas."
+preguntas:
+  - pregunta: ¿Qué idea comparten Clean, Hexagonal y Onion?
+    opciones:
+      - texto: El negocio en el centro, y la infraestructura dependiendo de él.
+        bien: true
+      - texto: Que todo debe ser un microservicio.
+      - texto: Que la base de datos está en el centro.
+    explica: Las tres invierten la dirección de N-capas. Cambian el dibujo y los nombres.
+  - pregunta: ¿Qué énfasis tiene Hexagonal?
+    opciones:
+      - texto: La simetría entre lo que maneja la aplicación (entradas) y lo que la aplicación maneja (salidas), con puertos y adaptadores.
+        bien: true
+      - texto: Los cuatro círculos.
+      - texto: Los eventos.
+    explica: Hexagonal no habla de capas internas; habla del adentro y el afuera.
+  - pregunta: ¿Qué énfasis tiene Onion?
+    opciones:
+      - texto: Los anillos alrededor del modelo del dominio, con servicios del dominio y de la aplicación.
+        bien: true
+      - texto: Los puertos y adaptadores.
+      - texto: Las pruebas.
+    explica: Onion pone el modelo del dominio en el centro y ordena en anillos lo que lo rodea.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Después de este tema, vas a leer artículos sobre Hexagonal y Onion y te vas a preguntar si tienes que aprender todo de nuevo. O peor: vas a ver discusiones de «Hexagonal es mejor que Clean». En la sección 1 viste que comparten la idea central. Ahora que conoces Clean a fondo, se puede comparar con más detalle.
+
+## La idea
+
+### Lo que comparten
+
+Las tres dicen lo mismo:
+
+> El negocio en el centro. La infraestructura afuera, dependiendo del negocio, a través de interfaces.
+
+Y las tres invierten la dirección de N-capas.
+
+### Lo que cambia
+
+| | Clean | Hexagonal | Onion |
+| --- | --- | --- | --- |
+| Autor y año | Robert C. Martin, 2012 | Alistair Cockburn, 2005 | Jeffrey Palermo, 2008 |
+| Dibujo | Cuatro círculos | Un hexágono con puertos en los lados | Anillos de cebolla |
+| Interior | Entidades + casos de uso | «La aplicación» (sin capas internas obligatorias) | Modelo del dominio + servicios del dominio + servicios de la aplicación |
+| Énfasis | La regla de dependencias, los casos de uso | Simetría entrada/salida: puertos y adaptadores | El modelo del dominio en el centro |
+| Vocabulario | Controlador, presentador, *gateway* | Adaptador primario (que maneja), secundario (manejado) | Infraestructura, interfaz de usuario, pruebas en el anillo externo |
+
+### Cómo se traduce el sistema de pedidos
+
+- **A Hexagonal:** los casos de uso y el dominio son «la aplicación». El controlador de Express es un adaptador primario; el repositorio y el notificador, secundarios. Casi no cambia el código: cambian los nombres.
+- **A Onion:** `Pedido` y `Dinero` son el modelo del dominio; si hay reglas que involucran varias entidades, aparecen servicios del dominio; los casos de uso son servicios de la aplicación.
+
+### En los próximos temas
+
+- [**Hexagonal**](/hexagonal): vas a cambiar Express por otro *framework* y PostgreSQL por otra base **sin tocar el núcleo**, para comprobar la promesa.
+- [**Onion**](/onion): vas a ver los servicios del dominio y cómo se organizan los anillos.
+
+El núcleo de Pedidos que construiste en este tema sirve de base para los dos.
+
+## En el código
+
+El mismo archivo, con los nombres de cada estilo:
+
+```text title="Clean"
+aplicacion/puertos.ts          RepositorioDePedidos (gateway)
+adaptadores/http/…controlador  controlador
+```
+
+```text title="Hexagonal"
+aplicacion/puertos/salida.ts   RepositorioDePedidos (puerto secundario)
+adaptadores/primarios/http/…   adaptador primario
+```
+
+```text title="Onion"
+dominio/interfaces.ts          IRepositorioDePedidos (definido en el núcleo)
+infraestructura/http/…         anillo externo
+```
+
+El código casi no cambia; cambia la forma de explicarlo.
+
+<EnElFrontend>
+  En el frontend, las tres ideas se aplican igual. La que más se usa en la práctica es la de puertos y adaptadores (Hexagonal), porque el frontend tiene muchas salidas (API, almacenamiento, analítica) y pocas capas internas.
+</EnElFrontend>
+
+<Ojo>
+  - **No elijas por el dibujo.** Elige por el vocabulario que tu equipo entiende mejor.
+  - **Mezclar términos de las tres** en el mismo proyecto confunde; decide uno.
+  - **Las discusiones de cuál es mejor** suelen ser sobre nombres, no sobre ideas.
+</Ojo>
+
+<Resumen>
+  - Clean, Hexagonal y Onion comparten **el negocio en el centro**.
+  - **Hexagonal** enfatiza la simetría de **puertos y adaptadores**.
+  - **Onion** enfatiza los **anillos** alrededor del modelo del dominio.
+  - El núcleo de Pedidos sirve de base para los próximos temas.
+</Resumen>

@@ -1,0 +1,108 @@
+---
+minutos: 6
+resumen: "El servidor visto desde la app: un detalle detrás del puerto ApiDePedidos. El adaptador con fetch traduce el carrito a JSON, las respuestas a datos de la app y los códigos HTTP a errores con nombre."
+preguntas:
+  - pregunta: Desde la app, ¿qué es la API del servidor?
+    opciones:
+      - texto: Un detalle de afuera, al que se llega por un puerto que define la app.
+        bien: true
+      - texto: El centro de la app.
+      - texto: Una entidad.
+    explica: Igual que la base de datos para la API, el servidor es un detalle para la app.
+  - pregunta: La API responde 409 con el código restaurante_cerrado. ¿Qué hace el adaptador?
+    opciones:
+      - texto: Lo traduce a un error propio de la app (RestauranteCerrado) para que el caso de uso o la pantalla decidan.
+        bien: true
+      - texto: Muestra el código 409 en pantalla.
+      - texto: Lo ignora.
+    explica: Los códigos HTTP no deberían llegar a los componentes.
+  - pregunta: ¿Qué ventaja da tener ApiDePedidos como puerto?
+    opciones:
+      - texto: Se puede desarrollar y probar la app con una API falsa en memoria, sin servidor.
+        bien: true
+      - texto: Las peticiones son más rápidas.
+      - texto: No hace falta servidor nunca.
+    explica: También facilita cambiar de REST a otra forma de comunicación tocando un solo archivo.
+---
+
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En la app en capas, el módulo de acceso a la API devolvía la respuesta tal cual, y los componentes miraban `res.status === 409` para saber si el restaurante estaba cerrado. Cuando la API cambió el 409 por un 422 para otro caso, dos pantallas mostraron el mensaje equivocado.
+
+## La idea
+
+Desde la app, el servidor es **un detalle de afuera**, igual que PostgreSQL lo es para la API. Se llega a él por un **puerto** que define la app.
+
+### El puerto
+
+```ts
+export interface ApiDePedidos {
+  enviarPedido(carrito: Carrito): Promise<{ pedidoId: string }>;
+  verEstado(pedidoId: string): Promise<EstadoParaMostrar>;
+  cancelar(pedidoId: string): Promise<void>;
+}
+```
+
+Pensado desde lo que necesitan los casos de uso de la app, no copiando las rutas.
+
+### El adaptador traduce tres cosas
+
+1. **Lo que se envía:** del `Carrito` al JSON que espera la API.
+2. **Lo que se recibe:** del JSON a los datos de la app.
+3. **Los errores:** de los códigos HTTP y el campo `error` a **errores con nombre** (`RestauranteCerrado`, `NoLlegaAlMinimo`). Usa el `codigo` estable que define la API, no el número HTTP ni el texto.
+
+### Una API falsa
+
+Con el puerto, se puede tener una implementación **en memoria** para:
+
+- Las pruebas de los casos de uso y componentes.
+- Desarrollar pantallas antes de que el *endpoint* exista.
+- Mostrar estados difíciles de provocar (el restaurante cerrado, un error del servidor).
+
+## En el código
+
+```ts title="web/src/adaptadores/api-de-pedidos-http.ts"
+const ERRORES: Record<string, (m: string) => Error> = {
+  restaurante_cerrado: (m) => new RestauranteCerrado(m),
+  no_llega_al_minimo: (m) => new NoLlegaAlMinimo(m),
+  no_se_puede_cancelar: (m) => new NoSePuedeCancelar(m),
+};
+
+export class ApiDePedidosHttp implements ApiDePedidos {
+  constructor(private readonly base: string) {}
+
+  async enviarPedido(carrito: Carrito) {
+    return this.pedir<{ pedidoId: string }>('POST', '/pedidos', {
+      restauranteId: carrito.restauranteId,
+      platos: carrito.lineas.map((l) => ({ platoId: l.plato.id, cantidad: l.cantidad.valor })),
+    });
+  }
+
+  // verEstado y cancelar, igual
+
+  private async pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
+    const res = await fetch(this.base + ruta, { method: metodo, headers: { 'content-type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined, credentials: 'include' });
+    if (res.ok) return res.status === 204 ? (undefined as T) : res.json();
+    const { error, mensaje } = await res.json().catch(() => ({ error: '', mensaje: '' }));
+    throw (ERRORES[error] ?? ((m: string) => new ErrorDelServidor(m)))(mensaje);
+  }
+}
+```
+
+Si la API cambia un código HTTP, este archivo es el único que se entera (y ni siquiera, porque usa el `codigo` estable).
+
+<Ojo>
+  - **No uses los números HTTP para decidir en la app.** Usa el código estable del error.
+  - **No copies las rutas de la API como métodos del puerto.** Piensa en lo que necesita la app.
+  - **La API falsa también tiene que fallar**: es la forma más fácil de probar los mensajes de error.
+</Ojo>
+
+<Resumen>
+  - Desde la app, **el servidor es un detalle**, detrás del puerto `ApiDePedidos`.
+  - El adaptador traduce **lo que se envía, lo que se recibe y los errores**.
+  - Los errores HTTP se convierten en **errores con nombre**.
+  - Una API falsa permite probar y desarrollar sin servidor.
+</Resumen>

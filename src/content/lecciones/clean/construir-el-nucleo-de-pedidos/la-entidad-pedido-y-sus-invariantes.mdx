@@ -1,0 +1,136 @@
+---
+minutos: 8
+resumen: "Una invariante es una regla que tiene que cumplirse siempre. Cómo la entidad Pedido protege las suyas: constructor privado, métodos que validan y transiciones de estado permitidas. Y la diferencia entre crear y reconstruir."
+preguntas:
+  - pregunta: ¿Qué es una invariante?
+    opciones:
+      - texto: Una regla que tiene que cumplirse siempre, en cualquier momento de la vida del objeto.
+        bien: true
+      - texto: Una variable que no cambia.
+      - texto: Un tipo de prueba.
+    explica: «Un pedido tiene al menos un plato» no puede dejar de ser cierto nunca.
+  - pregunta: ¿Por qué el constructor de Pedido es privado?
+    opciones:
+      - texto: Para obligar a crear pedidos por métodos que validan, y que nunca exista uno inválido.
+        bien: true
+      - texto: Para que sea más rápido.
+      - texto: Porque TypeScript lo exige.
+    explica: Con un constructor público, cualquiera podría crear un pedido vacío o en un estado imposible.
+  - pregunta: ¿Para qué sirve Pedido.reconstruir, distinto de Pedido.crear?
+    opciones:
+      - texto: Para rearmar un pedido que ya existe (desde la base), en cualquier estado, sin las reglas de creación.
+        bien: true
+      - texto: Para borrar un pedido.
+      - texto: Para clonar un pedido nuevo.
+    explica: Un pedido en cocina leído de la base es válido, aunque no pase la validación de «pedido nuevo».
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En N-capas, el pedido era un objeto plano. Las reglas se comprobaban en el servicio, **a veces**. Un día apareció en la base un pedido `entregado` que luego pasó a `cancelado`, porque un script de soporte cambió el estado sin pasar por el servicio. Nadie lo había impedido.
+
+## La idea
+
+Una **invariante** es una regla que tiene que cumplirse **siempre**, desde que el objeto existe hasta que deja de existir. Las del pedido:
+
+1. Tiene **al menos un plato**.
+2. Cada línea tiene **cantidad positiva**.
+3. El **total** es la suma de las líneas (se calcula, no se guarda aparte).
+4. El estado solo avanza por **transiciones permitidas**.
+
+### Cómo las protege la entidad
+
+- **Constructor privado:** no se puede hacer `new Pedido(...)` desde afuera.
+- **Un método para crear** que valida las invariantes de creación.
+- **Estado privado** que solo cambia con **métodos del negocio**.
+- **Cada método** comprueba la transición antes de cambiar nada.
+
+### Las transiciones permitidas
+
+```text
+pendiente ──▶ en_cocina ──▶ en_camino ──▶ entregado
+    │
+    └──▶ cancelado
+```
+
+Escribirlas como datos (un mapa de «desde» a «hacia») hace que la regla se lea de un vistazo.
+
+### Crear y reconstruir
+
+Hay dos formas de obtener un `Pedido`:
+
+- **`crear`:** un pedido **nuevo**. Valida las invariantes y empieza en `pendiente`.
+- **`reconstruir`:** un pedido que **ya existe** y viene de la base. Puede estar en cualquier estado. Lo usa solo el adaptador de la base.
+
+## En el código
+
+```ts title="dominio/pedido.ts"
+const TRANSICIONES: Record<EstadoDelPedido, EstadoDelPedido[]> = {
+  pendiente: ['en_cocina', 'cancelado'],
+  en_cocina: ['en_camino'],
+  en_camino: ['entregado'],
+  entregado: [],
+  cancelado: [],
+};
+
+export class Pedido {
+  private constructor(
+    readonly id: string,
+    readonly clienteId: string,
+    readonly restauranteId: string,
+    readonly lineas: readonly LineaDePedido[],
+    private _estado: EstadoDelPedido,
+  ) {}
+
+  static crear(datos: DatosNuevoPedido): Pedido {
+    if (datos.lineas.length === 0) throw new PedidoVacio();
+    return new Pedido(datos.id, datos.clienteId, datos.restauranteId, [...datos.lineas], 'pendiente');
+  }
+
+  static reconstruir(datos: DatosPedidoGuardado): Pedido {
+    return new Pedido(datos.id, datos.clienteId, datos.restauranteId, datos.lineas, datos.estado);
+  }
+
+  get estado() { return this._estado; }
+  get total(): Dinero { return this.lineas.reduce((s, l) => s.sumar(l.subtotal), Dinero.cero()); }
+
+  sePuedeCancelar() { return TRANSICIONES[this._estado].includes('cancelado'); }
+
+  cancelar() {
+    if (!this.sePuedeCancelar()) throw new NoSePuedeCancelar(this._estado);
+    this._estado = 'cancelado';
+  }
+
+  pasarACocina() { this.avanzarA('en_cocina'); }
+  despachar() { this.avanzarA('en_camino'); }
+  entregar() { this.avanzarA('entregado'); }
+
+  private avanzarA(nuevo: EstadoDelPedido) {
+    if (!TRANSICIONES[this._estado].includes(nuevo)) throw new TransicionNoPermitida(this._estado, nuevo);
+    this._estado = nuevo;
+  }
+}
+```
+
+Ahora, el error del script de soporte es imposible: `entregar()` seguido de `cancelar()` lanza `NoSePuedeCancelar`.
+
+<EnElFrontend>
+  En la app, el carrito tiene sus propias invariantes: la cantidad de cada plato es positiva y todos los platos son del mismo restaurante. Protegerlas en la entidad evita que una pantalla deje el carrito en un estado raro.
+</EnElFrontend>
+
+<Ojo>
+  - **No uses `reconstruir` fuera del adaptador de la base.** Se salta las validaciones a propósito.
+  - **Los scripts y las migraciones que tocan la base directamente** igual pueden romper las invariantes; la entidad solo protege el código que pasa por ella.
+  - **No guardes el total como campo** si se puede calcular: dos fuentes de verdad terminan en desacuerdo.
+</Ojo>
+
+<Resumen>
+  - Una **invariante** se cumple siempre.
+  - La entidad las protege con **constructor privado**, **estado privado** y **métodos que validan**.
+  - Las **transiciones** de estado se escriben como datos.
+  - **`crear`** valida un pedido nuevo; **`reconstruir`** rearma uno guardado.
+</Resumen>

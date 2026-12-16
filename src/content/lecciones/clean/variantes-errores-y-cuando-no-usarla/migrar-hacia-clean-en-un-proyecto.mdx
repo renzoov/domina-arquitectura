@@ -1,0 +1,111 @@
+---
+minutos: 7
+resumen: "Cómo llevar a Clean un proyecto que ya existe sin reescribirlo: empezar por el caso de uso que más duele, extraer las reglas a una entidad, invertir una dependencia por vez y proteger cada paso con pruebas y con la prueba de arquitectura."
+preguntas:
+  - pregunta: ¿Por dónde conviene empezar a migrar hacia Clean?
+    opciones:
+      - texto: Por el caso de uso que más duele (más cambios, más errores o más difícil de probar).
+        bien: true
+      - texto: Por reescribir todo de una vez.
+      - texto: Por renombrar las carpetas.
+    explica: Así el beneficio se nota pronto y el riesgo queda acotado.
+  - pregunta: ¿Qué conviene tener antes de mover código?
+    opciones:
+      - texto: Pruebas que fijen el comportamiento actual, para saber si algo se rompe.
+        bien: true
+      - texto: Un diagrama nuevo.
+      - texto: Un framework nuevo.
+    explica: Sin red de seguridad, cada paso es un salto al vacío.
+  - pregunta: ¿Cómo se usa la prueba de arquitectura durante una migración?
+    opciones:
+      - texto: Se activa para las carpetas ya migradas, para que lo migrado no vuelva atrás.
+        bien: true
+      - texto: Se desactiva hasta terminar.
+      - texto: No se usa.
+    explica: Proteger lo ganado evita que la migración retroceda mientras avanza.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El sistema de pedidos real no empezó en Clean: es el proyecto en capas, un año después, con `PedidosServicio` de 2000 líneas. Reescribirlo todo tomaría meses, sin entregar nada nuevo, con riesgo de romper lo que funciona. Pero quedarse así también duele.
+
+## La idea
+
+No hace falta reescribir. Se puede **migrar de a poco**, un caso de uso por vez.
+
+### Los pasos
+
+**1. Elegir el caso que más duele.** El que más cambia, más errores tiene o más cuesta probar. En el sistema de pedidos: cancelar (la regla de cocina se rompió dos veces).
+
+**2. Fijar el comportamiento actual.** Antes de mover nada, pruebas de integración (con Supertest) que digan qué hace hoy ese *endpoint*: códigos, respuestas, casos de error. Son la red de seguridad.
+
+**3. Extraer la regla a una entidad.** Crear `Pedido` con `cancelar()` y sus pruebas unitarias. El servicio viejo empieza a usarla.
+
+**4. Crear el caso de uso con su puerto.** `CancelarPedido` recibe `RepositorioDePedidos`. El repositorio viejo se adapta para implementar el puerto (o se escribe un adaptador encima).
+
+**5. Conectar en el borde.** La ruta vieja llama al caso de uso nuevo. Las pruebas del paso 2 tienen que seguir pasando.
+
+**6. Proteger lo ganado.** Activar la prueba de arquitectura **para las carpetas nuevas**: `dominio/` y `aplicacion/` no pueden importar lo viejo.
+
+**7. Repetir** con el siguiente caso que más duele.
+
+### El patrón de fondo
+
+Esta forma de reemplazar un sistema por partes, mientras sigue funcionando, se conoce como **estrangulador** (*strangler*): lo nuevo crece alrededor de lo viejo hasta reemplazarlo. Lo verás en el tema de evolución.
+
+### Convivir un tiempo
+
+Durante la migración, **conviven** el estilo viejo y el nuevo. Está bien. Lo importante es que:
+
+- Lo nuevo **no dependa** de lo viejo (la prueba de arquitectura lo vigila).
+- Haya un **ADR** que explique la migración, para que nadie agregue código nuevo al estilo viejo.
+
+## En el código
+
+La ruta vieja, ahora usando el caso de uso nuevo:
+
+```ts title="presentacion/pedidos.rutas.ts (viejo, a medio migrar)"
+const cancelar = new CancelarPedido(new RepositorioDePedidosPostgres(db), notificador);   // nuevo
+
+rutas.delete('/pedidos/:id', async (req, res) => {
+  await cancelar.ejecutar({ pedidoId: req.params.id, clienteId: req.usuario.id });
+  res.status(204).end();
+});
+
+rutas.post('/pedidos', async (req, res) => {
+  res.status(201).json(await pedidosServicio.realizarPedido(req.body));   // todavía viejo
+});
+```
+
+```js title=".dependency-cruiser.cjs (durante la migración)"
+{
+  name: 'lo-nuevo-no-depende-de-lo-viejo',
+  comment: 'dominio/ y aplicacion/ no pueden importar negocio/ ni datos/ (estilo anterior).',
+  severity: 'error',
+  from: { path: '^src/(dominio|aplicacion)' },
+  to: { path: '^src/(negocio|datos|presentacion)' },
+}
+```
+
+Un caso migrado, tres por migrar, y una regla que impide volver atrás.
+
+<EnElFrontend>
+  En la app, se migra igual: primero el carrito (la parte con más reglas) a una entidad en TypeScript puro, después «hacer el pedido» como caso de uso, y las pantallas de solo lectura quizá nunca.
+</EnElFrontend>
+
+<Ojo>
+  - **No migres todo «porque sí».** Algunas partes pueden quedarse como están para siempre.
+  - **Sin pruebas que fijen el comportamiento, no muevas nada.**
+  - **No mezcles la migración con funcionalidades nuevas** en el mismo cambio: si algo se rompe, no sabrás por qué.
+</Ojo>
+
+<Resumen>
+  - No hace falta reescribir: se migra **un caso de uso por vez**, empezando por el que **más duele**.
+  - Primero **pruebas que fijen el comportamiento**; después la entidad, el caso de uso y el puerto.
+  - La **prueba de arquitectura** protege lo ya migrado.
+  - Lo viejo y lo nuevo conviven un tiempo (patrón **estrangulador**).
+</Resumen>

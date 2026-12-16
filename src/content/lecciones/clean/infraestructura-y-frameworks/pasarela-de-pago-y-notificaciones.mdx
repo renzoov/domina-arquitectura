@@ -1,0 +1,108 @@
+---
+minutos: 7
+resumen: "Los servicios de terceros como adaptadores de salida: la pasarela de pago y el envío de avisos. Puertos pensados desde la aplicación, traducción de los errores del proveedor y qué hacer cuando el proveedor tarda o falla."
+preguntas:
+  - pregunta: ¿Qué tipo debería devolver el puerto Cobrador?
+    opciones:
+      - texto: Un resultado propio de la aplicación, como { aprobado, motivo }, no el objeto del SDK del proveedor.
+        bien: true
+      - texto: El objeto completo que devuelve el SDK.
+      - texto: Nada.
+    explica: Si devuelve el objeto del SDK, la aplicación queda atada al proveedor.
+  - pregunta: El proveedor de pagos responde con un error de red. ¿Qué hace el adaptador?
+    opciones:
+      - texto: Lo traduce a un error propio (por ejemplo, PagoNoDisponible) para que la aplicación decida.
+        bien: true
+      - texto: Deja pasar el error del SDK tal cual.
+      - texto: Responde que el pago fue aprobado.
+    explica: Los errores del proveedor también se traducen en la frontera.
+  - pregunta: ¿Por qué conviene que los avisos se envíen fuera del flujo principal (por ejemplo, con una cola)?
+    opciones:
+      - texto: Para que un proveedor de SMS lento o caído no haga fallar ni demore el pedido.
+        bien: true
+      - texto: Porque los SMS no son importantes.
+      - texto: Porque las colas son más baratas.
+    explica: El pedido es el hecho importante; el aviso se puede reintentar.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La plataforma empieza a cobrar en línea. El SDK del proveedor tiene sus propios tipos (`Charge`, `PaymentIntent`), sus propios errores y sus propios estados (`requires_action`, `succeeded`). Si esos tipos llegan al caso de uso, cambiar de proveedor (o que el proveedor cambie su SDK) toca el núcleo.
+
+## La idea
+
+Los servicios de terceros son **adaptadores de salida**, igual que la base.
+
+### El puerto, desde la aplicación
+
+La aplicación define lo que necesita, en su idioma:
+
+```ts
+export interface Cobrador {
+  cobrar(pedidoId: string, monto: Dinero): Promise<ResultadoDelCobro>;
+}
+export type ResultadoDelCobro = { aprobado: true; referencia: string } | { aprobado: false; motivo: 'rechazado' | 'fondos_insuficientes' };
+```
+
+Nada de `Charge` ni de estados del proveedor.
+
+### El adaptador traduce todo
+
+- **Los datos:** del `Dinero` a lo que pide el SDK, y de la respuesta del SDK a `ResultadoDelCobro`.
+- **Los errores:** un error de red del SDK se convierte en `PagoNoDisponible` (un error propio). Un rechazo, en `{ aprobado: false, motivo }`.
+- **Los tiempos:** el adaptador pone un **tiempo máximo** de espera. Si el proveedor no responde, no deja la petición colgada.
+
+### Los avisos
+
+El `Notificador` (SMS, correo, WhatsApp) es otro adaptador. Pero tiene una diferencia: **el pedido no debe fallar porque un SMS falló**. Dos opciones:
+
+1. El adaptador **atrapa y registra** el error del aviso sin propagarlo.
+2. El adaptador **pone el aviso en una cola** y un proceso aparte lo envía y reintenta.
+
+La segunda es más robusta, y la verás en los temas de Escalabilidad y Event-Driven.
+
+## En el código
+
+```ts title="adaptadores/pagos/cobrador-de-la-pasarela.ts"
+export class CobradorDeLaPasarela implements Cobrador {
+  constructor(private readonly sdk: ClienteDeLaPasarela) {}
+
+  async cobrar(pedidoId: string, monto: Dinero): Promise<ResultadoDelCobro> {
+    try {
+      const cargo = await this.sdk.charges.create(
+        { amount: monto.centavos, currency: 'pen', metadata: { pedidoId } },
+        { timeout: 8000, idempotencyKey: `pedido-${pedidoId}` },
+      );
+      return cargo.status === 'succeeded'
+        ? { aprobado: true, referencia: cargo.id }
+        : { aprobado: false, motivo: 'rechazado' };
+    } catch (e) {
+      if (esRechazoPorFondos(e)) return { aprobado: false, motivo: 'fondos_insuficientes' };
+      throw new PagoNoDisponible();          // error propio, no el del SDK
+    }
+  }
+}
+```
+
+La `idempotencyKey` hace que, si el cobro se reintenta por un corte de red, el proveedor no cobre dos veces.
+
+<EnElFrontend>
+  En la app, el SDK de pagos del navegador (el formulario de tarjeta del proveedor) también conviene envolverlo en un adaptador: los casos de uso de la app piden «confirmar el pago» sin saber qué proveedor hay.
+</EnElFrontend>
+
+<Ojo>
+  - **No dejes que los tipos del SDK crucen la frontera**, ni siquiera en los errores.
+  - **Pon siempre un tiempo máximo** a las llamadas externas.
+  - **Cobrar dos veces es el peor error**: usa claves de idempotencia en los reintentos.
+</Ojo>
+
+<Resumen>
+  - Los servicios de terceros son **adaptadores de salida**.
+  - El puerto se define **desde la aplicación**, con tipos propios.
+  - El adaptador traduce **datos, errores y tiempos** del proveedor.
+  - Los avisos no deben hacer fallar el pedido: se atrapan o se envían por una cola.
+</Resumen>

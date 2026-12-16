@@ -1,0 +1,98 @@
+---
+minutos: 6
+resumen: "El principio de dependencias acíclicas (ADP): el grafo de dependencias entre componentes no puede tener ciclos. Por qué un ciclo convierte varios componentes en uno y dos formas de romperlo."
+autoria: martin-componentes
+preguntas:
+  - pregunta: Pedidos depende de Pagos, Pagos de Notificaciones y Notificaciones de Pedidos. ¿Qué pasa?
+    opciones:
+      - texto: Hay un ciclo, y los tres componentes se comportan como uno solo.
+        bien: true
+      - texto: Nada, es normal.
+      - texto: El programa no compila.
+    explica: No se puede cambiar, probar ni publicar ninguno sin los otros dos.
+  - pregunta: ¿Cuál es una forma de romper un ciclo?
+    opciones:
+      - texto: Aplicar la inversión de dependencias, con una interfaz del lado que debe quedar independiente.
+        bien: true
+      - texto: Copiar el código de un componente en el otro.
+      - texto: Unir todos los archivos en uno.
+    explica: La interfaz cambia la dirección de una de las flechas y el ciclo desaparece.
+  - pregunta: ¿Otra forma de romper un ciclo?
+    opciones:
+      - texto: Sacar lo que ambos necesitan a un componente nuevo del que dependan los dos.
+        bien: true
+      - texto: Borrar las pruebas.
+      - texto: Agregar más dependencias.
+    explica: Si A y B dependen uno del otro por algo compartido, ese algo puede ser un tercer componente.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El equipo de Notificaciones quiere mandar el SMS «tu pedido está listo» con el número de pedido. Para eso importa una función de Pedidos. Pero Pedidos ya importaba Pagos, y Pagos importaba Notificaciones para avisar los cobros rechazados. Sin que nadie lo notara, se formó un círculo: **Pedidos → Pagos → Notificaciones → Pedidos**.
+
+Desde ese día, cualquier cambio en Notificaciones obliga a volver a probar Pedidos y Pagos. Y nadie puede publicar una versión de uno sin los otros.
+
+## La idea
+
+El **principio de dependencias acíclicas** (ADP, *Acyclic Dependencies Principle*) dice:
+
+> El grafo de dependencias entre componentes no puede tener ciclos.
+
+### Por qué los ciclos son tan dañinos
+
+Un ciclo hace que varios componentes **se comporten como uno solo**:
+
+- Para probar uno, hacen falta todos.
+- Para publicar una versión de uno, hay que publicar los demás.
+- Un cambio en cualquiera puede romper a cualquiera.
+- No hay un orden claro para construirlos.
+
+Lo viste en la sección 3 de N-capas para módulos. A escala de componentes es peor, porque cada componente suele tener su equipo.
+
+### Dos formas de romperlos
+
+**1. Invertir una dependencia.** El componente que debería ser independiente define una interfaz, y el otro la implementa. La flecha cambia de sentido.
+
+**2. Sacar lo compartido.** Si A y B se necesitan por algo común (un tipo, una regla), ese algo pasa a un **componente nuevo** del que dependen los dos.
+
+## En el código
+
+El ciclo de Notificaciones, roto invirtiendo la dependencia:
+
+```ts title="Antes: Notificaciones importa Pedidos"
+// notificaciones/avisar.ts
+import { buscarPedido } from '@pedidos/aplicacion';   // ← cierra el ciclo
+```
+
+```ts title="Después: Notificaciones define lo que necesita"
+// notificaciones/puertos.ts
+export interface DatosDelAviso { numeroDePedido: string; telefono: string; }
+
+// notificaciones/avisar.ts
+export function avisarPedidoListo(datos: DatosDelAviso) { /* … */ }
+```
+
+Ahora es **Pedidos** quien llama a `avisarPedidoListo` con los datos que hacen falta. Notificaciones ya no conoce a Pedidos, y el ciclo desaparece.
+
+Para detectar ciclos sin mirar a ojo, la regla `sin-ciclos` de dependency-cruiser que viste en N-capas sirve igual entre paquetes.
+
+<EnElFrontend>
+  En el frontend, los ciclos aparecen mucho entre archivos `index.ts` que reexportan carpetas enteras: `carrito` importa de `pedido`, que importa de `carrito`. Además de trabar el diseño, a veces producen valores `undefined` al cargar.
+</EnElFrontend>
+
+<Ojo>
+  - **Los ciclos se forman de a poco**, con un *import* razonable cada vez. Detéctalos con una herramienta.
+  - **No los rompas copiando código.** Eso cambia un ciclo por dos copias que se desincronizan.
+  - **Un ciclo dentro de un componente es menos grave** que entre componentes, pero sigue complicando.
+</Ojo>
+
+<Resumen>
+  - **ADP:** el grafo de dependencias entre componentes **no puede tener ciclos**.
+  - Un ciclo convierte varios componentes **en uno solo**: se prueban y se publican juntos.
+  - Se rompe **invirtiendo una dependencia** o **sacando lo compartido** a un componente nuevo.
+  - Se detectan con herramientas, no a ojo.
+</Resumen>

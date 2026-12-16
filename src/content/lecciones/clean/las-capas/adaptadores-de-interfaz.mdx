@@ -1,0 +1,103 @@
+---
+minutos: 7
+resumen: "El tercer círculo traduce entre el idioma de los casos de uso y el de afuera. Controladores (de la petición al caso de uso), presentadores (del resultado a la respuesta) y gateways (de los puertos a la base y otros servicios)."
+preguntas:
+  - pregunta: ¿Qué hace un controlador en Clean?
+    opciones:
+      - texto: Convierte la petición HTTP en un modelo de petición y llama al caso de uso.
+        bien: true
+      - texto: Aplica las reglas del negocio.
+      - texto: Guarda los datos en la base.
+    explica: Traduce de afuera hacia adentro. No decide nada del negocio.
+  - pregunta: ¿Qué es un gateway?
+    opciones:
+      - texto: Un adaptador que implementa un puerto de salida, por ejemplo el repositorio con Drizzle.
+        bien: true
+      - texto: Una puerta de enlace de red.
+      - texto: Un caso de uso de pagos.
+    explica: Implementa la interfaz que definió la aplicación, usando la herramienta concreta.
+  - pregunta: ¿Por qué hacen falta los adaptadores?
+    opciones:
+      - texto: Porque el formato que le conviene al caso de uso no es el mismo que el de HTTP o el de la base.
+        bien: true
+      - texto: Para que haya más archivos.
+      - texto: Porque Express no funciona sin ellos.
+    explica: Cada lado tiene su forma. Los adaptadores traducen para que ninguno conozca la forma del otro.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El caso de uso `CancelarPedido` recibe `{ pedidoId, clienteId }` y devuelve nada o un error de negocio. Express, en cambio, habla de `req.params`, cabeceras de autenticación y códigos 204 o 409. PostgreSQL habla de filas con `creado_en` y montos en una columna `total_centavos`. Alguien tiene que **traducir** entre esos idiomas sin que el centro aprenda ninguno.
+
+## La idea
+
+El tercer círculo son los **adaptadores de interfaz**. Su trabajo es **convertir datos** entre el formato que conviene a los casos de uso y entidades, y el formato que conviene a lo de afuera (la web, la base, otros servicios).
+
+### Los tres tipos
+
+| Adaptador | Dirección | En el sistema de pedidos |
+| --- | --- | --- |
+| **Controlador** | De afuera hacia adentro | Toma `req`, arma `{ pedidoId, clienteId }` y llama a `CancelarPedido` |
+| **Presentador** | De adentro hacia afuera | Toma el resultado del caso de uso y arma lo que se mostrará (JSON, textos, formatos) |
+| ***Gateway*** | De adentro hacia afuera (salida) | Implementa `RepositorioDePedidos` con Drizzle, o `Notificador` con el proveedor de SMS |
+
+### Lo que saben y lo que no
+
+- Conocen **los casos de uso y sus modelos** (hacia adentro: permitido).
+- Conocen **el formato de afuera** (HTTP, filas, JSON del proveedor).
+- **No contienen reglas del negocio.** Si un controlador decide si un pedido se puede cancelar, la regla se escapó.
+
+### Sobre el SQL
+
+Martin pone una línea clara: **el SQL vive en este círculo o más afuera**, nunca en los casos de uso ni en las entidades. Todo lo que sabe que existe una base relacional está en el *gateway*.
+
+## En el código
+
+El controlador y el *gateway* alrededor de `CancelarPedido`:
+
+```ts title="adaptadores/http/pedidos.controlador.ts"
+export function cancelarPedidoControlador(cancelar: CancelarPedido) {
+  return async (req: Request, res: Response) => {
+    await cancelar.ejecutar({ pedidoId: req.params.id, clienteId: req.usuario.id });
+    res.status(204).end();
+  };
+}
+```
+
+```ts title="adaptadores/postgres/repositorio-de-pedidos.ts"
+export class RepositorioDePedidosPostgres implements RepositorioDePedidos {
+  constructor(private readonly db: Db) {}
+
+  async buscarPorId(id: string) {
+    const fila = await this.db.query.pedidos.findFirst({ where: eq(pedidos.id, id), with: { lineas: true } });
+    return fila ? aPedido(fila) : null;          // traduce la fila a la entidad
+  }
+
+  async guardar(pedido: Pedido) {
+    await this.db.update(pedidos).set({ estado: pedido.estado }).where(eq(pedidos.id, pedido.id));
+  }
+}
+```
+
+La función `aPedido` es la traducción: de la forma de la tabla a la entidad. El caso de uso nunca ve una fila.
+
+<EnElFrontend>
+  En la app, los *hooks* que conectan React con los casos de uso son controladores y presentadores: reciben eventos de la pantalla, llaman al caso de uso y dejan los datos listos para mostrar. El cliente de la API que implementa `ApiDePedidos` es un *gateway*.
+</EnElFrontend>
+
+<Ojo>
+  - **Un adaptador gordo es una señal**: si tiene muchos `if` del negocio, las reglas se están escapando del centro.
+  - **Las traducciones son código aburrido pero valioso**: protegen al centro de los cambios de afuera.
+  - **Presentador y controlador pueden ser el mismo archivo** en casos simples. Lo verás en la sección 4.
+</Ojo>
+
+<Resumen>
+  - Los **adaptadores de interfaz** traducen entre el centro y lo de afuera.
+  - **Controladores** (entrada), **presentadores** (salida hacia la interfaz) y ***gateways*** (salida hacia la base y otros servicios).
+  - Conocen el formato de afuera y los modelos de adentro, **pero no tienen reglas**.
+  - Todo el SQL vive aquí o más afuera.
+</Resumen>

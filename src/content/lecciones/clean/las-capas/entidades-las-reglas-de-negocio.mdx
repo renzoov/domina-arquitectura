@@ -1,0 +1,114 @@
+---
+minutos: 7
+resumen: "El círculo del centro: las entidades, con las reglas del negocio que valdrían aunque no existiera el software. Qué es una regla crítica del negocio, por qué la entidad tiene comportamiento y no solo datos, y cómo queda el Pedido."
+preguntas:
+  - pregunta: ¿Cuál de estas es una regla crítica del negocio (de entidad)?
+    opciones:
+      - texto: Un pedido no se puede cancelar si ya está en cocina.
+        bien: true
+      - texto: La respuesta de la API se devuelve en JSON.
+      - texto: Los pedidos se guardan en la tabla pedidos.
+    explica: Valdría igual si los pedidos se tomaran por teléfono y se anotaran en papel. Las otras dos son detalles técnicos.
+  - pregunta: ¿Por qué la entidad Pedido tiene métodos como cancelar() y no solo campos?
+    opciones:
+      - texto: Para que la regla viva junto a los datos que protege y nadie pueda dejar el pedido en un estado inválido.
+        bien: true
+      - texto: Porque TypeScript lo obliga.
+      - texto: Para que la base de datos sea más rápida.
+    explica: Si cualquiera puede escribir pedido.estado = 'cancelado', la regla depende de que todos se acuerden de comprobarla.
+  - pregunta: ¿De qué puede depender una entidad?
+    opciones:
+      - texto: Solo de otras entidades y de la librería estándar del lenguaje.
+        bien: true
+      - texto: De Drizzle, para guardarse.
+      - texto: De los casos de uso.
+    explica: "Es el centro: no conoce casos de uso, adaptadores ni librerías de infraestructura."
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En N-capas, el `Pedido` era un tipo con campos, y las reglas vivían en `pedidos.servicio.ts`. Cualquier parte del código podía hacer `pedido.estado = 'cancelado'` sin pasar por la regla de cocina. Y la regla «el pedido no puede estar vacío» estaba repetida en tres servicios, con pequeñas diferencias.
+
+## La idea
+
+En Clean, el centro son las **entidades**: los objetos que guardan las **reglas críticas del negocio**.
+
+### Reglas críticas del negocio
+
+Martin las define como las reglas que **harían ganar o perder dinero al negocio aunque no existiera el software**. Si la plataforma tomara pedidos por teléfono, igual valdría que:
+
+- Un pedido tiene al menos un plato.
+- El total es la suma de los platos.
+- Un pedido no se cancela si ya está en cocina.
+- Un pedido pasa por pendiente → en cocina → en camino → entregado, sin saltarse pasos.
+
+Esas reglas son de la **entidad** `Pedido`.
+
+### Datos con comportamiento
+
+Una entidad no es una bolsa de campos (el modelo anémico que viste en N-capas). Junta los **datos** con las **reglas que los protegen**:
+
+- Se crea con un método que **valida** (no se puede crear un pedido vacío).
+- Cambia de estado con **métodos con nombre del negocio** (`cancelar()`, `pasarACocina()`), que comprueban la regla.
+- No expone sus campos para que se modifiquen desde afuera.
+
+Así es **imposible** tener un pedido inválido: la regla no depende de que alguien se acuerde.
+
+### Lo que no sabe
+
+La entidad no sabe que existe una base de datos, una API ni un caso de uso. No importa nada de afuera. Depende solo de otras entidades (y *value objects*, como `Dinero`) y de la librería estándar.
+
+## En el código
+
+```ts title="dominio/pedido.ts"
+export type EstadoDelPedido = 'pendiente' | 'en_cocina' | 'en_camino' | 'entregado' | 'cancelado';
+
+export class Pedido {
+  private constructor(
+    readonly id: string,
+    readonly clienteId: string,
+    readonly restauranteId: string,
+    readonly lineas: readonly LineaDePedido[],
+    private _estado: EstadoDelPedido,
+  ) {}
+
+  static crear(datos: { id: string; clienteId: string; restauranteId: string; lineas: LineaDePedido[] }) {
+    if (datos.lineas.length === 0) throw new PedidoVacio();
+    return new Pedido(datos.id, datos.clienteId, datos.restauranteId, datos.lineas, 'pendiente');
+  }
+
+  get estado() { return this._estado; }
+
+  get total(): Dinero {
+    return this.lineas.reduce((suma, l) => suma.sumar(l.subtotal), Dinero.cero());
+  }
+
+  cancelar() {
+    if (this._estado !== 'pendiente') throw new NoSePuedeCancelar(this._estado);
+    this._estado = 'cancelado';
+  }
+}
+```
+
+Fíjate en lo que **no** hay: ningún `import` de Drizzle, Express ni de la carpeta de la aplicación.
+
+<EnElFrontend>
+  En la app, el `Carrito` es una entidad: agrega y quita platos, calcula el total y sabe si llega al mínimo del restaurante. Es TypeScript puro, sin React, y se puede compartir con la API si las reglas son las mismas.
+</EnElFrontend>
+
+<Ojo>
+  - **No pongas en la entidad lo que es de la aplicación.** «Mandar un SMS al cancelar» no es regla de la entidad; es parte de un caso de uso.
+  - **Getters y setters para todo no es una entidad**, es un modelo anémico con más pasos.
+  - **La entidad no se guarda sola.** Nada de `pedido.save()`: eso la ata a la base.
+</Ojo>
+
+<Resumen>
+  - Las **entidades** son el centro: guardan las **reglas críticas del negocio**.
+  - Son las reglas que valdrían **aunque no existiera el software**.
+  - Juntan datos y comportamiento, para que **no se pueda** tener un estado inválido.
+  - No dependen de nada de afuera.
+</Resumen>

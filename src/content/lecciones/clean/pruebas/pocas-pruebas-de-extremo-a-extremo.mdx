@@ -1,0 +1,116 @@
+---
+minutos: 6
+resumen: "Las pruebas de extremo a extremo recorren el sistema completo (app, API, base) como lo haría una persona. Son las más realistas y las más caras. La pirámide de pruebas y por qué conviene tener pocas, para los caminos que no pueden fallar."
+autoria: cohn-piramide
+preguntas:
+  - pregunta: ¿Qué dice la pirámide de pruebas?
+    opciones:
+      - texto: Muchas pruebas pequeñas y rápidas abajo, menos de integración en el medio y pocas de extremo a extremo arriba.
+        bien: true
+      - texto: Que hay que tener la misma cantidad de cada tipo.
+      - texto: Que las de extremo a extremo son las más importantes y deben ser mayoría.
+    explica: Las de arriba son realistas pero lentas y frágiles. Las de abajo, rápidas y precisas.
+  - pregunta: ¿Qué caminos conviene cubrir con pruebas de extremo a extremo?
+    opciones:
+      - texto: Los pocos que no pueden fallar, como hacer un pedido de punta a punta.
+        bien: true
+      - texto: Todas las reglas del negocio.
+      - texto: Cada pantalla y cada botón.
+    explica: Se comprueba que todas las piezas encajan. Las reglas ya están probadas abajo.
+  - pregunta: Una prueba de extremo a extremo falla una vez cada diez sin cambios. ¿Qué conviene?
+    opciones:
+      - texto: Encontrar la causa (esperas, datos compartidos) o quitarla; una prueba intermitente enseña a ignorar fallos.
+        bien: true
+      - texto: Reintentarla hasta que pase.
+      - texto: Ignorarla.
+    explica: Reintentar esconde el problema. Si no se puede arreglar, es mejor no tenerla.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Un equipo, después de un error en producción, decide probar **todo** de extremo a extremo: un navegador real abre la app, inicia sesión, elige un restaurante, agrega platos y pide. Escriben 200 pruebas así. Tardan 40 minutos y fallan al azar por tiempos de espera. Seis meses después, nadie las corre.
+
+## La idea
+
+Las pruebas **de extremo a extremo** (E2E) recorren el sistema completo como lo haría una persona: la app en un navegador, la API, la base de datos. Son las **más realistas**: si pasan, el sistema funciona de verdad.
+
+Pero son **caras**:
+
+- **Lentas:** segundos cada una.
+- **Frágiles:** dependen de tiempos, de la red, de datos.
+- **Imprecisas:** cuando fallan, no dicen dónde está el problema.
+
+### La pirámide
+
+Mike Cohn popularizó la **pirámide de pruebas**:
+
+```text
+        /  E2E  \          pocas
+       /---------\
+      / integración\       algunas
+     /-------------\
+    /   unitarias   \      muchas
+```
+
+Muchas pruebas pequeñas y rápidas abajo; pocas grandes y lentas arriba. En Clean, la base de la pirámide es muy ancha, porque **todo el núcleo** se prueba sin infraestructura.
+
+### Qué cubrir arriba
+
+Solo los **caminos críticos**, los que no pueden fallar:
+
+1. Hacer un pedido de punta a punta.
+2. Cancelar un pedido pendiente.
+3. Ver el estado de un pedido.
+
+Lo que comprueban es que **las piezas encajan**: la app habla con la API, la API con la base, la configuración está bien. Las reglas, los errores y los casos raros ya están probados abajo.
+
+### Pruebas intermitentes
+
+Una prueba que falla a veces **sin cambios** es peor que no tenerla: enseña a ignorar los fallos. Hay que encontrar la causa (esperas fijas, datos compartidos) o quitarla.
+
+## En el código
+
+Una prueba E2E con Playwright, para el camino más importante:
+
+```ts title="e2e/hacer-un-pedido.spec.ts"
+test('un cliente hace un pedido y lo ve en cocina', async ({ page }) => {
+  await prepararDatos({ restaurante: polleriaAbierta(), cliente: clienteDePrueba() });
+
+  await page.goto('/');
+  await iniciarSesion(page, clienteDePrueba());
+  await page.getByRole('link', { name: 'Pollería El Buen Sabor' }).click();
+  await page.getByRole('button', { name: 'Agregar Pollo a la brasa' }).click();
+  await page.getByRole('button', { name: 'Pedir' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Esperando que el restaurante lo acepte' })).toBeVisible();
+});
+```
+
+Usa roles y textos visibles (no clases CSS), espera condiciones (no tiempos fijos) y prepara sus propios datos. Así es menos frágil.
+
+| Nivel | En el sistema de pedidos | Cantidad aproximada |
+| --- | --- | --- |
+| Unitarias (dominio, casos de uso, presentadores) | Reglas, transiciones, cálculos | Cientos |
+| Integración (adaptadores) | Repositorio, rutas, API de la app | Decenas |
+| E2E | Pedir, cancelar, ver | Menos de diez |
+
+<EnElFrontend>
+  En la app, las pruebas E2E son las que abren el navegador. Las de componentes con datos falsos están un nivel más abajo, y las del carrito y los presentadores, en la base.
+</EnElFrontend>
+
+<Ojo>
+  - **No pruebes reglas del negocio con E2E.** Son lentas e imprecisas para eso.
+  - **No uses esperas fijas** (`waitForTimeout(3000)`): espera condiciones.
+  - **Reintentar automáticamente una prueba intermitente esconde el problema.**
+</Ojo>
+
+<Resumen>
+  - Las pruebas **E2E** recorren todo el sistema: realistas pero **lentas, frágiles e imprecisas**.
+  - **Pirámide de pruebas** (Cohn): muchas unitarias, algunas de integración, **pocas E2E**.
+  - Cubre solo los **caminos críticos**: comprueban que las piezas encajan.
+  - Una prueba intermitente se arregla o se quita.
+</Resumen>

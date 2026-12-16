@@ -1,0 +1,106 @@
+---
+minutos: 6
+resumen: "El caso de uso CancelarPedido: buscar, comprobar el dueño, pedirle a la entidad que se cancele, guardar y avisar. Por qué es corto, qué hace si el pedido no es del cliente y qué pasa si falla el aviso."
+preguntas:
+  - pregunta: Si el pedido existe pero es de otro cliente, ¿qué error lanza el caso de uso?
+    opciones:
+      - texto: Uno que el adaptador responde como 404, para no revelar que el pedido existe.
+        bien: true
+      - texto: Ninguno, lo cancela igual.
+      - texto: Un error de la base de datos.
+    explica: Decir «no es tuyo» confirma que existe. Responder «no encontrado» no revela nada.
+  - pregunta: ¿Por qué CancelarPedido es tan corto?
+    opciones:
+      - texto: Porque la regla de cancelación vive en la entidad; el caso de uso solo coordina.
+        bien: true
+      - texto: Porque no hace nada.
+      - texto: Porque se olvidaron pasos.
+    explica: Un caso de uso corto y una entidad con reglas es justo lo que se busca.
+  - pregunta: Si el aviso al restaurante falla después de guardar, ¿qué conviene?
+    opciones:
+      - texto: Que el pedido quede cancelado y el aviso se reintente, porque la cancelación ya es un hecho.
+        bien: true
+      - texto: Volver a poner el pedido como pendiente.
+      - texto: Ignorarlo para siempre.
+    explica: La regla del negocio se cumplió. El aviso es un efecto secundario que se puede reintentar.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En N-capas, `cancelarPedido` mezclaba buscar, comprobar el estado con un `if`, actualizar la columna y responder. La regla «solo pendientes» estaba en el servicio, y el endpoint de soporte la había repetido con un error. Ahora la regla está en la entidad; falta el caso de uso que la usa.
+
+## La idea
+
+`CancelarPedido` hace cinco cosas:
+
+1. **Busca** el pedido por el puerto.
+2. **Comprueba que es del cliente** (regla de esta aplicación).
+3. **Le pide a la entidad que se cancele** (la entidad aplica la regla de cocina).
+4. **Guarda** el pedido.
+5. **Avisa** al restaurante.
+
+### No revelar lo que no hace falta
+
+Si el pedido existe pero es de otro cliente, el caso de uso lanza `NoEsTuPedido`. El adaptador HTTP lo traduce a **404**, igual que si no existiera, para no confirmar que ese identificador es real. La decisión de seguridad («no revelar») es del adaptador; el caso de uso solo distingue los casos.
+
+### Cuando falla el aviso
+
+Si `guardar` funcionó y `avisarRestaurante` falla, el pedido **ya está cancelado**: es un hecho del negocio. Volver atrás sería peor. Lo razonable es registrar el fallo y **reintentar** el aviso. En la sección 6 verás cómo los avisos pueden ir a una cola para que esto sea automático.
+
+## En el código
+
+```ts title="aplicacion/cancelar-pedido.ts"
+export class CancelarPedido {
+  constructor(
+    private readonly pedidos: RepositorioDePedidos,
+    private readonly notificador: Notificador,
+  ) {}
+
+  async ejecutar({ pedidoId, clienteId }: PeticionCancelar): Promise<void> {
+    const pedido = await this.pedidos.buscarPorId(pedidoId);
+    if (!pedido) throw new PedidoNoEncontrado(pedidoId);
+    if (pedido.clienteId !== clienteId) throw new NoEsTuPedido(pedidoId);
+
+    pedido.cancelar();
+    await this.pedidos.guardar(pedido);
+    await this.notificador.avisarRestaurante(pedido.restauranteId, `El pedido ${pedido.id} fue cancelado`);
+  }
+}
+```
+
+Las pruebas cubren los cuatro caminos sin base de datos:
+
+```ts title="aplicacion/cancelar-pedido.test.ts"
+it('cancela un pedido pendiente y avisa', async () => {
+  const repo = new RepositorioDePedidosEnMemoria([pedidoPendiente]);
+  const avisos = new NotificadorQueAnota();
+  await new CancelarPedido(repo, avisos).ejecutar({ pedidoId: 'p-1', clienteId: 'c-1' });
+  expect((await repo.buscarPorId('p-1'))?.estado).toBe('cancelado');
+  expect(avisos.enviados).toHaveLength(1);
+});
+
+it('no cancela un pedido en cocina', async () => { /* … NoSePuedeCancelar */ });
+it('no cancela el pedido de otro cliente', async () => { /* … NoEsTuPedido */ });
+it('avisa si el pedido no existe', async () => { /* … PedidoNoEncontrado */ });
+```
+
+<EnElFrontend>
+  En la app, el botón «Cancelar» solo aparece si `sePuedeCancelar` es verdadero en la respuesta. Pero la regla real está en la API: si el estado cambió mientras la pantalla estaba abierta, la API responde 409 y la app lo muestra.
+</EnElFrontend>
+
+<Ojo>
+  - **No repitas la regla de cocina en el caso de uso.** Si aparece un `if (estado === …)`, sobra.
+  - **Distinguir errores en el núcleo y decidir qué mostrar en el adaptador** permite cambiar la política de seguridad sin tocar el caso de uso.
+  - **Un efecto secundario que falla no debería deshacer un hecho del negocio.**
+</Ojo>
+
+<Resumen>
+  - `CancelarPedido` busca, comprueba el dueño, pide a la entidad que se cancele, guarda y avisa.
+  - Es corto porque **la regla vive en la entidad**.
+  - `NoEsTuPedido` se responde como 404 en el adaptador, para no revelar información.
+  - Si el aviso falla, la cancelación se mantiene y el aviso se reintenta.
+</Resumen>

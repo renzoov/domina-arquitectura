@@ -1,0 +1,124 @@
+---
+minutos: 7
+resumen: "Dónde vive el estado y dónde se prepara lo que se muestra: los hooks como adaptadores que conectan el núcleo con React, y un presentador puro que arma el modelo de vista. El componente queda como objeto humilde."
+preguntas:
+  - pregunta: En Clean, ¿qué papel tiene un hook como useSeguimiento?
+    opciones:
+      - texto: "Adaptador: conecta el caso de uso con el estado de React y entrega el modelo de vista."
+        bien: true
+      - texto: Entidad del dominio.
+      - texto: Puerto de salida.
+    explica: Conoce React (useState, useEffect) y conoce el núcleo. Está en el borde.
+  - pregunta: ¿Por qué conviene que el presentador sea una función pura, fuera del hook?
+    opciones:
+      - texto: Porque se prueba sin React, con entradas y salidas simples.
+        bien: true
+      - texto: Porque React no permite funciones dentro de hooks.
+      - texto: Para que sea más rápido.
+    explica: Toda la lógica de presentación queda probada sin renderizar nada.
+  - pregunta: ¿Qué hace el componente PantallaSeguimiento?
+    opciones:
+      - texto: Pinta el modelo de vista que le entrega el hook, sin decidir nada.
+        bien: true
+      - texto: Calcula el tiempo restante y decide los textos.
+      - texto: Llama a fetch.
+    explica: "Es el objeto humilde: tan simple que casi no necesita pruebas."
+---
+
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La pantalla de seguimiento consulta el estado cada 15 segundos, muestra un mensaje según el estado, una barra de progreso, el tiempo estimado y el botón de cancelar si corresponde. En la app en capas, todo estaba en un componente de 150 líneas con tres `useEffect`. Nadie se animaba a tocarlo.
+
+## La idea
+
+Se reparte en tres piezas, aplicando lo que viste en la sección 4 (presentadores y objetos humildes):
+
+### 1. El *hook*: adaptador
+
+Conecta el **núcleo** con **React**:
+
+- Llama al caso de uso `SeguirPedido` cada cierto tiempo.
+- Guarda la respuesta en el estado de React.
+- Pasa la respuesta por el **presentador**.
+- Devuelve el **modelo de vista** y las acciones (cancelar).
+
+Conoce React (`useState`, `useEffect`) y conoce el núcleo. Está en el borde, donde le corresponde.
+
+### 2. El presentador: función pura
+
+Recibe la respuesta del caso de uso (y la hora actual) y devuelve el modelo de vista: textos, porcentaje de la barra, si mostrar el botón. **Sin React.** Se prueba con entradas y salidas.
+
+### 3. El componente: objeto humilde
+
+Pinta el modelo de vista. Sin `if` de negocio, sin formatos.
+
+### ¿Y la librería de estado?
+
+Si la app usa una librería de estado global o de caché de datos del servidor, encaja en el mismo lugar que el *hook*: es un **adaptador**. El núcleo no debería depender de ella.
+
+## En el código
+
+```ts title="web/src/seguimiento/presentar-seguimiento.ts (presentador puro)"
+const PASOS: EstadoDelPedido[] = ['pendiente', 'en_cocina', 'en_camino', 'entregado'];
+
+export function presentarSeguimiento(e: EstadoParaMostrar) {
+  const paso = PASOS.indexOf(e.estado);
+  return {
+    titulo: MENSAJES[e.estado],
+    progreso: e.estado === 'cancelado' ? 0 : Math.round(((paso + 1) / PASOS.length) * 100),
+    estimado: e.minutosRestantes != null ? `Llega en unos ${e.minutosRestantes} min` : null,
+    mostrarCancelar: e.sePuedeCancelar,
+  };
+}
+```
+
+```ts title="web/src/seguimiento/use-seguimiento.ts (adaptador)"
+export function useSeguimiento(pedidoId: string) {
+  const { seguirPedido, cancelarPedido } = useCasos();
+  const [estado, setEstado] = useState<EstadoParaMostrar | null>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    const consultar = async () => { const e = await seguirPedido.ejecutar(pedidoId); if (vivo) setEstado(e); };
+    consultar();
+    const id = setInterval(consultar, 15_000);
+    return () => { vivo = false; clearInterval(id); };
+  }, [pedidoId, seguirPedido]);
+
+  return {
+    vista: estado ? presentarSeguimiento(estado) : null,
+    cancelar: () => cancelarPedido.ejecutar(pedidoId),
+  };
+}
+```
+
+```tsx title="web/src/seguimiento/PantallaSeguimiento.tsx (objeto humilde)"
+export function PantallaSeguimiento({ pedidoId }: { pedidoId: string }) {
+  const { vista, cancelar } = useSeguimiento(pedidoId);
+  if (!vista) return <Cargando />;
+  return (
+    <section>
+      <h1>{vista.titulo}</h1>
+      <Barra valor={vista.progreso} />
+      {vista.estimado && <p>{vista.estimado}</p>}
+      {vista.mostrarCancelar && <button onClick={cancelar}>Cancelar</button>}
+    </section>
+  );
+}
+```
+
+<Ojo>
+  - **El *hook* es un adaptador, no el lugar de las reglas.** Si aparece un `if (estado === 'en_cocina')`, va al presentador o a la entidad.
+  - **No todo *hook* necesita presentador.** Si la pantalla muestra datos tal cual, sobra.
+  - **Cuidado con los intervalos**: límpialos al desmontar, como en el ejemplo.
+</Ojo>
+
+<Resumen>
+  - El ***hook*** es un **adaptador**: conecta el caso de uso con el estado de React.
+  - El **presentador** es una **función pura** que arma el modelo de vista.
+  - El **componente** es un **objeto humilde**: solo pinta.
+  - Las librerías de estado también son adaptadores.
+</Resumen>

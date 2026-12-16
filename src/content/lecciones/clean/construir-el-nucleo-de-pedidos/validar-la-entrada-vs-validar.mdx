@@ -1,0 +1,108 @@
+---
+minutos: 7
+resumen: "Dos validaciones distintas: la de la entrada (¿los datos tienen la forma correcta?) va en el adaptador, con Zod; la de las reglas del negocio (¿se puede hacer esto?) va en el núcleo. Qué va en cada lado y por qué no conviene mezclarlas."
+preguntas:
+  - pregunta: ¿Dónde se valida que cantidad sea un número entero?
+    opciones:
+      - texto: En el adaptador de entrada (forma) y también en el value object Cantidad (regla).
+        bien: true
+      - texto: Solo en la base de datos.
+      - texto: En ningún lado.
+    explica: El adaptador rechaza basura de entrada con un buen mensaje; el value object garantiza que el dominio nunca tenga una cantidad inválida.
+  - pregunta: ¿Dónde se valida que el restaurante esté abierto?
+    opciones:
+      - texto: En el núcleo, porque es una regla del negocio.
+        bien: true
+      - texto: En el esquema de Zod.
+      - texto: En el formulario.
+    explica: Depende del estado del sistema y del negocio. Un esquema de forma no puede saberlo.
+  - pregunta: ¿Por qué no usar el esquema de Zod como entidad del dominio?
+    opciones:
+      - texto: Porque ataría el dominio a una librería de validación y a la forma de la API.
+        bien: true
+      - texto: Porque Zod es lento.
+      - texto: Porque Zod no funciona en el servidor.
+    explica: Zod es una herramienta del borde. El dominio no debería depender de ella.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El equipo discute: ¿el esquema de Zod que valida la petición de «hacer un pedido» va en el controlador o en el caso de uso? Si va en el controlador, ¿la entidad vuelve a validar lo mismo? ¿No es duplicación? Y si va en el caso de uso, ¿no queda atado a Zod?
+
+## La idea
+
+Hay **dos validaciones distintas**, que responden preguntas distintas.
+
+### Validar la entrada: ¿tiene la forma correcta?
+
+- ¿Viene `restauranteId`? ¿Es un texto con forma de UUID?
+- ¿`platos` es una lista no vacía? ¿Cada `cantidad` es un número?
+
+Es una cuestión de **formato**, y depende de **cómo llegan los datos** (JSON por HTTP). Va en el **adaptador de entrada**, con Zod. Si falla, responde **400** con un mensaje que diga qué campo está mal.
+
+### Validar las reglas: ¿se puede hacer?
+
+- ¿El restaurante está abierto **ahora**?
+- ¿El total llega al mínimo?
+- ¿El pedido se puede cancelar en su estado actual?
+
+Es una cuestión del **negocio**, y depende del **estado del sistema**. Va en el **núcleo** (entidades y casos de uso). Si falla, lanza un error de negocio que el adaptador responde con **409** o **422**.
+
+### ¿Y lo que está en los dos lados?
+
+«La cantidad es un entero positivo» aparece en ambos: en el esquema de Zod y en `Cantidad.de`. No es duplicación inútil:
+
+- El **adaptador** lo valida para dar un buen mensaje al cliente HTTP.
+- El ***value object*** lo garantiza para **cualquier** entrada (una cola, una prueba, la consola), y para que el dominio nunca tenga un valor inválido.
+
+### Qué no hacer
+
+- **No uses Zod en el dominio.** Lo ata a una librería del borde.
+- **No pongas reglas del negocio en el esquema** (por ejemplo, un `refine` que consulte la base para ver si el restaurante está abierto).
+
+## En el código
+
+```ts title="adaptadores/http/esquemas.ts (forma)"
+export const esquemaRealizarPedido = z.object({
+  restauranteId: z.string().uuid(),
+  platos: z.array(z.object({ platoId: z.string().uuid(), cantidad: z.number().int().min(1).max(50) })).min(1),
+});
+```
+
+```ts title="adaptadores/http/pedidos.controlador.ts"
+export function realizarPedidoControlador(caso: RealizarPedido) {
+  return async (req: Request, res: Response) => {
+    const datos = esquemaRealizarPedido.parse(req.body);              // 400 si falla (lo traduce el manejador)
+    const r = await caso.ejecutar({ clienteId: req.usuario.id, ...datos });   // 409/422 si falla una regla
+    res.status(201).json(r);
+  };
+}
+```
+
+| Pregunta | Dónde | Código si falla |
+| --- | --- | --- |
+| ¿`cantidad` es un número? | Esquema de Zod | 400 |
+| ¿`cantidad` está entre 1 y 50? | Esquema y `Cantidad` | 400 |
+| ¿El restaurante está abierto? | `Restaurante.estaAbierto` | 409 |
+| ¿Llega al mínimo? | `Restaurante.aceptaTotal` | 422 |
+
+<EnElFrontend>
+  En la app hay una tercera validación, la del formulario, para dar respuesta inmediata. No reemplaza a ninguna de las otras dos: el servidor siempre vuelve a validar.
+</EnElFrontend>
+
+<Ojo>
+  - **Validar en el borde no exime de validar en el núcleo.** El núcleo puede tener otras entradas.
+  - **Los mensajes de forma son para desarrolladores; los de reglas, para personas.** «platos[0].cantidad debe ser entero» no es lo mismo que «el restaurante está cerrado».
+  - **No compartas el esquema de Zod con el dominio** aunque el paquete compartido lo permita.
+</Ojo>
+
+<Resumen>
+  - **Validar la entrada** (forma) va en el adaptador, con Zod: 400.
+  - **Validar las reglas** (negocio) va en el núcleo: 409 o 422.
+  - Lo que aparece en ambos lados protege cosas distintas.
+  - El dominio no depende de la librería de validación.
+</Resumen>

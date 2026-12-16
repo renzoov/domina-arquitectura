@@ -1,0 +1,115 @@
+---
+minutos: 6
+resumen: "Los datos que cruzan una frontera viajan en estructuras simples que define el lado de adentro: modelos de petición y de respuesta. Por qué no conviene pasar el Request de Express ni devolver la entidad."
+preguntas:
+  - pregunta: ¿Qué es un modelo de petición?
+    opciones:
+      - texto: Una estructura simple con los datos que el caso de uso necesita, definida por el caso de uso.
+        bien: true
+      - texto: El objeto Request de Express.
+      - texto: Una fila de la base de datos.
+    explica: Datos planos, sin nada de HTTP. Cualquier adaptador de entrada puede armarlo.
+  - pregunta: ¿Por qué no conviene devolver la entidad Pedido al controlador?
+    opciones:
+      - texto: Porque el controlador podría llamar a sus métodos y cambiar el estado fuera del caso de uso, y quedaría atado a su forma.
+        bien: true
+      - texto: Porque las entidades no se pueden serializar.
+      - texto: Porque es más lento.
+    explica: El modelo de respuesta expone solo lo que hace falta mostrar, sin comportamiento.
+  - pregunta: ¿Qué contiene un modelo de respuesta?
+    opciones:
+      - texto: Los datos que el caso de uso decide entregar, en tipos simples.
+        bien: true
+      - texto: El HTML de la página.
+      - texto: El código de estado HTTP.
+    explica: El código HTTP y el formato los decide el adaptador. El caso de uso solo entrega datos.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Para ahorrar tiempo, alguien hace que `VerPedido` reciba el `req` de Express y devuelva la entidad `Pedido` tal cual. Dos semanas después:
+
+- No se puede usar `VerPedido` desde un comando de consola, porque no hay `req`.
+- Un controlador llamó a `pedido.cancelar()` sobre la entidad devuelta «para probar algo», sin pasar por el caso de uso.
+
+## La idea
+
+Los datos que cruzan una frontera viajan en **estructuras simples** que define **el lado de adentro**:
+
+- **Modelo de petición:** lo que el caso de uso necesita para trabajar. Lo arma el adaptador de entrada.
+- **Modelo de respuesta:** lo que el caso de uso entrega. Lo usa el adaptador de salida (presentador).
+
+### Simples de verdad
+
+Martin pide estructuras de datos sencillas: textos, números, fechas, listas. Sin métodos de negocio, sin tipos de librerías, sin `Request` ni filas de la base.
+
+### Por qué no pasar el `Request`
+
+- Ata el caso de uso a Express.
+- Obliga a armar un `Request` falso en las pruebas.
+- Impide reutilizar el caso de uso desde otra entrada (una cola, la consola, otro *framework*).
+
+### Por qué no devolver la entidad
+
+- Quien la recibe puede **cambiarla** sin pasar por el caso de uso.
+- Queda **atado a su forma**: si la entidad cambia por una regla nueva, cambia la respuesta de la API.
+- Expone cosas que no hacía falta mostrar.
+
+### ¿Uno por caso de uso?
+
+En general sí: cada caso de uso tiene su petición y su respuesta, aunque se parezcan. Compartirlos ata dos casos de uso que pueden evolucionar distinto.
+
+## En el código
+
+```ts title="aplicacion/ver-pedido.ts"
+export interface PeticionVerPedido { pedidoId: string; clienteId: string; }
+
+export interface RespuestaVerPedido {
+  id: string;
+  estado: EstadoDelPedido;
+  restaurante: string;
+  lineas: { plato: string; cantidad: number; subtotalCentavos: number }[];
+  totalCentavos: number;
+  sePuedeCancelar: boolean;
+}
+
+export class VerPedido {
+  constructor(private readonly pedidos: RepositorioDePedidos) {}
+
+  async ejecutar({ pedidoId, clienteId }: PeticionVerPedido): Promise<RespuestaVerPedido> {
+    const pedido = await this.pedidos.buscarPorId(pedidoId);
+    if (!pedido || pedido.clienteId !== clienteId) throw new PedidoNoEncontrado(pedidoId);
+    return {
+      id: pedido.id,
+      estado: pedido.estado,
+      restaurante: pedido.nombreDelRestaurante,
+      lineas: pedido.lineas.map((l) => ({ plato: l.nombre, cantidad: l.cantidad.valor, subtotalCentavos: l.subtotal.centavos })),
+      totalCentavos: pedido.total.centavos,
+      sePuedeCancelar: pedido.sePuedeCancelar(),
+    };
+  }
+}
+```
+
+Fíjate en `sePuedeCancelar`: la regla la responde la entidad, y la respuesta solo lleva el resultado. La pantalla no tiene que repetir la regla para decidir si muestra el botón.
+
+<EnElFrontend>
+  En la app pasa lo mismo hacia adentro: el caso de uso «hacer el pedido» recibe un objeto simple con los platos y la dirección, no el evento del formulario de React.
+</EnElFrontend>
+
+<Ojo>
+  - **No uses el esquema de Zod de la ruta como modelo de petición** del caso de uso. Validar la entrada es del adaptador; lo verás en la sección 5.
+  - **Los modelos repetidos se ven como duplicación**, pero cada uno cambia por razones distintas.
+  - **Fechas como `Date` o como texto** es una decisión: elige una y mantenla.
+</Ojo>
+
+<Resumen>
+  - Los datos cruzan las fronteras en **modelos de petición y de respuesta**.
+  - Son **estructuras simples** que define el lado de adentro.
+  - No pases el `Request` ni devuelvas la entidad.
+  - Cada caso de uso tiene los suyos.
+</Resumen>

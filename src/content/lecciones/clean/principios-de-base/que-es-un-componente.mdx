@@ -1,0 +1,100 @@
+---
+minutos: 6
+resumen: "Un componente es la unidad más pequeña que se puede desplegar o publicar por separado: un paquete, una librería, un módulo con límites claros. Qué es en un proyecto de TypeScript y por qué es la pieza con la que razona Clean."
+preguntas:
+  - pregunta: En un monorepo de TypeScript, ¿qué es lo más parecido a un componente?
+    opciones:
+      - texto: Un paquete del espacio de trabajo, con su propio package.json y su interfaz pública.
+        bien: true
+      - texto: Una función.
+      - texto: Una línea de código.
+    explica: Un paquete se puede compilar, probar y publicar por separado, y decide qué exporta. Eso es un componente.
+  - pregunta: ¿Un componente tiene que ser un servicio aparte?
+    opciones:
+      - texto: Sí, siempre.
+      - texto: No, varios componentes pueden vivir en el mismo programa.
+        bien: true
+      - texto: Solo en Clean.
+    explica: Componente es una unidad de organización y entrega del código. Desplegar cada uno aparte es otra decisión.
+  - pregunta: ¿Qué hace que una carpeta funcione como componente?
+    opciones:
+      - texto: Que tiene una interfaz pública clara y lo de adentro no se importa desde afuera.
+        bien: true
+      - texto: Que tiene más de diez archivos.
+      - texto: Que se llama components.
+    explica: Sin un límite que se respete, una carpeta es solo un lugar donde guardar archivos.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Los principios de las próximas lecciones hablan de «componentes». La palabra se usa para cosas muy distintas: un componente de React, un componente del nivel 3 de C4, un paquete de npm. Antes de aplicar los principios, hay que saber **de qué hablan**.
+
+## La idea
+
+Para Martin, un **componente** es la **unidad más pequeña que se puede entregar por separado**: compilar, probar, versionar o publicar sin arrastrar todo lo demás. En distintos lenguajes tiene distintas formas: un `.jar` en Java, una DLL en .NET, una gema en Ruby.
+
+En TypeScript, lo más parecido es:
+
+- Un **paquete** del monorepo (con su `package.json`), o
+- Una **carpeta con límites** respetados: una interfaz pública (`index.ts`) y nada de importar sus archivos internos desde afuera.
+
+### Lo que lo define
+
+- **Una interfaz pública:** lo que exporta.
+- **Dependencias explícitas:** de qué otros componentes depende.
+- **Un límite que se respeta:** lo de adentro no se usa desde afuera.
+
+### No confundir
+
+| Palabra | Qué es |
+| --- | --- |
+| Componente (Clean) | Unidad de entrega del código: paquete o módulo con límites |
+| Componente (C4, nivel 3) | Parte de un contenedor con una responsabilidad; puede coincidir |
+| Componente (React) | Una pieza de interfaz; mucho más chico |
+
+### ¿Un componente es un servicio?
+
+No. Varios componentes pueden **vivir en el mismo programa** y desplegarse juntos (como en un monolito modular). Separarlos en servicios es una decisión de arquitectura física, otra cosa.
+
+## En el código
+
+El proyecto de Clean, con el núcleo como paquete propio:
+
+```text title="Componentes del proyecto"
+packages/
+  pedidos-dominio/       entidades y reglas (sin dependencias)
+  pedidos-aplicacion/    casos de uso y puertos (depende de dominio)
+api/                     adaptadores de Express y PostgreSQL + main (depende de aplicacion)
+web/                     la app de React (depende de pedidos-dominio para reglas compartidas)
+```
+
+```json title="packages/pedidos-aplicacion/package.json"
+{
+  "name": "@pedidos/aplicacion",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@pedidos/dominio": "workspace:*" }
+}
+```
+
+El campo `exports` es el límite: desde afuera solo se puede importar `@pedidos/aplicacion`, no sus archivos internos.
+
+<EnElFrontend>
+  En la app, los componentes de React no son componentes en el sentido de Clean. Pero sí lo es, por ejemplo, el paquete con el dominio del carrito que comparten la app y la API.
+</EnElFrontend>
+
+<Ojo>
+  - **No hace falta un paquete por cada cosa.** Carpetas con límites claros funcionan bien en proyectos medianos.
+  - **Un `index.ts` que reexporta todo** no es un límite: exporta lo interno también.
+  - **Componente no implica despliegue separado.**
+</Ojo>
+
+<Resumen>
+  - Un **componente** es la unidad más pequeña que se entrega por separado.
+  - En TypeScript: un **paquete** o una **carpeta con interfaz pública** respetada.
+  - No es un componente de React, y no tiene por qué ser un servicio.
+  - Los principios de las próximas lecciones dicen cómo armarlos y relacionarlos.
+</Resumen>

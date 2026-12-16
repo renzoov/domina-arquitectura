@@ -1,0 +1,102 @@
+---
+minutos: 6
+resumen: "Para Martin, las pruebas son el círculo más externo del sistema: dependen de todo y nada depende de ellas. Qué consecuencias tiene, por qué las pruebas frágiles son un problema de diseño y qué se prueba en cada círculo."
+preguntas:
+  - pregunta: ¿Dónde ubica Martin a las pruebas en la arquitectura?
+    opciones:
+      - texto: En el círculo más externo; dependen del sistema y nada del sistema depende de ellas.
+        bien: true
+      - texto: En el centro.
+      - texto: Fuera de la arquitectura, no importan.
+    explica: Son un componente más, que sigue la regla de dependencias como cualquier otro.
+  - pregunta: Cambiar el nombre de una columna rompe 40 pruebas de reglas del negocio. ¿Qué indica?
+    opciones:
+      - texto: Que las pruebas dependen de detalles inestables; es un problema de diseño, no de las pruebas.
+        bien: true
+      - texto: Que hay demasiadas pruebas.
+      - texto: Que la columna estaba mal nombrada.
+    explica: Las pruebas de reglas deberían depender del núcleo, que es estable, no de la base.
+  - pregunta: ¿Qué se prueba principalmente con pruebas rápidas sin infraestructura?
+    opciones:
+      - texto: Entidades, value objects, casos de uso y presentadores.
+        bien: true
+      - texto: El repositorio de PostgreSQL.
+      - texto: La configuración del servidor.
+    explica: Todo lo que no conoce la infraestructura se prueba sin ella.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En N-capas, las pruebas del negocio estaban atadas a la base o a los nombres de los archivos. Cada cambio técnico rompía decenas de pruebas que no tenían nada que ver. El equipo las veía como un estorbo, y terminaba borrándolas o ignorándolas.
+
+## La idea
+
+Martin propone mirar las pruebas como **parte de la arquitectura**: son el **círculo más externo** de todos.
+
+- **Dependen de todo:** importan entidades, casos de uso, adaptadores.
+- **Nada depende de ellas:** el sistema funciona igual sin pruebas.
+
+Por eso siguen la regla de dependencias como cualquier componente, y sufren lo mismo que cualquier componente cuando dependen de lo inestable.
+
+### Pruebas frágiles = diseño frágil
+
+Una prueba que depende de detalles inestables (nombres de columnas, rutas de archivos, la forma del JSON) se rompe cada vez que esos detalles cambian. Martin lo llama el **problema de las pruebas frágiles**, y lo trata como un problema **de diseño**: la solución no es escribir pruebas «más cuidadosas», sino hacer que **dependan de lo estable**.
+
+### Qué se prueba en cada círculo
+
+| Qué | Cómo | Cuántas |
+| --- | --- | --- |
+| Entidades y *value objects* | Pruebas unitarias puras | Muchas |
+| Casos de uso | Con puertos en memoria | Muchas |
+| Presentadores | Funciones puras | Varias |
+| Adaptadores (Postgres, HTTP, pagos) | Integración con la herramienta real o un doble controlado | Algunas |
+| El sistema completo | De extremo a extremo | Pocas |
+
+Las próximas lecciones recorren cada fila.
+
+### Una API para las pruebas
+
+Martin sugiere que las pruebas usen una **API propia** en vez de llegar a los detalles: en el sistema de pedidos, esa API son **los casos de uso**. Si las pruebas de reglas pasan por los casos de uso, reorganizar los adaptadores no las rompe.
+
+## En el código
+
+La misma regla, probada de dos formas:
+
+```ts title="Frágil: depende de la base y de la forma del JSON"
+it('no cancela en cocina', async () => {
+  await db.insert(pedidos).values({ id: 'p1', estado: 'en_cocina', /* 8 columnas más */ });
+  const res = await request(app).delete('/api/pedidos/p1').set('Cookie', sesion);
+  expect(res.body.error).toBe('no_se_puede_cancelar');
+});
+```
+
+```ts title="Estable: depende del núcleo"
+it('no cancela en cocina', async () => {
+  const repo = new RepositorioDePedidosEnMemoria([unPedido({ estado: 'en_cocina' })]);
+  await expect(new CancelarPedido(repo, avisosQueAnotan()).ejecutar({ pedidoId: 'p1', clienteId: 'c1' }))
+    .rejects.toBeInstanceOf(NoSePuedeCancelar);
+});
+```
+
+La primera también tiene su lugar (comprobar que el adaptador traduce bien), pero no para cada regla.
+
+<EnElFrontend>
+  En la app vale lo mismo: las pruebas que dependen de la estructura del HTML (clases CSS, el orden de los elementos) son frágiles. Las del carrito, los casos de uso y los presentadores, no.
+</EnElFrontend>
+
+<Ojo>
+  - **Si una prueba se rompe sin que cambie el comportamiento**, depende de algo que no debería.
+  - **No compenses un mal diseño con más simulaciones.** Cambia la dependencia.
+  - **Las pruebas también tienen arquitectura**: ayudantes compartidos, constructores de datos, una API clara.
+</Ojo>
+
+<Resumen>
+  - Las pruebas son **el círculo más externo**: dependen de todo y nada depende de ellas.
+  - **Pruebas frágiles = diseño frágil**: dependen de lo inestable.
+  - Muchas pruebas del **núcleo** (rápidas), algunas de **adaptadores**, pocas de **extremo a extremo**.
+  - Los **casos de uso** son la API natural para probar las reglas.
+</Resumen>

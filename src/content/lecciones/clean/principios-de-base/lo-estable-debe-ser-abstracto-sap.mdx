@@ -1,0 +1,102 @@
+---
+minutos: 7
+resumen: "El principio de abstracciones estables (SAP): un componente tan estable como para que todos dependan de él debe ser abstracto, para poder extenderse sin cambiarse. La secuencia principal y sus dos zonas peligrosas."
+autoria: martin-componentes
+preguntas:
+  - pregunta: ¿Qué dice el principio de abstracciones estables?
+    opciones:
+      - texto: Un componente debe ser tan abstracto como estable.
+        bien: true
+      - texto: Todos los componentes deben ser abstractos.
+      - texto: Los componentes abstractos deben ser inestables.
+    explica: Lo estable es difícil de cambiar; si es abstracto (interfaces), se puede extender sin tocarlo.
+  - pregunta: Un componente es muy estable y muy concreto (I ≈ 0, A ≈ 0). ¿En qué zona está?
+    opciones:
+      - texto: En la zona de dolor.
+        bien: true
+      - texto: En la secuencia principal.
+      - texto: En la zona de inutilidad.
+    explica: Todos dependen de él y no se puede extender sin cambiarlo. Cada cambio duele a muchos.
+  - pregunta: ¿Qué es la secuencia principal?
+    opciones:
+      - texto: La línea donde la abstracción y la inestabilidad están en equilibrio (A + I ≈ 1).
+        bien: true
+      - texto: El orden en que se compilan los componentes.
+      - texto: La lista de casos de uso.
+    explica: Los componentes cercanos a esa línea son lo bastante abstractos para lo estables que son.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Por la lección anterior, el componente de aplicación tiene que ser bastante estable: los adaptadores dependen de él. Pero si es estable, es difícil de cambiar. ¿Cómo se agrega entonces un nuevo tipo de notificación o una nueva pasarela de pago sin tocar un componente del que todos dependen?
+
+## La idea
+
+El **principio de abstracciones estables** (SAP) responde:
+
+> Un componente debe ser tan abstracto como estable.
+
+Lo estable no se puede cambiar fácil, pero sí **extender**: si define **interfaces**, se le pueden agregar implementaciones nuevas desde afuera sin tocarlo. Es el principio abierto/cerrado de SOLID, a escala de componentes.
+
+### Medir la abstracción
+
+La **abstracción** (A) de un componente es la proporción de interfaces (y clases abstractas) sobre el total de sus tipos. Va de 0 (todo concreto) a 1 (todo interfaces).
+
+### La secuencia principal
+
+Si dibujas cada componente con su inestabilidad (I) en un eje y su abstracción (A) en el otro, aparecen tres regiones:
+
+- **Zona de dolor** (I ≈ 0, A ≈ 0): estable y concreto. Todos dependen de él y no se puede extender. Cambiarlo duele a todos.
+- **Zona de inutilidad** (I ≈ 1, A ≈ 1): inestable y abstracto. Interfaces que nadie usa.
+- **Secuencia principal:** la diagonal entre las dos, donde **A + I ≈ 1**. Es el lugar sano.
+
+### En el sistema de pedidos
+
+| Componente | I | A | Dónde está |
+| --- | --- | --- | --- |
+| `@pedidos/aplicacion` (casos de uso + puertos) | 0,5 | 0,4 | Cerca de la secuencia principal |
+| `api` (adaptadores) | 1 | 0 | En la secuencia principal: concreto y fácil de cambiar |
+| `@pedidos/dominio` | 0 | 0,1 | Cerca de la zona de dolor |
+
+### ¿El dominio en la zona de dolor?
+
+Es una excepción conocida. Las entidades son estables y concretas, pero **casi no cambian por razones técnicas**: solo cuando cambia el negocio. Martin señala que lo estable y concreto que no se modifica casi nunca (como la librería estándar) no duele. El dominio debería parecerse a eso: sin dependencias, sin detalles técnicos, cambiando solo cuando el negocio cambia.
+
+## En el código
+
+La aplicación, estable, se extiende sin cambiar gracias a un puerto:
+
+```ts title="@pedidos/aplicacion/puertos.ts (abstracto y estable)"
+export interface Notificador {
+  avisar(clienteId: string, mensaje: string): Promise<void>;
+}
+```
+
+```ts title="api/adaptadores/notificaciones/whatsapp.ts (concreto, agregado después)"
+export class NotificadorWhatsApp implements Notificador {
+  async avisar(clienteId: string, mensaje: string) { /* llama al proveedor */ }
+}
+```
+
+Agregar WhatsApp no tocó el componente de aplicación: solo se sumó una implementación afuera.
+
+<EnElFrontend>
+  En la app, el puerto `ApiDePedidos` es abstracto y estable; sus implementaciones (la real con `fetch`, la falsa para pruebas, una con caché) son concretas y se agregan sin tocar los casos de uso de la app.
+</EnElFrontend>
+
+<Ojo>
+  - **No conviertas todo en interfaces** para subir la A: terminas en la zona de inutilidad.
+  - **Las métricas orientan.** Úsalas para encontrar componentes raros, no como nota.
+  - **El dominio concreto es aceptable** si no tiene dependencias técnicas y solo cambia con el negocio.
+</Ojo>
+
+<Resumen>
+  - **SAP:** un componente debe ser **tan abstracto como estable**.
+  - Lo estable se **extiende con implementaciones nuevas** en lugar de cambiarse.
+  - **Zona de dolor:** estable y concreto. **Zona de inutilidad:** inestable y abstracto.
+  - La **secuencia principal** (A + I ≈ 1) es el lugar sano.
+</Resumen>

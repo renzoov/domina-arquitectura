@@ -1,0 +1,122 @@
+---
+minutos: 6
+resumen: "Las pruebas más simples y rápidas del sistema: las de las entidades y los value objects. Qué probar (invariantes, transiciones, cálculos), cómo armar los datos de prueba sin repetir y qué no hace falta probar."
+preguntas:
+  - pregunta: ¿Qué conviene probar en la entidad Pedido?
+    opciones:
+      - texto: Las invariantes, las transiciones permitidas y prohibidas, y los cálculos como el total.
+        bien: true
+      - texto: Los getters de cada campo.
+      - texto: Que se guarda en la base.
+    explica: Son las reglas. Los getters triviales no tienen lógica que probar.
+  - pregunta: ¿Para qué sirve una función unPedido({ estado }) en las pruebas?
+    opciones:
+      - texto: Para crear pedidos válidos con valores por defecto, cambiando solo lo que importa en cada prueba.
+        bien: true
+      - texto: Para guardar pedidos en la base.
+      - texto: Para simular la API.
+    explica: Cada prueba muestra solo el dato relevante. Si cambia el constructor, se arregla en un lugar.
+  - pregunta: ¿Cuánto tarda en correr una prueba de entidad?
+    opciones:
+      - texto: Milisegundos, porque no toca base, red ni archivos.
+        bien: true
+      - texto: Varios segundos.
+      - texto: Minutos.
+    explica: Por eso se pueden tener cientos y correrlas en cada cambio.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Ahora que las reglas viven en las entidades, probarlas debería ser fácil. Pero las primeras pruebas que escribe el equipo repiten diez líneas para armar un pedido en cada una, y cuando el constructor cambia, hay que arreglar cuarenta pruebas.
+
+## La idea
+
+Las entidades y los *value objects* son lo **más fácil de probar** del sistema: no dependen de nada. Las pruebas son funciones que crean objetos, llaman métodos y comparan resultados.
+
+### Qué probar
+
+- **Invariantes de creación:** no se puede crear un pedido vacío; `Dinero` no acepta negativos.
+- **Transiciones:** las permitidas funcionan; las prohibidas lanzan el error correcto.
+- **Cálculos:** el total es la suma de las líneas; `Dinero.por` multiplica bien.
+- **Casos límite:** cantidad 1 y 50 (los bordes), un pedido con una sola línea.
+
+### Qué no hace falta probar
+
+- *Getters* triviales que solo devuelven un campo.
+- Que TypeScript compila (eso lo hace el compilador).
+
+### Constructores de datos de prueba
+
+Una función que crea un objeto **válido por defecto**, a la que cada prueba le cambia **solo lo que importa**:
+
+```ts
+unPedido({ estado: 'en_cocina' })
+```
+
+- La prueba muestra solo el dato relevante.
+- Si cambia cómo se crea un pedido, se arregla en **un solo lugar**.
+
+## En el código
+
+```ts title="pruebas/constructores.ts"
+export function unPedido(cambios: Partial<DatosPedidoGuardado> = {}): Pedido {
+  return Pedido.reconstruir({
+    id: 'p-1',
+    clienteId: 'c-1',
+    restauranteId: 'r-1',
+    estado: 'pendiente',
+    lineas: [unaLinea()],
+    ...cambios,
+  });
+}
+
+export const unaLinea = (precio = 1500, cantidad = 2) =>
+  LineaDePedido.reconstruir('plato-1', 'Pollo a la brasa', Cantidad.de(cantidad), Dinero.centavos(precio));
+```
+
+```ts title="dominio/pedido.test.ts"
+describe('Pedido', () => {
+  it('no se puede crear vacío', () => {
+    expect(() => Pedido.crear({ id: 'p', clienteId: 'c', restauranteId: 'r', lineas: [] })).toThrow(PedidoVacio);
+  });
+
+  it('el total es la suma de las líneas', () => {
+    const p = unPedido({ lineas: [unaLinea(1500, 2), unaLinea(800, 1)] });
+    expect(p.total.centavos).toBe(3800);
+  });
+
+  it.each(['en_cocina', 'en_camino', 'entregado', 'cancelado'] as const)('no se cancela si está %s', (estado) => {
+    expect(() => unPedido({ estado }).cancelar()).toThrow(NoSePuedeCancelar);
+  });
+
+  it('pasa de pendiente a cocina, pero no salta a entregado', () => {
+    const p = unPedido();
+    p.pasarACocina();
+    expect(p.estado).toBe('en_cocina');
+    expect(() => p.entregar()).toThrow(TransicionNoPermitida);
+  });
+});
+```
+
+`it.each` prueba la misma regla con varios estados en una sola definición.
+
+<EnElFrontend>
+  En la app, las pruebas del `Carrito` son igual de simples: agregar, quitar, el total, mezclar restaurantes. Sin React ni navegador.
+</EnElFrontend>
+
+<Ojo>
+  - **No uses `Pedido.reconstruir` para probar las reglas de creación**: usa `crear`, que es lo que se prueba.
+  - **Un constructor de datos con demasiadas opciones** se vuelve tan difícil como el constructor real. Mantenlo simple.
+  - **Nombra las pruebas con la regla**, no con el método: «no se cancela si está en cocina», no «cancelar lanza error».
+</Ojo>
+
+<Resumen>
+  - Las entidades son **lo más fácil de probar**: no dependen de nada.
+  - Prueba **invariantes, transiciones, cálculos y bordes**.
+  - Usa **constructores de datos** con valores por defecto.
+  - Corren en **milisegundos**: se pueden tener cientos.
+</Resumen>

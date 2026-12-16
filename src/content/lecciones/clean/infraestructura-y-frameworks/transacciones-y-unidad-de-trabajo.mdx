@@ -1,0 +1,120 @@
+---
+minutos: 8
+resumen: "Cuando un caso de uso tiene que guardar varias cosas juntas (el pedido y el uso del cupón), hace falta una transacción. Cómo dar esa garantía sin meter la transacción de Drizzle en el núcleo: el patrón unidad de trabajo."
+autoria: fowler-unit-of-work
+preguntas:
+  - pregunta: ¿Por qué no conviene pasar la transacción de Drizzle (tx) al caso de uso?
+    opciones:
+      - texto: Porque ataría el caso de uso a Drizzle, y probarlo exigiría simular una transacción.
+        bien: true
+      - texto: Porque las transacciones no funcionan en TypeScript.
+      - texto: Porque es más lento.
+    explica: Es el dominio atado al framework que viste en N-capas, en su forma más común.
+  - pregunta: ¿Qué es una unidad de trabajo?
+    opciones:
+      - texto: Un puerto que agrupa varias operaciones para que se confirmen todas juntas o ninguna.
+        bien: true
+      - texto: Un turno de trabajo.
+      - texto: Una prueba de integración.
+    explica: El caso de uso dice «haz esto como una unidad»; el adaptador decide cómo (una transacción de PostgreSQL).
+  - pregunta: ¿Cuándo hace falta una unidad de trabajo?
+    opciones:
+      - texto: Cuando un caso de uso modifica varias entidades que tienen que quedar consistentes juntas.
+        bien: true
+      - texto: Siempre, en cada caso de uso.
+      - texto: Nunca.
+    explica: Si el caso de uso guarda una sola entidad, la transacción del repositorio alcanza.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Llegan los cupones. Al hacer un pedido con cupón, hay que **guardar el pedido** y **marcar el cupón como usado**. Si se guarda el pedido y falla lo del cupón, el cliente puede volver a usarlo. Las dos cosas tienen que pasar **juntas o ninguna**: una transacción.
+
+Pero la transacción es de Drizzle, y el caso de uso no puede conocer Drizzle.
+
+## La idea
+
+### La tentación: pasar `tx`
+
+```ts
+async ejecutar(p, tx: PgTransaction) { await this.pedidos.guardar(pedido, tx); await this.cupones.marcarUsado(c, tx); }
+```
+
+Funciona, y rompe la regla de dependencias: el caso de uso conoce un tipo de Drizzle. Es justo lo que pasaba en N-capas.
+
+### La unidad de trabajo
+
+Martin Fowler describió la **unidad de trabajo** (*Unit of Work*): un objeto que agrupa operaciones para confirmarlas juntas. En Clean, se expresa como un **puerto**:
+
+```ts
+export interface UnidadDeTrabajo {
+  ejecutar<T>(trabajo: (repos: Repositorios) => Promise<T>): Promise<T>;
+}
+```
+
+- El caso de uso dice **qué** va junto.
+- El adaptador decide **cómo**: abre una transacción de PostgreSQL, crea repositorios que la usan, ejecuta el trabajo y confirma (o deshace si algo falla).
+
+En memoria, para las pruebas, la unidad de trabajo simplemente ejecuta el trabajo.
+
+### Cuándo hace falta
+
+- **Una sola entidad:** no. La transacción interna del repositorio (lección anterior) alcanza.
+- **Varias entidades que tienen que quedar consistentes:** sí.
+
+Si aparece seguido, quizá el modelo pide otra cosa: que el uso del cupón sea parte del pedido. Esa pregunta (qué va junto) es central en DDD.
+
+## En el código
+
+```ts title="aplicacion/realizar-pedido-con-cupon.ts"
+export class RealizarPedidoConCupon {
+  constructor(private readonly uow: UnidadDeTrabajo, /* reloj, ids, … */) {}
+
+  async ejecutar(p: PeticionConCupon) {
+    return this.uow.ejecutar(async ({ pedidos, cupones, restaurantes }) => {
+      const cupon = await cupones.buscarPorCodigo(p.codigo);
+      // … armar el pedido, aplicar el descuento
+      cupon.usarEn(pedido.id);
+      await pedidos.guardar(pedido);
+      await cupones.guardar(cupon);
+      return { pedidoId: pedido.id };
+    });
+  }
+}
+```
+
+```ts title="adaptadores/postgres/unidad-de-trabajo.ts"
+export class UnidadDeTrabajoPostgres implements UnidadDeTrabajo {
+  constructor(private readonly db: Db) {}
+  ejecutar<T>(trabajo: (repos: Repositorios) => Promise<T>) {
+    return this.db.transaction((tx) => trabajo({
+      pedidos: new RepositorioDePedidosPostgres(tx),
+      cupones: new RepositorioDeCuponesPostgres(tx),
+      restaurantes: new CatalogoDeRestaurantesPostgres(tx),
+    }));
+  }
+}
+```
+
+Si `cupones.guardar` falla, PostgreSQL deshace también el pedido. El caso de uso no sabe que existe una transacción.
+
+<EnElFrontend>
+  En el frontend rara vez hace falta: no hay transacciones de base de datos. Lo más parecido es actualizar varias partes del estado de forma atómica, que las librerías de estado resuelven con una sola acción.
+</EnElFrontend>
+
+<Ojo>
+  - **No uses la unidad de trabajo para todo.** Si un caso guarda una sola entidad, sobra.
+  - **No hagas llamadas lentas a servicios externos dentro de la transacción** (cobrar, enviar SMS): la transacción queda abierta mientras esperas.
+  - **Si cada caso de uso necesita guardar muchas entidades juntas**, revisa los límites del modelo.
+</Ojo>
+
+<Resumen>
+  - Pasar `tx` al caso de uso **rompe la regla de dependencias**.
+  - La **unidad de trabajo** es un puerto: el caso de uso dice qué va junto; el adaptador abre la transacción.
+  - Hace falta cuando **varias entidades** tienen que quedar consistentes juntas.
+  - No metas llamadas externas lentas dentro de la transacción.
+</Resumen>

@@ -1,0 +1,101 @@
+---
+minutos: 6
+resumen: "El punto de partida de Clean: el sistema de pedidos en capas, un año después. El inventario de lo que duele, qué tienen en común esos dolores y qué le vamos a pedir a la nueva arquitectura."
+preguntas:
+  - pregunta: ¿Qué tienen en común casi todos los dolores del sistema en capas?
+    opciones:
+      - texto: Que el negocio depende de la capa de datos.
+        bien: true
+      - texto: Que se usa Express.
+      - texto: Que hay pocas pruebas.
+    explica: El diseño guiado por la base, el ORM metido en las reglas y las pruebas lentas salen de esa flecha.
+  - pregunta: ¿Qué cambia entre el proyecto de N-capas y el de Clean?
+    opciones:
+      - texto: Las cuatro operaciones y las reglas.
+      - texto: Solo la organización del código y la dirección de las dependencias.
+        bien: true
+      - texto: La base de datos.
+    explica: Es el mismo sistema, con las mismas funciones, la misma base y la misma app. Así, cualquier diferencia es de la arquitectura.
+  - pregunta: ¿Cuál de estas es una exigencia que le haremos a Clean?
+    opciones:
+      - texto: Que las reglas del negocio se prueben sin base de datos ni servidor.
+        bien: true
+      - texto: Que el sistema tenga más capas.
+      - texto: Que no haya que escribir interfaces.
+    explica: Es el dolor más concreto de N-capas. Si Clean no lo resuelve, no vale lo que cuesta.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Terminaste el tema de N-capas con un sistema que funciona: cuatro operaciones, reglas claras, una app ordenada y una prueba de arquitectura. Y con una lista de dolores que aparecen cuando crece. Antes de cambiar nada, conviene tener esa lista delante, porque es la vara con la que vas a medir Clean.
+
+## La idea
+
+### El inventario
+
+| Dolor | Cómo se notaba | Sección de N-capas |
+| --- | --- | --- |
+| **Diseño guiado por la base** | Las reglas del cupón vivían en una consulta SQL | 8.1 |
+| **Dominio atado al ORM** | La entidad `Pedido` era el tipo que genera Drizzle | 8.2 |
+| **Pruebas lentas o frágiles** | Base real en cada prueba, o `vi.mock` de archivos | 8.3 |
+| **Casos de uso escondidos** | `PedidosServicio` con 40 funciones | 8.4 |
+| **Sumidero** | Peticiones que cruzan las capas sin trabajo | 8.5 |
+
+### La raíz
+
+Los cuatro primeros salen de una sola flecha: **el negocio depende de los datos**. Viste la herramienta para darla vuelta, la inversión de dependencias (sección 3 de N-capas). Clean la aplica a todo el sistema.
+
+### Lo que le vamos a pedir a Clean
+
+Para que valga lo que cuesta, la nueva arquitectura tiene que lograr:
+
+1. **Reglas sin base ni servidor:** probar «no se cancela en cocina» en milisegundos.
+2. **El negocio primero:** modelar el pedido en su idioma, y que la base se acomode.
+3. **Librerías cambiables:** cambiar Drizzle o Express sin tocar las reglas.
+4. **Casos de uso a la vista:** que la estructura diga qué hace el sistema.
+
+Y vas a medir también **lo que cuesta**: cuántas piezas más aparecen, cuánto código de traducción, cuánto tarda un cambio simple.
+
+### El mismo sistema
+
+El proyecto de este tema construye **el mismo núcleo de Pedidos**: las mismas cuatro operaciones, las mismas reglas, la misma base PostgreSQL y la misma app. Lo único que cambia es la organización y la dirección de las dependencias.
+
+## En el código
+
+La diferencia, en las carpetas de la API:
+
+```text title="N-capas (tema 1)"
+api/src/
+  presentacion/   negocio/   datos/
+```
+
+```text title="Clean (este tema)"
+api/src/
+  dominio/        el pedido y sus reglas; no conoce a nadie
+  aplicacion/     los casos de uso y las interfaces que necesitan
+  adaptadores/    Express, Drizzle, la pasarela de pago…
+  main.ts         conecta todo al arrancar
+```
+
+En las próximas secciones verás qué va en cada carpeta y por qué.
+
+<EnElFrontend>
+  La app del cliente también tenía sus dolores: la lógica dentro de *hooks* atados a React y pantallas difíciles de probar. En la sección 7 de este tema aplicarás Clean también al frontend.
+</EnElFrontend>
+
+<Ojo>
+  - **Clean no viene a arreglar todo.** El sumidero, por ejemplo, puede seguir apareciendo.
+  - **No empieces por las carpetas.** Primero entiende la regla; las carpetas son su consecuencia.
+  - **Mide lo que cuesta**, no solo lo que gana.
+</Ojo>
+
+<Resumen>
+  - Los dolores de N-capas: base que manda, ORM en las reglas, pruebas lentas, casos de uso escondidos y sumidero.
+  - Casi todos salen de que **el negocio depende de los datos**.
+  - A Clean le pedimos reglas sin base, el negocio primero, librerías cambiables y casos de uso a la vista.
+  - Es **el mismo sistema**: solo cambia la arquitectura.
+</Resumen>

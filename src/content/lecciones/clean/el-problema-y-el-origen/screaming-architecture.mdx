@@ -1,0 +1,102 @@
+---
+minutos: 6
+resumen: "Una arquitectura que grita: al abrir las carpetas del proyecto debería verse de qué trata el sistema (pedidos, cancelaciones, cupones) y no qué framework usa."
+autoria: martin-screaming
+preguntas:
+  - pregunta: Abres un proyecto y ves controllers/, models/, views/ y config/. ¿Qué te grita?
+    opciones:
+      - texto: Que es una plataforma de pedidos.
+      - texto: El framework que usa, no de qué trata el negocio.
+        bien: true
+      - texto: Que usa Clean.
+    explica: Esas carpetas son las de cualquier proyecto hecho con ese *framework*. No dicen nada del negocio.
+  - pregunta: ¿Qué estructura grita «plataforma de pedidos»?
+    opciones:
+      - texto: realizar-pedido/, cancelar-pedido/, ver-pedido/, listar-pedidos/.
+        bien: true
+      - texto: src/, lib/, utils/.
+      - texto: express/, drizzle/, react/.
+    explica: Los nombres de los casos de uso dicen qué hace el sistema antes de abrir un solo archivo.
+  - pregunta: ¿Qué compara Martin con la arquitectura que grita?
+    opciones:
+      - texto: Los planos de un edificio, que muestran si es una casa o una biblioteca.
+        bien: true
+      - texto: Una receta de cocina.
+      - texto: Un mapa del metro.
+    explica: Al ver el plano de una casa se ve una casa, no los ladrillos con que se hizo.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Una persona nueva abre el proyecto de N-capas y ve `presentacion/`, `negocio/` y `datos/`. Sabe enseguida que es una aplicación en capas. Lo que no sabe es **qué hace**: ¿es una tienda, un banco, una plataforma de pedidos? Para averiguarlo tiene que abrir archivos.
+
+Peor aún en los proyectos generados por un *framework*: `controllers/`, `models/`, `views/`. Todos los proyectos de ese *framework* se ven idénticos.
+
+## La idea
+
+En 2011, Robert C. Martin escribió *Screaming Architecture* con una comparación: si miras el plano de un edificio, **ves enseguida qué es**. Una casa grita «casa»: dormitorios, cocina, baño. Una biblioteca grita «biblioteca»: salas de lectura, estanterías. Ningún plano grita «ladrillos» o «cemento».
+
+Con el software debería pasar lo mismo:
+
+> Al mirar la estructura de un proyecto, debería verse de qué trata el negocio, no qué *framework* usa.
+
+### Qué debe gritar
+
+Los **casos de uso**: lo que el sistema hace para quien lo usa. En la plataforma: realizar un pedido, cancelarlo, ver su estado, listarlos.
+
+### Qué no debe gritar
+
+Los **detalles**: Express, Drizzle, React, «controladores», «modelos». Son importantes, pero no explican el sistema. Si el *framework* es lo primero que se ve, la arquitectura está organizada a su alrededor, y cambiarlo será tocar todo.
+
+### Un beneficio práctico
+
+Cuando la estructura grita los casos de uso:
+
+- Quien llega entiende el sistema en un minuto.
+- Encontrar dónde cambiar algo es obvio: «cancelar» está en `cancelar-pedido`.
+- Los cambios del negocio caen en un solo lugar (cohesión alta respecto al negocio).
+
+## En el código
+
+La misma API, gritando cosas distintas:
+
+```text title="Grita el framework"
+src/
+  controllers/   models/   routes/   middlewares/   services/
+```
+
+```text title="Grita el negocio (Clean)"
+src/
+  aplicacion/
+    realizar-pedido.ts
+    cancelar-pedido.ts
+    ver-pedido.ts
+    listar-pedidos.ts
+  dominio/
+    pedido.ts   restaurante.ts   dinero.ts
+  adaptadores/
+    http/   postgres/
+```
+
+En la segunda, los detalles siguen ahí (en `adaptadores/`), pero no son lo primero que se ve.
+
+<EnElFrontend>
+  En la app, `src/components/`, `src/hooks/` y `src/pages/` gritan React. `src/carrito/`, `src/pedido/` y `src/seguimiento/` gritan lo que el cliente puede hacer.
+</EnElFrontend>
+
+<Ojo>
+  - **Gritar el negocio no prohíbe tener una carpeta de adaptadores.** Lo técnico existe; solo que no es lo primero.
+  - **No hace falta una carpeta por caso de uso desde el día uno.** Con cuatro, un archivo por caso alcanza.
+  - **Los nombres importan**: `cancelar-pedido.ts` grita; `pedido-handler-v2.ts`, no.
+</Ojo>
+
+<Resumen>
+  - **Screaming Architecture** (Martin, 2011): la estructura debe mostrar de qué trata el sistema.
+  - Debe gritar los **casos de uso**, no el *framework*.
+  - Como un plano: una casa grita «casa», no «ladrillos».
+  - Hace el sistema más fácil de entender y los cambios más fáciles de ubicar.
+</Resumen>

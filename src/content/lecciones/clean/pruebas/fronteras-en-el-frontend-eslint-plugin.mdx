@@ -1,0 +1,114 @@
+---
+minutos: 6
+resumen: "Las fronteras de la app, comprobadas con eslint-plugin-boundaries: el núcleo no importa React ni los adaptadores, y las pantallas solo usan el núcleo por su interfaz pública. Avisos en el editor, mientras escribes."
+preguntas:
+  - pregunta: ¿Qué ventaja tiene eslint-plugin-boundaries frente a una prueba que corre aparte?
+    opciones:
+      - texto: Avisa en el editor mientras escribes, antes de guardar el cambio.
+        bien: true
+      - texto: Es más estricto.
+      - texto: No necesita configuración.
+    explica: Cuanto antes llega el aviso, más barato es corregir.
+  - pregunta: En la configuración, ¿qué es un elemento?
+    opciones:
+      - texto: Un tipo de carpeta del proyecto (núcleo, adaptadores, pantallas) definido por un patrón.
+        bien: true
+      - texto: Un componente de React.
+      - texto: Una etiqueta HTML.
+    explica: Las reglas dicen qué tipo de elemento puede importar a cuál.
+  - pregunta: ¿Qué regla protege que el núcleo de la app no dependa de React?
+    opciones:
+      - texto: Prohibir que los archivos del núcleo importen el paquete react.
+        bien: true
+      - texto: Prohibir que las pantallas importen el núcleo.
+      - texto: Prohibir los archivos .tsx.
+    explica: El núcleo es TypeScript puro. React es un detalle de afuera.
+---
+
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En la app, la tentación es aún mayor que en la API: un *hook* de React dentro del carrito para «guardarlo automáticamente», un `fetch` en el caso de uso «porque era una línea». La revisión de código no siempre lo ve, y cuando lo ve, el cambio ya está hecho.
+
+## La idea
+
+**eslint-plugin-boundaries** es un plugin de ESLint que comprueba las fronteras **mientras escribes**: el editor subraya el *import* prohibido apenas lo tecleas.
+
+### Cómo se configura
+
+1. Se definen los **elementos**: tipos de carpeta, con un patrón.
+2. Se escriben **reglas**: qué elemento puede importar a cuál.
+3. Opcionalmente, se prohíben **paquetes externos** en ciertos elementos.
+
+### Los elementos de la app
+
+| Elemento | Carpeta | Puede importar |
+| --- | --- | --- |
+| `nucleo` | `src/nucleo/**` | Solo `nucleo` y el dominio compartido |
+| `adaptadores` | `src/adaptadores/**` | `nucleo` |
+| `pantallas` | `src/pantallas/**`, `src/*/` (por funcionalidad) | `nucleo`, `adaptadores` (solo los *hooks*), `ui` |
+| `ui` | `src/ui/**` (botones, campos) | Nada de lo anterior |
+| `main` | `src/main.tsx` | Todo |
+
+### Los paquetes prohibidos en el núcleo
+
+`react`, `react-dom` y cualquier librería de estado o de peticiones. El núcleo es TypeScript puro.
+
+### Y en la integración continua
+
+ESLint corre también en la integración continua, así que una frontera rota no llega a la rama principal aunque alguien ignore el aviso del editor.
+
+## En el código
+
+```js title="web/eslint.config.js (fragmento)"
+import boundaries from 'eslint-plugin-boundaries';
+
+export default [
+  {
+    plugins: { boundaries },
+    settings: {
+      'boundaries/elements': [
+        { type: 'nucleo', pattern: 'src/nucleo/**' },
+        { type: 'adaptadores', pattern: 'src/adaptadores/**' },
+        { type: 'pantallas', pattern: 'src/pantallas/**' },
+        { type: 'ui', pattern: 'src/ui/**' },
+        { type: 'main', pattern: 'src/main.tsx', mode: 'file' },
+      ],
+    },
+    rules: {
+      'boundaries/element-types': ['error', {
+        default: 'disallow',
+        rules: [
+          { from: 'nucleo', allow: ['nucleo'] },
+          { from: 'adaptadores', allow: ['nucleo'] },
+          { from: 'pantallas', allow: ['nucleo', 'adaptadores', 'ui'] },
+          { from: 'main', allow: ['nucleo', 'adaptadores', 'pantallas', 'ui'] },
+        ],
+      }],
+      'boundaries/external': ['error', {
+        default: 'allow',
+        rules: [{ from: 'nucleo', disallow: ['react', 'react-dom', '@tanstack/*'] }],
+      }],
+    },
+  },
+];
+```
+
+Con esto, escribir `import { useState } from 'react'` en `src/nucleo/carrito.ts` aparece subrayado en rojo con el mensaje de la regla.
+
+Los nombres de las reglas y opciones del plugin han cambiado entre versiones; revisa la documentación de la versión que instales.
+
+<Ojo>
+  - **Empieza con pocas reglas** (el núcleo no importa React ni adaptadores) y suma cuando haga falta.
+  - **`default: 'disallow'`** obliga a pensar cada dependencia nueva; es más seguro que permitir todo.
+  - **Un aviso que todos ignoran no protege nada**: que la integración continua falle si hay errores.
+</Ojo>
+
+<Resumen>
+  - **eslint-plugin-boundaries** comprueba las fronteras de la app **en el editor**.
+  - Se definen **elementos** (tipos de carpeta) y **reglas** (quién importa a quién).
+  - El **núcleo** no importa React, ni adaptadores, ni librerías de estado.
+  - También corre en la integración continua.
+</Resumen>

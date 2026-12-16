@@ -1,0 +1,114 @@
+---
+minutos: 7
+resumen: "El componente Main es el lugar más sucio del sistema: crea todos los adaptadores, los casos de uso y el servidor, y los conecta. Inyección de dependencias a mano, sin contenedor, y por qué está bien que Main conozca todo."
+preguntas:
+  - pregunta: ¿Qué hace el componente Main?
+    opciones:
+      - texto: Crea los adaptadores, los casos de uso y el servidor, y los conecta entre sí.
+        bien: true
+      - texto: Contiene las reglas del negocio.
+      - texto: Define las tablas.
+    explica: Es el único lugar que conoce todas las piezas concretas.
+  - pregunta: ¿Main rompe la regla de dependencias al importar todo?
+    opciones:
+      - texto: No, es el círculo más externo de todos; depende de todo y nadie depende de él.
+        bien: true
+      - texto: Sí, por eso hay que evitarlo.
+      - texto: Solo si usa clases.
+    explica: Martin lo describe como el componente más sucio, el detalle de más bajo nivel. Que importe todo es su trabajo.
+  - pregunta: ¿Por qué no hace falta un contenedor de inyección de dependencias?
+    opciones:
+      - texto: Porque con pocas piezas, crearlas a mano con new es más claro y TypeScript comprueba todo.
+        bien: true
+      - texto: Porque los contenedores están prohibidos en Clean.
+      - texto: Porque no hay dependencias.
+    explica: Un contenedor ayuda con cientos de piezas. Con veinte, agrega magia sin necesidad.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Todas las piezas reciben sus dependencias: el caso de uso recibe repositorios, el controlador recibe casos de uso, el repositorio recibe la conexión. Pero alguien tiene que **crearlas** en el orden correcto y **conectarlas**. Si cada pieza creara las suyas, volverían todas las dependencias concretas que tanto costó sacar.
+
+## La idea
+
+Martin llama ***Main*** al componente que hace ese trabajo. Lo describe como **el componente más sucio** del sistema: el detalle de más bajo nivel, el círculo más externo de todos.
+
+### Qué hace
+
+1. Lee y valida la **configuración**.
+2. Crea los **adaptadores de salida**: la conexión, los repositorios, el reloj, el notificador, el cobrador.
+3. Crea los **casos de uso**, pasándoles los adaptadores.
+4. Crea los **adaptadores de entrada**: las rutas de Express, pasándoles los casos de uso.
+5. **Arranca** el servidor.
+
+### Por qué está bien que conozca todo
+
+Main **depende de todo** y **nadie depende de él**. Su inestabilidad es 1: es el lugar ideal para lo que cambia seguido (qué implementación usar en cada entorno). Lo que no puede pasar es lo contrario: que algo importe a Main.
+
+### Inyección de dependencias a mano
+
+Pasar a cada pieza lo que necesita por su constructor se llama **inyección de dependencias**. Se puede hacer con un **contenedor** (una librería que crea todo automáticamente) o **a mano**, con `new`. Para el sistema de pedidos, a mano es mejor:
+
+- Todo está a la vista en un archivo.
+- TypeScript comprueba que cada pieza recibe lo que necesita.
+- No hay decoradores ni configuración mágica.
+
+Un contenedor empieza a compensar con cientos de piezas o con ciclos de vida complicados.
+
+### Un Main por entorno
+
+Se pueden tener varios: `main.ts` (producción), uno para las pruebas de integración (con base real y notificador falso), uno para desarrollo local (con cobrador falso). El núcleo no se entera.
+
+## En el código
+
+```ts title="api/src/main.ts"
+import { leerConfiguracion } from './adaptadores/configuracion';
+import { conectar } from './adaptadores/postgres/conexion';
+// … resto de imports concretos
+
+const config = leerConfiguracion();
+const db = conectar(config.DATABASE_URL);
+
+// Adaptadores de salida
+const pedidos = new RepositorioDePedidosPostgres(db);
+const consulta = new ConsultaDePedidosPostgres(db);
+const restaurantes = new CatalogoDeRestaurantesPostgres(db);
+const reloj = new RelojDelSistema(config.ZONA_HORARIA);
+const ids = new GeneradorDeIdsUuid();
+const notificador = new NotificadorPorSms(config.SMS_CLAVE);
+
+// Casos de uso
+const casos = {
+  realizar: new RealizarPedido(restaurantes, pedidos, reloj, ids),
+  cancelar: new CancelarPedido(pedidos, notificador),
+  ver: new VerPedido(pedidos),
+  listar: new ListarPedidos(consulta),
+};
+
+// Adaptadores de entrada y arranque
+const app = crearServidor(rutasDePedidos(casos));
+app.listen(config.PUERTO, () => console.log(`API en el puerto ${config.PUERTO}`));
+```
+
+Si quieres saber qué implementación usa el sistema para algo, este archivo lo responde.
+
+<EnElFrontend>
+  En la app, el Main es el punto de entrada (`main.tsx`): crea el cliente de la API, los casos de uso de la app, y los entrega a React con un proveedor de contexto.
+</EnElFrontend>
+
+<Ojo>
+  - **Nada importa a Main.** Si un caso de uso lo importa, hay un ciclo y se rompe todo.
+  - **No uses un contenedor solo porque «es lo profesional».** Úsalo cuando a mano deje de ser claro.
+  - **Main no tiene lógica**: si aparece un `if` del negocio aquí, está en el lugar equivocado.
+</Ojo>
+
+<Resumen>
+  - ***Main*** crea y conecta todas las piezas: es el **componente más sucio** y el más externo.
+  - **Depende de todo** y nadie depende de él.
+  - **Inyección de dependencias a mano**: clara y comprobada por TypeScript.
+  - Puede haber un Main por entorno sin tocar el núcleo.
+</Resumen>

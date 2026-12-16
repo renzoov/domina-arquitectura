@@ -1,0 +1,109 @@
+---
+minutos: 6
+resumen: "Una frontera es una línea que separa dos partes del sistema, con las dependencias cruzándola en un solo sentido. Qué la forma (una interfaz del lado de adentro, una implementación del lado de afuera) y cómo se cruza en tiempo de ejecución."
+preguntas:
+  - pregunta: ¿Qué hace falta para que exista una frontera entre la aplicación y la base de datos?
+    opciones:
+      - texto: Una interfaz del lado de la aplicación y una implementación del lado de afuera que dependa de ella.
+        bien: true
+      - texto: Una carpeta distinta para cada una.
+      - texto: Un servidor aparte para la base.
+    explica: Las carpetas ayudan, pero lo que hace la frontera es que las dependencias la crucen en un solo sentido.
+  - pregunta: En tiempo de ejecución, ¿quién llama a quién al guardar un pedido?
+    opciones:
+      - texto: El caso de uso llama al repositorio de PostgreSQL, a través de la interfaz.
+        bien: true
+      - texto: El repositorio llama al caso de uso.
+      - texto: Nadie llama a nadie.
+    explica: El control cruza hacia afuera; la dependencia del código cruza hacia adentro. Son dos cosas distintas.
+  - pregunta: ¿Una frontera implica que las dos partes se desplieguen por separado?
+    opciones:
+      - texto: No, la mayoría de las fronteras de Clean están dentro del mismo programa.
+        bien: true
+      - texto: Sí, siempre.
+      - texto: Solo si usan bases de datos distintas.
+    explica: Es una separación del código. Desplegar por separado es otra decisión, mucho más cara.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El caso de uso necesita guardar el pedido en PostgreSQL. Si llama directamente al repositorio de Drizzle, depende de él. Si no lo llama, no se guarda nada. ¿Cómo se usa algo **sin depender** de ello?
+
+## La idea
+
+Martin llama **frontera** (*boundary*) a la línea que separa dos partes del sistema, de forma que las dependencias del código la crucen **en un solo sentido**. Toda la arquitectura Clean es, en el fondo, un conjunto de fronteras bien puestas.
+
+### Las piezas de una frontera
+
+Del lado de adentro (alto nivel):
+
+- Una **interfaz** que dice lo que hace falta: `RepositorioDePedidos`.
+- El código que **la usa**: el caso de uso.
+
+Del lado de afuera (bajo nivel):
+
+- Una **implementación** de esa interfaz: `RepositorioDePedidosPostgres`.
+
+La implementación **depende** de la interfaz (la importa). La interfaz no sabe que la implementación existe.
+
+### Control y dependencia van en sentidos opuestos
+
+| | Sentido |
+| --- | --- |
+| **Flujo de control** (quién llama a quién al ejecutar) | Adentro → afuera: el caso de uso llama a `guardar` |
+| **Dependencia del código** (quién importa a quién) | Afuera → adentro: el repositorio importa la interfaz |
+
+Ese cruce es exactamente lo que logra la inversión de dependencias.
+
+### Tipos de frontera
+
+Las fronteras pueden ser más o menos fuertes:
+
+- **En el mismo programa:** funciones e interfaces. Lo más común y lo más barato. Es lo que usa el sistema de pedidos.
+- **Entre componentes que se despliegan juntos:** paquetes con interfaz pública.
+- **Entre procesos o servicios:** una API HTTP o una cola. La más cara: agrega red, fallos y latencia.
+
+Clean no obliga a separar procesos. La frontera es una cuestión del código.
+
+## En el código
+
+Las tres piezas de la frontera con la base:
+
+```ts title="aplicacion/puertos.ts (adentro: la interfaz)"
+export interface RepositorioDePedidos {
+  buscarPorId(id: string): Promise<Pedido | null>;
+  guardar(pedido: Pedido): Promise<void>;
+}
+```
+
+```ts title="aplicacion/cancelar-pedido.ts (adentro: quien la usa)"
+constructor(private readonly pedidos: RepositorioDePedidos) {}
+// …
+await this.pedidos.guardar(pedido);    // el control sale hacia afuera
+```
+
+```ts title="adaptadores/postgres/repositorio-de-pedidos.ts (afuera: la implementación)"
+import type { RepositorioDePedidos } from '../../aplicacion/puertos';   // la dependencia entra
+export class RepositorioDePedidosPostgres implements RepositorioDePedidos { /* … */ }
+```
+
+<EnElFrontend>
+  En la app, la frontera más importante es la de la API: los casos de uso de la app definen `ApiDePedidos`, y el cliente con `fetch` la implementa. Así, la frontera entre el frontend y el backend queda también como frontera dentro del código del frontend.
+</EnElFrontend>
+
+<Ojo>
+  - **Una carpeta no es una frontera.** Si lo de adentro importa lo de afuera, la carpeta no protege nada.
+  - **Cada frontera cuesta**: una interfaz, una implementación y, a veces, una traducción. Ponlas donde haya algo que proteger.
+  - **No confundas frontera con microservicio.** La mayoría de las fronteras viven en el mismo proceso.
+</Ojo>
+
+<Resumen>
+  - Una **frontera** separa dos partes con las dependencias cruzando **en un solo sentido**.
+  - Se forma con una **interfaz adentro** y una **implementación afuera** que depende de ella.
+  - El **control** va hacia afuera; la **dependencia**, hacia adentro.
+  - La mayoría de las fronteras viven **dentro del mismo programa**.
+</Resumen>

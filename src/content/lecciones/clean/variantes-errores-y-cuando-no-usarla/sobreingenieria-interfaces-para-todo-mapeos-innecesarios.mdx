@@ -1,0 +1,108 @@
+---
+minutos: 6
+resumen: "El error opuesto: aplicar Clean al máximo en todas partes. Interfaces con una sola implementación que nunca cambiará, modelos copiados en cada capa, fábricas de fábricas. Cómo reconocer cuándo la estructura cuesta más de lo que protege."
+preguntas:
+  - pregunta: ¿Cuándo una interfaz es probablemente innecesaria?
+    opciones:
+      - texto: Cuando tiene una sola implementación, no se usa en pruebas y no se espera cambiarla.
+        bien: true
+      - texto: Siempre que hay una interfaz.
+      - texto: Cuando la usa un caso de uso.
+    explica: Si no protege nada ni permite probar nada, solo agrega un archivo.
+  - pregunta: Agregar un campo a una pantalla de solo lectura obliga a tocar siete archivos. ¿Qué indica?
+    opciones:
+      - texto: Que hay más capas y mapeos de los que ese caso necesita.
+        bien: true
+      - texto: Que la arquitectura es robusta.
+      - texto: Que faltan pruebas.
+    explica: El costo del cambio es una medida directa de cuánto pesa la estructura.
+  - pregunta: ¿Qué pregunta ayuda a decidir si una pieza hace falta?
+    opciones:
+      - texto: ¿Qué cambio o qué prueba se vuelve más fácil gracias a esta pieza?
+        bien: true
+      - texto: ¿Lo dice el libro?
+      - texto: ¿Se ve más profesional?
+    explica: Si no hay respuesta concreta, la pieza probablemente sobra.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Otro equipo se va al extremo contrario. Para el CRUD de categorías del menú tienen: `ICategoriaRepository`, `CategoriaRepositoryImpl`, `ICrearCategoriaUseCase`, `CrearCategoriaUseCaseImpl`, `CrearCategoriaRequestDto`, `CrearCategoriaResponseDto`, `CategoriaEntity`, `CategoriaModel`, `CategoriaMapper`, `CategoriaPresenter`, `CategoriaViewModel`. Once archivos para guardar un nombre.
+
+## La idea
+
+La **sobreingeniería** es aplicar todas las piezas de Clean en todas partes, sin preguntarse si cada una protege algo.
+
+### Las señales
+
+- **Interfaces con una sola implementación** que no se usa en pruebas y nunca cambiará. Un `IAlgo` por cada `Algo`.
+- **Modelos idénticos copiados** en cada capa con un *mapper* que copia campo por campo.
+- **Casos de uso para operaciones sin reglas**: guardar un nombre, listar una tabla.
+- **Puertos de entrada** para cada caso de uso, aunque solo un controlador los usa.
+- **Cambios simples que tocan muchos archivos.**
+- **Nombres por patrón** (`Impl`, `Dto`, `Mapper`) en vez de por el negocio.
+
+### Por qué pasa
+
+- Se toma el diagrama como **plantilla obligatoria**.
+- «Por si algún día cambia».
+- Se confunde **cantidad de estructura** con **calidad**.
+
+### La pregunta útil
+
+Para cada pieza: **¿qué cambio o qué prueba se vuelve más fácil gracias a esto?**
+
+| Pieza | Respuesta concreta | ¿Vale? |
+| --- | --- | --- |
+| Puerto `RepositorioDePedidos` | Probar las reglas sin base | Sí |
+| Puerto `Reloj` | Probar «restaurante cerrado» a cualquier hora | Sí |
+| `ICrearCategoriaUseCase` | (ninguna) | No |
+| `CategoriaMapper` que copia los mismos campos | (ninguna) | No |
+
+### El equilibrio
+
+Clean da herramientas; **no obliga a usarlas todas**. La lección de fronteras parciales y la de estrategias de mapeo ya mostraron que se puede elegir cuánta protección poner en cada lugar.
+
+## En el código
+
+Las categorías del menú, con la estructura que necesitan:
+
+```ts title="adaptadores/http/categorias.rutas.ts"
+// Sin reglas: la ruta usa directamente un repositorio simple.
+r.post('/categorias', async (req, res) => {
+  const { nombre } = esquemaCategoria.parse(req.body);
+  res.status(201).json(await categorias.crear(req.usuario.restauranteId, nombre));
+});
+```
+
+```ts title="adaptadores/postgres/categorias.ts"
+export function crearCategorias(db: Db) {
+  return {
+    crear: (restauranteId: string, nombre: string) =>
+      db.insert(tablaCategorias).values({ restauranteId, nombre }).returning().then((r) => r[0]),
+  };
+}
+```
+
+Dos archivos. Si mañana aparece una regla (por ejemplo, «máximo 20 categorías»), se agrega un caso de uso **entonces**.
+
+<EnElFrontend>
+  En el frontend, la sobreingeniería es aún más común: una carpeta por capa para una pantalla que muestra tres campos. La lección «Cuándo es demasiado en el frontend» aplica igual.
+</EnElFrontend>
+
+<Ojo>
+  - **«Por si algún día» casi nunca llega**, y cuando llega, suele ser distinto de lo que imaginaste.
+  - **Agregar estructura después es más fácil que quitarla.**
+  - **No confundas sobreingeniería con calidad.** Un sistema simple que se entiende es mejor que uno complicado que «sigue todos los patrones».
+</Ojo>
+
+<Resumen>
+  - **Sobreingeniería:** todas las piezas de Clean en todas partes.
+  - Señales: interfaces sin razón, *mappers* que copian, casos de uso sin reglas, cambios que tocan muchos archivos.
+  - La pregunta: **¿qué cambio o prueba se vuelve más fácil gracias a esta pieza?**
+  - Clean da herramientas; **no obliga a usarlas todas**.
+</Resumen>

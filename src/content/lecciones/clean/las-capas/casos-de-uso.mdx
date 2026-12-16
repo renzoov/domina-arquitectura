@@ -1,0 +1,119 @@
+---
+minutos: 7
+resumen: "El segundo círculo: los casos de uso, con las reglas de esta aplicación. Cómo orquestan las entidades, qué piden a través de puertos y por qué cada uno tiene su propio lugar."
+preguntas:
+  - pregunta: ¿Qué diferencia hay entre una regla de entidad y una regla de caso de uso?
+    opciones:
+      - texto: La de entidad vale para el negocio en general; la de caso de uso es propia de esta aplicación.
+        bien: true
+      - texto: No hay diferencia.
+      - texto: La de caso de uso es más importante.
+    explica: «No se cancela en cocina» es del negocio. «Solo el cliente dueño puede cancelar desde la app» es de esta aplicación.
+  - pregunta: ¿Qué hace un caso de uso típicamente?
+    opciones:
+      - texto: Recibe los datos de entrada, busca las entidades con los puertos, les pide que apliquen sus reglas y guarda el resultado.
+        bien: true
+      - texto: Arma la respuesta HTML.
+      - texto: Define las tablas de la base de datos.
+    explica: Orquesta. Las reglas del negocio las aplica la entidad; el caso de uso coordina los pasos.
+  - pregunta: ¿Cómo guarda un caso de uso, si no conoce la base de datos?
+    opciones:
+      - texto: Usando una interfaz (puerto) que él mismo define y que un adaptador implementa.
+        bien: true
+      - texto: Importando el cliente de Drizzle.
+      - texto: No guarda.
+    explica: Es la inversión de dependencias. El caso de uso solo conoce la interfaz.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Las entidades saben cancelar un pedido, pero alguien tiene que **buscarlo**, comprobar que **lo pide su dueño**, decirle que se cancele, **guardarlo** y **avisar al restaurante**. Eso no es una regla del pedido: es lo que hace **esta aplicación** cuando un cliente toca «Cancelar».
+
+## La idea
+
+Los **casos de uso** son el segundo círculo. Contienen las **reglas de la aplicación**: cómo y cuándo se usan las entidades para cumplir lo que pide alguien.
+
+### Regla de entidad vs. regla de aplicación
+
+| Regla | Dónde va |
+| --- | --- |
+| Un pedido no se cancela si está en cocina | Entidad `Pedido` |
+| Solo el cliente dueño puede cancelar desde la app | Caso de uso `CancelarPedido` |
+| Al cancelar, se avisa al restaurante | Caso de uso `CancelarPedido` |
+| Un pedido tiene al menos un plato | Entidad `Pedido` |
+| Para hacer un pedido, el restaurante tiene que estar abierto **ahora** | Caso de uso (usa una regla de `Restaurante` y la hora actual) |
+
+### Qué hace un caso de uso
+
+1. Recibe un **modelo de petición** (datos simples, sin nada de HTTP).
+2. Usa **puertos** para traer lo que necesita (el pedido, el restaurante).
+3. Pide a las **entidades** que apliquen sus reglas.
+4. Usa puertos para **guardar** y **avisar**.
+5. Devuelve un **modelo de respuesta**.
+
+Orquesta; no reimplementa las reglas de la entidad.
+
+### Puertos
+
+Cuando el caso de uso necesita algo de afuera, define una **interfaz** con lo justo: `RepositorioDePedidos`, `Notificador`, `Reloj`. Los adaptadores las implementan. Así el caso de uso no sabe si se guarda en PostgreSQL o en memoria.
+
+### Un lugar por caso de uso
+
+Cada caso de uso es su propia clase (o función). Con solo mirar la carpeta, se ve qué hace el sistema. Y cada uno recibe **solo** los puertos que usa.
+
+## En el código
+
+```ts title="aplicacion/cancelar-pedido.ts"
+import { PedidoNoEncontrado, NoEsTuPedido } from '../dominio/errores';
+import type { Notificador, RepositorioDePedidos } from './puertos';
+
+export interface PeticionCancelar { pedidoId: string; clienteId: string; }
+
+export class CancelarPedido {
+  constructor(
+    private readonly pedidos: RepositorioDePedidos,
+    private readonly notificador: Notificador,
+  ) {}
+
+  async ejecutar({ pedidoId, clienteId }: PeticionCancelar): Promise<void> {
+    const pedido = await this.pedidos.buscarPorId(pedidoId);
+    if (!pedido) throw new PedidoNoEncontrado(pedidoId);
+    if (pedido.clienteId !== clienteId) throw new NoEsTuPedido();
+
+    pedido.cancelar();                                  // la regla la aplica la entidad
+    await this.pedidos.guardar(pedido);
+    await this.notificador.avisarRestaurante(pedido.restauranteId, `Pedido ${pedido.id} cancelado`);
+  }
+}
+```
+
+```ts title="aplicacion/puertos.ts"
+export interface RepositorioDePedidos {
+  buscarPorId(id: string): Promise<Pedido | null>;
+  guardar(pedido: Pedido): Promise<void>;
+}
+export interface Notificador {
+  avisarRestaurante(restauranteId: string, mensaje: string): Promise<void>;
+}
+```
+
+<EnElFrontend>
+  En la app, «hacer el pedido» es un caso de uso: toma el carrito, comprueba el mínimo, llama al puerto `ApiDePedidos` y limpia el carrito. Las pantallas de React solo lo invocan.
+</EnElFrontend>
+
+<Ojo>
+  - **Si el caso de uso hace `if (pedido.estado === 'en_cocina')`, la regla se escapó de la entidad.** Pídesela a la entidad.
+  - **Un caso de uso no llama a otro caso de uso** por costumbre; si comparten pasos, quizá falta una regla en la entidad o un servicio del dominio.
+  - **No reciben `Request` ni devuelven `Response`.** Datos simples entran y salen.
+</Ojo>
+
+<Resumen>
+  - Los **casos de uso** contienen las **reglas de la aplicación**.
+  - **Orquestan**: traen entidades por puertos, les piden aplicar reglas, guardan y avisan.
+  - Definen **puertos** con lo que necesitan de afuera.
+  - Cada uno tiene **su propio lugar** y solo las dependencias que usa.
+</Resumen>

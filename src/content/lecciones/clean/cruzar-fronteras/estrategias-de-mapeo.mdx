@@ -1,0 +1,120 @@
+---
+minutos: 8
+resumen: "Cuatro formas de mover datos entre capas: sin mapeo, en dos sentidos, completo y en un sentido. Qué cuesta cada una, qué protege y por qué no hay que elegir una sola para todo el sistema."
+autoria: hombergs-mapeo
+preguntas:
+  - pregunta: ¿Qué es la estrategia «sin mapeo»?
+    opciones:
+      - texto: Usar el mismo modelo en todas las capas, por ejemplo la entidad como respuesta de la API.
+        bien: true
+      - texto: No guardar los datos.
+      - texto: Mapear todo a mano.
+    explica: Es lo más rápido de escribir, pero cualquier cambio en un lado se nota en todos.
+  - pregunta: ¿Qué es el mapeo completo?
+    opciones:
+      - texto: Cada operación tiene sus propios modelos de entrada y salida en cada frontera.
+        bien: true
+      - texto: Copiar la base de datos entera.
+      - texto: Usar un solo modelo para todo.
+    explica: Es lo que más protege y lo que más código pide.
+  - pregunta: ¿Se puede usar una estrategia distinta en cada caso de uso?
+    opciones:
+      - texto: "Sí, y es lo recomendable: más mapeo donde hay más reglas y menos donde casi no las hay."
+        bien: true
+      - texto: No, hay que usar una sola en todo el sistema.
+      - texto: Solo en microservicios.
+    explica: Un listado de solo lectura no necesita la misma protección que hacer un pedido.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Después de la lección anterior, el equipo se entusiasma y crea modelos para todo: `PedidoFila`, `Pedido`, `PeticionVerPedido`, `RespuestaVerPedido`, `PedidoJson`. Cada uno con su función de traducción. Para listar los restaurantes, que no tiene ninguna regla, escriben cuatro mapeos. Alguien pregunta, con razón, si no se están pasando.
+
+## La idea
+
+Tom Hombergs, en *Get Your Hands Dirty on Clean Architecture*, nombró y comparó cuatro formas de mover datos entre capas.
+
+### 1. Sin mapeo
+
+El mismo modelo en todas las capas. La entidad viaja hasta la API y hasta la base.
+
+- **Gana:** cero código de traducción.
+- **Paga:** todo queda atado a todo. Un campo que necesita la base aparece en la API.
+- **Sirve para:** operaciones simples, sin reglas (un CRUD).
+
+### 2. En dos sentidos
+
+Cada capa tiene **su modelo**: la web tiene el suyo, la aplicación el suyo (la entidad) y la base el suyo (la fila). Al cruzar, se traduce. Los casos de uso reciben y devuelven entidades.
+
+- **Gana:** cada capa cambia sin afectar a las otras.
+- **Paga:** dos traducciones por frontera y entidades que viajan hasta el borde.
+
+### 3. Completo
+
+Cada **operación** tiene sus propios modelos de entrada y salida: `PeticionCancelar`, `RespuestaVerPedido`. Es lo que hiciste en la lección anterior.
+
+- **Gana:** la máxima protección; cada caso de uso es explícito sobre lo que recibe y entrega.
+- **Paga:** el código de traducción más grande.
+- **Sirve para:** los casos de uso con reglas importantes, sobre todo en la entrada.
+
+### 4. En un sentido
+
+Todas las capas comparten **una interfaz de solo lectura** (por ejemplo, `PedidoLeido` con sus campos), y cada capa la implementa con su propio modelo. Solo se traduce cuando hace falta comportamiento.
+
+- **Gana:** menos traducciones que el completo.
+- **Paga:** es más difícil de entender y todas las capas dependen de esa interfaz común.
+
+### No hay que elegir una sola
+
+La recomendación de Hombergs es **mezclarlas**: más protección donde hay reglas, menos donde no.
+
+| Caso de uso | Estrategia razonable |
+| --- | --- |
+| Realizar pedido | Completo (petición y respuesta propias) |
+| Cancelar pedido | Completo en la entrada, sin respuesta |
+| Ver pedido | Respuesta propia, entidad adentro |
+| Listar restaurantes | Casi sin mapeo: consulta directa a un modelo de lectura |
+
+## En el código
+
+La traducción de la frontera con la base (en dos sentidos), en un solo lugar:
+
+```ts title="adaptadores/postgres/traducir-pedido.ts"
+export function aPedido(fila: FilaPedidoConLineas): Pedido {
+  return Pedido.reconstruir({
+    id: fila.id,
+    clienteId: fila.clienteId,
+    restauranteId: fila.restauranteId,
+    estado: fila.estado as EstadoDelPedido,
+    lineas: fila.lineas.map((l) => LineaDePedido.reconstruir(l.platoId, l.nombre, Cantidad.de(l.cantidad), Dinero.centavos(l.precioCentavos))),
+  });
+}
+
+export function aFila(pedido: Pedido) {
+  return { id: pedido.id, clienteId: pedido.clienteId, restauranteId: pedido.restauranteId, estado: pedido.estado, totalCentavos: pedido.total.centavos };
+}
+```
+
+`Pedido.reconstruir` es distinto de `Pedido.crear`: rearma un pedido que ya existe (en cualquier estado), sin las validaciones de creación.
+
+<EnElFrontend>
+  En el frontend también se elige: para pantallas de solo lectura, mostrar casi directamente lo que devuelve la API está bien. Para el carrito, con reglas, conviene traducir a la entidad de la app.
+</EnElFrontend>
+
+<Ojo>
+  - **«Sin mapeo» no es un error**, es una decisión. Lo es si la tomas sin darte cuenta en un caso con reglas.
+  - **Las librerías de mapeo automático** ahorran escritura pero esconden la traducción. En TypeScript, una función a mano suele ser más clara.
+  - **Escribe en un ADR** qué estrategia usa cada tipo de caso, para no discutirlo cada vez.
+</Ojo>
+
+<Resumen>
+  - **Sin mapeo:** un modelo para todo; rápido pero acoplado.
+  - **En dos sentidos:** un modelo por capa.
+  - **Completo:** modelos por operación; lo que más protege.
+  - **En un sentido:** una interfaz de lectura compartida.
+  - **Mézclalas** según cuántas reglas tenga cada caso de uso.
+</Resumen>

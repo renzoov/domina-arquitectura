@@ -1,0 +1,114 @@
+---
+minutos: 7
+resumen: "Los adaptadores se prueban contra la herramienta real: el repositorio con un PostgreSQL de verdad, los controladores con Supertest y casos de uso falsos. Qué comprueba cada prueba y cómo mantenerlas rápidas y aisladas."
+preguntas:
+  - pregunta: ¿Contra qué se prueba el repositorio de PostgreSQL?
+    opciones:
+      - texto: Contra un PostgreSQL real (por ejemplo, en Docker), porque lo que se prueba es la traducción y las consultas.
+        bien: true
+      - texto: Contra un fake en memoria.
+      - texto: No se prueba.
+    explica: Simular la base para probar el adaptador de la base no comprobaría nada.
+  - pregunta: Al probar el controlador HTTP, ¿qué casos de uso se usan?
+    opciones:
+      - texto: Casos de uso falsos o con puertos en memoria, porque lo que se prueba es la traducción HTTP.
+        bien: true
+      - texto: Los reales con la base real.
+      - texto: Ninguno.
+    explica: La prueba comprueba códigos, formato y validación. Las reglas ya se probaron en el núcleo.
+  - pregunta: ¿Cómo se evita que las pruebas con base real se pisen entre sí?
+    opciones:
+      - texto: Cada prueba corre en una transacción que se deshace al final, o con datos propios que se limpian.
+        bien: true
+      - texto: Corriéndolas siempre en el mismo orden.
+      - texto: No se puede evitar.
+    explica: Sin aislamiento, aparecen las pruebas intermitentes que viste en N-capas.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El núcleo está probado de punta a punta con *fakes*. Pero un día, en producción, `Mis pedidos` sale vacío: la consulta del adaptador filtraba por `restaurante_id` en vez de `cliente_id`. Ninguna prueba lo detectó, porque ninguna probaba el adaptador de verdad.
+
+## La idea
+
+Los adaptadores son donde el sistema toca el mundo real. Se prueban con **pruebas de integración**: contra la herramienta real o algo muy cercano.
+
+### El repositorio: contra PostgreSQL real
+
+Lo que se prueba es **la consulta y la traducción**. Simular la base no comprobaría nada. Se usa un PostgreSQL real en Docker (el mismo de Docker Compose, con una base aparte para pruebas).
+
+- La **prueba de contrato** de la lección de *fakes*, corrida contra este repositorio.
+- Pruebas propias: que `delCliente` filtra bien, que `guardar` no duplica líneas.
+
+### Aislar las pruebas
+
+Para que no se pisen:
+
+- Cada prueba corre dentro de una **transacción que se deshace** al terminar, o
+- Cada prueba usa **datos con identificadores propios** y se limpia al final.
+
+Con eso, el orden no importa y no aparecen fallos intermitentes.
+
+### Los controladores: Supertest con casos de uso falsos
+
+Lo que se prueba es **la traducción HTTP**: que una petición mal formada da 400, que `NoSePuedeCancelar` da 409, que la respuesta tiene la forma correcta. Las reglas ya se probaron en el núcleo; aquí los casos de uso pueden usar puertos en memoria.
+
+### Los servicios externos
+
+Para la pasarela de pago, el proveedor suele ofrecer un **entorno de pruebas**. Unas pocas pruebas contra él (no en cada cambio, quizá una vez por día) comprueban que el adaptador sigue entendiendo al proveedor.
+
+## En el código
+
+```ts title="adaptadores/postgres/repositorio-de-pedidos.test.ts"
+describe('RepositorioDePedidosPostgres', () => {
+  let tx: Db;
+  beforeEach(async () => { tx = await abrirTransaccionDePrueba(); });
+  afterEach(async () => { await deshacer(tx); });
+
+  contratoRepositorioDePedidos(async () => new RepositorioDePedidosPostgres(tx));
+
+  it('delCliente solo devuelve los del cliente', async () => {
+    const repo = new RepositorioDePedidosPostgres(tx);
+    await repo.guardar(unPedido({ id: 'a', clienteId: 'c-1' }));
+    await repo.guardar(unPedido({ id: 'b', clienteId: 'c-2' }));
+    expect((await repo.delCliente('c-1')).map((p) => p.id)).toEqual(['a']);
+  });
+});
+```
+
+```ts title="adaptadores/http/pedidos.rutas.test.ts"
+const repo = new RepositorioDePedidosEnMemoria([unPedido({ id: 'p-1', estado: 'en_cocina', clienteId: 'c-1' })]);
+const app = crearServidor(rutasDePedidos(casosConPuertosEnMemoria({ pedidos: repo })), usuarioDePrueba('c-1'));
+
+it('responde 409 si no se puede cancelar', async () => {
+  const res = await request(app).delete('/api/pedidos/p-1');
+  expect(res.status).toBe(409);
+  expect(res.body.error).toBe('no_se_puede_cancelar');
+});
+
+it('responde 400 si el pedido viene sin platos', async () => {
+  const res = await request(app).post('/api/pedidos').send({ restauranteId: crypto.randomUUID(), platos: [] });
+  expect(res.status).toBe(400);
+});
+```
+
+<EnElFrontend>
+  En la app, el adaptador `ApiDePedidosHttp` se prueba con un servidor simulado a nivel de red (por ejemplo, con MSW): se comprueba que arma bien las peticiones y traduce bien los errores.
+</EnElFrontend>
+
+<Ojo>
+  - **No pruebes reglas del negocio en las pruebas de integración.** Ya están cubiertas, y aquí son lentas.
+  - **Usa una base aparte para pruebas.** Nunca la de desarrollo.
+  - **Corre las pruebas contra servicios externos reales con poca frecuencia**: son lentas y pueden fallar por causas ajenas.
+</Ojo>
+
+<Resumen>
+  - Los **adaptadores** se prueban con **pruebas de integración**.
+  - El repositorio, contra **PostgreSQL real**, con cada prueba **aislada**.
+  - Los controladores, con **Supertest y casos de uso con puertos en memoria**.
+  - Los servicios externos, contra su entorno de pruebas, con poca frecuencia.
+</Resumen>

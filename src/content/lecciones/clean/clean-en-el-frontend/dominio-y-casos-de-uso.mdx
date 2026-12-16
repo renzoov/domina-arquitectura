@@ -1,0 +1,118 @@
+---
+minutos: 7
+resumen: "Clean en la app del cliente: el carrito como entidad y «hacer el pedido» como caso de uso, en TypeScript puro, sin React ni fetch. Qué reglas viven en el frontend y cuáles se comparten con la API."
+preguntas:
+  - pregunta: ¿Qué significa que el dominio de la app esté en «TypeScript puro»?
+    opciones:
+      - texto: Que no importa React, ni fetch, ni ninguna librería de la interfaz.
+        bien: true
+      - texto: Que no usa tipos.
+      - texto: Que está en un archivo .js.
+    explica: Así se puede probar sin navegador y reutilizar con otra librería de interfaz.
+  - pregunta: ¿Qué regla del carrito tiene sentido en el frontend?
+    opciones:
+      - texto: Que todos los platos sean del mismo restaurante.
+        bien: true
+      - texto: Que el restaurante esté abierto según la hora del servidor.
+      - texto: Que el cupón no se haya usado nunca.
+    explica: Depende solo del carrito. Las otras necesitan datos que solo tiene el servidor.
+  - pregunta: Si la app comprueba el mínimo de compra, ¿la API debe comprobarlo también?
+    opciones:
+      - texto: Sí, el frontend da respuesta inmediata; la API es la que garantiza la regla.
+        bien: true
+      - texto: No, con una vez alcanza.
+      - texto: Solo si el cliente usa la web.
+    explica: Cualquiera puede llamar a la API sin pasar por la app. La regla real vive en el servidor.
+---
+
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En la app en capas de N-capas, el carrito vivía en un *hook* `useCarrito`: guardaba los platos con `useState`, calculaba el total en el render y comprobaba el mínimo dentro del componente del botón. Para probar «no deja pedir si no llega al mínimo» había que renderizar la pantalla. Y la regla de «un solo restaurante por carrito» estaba repetida en dos componentes.
+
+## La idea
+
+Clean en el frontend aplica la misma regla: **el centro no conoce lo de afuera**. Aquí, «afuera» es **React**, el **navegador** y **`fetch`**.
+
+### El dominio de la app
+
+Las entidades y *value objects* que la app necesita:
+
+- **`Carrito`**: agrega y quita platos, calcula el total, sabe si llega al mínimo, impide mezclar restaurantes.
+- **`Dinero`** y **`Cantidad`**: los mismos de la API, compartidos desde un paquete del monorepo.
+
+### Los casos de uso de la app
+
+- **Agregar al carrito**, **quitar del carrito**.
+- **Hacer el pedido**: comprueba el mínimo, llama al puerto `ApiDePedidos`, vacía el carrito.
+- **Seguir el pedido**: consulta el estado cada cierto tiempo.
+
+Usan puertos: `ApiDePedidos` (para hablar con el servidor) y `AlmacenDelCarrito` (para guardarlo en el navegador).
+
+### Qué reglas van en el frontend
+
+| Regla | ¿En la app? | ¿En la API? |
+| --- | --- | --- |
+| Un solo restaurante por carrito | Sí | Sí |
+| Llega al mínimo | Sí (respuesta inmediata) | Sí (la garantía) |
+| El restaurante está abierto | No (la hora del navegador no es confiable) | Sí |
+| El cupón es válido | No | Sí |
+
+La API **siempre** comprueba. La app comprueba lo que puede para **avisar antes**.
+
+### Compartir el dominio
+
+Las reglas que valen igual en los dos lados (`Dinero`, `Cantidad`, el mínimo) pueden vivir en un **paquete compartido** del monorepo. Así no se desincronizan.
+
+## En el código
+
+```ts title="web/src/nucleo/carrito.ts"
+export class Carrito {
+  private constructor(readonly restauranteId: string | null, private readonly items: ReadonlyMap<string, ItemDelCarrito>) {}
+
+  static vacio() { return new Carrito(null, new Map()); }
+
+  agregar(plato: PlatoDelMenu, cantidad: Cantidad): Carrito {
+    if (this.restauranteId && plato.restauranteId !== this.restauranteId) throw new OtroRestaurante();
+    const items = new Map(this.items);
+    items.set(plato.id, { plato, cantidad });
+    return new Carrito(plato.restauranteId, items);
+  }
+
+  get total(): Dinero {
+    return [...this.items.values()].reduce((s, i) => s.sumar(i.plato.precio.por(i.cantidad)), Dinero.cero());
+  }
+
+  llegaAlMinimo(minimo: Dinero) { return !this.total.esMenorQue(minimo); }
+}
+```
+
+```ts title="web/src/nucleo/hacer-pedido.ts"
+export class HacerPedido {
+  constructor(private readonly api: ApiDePedidos, private readonly almacen: AlmacenDelCarrito) {}
+
+  async ejecutar(carrito: Carrito, minimo: Dinero): Promise<{ pedidoId: string }> {
+    if (!carrito.llegaAlMinimo(minimo)) throw new NoLlegaAlMinimo(minimo, carrito.total);
+    const r = await this.api.enviarPedido(carrito);
+    await this.almacen.guardar(Carrito.vacio());
+    return r;
+  }
+}
+```
+
+El carrito es **inmutable**: cada cambio devuelve uno nuevo. Eso encaja muy bien con React, que detecta los cambios comparando referencias.
+
+<Ojo>
+  - **No pongas en el frontend reglas que dependen de datos que solo tiene el servidor.**
+  - **La regla de la app no reemplaza a la de la API.** Solo avisa antes.
+  - **Compartir el dominio tiene costo**: un cambio en el paquete compartido afecta a los dos lados.
+</Ojo>
+
+<Resumen>
+  - En la app, «afuera» es **React, el navegador y `fetch`**.
+  - El **`Carrito`** es una entidad; **«hacer el pedido»** es un caso de uso. Ambos en TypeScript puro.
+  - La app comprueba lo que puede para **avisar antes**; la API siempre garantiza.
+  - Las reglas iguales en ambos lados pueden vivir en un **paquete compartido**.
+</Resumen>

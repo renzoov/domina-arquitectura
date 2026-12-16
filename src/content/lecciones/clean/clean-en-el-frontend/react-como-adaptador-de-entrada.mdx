@@ -1,0 +1,100 @@
+---
+minutos: 6
+resumen: "Los componentes de React como adaptadores de entrada: reciben los eventos del usuario, llaman a los casos de uso y muestran el resultado. Cómo llegan los casos de uso a los componentes sin que estos los creen."
+preguntas:
+  - pregunta: En Clean, ¿qué papel tiene un componente de React?
+    opciones:
+      - texto: "Adaptador de entrada: traduce clics y formularios en llamadas a casos de uso, y muestra el resultado."
+        bien: true
+      - texto: Entidad del dominio.
+      - texto: Puerto de salida.
+    explica: Es el equivalente al controlador de Express, del lado del navegador.
+  - pregunta: ¿Cómo recibe un componente los casos de uso?
+    opciones:
+      - texto: Por contexto o por props, desde el punto de entrada de la app.
+        bien: true
+      - texto: Creándolos con new dentro del componente.
+      - texto: Importando una instancia global.
+    explica: Así, en las pruebas se le pueden pasar casos de uso con puertos falsos.
+  - pregunta: Un componente decide si el botón Pedir se habilita comparando el total con el mínimo. ¿Qué conviene?
+    opciones:
+      - texto: Preguntarle al carrito (llegaAlMinimo) en vez de comparar números en el componente.
+        bien: true
+      - texto: Está bien comparar en el componente.
+      - texto: Comprobarlo en el CSS.
+    explica: La regla vive en la entidad. El componente solo usa la respuesta.
+---
+
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Con el núcleo de la app en TypeScript puro, falta conectarlo con la pantalla. Si cada componente hace `new HacerPedido(new ApiConFetch(), new AlmacenLocal())`, el componente vuelve a conocer `fetch` y `localStorage`, y probarlo exige simularlos.
+
+## La idea
+
+En Clean, **React es un adaptador de entrada**: lo mismo que el controlador de Express, pero en el navegador.
+
+### Qué hace un componente
+
+1. **Recibe eventos** del usuario: clic en «Pedir», cambio de cantidad.
+2. **Llama al caso de uso** correspondiente.
+3. **Muestra el resultado** (o se lo pasa a un presentador; próxima lección).
+
+No decide reglas, no hace `fetch`, no lee `localStorage`.
+
+### Cómo le llegan los casos de uso
+
+El punto de entrada de la app (el *Main* del frontend) crea los adaptadores y los casos de uso, y los entrega a React con un **contexto**:
+
+- `main.tsx` crea todo, como el `main.ts` de la API.
+- Un proveedor de contexto los pone a disposición.
+- Los componentes los toman con un *hook* (`useCasos()`).
+
+En las pruebas, se envuelve el componente con un proveedor que entrega casos de uso con puertos falsos.
+
+## En el código
+
+```tsx title="web/src/main.tsx"
+const api = new ApiDePedidosHttp(import.meta.env.VITE_API_URL);
+const almacen = new AlmacenDelCarritoLocal(window.localStorage);
+const casos = {
+  hacerPedido: new HacerPedido(api, almacen),
+  seguirPedido: new SeguirPedido(api),
+};
+
+createRoot(document.getElementById('app')!).render(
+  <CasosProvider valor={casos}><App /></CasosProvider>,
+);
+```
+
+```tsx title="web/src/pantallas/BotonPedir.tsx"
+export function BotonPedir({ carrito, restaurante }: Props) {
+  const { hacerPedido } = useCasos();
+  const navegar = useNavigate();
+  const llega = carrito.llegaAlMinimo(restaurante.minimo);
+
+  async function pedir() {
+    const { pedidoId } = await hacerPedido.ejecutar(carrito, restaurante.minimo);
+    navegar(`/pedidos/${pedidoId}`);
+  }
+
+  return <button disabled={!llega} onClick={pedir}>Pedir</button>;
+}
+```
+
+El componente no sabe que existe `fetch` ni `localStorage`.
+
+<Ojo>
+  - **No crees casos de uso dentro de los componentes.** Recíbelos.
+  - **Un contexto con todos los casos de uso** está bien para apps chicas; en grandes, conviene uno por funcionalidad.
+  - **Los componentes siguen pudiendo tener estado de interfaz** (un menú abierto, un campo con foco). Eso no es negocio.
+</Ojo>
+
+<Resumen>
+  - **React es un adaptador de entrada**: recibe eventos, llama a casos de uso y muestra resultados.
+  - Los casos de uso se crean en **`main.tsx`** y llegan por **contexto**.
+  - Los componentes **no deciden reglas** ni conocen `fetch` o `localStorage`.
+  - En las pruebas se entregan casos de uso con puertos falsos.
+</Resumen>

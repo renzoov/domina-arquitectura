@@ -1,0 +1,111 @@
+---
+minutos: 6
+resumen: "Los controladores de Express en Clean: funciones delgadas que reciben el caso de uso ya construido, traducen la petición, llaman y responden. Cómo se arman las rutas y por qué el controlador no crea sus dependencias."
+preguntas:
+  - pregunta: ¿Por qué el controlador recibe el caso de uso como parámetro en vez de crearlo?
+    opciones:
+      - texto: Para no conocer cómo se construye (qué repositorio, qué base) y poder probarlo con otro caso de uso.
+        bien: true
+      - texto: Porque Express lo exige.
+      - texto: Para ahorrar memoria.
+    explica: Si el controlador hiciera new CancelarPedido(new RepositorioPostgres(db)), quedaría atado a todo.
+  - pregunta: ¿Cuántas líneas debería tener un controlador típico?
+    opciones:
+      - texto: Pocas, porque solo traduce, llama al caso de uso y responde.
+        bien: true
+      - texto: Muchas, porque tiene las reglas.
+      - texto: No importa.
+    explica: Un controlador largo suele tener reglas que se escaparon del núcleo.
+  - pregunta: ¿Quién atrapa los errores que lanza el caso de uso?
+    opciones:
+      - texto: El manejador de errores de Express, en un solo lugar.
+        bien: true
+      - texto: Cada controlador con su try/catch.
+      - texto: Nadie.
+    explica: Express 5 pasa al manejador los errores de las funciones asíncronas sin código extra.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En N-capas, cada archivo de rutas importaba sus servicios directamente. Para probar una ruta con un servicio falso había que usar `vi.mock`. Y algunas rutas habían crecido: validaban, calculaban, formateaban y atrapaban errores con su propio `try/catch`.
+
+## La idea
+
+En Clean, un controlador de Express es un **adaptador de entrada**. Tiene tres trabajos:
+
+1. **Traducir** la petición a un modelo de petición (validando la forma con Zod).
+2. **Llamar** al caso de uso.
+3. **Responder** (o pasarle el resultado a un presentador).
+
+### Recibe, no crea
+
+El controlador **recibe** el caso de uso ya construido. No sabe si detrás hay PostgreSQL o memoria. Quien construye todo es `main.ts` (última lección de esta sección).
+
+Una forma simple en TypeScript es una **función que recibe el caso de uso y devuelve el manejador** de Express.
+
+### Sin `try/catch`
+
+Express 5 pasa automáticamente al manejador de errores lo que lanza una función asíncrona. Los controladores no necesitan atrapar nada: los errores de negocio y los de validación llegan a `manejarErrores`, que los traduce.
+
+### Las rutas, también recibidas
+
+El archivo de rutas recibe **todos los casos de uso** que necesita y arma el `Router`. Así, la API completa se puede montar en una prueba con casos de uso de mentira.
+
+## En el código
+
+```ts title="adaptadores/http/pedidos.rutas.ts"
+export interface CasosDePedidos {
+  realizar: RealizarPedido;
+  cancelar: CancelarPedido;
+  ver: VerPedido;
+  listar: ListarPedidos;
+}
+
+export function rutasDePedidos(casos: CasosDePedidos): Router {
+  const r = Router();
+
+  r.post('/pedidos', async (req, res) => {
+    const datos = esquemaRealizarPedido.parse(req.body);
+    res.status(201).json(await casos.realizar.ejecutar({ clienteId: req.usuario.id, ...datos }));
+  });
+
+  r.delete('/pedidos/:id', async (req, res) => {
+    await casos.cancelar.ejecutar({ pedidoId: req.params.id, clienteId: req.usuario.id });
+    res.status(204).end();
+  });
+
+  r.get('/pedidos/:id', async (req, res) => {
+    const r2 = await casos.ver.ejecutar({ pedidoId: req.params.id, clienteId: req.usuario.id });
+    res.json(presentarPedido(r2));
+  });
+
+  r.get('/pedidos', async (req, res) => {
+    res.json(await casos.listar.ejecutar({ clienteId: req.usuario.id }));
+  });
+
+  return r;
+}
+```
+
+Cada manejador tiene una o dos líneas. Todo lo interesante pasa en el núcleo.
+
+<EnElFrontend>
+  En React, el equivalente es un componente que recibe sus casos de uso por *props* o contexto en vez de importarlos. Lo verás en la sección 7.
+</EnElFrontend>
+
+<Ojo>
+  - **Si un controlador tiene un `if` sobre el estado del pedido**, la regla se escapó del núcleo.
+  - **No construyas casos de uso dentro de las rutas.** Recíbelos.
+  - **El usuario autenticado (`req.usuario`) se resuelve en un *middleware***, que también es un adaptador.
+</Ojo>
+
+<Resumen>
+  - El controlador es un **adaptador de entrada**: traduce, llama y responde.
+  - **Recibe** los casos de uso ya construidos; no los crea.
+  - Sin `try/catch`: Express 5 pasa los errores al manejador central.
+  - Las rutas completas se pueden montar en pruebas con casos de uso falsos.
+</Resumen>

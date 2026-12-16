@@ -1,0 +1,94 @@
+---
+minutos: 6
+resumen: "Clean y los microservicios responden preguntas distintas: Clean organiza el código dentro de un programa; los microservicios deciden cómo se despliega el sistema. Por qué un microservicio puede (o no) usar Clean por dentro y por qué Clean no te obliga a separar servicios."
+preguntas:
+  - pregunta: ¿Qué relación hay entre Clean y los microservicios?
+    opciones:
+      - texto: Son decisiones distintas; Clean organiza el código y los microservicios deciden el despliegue.
+        bien: true
+      - texto: Clean obliga a usar microservicios.
+      - texto: Los microservicios reemplazan a Clean.
+    explica: Es la diferencia entre arquitectura lógica y física que viste en N-capas.
+  - pregunta: Un microservicio de pagos con muchas reglas. ¿Puede usar Clean por dentro?
+    opciones:
+      - texto: Sí, cada servicio se organiza por dentro como le convenga, y Clean es una buena opción si tiene reglas.
+        bien: true
+      - texto: No, los microservicios no tienen arquitectura interna.
+      - texto: Solo si todos los servicios usan Clean.
+    explica: Cada servicio es un programa. Su organización interna es una decisión propia.
+  - pregunta: Para Martin, ¿un servicio separado es por sí mismo una frontera arquitectónica?
+    opciones:
+      - texto: No, separar en servicios no garantiza desacoplar; dos servicios pueden estar tan acoplados como dos clases.
+        bien: true
+      - texto: Sí, siempre.
+      - texto: Solo si usan colas.
+    explica: Si cambiar uno obliga a cambiar el otro, la red solo agregó latencia.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+En una reunión, alguien propone: «Si vamos a hacer Clean, separemos cada círculo en un servicio: uno para el dominio, otro para los casos de uso, otro para la API». Otra persona responde: «¿Para qué Clean si vamos a tener microservicios? Cada servicio ya es chico». Las dos confunden dos decisiones distintas.
+
+## La idea
+
+En N-capas viste la diferencia entre **arquitectura lógica** (cómo se organiza el código) y **física** (cómo se despliega). Clean y los microservicios están en lados distintos:
+
+| | Clean | Microservicios |
+| --- | --- | --- |
+| Responde | ¿Cómo se organizan las dependencias del código? | ¿En cuántos programas se despliega el sistema? |
+| Tipo de decisión | Lógica | Física |
+| Fronteras | Interfaces dentro del programa | Red entre procesos |
+
+### Clean no obliga a separar
+
+Clean funciona perfectamente en **un solo programa** (un monolito). Todo el sistema de pedidos de este tema es un solo proceso. Separar cada círculo en un servicio sería absurdo: convertiría llamadas a funciones en llamadas por red, sin ningún beneficio.
+
+### Un microservicio puede usar Clean por dentro
+
+Cada servicio es un programa, y se organiza por dentro como le convenga:
+
+- Un servicio de **pagos** con muchas reglas: Clean por dentro tiene sentido.
+- Un servicio de **notificaciones** que solo reenvía mensajes: probablemente no.
+
+### Un servicio no es automáticamente una buena frontera
+
+Martin advierte que separar en servicios **no garantiza** desacoplar. Si para cambiar el formato de un pedido hay que cambiar y desplegar a la vez el servicio de pedidos, el de pagos y el de notificaciones, están tan acoplados como tres clases, con la red en el medio. La buena frontera depende de **qué conoce cada parte de la otra**, no de cuántos procesos hay.
+
+### Lo que viene
+
+Los temas de **Escalabilidad** y **Microservicios** tratan la decisión física: cuándo conviene separar, cómo, y cuánto cuesta. Llegarás con un núcleo bien organizado, que es el mejor punto de partida para separar algo si algún día hace falta.
+
+## En el código
+
+Un monolito con Clean, que más adelante podría separar un módulo:
+
+```text title="Un programa, varios núcleos con fronteras claras"
+api/src/
+  pedidos/        dominio/  aplicacion/  adaptadores/
+  pagos/          dominio/  aplicacion/  adaptadores/
+  notificaciones/ (simple, sin núcleo)
+  main.ts
+```
+
+Si algún día `pagos` necesita escalar aparte, ya tiene su propio núcleo y sus puertos. Separarlo es cambiar un adaptador (de llamada a función a llamada HTTP), no reorganizar todo.
+
+<EnElFrontend>
+  En el frontend existe la idea equivalente, los *micro-frontends*: varias apps desplegadas por separado que forman una sola interfaz. También es una decisión física, distinta de cómo se organiza cada app por dentro.
+</EnElFrontend>
+
+<Ojo>
+  - **No separes en servicios para «hacer Clean».** Son decisiones distintas.
+  - **Un monolito bien organizado es mejor punto de partida** que microservicios mal separados.
+  - **Cada servicio elige su organización interna.** No todos necesitan Clean.
+</Ojo>
+
+<Resumen>
+  - Clean (lógica) y microservicios (física) responden **preguntas distintas**.
+  - Clean funciona en **un solo programa**; no obliga a separar.
+  - Un microservicio **puede usar Clean por dentro** si tiene reglas.
+  - Un servicio separado **no garantiza** una buena frontera.
+</Resumen>

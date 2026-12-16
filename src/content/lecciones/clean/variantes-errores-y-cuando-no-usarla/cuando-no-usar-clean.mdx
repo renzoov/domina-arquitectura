@@ -1,0 +1,117 @@
+---
+minutos: 7
+resumen: "El contraejemplo: un CRUD de tareas hecho con Clean y sin Clean, lado a lado. Cuándo Clean cuesta más de lo que protege, cuándo empieza a compensar y cómo decidir con señales concretas."
+preguntas:
+  - pregunta: En un CRUD de tareas sin reglas, ¿qué aporta Clean?
+    opciones:
+      - texto: Casi nada; agrega archivos y traducciones sin reglas que proteger.
+        bien: true
+      - texto: Mucha seguridad.
+      - texto: Mejor rendimiento.
+    explica: Clean protege reglas del negocio. Sin reglas, su costo no tiene contrapartida.
+  - pregunta: ¿Qué señal indica que Clean empieza a compensar?
+    opciones:
+      - texto: Aparecen reglas que crecen y que el equipo necesita probar seguido.
+        bien: true
+      - texto: El proyecto tiene más de cien archivos.
+      - texto: El equipo usa TypeScript.
+    explica: Cuantas más reglas y más cambios del negocio, más vale tenerlas protegidas.
+  - pregunta: Un prototipo para validar una idea en dos semanas. ¿Clean?
+    opciones:
+      - texto: Probablemente no; la prioridad es aprender rápido, y quizá el código se tire.
+        bien: true
+      - texto: Sí, siempre.
+      - texto: Sí, pero solo con cuatro círculos.
+    explica: Si la idea funciona, se puede reorganizar después, cuando se sepa qué reglas hay.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Después de todo un tema sobre Clean, la tentación es usarlo en todo. Pero hay sistemas donde Clean es puro costo. Para verlo, nada mejor que un ejemplo extremo: una lista de tareas.
+
+## La idea
+
+### El CRUD de tareas, lado a lado
+
+Una lista de tareas: crear, listar, marcar como hecha, borrar. Sin reglas, salvo «el título no puede estar vacío».
+
+```text title="Sin Clean (4 archivos)"
+tareas/
+  rutas.ts         las cuatro rutas, con validación de Zod
+  repositorio.ts   las cuatro consultas con Drizzle
+  esquema.ts       la tabla
+  rutas.test.ts    pruebas de integración con Supertest
+```
+
+```text title="Con Clean (15 archivos)"
+dominio/
+  tarea.ts  titulo.ts  errores.ts
+aplicacion/
+  puertos.ts
+  crear-tarea.ts  listar-tareas.ts  completar-tarea.ts  borrar-tarea.ts
+adaptadores/
+  http/      tareas.controlador.ts  presentar-tarea.ts
+  postgres/  esquema.ts  repositorio-de-tareas.ts  traducir-tarea.ts
+main.ts
+pruebas/…
+```
+
+Las dos funcionan igual. La segunda tiene casi **cuatro veces más archivos**, y cada caso de uso solo pasa datos al repositorio (sumidero). No hay reglas que proteger.
+
+### Cuándo no usar Clean
+
+- **CRUD sin reglas:** guardar y mostrar datos.
+- **Prototipos** para validar una idea, que quizá se tiren.
+- **Scripts y herramientas internas** de vida corta.
+- **Equipos que no conocen Clean** y tienen un plazo corto: la curva de aprendizaje también es un costo.
+
+### Cuándo empieza a compensar
+
+- Aparecen **reglas** que crecen y cambian.
+- El equipo necesita **probarlas seguido** y rápido.
+- El sistema va a **durar años** y las librerías van a cambiar.
+- Varias **entradas** (web, app, colas) usan las mismas reglas.
+
+### No es todo o nada
+
+El sistema de pedidos puede tener **el núcleo de Pedidos en Clean** y **las categorías del menú como CRUD simple**, en el mismo proyecto. Lo viste en «Atajos conscientes».
+
+## En el código
+
+La lista de tareas sin Clean, completa:
+
+```ts title="tareas/rutas.ts"
+const esquema = z.object({ titulo: z.string().trim().min(1) });
+
+export function rutasDeTareas(repo: ReturnType<typeof repositorioDeTareas>) {
+  const r = Router();
+  r.get('/tareas', async (_q, res) => res.json(await repo.listar()));
+  r.post('/tareas', async (req, res) => res.status(201).json(await repo.crear(esquema.parse(req.body).titulo)));
+  r.patch('/tareas/:id/hecha', async (req, res) => res.json(await repo.completar(req.params.id)));
+  r.delete('/tareas/:id', async (req, res) => { await repo.borrar(req.params.id); res.status(204).end(); });
+  return r;
+}
+```
+
+Fíjate en que sigue recibiendo el repositorio desde afuera (fácil de probar), pero sin capas que no aportan.
+
+<EnElFrontend>
+  En el frontend, una app de tareas con React y un módulo de API es más que suficiente. Un núcleo con entidades y casos de uso no aportaría nada hasta que aparezcan reglas.
+</EnElFrontend>
+
+<Ojo>
+  - **Clean no es «la forma profesional» de programar.** Es una herramienta para cierto tipo de problema.
+  - **Empezar simple no impide crecer**: si aparecen reglas, se puede mover hacia Clean (próxima lección).
+  - **Decide por las reglas, no por el tamaño.** Un sistema grande sin reglas sigue sin necesitar Clean.
+</Ojo>
+
+<Resumen>
+  - En un **CRUD sin reglas**, Clean cuadruplica los archivos sin proteger nada.
+  - No conviene en CRUD simples, prototipos, herramientas cortas o equipos sin tiempo para aprenderlo.
+  - Compensa cuando hay **reglas que crecen**, que se prueban seguido y que duran años.
+  - **No es todo o nada**: cada parte del sistema puede elegir.
+</Resumen>

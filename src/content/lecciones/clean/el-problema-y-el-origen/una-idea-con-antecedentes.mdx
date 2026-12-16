@@ -1,0 +1,100 @@
+---
+minutos: 7
+resumen: "Clean no nació sola: junta ideas de Jacobson (1992), Hexagonal (2005), Onion (2008) y DCI (2009). Qué aportó cada una y qué tienen en común."
+autoria: jacobson-ecb
+preguntas:
+  - pregunta: ¿Qué tomó Clean del trabajo de Ivar Jacobson?
+    opciones:
+      - texto: La organización alrededor de casos de uso, con entidades y objetos de control.
+        bien: true
+      - texto: Los puertos y adaptadores.
+      - texto: Los anillos concéntricos.
+    explica: Jacobson separó entidades, controles (los casos de uso) y fronteras. Clean conserva esa separación.
+  - pregunta: ¿Qué idea comparten Hexagonal, Onion y Clean?
+    opciones:
+      - texto: El negocio en el centro, sin depender de la base de datos ni de la interfaz.
+        bien: true
+      - texto: Que todo debe ser un microservicio.
+      - texto: Que la base de datos está en el centro.
+    explica: Las tres ponen las reglas del negocio en el medio y hacen que lo técnico dependa de ellas.
+  - pregunta: ¿Qué aportó Robert C. Martin al juntar estas ideas?
+    opciones:
+      - texto: Una regla única y fácil de enunciar, la regla de dependencias, y un diagrama que la muestra.
+        bien: true
+      - texto: El concepto de base de datos relacional.
+      - texto: Los microservicios.
+    explica: Martin reconoce que las ideas ya existían. Lo que aportó fue unificarlas bajo una regla y popularizarlas.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Se suele hablar de Clean Architecture como si fuera un invento de 2012. Eso trae una confusión: cuando aparecen Hexagonal u Onion, parecen competidoras, y la gente pregunta «¿cuál es mejor?». En realidad, son **parientes**: comparten la idea central y Clean se apoya en ellas a propósito.
+
+## La idea
+
+Robert C. Martin lo dice en el propio artículo de 2012: Clean es un intento de **juntar** varias arquitecturas que ya existían. Estas son las principales.
+
+### Ivar Jacobson (1992): casos de uso y entidades
+
+En su método de desarrollo orientado a objetos (OOSE), Jacobson organizó los sistemas alrededor de los **casos de uso**, y separó tres tipos de objetos:
+
+- **Entidades:** los datos y las reglas del negocio que duran.
+- **Controles:** la lógica de cada caso de uso.
+- **Fronteras:** lo que habla con el exterior (pantallas, otros sistemas).
+
+Las entidades y los casos de uso de Clean vienen directamente de aquí.
+
+### Hexagonal (Alistair Cockburn, 2005): puertos y adaptadores
+
+La aplicación en el centro; todo lo de afuera (la web, la base, las pruebas) se conecta por **puertos**, mediante **adaptadores** intercambiables. Clean toma la idea de los adaptadores y las fronteras con interfaces. Lo verás a fondo en [el tema de Hexagonal](/hexagonal).
+
+### Onion (Jeffrey Palermo, 2008): anillos
+
+El dominio en el medio, rodeado de **anillos**, con todas las dependencias apuntando hacia adentro. El dibujo de círculos de Clean se parece mucho. Lo verás en [el tema de Onion](/onion).
+
+### DCI (Trygve Reenskaug y James Coplien, 2009)
+
+*Data, Context and Interaction* separa **qué es** el sistema (los datos) de **qué hace** (las interacciones de cada caso de uso). Comparte con Clean la idea de que los casos de uso merecen su propio lugar.
+
+### Lo que comparten
+
+Todas dicen lo mismo con distintos dibujos:
+
+> El negocio en el centro. Lo técnico (web, base de datos, *frameworks*) afuera, dependiendo del negocio.
+
+### Lo que agregó Martin
+
+Una **regla única**, muy fácil de enunciar (la regla de dependencias, en la próxima lección), un **diagrama** que se volvió famoso y nombres para cada parte. Y mucha difusión: por eso hoy es la más conocida de las tres.
+
+## En el código
+
+Las mismas ideas, con los nombres de cada autor, aplicadas a «cancelar un pedido»:
+
+| Pieza | Jacobson | Hexagonal | Clean |
+| --- | --- | --- | --- |
+| La regla «no se cancela en cocina» | Entidad | Dentro de la aplicación | Entidad |
+| `cancelarPedido` | Control | Dentro de la aplicación | Caso de uso |
+| La interfaz para guardar | — | Puerto | Puerto / *gateway* |
+| El repositorio con Drizzle | — | Adaptador | Adaptador (*gateway*) |
+| El *endpoint* de Express | Frontera | Adaptador | Controlador |
+
+<EnElFrontend>
+  Trygve Reenskaug, coautor de DCI, es también quien inventó MVC en los años 70, el patrón que dio origen a casi todas las arquitecturas de interfaz. Lo verás en el ramal opcional de arquitectura frontend.
+</EnElFrontend>
+
+<Ojo>
+  - **No son rivales.** Elegir entre Clean, Hexagonal y Onion es más una cuestión de vocabulario y énfasis que de fondo.
+  - **Clean no es solo el diagrama de círculos.** Lo importante es la regla que el diagrama muestra.
+  - **Jacobson es el antecedente menos conocido** y el que más explica de dónde salen los casos de uso.
+</Ojo>
+
+<Resumen>
+  - Clean **junta** ideas anteriores: Jacobson (1992), Hexagonal (2005), Onion (2008) y DCI (2009).
+  - De Jacobson vienen las **entidades** y los **casos de uso**; de Hexagonal, los **adaptadores**; de Onion, los **anillos**.
+  - Todas ponen **el negocio en el centro** y lo técnico afuera.
+  - Martin aportó una **regla única** y un diagrama que la hizo famosa.
+</Resumen>

@@ -1,0 +1,99 @@
+---
+minutos: 5
+resumen: "Los cuatro círculos del diagrama son un ejemplo, no una ley. Se pueden tener más o menos; lo único que no se negocia es la regla de dependencias. Cuántos usa el sistema de pedidos y por qué."
+preguntas:
+  - pregunta: ¿Hay que tener exactamente cuatro círculos para seguir Clean?
+    opciones:
+      - texto: No, se pueden tener más o menos; lo obligatorio es que las dependencias apunten hacia adentro.
+        bien: true
+      - texto: Sí, siempre cuatro.
+      - texto: Sí, y con esos nombres exactos.
+    explica: "Martin lo dice en el artículo: el diagrama es esquemático. La regla es lo que importa."
+  - pregunta: Un sistema chico junta entidades y casos de uso en una sola carpeta llamada nucleo/. ¿Rompe Clean?
+    opciones:
+      - texto: No, mientras nucleo/ no dependa de los adaptadores ni de los frameworks.
+        bien: true
+      - texto: Sí, porque faltan círculos.
+      - texto: Sí, porque las entidades deben estar solas.
+    explica: Menos círculos es válido si la dirección se mantiene.
+  - pregunta: ¿Cuándo tendría sentido agregar un círculo más?
+    opciones:
+      - texto: Cuando hay reglas compartidas por varias aplicaciones de la empresa y otras propias de cada una.
+        bien: true
+      - texto: Siempre, cuantos más mejor.
+      - texto: Cuando el equipo crece.
+    explica: Un círculo de reglas de toda la empresa, más adentro que las de cada aplicación, es un caso clásico.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Un equipo adopta Clean y crea, para un servicio de tres *endpoints*, cuatro carpetas por círculo con subcarpetas: `entities/`, `use-cases/`, `interface-adapters/controllers/`, `interface-adapters/presenters/`, `interface-adapters/gateways/`, `frameworks/`. Para agregar un campo hay que tocar siete archivos. Cuando alguien propone simplificar, la respuesta es: «así es Clean».
+
+## La idea
+
+No es así. En el mismo artículo de 2012, Martin aclara que los círculos son **esquemáticos**: puede haber **más de cuatro**, o menos. Lo único que no se negocia es **la regla de dependencias**: el código siempre apunta hacia adentro y cada círculo es de más alto nivel que el que lo rodea.
+
+### Menos círculos
+
+En sistemas chicos, se pueden juntar:
+
+- **Entidades y casos de uso** en un solo núcleo, si hay pocas reglas.
+- **Adaptadores y *frameworks*** en una sola carpeta, si los adaptadores son delgados.
+
+Lo esencial es tener al menos **dos lados**: el núcleo (que no conoce a nadie) y lo de afuera (que depende del núcleo).
+
+### Más círculos
+
+En sistemas grandes, puede haber más:
+
+- Un círculo de **reglas de toda la empresa** (por ejemplo, cómo se calcula un impuesto), más adentro que las reglas de cada aplicación.
+- Un círculo de **servicios del dominio** entre las entidades y los casos de uso.
+
+### En el sistema de pedidos
+
+Usaremos **tres carpetas**, que corresponden a los cuatro círculos juntando los dos de afuera:
+
+| Carpeta | Círculos |
+| --- | --- |
+| `dominio/` | Entidades |
+| `aplicacion/` | Casos de uso y puertos |
+| `adaptadores/` | Adaptadores de interfaz y *frameworks* |
+
+Más el archivo `main.ts`, que conecta todo (sección 6).
+
+## En el código
+
+La regla, escrita para tres carpetas en vez de cuatro, sigue siendo la misma idea:
+
+```text title="Dirección de las dependencias"
+adaptadores/  ──▶  aplicacion/  ──▶  dominio/
+   (afuera)                          (centro)
+```
+
+Y para un servicio pequeño de solo lectura, dos lados alcanzan:
+
+```text title="Un servicio chico"
+nucleo/        reglas y casos de uso, sin dependencias externas
+adaptadores/   http y postgres
+```
+
+<EnElFrontend>
+  En el frontend, la app del cliente probablemente use dos lados: un núcleo (carrito, casos de uso y puertos) y los adaptadores (React y el cliente de la API). Cuatro círculos ahí suele ser demasiado.
+</EnElFrontend>
+
+<Ojo>
+  - **No copies el diagrama como estructura de carpetas** sin pensar.
+  - **Juntar círculos no es saltarse la regla.** Lo que no se puede es que el centro mire hacia afuera.
+  - **Agregar círculos tiene costo**: cada frontera es una traducción más.
+</Ojo>
+
+<Resumen>
+  - Los cuatro círculos son **un ejemplo**, no una obligación.
+  - Puede haber **menos** (sistemas chicos) o **más** (reglas de toda la empresa).
+  - Lo único obligatorio es **la regla de dependencias**.
+  - El sistema de pedidos usa tres carpetas: `dominio/`, `aplicacion/` y `adaptadores/`.
+</Resumen>

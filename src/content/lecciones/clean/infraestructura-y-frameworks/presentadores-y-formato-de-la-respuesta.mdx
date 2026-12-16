@@ -1,0 +1,100 @@
+---
+minutos: 6
+resumen: "Dónde se decide el formato de la respuesta de la API: nombres de campos, fechas, montos y versiones. Por qué conviene un presentador aunque sea una función de pocas líneas, y cómo permite cambiar el contrato sin tocar el núcleo."
+preguntas:
+  - pregunta: La app pide que las fechas lleguen en formato ISO y los montos también como texto formateado. ¿Qué se toca?
+    opciones:
+      - texto: Solo el presentador.
+        bien: true
+      - texto: La entidad Pedido.
+      - texto: El caso de uso y la base de datos.
+    explica: Es una decisión del formato de salida. El núcleo sigue entregando los mismos datos.
+  - pregunta: ¿Qué ventaja da el presentador al mantener dos versiones de la API?
+    opciones:
+      - texto: Cada versión tiene su presentador y ambas usan el mismo caso de uso.
+        bien: true
+      - texto: Ninguna.
+      - texto: Permite borrar el caso de uso.
+    explica: Las versiones son una cuestión del borde. El núcleo no tiene por qué enterarse.
+  - pregunta: ¿Qué no debería hacer un presentador?
+    opciones:
+      - texto: Decidir reglas del negocio, como si un pedido se puede cancelar.
+        bien: true
+      - texto: Formatear montos.
+      - texto: Renombrar campos.
+    explica: El presentador muestra lo que el núcleo decidió; no decide reglas.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La app móvil nueva necesita los montos como texto ya formateado y las fechas en ISO; la app web, que ya existe, espera centavos y fechas como las manda ahora. Si el formato estuviera en el caso de uso, habría que elegir uno o llenarlo de `if (cliente === 'movil')`.
+
+## La idea
+
+El **formato de la respuesta** es una decisión del borde: depende de quién consume la API, no del negocio. Va en un **presentador**.
+
+### Qué decide el presentador
+
+- **Nombres de campos:** `totalCentavos` o `total`.
+- **Formatos:** fechas en ISO, montos como número o como texto.
+- **Qué se incluye:** quizá la app móvil no necesita las líneas en la lista.
+- **Versiones:** `/v1` y `/v2` pueden tener presentadores distintos.
+
+### Aunque sea pequeño
+
+Para una API simple, el presentador puede ser una función de cinco líneas. Vale la pena igual: deja un **lugar claro** para estas decisiones y una **frontera** entre el modelo de respuesta del caso de uso y el JSON público.
+
+### El contrato público
+
+El JSON de la API es un **contrato** con la app. Cambiarlo puede romperla. Tener el formato en un solo lugar permite cambiar el núcleo (renombrar un campo de la respuesta, por ejemplo) sin cambiar el contrato, y viceversa.
+
+## En el código
+
+Dos presentadores para el mismo caso de uso:
+
+```ts title="adaptadores/http/v1/presentar-pedido.ts"
+export const presentarPedidoV1 = (r: RespuestaVerPedido) => ({
+  id: r.id,
+  estado: r.estado,
+  totalCentavos: r.totalCentavos,
+  lineas: r.lineas,
+  sePuedeCancelar: r.sePuedeCancelar,
+});
+```
+
+```ts title="adaptadores/http/v2/presentar-pedido.ts"
+export const presentarPedidoV2 = (r: RespuestaVerPedido) => ({
+  id: r.id,
+  estado: { codigo: r.estado, texto: MENSAJES[r.estado] },
+  total: { centavos: r.totalCentavos, texto: formatearSoles(r.totalCentavos) },
+  acciones: r.sePuedeCancelar ? ['cancelar'] : [],
+});
+```
+
+```ts title="adaptadores/http/pedidos.rutas.ts"
+v1.get('/pedidos/:id', async (req, res) => res.json(presentarPedidoV1(await casos.ver.ejecutar(peticion(req)))));
+v2.get('/pedidos/:id', async (req, res) => res.json(presentarPedidoV2(await casos.ver.ejecutar(peticion(req)))));
+```
+
+El caso de uso `VerPedido` es el mismo para las dos versiones.
+
+<EnElFrontend>
+  En la app, el presentador del lado del cliente traduce la respuesta de la API al modelo de vista de cada pantalla. Si la API cambia de versión, solo cambia el adaptador de la API.
+</EnElFrontend>
+
+<Ojo>
+  - **No devuelvas el modelo de respuesta del caso de uso directamente como JSON público** si esperas que cambie; un presentador mínimo protege el contrato.
+  - **Formatear en el servidor o en el cliente es una decisión.** Ambos son válidos; elige uno y sé consistente.
+  - **Las reglas no van en el presentador**, ni siquiera las pequeñas.
+</Ojo>
+
+<Resumen>
+  - El **formato de la respuesta** se decide en el presentador, en el borde.
+  - Nombres, formatos, campos incluidos y versiones son decisiones del presentador.
+  - Protege el **contrato público** de la API de los cambios del núcleo.
+  - Varias versiones o clientes pueden compartir el mismo caso de uso.
+</Resumen>

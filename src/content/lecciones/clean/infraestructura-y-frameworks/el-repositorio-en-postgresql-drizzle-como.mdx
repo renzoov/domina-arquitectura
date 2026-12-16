@@ -1,0 +1,102 @@
+---
+minutos: 7
+resumen: "El repositorio de pedidos con Drizzle como adaptador: implementa el puerto, traduce filas a entidades y entidades a filas, y guarda el pedido con sus líneas. Todo lo que sabe de SQL queda aquí."
+preguntas:
+  - pregunta: ¿Qué hace el repositorio de PostgreSQL además de consultar?
+    opciones:
+      - texto: Traduce entre filas y entidades, en los dos sentidos.
+        bien: true
+      - texto: Aplica las reglas del pedido.
+      - texto: Formatea la respuesta HTTP.
+    explica: Es la frontera con la base. El núcleo nunca ve una fila.
+  - pregunta: Al guardar un pedido nuevo con sus líneas, ¿qué conviene?
+    opciones:
+      - texto: Guardar el pedido y sus líneas en una sola transacción, dentro del repositorio.
+        bien: true
+      - texto: Que el caso de uso guarde cada línea por separado.
+      - texto: Guardar solo el pedido.
+    explica: El pedido y sus líneas son una unidad. El repositorio guarda la entidad completa.
+  - pregunta: ¿Dónde vive el esquema de Drizzle (pgTable)?
+    opciones:
+      - texto: En el adaptador de PostgreSQL.
+        bien: true
+      - texto: En el dominio.
+      - texto: En los casos de uso.
+    explica: Es un detalle de la base. Si el dominio lo importara, volvería el problema de N-capas.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Ya tienes el núcleo funcionando con repositorios en memoria. Ahora hay que guardar de verdad. Lo que no puede pasar es que la entidad `Pedido` empiece a conocer Drizzle, ni que el caso de uso guarde las líneas una por una.
+
+## La idea
+
+El repositorio con Drizzle es un **adaptador de salida**: implementa el puerto `RepositorioDePedidos`.
+
+### Sus trabajos
+
+1. **Consultar** con Drizzle (o SQL directo).
+2. **Traducir** las filas a entidades con `Pedido.reconstruir` (y `Dinero`, `Cantidad`).
+3. **Traducir** las entidades a filas al guardar.
+4. **Guardar la entidad completa**: el pedido y sus líneas, juntos.
+
+### La entidad completa
+
+El caso de uso pide `guardar(pedido)`. El repositorio decide **cómo**: insertar el pedido y sus líneas si es nuevo, o actualizar el estado si ya existía. Lo hace en una **transacción** propia, porque el pedido y sus líneas son una unidad. Esa unidad tiene nombre en DDD (agregado), y la verás en ese tema.
+
+### Todo el SQL aquí
+
+El esquema (`pgTable`), las consultas, los `join`, los nombres de columnas: todo queda en `adaptadores/postgres/`. Si mañana cambias de Drizzle a otro ORM, esta carpeta es lo único que se reescribe.
+
+## En el código
+
+```ts title="adaptadores/postgres/repositorio-de-pedidos.ts"
+export class RepositorioDePedidosPostgres implements RepositorioDePedidos {
+  constructor(private readonly db: Db) {}
+
+  async buscarPorId(id: string): Promise<Pedido | null> {
+    const fila = await this.db.query.pedidos.findFirst({
+      where: eq(pedidos.id, id),
+      with: { lineas: true },
+    });
+    return fila ? aPedido(fila) : null;
+  }
+
+  async delCliente(clienteId: string): Promise<Pedido[]> {
+    const filas = await this.db.query.pedidos.findMany({ where: eq(pedidos.clienteId, clienteId), with: { lineas: true } });
+    return filas.map(aPedido);
+  }
+
+  async guardar(pedido: Pedido): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.insert(pedidos).values(aFila(pedido))
+        .onConflictDoUpdate({ target: pedidos.id, set: { estado: pedido.estado } });
+      const existentes = await tx.select({ id: lineas.id }).from(lineas).where(eq(lineas.pedidoId, pedido.id)).limit(1);
+      if (existentes.length === 0) await tx.insert(lineas).values(aFilasDeLineas(pedido));
+    });
+  }
+}
+```
+
+Las líneas de un pedido no cambian después de crearlo (es una regla de la entidad: no expone cómo modificarlas), así que el repositorio solo las inserta la primera vez.
+
+<EnElFrontend>
+  En la app, el equivalente es el adaptador que guarda el carrito en `localStorage`: implementa un puerto `AlmacenDelCarrito` y traduce la entidad a JSON y de vuelta.
+</EnElFrontend>
+
+<Ojo>
+  - **No devuelvas filas desde el repositorio.** Siempre entidades.
+  - **No expongas `db` ni `tx` en el puerto.** La transacción de un repositorio es un detalle suyo.
+  - **Prueba este adaptador con PostgreSQL real** (sección 8). Es el lugar donde una consulta mal escrita se nota.
+</Ojo>
+
+<Resumen>
+  - El repositorio con Drizzle es un **adaptador de salida** que implementa el puerto.
+  - **Traduce** filas a entidades y entidades a filas.
+  - **Guarda la entidad completa** (pedido y líneas) en una transacción propia.
+  - Todo el SQL y el esquema viven en `adaptadores/postgres/`.
+</Resumen>

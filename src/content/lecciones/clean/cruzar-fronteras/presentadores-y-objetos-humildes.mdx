@@ -1,0 +1,110 @@
+---
+minutos: 7
+resumen: "El patrón del objeto humilde separa lo difícil de probar (la pantalla, HTTP) de lo fácil (decidir qué mostrar). El presentador prepara un modelo de vista con todo decidido, y la vista solo lo pinta."
+autoria: meszaros-humble
+preguntas:
+  - pregunta: ¿Qué es un objeto humilde?
+    opciones:
+      - texto: La parte difícil de probar, dejada tan simple que casi no necesita pruebas.
+        bien: true
+      - texto: Un objeto sin métodos.
+      - texto: Un objeto que no usa memoria.
+    explica: Toda la lógica se saca a otro objeto, fácil de probar. Lo que queda solo pinta o envía.
+  - pregunta: ¿Qué hace el presentador en Clean?
+    opciones:
+      - texto: Convierte la respuesta del caso de uso en un modelo de vista con todo listo para mostrar.
+        bien: true
+      - texto: Aplica las reglas del negocio.
+      - texto: Guarda en la base.
+    explica: Formatea el dinero, traduce estados a textos, decide qué botones aparecen. La vista no decide nada.
+  - pregunta: El estado del pedido se traduce a «Tu pedido está en cocina». ¿Dónde va esa traducción?
+    opciones:
+      - texto: En el presentador.
+        bien: true
+      - texto: En la entidad Pedido.
+      - texto: En la base de datos.
+    explica: Es una decisión de presentación. La entidad no sabe cómo se muestra.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La pantalla de seguimiento del pedido tiene lógica escondida: si el estado es `en_cocina` muestra «Tu pedido está en cocina», si faltan menos de 5 minutos lo pone en verde, el botón de cancelar aparece solo si el estado es `pendiente`, el total se formatea con el símbolo y dos decimales. Probar todo eso exige renderizar la pantalla en un navegador simulado. Las pruebas son lentas y nadie las escribe.
+
+## La idea
+
+Gerard Meszaros describió el patrón del **objeto humilde** (*Humble Object*), a partir de ideas de Michael Feathers:
+
+> Cuando algo es difícil de probar (una pantalla, una conexión, un temporizador), sácale toda la lógica a otro objeto fácil de probar, y deja lo difícil **tan simple** que casi no haga falta probarlo.
+
+Clean lo usa en la frontera con la interfaz.
+
+### Presentador y vista
+
+- **Presentador** (fácil de probar): recibe la respuesta del caso de uso y arma un **modelo de vista** con **todo decidido**: textos, formatos, colores, qué botones mostrar.
+- **Vista** (humilde): toma el modelo de vista y lo **pinta**. Sin `if` de negocio, sin formatos.
+
+### Qué decide el presentador
+
+| Dato de la respuesta | En el modelo de vista |
+| --- | --- |
+| `estado: 'en_cocina'` | `mensaje: 'Tu pedido está en cocina'` |
+| `totalCentavos: 4590` | `total: 'S/ 45,90'` |
+| `sePuedeCancelar: true` | `mostrarCancelar: true` |
+| `minutosRestantes: 4` | `urgencia: 'pronto'` |
+
+La vista no sabe qué es `en_cocina` ni cómo se formatea el dinero.
+
+### En la API también
+
+En el *backend*, la «vista» es la respuesta HTTP. El presentador decide el formato del JSON y el código de estado; el controlador solo lo envía. Para una API simple, el presentador puede ser una función dentro del controlador.
+
+## En el código
+
+```ts title="adaptadores/http/presentar-pedido.ts"
+const MENSAJES: Record<EstadoDelPedido, string> = {
+  pendiente: 'Esperando que el restaurante lo acepte',
+  en_cocina: 'Tu pedido está en cocina',
+  en_camino: 'Tu pedido va en camino',
+  entregado: 'Entregado',
+  cancelado: 'Cancelado',
+};
+
+export function presentarPedido(r: RespuestaVerPedido) {
+  return {
+    id: r.id,
+    mensaje: MENSAJES[r.estado],
+    total: formatearSoles(r.totalCentavos),
+    lineas: r.lineas.map((l) => `${l.cantidad} × ${l.plato}`),
+    mostrarCancelar: r.sePuedeCancelar,
+  };
+}
+```
+
+```ts title="La prueba, sin servidor ni navegador"
+it('muestra el mensaje de cocina y oculta cancelar', () => {
+  const vista = presentarPedido({ ...respuesta, estado: 'en_cocina', sePuedeCancelar: false });
+  expect(vista.mensaje).toBe('Tu pedido está en cocina');
+  expect(vista.mostrarCancelar).toBe(false);
+});
+```
+
+<EnElFrontend>
+  En React, el objeto humilde es el componente: recibe el modelo de vista y lo pinta. Un *hook* o una función pura hace de presentador. Así se prueba casi toda la lógica de la pantalla sin renderizar nada.
+</EnElFrontend>
+
+<Ojo>
+  - **No pongas en el presentador reglas del negocio.** «Se puede cancelar» lo decide la entidad; el presentador solo decide si muestra el botón.
+  - **Una vista con muchos `if`** es una señal de que el presentador está flaco.
+  - **No hace falta una clase `Presentador`.** Una función pura basta.
+</Ojo>
+
+<Resumen>
+  - El **objeto humilde** deja lo difícil de probar tan simple que casi no necesita pruebas.
+  - El **presentador** arma un **modelo de vista** con todo decidido.
+  - La **vista** solo pinta.
+  - La lógica de presentación se prueba sin servidor ni navegador.
+</Resumen>

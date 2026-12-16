@@ -1,0 +1,118 @@
+---
+minutos: 7
+resumen: "«Cancelar un pedido» de punta a punta en Clean: del clic en la app a la fila actualizada y de vuelta. Cada frontera que cruza, qué se traduce en cada una y en qué sentido van el control y las dependencias."
+preguntas:
+  - pregunta: ¿En qué orden recorre la petición las piezas al cancelar un pedido?
+    opciones:
+      - texto: Controlador → caso de uso → entidad y repositorio (por el puerto) → presentador → respuesta.
+        bien: true
+      - texto: Repositorio → entidad → controlador.
+      - texto: Caso de uso → controlador → entidad.
+    explica: Entra por el adaptador de entrada, cruza al núcleo, sale por los puertos y vuelve por el presentador.
+  - pregunta: ¿Dónde se traduce la fila de la base a la entidad Pedido?
+    opciones:
+      - texto: En el adaptador de PostgreSQL, antes de devolverla al caso de uso.
+        bien: true
+      - texto: En el caso de uso.
+      - texto: En el controlador.
+    explica: El caso de uso solo ve entidades; nunca una fila.
+  - pregunta: ¿Dónde se decide que el error NoSePuedeCancelar se responde con 409?
+    opciones:
+      - texto: En el adaptador HTTP (el manejador de errores).
+        bien: true
+      - texto: En la entidad.
+      - texto: En el caso de uso.
+    explica: Los códigos HTTP son de afuera. El núcleo solo lanza un error de negocio.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Las piezas por separado se entienden: controlador, caso de uso, entidad, puerto, *gateway*, presentador. Lo que cuesta es verlas **trabajando juntas**. En N-capas recorriste una petición paso a paso; ahora toca hacer lo mismo en Clean y comparar.
+
+## La idea
+
+El cliente toca «Cancelar» en el pedido `p-81`.
+
+### Ida
+
+| # | Pieza | Círculo | Qué hace | Qué se traduce |
+| --- | --- | --- | --- | --- |
+| 1 | App (React) | Afuera | `DELETE /api/pedidos/p-81` | Clic → petición HTTP |
+| 2 | Express | *Framework* | Enruta y autentica | — |
+| 3 | `cancelarPedidoControlador` | Adaptador | Arma `{ pedidoId, clienteId }` | `req` → modelo de petición |
+| 4 | `CancelarPedido.ejecutar` | Caso de uso | Orquesta | — |
+| 5 | `RepositorioDePedidos.buscarPorId` | Puerto → adaptador | Consulta con Drizzle | Fila → entidad `Pedido` |
+| 6 | `pedido.cancelar()` | Entidad | Aplica la regla de cocina | — |
+| 7 | `repositorio.guardar` | Puerto → adaptador | `update` con Drizzle | Entidad → fila |
+| 8 | `Notificador.avisarRestaurante` | Puerto → adaptador | Envía el aviso | — |
+
+### Vuelta
+
+| # | Pieza | Qué hace |
+| --- | --- | --- |
+| 9 | Caso de uso | Termina sin devolver nada |
+| 10 | Controlador | Responde `204` |
+| 11 | App | Actualiza la pantalla |
+
+### Si la regla falla
+
+En el paso 6, si el pedido está en cocina, la entidad lanza `NoSePuedeCancelar`. El error **sube** sin que nadie lo atrape en el núcleo, hasta el **manejador de errores** de Express, que lo traduce a `409` con un mensaje. El núcleo no sabe qué es un 409.
+
+### Control y dependencias
+
+- El **control** va: afuera → controlador → caso de uso → entidad, y desde el caso de uso **sale** por los puertos hacia los adaptadores.
+- Las **dependencias** del código van todas **hacia adentro**: el controlador importa el caso de uso; el *gateway* importa el puerto; el caso de uso importa la entidad.
+
+### Comparado con N-capas
+
+| | N-capas | Clean |
+| --- | --- | --- |
+| Pasos | Ruta → servicio → repositorio | Controlador → caso de uso → entidad + puertos |
+| ¿Quién aplica la regla? | El servicio | La entidad |
+| ¿El negocio ve filas? | Sí | No |
+| ¿El negocio importa Drizzle? | Indirectamente, sí | No |
+
+Hay más piezas, y cada una tiene un trabajo claro.
+
+## En el código
+
+El manejador que traduce los errores del núcleo a HTTP:
+
+```ts title="adaptadores/http/manejar-errores.ts"
+const CODIGOS = new Map<Function, number>([
+  [PedidoNoEncontrado, 404],
+  [NoEsTuPedido, 404],          // no contamos que el pedido existe
+  [NoSePuedeCancelar, 409],
+  [RestauranteCerrado, 409],
+  [NoLlegaAlMinimo, 422],
+]);
+
+export const manejarErrores: ErrorRequestHandler = (error, _req, res, _next) => {
+  if (error instanceof ErrorDeNegocio) {
+    return res.status(CODIGOS.get(error.constructor) ?? 400).json({ error: error.codigo, mensaje: error.message });
+  }
+  console.error(error);
+  res.status(500).json({ error: 'interno', mensaje: 'Algo salió mal' });
+};
+```
+
+<EnElFrontend>
+  En la app, la vuelta sigue: el *hook* recibe el 204 o el 409, el caso de uso de la app decide qué hacer y el presentador arma el mensaje («No se pudo cancelar: tu pedido ya está en cocina»).
+</EnElFrontend>
+
+<Ojo>
+  - **No atrapes los errores de negocio en el núcleo para devolver códigos HTTP.** Deja que suban.
+  - **Más piezas no es más lento** en la práctica: son llamadas a funciones dentro del mismo proceso.
+  - **Si un paso no traduce ni decide nada**, pregúntate si hace falta (sumidero).
+</Ojo>
+
+<Resumen>
+  - La petición entra por un **controlador**, cruza al **caso de uso**, usa la **entidad** y sale por los **puertos**.
+  - En cada frontera hay una **traducción**: `req` → petición, fila → entidad, error → código HTTP.
+  - El **control** va hacia afuera por los puertos; las **dependencias**, siempre hacia adentro.
+  - Hay más piezas que en N-capas, cada una con un trabajo claro.
+</Resumen>

@@ -1,0 +1,114 @@
+---
+minutos: 6
+resumen: "Una frontera completa (interfaces, modelos, traducciones en ambos sentidos) es cara. Tres formas de dejar una frontera a medias: preparar todo sin separar, una interfaz de un solo lado o una fachada. Cuándo conviene cada una."
+preguntas:
+  - pregunta: ¿Qué es una frontera parcial?
+    opciones:
+      - texto: Una separación más barata que la completa, que deja preparado el camino para completarla si hace falta.
+        bien: true
+      - texto: Una frontera mal hecha.
+      - texto: Una frontera que solo funciona a veces.
+    explica: "Es una decisión consciente: pagar menos hoy a cambio de algo menos de protección."
+  - pregunta: El sistema usa una sola pasarela de pago y no se espera cambiarla, pero se quiere probar sin cobrar de verdad. ¿Qué alcanza?
+    opciones:
+      - texto: Una interfaz de un solo lado (la aplicación define Cobrador, y hay dos implementaciones).
+        bien: true
+      - texto: Separar la pasarela en un microservicio.
+      - texto: Nada, se prueba cobrando.
+    explica: Una interfaz pequeña permite cambiar la implementación en las pruebas sin construir toda la frontera.
+  - pregunta: ¿Qué riesgo tienen las fronteras parciales?
+    opciones:
+      - texto: Que con el tiempo se debiliten y alguien cruce la línea sin darse cuenta.
+        bien: true
+      - texto: Que el sistema sea más lento.
+      - texto: Ninguno.
+    explica: Por eso conviene que una prueba de arquitectura las vigile.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El equipo sabe que **quizá** algún día los reportes del restaurante se separen en su propio módulo. Construir hoy la frontera completa (puertos, modelos, traducciones) cuesta una semana, para algo que quizá nunca pase. No construir nada significa que, cuando pase, todo estará enredado.
+
+## La idea
+
+Martin describe la **frontera parcial**: una separación más barata que la completa, que deja **preparado el camino**. Propone tres formas.
+
+### 1. Saltarse el último paso
+
+Se hace todo el trabajo de diseño (interfaces, modelos de petición y respuesta) pero las dos partes quedan **en el mismo componente**, compiladas y desplegadas juntas.
+
+- **Gana:** separar después es fácil.
+- **Paga:** casi el mismo trabajo que la frontera completa.
+
+### 2. Una interfaz de un solo lado
+
+Solo se escribe la **interfaz del lado de adentro** (un patrón *Strategy*). La aplicación define `Cobrador`; hay una implementación real y una falsa para las pruebas.
+
+- **Gana:** muy barata; permite probar y cambiar la implementación.
+- **Paga:** no hay modelos propios; es fácil que la interfaz se contamine con detalles del proveedor.
+
+### 3. Una fachada
+
+Una clase que agrupa el acceso a un conjunto de servicios. Quien la usa no conoce los servicios de atrás.
+
+- **Gana:** la más barata de todas.
+- **Paga:** quien usa la fachada sigue dependiendo (transitivamente) de lo que hay detrás.
+
+### Cuál elegir
+
+| Situación en el sistema de pedidos | Frontera razonable |
+| --- | --- |
+| Base de datos (núcleo con reglas) | Completa |
+| Pasarela de pago (una, sin planes de cambiar) | Interfaz de un solo lado |
+| Reportes que quizá se separen | Saltarse el último paso |
+| Varias consultas a un servicio de mapas | Fachada |
+
+## En el código
+
+La interfaz de un solo lado para la pasarela de pago:
+
+```ts title="aplicacion/puertos.ts"
+export interface Cobrador {
+  cobrar(clienteId: string, monto: Dinero, referencia: string): Promise<{ aprobado: boolean }>;
+}
+```
+
+```ts title="adaptadores/pagos/cobrador-de-la-pasarela.ts"
+export class CobradorDeLaPasarela implements Cobrador {
+  constructor(private readonly sdk: ClienteDeLaPasarela) {}
+  async cobrar(clienteId: string, monto: Dinero, referencia: string) {
+    const r = await this.sdk.charges.create({ customer: clienteId, amount: monto.centavos, metadata: { referencia } });
+    return { aprobado: r.status === 'succeeded' };
+  }
+}
+```
+
+```ts title="pruebas/cobrador-falso.ts"
+export class CobradorFalso implements Cobrador {
+  constructor(private readonly aprobar = true) {}
+  async cobrar() { return { aprobado: this.aprobar }; }
+}
+```
+
+Sin modelos aparte ni capas extra: solo lo necesario para probar sin cobrar de verdad.
+
+<EnElFrontend>
+  En la app, la frontera con la API suele ser parcial: una interfaz de un solo lado (`ApiDePedidos`) que permite usar una versión falsa en las pruebas, sin modelos propios para cada pantalla.
+</EnElFrontend>
+
+<Ojo>
+  - **Parcial no es improvisado.** Es una decisión; anótala en un ADR.
+  - **Las fronteras parciales se degradan**: vigílalas con una prueba de arquitectura.
+  - **No construyas fronteras completas «por si acaso».** Es el error opuesto, y lo verás en la sección 9.
+</Ojo>
+
+<Resumen>
+  - Una **frontera parcial** es más barata que la completa y deja el camino preparado.
+  - Tres formas: **saltarse el último paso**, **interfaz de un solo lado** y **fachada**.
+  - Elige según cuánto proteger y cuán probable es el cambio.
+  - Vigílalas para que no se degraden.
+</Resumen>

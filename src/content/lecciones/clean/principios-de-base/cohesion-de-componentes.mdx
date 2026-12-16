@@ -1,0 +1,100 @@
+---
+minutos: 8
+resumen: "Tres principios para decidir qué va en cada componente: REP (lo que se reusa junto se entrega junto), CCP (lo que cambia junto va junto) y CRP (no obligar a depender de lo que no se usa). Y por qué tiran en direcciones opuestas."
+autoria: martin-componentes
+preguntas:
+  - pregunta: ¿Qué dice el principio de clausura común (CCP)?
+    opciones:
+      - texto: Las clases que cambian por las mismas razones y al mismo tiempo van en el mismo componente.
+        bien: true
+      - texto: Cada componente debe estar cerrado a cambios.
+      - texto: Un componente no puede tener más de una clase.
+    explica: Es la versión de componentes de «lo que cambia junto vive junto».
+  - pregunta: El componente de pedidos incluye también la generación de PDF, que solo usa Reportes. ¿Qué principio se rompe?
+    opciones:
+      - texto: CRP, porque quien usa pedidos depende también de algo que no usa.
+        bien: true
+      - texto: REP.
+      - texto: Ninguno.
+    explica: Cada cambio en la generación de PDF obliga a revisar a todos los que usan el componente de pedidos, aunque no lo usen.
+  - pregunta: ¿Por qué REP, CCP y CRP están en tensión?
+    opciones:
+      - texto: Porque CCP y REP tienden a agrandar los componentes y CRP a achicarlos.
+        bien: true
+      - texto: Porque se contradicen y hay que elegir uno solo.
+      - texto: No están en tensión.
+    explica: El equilibrio cambia con el proyecto. Al principio pesa más CCP (facilidad de cambio); cuando hay muchos usuarios del componente, pesa más CRP y REP.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Hay que decidir qué va en el componente `@pedidos/dominio`. ¿Solo el pedido? ¿También el restaurante y el cupón? ¿Y la función que arma el PDF del ticket, que usa datos del pedido? Si pones todo junto, cada cambio en el PDF obliga a revisar todo lo que usa el dominio. Si separas todo, cada cambio del negocio toca cinco paquetes.
+
+## La idea
+
+Martin propone tres principios de **cohesión de componentes**.
+
+### REP · Equivalencia entre reutilización y entrega
+
+> Lo que se reutiliza junto, se entrega junto.
+
+Un componente se publica con una versión. Las clases que van en él deben tener sentido **como grupo**, para alguien que lo use. No se juntan clases al azar en un paquete «común».
+
+### CCP · Clausura común
+
+> Lo que cambia por las mismas razones y al mismo tiempo, va en el mismo componente.
+
+Es la responsabilidad única aplicada a componentes, y la cohesión de la sección 3 de N-capas. Si las reglas de cancelación y el estado del pedido cambian juntos, van juntos.
+
+### CRP · Reutilización común
+
+> No obligues a nadie a depender de cosas que no usa.
+
+Si el componente de pedidos incluye la generación de PDF y la app solo necesita las reglas, cada cambio del PDF obliga a la app a actualizarse para nada. Es la segregación de interfaces aplicada a componentes.
+
+### La tensión
+
+Los tres no empujan para el mismo lado:
+
+- **REP y CCP** tienden a **agrandar** los componentes (juntar lo que se usa y cambia junto).
+- **CRP** tiende a **achicarlos** (separar lo que no todos usan).
+
+No hay un punto perfecto. Al principio de un proyecto conviene **CCP**: que los cambios caigan en un solo lugar. A medida que más partes usan un componente, pesan más **CRP** y **REP**: no molestar a quienes dependen de él.
+
+## En el código
+
+La decisión del componente de dominio, aplicando los tres:
+
+```text title="Antes: todo junto"
+@pedidos/dominio
+  pedido.ts  restaurante.ts  cupon.ts  dinero.ts
+  ticket-pdf.ts          ← solo lo usa Reportes; arrastra una librería de PDF
+```
+
+```text title="Después"
+@pedidos/dominio         pedido.ts  restaurante.ts  cupon.ts  dinero.ts   (cambian juntos: CCP)
+@pedidos/tickets         ticket-pdf.ts                                     (solo para quien lo usa: CRP)
+```
+
+La app del cliente, que solo necesita las reglas, ya no depende de la librería de PDF.
+
+<EnElFrontend>
+  En el frontend, el CRP se nota en el tamaño de la app: si el paquete compartido arrastra una librería pesada que la app no usa, igual puede terminar en lo que descarga el cliente.
+</EnElFrontend>
+
+<Ojo>
+  - **No apliques los tres al máximo a la vez.** Son fuerzas a equilibrar, no reglas a cumplir.
+  - **Los paquetes «common» o «shared» suelen romper CRP**: todos dependen de todo.
+  - **El equilibrio cambia con el tiempo.** Revisa los componentes cuando cambie quién los usa.
+</Ojo>
+
+<Resumen>
+  - **REP:** lo que se reutiliza junto, se entrega junto.
+  - **CCP:** lo que cambia junto, va junto.
+  - **CRP:** no obligar a depender de lo que no se usa.
+  - Están **en tensión**: CCP y REP agrandan, CRP achica; el equilibrio depende del momento del proyecto.
+</Resumen>

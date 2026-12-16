@@ -1,0 +1,108 @@
+---
+minutos: 7
+resumen: "Tres formas de organizar las carpetas de un proyecto Clean: por capa, por componente o por funcionalidad. Qué grita cada una, cuál protege mejor la regla de dependencias y cuál usa el sistema de pedidos."
+preguntas:
+  - pregunta: ¿Qué grita una organización por capa (dominio/, aplicacion/, adaptadores/)?
+    opciones:
+      - texto: La arquitectura, más que el negocio.
+        bien: true
+      - texto: Los casos de uso.
+      - texto: El framework.
+    explica: Se ve que es Clean, pero hay que abrir las carpetas para saber qué hace el sistema.
+  - pregunta: ¿Qué ventaja tiene organizar por funcionalidad (pedidos/, restaurantes/, cupones/)?
+    opciones:
+      - texto: Lo que cambia junto está junto y la estructura grita el negocio.
+        bien: true
+      - texto: No hace falta respetar la regla de dependencias.
+      - texto: Hay menos código.
+    explica: Un cambio en cupones cae en una sola carpeta. Igual hay que respetar la regla dentro de cada una.
+  - pregunta: Con la organización por funcionalidad, ¿cómo se protege la regla de dependencias?
+    opciones:
+      - texto: Separando dominio, aplicación y adaptadores dentro de cada funcionalidad, y comprobándolo con una prueba de arquitectura.
+        bien: true
+      - texto: No se puede proteger.
+      - texto: Confiando en el equipo.
+    explica: La regla se aplica igual; solo cambia dónde está cada carpeta.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+La regla de dependencias no dice cómo nombrar ni ordenar las carpetas. El equipo discute: ¿`dominio/` arriba y adentro todos los dominios? ¿O `pedidos/` arriba y adentro su dominio? Las dos versiones cumplen Clean, pero se sienten muy distintas cuando el sistema crece.
+
+## La idea
+
+Hay tres formas habituales de organizar un proyecto Clean.
+
+### Por capa
+
+```text
+src/
+  dominio/       pedido.ts  restaurante.ts  cupon.ts
+  aplicacion/    realizar-pedido.ts  cancelar-pedido.ts  aplicar-cupon.ts
+  adaptadores/   http/  postgres/
+```
+
+- **Ventaja:** la regla se ve a simple vista y es fácil de comprobar.
+- **Desventaja:** grita la arquitectura, no el negocio. Un cambio en cupones toca las tres carpetas.
+
+### Por funcionalidad
+
+```text
+src/
+  pedidos/       dominio/  aplicacion/  adaptadores/
+  restaurantes/  dominio/  aplicacion/  adaptadores/
+  cupones/       dominio/  aplicacion/  adaptadores/
+```
+
+- **Ventaja:** grita el negocio; lo que cambia junto está junto (CCP).
+- **Desventaja:** más carpetas; hay que decidir qué hacer con lo que comparten varias funcionalidades.
+
+### Por componente
+
+Un punto intermedio: cada funcionalidad expone **una interfaz pública** y esconde el resto. Los adaptadores de entrada (los controladores) quedan afuera, y todo lo demás de la funcionalidad (casos de uso, dominio, *gateways*) va dentro del componente. Con TypeScript se logra con un `index.ts` que exporta solo lo público, o con paquetes del monorepo.
+
+### Qué elegir
+
+| | Por capa | Por funcionalidad | Por componente |
+| --- | --- | --- | --- |
+| ¿Grita el negocio? | No | Sí | Sí |
+| ¿Regla fácil de ver? | Muy | Dentro de cada carpeta | Con la interfaz pública |
+| Mejor para | Sistemas chicos | Sistemas que crecen | Equipos que comparten código |
+
+El sistema de pedidos empieza **por capa**: tiene un solo núcleo (Pedidos) y cuatro casos de uso. Cuando sumes restaurantes y cupones, la organización por funcionalidad será más natural. Esa evolución es justamente la que muestra Vertical Slice.
+
+## En el código
+
+Con cualquiera de las tres, la regla se escribe igual en dependency-cruiser; solo cambian las rutas:
+
+```js title="Por funcionalidad: dominio no mira hacia afuera en ninguna carpeta"
+{
+  name: 'dominio-no-conoce-a-nadie',
+  severity: 'error',
+  from: { path: '^src/([^/]+)/dominio' },
+  to: { pathNot: '^src/$1/dominio' },
+}
+```
+
+El `$1` reutiliza el nombre de la funcionalidad: el dominio de `cupones` solo puede depender de sí mismo.
+
+<EnElFrontend>
+  En el frontend, la organización por funcionalidad (`carrito/`, `pedido/`, `seguimiento/`) es la más habitual en proyectos que crecen. Cada carpeta tiene su núcleo y sus componentes de React.
+</EnElFrontend>
+
+<Ojo>
+  - **No hay una única organización «correcta» para Clean.** La regla es la misma en las tres.
+  - **Cuidado con la carpeta `compartido/`**: tiende a juntar todo lo que no se supo dónde poner.
+  - **Cambiar de organización más adelante es posible**, sobre todo si la regla se comprobó desde el principio.
+</Ojo>
+
+<Resumen>
+  - **Por capa:** la regla se ve fácil, pero grita la arquitectura.
+  - **Por funcionalidad:** grita el negocio y junta lo que cambia junto.
+  - **Por componente:** cada funcionalidad expone solo su interfaz pública.
+  - El sistema de pedidos empieza por capa y puede pasar a funcionalidad cuando crezca.
+</Resumen>

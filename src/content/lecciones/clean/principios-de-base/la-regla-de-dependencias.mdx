@@ -1,0 +1,102 @@
+---
+minutos: 7
+resumen: "La regla que resume todo Clean: las dependencias del código fuente solo apuntan hacia adentro, hacia las políticas de más alto nivel. Qué cuenta como dependencia, qué pasa con los datos que cruzan las fronteras y cómo se comprueba."
+autoria: martin-clean
+preguntas:
+  - pregunta: ¿Cuál de estas cosas rompe la regla de dependencias?
+    opciones:
+      - texto: Un caso de uso que recibe un objeto Request de Express.
+        bien: true
+      - texto: Un controlador que llama a un caso de uso.
+      - texto: Un repositorio que implementa una interfaz de la aplicación.
+    explica: El caso de uso queda conociendo un tipo del círculo de afuera. Las otras dos son dependencias hacia adentro.
+  - pregunta: ¿Puede una fila de la base de datos cruzar hacia un caso de uso?
+    opciones:
+      - texto: Sí, si es más cómodo.
+      - texto: No, porque su forma la decide el círculo de afuera; al cruzar se traduce a algo que el círculo de adentro defina.
+        bien: true
+      - texto: Solo si es de solo lectura.
+    explica: Los datos que cruzan una frontera tienen la forma que le conviene al círculo de adentro.
+  - pregunta: ¿Cómo se comprueba la regla en el proyecto?
+    opciones:
+      - texto: Con una prueba de arquitectura que falla si un archivo interno importa algo de afuera.
+        bien: true
+      - texto: Pidiéndole al equipo que la recuerde.
+      - texto: Con pruebas de carga.
+    explica: Como en N-capas, una herramienta como dependency-cruiser revisa los *imports* en cada cambio.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Los seis principios de componentes son útiles, pero son muchos para tenerlos presentes en cada revisión de código. Hace falta algo que quepa en una frase y que cualquiera pueda comprobar al mirar un *import*.
+
+## La idea
+
+La **regla de dependencias** es esa frase:
+
+> Las dependencias del código fuente solo pueden apuntar hacia adentro, hacia las políticas de más alto nivel.
+
+Resume lo esencial de los principios anteriores: dependencias hacia lo estable (SDP), lo estable abstracto (SAP) y sin ciclos (ADP, porque si todo apunta hacia adentro no puede haber vueltas).
+
+### Qué cuenta como dependencia
+
+Cualquier forma en que el código de adentro **nombre** algo de afuera:
+
+- Un `import` de un archivo o paquete de afuera.
+- Un **tipo** de afuera en una firma: `ejecutar(req: Request)`.
+- Una **clase** de afuera que se crea o se extiende.
+- Una **librería** de infraestructura: Express, Drizzle, el SDK del proveedor de pagos.
+
+### Los datos que cruzan
+
+La regla también vale para los datos. Una fila de Drizzle o el `body` de una petición tienen la forma que decide el círculo de afuera. Si cruzan tal cual, el círculo de adentro **depende de esa forma**. Por eso, al cruzar una frontera, los datos se traducen a estructuras que **define el círculo de adentro**: modelos de petición y respuesta (sección 4).
+
+### Hacia adentro, con interfaces
+
+Cuando el centro necesita algo de afuera (guardar, cobrar, avisar), aplica la inversión de dependencias: define un **puerto** (una interfaz) y lo de afuera lo implementa. El control va hacia afuera; la dependencia, hacia adentro.
+
+## En el código
+
+La regla como prueba de arquitectura, con dependency-cruiser:
+
+```js title="api/.dependency-cruiser.cjs (fragmento)"
+forbidden: [
+  {
+    name: 'dominio-no-conoce-a-nadie',
+    comment: 'Las entidades son el centro: no dependen de la aplicación, los adaptadores ni librerías.',
+    severity: 'error',
+    from: { path: '^src/dominio' },
+    to: { pathNot: '^src/dominio' },
+  },
+  {
+    name: 'aplicacion-solo-conoce-al-dominio',
+    comment: 'Los casos de uso no saben que existen Express, Drizzle ni los adaptadores.',
+    severity: 'error',
+    from: { path: '^src/aplicacion' },
+    to: { pathNot: '^src/(aplicacion|dominio)' },
+  },
+],
+```
+
+Fíjate en la diferencia con N-capas: allí se prohibía saltar capas; aquí se prohíbe que **el centro mire hacia afuera**, en cualquier forma. Escribirás la versión completa en la sección 8.
+
+<EnElFrontend>
+  En la app, la regla se traduce en que el dominio y los casos de uso de la app no importan React ni `fetch`. Para el frontend se suele comprobar con eslint-plugin-boundaries, que verás en la sección 8.
+</EnElFrontend>
+
+<Ojo>
+  - **Un `import type` también rompe la regla.** No genera código, pero ata el diseño.
+  - **La librería estándar no cuenta** como afuera: `Date`, `Map` o `Promise` se pueden usar en el centro.
+  - **Las librerías utilitarias puras** (por ejemplo, una de fechas) son una decisión: si las usas en el dominio, que sea a propósito y por escrito.
+</Ojo>
+
+<Resumen>
+  - **Regla de dependencias:** el código fuente solo depende hacia adentro.
+  - Cuenta como dependencia cualquier forma de **nombrar** algo de afuera: *imports*, tipos, clases, librerías.
+  - Los **datos que cruzan** se traducen a estructuras del círculo de adentro.
+  - Se comprueba con una **prueba de arquitectura** en cada cambio.
+</Resumen>

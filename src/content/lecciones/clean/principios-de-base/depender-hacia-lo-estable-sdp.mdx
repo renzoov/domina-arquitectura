@@ -1,0 +1,90 @@
+---
+minutos: 6
+resumen: "El principio de dependencias estables (SDP): depende siempre en la dirección de la estabilidad. Lo que cambia seguido depende de lo que cambia poco. Cómo se aplica a los componentes del sistema de pedidos."
+autoria: martin-componentes
+preguntas:
+  - pregunta: ¿Qué dice el principio de dependencias estables?
+    opciones:
+      - texto: Las dependencias apuntan hacia los componentes más estables.
+        bien: true
+      - texto: Todos los componentes deben ser estables.
+      - texto: Los componentes estables dependen de los inestables.
+    explica: Lo que cambia seguido (adaptadores) depende de lo que cambia poco (dominio), y no al revés.
+  - pregunta: El dominio de Pedidos importa un tipo del adaptador de Express. ¿Qué principio se rompe?
+    opciones:
+      - texto: SDP, porque algo estable depende de algo que cambia mucho.
+        bien: true
+      - texto: REP.
+      - texto: Ninguno.
+    explica: Cada cambio del adaptador amenaza al dominio, que es justamente lo que más se quiere proteger.
+  - pregunta: Según los números de inestabilidad, ¿cómo debería ser el dominio?
+    opciones:
+      - texto: Cercano a 0, porque muchos dependen de él y él no depende de nadie.
+        bien: true
+      - texto: Cercano a 1.
+      - texto: Exactamente 0,5.
+    explica: I = Ce / (Ce + Ca). Sin dependencias salientes y con muchas entrantes, el dominio es estable.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Alguien necesita, en el dominio, el formato de fecha que usa la API para mostrar «pedido realizado hace 5 minutos». Lo importa del adaptador de Express. Funciona. Tres semanas después, el adaptador cambia su función de formato, y fallan las pruebas del dominio, que no habían cambiado.
+
+## La idea
+
+En la sección 3 de N-capas calculaste la **inestabilidad** de un módulo: I = Ce / (Ce + Ca), donde Ca son las dependencias que llegan y Ce las que salen. El **principio de dependencias estables** (SDP) lo usa como regla:
+
+> Depende en la dirección de la estabilidad.
+
+Es decir, **la I de un componente debe ser mayor que la I de los componentes de los que depende**. Lo inestable (fácil de cambiar) depende de lo estable (difícil de cambiar), y nunca al revés.
+
+### En el sistema de pedidos
+
+| Componente | Depende de | Dependen de él | I aproximada |
+| --- | --- | --- | --- |
+| `@pedidos/dominio` | Nadie | Aplicación, API, web | 0 |
+| `@pedidos/aplicacion` | Dominio | API | 0,5 |
+| `api` (adaptadores y main) | Aplicación, dominio, Express, Drizzle | Nadie | 1 |
+
+Las flechas van de I = 1 a I = 0. Eso es exactamente lo que pide la regla de dependencias de Clean, visto con números.
+
+### Por qué importa
+
+Lo estable es, por definición, **caro de cambiar**: muchos dependen de él. Si además depende de algo que cambia mucho, cada cambio de ese algo lo arrastra, y con él a todos los que dependen de él. El ejemplo del formato de fecha rompió la cadena desde el lugar más protegido.
+
+## En el código
+
+La solución del formato de fecha: lo que el dominio necesita, lo calcula él; el formato, afuera.
+
+```ts title="dominio/pedido.ts (estable: no conoce a nadie)"
+export function minutosDesdeQueSeHizo(pedido: Pedido, ahora: Date): number {
+  return Math.floor((ahora.getTime() - pedido.creadoEn.getTime()) / 60_000);
+}
+```
+
+```ts title="adaptadores/http/presentador.ts (inestable: depende del dominio)"
+import { minutosDesdeQueSeHizo } from '@pedidos/dominio';
+
+const texto = `hace ${minutosDesdeQueSeHizo(pedido, ahora)} minutos`;
+```
+
+<EnElFrontend>
+  En la app, los componentes de diseño (botones, campos) y los tipos compartidos son estables. Las pantallas, inestables. Si un botón importa algo de una pantalla, rompe el SDP: cambiar la pantalla podría romper todos los botones.
+</EnElFrontend>
+
+<Ojo>
+  - **Inestable no es malo.** Los adaptadores tienen que ser fáciles de cambiar.
+  - **Revisa qué importa lo estable.** Un solo *import* hacia afuera basta para romper el principio.
+  - **Las librerías externas cuentan**: si el dominio importa Express, depende de algo que no controlas.
+</Ojo>
+
+<Resumen>
+  - **SDP:** depende en la dirección de la estabilidad.
+  - La inestabilidad de un componente debe ser **mayor** que la de sus dependencias.
+  - En Clean: adaptadores (I ≈ 1) → aplicación → dominio (I ≈ 0).
+  - Es la regla de dependencias de Clean, expresada con números.
+</Resumen>

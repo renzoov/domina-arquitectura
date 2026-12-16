@@ -1,0 +1,112 @@
+---
+minutos: 6
+resumen: "Ver el estado y listar los pedidos: casos de uso de solo lectura. Cuándo vale la pena pasar por la entidad, cuándo alcanza un puerto de consulta que devuelve directamente lo que hay que mostrar, y por qué esa diferencia es un adelanto de CQRS."
+preguntas:
+  - pregunta: ListarPedidos solo muestra datos, sin reglas. ¿Qué es razonable?
+    opciones:
+      - texto: Un puerto de consulta que devuelve directamente el resumen a mostrar, sin reconstruir entidades.
+        bien: true
+      - texto: Cargar todas las entidades completas y luego recortarlas.
+      - texto: Consultar la base desde el controlador.
+    explica: Reconstruir entidades sirve para aplicar reglas. Para mostrar una lista, un modelo de lectura es más simple y rápido.
+  - pregunta: ¿Por qué VerPedido sí usa la entidad?
+    opciones:
+      - texto: Porque necesita una regla (sePuedeCancelar) para decirle a la pantalla si muestra el botón.
+        bien: true
+      - texto: Porque es obligatorio en Clean.
+      - texto: Porque es más rápido.
+    explica: Si la respuesta incluye una decisión del negocio, la entidad la responde.
+  - pregunta: Separar los modelos de lectura de los de escritura es la idea base de…
+    opciones:
+      - texto: CQRS.
+        bien: true
+      - texto: REST.
+      - texto: MVC.
+    explica: CQRS separa los comandos (escrituras con reglas) de las consultas (lecturas). Lo verás en la escalera.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+Para la pantalla «Mis pedidos», el equipo hace que `ListarPedidos` cargue **todas** las entidades `Pedido` del cliente con sus líneas, las reconstruya y después devuelva solo el nombre del restaurante, la fecha, el total y el estado. Con un cliente que hizo 300 pedidos, la pantalla tarda dos segundos. Todo ese trabajo para no aplicar ni una regla.
+
+## La idea
+
+Los casos de uso de lectura no cambian nada. Hay que preguntarse: **¿esta lectura necesita una regla del negocio?**
+
+### Ver el estado: sí necesita la entidad
+
+La pantalla del pedido muestra el botón «Cancelar» solo si se puede cancelar. Esa es una **regla** de la entidad. Lo correcto es cargar el `Pedido` y preguntarle `sePuedeCancelar()`. Si la pantalla repitiera la regla, se desincronizarían.
+
+### Listar: alcanza con un modelo de lectura
+
+La lista solo muestra datos. Reconstruir entidades no aporta nada. Es razonable un **puerto de consulta** que devuelva directamente el resumen:
+
+```ts
+export interface ConsultaDePedidos {
+  resumenDelCliente(clienteId: string): Promise<ResumenDePedido[]>;
+}
+```
+
+El adaptador lo implementa con una consulta optimizada (solo las columnas necesarias, con un `join` al restaurante).
+
+### ¿No rompe Clean?
+
+No. El caso de uso sigue sin conocer la base: conoce un **puerto** que define él. Lo único que cambió es que ese puerto devuelve **datos para mostrar** en lugar de entidades. La regla de dependencias se cumple.
+
+### Un adelanto de CQRS
+
+Separar **escrituras** (con entidades y reglas) de **lecturas** (con modelos pensados para mostrar) es la idea base de **CQRS**. Aquí lo haces en pequeño, dentro del mismo sistema y con la misma base.
+
+## En el código
+
+```ts title="aplicacion/listar-pedidos.ts"
+export interface ResumenDePedido {
+  id: string;
+  restaurante: string;
+  realizadoEn: Date;
+  totalCentavos: number;
+  estado: EstadoDelPedido;
+}
+
+export class ListarPedidos {
+  constructor(private readonly consulta: ConsultaDePedidos) {}
+  ejecutar({ clienteId }: { clienteId: string }) {
+    return this.consulta.resumenDelCliente(clienteId);
+  }
+}
+```
+
+```ts title="adaptadores/postgres/consulta-de-pedidos.ts"
+export class ConsultaDePedidosPostgres implements ConsultaDePedidos {
+  constructor(private readonly db: Db) {}
+  resumenDelCliente(clienteId: string) {
+    return this.db
+      .select({ id: pedidos.id, restaurante: restaurantes.nombre, realizadoEn: pedidos.creadoEn, totalCentavos: pedidos.totalCentavos, estado: pedidos.estado })
+      .from(pedidos).innerJoin(restaurantes, eq(restaurantes.id, pedidos.restauranteId))
+      .where(eq(pedidos.clienteId, clienteId)).orderBy(desc(pedidos.creadoEn)).limit(50);
+  }
+}
+```
+
+`ListarPedidos` es casi un sumidero, y está bien: es **un** caso entre cuatro, y deja un lugar para la regla de mañana (por ejemplo, ocultar pedidos viejos).
+
+<EnElFrontend>
+  En la app, las pantallas de solo lectura pueden mostrar casi directamente lo que devuelve la API. Las que tienen reglas (el carrito) pasan por la entidad de la app.
+</EnElFrontend>
+
+<Ojo>
+  - **No reconstruyas entidades para listar** si no aplicas ninguna regla.
+  - **No pongas reglas en el modelo de lectura.** Si una lista necesita «se puede cancelar», usa la entidad o calcula la regla en el dominio.
+  - **Pagina siempre los listados**: sin límite, el cliente con 3000 pedidos tumba la pantalla.
+</Ojo>
+
+<Resumen>
+  - Las lecturas que **necesitan una regla** pasan por la entidad (ver el pedido).
+  - Las que **solo muestran datos** pueden usar un **puerto de consulta** con un modelo de lectura (listar).
+  - Sigue cumpliendo la regla de dependencias.
+  - Separar lecturas y escrituras es un adelanto de **CQRS**.
+</Resumen>

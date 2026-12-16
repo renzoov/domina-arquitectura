@@ -1,0 +1,105 @@
+---
+minutos: 6
+resumen: "A veces conviene saltarse una capa: un listado de solo lectura que va directo a la consulta, un CRUD sin reglas. La diferencia entre un atajo consciente (decidido, escrito y vigilado) y un atajo por descuido."
+preguntas:
+  - pregunta: ¿Qué hace consciente a un atajo?
+    opciones:
+      - texto: Que se decide para un tipo de caso, se escribe (por ejemplo, en un ADR) y la prueba de arquitectura lo refleja.
+        bien: true
+      - texto: Que lo hace alguien con experiencia.
+      - texto: Que es pequeño.
+    explica: Un atajo decidido y escrito es una regla más de la arquitectura. Uno por descuido es una grieta.
+  - pregunta: ¿Qué atajo es razonable en el sistema de pedidos?
+    opciones:
+      - texto: Que las consultas de solo lectura sin reglas vayan del controlador a un puerto de consulta sin caso de uso.
+        bien: true
+      - texto: Que el dominio importe Drizzle para ganar tiempo.
+      - texto: Que las reglas de cancelación se queden en el controlador.
+    explica: No toca la regla de dependencias del centro. Los otros dos la rompen.
+  - pregunta: ¿Qué atajo nunca es aceptable en Clean?
+    opciones:
+      - texto: Que el centro (dominio o aplicación) dependa de un detalle de afuera.
+        bien: true
+      - texto: Saltarse el presentador en un caso simple.
+      - texto: No tener puerto de entrada.
+    explica: Saltarse piezas está bien; invertir la dirección hacia el centro deja de ser Clean.
+---
+
+import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+
+## El problema
+
+El panel del restaurante tiene 25 pantallas de consulta: ventas del día, platos más pedidos, horarios. Ninguna tiene reglas. Con Clean completo, cada una necesita caso de uso, puertos, modelos y presentador. El equipo sabe que es demasiado, pero teme que, si se saltan capas «solo aquí», pronto se salten en todos lados.
+
+## La idea
+
+Saltarse una capa no es malo en sí. Lo malo es hacerlo **sin decidirlo**. La diferencia está entre un atajo **consciente** y uno **por descuido**.
+
+### Atajo consciente
+
+- Se decide para **un tipo de caso**, no para uno suelto: «las consultas de solo lectura sin reglas».
+- Se **escribe**, en un ADR, con el porqué y los límites.
+- La **prueba de arquitectura** lo refleja: lo que está permitido, está permitido explícitamente.
+- Se **revisa** si cambian las condiciones (si aparece una regla, se agrega el caso de uso).
+
+### Atajo por descuido
+
+- «Solo esta vez, que es urgente».
+- Nadie lo escribe.
+- La prueba de arquitectura no existe o se desactiva.
+- Al año, la mitad del sistema son excepciones.
+
+### Lo que se puede saltar y lo que no
+
+| Se puede saltar (con decisión) | No se puede saltar |
+| --- | --- |
+| El caso de uso en lecturas sin reglas | La regla de dependencias del centro |
+| El presentador, si la respuesta es directa | Que las reglas vivan en el núcleo |
+| El puerto de entrada | Que el dominio no conozca la infraestructura |
+| Modelos propios en un CRUD | — |
+
+La regla de dependencias es lo que hace Clean. Todo lo demás es herramienta.
+
+## En el código
+
+El ADR del atajo:
+
+```md title="docs/decisiones/0015-lecturas-del-panel-sin-caso-de-uso.md"
+# Las consultas del panel sin reglas no pasan por un caso de uso
+
+Estado: aceptada
+
+## Contexto
+El panel del restaurante tiene 25 consultas de solo lectura sin reglas del negocio.
+Un caso de uso para cada una solo pasaría datos (sumidero).
+
+## Decisión
+Los controladores de adaptadores/http/panel/ pueden usar directamente puertos de consulta
+(aplicacion/consultas/), sin caso de uso. Las escrituras siguen pasando por casos de uso.
+
+## Consecuencias
+- Menos código en el panel.
+- Si una consulta suma una regla, se crea su caso de uso.
+- La prueba de arquitectura permite adaptadores/http/panel → aplicacion/consultas.
+```
+
+Y la prueba de arquitectura lo hace explícito: solo esa carpeta tiene el permiso, así que el atajo no se extiende sin otra decisión.
+
+<EnElFrontend>
+  En el frontend, el atajo más común y razonable es que las pantallas de solo lectura usen directamente el puerto de la API, sin caso de uso. Lo viste en «Cuándo es demasiado en el frontend».
+</EnElFrontend>
+
+<Ojo>
+  - **Un atajo sin escribir no es un atajo consciente**, aunque lo hayas pensado.
+  - **Limítalo a una carpeta o tipo de caso**, para que no se extienda solo.
+  - **Saltarse piezas está bien; romper la dirección hacia el centro, no.**
+</Ojo>
+
+<Resumen>
+  - Saltarse una capa puede ser correcto si es un **atajo consciente**.
+  - Consciente: **decidido para un tipo de caso, escrito y reflejado** en la prueba de arquitectura.
+  - Se pueden saltar casos de uso, presentadores y modelos en casos simples.
+  - **Nunca** se rompe la regla de dependencias del centro.
+</Resumen>
