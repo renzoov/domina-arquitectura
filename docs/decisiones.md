@@ -174,4 +174,5 @@ Después:
 
 - [x] Recibir los libros y escribir `docs/temario.md` (borrador v1, 2026-12-15).
 - [x] Revisar el temario con el usuario: **aprobado** el 2026-12-15 (13 temas + ramal de frontend, 102 secciones, 592 lecciones).
-- [ ] Bocetos de diseño.
+- [x] Diseño cerrado el 2026-12-15: boceto 14 (pizarra digital), paleta R y logo 27 (mosaico).
+- [ ] Fase 1 (corte vertical).
