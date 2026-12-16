@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · identidad</title>
+<meta name="claude:search" content="Hoja de identidad de un curso web de arquitectura de software: el logo de tres círculos concéntricos dibujados a mano (azul, lima y un centro naranja), el favicon en varios tamaños, el icono para móviles y la imagen para compartir en redes, todo sobre fondo negro de pizarra.">
+<link rel="icon" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #0b0b0c radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px) 0 0 / 22px 22px; color: #fafafa; font: 16px/1.55 'Atkinson Hyperlegible', sans-serif; padding: 36px clamp(16px, 4vw, 56px) 70px; }
+  h1 { font: 700 clamp(32px, 4vw, 46px)/1.1 'Kalam'; margin: 0 0 8px; } h1 i { font-style: normal; color: #ff4d2e; }
+  h2 { font: 700 1.5rem 'Kalam'; margin: 0 0 12px; }
+  p { color: #e4e4e7; max-width: 72ch; margin: 0 0 14px; }
+  .bloque { background: #141416; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 20px; margin-top: 22px; }
+  .fila { display: flex; flex-wrap: wrap; gap: 28px; align-items: end; }
+  .fila figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+  figcaption { font-size: .85rem; color: #b0b0b8; }
+  .marca { display: flex; align-items: center; gap: 12px; font: 700 1.6rem 'Kalam'; } .marca i { font-style: normal; color: #ff4d2e; }
+  .og { width: 100%; max-width: 900px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); display: block; }
+  code { color: #c8f560; }
+  a { color: #4d9bff; }
+</style>
+</head>
+<body>
+<h1>Identidad de <i>domina-arquitectura</i></h1>
+<p>Logo elegido: <b>02 · Círculos de Clean</b>, en la paleta R. Tres anillos dibujados a mano: azul afuera, lima en medio y el dominio en naranja al centro. Es la regla de dependencias en un vistazo. <a href="../paletas/R.html">Ver la web con la paleta R</a> · <a href="index.html">las 10 propuestas</a></p>
+
+<div class="bloque"><h2>Logo</h2>
+  <div class="fila">
+    <figure><img src="logo.svg" width="160" height="160" alt="Logo"><figcaption>logo.svg</figcaption></figure>
+    <figure><div class="marca"><img src="logo.svg" width="44" height="44" alt=""><span>domina<i>-</i>arquitectura</span></div><figcaption>Junto al nombre, en el menú lateral</figcaption></figure>
+  </div></div>
+
+<div class="bloque"><h2>Favicon e icono para móviles</h2>
+  <p>Para los tamaños pequeños el favicon lleva fondo negro redondeado y trazos más gruesos y limpios, sin el temblor de la pizarra, para que se lea a 16 píxeles.</p>
+  <div class="fila">
+    <figure><img src="favicon.svg" width="16" height="16" alt=""><figcaption>16 px</figcaption></figure>
+    <figure><img src="favicon.svg" width="32" height="32" alt=""><figcaption>32 px</figcaption></figure>
+    <figure><img src="favicon.svg" width="64" height="64" alt=""><figcaption>favicon.svg</figcaption></figure>
+    <figure><img src="apple-touch-icon.png" width="90" height="90" alt="" style="border-radius:20px"><figcaption>apple-touch-icon.png (180 px)</figcaption></figure>
+  </div></div>
+
+<div class="bloque"><h2>Imagen para redes (1200 × 630)</h2>
+  <p>La que aparece al compartir el enlace en WhatsApp, LinkedIn o X.</p>
+  <img class="og" src="og.png" alt="Imagen para redes de domina-arquitectura"></div>
+
+<div class="bloque"><h2>Archivos</h2>
+  <p><code>logo.svg</code>, <code>favicon.svg</code>, <code>favicon.ico</code> (16, 32 y 48 px), <code>apple-touch-icon.png</code> y <code>og.png</code>, en <code>docs/bocetos/logo/</code>. En la fase 1 pasan a <code>public/</code> del proyecto Astro.</p></div>
+</body>
+</html>
