@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · «Nadie la inventó sola»</title>
+<meta name="description" content="Seis diseños para la sección de la portada que presenta a los creadores de las arquitecturas de software: notas, relevo, cromos, mapa de influencias, eje de décadas y tablero.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--sup2:#202023;--hund:rgba(255,255,255,.04);--borde:rgba(255,255,255,.12);--bf:rgba(255,255,255,.55);--tx:#fafafa;--tx2:#e4e4e7;--tx3:#b0b0b8;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--ro:#ff7ac6;--am:#ffd23f;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.pagina{max-width:1240px;margin:0 auto;padding:36px 24px 80px}
+.pagina>h1{font:700 2.6rem/1.1 var(--ft);margin:0}
+.intro{color:var(--tx2);max-width:78ch}
+.intro b{color:var(--tx)}
+.alt{margin-top:52px}
+.alt>h2{font:700 1.7rem var(--ft);margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+.alt>h2 span{font:600 .9rem var(--fm);color:var(--na)}
+.alt>p.que{margin:0 0 14px;color:var(--tx2);max-width:84ch}
+.alt>p.que b{color:var(--tx)}
+.maq{border:1px solid var(--borde);border-radius:12px;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;padding:28px 34px 30px;overflow:hidden}
+.cab h3{font:700 2.1rem/1.1 var(--ft);margin:0}
+.cab p{margin:8px 0 0;color:var(--tx2);max-width:70ch}
+.cuerpo{margin-top:26px}
+.pie-aut{margin:24px 0 0;font-size:.92rem;line-height:1.8;color:var(--tx3)}
+.pie-aut b{color:var(--tx2)}
+
+/* A · Notas en la pizarra unidas por una flecha */
+.a-tablero{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:34px 30px;padding:8px 6px}
+.a-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.a-nota{position:relative;background:var(--c);color:#141414;padding:14px 14px 12px;border-radius:3px;box-shadow:3px 5px 0 rgba(0,0,0,.5);transform:rotate(var(--r));text-decoration:none;display:block;transition:transform .15s}
+.a-nota:hover{transform:rotate(0) translateY(-3px)}
+.a-nota::before{content:'';position:absolute;top:-7px;left:50%;width:44px;height:14px;margin-left:-22px;background:rgba(255,255,255,.45);transform:rotate(-3deg)}
+.a-nota .an{font:700 1.7rem/1 var(--fm)}
+.a-nota .q{display:block;font:700 1.25rem/1.15 var(--ft);margin-top:6px}
+.a-nota .o{display:block;font-size:.74rem;font-weight:700;opacity:.75;margin-top:2px}
+.a-nota .x{display:block;font-size:.84rem;line-height:1.4;margin-top:8px}
+
+/* B · El relevo: una pista con la posta que pasa de mano en mano */
+.b-pista{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:0}
+.b-pista::before{content:'';position:absolute;left:0;right:0;top:172px;height:22px;border-radius:11px;background:repeating-linear-gradient(90deg,#2a2a2e 0 30px,#232327 30px 60px);border-top:2px solid rgba(255,255,255,.18);border-bottom:2px solid rgba(255,255,255,.18)}
+.b-tramo{position:relative;padding:0 6px;text-align:center}
+.b-tramo .arriba{height:160px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:6px}
+.b-tramo:nth-child(even) .arriba{visibility:hidden}
+.b-tramo .abajo{padding-top:44px;min-height:150px}
+.b-tramo:nth-child(odd) .abajo .info{visibility:hidden}
+.b-posta{position:absolute;top:168px;left:50%;width:44px;height:30px;margin-left:-22px;display:grid;place-items:center;font:700 .8rem var(--fm);color:#0b0b0c;background:var(--c);border-radius:6px;box-shadow:0 0 0 3px #0b0b0c}
+.b-tramo .q{font:700 1.08rem/1.15 var(--ft);color:var(--tx)}
+.b-tramo .o{font-size:.72rem;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.05em}
+.b-tramo .x{font-size:.8rem;line-height:1.4;color:var(--tx2);margin-top:4px}
+.b-pista .flecha{position:absolute;top:120px;right:-12px;font:700 1.4rem var(--ft);color:var(--tx3)}
+
+/* C · Cromos de autores */
+.c-grilla{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.c-cromo{border:2px solid var(--c);border-radius:14px;background:color-mix(in srgb,var(--c) 9%,var(--sup));padding:16px;text-decoration:none;display:flex;flex-direction:column;gap:8px;transition:transform .15s}
+.c-cromo:hover{transform:translateY(-3px)}
+.c-top{display:flex;justify-content:space-between;align-items:center}
+.c-ini{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#0b0b0c;font:700 1.3rem var(--ft)}
+.c-an{font:700 1.5rem var(--fm);color:var(--c)}
+.c-cromo .q{font:700 1.2rem/1.15 var(--ft)}
+.c-cromo .o{font-size:.74rem;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em}
+.c-cromo .x{font-size:.86rem;line-height:1.45;color:var(--tx2)}
+.c-cromo .t{margin-top:auto;font-size:.8rem;font-weight:700;color:var(--c)}
+
+/* D · Mapa de influencias */
+.d-svg{display:block;width:100%;height:auto}
+.d-svg text{font-family:var(--fx);fill:var(--tx)}
+.d-nodo rect{fill:color-mix(in srgb,var(--c) 14%,#0b0b0c);stroke:var(--c);stroke-width:2;filter:url(#mano)}
+.d-nodo .an{font:700 13px var(--fm);fill:var(--c)}
+.d-nodo .q{font:700 16px var(--ft)}
+.d-nodo .o{font-size:10.5px;fill:var(--tx3)}
+.d-nodo:hover rect{fill:color-mix(in srgb,var(--c) 30%,#0b0b0c)}
+.d-fl{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.6;stroke-dasharray:5 4}
+.d-lbl{font:700 12px var(--ft)!important;fill:var(--tx3)!important}
+
+/* E · Eje de décadas: las notas cuelgan del año en su lugar; al elegir una, se lee abajo */
+.e-eje{position:relative;height:170px;margin:0 10px}
+.e-linea{position:absolute;left:0;right:0;top:40px;border-top:2px solid rgba(255,255,255,.4)}
+.e-dec{position:absolute;top:30px;font:.72rem var(--fm);color:var(--tx3);transform:translateX(-50%)}
+.e-dec::before{content:'';position:absolute;left:50%;top:6px;height:10px;border-left:1px solid rgba(255,255,255,.4)}
+.e-dec span{position:absolute;top:-20px;left:50%;transform:translateX(-50%)}
+.e-pin{position:absolute;top:34px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0}
+.e-pin i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #0b0b0c}
+.e-pin .hilo{width:1px;height:calc(18px + var(--h));background:rgba(255,255,255,.35)}
+.e-pin .n{padding:4px 10px 3px;border-radius:2px;background:var(--c);color:#141414;font:700 .9rem/1.1 var(--ft);white-space:nowrap;box-shadow:2px 3px 0 rgba(0,0,0,.45);transform:rotate(var(--r))}
+.e-pin.act .n{outline:2px solid #fff;outline-offset:2px}
+.e-detalle{margin-top:6px;border:1.5px dashed rgba(255,255,255,.3);border-radius:10px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 22px;align-items:center;background:var(--hund)}
+.e-detalle .an{font:700 2.4rem/1 var(--fm);color:var(--c);grid-row:span 2}
+.e-detalle .q{font:700 1.4rem var(--ft)}
+.e-detalle .q small{font:700 .76rem var(--fx);color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-left:8px}
+.e-detalle .x{color:var(--tx2)}
+.e-detalle .t{grid-row:span 2;font-weight:700;color:var(--c);white-space:nowrap}
+
+/* F · Ficha de pizarra con pestañas por época */
+.f-caja{display:grid;grid-template-columns:240px 1fr;border:1px solid var(--borde);border-radius:12px;overflow:hidden;background:var(--sup)}
+.f-lista{border-right:1px solid var(--borde);padding:8px}
+.f-lista button{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px 10px}
+.f-lista button:hover{background:var(--hund)}
+.f-lista button.act{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.f-lista .an{font:700 .95rem var(--fm);color:var(--c)}
+.f-lista .q{font-size:.9rem;font-weight:700;color:var(--tx2);line-height:1.2}
+.f-lista button.act .q{color:var(--tx)}
+.f-ficha{padding:26px 30px;position:relative}
+.f-ficha .an{font:700 4rem/1 var(--fm);color:var(--c);opacity:.9}
+.f-ficha .o{margin-top:8px;font-size:.8rem;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em}
+.f-ficha .q{font:700 2rem/1.1 var(--ft);margin-top:2px}
+.f-ficha .x{margin-top:10px;font-size:1.05rem;color:var(--tx2);max-width:52ch}
+.f-ficha .t{display:inline-block;margin-top:18px;padding:8px 14px;border-radius:8px;background:var(--c);color:#0b0b0c;font-weight:700;text-decoration:none}
+.f-ficha .fondo{position:absolute;right:24px;bottom:18px;font:700 7rem/1 var(--ft);color:var(--c);opacity:.12}
+.pie-final{margin-top:50px;color:var(--tx3);font-size:.9rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="mano"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>
+<div class="pagina">
+  <h1>«Nadie la inventó sola»: seis diseños</h1>
+  <p class="intro">Los mismos ocho momentos clave, de <b>Conway (1968)</b> a <b>Bogard (2018)</b>, presentados de seis formas. En todos, cada hito lleva a su tema y debajo sigue la frase para conocer a todos los autores. Cada hito usa <b>un color distinto de la paleta</b> para que no se vea todo naranja.</p>
+  <div id="alts"></div>
+  <p class="pie-final">Elige uno (o una mezcla) y lo llevo a la portada.</p>
+</div>
+<script>
+const H = [{"a":"1968","o":"How Do Committees Invent?","q":"Melvin Conway","x":"Los sistemas copian la forma en que se comunican los equipos que los hacen.","t":"Microservicios","c":"#ff7ac6"},{"a":"1972","o":"Dividir en módulos","q":"David Parnas","x":"Separar el sistema según lo que puede cambiar, no según los pasos del proceso.","t":"N-capas","c":"#ff4d2e"},{"a":"2003","o":"Domain-Driven Design","q":"Eric Evans","x":"El modelo del negocio y su lenguaje en el centro del diseño.","t":"DDD","c":"#4d9bff"},{"a":"2005","o":"Puertos y adaptadores","q":"Alistair Cockburn","x":"La aplicación en el centro; la web y la base de datos, enchufadas por fuera.","t":"Hexagonal","c":"#ff4d2e"},{"a":"2008","o":"Onion Architecture","q":"Jeffrey Palermo","x":"Capas en anillos, con el dominio en el medio.","t":"Onion","c":"#ff4d2e"},{"a":"2012","o":"The Clean Architecture","q":"Robert C. Martin","x":"Junta Hexagonal y Onion bajo una sola regla: las dependencias apuntan hacia adentro.","t":"Clean","c":"#ff4d2e"},{"a":"2014","o":"Microservices","q":"James Lewis y Martin Fowler","x":"Ponen nombre y rasgos a los sistemas hechos de servicios pequeños.","t":"Microservicios","c":"#ff7ac6"},{"a":"2018","o":"Vertical Slice Architecture","q":"Jimmy Bogard","x":"Organizar el código por funcionalidad en lugar de por capas técnicas.","t":"Vertical Slice","c":"#ff4d2e"}];
+const PAL = ['#ff7ac6','#ff4d2e','#4d9bff','#c8f560','#ffd23f','#ff4d2e','#4d9bff','#c8f560'];
+H.forEach((h,i)=>h.c = PAL[i]);
+const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const ini = (q) => q.split(/\s+y\s+/)[0].split(' ').filter(w=>/^[A-ZÁÉ]/.test(w)).map(w=>w[0]).slice(0,2).join('');
+const CAB = '<div class="cab"><h3>Nadie la inventó sola</h3><p>La arquitectura de software no tiene un autor: es un relevo de personas que resolvieron un problema cada una. Estos son los momentos clave.</p></div>';
+const PIE = '<p class="pie-aut">Conoce a <b>todos los autores</b> en cada tema: N-capas, Clean, Hexagonal, Onion, Vertical Slice, DDD, Monolito modular, CQRS, Event Sourcing, Eventos, Escalabilidad, Microservicios y Pruebas.</p>';
+const R = [-2,1.5,-1,2,-1.5,1,-2.5,1.8];
+const ALTS = [
+  { titulo:'Notas en la pizarra', que:'Cada momento es una <b>nota adhesiva</b> de un color, pegada con cinta y un poco torcida, y una <b>flecha dibujada a mano</b> las une en orden, como un relevo trazado en la pizarra.',
+    html(){ return `<div class="a-tablero"><svg class="a-svg" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><path d="M110 80 C 300 40, 480 120, 860 80 S 980 230, 760 260 S 260 220, 120 300" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.5" stroke-dasharray="7 6" filter="url(#mano)"/></svg>${H.map((h,i)=>`<a class="a-nota" href="#" style="--c:${h.c};--r:${R[i]}deg"><span class="an">${h.a}</span><span class="q">${esc(h.q)}</span><span class="o">${esc(h.o)}</span><span class="x">${esc(h.x)}</span></a>`).join('')}</div>`; } },
+  { titulo:'El relevo', que:'Una <b>pista de carrera de postas</b>: cada autor toma la posta (su año) y la pasa al siguiente. Los textos se alternan arriba y abajo para que respiren. Lleva al pie de la letra la idea de «un relevo de personas».',
+    html(){ return `<div class="b-pista">${H.map((h,i)=>{ const info=`<div class="info"><div class="o">${esc(h.o)}</div><div class="q">${esc(h.q)}</div><div class="x">${esc(h.x)}</div></div>`; return `<div class="b-tramo" style="--c:${h.c}"><div class="arriba">${info}</div><span class="b-posta">${h.a}</span><div class="abajo">${info}</div></div>`; }).join('')}</div>`; } },
+  { titulo:'Cromos de autores', que:'Una <b>colección de cromos</b>: cada autor con sus iniciales en un círculo, el año, la obra y lo que aportó. Es el diseño más ordenado y el que mejor se lee en el móvil.',
+    html(){ return `<div class="c-grilla">${H.map((h)=>`<a class="c-cromo" href="#" style="--c:${h.c}"><div class="c-top"><span class="c-ini">${ini(h.q)}</span><span class="c-an">${h.a}</span></div><span class="o">${esc(h.o)}</span><span class="q">${esc(h.q)}</span><span class="x">${esc(h.x)}</span><span class="t">Tema ${esc(h.t)} ›</span></a>`).join('')}</div>`; } },
+  { titulo:'Mapa de influencias', que:'Un <b>diagrama de pizarra</b> que muestra <b>quién se apoyó en quién</b>: Hexagonal y Onion llevan a Clean; DDD y la ley de Conway, a Microservicios; las capas, a Vertical Slice. Enseña que las ideas se heredan, no solo que pasaron en orden.',
+    html(){ const P={'1968':[40,30],'1972':[40,200],'2003':[300,30],'2005':[300,140],'2008':[300,250],'2012':[580,195],'2014':[580,30],'2018':[840,195]}; const W=180,Hh=78; const nodo=(h)=>{const[x,y]=P[h.a];return `<a class="d-nodo" href="#" style="--c:${h.c}"><rect x="${x}" y="${y}" width="${W}" height="${Hh}" rx="8"/><text class="an" x="${x+12}" y="${y+22}">${h.a}</text><text class="q" x="${x+12}" y="${y+44}">${esc(h.q.length>22?h.q.replace(' y ',' y ').split(' y ')[0]+' y Fowler':h.q)}</text><text class="o" x="${x+12}" y="${y+64}">${esc(h.o)}</text></a>`;}; const f=(d,l,lx,ly)=>`<path class="d-fl" d="${d}" marker-end="url(#dp)"/>${l?`<text class="d-lbl" x="${lx}" y="${ly}">${l}</text>`:''}`;
+      return `<svg class="d-svg" viewBox="0 0 1040 340" role="img" aria-label="Mapa de influencias entre los creadores"><defs><marker id="dp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="rgba(255,255,255,.7)"/></marker></defs>
+      ${f('M220 69 H296','equipos',236,60)}${f('M480 69 H576','contextos',498,60)}${f('M220 239 C 260 239, 260 180, 296 180','módulos',230,212)}${f('M220 239 C 262 239, 262 289, 296 289','',0,0)}${f('M480 180 C 530 180, 530 234, 576 234','',0,0)}${f('M480 289 C 530 289, 530 234, 576 234','se unen en Clean',470,322)}${f('M760 234 H836','sin capas',770,225)}
+      ${H.map(nodo).join('')}</svg>`; } },
+  { titulo:'Eje de décadas', que:'Un <b>eje a escala</b> de 1960 a 2020: las notas cuelgan del año en su lugar, y se ve que <b>entre Parnas y Evans pasaron treinta años</b>. Al tocar una nota, abajo se lee quién fue y qué aportó.',
+    html(m){ const x=(a)=>((+a-1960)/62*100); const alt=[0,46,0,46,92,0,46,92]; const act=H[m.sel]; return `<div class="e-eje">${[1960,1970,1980,1990,2000,2010,2020].map(d=>`<span class="e-dec" style="left:${x(d)}%"><span>${d}</span></span>`).join('')}<div class="e-linea"></div>${H.map((h,i)=>`<button class="e-pin ${i===m.sel?'act':''}" data-sel="${i}" style="left:${x(h.a)}%;--c:${h.c};--h:${alt[i]}px;--r:${R[i]}deg"><i></i><span class="hilo"></span><span class="n">${esc(h.q.split(' y ')[0])}</span></button>`).join('')}</div>
+      <div class="e-detalle" style="--c:${act.c}"><span class="an">${act.a}</span><span class="q">${esc(act.q)}<small>${esc(act.o)}</small></span><a class="t" href="#">Tema ${esc(act.t)} ›</a><span class="x">${esc(act.x)}</span></div>`; } },
+  { titulo:'Ficha con índice', que:'A la izquierda, <b>la lista de los ocho momentos</b>; a la derecha, <b>una ficha grande</b> del que elijas, con el año enorme, la obra, el autor y un botón a su tema. Ocupa poco alto y deja leer cada historia con calma.',
+    html(m){ const a=H[m.sel]; return `<div class="f-caja"><div class="f-lista">${H.map((h,i)=>`<button class="${i===m.sel?'act':''}" data-sel="${i}" style="--c:${h.c}"><span class="an">${h.a}</span><span class="q">${esc(h.q)}</span></button>`).join('')}</div><div class="f-ficha" style="--c:${a.c}"><div class="an">${a.a}</div><div class="o">${esc(a.o)}</div><div class="q">${esc(a.q)}</div><p class="x">${esc(a.x)}</p><a class="t" href="#">Ir al tema ${esc(a.t)} ›</a><span class="fondo" aria-hidden="true">${ini(a.q)}</span></div></div>`; } },
+];
+const cont = document.getElementById('alts');
+ALTS.forEach((a, i) => {
+  const m = { sel: 5 };
+  const s = document.createElement('section'); s.className = 'alt';
+  s.innerHTML = `<h2><span>${String.fromCharCode(65+i)}</span>${a.titulo}</h2><p class="que">${a.que}</p><div class="maq"></div>`;
+  cont.appendChild(s);
+  const maq = s.querySelector('.maq');
+  const pintar = () => { maq.innerHTML = CAB + `<div class="cuerpo">${a.html(m)}</div>` + PIE; };
+  maq.addEventListener('click', (e) => { const b = e.target.closest('[data-sel]'); if (b) { m.sel = +b.dataset.sel; pintar(); } if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+  pintar();
+});
+</script>
+</body>
+</html>
