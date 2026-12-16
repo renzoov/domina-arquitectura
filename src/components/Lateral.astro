@@ -1,6 +1,7 @@
 ---
 // Barra lateral (como en las demás webs domina-*): el logo arriba y, debajo, las secciones del tema
-// en el que estás. La sección actual se abre con sus lecciones. Los temas se cambian desde la cabecera
+// en el que estás. Cada sección se despliega con un clic para ver sus lecciones (<details>, sin
+// JavaScript); la de la lección actual viene abierta. Los temas se cambian desde la cabecera
 // (NotasRutas). El borde derecho toma el color del barrio del tema.
 import Logo from './Logo.astro';
 import { BARRIOS, tituloHtml, type Tema } from '../data/temario';
@@ -28,18 +29,24 @@ const color = BARRIOS[t.barrio].color;
       {!t.disponible && <p class="prox-av">Próximamente: este es su temario</p>}
       <ol class="secciones">
         {t.secciones.map((s) => (
-          <li class:list={['sec', { abierta: s.slug === seccion }]}>
-            <a href={`/${t.slug}#${s.slug}`}><i>{s.n}</i><span set:html={tituloHtml(s.titulo)} /></a>
-            {s.slug === seccion && (
+          <li class="sec">
+            <details open={s.slug === seccion}>
+              <summary>
+                <i aria-hidden="true">{s.n}</i>
+                <span class="st"><span class="solo-lector">Sección {s.n}: </span><span set:html={tituloHtml(s.titulo)} /></span>
+                <span class="cuenta" aria-label={`${s.lecciones.length} lecciones`}>{s.lecciones.length}</span>
+                <svg class="flecha" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+              </summary>
               <ol class="lecciones">
                 {s.lecciones.map((l) => {
                   const ruta = rutaLeccion(t.slug, s.slug, l.slug);
+                  const hoy = s.slug === seccion && l.slug === leccion;
                   return escritas.has(ruta)
-                    ? <li><a href={ruta} class:list={{ hoy: l.slug === leccion }} aria-current={l.slug === leccion ? 'page' : undefined} set:html={tituloHtml(l.titulo)} /></li>
-                    : <li><span class="prox" set:html={tituloHtml(l.titulo)} /></li>;
+                    ? <li><a href={ruta} class:list={{ hoy }} aria-current={hoy ? 'page' : undefined} set:html={tituloHtml(l.titulo)} /></li>
+                    : <li><span class="prox" title="Próximamente" set:html={tituloHtml(l.titulo)} /></li>;
                 })}
               </ol>
-            )}
+            </details>
           </li>
         ))}
       </ol>
@@ -67,16 +74,21 @@ const color = BARRIOS[t.barrio].color;
   .vv { display: block; font-size: .78rem; color: var(--texto-3); }
   .prox-av { margin: 0 0 10px; font-size: .78rem; color: var(--texto-3); border: 1px dashed var(--borde); border-radius: 6px; padding: 4px 8px; }
   .secciones, .lecciones { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-  .sec > a { display: flex; gap: 8px; padding: 6px 8px; border-radius: 7px; font-size: .9rem; color: var(--texto-2); text-decoration: none; }
-  .sec > a:hover { background: var(--hundido); color: var(--texto); }
-  .sec > a i { font: 600 .76rem var(--fuente-mono); font-style: normal; color: var(--c); padding-top: 2px; }
-  .sec.abierta > a { color: var(--texto); font-weight: 700; }
-  .lecciones { margin: 2px 0 6px 26px; padding-left: 8px; border-left: 1px solid var(--borde); gap: 1px; }
-  .lecciones a, .lecciones .prox { display: block; padding: 3px 6px; font-size: .82rem; line-height: 1.35; border-radius: 4px; }
-  .lecciones a { color: var(--texto-2); }
-  .lecciones a:hover { color: var(--texto); background: var(--hundido); }
-  .lecciones a.hoy { color: var(--texto); background: color-mix(in srgb, var(--c) 20%, transparent); font-weight: 700; text-decoration: none; }
+  .sec summary { list-style: none; display: grid; grid-template-columns: 20px 1fr auto 14px; gap: 8px; align-items: start; padding: 7px 8px; border-radius: 7px; font-size: .92rem; line-height: 1.35; color: var(--texto-2); cursor: pointer; }
+  .sec summary::-webkit-details-marker { display: none; }
+  .sec summary:hover { background: var(--hundido); color: var(--texto); }
+  .sec summary i { font: 600 .78rem/1.7 var(--fuente-mono); font-style: normal; color: var(--c); }
+  .sec details[open] > summary { color: var(--texto); font-weight: 700; }
+  .cuenta { font: .74rem/1.8 var(--fuente-mono); color: var(--texto-3); }
+  .flecha { width: 14px; height: 14px; margin-top: 3px; fill: none; stroke: var(--texto-3); stroke-width: 2; transition: transform .2s; }
+  .sec details[open] .flecha { transform: rotate(180deg); stroke: var(--c); }
+  .lecciones { margin: 2px 0 8px 26px; padding-left: 8px; border-left: 1px solid var(--borde); gap: 1px; }
+  .lecciones a, .lecciones .prox { display: block; padding: 4px 6px; font-size: .86rem; line-height: 1.4; border-radius: 4px; }
+  .lecciones a { color: var(--texto); text-decoration: none; }
+  .lecciones a:hover { background: var(--hundido); color: var(--c); }
+  .lecciones a.hoy { background: color-mix(in srgb, var(--c) 20%, transparent); font-weight: 700; }
   .lecciones .prox { color: var(--texto-3); }
+  @media (prefers-reduced-motion: reduce) { .flecha { transition: none; } }
   @media (min-width: 901px) { .cabeza { pointer-events: none; } .cabeza .tt { pointer-events: auto; } }
   @media (max-width: 900px) {
     .lateral { border-right: 0; border-bottom: 3px solid var(--c); }
