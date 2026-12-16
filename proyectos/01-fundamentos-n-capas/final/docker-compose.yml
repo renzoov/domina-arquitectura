@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: pedidos
+      POSTGRES_PASSWORD: pedidos
+      POSTGRES_DB: pedidos
+    ports: ['5432:5432']
+    volumes: ['datos-db:/var/lib/postgresql/data']
+volumes:
+  datos-db:
