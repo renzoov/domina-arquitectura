@@ -1,6 +1,7 @@
 ---
-// Página de un tema: su temario completo, sección por sección. Los temas sin publicar se ven
-// igual, con un aviso de «próximamente», para que se sepa qué viene.
+// Página de un tema: su temario completo en un bento grid, una tarjeta de color por sección.
+// Las tarjetas van en filas de dos y de tres; si la última queda sola, ocupa todo el ancho y reparte
+// sus lecciones en dos columnas. Los temas sin publicar se ven igual, con un aviso de «próximamente».
 import Layout from '../layouts/Layout.astro';
 import { TEMAS, BARRIOS, tituloHtml, tituloPlano, type Tema } from '../data/temario';
 import { rutasEscritas, rutaLeccion } from '../lib/lecciones';
@@ -16,6 +17,15 @@ const i = TEMAS.indexOf(t);
 const anterior = TEMAS[i - 1];
 const siguiente = TEMAS[i + 1];
 const escritas = await rutasEscritas();
+/** Colores de las tarjetas, en orden: cada sección uno distinto de la paleta */
+const COLORES = ['var(--naranja)', 'var(--azul)', 'var(--lima)', 'var(--rosa)', 'var(--amarillo)'];
+/** Columnas (de 6) que ocupa cada tarjeta: filas de 3+3 y de 2+2+2, para que las alturas se parezcan */
+const ANCHOS = [3, 3, 2, 2, 2];
+const anchos = t.secciones.map((_, k) => ANCHOS[k % ANCHOS.length]);
+// Si la última fila queda incompleta, la última tarjeta se estira hasta el final
+let usado = 0;
+anchos.forEach((a) => { usado = (usado + a) % 6; });
+if (usado !== 0) anchos[anchos.length - 1] += 6 - usado;
 const primera = t.secciones.flatMap((s) => s.lecciones.map((l) => rutaLeccion(t.slug, s.slug, l.slug))).find((r) => escritas.has(r));
 ---
 
@@ -30,10 +40,12 @@ const primera = t.secciones.flatMap((s) => s.lecciones.map((l) => rutaLeccion(t.
         <p class="aviso"><b>Próximamente.</b> Este tema todavía no está publicado. Aquí tienes su temario para que sepas lo que viene.</p>
       )}
 
-      <ol class="secciones">
-        {t.secciones.map((s) => (
-          <li class="seccion" id={s.slug}>
-            <h2><span class="sn">{s.n}</span> <span set:html={tituloHtml(s.titulo)} /></h2>
+      <ol class="bento">
+        {t.secciones.map((s, k) => (
+          <li class:list={['tarjeta', { ancha: anchos[k] === 6 }]} id={s.slug} style={`--k:${COLORES[k % COLORES.length]};--ancho:${anchos[k]}`}>
+            <span class="numero" aria-hidden="true">{s.n}</span>
+            <p class="sub">Sección {s.n} · {s.lecciones.length} lecciones</p>
+            <h2 set:html={tituloHtml(s.titulo)} />
             <ol class="lecciones">
               {s.lecciones.map((l) => {
                 const ruta = rutaLeccion(t.slug, s.slug, l.slug);
@@ -54,23 +66,45 @@ const primera = t.secciones.flatMap((s) => s.lecciones.map((l) => rutaLeccion(t.
 
 <style>
   .franja { padding: 18px var(--margen) 56px; }
-  .contenedor { max-width: 900px; }
+  .contenedor { max-width: 1180px; }
   .etiqueta { margin: 0 0 10px; font-size: .9rem; font-weight: 700; color: var(--c); }
   h1 { font-size: clamp(36px, 4.4vw, 56px); }
   .datos { color: var(--texto-3); margin: 10px 0 0; }
-  .aviso { margin: 20px 0 0; padding: 12px 16px; border: 1.5px dashed var(--c); border-radius: var(--radio); color: var(--texto-2); background: color-mix(in srgb, var(--c) 8%, transparent); }
+  .aviso { margin: 20px 0 0; max-width: 900px; padding: 12px 16px; border: 1.5px dashed var(--c); border-radius: var(--radio); color: var(--texto-2); background: color-mix(in srgb, var(--c) 8%, transparent); }
   .aviso b { color: var(--texto); }
-  .secciones { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 16px; }
-  .seccion { border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); padding: 16px 20px 18px; scroll-margin-top: 20px; }
-  h2 { font-size: 1.5rem; display: flex; gap: 10px; align-items: baseline; }
-  .sn { font: 700 .9rem var(--fuente-mono); color: var(--c); }
-  .lecciones { margin: 10px 0 0; padding-left: 1.4em; color: var(--texto-2); display: grid; gap: 4px; }
-  .lecciones li::marker { color: var(--texto-3); font-family: var(--fuente-mono); font-size: .85em; }
-  .lecciones :global(code) { font-size: .9em; color: var(--c-tipo); }
-  .escrita a { color: var(--texto); font-weight: 700; text-decoration-color: var(--naranja); text-underline-offset: 3px; }
-  .escrita a:hover { color: var(--naranja); }
   .empezar { margin-top: 18px; }
+
+  /* Bento: 6 columnas; cada tarjeta ocupa las que indica --ancho */
+  .bento { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .tarjeta {
+    grid-column: span var(--ancho); position: relative; overflow: hidden; scroll-margin-top: 20px;
+    padding: 20px 22px 18px; border: 1.5px solid color-mix(in srgb, var(--k) 70%, transparent); border-radius: 16px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--k) 26%, var(--fondo)), color-mix(in srgb, var(--k) 10%, var(--fondo)) 70%);
+  }
+  .numero { position: absolute; top: -18px; right: 10px; font: 700 7rem/1 var(--fuente-titulo); color: var(--k); opacity: .22; pointer-events: none; }
+  .sub { position: relative; margin: 0 0 4px; font: 600 .74rem var(--fuente-mono); color: var(--k); text-transform: uppercase; letter-spacing: .06em; }
+  h2 { position: relative; font-size: 1.55rem; max-width: 22ch; }
+  .lecciones { position: relative; margin: 14px 0 0; padding-left: 1.5em; display: grid; gap: 6px; color: var(--texto-2); font-size: .94rem; }
+  .ancha .lecciones { display: block; columns: 2; column-gap: 40px; }
+  .ancha .lecciones li { break-inside: avoid; margin-bottom: 6px; }
+  .lecciones li::marker { color: var(--k); font: 600 .85em var(--fuente-mono); }
+  .lecciones :global(code) { font-size: .9em; color: var(--c-tipo); }
+  .lecciones :global(em) { color: var(--texto); }
+  .escrita a { color: var(--texto); font-weight: 700; text-decoration-color: var(--k); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .escrita a::after { content: 'Leer ›'; margin-left: 8px; padding: 1px 7px; border-radius: 5px; background: var(--k); color: #0b0b0c; font-size: .72rem; vertical-align: 2px; }
+  .escrita a:hover { color: var(--k); }
+
   .vecinos { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
   .vecinos a { padding: 10px 16px; border: 1px solid var(--borde); border-radius: var(--radio); text-decoration: none; color: var(--texto-2); min-height: 44px; }
   .vecinos a:hover { border-color: var(--c); color: var(--texto); }
+  @media (max-width: 1100px) {
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tarjeta { grid-column: span 1; }
+    .tarjeta.ancha { grid-column: span 2; }
+  }
+  @media (max-width: 700px) {
+    .bento { grid-template-columns: minmax(0, 1fr); }
+    .tarjeta, .tarjeta.ancha { grid-column: auto; }
+    .ancha .lecciones { columns: 1; }
+  }
 </style>
