@@ -157,9 +157,10 @@ const { preguntas } = Astro.props;
   .final { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 0 4px; color: var(--texto-2); }
   .final strong { font: 700 3.6rem var(--fuente-mono); color: var(--lima); }
   .pie { display: flex; justify-content: flex-end; margin-top: 18px; }
-  .avanzar { padding: 12px 24px; min-height: 48px; border: 0; border-radius: 999px; background: var(--lima); color: #0b0b0c; font: 700 1.02rem var(--fuente-texto); cursor: pointer; }
+  .avanzar { padding: 12px 26px; min-height: 48px; border: 1.5px solid var(--lima); border-radius: 999px; background: var(--lima); color: #0b0b0c; font: 700 1.02rem var(--fuente-texto); cursor: pointer; }
   .avanzar:not(:disabled):hover { background: color-mix(in srgb, var(--lima) 85%, #fff); }
-  .avanzar:disabled { background: var(--superficie-2); color: var(--texto-3); cursor: not-allowed; }
+  /* Apagado (aún sin la respuesta correcta): lima tenue con borde punteado, para que se vea que es el botón de seguir */
+  .avanzar:disabled { background: color-mix(in srgb, var(--lima) 22%, var(--superficie)); color: var(--lima); border-style: dashed; border-color: color-mix(in srgb, var(--lima) 60%, transparent); cursor: not-allowed; }
   .cuadro :global(code) { font-size: .9em; color: var(--c-tipo); }
   @media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }
 </style>

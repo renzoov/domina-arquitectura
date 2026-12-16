@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · Botones Anterior y Siguiente de la lección</title>
+<meta name="description" content="Cinco diseños para los botones que llevan a la lección anterior y a la siguiente.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--sup2:#202023;--borde:rgba(255,255,255,.12);--tx:#fafafa;--tx2:#e4e4e7;--tx3:#b0b0b8;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--ro:#ff7ac6;--am:#ffd23f;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+.pagina{max-width:860px;padding:36px 28px 80px}
+h1{font:700 2.5rem/1.1 var(--ft);margin:0;color:var(--na)}
+.intro{color:var(--tx2)}
+.alt{margin-top:48px}
+.alt>h2{font:700 1.6rem var(--ft);margin:0 0 4px;color:var(--az);display:flex;gap:12px;align-items:baseline}
+.alt>h2 span{font:600 .9rem var(--fm);color:var(--na)}
+.alt>p{margin:0 0 16px;color:var(--tx2)}
+.alt>p b{color:var(--am)}
+.sub{margin:18px 0 8px;font:600 .78rem var(--fm);text-transform:uppercase;letter-spacing:.08em;color:var(--tx3)}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+a{color:inherit;text-decoration:none}
+.v{position:relative;display:flex;align-items:center;gap:14px;min-height:76px;transition:transform .2s,background-color .2s,border-color .2s,box-shadow .2s}
+.v .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.v small{font:600 .74rem var(--fm);text-transform:uppercase;letter-spacing:.08em}
+.v .t{font:700 1.05rem/1.3 var(--fx)}
+.v.sig{justify-content:flex-end;text-align:right}
+.fl{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:999px;font:700 1.2rem var(--fx);transition:transform .2s}
+.v:not(.prox):hover .fl{transform:translateX(-3px)}
+.v.sig:not(.prox):hover .fl{transform:translateX(3px)}
+.prox{cursor:default}
+
+/* A · Tarjetas con flecha en círculo (como domina-git y domina-patrones) */
+.A .v{padding:16px 18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--az) 30%,transparent);background:color-mix(in srgb,var(--az) 6%,var(--sup))}
+.A .v small{color:var(--az)}
+.A .fl{color:var(--az);border:1px solid color-mix(in srgb,var(--az) 45%,transparent);background:color-mix(in srgb,var(--az) 12%,transparent)}
+.A .v.sig{border-color:color-mix(in srgb,var(--na) 50%,transparent);background:linear-gradient(110deg,var(--sup) 10%,color-mix(in srgb,var(--na) 18%,var(--sup)))}
+.A .v.sig small{color:var(--na)}
+.A .v.sig .fl{background:var(--na);color:#fff;border-color:transparent}
+.A .v:not(.prox):hover{transform:translateY(-2px);box-shadow:0 10px 28px -14px var(--k,var(--az))}
+.A .v.sig:not(.prox):hover{--k:var(--na)}
+.A .prox{border-style:dashed;opacity:.65}
+
+/* B · Pizarra: borde dibujado a mano y flecha grande */
+.B .v{padding:14px 20px;border:2.5px solid var(--tx2);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;background:rgba(255,255,255,.02)}
+.B .v small{color:var(--tx3);font:700 1rem var(--ft);text-transform:none;letter-spacing:0}
+.B .v .t{font:700 1.25rem/1.25 var(--ft)}
+.B .fl{width:auto;height:auto;font:700 2.2rem/1 var(--ft);color:var(--az)}
+.B .v.sig{border-color:var(--li);background:color-mix(in srgb,var(--li) 8%,transparent)}
+.B .v.sig .t{color:var(--li)}
+.B .v.sig .fl{color:var(--li)}
+.B .v:not(.prox):hover{transform:rotate(-.8deg) scale(1.01)}
+.B .v.sig:not(.prox):hover{transform:rotate(.8deg) scale(1.01)}
+.B .prox{border-style:dashed;opacity:.6}
+
+/* C · Botones de color sólido */
+.C .v{padding:16px 20px;border-radius:14px;border:2px solid var(--az);background:transparent}
+.C .v small{color:var(--az)}
+.C .fl{color:var(--az);border:2px solid var(--az)}
+.C .v:not(.prox):hover{background:color-mix(in srgb,var(--az) 14%,transparent)}
+.C .v.sig{background:var(--li);border-color:var(--li);color:#0b0b0c}
+.C .v.sig small{color:#2b3a0a}
+.C .v.sig .fl{background:#0b0b0c;color:var(--li);border:0}
+.C .v.sig:not(.prox):hover{background:color-mix(in srgb,var(--li) 85%,#fff);transform:translateY(-2px);box-shadow:0 12px 26px -12px var(--li)}
+.C .prox{border-style:dashed;opacity:.6}
+.C .v.sig.prox{background:color-mix(in srgb,var(--li) 18%,var(--sup));color:var(--li);border-style:dashed}
+.C .v.sig.prox small{color:var(--li)}
+
+/* D · Con forma de flecha */
+.D nav{gap:22px}
+.D .v{padding:14px 34px 14px 18px;background:color-mix(in srgb,var(--az) 14%,var(--sup));clip-path:polygon(22px 0,100% 0,100% 100%,22px 100%,0 50%);padding-left:38px}
+.D .v small{color:var(--az)}
+.D .v.sig{padding:14px 38px 14px 18px;background:color-mix(in srgb,var(--na) 22%,var(--sup));clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%)}
+.D .v.sig small{color:#ff9a85}
+.D .fl{display:none}
+.D .v:not(.prox):hover{background:color-mix(in srgb,var(--az) 24%,var(--sup));transform:translateX(-4px)}
+.D .v.sig:not(.prox):hover{background:color-mix(in srgb,var(--na) 34%,var(--sup));transform:translateX(4px)}
+.D .prox{opacity:.55}
+
+/* E · Notas adhesivas */
+.E nav{gap:22px;padding:8px 4px}
+.E .v{padding:16px 18px;border-radius:4px;box-shadow:0 10px 20px -10px rgba(0,0,0,.9)}
+.E .v small{color:rgba(11,11,12,.7)}
+.E .v .t{color:#0b0b0c;font:700 1.2rem/1.25 var(--ft)}
+.E .v.ant{background:var(--az);transform:rotate(-1.2deg)}
+.E .v.sig{background:var(--am);transform:rotate(1.2deg)}
+.E .fl{background:rgba(11,11,12,.85);color:#fff}
+.E .v::before{content:"";position:absolute;top:-9px;left:50%;width:60px;height:18px;margin-left:-30px;background:rgba(255,255,255,.35);transform:rotate(-3deg)}
+.E .v.ant:not(.prox):hover{transform:rotate(0) translateY(-3px)}
+.E .v.sig:not(.prox):hover{transform:rotate(0) translateY(-3px)}
+.E .prox{filter:saturate(.25) brightness(.7)}
+
+.pie-nota{margin-top:44px;color:var(--tx3);font-size:.9rem}
+@media (max-width:600px){nav{grid-template-columns:1fr}.v.sig{justify-content:flex-start;text-align:left;flex-direction:row-reverse}}
+@media (prefers-reduced-motion:reduce){.v,.fl{transition:none}.v:hover,.v:hover .fl{transform:none!important}}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <h1>Botones Anterior y Siguiente</h1>
+  <p class="intro">Los botones del final de la lección «Arquitectura y diseño», con cinco diseños. Pasa el ratón por encima para ver cómo reaccionan. Debajo de cada uno, cómo se ven cuando la lección vecina todavía no está escrita.</p>
+  <div id="alts"></div>
+  <p class="pie-nota">En pantallas angostas los dos botones van uno debajo del otro.<br>Elige uno (o una mezcla) y lo aplico.</p>
+</main>
+<script>
+const ANT = 'El sistema que vamos a construir: la plataforma de pedidos de comida';
+const SIG = 'Arquitectura y diseño: un espectro, no una línea';
+const ALTS = [
+  ['A', 'Tarjetas con flecha en círculo', 'Como en <b>domina-git</b> y <b>domina-patrones</b>: «Anterior» en azul y «Siguiente» con un degradado naranja y la flecha rellena. Al pasar el ratón, la tarjeta sube y la flecha se mueve.'],
+  ['B', 'Pizarra', 'Bordes <b>dibujados a mano</b>, títulos en letra de pizarra y una flecha grande. «Siguiente» en lima. Al pasar el ratón, se inclinan un poco.'],
+  ['C', 'Botones de color sólido', '«Anterior» con <b>contorno azul</b> y «Siguiente» como un <b>botón lima relleno</b>, igual que el de «Ponte a prueba». El que más parece botón.'],
+  ['D', 'Con forma de flecha', 'Cada botón tiene la <b>punta de flecha</b> en su dirección: azul hacia atrás, naranja hacia adelante. Al pasar el ratón, se desplazan hacia ese lado.'],
+  ['E', 'Notas adhesivas', 'Dos <b>notas pegadas</b> con cinta: azul la anterior y amarilla la siguiente, un poco inclinadas. Al pasar el ratón, se enderezan.'],
+];
+const par = (prox) => `<nav aria-label="Otras lecciones">
+  <a class="v ant${prox ? ' prox' : ''}" href="#"><span class="fl" aria-hidden="true">←</span><span class="tx"><small>${prox ? 'Anterior · próximamente' : 'Anterior'}</small><span class="t">${ANT}</span></span></a>
+  <a class="v sig${prox ? ' prox' : ''}" href="#"><span class="tx"><small>${prox ? 'Siguiente · próximamente' : 'Siguiente lección'}</small><span class="t">${SIG}</span></span><span class="fl" aria-hidden="true">→</span></a>
+</nav>`;
+document.getElementById('alts').innerHTML = ALTS.map(([k, t, d]) => `<section class="alt ${k}"><h2><span>${k}</span>${t}</h2><p>${d}</p>${par(false)}<p class="sub">Próximamente</p>${par(true)}</section>`).join('');
+document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+</script>
+</body>
+</html>

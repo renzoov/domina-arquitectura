@@ -16,6 +16,9 @@ const barrios = BARRIOS.map((b, bi) => {
   return caja;
 });
 const W = x + 6;
+// Una palabra de más de 10 letras (Escalabilidad, Microservicios) no cabe en la manzana a 16 px:
+// va con letra más chica y, por si aún sobra, se ajusta al ancho útil de la caja (84 px).
+const LARGA = 10, UTIL = 84;
 ---
 
 <figure class="mapa">
@@ -30,7 +33,9 @@ const W = x + 6;
           <a href={`/${t.slug}`} class:list={['manzana', t.disponible ? 'disp' : 'prox']} aria-label={`${t.num}. ${t.titulo}${t.disponible ? '' : ' (próximamente)'}`}>
             <rect class="caja" x={x} y={y} width={ANCHO_M} height={ALTO_M} rx="4" />
             <text class="num" x={x + 10} y={y + 24}>{t.num}</text>
-            {t.corto.split(' ').map((p, j) => <text class="txt" x={x + 10} y={y + 54 + j * 18}>{p}</text>)}
+            {t.corto.split(' ').map((p, j) => p.length > LARGA
+              ? <text class="txt chica" x={x + 10} y={y + 54 + j * 18} textLength={UTIL} lengthAdjust="spacingAndGlyphs">{p}</text>
+              : <text class="txt" x={x + 10} y={y + 54 + j * 18}>{p}</text>)}
             <text class="v" x={x + 10} y={y + 110}>{t.version} · {t.lecciones} lecc.</text>
           </a>
         ))}
@@ -60,6 +65,7 @@ const W = x + 6;
   .manzana:focus-visible { outline: none; }
   .num { font: 700 13px var(--fuente-mono); fill: var(--c); }
   .txt { font: 700 16px var(--fuente-titulo); }
+  .txt.chica { font-size: 13.5px; }
   .prox .txt { fill: var(--texto-2); }
   .v { font-size: 10.5px; fill: var(--texto-3); }
   figcaption { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 16px; border-top: 1px solid var(--borde); font-size: .84rem; color: var(--texto-3); }

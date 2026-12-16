@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · Nombre del autor con animación permanente</title>
+<meta name="description" content="El cuadro «Quién lo creó» con el marco de neón y seis animaciones del nombre que se repiten sin parar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--borde:rgba(255,255,255,.12);--tx:#fafafa;--tx2:#e4e4e7;--tx3:#b0b0b8;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--ro:#ff7ac6;--am:#ffd23f;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+.pagina{max-width:900px;padding:36px 28px 80px}
+h1{font:700 2.5rem/1.1 var(--ft);margin:0;color:var(--na)}
+.intro{color:var(--tx2)}
+.alt{margin-top:44px}
+.alt>h2{font:700 1.6rem var(--ft);margin:0 0 4px;color:var(--az);display:flex;gap:12px;align-items:baseline}
+.alt>h2 span{font:600 .9rem var(--fm);color:var(--na)}
+.alt>p{margin:0 0 18px;color:var(--tx2)}
+.alt>p b{color:var(--am)}
+
+/* Marco E · Neón (elegido) */
+.creo{position:relative;display:flex;gap:16px;align-items:center;padding:14px 20px;border-radius:10px;border:1.5px solid var(--li);background:color-mix(in srgb,var(--li) 7%,var(--fondo));animation:neon 2.8s ease-in-out infinite}
+@keyframes neon{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--li) 20%,transparent),0 0 14px -2px color-mix(in srgb,var(--li) 35%,transparent)}50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--li) 40%,transparent),0 0 26px 2px color-mix(in srgb,var(--li) 45%,transparent)}}
+.anio{flex:none;font:700 1.5rem/1 var(--fm);color:var(--li);padding-right:16px;border-right:2px solid color-mix(in srgb,var(--li) 40%,transparent)}
+.quien{margin:0}
+.verbo{font-size:.8rem;color:var(--tx3)}
+.nombre{font:700 1.25rem var(--ft);color:var(--li);display:inline-block;position:relative}
+.nota{margin:2px 0 0;font-size:.88rem;color:var(--tx2);line-height:1.5}
+.nota a{color:var(--tx)}
+.nombre span{display:inline-block}
+
+/* 1 · Letrero de neón: el nombre brilla con el borde y de vez en cuando parpadea */
+.n1 .nombre{animation:letrero 5s linear infinite}
+@keyframes letrero{
+  0%,100%{text-shadow:0 0 4px var(--li),0 0 12px color-mix(in srgb,var(--li) 70%,transparent),0 0 22px color-mix(in srgb,var(--li) 40%,transparent);opacity:1}
+  50%{text-shadow:0 0 6px var(--li),0 0 18px var(--li),0 0 34px color-mix(in srgb,var(--li) 60%,transparent)}
+  82%{opacity:1}83%{opacity:.35;text-shadow:none}84%{opacity:1}86%{opacity:.5;text-shadow:none}87%{opacity:1}}
+
+/* 2 · Colores que fluyen por las letras */
+.n2 .nombre{background:linear-gradient(90deg,var(--li),var(--az),var(--ro),var(--am),var(--li)) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fluir 5s linear infinite}
+@keyframes fluir{to{background-position:300% 0}}
+
+/* 3 · Brillo que recorre el nombre */
+.n3 .nombre{background:linear-gradient(100deg,var(--li) 38%,#fff 50%,var(--li) 62%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 2.6s ease-in-out infinite}
+@keyframes brillo{from{background-position:100% 0}to{background-position:-50% 0}}
+
+/* 4 · Ola: las letras suben y bajan una tras otra */
+.n4 .nombre span{animation:ola 2.4s ease-in-out infinite;animation-delay:calc(var(--i) * 90ms)}
+@keyframes ola{0%,60%,100%{transform:none}25%{transform:translateY(-5px);color:#fff}}
+
+/* 5 · Resaltador que pinta y se borra */
+.n5 .nombre{padding:0 6px;border-radius:4px;background:linear-gradient(var(--li),var(--li)) no-repeat 0 60%/0% 78%;animation:pintar 4s ease-in-out infinite}
+@keyframes pintar{0%{background-size:0% 78%;background-position:0 60%;color:var(--li)}30%,65%{background-size:100% 78%;background-position:0 60%;color:#0b0b0c}66%{background-position:100% 60%}100%{background-size:0% 78%;background-position:100% 60%;color:var(--li)}}
+
+/* 6 · Subrayado a mano que se dibuja y se borra */
+.n6 .nombre svg{position:absolute;left:-4%;bottom:-6px;width:108%;height:12px;overflow:visible}
+.n6 .nombre path{fill:none;stroke:var(--am);stroke-width:3;stroke-linecap:round;stroke-dasharray:240;animation:trazo 3.6s ease-in-out infinite}
+@keyframes trazo{0%{stroke-dashoffset:240}40%,70%{stroke-dashoffset:0}100%{stroke-dashoffset:-240}}
+
+.pie-nota{margin-top:40px;color:var(--tx3);font-size:.9rem}
+/* Quien pide menos movimiento ve el nombre quieto, con el color y el brillo de base */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <h1>Nombre del autor que se mueve siempre</h1>
+  <p class="intro">El cuadro con el marco de neón (E) y seis animaciones del nombre que no se detienen. Todas son lentas para que no distraigan mientras lees.</p>
+  <div id="alts"></div>
+  <p class="pie-nota">Con «Reducir movimiento» activado en el sistema, el nombre y el marco se quedan quietos.<br>Elige una (o una mezcla, por ejemplo 1 + 4) y la aplico.</p>
+</main>
+<script>
+const NOMBRE = 'Ralph Johnson';
+const NOTA = 'Martin Fowler la difundió en su columna <em>Who Needs an Architect?</em> (IEEE Software, 2003), escrita a partir de un correo de Johnson · <a href="#">fuente: Who Needs an Architect? (PDF)</a>';
+const letras = [...NOMBRE].map((l, i) => `<span style="--i:${i}">${l === ' ' ? '&nbsp;' : l}</span>`).join('');
+const subrayado = '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C40 2, 80 11, 120 6 S180 3, 198 7"/></svg>';
+const ALTS = [
+  ['Letrero de neón', 'El nombre <b>brilla</b> al mismo ritmo que el borde y, cada 5 segundos, <b>parpadea</b> dos veces como un letrero de verdad.', NOMBRE],
+  ['Colores que fluyen', 'Los <b>colores del sitio</b> (lima, azul, rosa y amarillo) pasan despacio por las letras.', NOMBRE],
+  ['Brillo que recorre', 'Una <b>franja de luz</b> blanca cruza el nombre de lado a lado, una y otra vez.', NOMBRE],
+  ['Ola', 'Las letras <b>suben y bajan una tras otra</b>, como una ola, y se iluminan al pasar.', letras],
+  ['Resaltador', 'Un resaltador lima <b>pinta el fondo</b> del nombre, se queda un momento y se borra hacia la derecha.', NOMBRE],
+  ['Subrayado a mano', 'Un trazo amarillo <b>se dibuja</b> bajo el nombre, se queda y se borra, sin parar.', NOMBRE + subrayado],
+];
+document.getElementById('alts').innerHTML = ALTS.map(([t, d, nombre], i) => `<section class="alt"><h2><span>${i + 1}</span>${t}</h2><p>${d}</p>
+<aside class="creo n${i + 1}" aria-label="Quién lo creó"><span class="anio">2003</span><div><p class="quien"><span class="verbo">Idea de</span> <span class="nombre">${nombre}</span></p><p class="nota">${NOTA}</p></div></aside></section>`).join('');
+</script>
+</body>
+</html>

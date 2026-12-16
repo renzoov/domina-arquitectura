@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · Cuadro del autor y botón de ejercicios</title>
+<meta name="description" content="Cinco marcos para el cuadro «Quién lo creó», cada uno con una animación del nombre, y tres colores para el botón de «Ponte a prueba».">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--sup2:#202023;--hund:rgba(255,255,255,.04);--borde:rgba(255,255,255,.12);--tx:#fafafa;--tx2:#e4e4e7;--tx3:#b0b0b8;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--ro:#ff7ac6;--am:#ffd23f;--ok:#7cf29a;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+.pagina{max-width:900px;padding:36px 28px 80px}
+h1{font:700 2.5rem/1.1 var(--ft);margin:0;color:var(--na)}
+.intro{color:var(--tx2)}
+.parte{margin-top:56px;font:700 2rem var(--ft);color:var(--am)}
+.alt{margin-top:40px}
+.alt>h2{font:700 1.6rem var(--ft);margin:0 0 4px;color:var(--az);display:flex;gap:12px;align-items:baseline}
+.alt>h2 span{font:600 .9rem var(--fm);color:var(--na)}
+.alt>p{margin:0 0 18px;color:var(--tx2)}
+.alt>p b{color:var(--am)}
+.repetir{position:sticky;top:12px;z-index:5;float:right;padding:8px 16px;border-radius:999px;border:1.5px solid var(--li);background:var(--fondo);color:var(--li);font:700 .9rem var(--fx);cursor:pointer}
+.repetir:hover{background:var(--li);color:#0b0b0c}
+
+/* Base común del cuadro (el de hoy) */
+.creo{position:relative;display:flex;gap:16px;align-items:center;padding:14px 20px;border-radius:10px;background:color-mix(in srgb,var(--li) 16%,var(--fondo))}
+.anio{flex:none;font:700 1.5rem/1 var(--fm);color:var(--li);padding-right:16px;border-right:2px solid color-mix(in srgb,var(--li) 40%,transparent)}
+.quien{margin:0}
+.verbo{font-size:.8rem;color:var(--tx3)}
+.nombre{font:700 1.25rem var(--ft);color:var(--li);display:inline-block;position:relative}
+.nota{margin:2px 0 0;font-size:.88rem;color:var(--tx2);line-height:1.5}
+.nota a{color:var(--tx)}
+
+/* A · Cinta adhesiva + subrayado a mano */
+.a{transform:rotate(-.6deg);border:1.5px solid color-mix(in srgb,var(--li) 45%,transparent);box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
+.a::before,.a::after{content:"";position:absolute;width:74px;height:22px;background:rgba(255,210,63,.32);border-left:2px dotted rgba(255,255,255,.25);border-right:2px dotted rgba(255,255,255,.25)}
+.a::before{top:-11px;left:-18px;transform:rotate(-28deg)}
+.a::after{bottom:-11px;right:-18px;transform:rotate(-28deg)}
+.a .nombre svg{position:absolute;left:-4%;bottom:-6px;width:108%;height:12px;overflow:visible}
+.a .nombre path{fill:none;stroke:var(--am);stroke-width:3;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;animation:trazo 1s .3s ease-out forwards}
+@keyframes trazo{to{stroke-dashoffset:0}}
+
+/* B · Borde de colores que gira + brillo en el nombre */
+@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+.b{border:2px solid transparent;background:linear-gradient(color-mix(in srgb,var(--li) 12%,var(--fondo)),color-mix(in srgb,var(--li) 12%,var(--fondo))) padding-box,conic-gradient(from var(--giro),var(--li),var(--az),var(--ro),var(--am),var(--li)) border-box;animation:girar 6s linear infinite}
+@keyframes girar{to{--giro:360deg}}
+.b .nombre{background:linear-gradient(100deg,var(--li) 35%,#fff 50%,var(--li) 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 2.6s ease-in-out infinite}
+@keyframes brillo{from{background-position:100% 0}to{background-position:-50% 0}}
+
+/* C · Plano de arquitecto: esquinas de cota + nombre que se escribe */
+.c{background:color-mix(in srgb,var(--li) 8%,var(--fondo));border:1.5px dashed color-mix(in srgb,var(--li) 50%,transparent);border-radius:4px;margin:8px}
+.c i{position:absolute;width:18px;height:18px;border:3px solid var(--li)}
+.c i:nth-of-type(1){top:-8px;left:-8px;border-right:0;border-bottom:0}
+.c i:nth-of-type(2){top:-8px;right:-8px;border-left:0;border-bottom:0}
+.c i:nth-of-type(3){bottom:-8px;left:-8px;border-right:0;border-top:0}
+.c i:nth-of-type(4){bottom:-8px;right:-8px;border-left:0;border-top:0}
+.c .nombre{clip-path:inset(0 100% 0 0);animation:escribir 1.4s .2s steps(14) forwards}
+.c .nombre::after{content:"";position:absolute;right:-6px;top:15%;height:70%;width:2px;background:var(--li);animation:cursor .7s step-end infinite}
+@keyframes escribir{to{clip-path:inset(0 -10px 0 0)}}
+@keyframes cursor{50%{opacity:0}}
+
+/* D · Placa de museo: doble marco y tornillos + letras en cascada */
+.d{background:linear-gradient(160deg,color-mix(in srgb,var(--li) 18%,var(--fondo)),color-mix(in srgb,var(--li) 8%,var(--fondo)));border:1px solid color-mix(in srgb,var(--li) 55%,transparent);outline:1px solid color-mix(in srgb,var(--li) 25%,transparent);outline-offset:5px;border-radius:8px;margin:6px;padding:16px 30px}
+.d b.t{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8,color-mix(in srgb,var(--li) 50%,#333))}
+.d b.t:nth-of-type(1){top:7px;left:9px}.d b.t:nth-of-type(2){top:7px;right:9px}.d b.t:nth-of-type(3){bottom:7px;left:9px}.d b.t:nth-of-type(4){bottom:7px;right:9px}
+.d .nombre span{display:inline-block;opacity:0;transform:translateY(-14px) rotate(-8deg);animation:caer .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--i) * 55ms + .2s)}
+@keyframes caer{to{opacity:1;transform:none}}
+
+/* E · Resplandor de neón + resaltador que pinta el nombre */
+.e{border:1.5px solid var(--li);background:color-mix(in srgb,var(--li) 7%,var(--fondo));animation:neon 2.8s ease-in-out infinite}
+@keyframes neon{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--li) 20%,transparent),0 0 14px -2px color-mix(in srgb,var(--li) 35%,transparent)}50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--li) 40%,transparent),0 0 26px 2px color-mix(in srgb,var(--li) 45%,transparent)}}
+.e .nombre{padding:0 6px;color:#0b0b0c;background:linear-gradient(var(--li),var(--li)) no-repeat 0 60%/0% 78%;border-radius:4px;animation:pintar .9s .3s ease-out forwards;color:var(--li)}
+@keyframes pintar{to{background-size:100% 78%;color:#0b0b0c}}
+
+/* Botón de «Ponte a prueba» */
+.cuadro{padding:22px 24px;border-radius:18px;background:var(--sup);border:1px solid color-mix(in srgb,var(--li) 40%,var(--borde))}
+.cuadro h3{margin:0 0 10px;font:700 1.5rem var(--ft);color:var(--li)}
+.cuadro p{margin:0 0 14px;font-weight:700}
+.op{display:block;width:100%;text-align:left;padding:12px 16px;margin-bottom:8px;border-radius:10px;border:1.5px solid var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--tx);font:1rem var(--fx)}
+.pie{display:flex;justify-content:flex-end;gap:12px;margin-top:14px;flex-wrap:wrap}
+.btn{padding:12px 26px;min-height:48px;border-radius:999px;font:700 1.02rem var(--fx);cursor:pointer;border:0}
+.btn small{display:block;font:600 .7rem var(--fm);opacity:.8;text-transform:uppercase;letter-spacing:.06em}
+.n1{background:var(--li);color:#0b0b0c}.n1.off{background:color-mix(in srgb,var(--li) 22%,var(--sup));color:var(--li);border:1.5px dashed color-mix(in srgb,var(--li) 60%,transparent)}
+.n2{background:var(--na);color:#fff}.n2.off{background:color-mix(in srgb,var(--na) 22%,var(--sup));color:#ffb3a3;border:1.5px dashed color-mix(in srgb,var(--na) 60%,transparent)}
+.n3{background:linear-gradient(100deg,var(--li),var(--az));color:#0b0b0c}.n3.off{background:linear-gradient(100deg,color-mix(in srgb,var(--li) 25%,var(--sup)),color-mix(in srgb,var(--az) 25%,var(--sup)));color:var(--tx2)}
+.pie-nota{margin-top:40px;color:var(--tx3);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<main class="pagina">
+  <button class="repetir" type="button" id="repetir">↻ Repetir animaciones</button>
+  <h1>Cuadro del autor y botón de ejercicios</h1>
+  <p class="intro">El mismo cuadro «Quién lo creó» de la lección «¿Qué es la arquitectura de software?» con cinco marcos; cada uno trae su propia animación del nombre (se pueden mezclar: el marco de una y la animación de otra). Abajo, tres colores para el botón de «Ponte a prueba».</p>
+
+  <div id="alts"></div>
+
+  <h2 class="parte">Botón de «Ponte a prueba»</h2>
+  <p class="intro">Hoy, antes de elegir la respuesta, el botón se ve gris. Aquí tiene color en los dos estados: <b>apagado</b> (todavía no respondes) y <b>encendido</b> (ya puedes seguir).</p>
+  <div id="botones"></div>
+
+  <p class="pie-nota">Con «Reducir movimiento» activado en el sistema, las animaciones no se repiten y el nombre aparece directo.<br>Elige un marco, una animación y un botón, y lo aplico.</p>
+</main>
+<script>
+const NOMBRE = 'Ralph Johnson';
+const NOTA = 'Martin Fowler la difundió en su columna <em>Who Needs an Architect?</em> (IEEE Software, 2003), escrita a partir de un correo de Johnson · <a href="#">fuente: Who Needs an Architect? (PDF)</a>';
+const letras = [...NOMBRE].map((l, i) => `<span style="--i:${i}">${l === ' ' ? '&nbsp;' : l}</span>`).join('');
+const subrayado = '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C40 2, 80 11, 120 6 S180 3, 198 7"/></svg>';
+const ALTS = [
+  ['a', 'Nota con cinta adhesiva', 'Un borde lima fino, sombra suave y dos <b>tiras de cinta</b> amarilla en las esquinas, como una nota pegada en la pizarra.', 'El nombre se <b>subraya a mano</b> con un trazo amarillo que se dibuja una vez al entrar.', NOMBRE + subrayado, ''],
+  ['b', 'Borde de colores que gira', 'El borde es un <b>degradado con los colores del sitio</b> (lima, azul, rosa y amarillo) que da vueltas despacio, sin parar.', 'Un <b>brillo</b> blanco recorre el nombre de lado a lado cada pocos segundos.', NOMBRE, ''],
+  ['c', 'Plano de arquitecto', 'Borde punteado y <b>esquinas de cota</b> en lima, como las marcas de un plano.', 'El nombre <b>se escribe letra a letra</b> con un cursor que parpadea.', NOMBRE, '<i></i><i></i><i></i><i></i>'],
+  ['d', 'Placa de museo', '<b>Doble marco</b> lima con cuatro tornillos en las esquinas y un fondo con degradado, como la placa al pie de una obra.', 'Las letras del nombre <b>caen una tras otra</b> con un pequeño rebote.', letras, '<b class="t"></b><b class="t"></b><b class="t"></b><b class="t"></b>'],
+  ['e', 'Neón', 'Borde lima con un <b>resplandor que late</b> despacio.', 'Un <b>resaltador</b> lima pinta el fondo del nombre de izquierda a derecha y la letra queda oscura encima.', NOMBRE, ''],
+];
+const cont = document.getElementById('alts');
+ALTS.forEach(([k, t, marco, anim, nombre, extra], i) => {
+  cont.insertAdjacentHTML('beforeend', `<section class="alt"><h2><span>${String.fromCharCode(65 + i)}</span>${t}</h2><p>Marco: ${marco}<br>Nombre: ${anim}</p>
+  <aside class="creo ${k}" aria-label="Quién lo creó">${extra}<span class="anio">2003</span><div><p class="quien"><span class="verbo">Idea de</span> <span class="nombre">${nombre}</span></p><p class="nota">${NOTA}</p></div></aside></section>`);
+});
+const BOT = [
+  ['n1', 'Lima', 'El color de «Ponte a prueba». Apagado: lima tenue con borde punteado; encendido: lima sólido.'],
+  ['n2', 'Naranja', 'El acento del sitio, para que el botón resalte sobre el cuadro lima.'],
+  ['n3', 'Degradado lima → azul', 'Los dos colores de la lección juntos; apagado, el mismo degradado oscurecido.'],
+];
+document.getElementById('botones').innerHTML = BOT.map(([k, t, d], i) => `<section class="alt"><h2><span>${i + 1}</span>${t}</h2><p>${d}</p>
+<div class="cuadro"><h3>Ponte a prueba</h3><p>¿Qué hace que una decisión sea de arquitectura?</p><button class="op" type="button">Que es cara de cambiar después</button>
+<div class="pie"><button class="btn ${k} off" type="button"><small>Apagado</small>Siguiente →</button><button class="btn ${k}" type="button"><small>Encendido</small>Siguiente →</button></div></div></section>`).join('');
+document.getElementById('repetir').addEventListener('click', () => {
+  const html = cont.innerHTML; cont.innerHTML = ''; void cont.offsetWidth; cont.innerHTML = html;
+});
+</script>
+</body>
+</html>

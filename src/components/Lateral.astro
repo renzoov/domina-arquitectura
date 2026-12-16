@@ -5,7 +5,7 @@
 // (0/6, 1/6…) y el tema muestra su avance total, con lo guardado en el navegador (src/lib/progreso.ts). Los temas se cambian desde la cabecera
 // (NotasRutas). El borde derecho toma el color del barrio del tema.
 import Logo from './Logo.astro';
-import { BARRIOS, tituloHtml, type Tema } from '../data/temario';
+import { BARRIOS, tituloHtml, tituloPlano, type Tema } from '../data/temario';
 import { NOMBRE, LEMA } from '../data/sitio';
 import { rutasEscritas, rutaLeccion } from '../lib/lecciones';
 
@@ -44,8 +44,8 @@ const color = BARRIOS[t.barrio].color;
                   const ruta = rutaLeccion(t.slug, s.slug, l.slug);
                   const hoy = s.slug === seccion && l.slug === leccion;
                   return escritas.has(ruta)
-                    ? <li><a href={ruta} class:list={{ hoy }} data-progreso={ruta} aria-current={hoy ? 'page' : undefined}><span class="check" aria-hidden="true"></span><span set:html={tituloHtml(l.titulo)} /></a></li>
-                    : <li><span class="prox" title="Próximamente"><span class="check" aria-hidden="true"></span><span set:html={tituloHtml(l.titulo)} /></span></li>;
+                    ? <li><a href={ruta} class:list={{ hoy }} data-progreso={ruta} aria-current={hoy ? 'page' : undefined}><span class="check" aria-hidden="true"></span><span class="nl" title={tituloPlano(l.titulo)} set:html={tituloHtml(l.titulo)} /></a></li>
+                    : <li><span class="prox"><span class="check" aria-hidden="true"></span><span class="nl" title={`${tituloPlano(l.titulo)} (próximamente)`} set:html={tituloHtml(l.titulo)} /></span></li>;
                 })}
               </ol>
             </details>
@@ -115,6 +115,8 @@ const color = BARRIOS[t.barrio].color;
   .lecciones a:hover { background: var(--hundido); color: var(--c); }
   .lecciones a.hoy { background: color-mix(in srgb, var(--c) 20%, transparent); font-weight: 700; }
   .lecciones .prox { color: var(--texto-3); }
+  /* El nombre de la lección, como mucho en dos líneas y con «…» si no cabe; el nombre completo está en la lección y al pasar el ratón */
+  .nl { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; }
   .avance { margin: 0 0 14px; font-size: .8rem; color: var(--texto-2); }
   .avance span[data-cuenta-total] { font-weight: 700; color: var(--texto); }
   .barra { display: block; height: 4px; margin-top: 6px; border-radius: 3px; background: var(--superficie-2); overflow: hidden; }
