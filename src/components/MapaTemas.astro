@@ -1,0 +1,69 @@
+---
+// Mapa de la portada: los 13 temas como manzanas agrupadas en barrios (capas y fronteras, dominio,
+// eventos, escala, cierre). Cada barrio tiene su color; los temas publicados llevan borde grueso y relleno
+// naranja, y los demás borde punteado. El trazo es el de la pizarra (filtro #trazo-mano de Base.astro).
+import { TEMAS, BARRIOS } from '../data/temario';
+
+const escalera = TEMAS.filter((t) => t.n != null);
+const ANCHO_M = 102, PASO = 112, ALTO_M = 122;
+let x = 20;
+const barrios = BARRIOS.map((b, bi) => {
+  const temas = escalera.filter((t) => t.barrio === bi);
+  const cols = Math.ceil(temas.length / 2);
+  const w = cols * PASO + 14;
+  const caja = { x, w, nombre: b.nombre, color: b.color, temas: temas.map((t, k) => ({ t, x: x + 10 + Math.floor(k / 2) * PASO, y: 70 + (k % 2) * 136 })) };
+  x += w + 14;
+  return caja;
+});
+const W = x + 6;
+---
+
+<figure class="mapa">
+  <div class="desliza">
+  <svg viewBox={`0 0 ${W} 370`} role="img" aria-labelledby="mapa-titulo">
+    <title id="mapa-titulo">Mapa de los 13 temas, agrupados en cinco barrios</title>
+    {barrios.map((b) => (
+      <g style={`--c:${b.color}`}>
+        <rect class="barrio" x={b.x} y="30" width={b.w} height="320" rx="6" />
+        <text class="barrio-txt" x={b.x + 12} y="54">{b.nombre}</text>
+        {b.temas.map(({ t, x, y }) => (
+          <a href={`/${t.slug}`} class:list={['manzana', t.disponible ? 'disp' : 'prox']} aria-label={`${t.num}. ${t.titulo}${t.disponible ? '' : ' (próximamente)'}`}>
+            <rect class="caja" x={x} y={y} width={ANCHO_M} height={ALTO_M} rx="4" />
+            <text class="num" x={x + 10} y={y + 24}>{t.num}</text>
+            {t.corto.split(' ').map((p, j) => <text class="txt" x={x + 10} y={y + 54 + j * 18}>{p}</text>)}
+            <text class="v" x={x + 10} y={y + 110}>{t.version} · {t.lecciones} lecc.</text>
+          </a>
+        ))}
+      </g>
+    ))}
+  </svg>
+  </div>
+  <figcaption>
+    <span><b class="punto disp"></b>Disponible: N-capas y Clean</span>
+    <span><b class="punto"></b>Próximamente: un tema por versión del sistema</span>
+    <span>Más el ramal opcional de <a href="/frontend">arquitectura frontend</a></span>
+  </figcaption>
+</figure>
+
+<style>
+  .mapa { margin: 0; border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
+  .desliza { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; }
+  @media (max-width: 700px) { svg { width: 760px; } }
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .barrio { fill: var(--hundido); stroke: rgba(255, 255, 255, .28); stroke-dasharray: 6 5; }
+  .barrio-txt { font: 700 16px var(--fuente-titulo); fill: #c9c9d0; text-transform: uppercase; letter-spacing: .08em; }
+  .caja { fill: color-mix(in srgb, var(--c) 14%, var(--fondo)); stroke: var(--c); stroke-width: 2; filter: url(#trazo-mano); transition: fill .15s; }
+  .prox .caja { stroke-dasharray: 6 5; stroke-width: 1.6; }
+  .disp .caja { stroke-width: 3; fill: color-mix(in srgb, var(--naranja) 30%, var(--fondo)); }
+  .manzana:hover .caja, .manzana:focus-visible .caja { fill: color-mix(in srgb, var(--c) 34%, var(--fondo)); }
+  .manzana:focus-visible { outline: none; }
+  .num { font: 700 13px var(--fuente-mono); fill: var(--c); }
+  .txt { font: 700 16px var(--fuente-titulo); }
+  .prox .txt { fill: var(--texto-2); }
+  .v { font-size: 10.5px; fill: var(--texto-3); }
+  figcaption { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 16px; border-top: 1px solid var(--borde); font-size: .84rem; color: var(--texto-3); }
+  figcaption a { color: var(--texto-2); }
+  .punto { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; border: 1.5px dashed var(--texto-3); vertical-align: -1px; }
+  .punto.disp { border: 2px solid var(--naranja); background: color-mix(in srgb, var(--naranja) 35%, transparent); }
+</style>

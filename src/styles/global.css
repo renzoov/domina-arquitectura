@@ -1,0 +1,80 @@
+/* Estilos globales de domina-arquitectura: boceto 14 (pizarra digital) con la paleta R.
+   Solo modo oscuro. Ver docs/decisiones.md, sección Diseño. */
+
+:root {
+  color-scheme: dark;
+
+  /* Pizarra */
+  --fondo: #0b0b0c;
+  --lateral: #0f0f10;
+  --superficie: #161618;
+  --superficie-2: #202023;
+  --hundido: rgba(255, 255, 255, .04);
+  --punto: rgba(255, 255, 255, .07);
+  --borde: rgba(255, 255, 255, .12);
+  --borde-fuerte: rgba(255, 255, 255, .55);
+
+  /* Texto: nada de grises oscuros */
+  --texto: #fafafa;
+  --texto-2: #e4e4e7;
+  --texto-3: #b0b0b8;
+
+  /* Paleta R: naranja como acento y cuatro colores de apoyo, cada uno vivo */
+  --naranja: #ff4d2e;
+  --azul: #4d9bff;
+  --lima: #c8f560;
+  --rosa: #ff7ac6;
+  --amarillo: #ffd23f;
+  --acento: var(--naranja);
+  --sobre-acento: #ffffff;
+  --ok: #7cf29a;
+  --mal: #ff6b6b;
+
+  /* Código */
+  --codigo-fondo: #111113;
+  --c-clave: #ff7a5c;
+  --c-tipo: #6fb0ff;
+  --c-texto: #c8f560;
+  --c-comentario: #a1a1aa;
+
+  /* Tipografías: a mano en los títulos, muy legible en el texto */
+  --fuente-titulo: 'Kalam', 'Segoe Print', cursive;
+  --fuente-texto: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --fuente-mono: 'Victor Mono', ui-monospace, monospace;
+
+  --radio: 10px;
+  --radio-chico: 8px;
+  --ancho-lateral: 290px;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 24px; }
+body {
+  margin: 0;
+  background: var(--fondo) radial-gradient(var(--punto) 1px, transparent 1px) 0 0 / 22px 22px;
+  color: var(--texto);
+  font: 16px/1.65 var(--fuente-texto);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: inherit; }
+code, pre, kbd { font-family: var(--fuente-mono); }
+h1, h2, h3 { font-family: var(--fuente-titulo); font-weight: 700; line-height: 1.12; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+::selection { background: color-mix(in srgb, var(--naranja) 40%, transparent); }
+
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.boton {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px;
+  border-radius: var(--radio); border: 1px solid var(--borde-fuerte); background: none;
+  font-weight: 700; text-decoration: none;
+}
+.boton:hover { border-color: var(--texto); }
+.boton.primario { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+.boton.primario:hover { filter: brightness(1.08); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,11 +1,42 @@
 ---
-import Welcome from '../components/Welcome.astro';
+// Portada: qué es la web, el mapa de los temas y las cifras del temario.
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import MapaTemas from '../components/MapaTemas.astro';
+import { TOTALES } from '../data/temario';
 ---
 
 <Layout>
-	<Welcome />
+  <section class="franja">
+    <div class="contenedor">
+      <p class="etiqueta">Curso gratis en español</p>
+      <h1>Dibuja el sistema <em>entre todos</em></h1>
+      <p class="bajada">Construyes una plataforma de pedidos de comida y la rehaces una y otra vez: en capas, Clean, Hexagonal, con DDD, como monolito modular, con eventos y como microservicios. Ves qué duele en cada una y por qué existe la siguiente.</p>
+      <div class="botones">
+        <a class="boton primario" href="/n-capas">Empieza por N-capas</a>
+        <a class="boton" href="#mapa">Ver el mapa completo</a>
+      </div>
+      <div id="mapa" class="mapa-envoltura"><MapaTemas /></div>
+      <dl class="cifras">
+        <div><dt>temas + ramal de frontend</dt><dd>{TOTALES.temas}</dd></div>
+        <div><dt>secciones</dt><dd>{TOTALES.secciones}</dd></div>
+        <div><dt>lecciones</dt><dd>{TOTALES.lecciones}</dd></div>
+        <div><dt>sistema que evoluciona</dt><dd>1</dd></div>
+      </dl>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .franja { padding: clamp(26px, 3.4vw, 48px) clamp(18px, 4vw, 56px); }
+  .contenedor { max-width: 1120px; margin: 0 auto; }
+  .etiqueta { margin: 0 0 10px; font-size: .9rem; font-weight: 700; color: var(--naranja); }
+  h1 { font-size: clamp(40px, 5vw, 64px); max-width: 16ch; }
+  h1 em { font-style: normal; color: var(--naranja); }
+  .bajada { color: var(--texto-2); max-width: 62ch; margin: 16px 0 0; font-size: 1.06rem; }
+  .botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .mapa-envoltura { margin-top: 30px; scroll-margin-top: 20px; }
+  .cifras { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 24px 0 0; }
+  .cifras div { display: flex; flex-direction: column-reverse; }
+  .cifras dd { margin: 0; font: 700 2.2rem/1 var(--fuente-titulo); }
+  .cifras dt { color: var(--texto-3); font-size: .88rem; }
+</style>

@@ -1,23 +1,21 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+// Estructura de todas las páginas: el temario a la izquierda y el contenido a la derecha.
+import Base from './Base.astro';
+import Lateral from '../components/Lateral.astro';
+
+interface Props { titulo?: string; descripcion?: string; tema?: string; seccion?: string }
+const { titulo, descripcion, tema, seccion } = Astro.props;
+---
+
+<Base titulo={titulo} descripcion={descripcion}>
+  <div class="app">
+    <Lateral tema={tema} seccion={seccion} />
+    <main id="contenido"><slot /></main>
+  </div>
+</Base>
 
 <style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+  .app { display: grid; grid-template-columns: var(--ancho-lateral) minmax(0, 1fr); min-height: 100vh; }
+  main { min-width: 0; }
+  @media (max-width: 900px) { .app { grid-template-columns: minmax(0, 1fr); } }
 </style>

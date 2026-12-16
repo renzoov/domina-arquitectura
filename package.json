@@ -7,11 +7,22 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node herramientas/temario.mjs --comprobar && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "temario": "node herramientas/temario.mjs",
+    "check": "astro check"
   },
   "dependencies": {
-    "astro": "^7.5.2"
-  }
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "@fontsource/victor-mono": "^5.3.1",
+    "astro": "^7.5.2",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  },
+  "license": "MIT"
 }

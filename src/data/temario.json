@@ -1,0 +1,3200 @@
+{
+ "secciones": 102,
+ "lecciones": 592,
+ "temas": [
+  {
+   "n": 1,
+   "titulo": "Fundamentos y N-capas",
+   "version": "v1",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "Qué es arquitectura (y qué no)",
+     "slug": "que-es-arquitectura-y-que-no",
+     "lecciones": [
+      {
+       "titulo": "El sistema que vamos a construir: la plataforma de pedidos de comida",
+       "slug": "el-sistema-que-vamos-a-construir-la"
+      },
+      {
+       "titulo": "¿Qué es la arquitectura de software? Las decisiones caras de cambiar",
+       "slug": "que-es-la-arquitectura-de-software-las"
+      },
+      {
+       "titulo": "Arquitectura y diseño: un espectro, no una línea",
+       "slug": "arquitectura-y-diseno-un-espectro-no-una"
+      },
+      {
+       "titulo": "Las dos leyes: todo es un *trade-off*, y el porqué importa más que el cómo",
+       "slug": "las-dos-leyes-todo-es-un-trade"
+      },
+      {
+       "titulo": "Quién decide la arquitectura (no hace falta el cargo de arquitecto)",
+       "slug": "quien-decide-la-arquitectura-no-hace-falta"
+      },
+      {
+       "titulo": "Cómo usar esta web: temas, proyectos y descargas",
+       "slug": "como-usar-esta-web-temas-proyectos-y"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Atributos de calidad y *trade-offs*",
+     "slug": "atributos-de-calidad-y-trade-offs",
+     "lecciones": [
+      {
+       "titulo": "Requisitos funcionales y atributos de calidad",
+       "slug": "requisitos-funcionales-y-atributos-de-calidad"
+      },
+      {
+       "titulo": "El catálogo: mantenibilidad, testabilidad, escalabilidad, rendimiento, disponibilidad, seguridad, costo y desplegabilidad",
+       "slug": "el-catalogo-mantenibilidad-testabilidad-escalabilidad-rendimiento-disponibilidad"
+      },
+      {
+       "titulo": "Descubrir los atributos en el negocio: la hora del almuerzo, el pago y la cocina",
+       "slug": "descubrir-los-atributos-en-el-negocio-la"
+      },
+      {
+       "titulo": "Escenarios de calidad: convertir un \"debe ser rápido\" en algo medible",
+       "slug": "escenarios-de-calidad-convertir-un-debe-ser"
+      },
+      {
+       "titulo": "Atributos que chocan: elegir la arquitectura \"menos mala\"",
+       "slug": "atributos-que-chocan-elegir-la-arquitectura-menos"
+      },
+      {
+       "titulo": "Priorizar: por qué no se puede tener todo",
+       "slug": "priorizar-por-que-no-se-puede-tener"
+      },
+      {
+       "titulo": "Vigilar los atributos: métricas y funciones de aptitud (adelanto)",
+       "slug": "vigilar-los-atributos-metricas-y-funciones-de"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Acoplamiento, cohesión y dirección de las dependencias",
+     "slug": "acoplamiento-cohesion-y-direccion-de-las",
+     "lecciones": [
+      {
+       "titulo": "Módulos: la unidad con la que se piensa la arquitectura",
+       "slug": "modulos-la-unidad-con-la-que-se"
+      },
+      {
+       "titulo": "Cohesión: lo que cambia junto vive junto",
+       "slug": "cohesion-lo-que-cambia-junto-vive-junto"
+      },
+      {
+       "titulo": "Acoplamiento: de qué maneras se puede depender de otro módulo",
+       "slug": "acoplamiento-de-que-maneras-se-puede-depender"
+      },
+      {
+       "titulo": "No todo acoplamiento es malo: fuerza, distancia y volatilidad",
+       "slug": "no-todo-acoplamiento-es-malo-fuerza-distancia"
+      },
+      {
+       "titulo": "Acoplamiento aferente y eferente; estabilidad",
+       "slug": "acoplamiento-aferente-y-eferente-estabilidad"
+      },
+      {
+       "titulo": "La dirección de las dependencias: quién conoce a quién",
+       "slug": "la-direccion-de-las-dependencias-quien-conoce"
+      },
+      {
+       "titulo": "Inversión de dependencias en una lección (con \"Profundiza en domina-patrones\")",
+       "slug": "inversion-de-dependencias-en-una-leccion-con"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Despliegue vs. organización del código",
+     "slug": "despliegue-vs-organizacion-del-codigo",
+     "lecciones": [
+      {
+       "titulo": "Arquitectura lógica y arquitectura física",
+       "slug": "arquitectura-logica-y-arquitectura-fisica"
+      },
+      {
+       "titulo": "¿Qué es un monolito? Una sola unidad de despliegue",
+       "slug": "que-es-un-monolito-una-sola-unidad"
+      },
+      {
+       "titulo": "La gran bola de barro: cómo se llega y por qué duele",
+       "slug": "la-gran-bola-de-barro-como-se"
+      },
+      {
+       "titulo": "Organizar por dentro: particionado técnico vs. por dominio",
+       "slug": "organizar-por-dentro-particionado-tecnico-vs-por"
+      },
+      {
+       "titulo": "Monolítico vs. distribuido: las falacias de la computación distribuida",
+       "slug": "monolitico-vs-distribuido-las-falacias-de-la"
+      },
+      {
+       "titulo": "Otras formas de desplegar: contenedores y serverless, en una mirada",
+       "slug": "otras-formas-de-desplegar-contenedores-y-serverless"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Cómo se documenta y se decide",
+     "slug": "como-se-documenta-y-se-decide",
+     "lecciones": [
+      {
+       "titulo": "Por qué fallan los diagramas de \"cajas y flechas\"",
+       "slug": "por-que-fallan-los-diagramas-de-cajas"
+      },
+      {
+       "titulo": "El modelo C4: contexto, contenedores, componentes y código",
+       "slug": "el-modelo-c4-contexto-contenedores-componentes-y"
+      },
+      {
+       "titulo": "El sistema de pedidos en C4 (y la notación de toda la web)",
+       "slug": "el-sistema-de-pedidos-en-c4-y"
+      },
+      {
+       "titulo": "Diagramas como código: cuándo conviene",
+       "slug": "diagramas-como-codigo-cuando-conviene"
+      },
+      {
+       "titulo": "ADR: registrar las decisiones, no solo el resultado",
+       "slug": "adr-registrar-las-decisiones-no-solo-el"
+      },
+      {
+       "titulo": "Escribir un buen ADR: título, estado, contexto, decisión y consecuencias",
+       "slug": "escribir-un-buen-adr-titulo-estado-contexto"
+      },
+      {
+       "titulo": "La ley de Conway y la maniobra inversa",
+       "slug": "la-ley-de-conway-y-la-maniobra"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "N-capas: origen, anatomía y cómo fluye una petición",
+     "slug": "n-capas-origen-anatomia-y-como",
+     "lecciones": [
+      {
+       "titulo": "De dónde viene: cliente-servidor, tres capas y el antipatrón de la \"UI inteligente\"",
+       "slug": "de-donde-viene-cliente-servidor-tres-capas"
+      },
+      {
+       "titulo": "Las capas: presentación, negocio, acceso a datos y base de datos",
+       "slug": "las-capas-presentacion-negocio-acceso-a-datos"
+      },
+      {
+       "titulo": "Capas cerradas y abiertas; la capa de servicios compartidos",
+       "slug": "capas-cerradas-y-abiertas-la-capa-de"
+      },
+      {
+       "titulo": "Cómo fluye una petición (animación paso a paso)",
+       "slug": "como-fluye-una-peticion-animacion-paso-a"
+      },
+      {
+       "titulo": "Qué viaja entre capas: entidades, DTOs y modelos anémicos",
+       "slug": "que-viaja-entre-capas-entidades-dtos-y"
+      },
+      {
+       "titulo": "*Transaction script* vs. modelo de dominio (adelanto)",
+       "slug": "transaction-script-vs-modelo-de-dominio-adelanto"
+      },
+      {
+       "titulo": "N-capas en el frontend: presentación, servicios y acceso a la API",
+       "slug": "n-capas-en-el-frontend-presentacion-servicios"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "titulo": "Construir el sistema de pedidos en capas",
+     "slug": "construir-el-sistema-de-pedidos-en",
+     "lecciones": [
+      {
+       "titulo": "El proyecto: monorepo, `api/` y `web/`, Docker Compose y PostgreSQL",
+       "slug": "el-proyecto-monorepo-api-y-web-docker"
+      },
+      {
+       "titulo": "La capa de datos: esquema y repositorios con Drizzle",
+       "slug": "la-capa-de-datos-esquema-y-repositorios"
+      },
+      {
+       "titulo": "La capa de negocio: realizar un pedido con sus reglas (horario, mínimo de compra)",
+       "slug": "la-capa-de-negocio-realizar-un-pedido"
+      },
+      {
+       "titulo": "La capa de presentación: los *endpoints* con Express",
+       "slug": "la-capa-de-presentacion-los-endpoints-con"
+      },
+      {
+       "titulo": "Cancelar, ver el estado y listar pedidos",
+       "slug": "cancelar-ver-el-estado-y-listar-pedidos"
+      },
+      {
+       "titulo": "Validación y errores a través de las capas",
+       "slug": "validacion-y-errores-a-traves-de-las"
+      },
+      {
+       "titulo": "La app del cliente en capas (React)",
+       "slug": "la-app-del-cliente-en-capas-react"
+      },
+      {
+       "titulo": "Pruebas: qué es fácil de probar y qué cuesta",
+       "slug": "pruebas-que-es-facil-de-probar-y"
+      },
+      {
+       "titulo": "La primera prueba de arquitectura: \"la presentación no toca los datos\" (dependency-cruiser)",
+       "slug": "la-primera-prueba-de-arquitectura-la-presentacion"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "titulo": "Dónde duele",
+     "slug": "donde-duele",
+     "lecciones": [
+      {
+       "titulo": "Diseño guiado por la base de datos",
+       "slug": "diseno-guiado-por-la-base-de-datos"
+      },
+      {
+       "titulo": "El dominio atado al framework y al ORM",
+       "slug": "el-dominio-atado-al-framework-y-al"
+      },
+      {
+       "titulo": "Pruebas lentas y frágiles",
+       "slug": "pruebas-lentas-y-fragiles"
+      },
+      {
+       "titulo": "Casos de uso escondidos en \"servicios\" gigantes",
+       "slug": "casos-de-uso-escondidos-en-servicios-gigantes"
+      },
+      {
+       "titulo": "El sumidero: capas que solo pasan datos de una a otra",
+       "slug": "el-sumidero-capas-que-solo-pasan-datos"
+      },
+      {
+       "titulo": "Cuándo N-capas es la decisión correcta (y no hace falta cambiar)",
+       "slug": "cuando-n-capas-es-la-decision-correcta"
+      },
+      {
+       "titulo": "Hacia dónde vamos: invertir la dependencia (el puente a Clean)",
+       "slug": "hacia-donde-vamos-invertir-la-dependencia-el"
+      }
+     ]
+    }
+   ],
+   "slug": "n-capas"
+  },
+  {
+   "n": 2,
+   "titulo": "Clean Architecture",
+   "version": "v1",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "Volvemos al sistema en capas: el inventario de dolores",
+       "slug": "volvemos-al-sistema-en-capas-el-inventario"
+      },
+      {
+       "titulo": "Una idea con antecedentes: Jacobson, Hexagonal (2005), Onion (2008) y DCI (con enlaces a sus temas)",
+       "slug": "una-idea-con-antecedentes-jacobson-hexagonal-2005"
+      },
+      {
+       "titulo": "Martin (2012): el diagrama de los círculos",
+       "slug": "martin-2012-el-diagrama-de-los-circulos"
+      },
+      {
+       "titulo": "*Screaming architecture*: que la estructura grite el negocio, no el framework",
+       "slug": "screaming-architecture-que-la-estructura-grite-el"
+      },
+      {
+       "titulo": "Qué promete Clean y qué no",
+       "slug": "que-promete-clean-y-que-no"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Principios de base",
+     "slug": "principios-de-base",
+     "lecciones": [
+      {
+       "titulo": "De SOLID a los componentes (con \"Profundiza en domina-patrones\")",
+       "slug": "de-solid-a-los-componentes-con-profundiza"
+      },
+      {
+       "titulo": "Qué es un componente",
+       "slug": "que-es-un-componente"
+      },
+      {
+       "titulo": "Cohesión de componentes: REP, CCP, CRP y la tensión entre ellos",
+       "slug": "cohesion-de-componentes-rep-ccp-crp-y"
+      },
+      {
+       "titulo": "Sin ciclos: el principio de dependencias acíclicas",
+       "slug": "sin-ciclos-el-principio-de-dependencias-aciclicas"
+      },
+      {
+       "titulo": "Depender hacia lo estable (SDP)",
+       "slug": "depender-hacia-lo-estable-sdp"
+      },
+      {
+       "titulo": "Lo estable debe ser abstracto (SAP) y la \"secuencia principal\"",
+       "slug": "lo-estable-debe-ser-abstracto-sap-y"
+      },
+      {
+       "titulo": "La regla de dependencias",
+       "slug": "la-regla-de-dependencias"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Las capas",
+     "slug": "las-capas",
+     "lecciones": [
+      {
+       "titulo": "Entidades: las reglas de negocio",
+       "slug": "entidades-las-reglas-de-negocio"
+      },
+      {
+       "titulo": "Casos de uso: las reglas de la aplicación",
+       "slug": "casos-de-uso-las-reglas-de-la"
+      },
+      {
+       "titulo": "Adaptadores de interfaz: controladores, presentadores y *gateways*",
+       "slug": "adaptadores-de-interfaz-controladores-presentadores-y-gateways"
+      },
+      {
+       "titulo": "Frameworks y *drivers*: los detalles",
+       "slug": "frameworks-y-drivers-los-detalles"
+      },
+      {
+       "titulo": "Política y nivel: qué tan lejos está cada cosa de las entradas y salidas",
+       "slug": "politica-y-nivel-que-tan-lejos-esta"
+      },
+      {
+       "titulo": "¿Cuatro círculos obligatorios? No",
+       "slug": "cuatro-circulos-obligatorios-no"
+      },
+      {
+       "titulo": "Carpetas: por capa, por componente o por funcionalidad",
+       "slug": "carpetas-por-capa-por-componente-o-por"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Cruzar fronteras",
+     "slug": "cruzar-fronteras",
+     "lecciones": [
+      {
+       "titulo": "Anatomía de una frontera",
+       "slug": "anatomia-de-una-frontera"
+      },
+      {
+       "titulo": "Puertos de entrada y de salida",
+       "slug": "puertos-de-entrada-y-de-salida"
+      },
+      {
+       "titulo": "Modelos de petición y de respuesta",
+       "slug": "modelos-de-peticion-y-de-respuesta"
+      },
+      {
+       "titulo": "Estrategias de mapeo: sin mapeo, en dos sentidos, completo y en un sentido",
+       "slug": "estrategias-de-mapeo-sin-mapeo-en-dos"
+      },
+      {
+       "titulo": "Presentadores y objetos humildes",
+       "slug": "presentadores-y-objetos-humildes"
+      },
+      {
+       "titulo": "El recorrido completo de una petición (animación)",
+       "slug": "el-recorrido-completo-de-una-peticion-animacion"
+      },
+      {
+       "titulo": "Fronteras parciales: cuando la frontera completa es demasiado",
+       "slug": "fronteras-parciales-cuando-la-frontera-completa-es"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Construir el núcleo de Pedidos",
+     "slug": "construir-el-nucleo-de-pedidos",
+     "lecciones": [
+      {
+       "titulo": "Del proyecto en capas al proyecto Clean: el plan",
+       "slug": "del-proyecto-en-capas-al-proyecto-clean"
+      },
+      {
+       "titulo": "La entidad Pedido y sus invariantes",
+       "slug": "la-entidad-pedido-y-sus-invariantes"
+      },
+      {
+       "titulo": "*Value objects*: Dinero y Cantidad (adelanto de DDD)",
+       "slug": "value-objects-dinero-y-cantidad-adelanto-de"
+      },
+      {
+       "titulo": "Caso de uso: realizar un pedido",
+       "slug": "caso-de-uso-realizar-un-pedido"
+      },
+      {
+       "titulo": "Caso de uso: cancelar un pedido",
+       "slug": "caso-de-uso-cancelar-un-pedido"
+      },
+      {
+       "titulo": "Casos de uso de lectura: ver el estado y listar",
+       "slug": "casos-de-uso-de-lectura-ver-el"
+      },
+      {
+       "titulo": "Validar la entrada vs. validar las reglas de negocio",
+       "slug": "validar-la-entrada-vs-validar-las-reglas"
+      },
+      {
+       "titulo": "Errores del dominio: excepciones vs. resultados",
+       "slug": "errores-del-dominio-excepciones-vs-resultados"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "Infraestructura y frameworks",
+     "slug": "infraestructura-y-frameworks",
+     "lecciones": [
+      {
+       "titulo": "Los controladores de Express como adaptadores",
+       "slug": "los-controladores-de-express-como-adaptadores"
+      },
+      {
+       "titulo": "Presentadores y formato de la respuesta",
+       "slug": "presentadores-y-formato-de-la-respuesta"
+      },
+      {
+       "titulo": "El repositorio en PostgreSQL (Drizzle) como detalle",
+       "slug": "el-repositorio-en-postgresql-drizzle-como-detalle"
+      },
+      {
+       "titulo": "Transacciones y unidad de trabajo",
+       "slug": "transacciones-y-unidad-de-trabajo"
+      },
+      {
+       "titulo": "Pasarela de pago y notificaciones: adaptadores de salida",
+       "slug": "pasarela-de-pago-y-notificaciones-adaptadores-de"
+      },
+      {
+       "titulo": "Configuración y secretos",
+       "slug": "configuracion-y-secretos"
+      },
+      {
+       "titulo": "El componente *Main*: composición e inyección de dependencias sin contenedor",
+       "slug": "el-componente-main-composicion-e-inyeccion-de"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "titulo": "Clean en el frontend",
+     "slug": "clean-en-el-frontend",
+     "lecciones": [
+      {
+       "titulo": "Dominio y casos de uso en TypeScript puro",
+       "slug": "dominio-y-casos-de-uso-en-typescript"
+      },
+      {
+       "titulo": "React como adaptador de entrada",
+       "slug": "react-como-adaptador-de-entrada"
+      },
+      {
+       "titulo": "La API como adaptador de salida",
+       "slug": "la-api-como-adaptador-de-salida"
+      },
+      {
+       "titulo": "Estado y presentadores en React: los *hooks* como adaptadores",
+       "slug": "estado-y-presentadores-en-react-los-hooks"
+      },
+      {
+       "titulo": "Cuándo es demasiado en el frontend",
+       "slug": "cuando-es-demasiado-en-el-frontend"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "titulo": "Pruebas",
+     "slug": "pruebas",
+     "lecciones": [
+      {
+       "titulo": "La frontera de las pruebas",
+       "slug": "la-frontera-de-las-pruebas"
+      },
+      {
+       "titulo": "Probar entidades",
+       "slug": "probar-entidades"
+      },
+      {
+       "titulo": "Probar casos de uso con repositorios en memoria (*fakes* vs. *mocks*)",
+       "slug": "probar-casos-de-uso-con-repositorios-en"
+      },
+      {
+       "titulo": "TDD de afuera hacia adentro: escribir \"cancelar un pedido\" empezando por la prueba del caso de uso",
+       "slug": "tdd-de-afuera-hacia-adentro-escribir-cancelar"
+      },
+      {
+       "titulo": "Pruebas de integración de los adaptadores",
+       "slug": "pruebas-de-integracion-de-los-adaptadores"
+      },
+      {
+       "titulo": "Pocas pruebas de extremo a extremo",
+       "slug": "pocas-pruebas-de-extremo-a-extremo"
+      },
+      {
+       "titulo": "La regla de dependencias como prueba (dependency-cruiser)",
+       "slug": "la-regla-de-dependencias-como-prueba-dependency"
+      },
+      {
+       "titulo": "Fronteras en el frontend (eslint-plugin-boundaries)",
+       "slug": "fronteras-en-el-frontend-eslint-plugin-boundaries"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "titulo": "Variantes, errores y cuándo no usarla",
+     "slug": "variantes-errores-y-cuando-no-usarla",
+     "lecciones": [
+      {
+       "titulo": "Clean mal entendido: capas vacías que solo pasan datos",
+       "slug": "clean-mal-entendido-capas-vacias-que-solo"
+      },
+      {
+       "titulo": "Sobreingeniería: interfaces para todo, mapeos innecesarios",
+       "slug": "sobreingenieria-interfaces-para-todo-mapeos-innecesarios"
+      },
+      {
+       "titulo": "Atajos conscientes: cuándo saltarse una capa",
+       "slug": "atajos-conscientes-cuando-saltarse-una-capa"
+      },
+      {
+       "titulo": "Clean, Hexagonal y Onion: lo que comparten (con enlaces)",
+       "slug": "clean-hexagonal-y-onion-lo-que-comparten"
+      },
+      {
+       "titulo": "Cuándo no usar Clean: el CRUD de tareas y los dos árboles de carpetas lado a lado",
+       "slug": "cuando-no-usar-clean-el-crud-de"
+      },
+      {
+       "titulo": "Migrar hacia Clean en un proyecto existente",
+       "slug": "migrar-hacia-clean-en-un-proyecto-existente"
+      },
+      {
+       "titulo": "¿Y los microservicios? Clean dentro de un servicio",
+       "slug": "y-los-microservicios-clean-dentro-de-un"
+      }
+     ]
+    }
+   ],
+   "slug": "clean"
+  },
+  {
+   "n": 3,
+   "titulo": "Hexagonal: puertos y adaptadores",
+   "version": "v2",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "Lo que Clean dejó abierto: ¿por qué hablar de puertos si ya hay capas?",
+       "slug": "lo-que-clean-dejo-abierto-por-que"
+      },
+      {
+       "titulo": "Cockburn (2005): la lógica atrapada entre la interfaz y la base de datos",
+       "slug": "cockburn-2005-la-logica-atrapada-entre-la"
+      },
+      {
+       "titulo": "Por qué un hexágono (y por qué no importan los seis lados)",
+       "slug": "por-que-un-hexagono-y-por-que"
+      },
+      {
+       "titulo": "Sin \"arriba\" ni \"abajo\": solo hay \"adentro\" y \"afuera\"",
+       "slug": "sin-arriba-ni-abajo-solo-hay-adentro"
+      },
+      {
+       "titulo": "Hexagonal, Clean y Onion: una misma familia (con enlaces)",
+       "slug": "hexagonal-clean-y-onion-una-misma-familia"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Anatomía",
+     "slug": "anatomia",
+     "lecciones": [
+      {
+       "titulo": "La aplicación: el centro que no conoce el mundo",
+       "slug": "la-aplicacion-el-centro-que-no-conoce"
+      },
+      {
+       "titulo": "Puertos: conversaciones con un propósito",
+       "slug": "puertos-conversaciones-con-un-proposito"
+      },
+      {
+       "titulo": "Puertos de entrada (*driving*) y de salida (*driven*)",
+       "slug": "puertos-de-entrada-driving-y-de-salida"
+      },
+      {
+       "titulo": "Adaptadores primarios y secundarios",
+       "slug": "adaptadores-primarios-y-secundarios"
+      },
+      {
+       "titulo": "Actores: quién conduce y quién es conducido",
+       "slug": "actores-quien-conduce-y-quien-es-conducido"
+      },
+      {
+       "titulo": "La dependencia configurable: quién arma las piezas",
+       "slug": "la-dependencia-configurable-quien-arma-las-piezas"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Construir Pedidos con puertos y adaptadores",
+     "slug": "construir-pedidos-con-puertos-y-adaptadores",
+     "lecciones": [
+      {
+       "titulo": "Del proyecto Clean al hexagonal: qué se renombra y qué cambia de verdad",
+       "slug": "del-proyecto-clean-al-hexagonal-que-se"
+      },
+      {
+       "titulo": "Los puertos de entrada: realizar, cancelar y consultar pedidos",
+       "slug": "los-puertos-de-entrada-realizar-cancelar-y"
+      },
+      {
+       "titulo": "Los puertos de salida: guardar pedidos, cobrar y notificar",
+       "slug": "los-puertos-de-salida-guardar-pedidos-cobrar"
+      },
+      {
+       "titulo": "El núcleo detrás de los puertos",
+       "slug": "el-nucleo-detras-de-los-puertos"
+      },
+      {
+       "titulo": "Consultas a través de puertos",
+       "slug": "consultas-a-traves-de-puertos"
+      },
+      {
+       "titulo": "Cómo nombrar puertos y adaptadores",
+       "slug": "como-nombrar-puertos-y-adaptadores"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Cambiar un adaptador en vivo",
+     "slug": "cambiar-un-adaptador-en-vivo",
+     "lecciones": [
+      {
+       "titulo": "El adaptador HTTP con Express, revisado",
+       "slug": "el-adaptador-http-con-express-revisado"
+      },
+      {
+       "titulo": "Cambiar Express por Hono sin tocar el dominio",
+       "slug": "cambiar-express-por-hono-sin-tocar-el"
+      },
+      {
+       "titulo": "Un segundo adaptador de entrada: una línea de comandos",
+       "slug": "un-segundo-adaptador-de-entrada-una-linea"
+      },
+      {
+       "titulo": "Las pruebas como un actor más",
+       "slug": "las-pruebas-como-un-actor-mas"
+      },
+      {
+       "titulo": "Qué demuestra este cambio (y qué no)",
+       "slug": "que-demuestra-este-cambio-y-que-no"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Adaptadores de salida y frontend",
+     "slug": "adaptadores-de-salida-y-frontend",
+     "lecciones": [
+      {
+       "titulo": "PostgreSQL y en memoria: dos adaptadores para el mismo puerto",
+       "slug": "postgresql-y-en-memoria-dos-adaptadores-para"
+      },
+      {
+       "titulo": "La pasarela de pago simulada",
+       "slug": "la-pasarela-de-pago-simulada"
+      },
+      {
+       "titulo": "Notificaciones: correo, *push* o consola",
+       "slug": "notificaciones-correo-push-o-consola"
+      },
+      {
+       "titulo": "Integrar un servicio externo: mapas y tiempo de entrega",
+       "slug": "integrar-un-servicio-externo-mapas-y-tiempo"
+      },
+      {
+       "titulo": "Elegir los adaptadores según el entorno",
+       "slug": "elegir-los-adaptadores-segun-el-entorno"
+      },
+      {
+       "titulo": "Hexagonal en el frontend: la app del cliente con puertos",
+       "slug": "hexagonal-en-el-frontend-la-app-del"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "Pruebas, errores y cuándo no usarla",
+     "slug": "pruebas-errores-y-cuando-no-usarla",
+     "lecciones": [
+      {
+       "titulo": "Probar la aplicación por sus puertos",
+       "slug": "probar-la-aplicacion-por-sus-puertos"
+      },
+      {
+       "titulo": "TDD por los puertos: marcha alta y marcha baja",
+       "slug": "tdd-por-los-puertos-marcha-alta-y"
+      },
+      {
+       "titulo": "Probar los adaptadores contra el puerto (pruebas de contrato)",
+       "slug": "probar-los-adaptadores-contra-el-puerto-pruebas"
+      },
+      {
+       "titulo": "Pruebas de arquitectura: nada de adentro importa lo de afuera",
+       "slug": "pruebas-de-arquitectura-nada-de-adentro-importa"
+      },
+      {
+       "titulo": "Errores comunes: puertos de más, puertos genéricos, adaptadores con lógica",
+       "slug": "errores-comunes-puertos-de-mas-puertos-genericos"
+      },
+      {
+       "titulo": "Hexagonal o Clean: cuándo elegir cuál",
+       "slug": "hexagonal-o-clean-cuando-elegir-cual"
+      },
+      {
+       "titulo": "Cuándo no usarla",
+       "slug": "cuando-no-usarla"
+      }
+     ]
+    }
+   ],
+   "slug": "hexagonal"
+  },
+  {
+   "n": 4,
+   "titulo": "Onion",
+   "version": "v3",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "Palermo (2008): el problema de la dirección en N-capas",
+       "slug": "palermo-2008-el-problema-de-la-direccion"
+      },
+      {
+       "titulo": "Las cuatro reglas de Onion",
+       "slug": "las-cuatro-reglas-de-onion"
+      },
+      {
+       "titulo": "Para aplicaciones de vida larga y comportamiento complejo",
+       "slug": "para-aplicaciones-de-vida-larga-y-comportamiento"
+      },
+      {
+       "titulo": "Qué le agregó Onion a la conversación",
+       "slug": "que-le-agrego-onion-a-la-conversacion"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Anatomía",
+     "slug": "anatomia",
+     "lecciones": [
+      {
+       "titulo": "El modelo de dominio en el centro",
+       "slug": "el-modelo-de-dominio-en-el-centro"
+      },
+      {
+       "titulo": "Servicios de dominio",
+       "slug": "servicios-de-dominio"
+      },
+      {
+       "titulo": "Servicios de aplicación",
+       "slug": "servicios-de-aplicacion"
+      },
+      {
+       "titulo": "Infraestructura, interfaz y pruebas en el borde",
+       "slug": "infraestructura-interfaz-y-pruebas-en-el-borde"
+      },
+      {
+       "titulo": "Interfaces adentro, implementaciones afuera",
+       "slug": "interfaces-adentro-implementaciones-afuera"
+      },
+      {
+       "titulo": "El núcleo y su contrato con el mundo",
+       "slug": "el-nucleo-y-su-contrato-con-el"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Construir Pedidos en capas de cebolla",
+     "slug": "construir-pedidos-en-capas-de-cebolla",
+     "lecciones": [
+      {
+       "titulo": "Reorganizar el proyecto en anillos",
+       "slug": "reorganizar-el-proyecto-en-anillos"
+      },
+      {
+       "titulo": "El dominio: Pedido, sus reglas y servicios de dominio (costo de envío, cupones)",
+       "slug": "el-dominio-pedido-sus-reglas-y-servicios"
+      },
+      {
+       "titulo": "La capa de aplicación: orquestar los casos de uso",
+       "slug": "la-capa-de-aplicacion-orquestar-los-casos"
+      },
+      {
+       "titulo": "Infraestructura: repositorios y servicios externos",
+       "slug": "infraestructura-repositorios-y-servicios-externos"
+      },
+      {
+       "titulo": "La composición en el borde",
+       "slug": "la-composicion-en-el-borde"
+      },
+      {
+       "titulo": "Onion en el frontend",
+       "slug": "onion-en-el-frontend"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Pruebas",
+     "slug": "pruebas",
+     "lecciones": [
+      {
+       "titulo": "Probar cada anillo",
+       "slug": "probar-cada-anillo"
+      },
+      {
+       "titulo": "Dobles de prueba para las interfaces del núcleo",
+       "slug": "dobles-de-prueba-para-las-interfaces-del"
+      },
+      {
+       "titulo": "Reglas de dependencia automáticas por anillo",
+       "slug": "reglas-de-dependencia-automaticas-por-anillo"
+      },
+      {
+       "titulo": "Pruebas de integración en el borde",
+       "slug": "pruebas-de-integracion-en-el-borde"
+      },
+      {
+       "titulo": "Qué pasa cuando alguien rompe un anillo",
+       "slug": "que-pasa-cuando-alguien-rompe-un-anillo"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Las tres arquitecturas centradas en el dominio, lado a lado",
+     "slug": "las-tres-arquitecturas-centradas-en-el",
+     "lecciones": [
+      {
+       "titulo": "Clean, Hexagonal y Onion: la misma regla de dependencias",
+       "slug": "clean-hexagonal-y-onion-la-misma-regla"
+      },
+      {
+       "titulo": "Las diferencias: vocabulario, énfasis y número de capas",
+       "slug": "las-diferencias-vocabulario-enfasis-y-numero-de"
+      },
+      {
+       "titulo": "Combinarlas: la \"arquitectura explícita\"",
+       "slug": "combinarlas-la-arquitectura-explicita"
+      },
+      {
+       "titulo": "Errores comunes en Onion: anillos vacíos, el dominio que depende del ORM",
+       "slug": "errores-comunes-en-onion-anillos-vacios-el"
+      },
+      {
+       "titulo": "Cómo elegir entre las tres",
+       "slug": "como-elegir-entre-las-tres"
+      },
+      {
+       "titulo": "Cuándo no usar ninguna",
+       "slug": "cuando-no-usar-ninguna"
+      }
+     ]
+    }
+   ],
+   "slug": "onion"
+  },
+  {
+   "n": 5,
+   "titulo": "Vertical Slice",
+   "version": "v4",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "Un cambio, cinco carpetas: el costo de las capas horizontales",
+       "slug": "un-cambio-cinco-carpetas-el-costo-de"
+      },
+      {
+       "titulo": "Bogard (2018): organizar por petición",
+       "slug": "bogard-2018-organizar-por-peticion"
+      },
+      {
+       "titulo": "Máxima cohesión dentro de la rebanada, mínimo acoplamiento entre ellas",
+       "slug": "maxima-cohesion-dentro-de-la-rebanada-minimo"
+      },
+      {
+       "titulo": "Comandos y consultas: CQRS \"de fábrica\"",
+       "slug": "comandos-y-consultas-cqrs-de-fabrica"
+      },
+      {
+       "titulo": "Vertical Slice no es una librería (ni MediatR ni ninguna otra)",
+       "slug": "vertical-slice-no-es-una-libreria-ni"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Anatomía de una rebanada",
+     "slug": "anatomia-de-una-rebanada",
+     "lecciones": [
+      {
+       "titulo": "Qué contiene una rebanada",
+       "slug": "que-contiene-una-rebanada"
+      },
+      {
+       "titulo": "El *endpoint*",
+       "slug": "el-endpoint"
+      },
+      {
+       "titulo": "La petición y su validación",
+       "slug": "la-peticion-y-su-validacion"
+      },
+      {
+       "titulo": "El *handler*",
+       "slug": "el-handler"
+      },
+      {
+       "titulo": "El acceso a datos dentro de la rebanada",
+       "slug": "el-acceso-a-datos-dentro-de-la"
+      },
+      {
+       "titulo": "La respuesta",
+       "slug": "la-respuesta"
+      },
+      {
+       "titulo": "Cómo se ve el árbol de carpetas",
+       "slug": "como-se-ve-el-arbol-de-carpetas"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Construir Pedidos por funcionalidades",
+     "slug": "construir-pedidos-por-funcionalidades",
+     "lecciones": [
+      {
+       "titulo": "Del proyecto Clean al de rebanadas: qué desaparece",
+       "slug": "del-proyecto-clean-al-de-rebanadas-que"
+      },
+      {
+       "titulo": "Rebanada: realizar un pedido",
+       "slug": "rebanada-realizar-un-pedido"
+      },
+      {
+       "titulo": "Rebanada: cancelar un pedido",
+       "slug": "rebanada-cancelar-un-pedido"
+      },
+      {
+       "titulo": "Rebanada: ver el estado",
+       "slug": "rebanada-ver-el-estado"
+      },
+      {
+       "titulo": "Rebanada: listar pedidos",
+       "slug": "rebanada-listar-pedidos"
+      },
+      {
+       "titulo": "Una funcionalidad nueva sin tocar las demás: aplicar un cupón",
+       "slug": "una-funcionalidad-nueva-sin-tocar-las-demas"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Código compartido y transversal",
+     "slug": "codigo-compartido-y-transversal",
+     "lecciones": [
+      {
+       "titulo": "¿Duplicar o abstraer? La regla de tres",
+       "slug": "duplicar-o-abstraer-la-regla-de-tres"
+      },
+      {
+       "titulo": "Lo que sí se comparte: el dominio y la infraestructura",
+       "slug": "lo-que-si-se-comparte-el-dominio"
+      },
+      {
+       "titulo": "Comportamientos transversales en un *pipeline*: validación, logs y transacciones",
+       "slug": "comportamientos-transversales-en-un-pipeline-validacion-logs"
+      },
+      {
+       "titulo": "Construir el *pipeline* sin librerías",
+       "slug": "construir-el-pipeline-sin-librerias"
+      },
+      {
+       "titulo": "Rebanadas que se llaman entre sí (y por qué evitarlo)",
+       "slug": "rebanadas-que-se-llaman-entre-si-y"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Lógica de negocio dentro de una rebanada",
+     "slug": "logica-de-negocio-dentro-de-una",
+     "lecciones": [
+      {
+       "titulo": "*Transaction script*: suficiente para empezar",
+       "slug": "transaction-script-suficiente-para-empezar"
+      },
+      {
+       "titulo": "Señales de que una rebanada creció demasiado",
+       "slug": "senales-de-que-una-rebanada-crecio-demasiado"
+      },
+      {
+       "titulo": "Empujar la lógica hacia el dominio",
+       "slug": "empujar-la-logica-hacia-el-dominio"
+      },
+      {
+       "titulo": "Rebanadas con un dominio rico",
+       "slug": "rebanadas-con-un-dominio-rico"
+      },
+      {
+       "titulo": "Lecturas optimizadas sin pasar por el dominio",
+       "slug": "lecturas-optimizadas-sin-pasar-por-el-dominio"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "Pruebas, errores y combinaciones",
+     "slug": "pruebas-errores-y-combinaciones",
+     "lecciones": [
+      {
+       "titulo": "Probar una rebanada de punta a punta",
+       "slug": "probar-una-rebanada-de-punta-a-punta"
+      },
+      {
+       "titulo": "Pruebas de arquitectura: las rebanadas no se importan entre sí",
+       "slug": "pruebas-de-arquitectura-las-rebanadas-no-se"
+      },
+      {
+       "titulo": "Errores comunes: rebanadas gigantes y una carpeta \"compartido\" que se lo come todo",
+       "slug": "errores-comunes-rebanadas-gigantes-y-una-carpeta"
+      },
+      {
+       "titulo": "Vertical Slice + monolito modular",
+       "slug": "vertical-slice-monolito-modular"
+      },
+      {
+       "titulo": "Vertical Slice + un dominio al estilo Clean/DDD",
+       "slug": "vertical-slice-un-dominio-al-estilo-clean"
+      },
+      {
+       "titulo": "En el frontend: organizar por funcionalidad (primera mirada a Feature-Sliced Design)",
+       "slug": "en-el-frontend-organizar-por-funcionalidad-primera"
+      },
+      {
+       "titulo": "Cuándo no usarla",
+       "slug": "cuando-no-usarla"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "titulo": "¿Qué arquitectura me conviene?",
+     "slug": "que-arquitectura-me-conviene",
+     "lecciones": [
+      {
+       "titulo": "La tabla comparativa: N-capas, Clean, Hexagonal, Onion y Vertical Slice",
+       "slug": "la-tabla-comparativa-n-capas-clean-hexagonal"
+      },
+      {
+       "titulo": "El mismo sistema de cinco formas: los árboles de carpetas lado a lado",
+       "slug": "el-mismo-sistema-de-cinco-formas-los"
+      },
+      {
+       "titulo": "Cómo usar la herramienta \"¿qué arquitectura me conviene?\"",
+       "slug": "como-usar-la-herramienta-que-arquitectura-me"
+      }
+     ]
+    }
+   ],
+   "slug": "vertical-slice"
+  },
+  {
+   "n": 6,
+   "titulo": "Domain-Driven Design",
+   "version": "v5",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "Software que no habla el idioma del negocio",
+       "slug": "software-que-no-habla-el-idioma-del"
+      },
+      {
+       "titulo": "Evans (2003) y el \"libro azul\"",
+       "slug": "evans-2003-y-el-libro-azul"
+      },
+      {
+       "titulo": "Lo que llegó después: eventos de dominio, *Event Storming* y el DDD de hoy",
+       "slug": "lo-que-llego-despues-eventos-de-dominio"
+      },
+      {
+       "titulo": "Dos mitades: estratégico y táctico",
+       "slug": "dos-mitades-estrategico-y-tactico"
+      },
+      {
+       "titulo": "DDD no es una arquitectura (y cómo se relaciona con las anteriores)",
+       "slug": "ddd-no-es-una-arquitectura-y-como"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Descubrir el dominio",
+     "slug": "descubrir-el-dominio",
+     "lecciones": [
+      {
+       "titulo": "Expertos del dominio: con quién hay que hablar",
+       "slug": "expertos-del-dominio-con-quien-hay-que"
+      },
+      {
+       "titulo": "Destilar conocimiento: preguntas, ejemplos y escenarios",
+       "slug": "destilar-conocimiento-preguntas-ejemplos-y-escenarios"
+      },
+      {
+       "titulo": "*Event Storming* a lo grande: el viaje de un pedido",
+       "slug": "event-storming-a-lo-grande-el-viaje"
+      },
+      {
+       "titulo": "*Event Storming* de procesos",
+       "slug": "event-storming-de-procesos"
+      },
+      {
+       "titulo": "*Domain Storytelling*",
+       "slug": "domain-storytelling"
+      },
+      {
+       "titulo": "Del taller al modelo",
+       "slug": "del-taller-al-modelo"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Lenguaje ubicuo",
+     "slug": "lenguaje-ubicuo",
+     "lecciones": [
+      {
+       "titulo": "Qué es y qué no es",
+       "slug": "que-es-y-que-no-es"
+      },
+      {
+       "titulo": "El glosario del sistema de pedidos",
+       "slug": "el-glosario-del-sistema-de-pedidos"
+      },
+      {
+       "titulo": "El lenguaje en el código: nombres, módulos y pruebas",
+       "slug": "el-lenguaje-en-el-codigo-nombres-modulos"
+      },
+      {
+       "titulo": "Cuando una palabra significa dos cosas: \"pedido\" para la cocina y para pagos",
+       "slug": "cuando-una-palabra-significa-dos-cosas-pedido"
+      },
+      {
+       "titulo": "Mantener el lenguaje vivo",
+       "slug": "mantener-el-lenguaje-vivo"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Subdominios",
+     "slug": "subdominios",
+     "lecciones": [
+      {
+       "titulo": "Dominio y subdominios",
+       "slug": "dominio-y-subdominios"
+      },
+      {
+       "titulo": "El subdominio núcleo: donde está la ventaja",
+       "slug": "el-subdominio-nucleo-donde-esta-la-ventaja"
+      },
+      {
+       "titulo": "Subdominios de soporte y genéricos",
+       "slug": "subdominios-de-soporte-y-genericos"
+      },
+      {
+       "titulo": "Clasificar el sistema de pedidos",
+       "slug": "clasificar-el-sistema-de-pedidos"
+      },
+      {
+       "titulo": "Construir, comprar o contratar un servicio",
+       "slug": "construir-comprar-o-contratar-un-servicio"
+      },
+      {
+       "titulo": "Los subdominios cambian con el tiempo",
+       "slug": "los-subdominios-cambian-con-el-tiempo"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "*Bounded contexts*",
+     "slug": "bounded-contexts",
+     "lecciones": [
+      {
+       "titulo": "Un solo modelo no sirve para todo",
+       "slug": "un-solo-modelo-no-sirve-para-todo"
+      },
+      {
+       "titulo": "Qué es un *bounded context*",
+       "slug": "que-es-un-bounded-context"
+      },
+      {
+       "titulo": "Contextos vs. subdominios",
+       "slug": "contextos-vs-subdominios"
+      },
+      {
+       "titulo": "Cómo encontrar las fronteras",
+       "slug": "como-encontrar-las-fronteras"
+      },
+      {
+       "titulo": "Los contextos del sistema de pedidos",
+       "slug": "los-contextos-del-sistema-de-pedidos"
+      },
+      {
+       "titulo": "Contextos, equipos y la ley de Conway",
+       "slug": "contextos-equipos-y-la-ley-de-conway"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "Integrar contextos: el mapa",
+     "slug": "integrar-contextos-el-mapa",
+     "lecciones": [
+      {
+       "titulo": "Para qué sirve un mapa de contextos",
+       "slug": "para-que-sirve-un-mapa-de-contextos"
+      },
+      {
+       "titulo": "Socios y núcleo compartido",
+       "slug": "socios-y-nucleo-compartido"
+      },
+      {
+       "titulo": "Cliente-proveedor y conformista",
+       "slug": "cliente-proveedor-y-conformista"
+      },
+      {
+       "titulo": "Capa anticorrupción: la pasarela de pago externa",
+       "slug": "capa-anticorrupcion-la-pasarela-de-pago-externa"
+      },
+      {
+       "titulo": "*Open host service* y lenguaje publicado",
+       "slug": "open-host-service-y-lenguaje-publicado"
+      },
+      {
+       "titulo": "Caminos separados",
+       "slug": "caminos-separados"
+      },
+      {
+       "titulo": "Dibujar el mapa del sistema de pedidos",
+       "slug": "dibujar-el-mapa-del-sistema-de-pedidos"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "titulo": "Cuando la lógica es simple",
+     "slug": "cuando-la-logica-es-simple",
+     "lecciones": [
+      {
+       "titulo": "No todo merece un modelo de dominio",
+       "slug": "no-todo-merece-un-modelo-de-dominio"
+      },
+      {
+       "titulo": "*Transaction script*",
+       "slug": "transaction-script"
+      },
+      {
+       "titulo": "*Active record*",
+       "slug": "active-record"
+      },
+      {
+       "titulo": "Elegir según el subdominio",
+       "slug": "elegir-segun-el-subdominio"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "titulo": "Entidades y *value objects*",
+     "slug": "entidades-y-value-objects",
+     "lecciones": [
+      {
+       "titulo": "Identidad vs. valor",
+       "slug": "identidad-vs-valor"
+      },
+      {
+       "titulo": "Entidades: identidad y ciclo de vida",
+       "slug": "entidades-identidad-y-ciclo-de-vida"
+      },
+      {
+       "titulo": "*Value objects*: Dinero, Dirección y Cantidad",
+       "slug": "value-objects-dinero-direccion-y-cantidad"
+      },
+      {
+       "titulo": "Inmutabilidad e igualdad por valor",
+       "slug": "inmutabilidad-e-igualdad-por-valor"
+      },
+      {
+       "titulo": "La obsesión por los tipos primitivos",
+       "slug": "la-obsesion-por-los-tipos-primitivos"
+      },
+      {
+       "titulo": "*Value objects* en TypeScript: tipos de marca y clases",
+       "slug": "value-objects-en-typescript-tipos-de-marca"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "titulo": "Agregados",
+     "slug": "agregados",
+     "lecciones": [
+      {
+       "titulo": "Invariantes: reglas que siempre se cumplen",
+       "slug": "invariantes-reglas-que-siempre-se-cumplen"
+      },
+      {
+       "titulo": "Qué es un agregado y su raíz",
+       "slug": "que-es-un-agregado-y-su-raiz"
+      },
+      {
+       "titulo": "Diseñar el agregado Pedido",
+       "slug": "disenar-el-agregado-pedido"
+      },
+      {
+       "titulo": "Agregados pequeños",
+       "slug": "agregados-pequenos"
+      },
+      {
+       "titulo": "Referenciar otros agregados por identidad",
+       "slug": "referenciar-otros-agregados-por-identidad"
+      },
+      {
+       "titulo": "Un agregado por transacción",
+       "slug": "un-agregado-por-transaccion"
+      },
+      {
+       "titulo": "Concurrencia optimista con versiones",
+       "slug": "concurrencia-optimista-con-versiones"
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "titulo": "Eventos, servicios, repositorios y fábricas",
+     "slug": "eventos-servicios-repositorios-y-fabricas",
+     "lecciones": [
+      {
+       "titulo": "Eventos de dominio: algo que pasó",
+       "slug": "eventos-de-dominio-algo-que-paso"
+      },
+      {
+       "titulo": "Publicar y manejar eventos de dominio dentro del proceso",
+       "slug": "publicar-y-manejar-eventos-de-dominio-dentro"
+      },
+      {
+       "titulo": "Servicios de dominio: cuando la regla no es de nadie",
+       "slug": "servicios-de-dominio-cuando-la-regla-no"
+      },
+      {
+       "titulo": "Repositorios: uno por agregado",
+       "slug": "repositorios-uno-por-agregado"
+      },
+      {
+       "titulo": "Fábricas: crear agregados válidos",
+       "slug": "fabricas-crear-agregados-validos"
+      },
+      {
+       "titulo": "Servicios de aplicación vs. servicios de dominio",
+       "slug": "servicios-de-aplicacion-vs-servicios-de-dominio"
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "titulo": "Construir Pedidos a fondo",
+     "slug": "construir-pedidos-a-fondo",
+     "lecciones": [
+      {
+       "titulo": "El modelo de Pedidos: de la pizarra al código",
+       "slug": "el-modelo-de-pedidos-de-la-pizarra"
+      },
+      {
+       "titulo": "El agregado Pedido con horario y mínimo de compra",
+       "slug": "el-agregado-pedido-con-horario-y-minimo"
+      },
+      {
+       "titulo": "Cupones con condiciones",
+       "slug": "cupones-con-condiciones"
+      },
+      {
+       "titulo": "Cancelar según el estado del pedido",
+       "slug": "cancelar-segun-el-estado-del-pedido"
+      },
+      {
+       "titulo": "Eventos: `PedidoRealizado` y `PedidoCancelado`",
+       "slug": "eventos-pedidorealizado-y-pedidocancelado"
+      },
+      {
+       "titulo": "Probar el modelo: las reglas como especificaciones",
+       "slug": "probar-el-modelo-las-reglas-como-especificaciones"
+      },
+      {
+       "titulo": "DDD en el frontend: *value objects* y reglas en el cliente",
+       "slug": "ddd-en-el-frontend-value-objects-y"
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "titulo": "Errores y cuándo no usarlo",
+     "slug": "errores-y-cuando-no-usarlo",
+     "lecciones": [
+      {
+       "titulo": "DDD \"solo táctico\"",
+       "slug": "ddd-solo-tactico"
+      },
+      {
+       "titulo": "El modelo anémico",
+       "slug": "el-modelo-anemico"
+      },
+      {
+       "titulo": "Agregados gigantes",
+       "slug": "agregados-gigantes"
+      },
+      {
+       "titulo": "DDD en un CRUD",
+       "slug": "ddd-en-un-crud"
+      },
+      {
+       "titulo": "Refactorizar hacia un modelo más profundo",
+       "slug": "refactorizar-hacia-un-modelo-mas-profundo"
+      },
+      {
+       "titulo": "Cuándo no usar DDD",
+       "slug": "cuando-no-usar-ddd"
+      }
+     ]
+    }
+   ],
+   "slug": "ddd"
+  },
+  {
+   "n": 7,
+   "titulo": "Monolito modular",
+   "version": "v6",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "El monolito en capas de pedidos, seis meses después",
+       "slug": "el-monolito-en-capas-de-pedidos-seis"
+      },
+      {
+       "titulo": "Monolito no es sinónimo de espagueti",
+       "slug": "monolito-no-es-sinonimo-de-espagueti"
+      },
+      {
+       "titulo": "El monolito modular: una unidad de despliegue, módulos de negocio",
+       "slug": "el-monolito-modular-una-unidad-de-despliegue"
+      },
+      {
+       "titulo": "Por qué volvió a estar de moda",
+       "slug": "por-que-volvio-a-estar-de-moda"
+      },
+      {
+       "titulo": "Monolito modular vs. microservicios: la misma división, otro despliegue",
+       "slug": "monolito-modular-vs-microservicios-la-misma-division"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Las reglas",
+     "slug": "las-reglas",
+     "lecciones": [
+      {
+       "titulo": "Un módulo por *bounded context*",
+       "slug": "un-modulo-por-bounded-context"
+      },
+      {
+       "titulo": "Cada módulo es dueño de sus datos",
+       "slug": "cada-modulo-es-dueno-de-sus-datos"
+      },
+      {
+       "titulo": "La API pública de un módulo",
+       "slug": "la-api-publica-de-un-modulo"
+      },
+      {
+       "titulo": "Sin ciclos entre módulos",
+       "slug": "sin-ciclos-entre-modulos"
+      },
+      {
+       "titulo": "Cada módulo se organiza por dentro como quiera",
+       "slug": "cada-modulo-se-organiza-por-dentro-como"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Diseñar los módulos del sistema",
+     "slug": "disenar-los-modulos-del-sistema",
+     "lecciones": [
+      {
+       "titulo": "Del mapa de contextos a los módulos",
+       "slug": "del-mapa-de-contextos-a-los-modulos"
+      },
+      {
+       "titulo": "Menú y restaurantes",
+       "slug": "menu-y-restaurantes"
+      },
+      {
+       "titulo": "Pedidos",
+       "slug": "pedidos"
+      },
+      {
+       "titulo": "Pagos",
+       "slug": "pagos"
+      },
+      {
+       "titulo": "Cocina, Reparto y Notificaciones",
+       "slug": "cocina-reparto-y-notificaciones"
+      },
+      {
+       "titulo": "La estructura del monorepo",
+       "slug": "la-estructura-del-monorepo"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Comunicación entre módulos",
+     "slug": "comunicacion-entre-modulos",
+     "lecciones": [
+      {
+       "titulo": "Llamadas a la API pública",
+       "slug": "llamadas-a-la-api-publica"
+      },
+      {
+       "titulo": "Eventos en un bus en memoria",
+       "slug": "eventos-en-un-bus-en-memoria"
+      },
+      {
+       "titulo": "Cuándo llamar y cuándo publicar un evento",
+       "slug": "cuando-llamar-y-cuando-publicar-un-evento"
+      },
+      {
+       "titulo": "Eventos de dominio vs. eventos de integración",
+       "slug": "eventos-de-dominio-vs-eventos-de-integracion"
+      },
+      {
+       "titulo": "Consistencia entre módulos dentro del mismo proceso",
+       "slug": "consistencia-entre-modulos-dentro-del-mismo-proceso"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Construir el sistema completo",
+     "slug": "construir-el-sistema-completo",
+     "lecciones": [
+      {
+       "titulo": "El módulo de Menú",
+       "slug": "el-modulo-de-menu"
+      },
+      {
+       "titulo": "Pedidos se apoya en Menú (sin tocar su base de datos)",
+       "slug": "pedidos-se-apoya-en-menu-sin-tocar"
+      },
+      {
+       "titulo": "Pagos y el pago simulado",
+       "slug": "pagos-y-el-pago-simulado"
+      },
+      {
+       "titulo": "Cocina reacciona a `PagoConfirmado`",
+       "slug": "cocina-reacciona-a-pagoconfirmado"
+      },
+      {
+       "titulo": "Reparto y Notificaciones",
+       "slug": "reparto-y-notificaciones"
+      },
+      {
+       "titulo": "El recorrido completo de un pedido (animación)",
+       "slug": "el-recorrido-completo-de-un-pedido-animacion"
+      },
+      {
+       "titulo": "El panel del restaurante en el frontend",
+       "slug": "el-panel-del-restaurante-en-el-frontend"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "Datos",
+     "slug": "datos",
+     "lecciones": [
+      {
+       "titulo": "Un esquema por módulo en PostgreSQL",
+       "slug": "un-esquema-por-modulo-en-postgresql"
+      },
+      {
+       "titulo": "Consultas que cruzan módulos",
+       "slug": "consultas-que-cruzan-modulos"
+      },
+      {
+       "titulo": "Transacciones dentro de un módulo y entre módulos",
+       "slug": "transacciones-dentro-de-un-modulo-y-entre"
+      },
+      {
+       "titulo": "Datos duplicados a propósito",
+       "slug": "datos-duplicados-a-proposito"
+      },
+      {
+       "titulo": "Migraciones por módulo",
+       "slug": "migraciones-por-modulo"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "titulo": "Hacer cumplir las fronteras",
+     "slug": "hacer-cumplir-las-fronteras",
+     "lecciones": [
+      {
+       "titulo": "Fronteras que se erosionan",
+       "slug": "fronteras-que-se-erosionan"
+      },
+      {
+       "titulo": "Pruebas de arquitectura por módulo",
+       "slug": "pruebas-de-arquitectura-por-modulo"
+      },
+      {
+       "titulo": "Fronteras en el monorepo del frontend",
+       "slug": "fronteras-en-el-monorepo-del-frontend"
+      },
+      {
+       "titulo": "Documentar los módulos: C4 de componentes y ADR",
+       "slug": "documentar-los-modulos-c4-de-componentes-y"
+      },
+      {
+       "titulo": "Medir la modularidad",
+       "slug": "medir-la-modularidad"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "titulo": "Errores y evolución",
+     "slug": "errores-y-evolucion",
+     "lecciones": [
+      {
+       "titulo": "El monolito distribuido",
+       "slug": "el-monolito-distribuido"
+      },
+      {
+       "titulo": "Módulos por capa técnica: el error más común",
+       "slug": "modulos-por-capa-tecnica-el-error-mas"
+      },
+      {
+       "titulo": "Vertical Slice dentro de cada módulo",
+       "slug": "vertical-slice-dentro-de-cada-modulo"
+      },
+      {
+       "titulo": "Cuándo extraer un módulo como servicio",
+       "slug": "cuando-extraer-un-modulo-como-servicio"
+      },
+      {
+       "titulo": "Preparar un módulo para salir",
+       "slug": "preparar-un-modulo-para-salir"
+      },
+      {
+       "titulo": "Cuándo no usar un monolito modular",
+       "slug": "cuando-no-usar-un-monolito-modular"
+      }
+     ]
+    }
+   ],
+   "slug": "monolito-modular"
+  },
+  {
+   "n": 8,
+   "titulo": "CQRS",
+   "version": "v7",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "La pantalla de la cocina y el seguimiento del cliente",
+       "slug": "la-pantalla-de-la-cocina-y-el"
+      },
+      {
+       "titulo": "Un modelo para escribir, otro para leer",
+       "slug": "un-modelo-para-escribir-otro-para-leer"
+      },
+      {
+       "titulo": "De CQS (Meyer) a CQRS (Young, 2010)",
+       "slug": "de-cqs-meyer-a-cqrs-young-2010"
+      },
+      {
+       "titulo": "Qué no es CQRS",
+       "slug": "que-no-es-cqrs"
+      },
+      {
+       "titulo": "Lo que ya hicimos sin saberlo en Vertical Slice",
+       "slug": "lo-que-ya-hicimos-sin-saberlo-en"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Comandos y consultas",
+     "slug": "comandos-y-consultas",
+     "lecciones": [
+      {
+       "titulo": "Comandos: la intención de cambiar algo",
+       "slug": "comandos-la-intencion-de-cambiar-algo"
+      },
+      {
+       "titulo": "Consultas: preguntas sin efectos secundarios",
+       "slug": "consultas-preguntas-sin-efectos-secundarios"
+      },
+      {
+       "titulo": "Manejadores de comandos y de consultas",
+       "slug": "manejadores-de-comandos-y-de-consultas"
+      },
+      {
+       "titulo": "Validar y responder un comando",
+       "slug": "validar-y-responder-un-comando"
+      },
+      {
+       "titulo": "Separar dentro del mismo modelo vs. separar modelos",
+       "slug": "separar-dentro-del-mismo-modelo-vs-separar"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Modelos de lectura",
+     "slug": "modelos-de-lectura",
+     "lecciones": [
+      {
+       "titulo": "Proyecciones",
+       "slug": "proyecciones"
+      },
+      {
+       "titulo": "Vistas en la misma base de datos",
+       "slug": "vistas-en-la-misma-base-de-datos"
+      },
+      {
+       "titulo": "Una base de lectura separada (cuándo vale la pena)",
+       "slug": "una-base-de-lectura-separada-cuando-vale"
+      },
+      {
+       "titulo": "Mantener las vistas sincronizadas con eventos",
+       "slug": "mantener-las-vistas-sincronizadas-con-eventos"
+      },
+      {
+       "titulo": "Reconstruir una vista desde cero",
+       "slug": "reconstruir-una-vista-desde-cero"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Construir la cocina y el seguimiento",
+     "slug": "construir-la-cocina-y-el-seguimiento",
+     "lecciones": [
+      {
+       "titulo": "El modelo de lectura de la cocina",
+       "slug": "el-modelo-de-lectura-de-la-cocina"
+      },
+      {
+       "titulo": "La pantalla de cocina en tiempo real (*Server-Sent Events*)",
+       "slug": "la-pantalla-de-cocina-en-tiempo-real"
+      },
+      {
+       "titulo": "El seguimiento del pedido para el cliente",
+       "slug": "el-seguimiento-del-pedido-para-el-cliente"
+      },
+      {
+       "titulo": "Los comandos de la cocina: aceptar, preparar y marcar como listo",
+       "slug": "los-comandos-de-la-cocina-aceptar-preparar"
+      },
+      {
+       "titulo": "La app de cocina en React",
+       "slug": "la-app-de-cocina-en-react"
+      },
+      {
+       "titulo": "Probar comandos y proyecciones",
+       "slug": "probar-comandos-y-proyecciones"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Consistencia, errores y cuándo no usarlo",
+     "slug": "consistencia-errores-y-cuando-no-usarlo",
+     "lecciones": [
+      {
+       "titulo": "Consistencia eventual en la interfaz",
+       "slug": "consistencia-eventual-en-la-interfaz"
+      },
+      {
+       "titulo": "Leer lo que acabas de escribir",
+       "slug": "leer-lo-que-acabas-de-escribir"
+      },
+      {
+       "titulo": "Errores comunes: CQRS en todo el sistema y dos bases de datos sin motivo",
+       "slug": "errores-comunes-cqrs-en-todo-el-sistema"
+      },
+      {
+       "titulo": "CQRS y Event Sourcing: amigos, no gemelos",
+       "slug": "cqrs-y-event-sourcing-amigos-no-gemelos"
+      },
+      {
+       "titulo": "Ideas parecidas en el frontend",
+       "slug": "ideas-parecidas-en-el-frontend"
+      },
+      {
+       "titulo": "Cuándo no usarlo",
+       "slug": "cuando-no-usarlo"
+      }
+     ]
+    }
+   ],
+   "slug": "cqrs"
+  },
+  {
+   "n": 9,
+   "titulo": "Event Sourcing",
+   "version": "v7",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "¿Qué le pasó a este pago? La pregunta que el estado actual no responde",
+       "slug": "que-le-paso-a-este-pago-la"
+      },
+      {
+       "titulo": "Guardar lo que pasó, no cómo quedó",
+       "slug": "guardar-lo-que-paso-no-como-quedo"
+      },
+      {
+       "titulo": "Los eventos como fuente de verdad",
+       "slug": "los-eventos-como-fuente-de-verdad"
+      },
+      {
+       "titulo": "Orígenes: la contabilidad, los logs y Fowler (2005)",
+       "slug": "origenes-la-contabilidad-los-logs-y-fowler"
+      },
+      {
+       "titulo": "Event Sourcing vs. auditoría vs. eventos de integración",
+       "slug": "event-sourcing-vs-auditoria-vs-eventos-de"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Anatomía",
+     "slug": "anatomia",
+     "lecciones": [
+      {
+       "titulo": "Un flujo de eventos por agregado",
+       "slug": "un-flujo-de-eventos-por-agregado"
+      },
+      {
+       "titulo": "El almacén de eventos",
+       "slug": "el-almacen-de-eventos"
+      },
+      {
+       "titulo": "Reconstruir el estado aplicando eventos",
+       "slug": "reconstruir-el-estado-aplicando-eventos"
+      },
+      {
+       "titulo": "Comandos, decisiones y eventos",
+       "slug": "comandos-decisiones-y-eventos"
+      },
+      {
+       "titulo": "Concurrencia: la versión esperada",
+       "slug": "concurrencia-la-version-esperada"
+      },
+      {
+       "titulo": "Diseñar buenos eventos",
+       "slug": "disenar-buenos-eventos"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Construir el historial de pagos",
+     "slug": "construir-el-historial-de-pagos",
+     "lecciones": [
+      {
+       "titulo": "El agregado Pago con eventos",
+       "slug": "el-agregado-pago-con-eventos"
+      },
+      {
+       "titulo": "La tabla de eventos en PostgreSQL",
+       "slug": "la-tabla-de-eventos-en-postgresql"
+      },
+      {
+       "titulo": "Guardar y cargar un flujo",
+       "slug": "guardar-y-cargar-un-flujo"
+      },
+      {
+       "titulo": "Reembolsos y pagos fallidos",
+       "slug": "reembolsos-y-pagos-fallidos"
+      },
+      {
+       "titulo": "La línea de tiempo del pago en la interfaz",
+       "slug": "la-linea-de-tiempo-del-pago-en"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Proyecciones e instantáneas",
+     "slug": "proyecciones-e-instantaneas",
+     "lecciones": [
+      {
+       "titulo": "Proyecciones: de eventos a vistas",
+       "slug": "proyecciones-de-eventos-a-vistas"
+      },
+      {
+       "titulo": "Proyecciones en vivo y en lote",
+       "slug": "proyecciones-en-vivo-y-en-lote"
+      },
+      {
+       "titulo": "Instantáneas (*snapshots*) para flujos largos",
+       "slug": "instantaneas-snapshots-para-flujos-largos"
+      },
+      {
+       "titulo": "Publicar eventos hacia otros módulos",
+       "slug": "publicar-eventos-hacia-otros-modulos"
+      },
+      {
+       "titulo": "Reproducir eventos para depurar",
+       "slug": "reproducir-eventos-para-depurar"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Evolucionar los eventos",
+     "slug": "evolucionar-los-eventos",
+     "lecciones": [
+      {
+       "titulo": "Los eventos son para siempre",
+       "slug": "los-eventos-son-para-siempre"
+      },
+      {
+       "titulo": "Versionar eventos",
+       "slug": "versionar-eventos"
+      },
+      {
+       "titulo": "*Upcasting*",
+       "slug": "upcasting"
+      },
+      {
+       "titulo": "Datos personales y el derecho al olvido",
+       "slug": "datos-personales-y-el-derecho-al-olvido"
+      },
+      {
+       "titulo": "Corregir errores sin borrar la historia",
+       "slug": "corregir-errores-sin-borrar-la-historia"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "Pruebas, herramientas y cuándo no usarlo",
+     "slug": "pruebas-herramientas-y-cuando-no-usarlo",
+     "lecciones": [
+      {
+       "titulo": "Pruebas \"dado, cuando, entonces\"",
+       "slug": "pruebas-dado-cuando-entonces"
+      },
+      {
+       "titulo": "Almacenes especializados: KurrentDB (antes EventStoreDB) y otros",
+       "slug": "almacenes-especializados-kurrentdb-antes-eventstoredb-y-otros"
+      },
+      {
+       "titulo": "Errores comunes",
+       "slug": "errores-comunes"
+      },
+      {
+       "titulo": "En el frontend: Redux y sus acciones",
+       "slug": "en-el-frontend-redux-y-sus-acciones"
+      },
+      {
+       "titulo": "Solo donde importa: Event Sourcing en una parte del sistema",
+       "slug": "solo-donde-importa-event-sourcing-en-una"
+      },
+      {
+       "titulo": "Cuándo no usarlo",
+       "slug": "cuando-no-usarlo"
+      }
+     ]
+    }
+   ],
+   "slug": "event-sourcing"
+  },
+  {
+   "n": 10,
+   "titulo": "Arquitectura orientada a eventos",
+   "version": "v7",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "Pedidos llama a Pagos, que llama a Cocina: el acoplamiento temporal",
+       "slug": "pedidos-llama-a-pagos-que-llama-a"
+      },
+      {
+       "titulo": "Reaccionar en lugar de pedir",
+       "slug": "reaccionar-en-lugar-de-pedir"
+      },
+      {
+       "titulo": "Qué es una arquitectura orientada a eventos",
+       "slug": "que-es-una-arquitectura-orientada-a-eventos"
+      },
+      {
+       "titulo": "Topologías: con *broker* y con mediador",
+       "slug": "topologias-con-broker-y-con-mediador"
+      },
+      {
+       "titulo": "Cuándo los eventos simplifican y cuándo complican",
+       "slug": "cuando-los-eventos-simplifican-y-cuando-complican"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Mensajes",
+     "slug": "mensajes",
+     "lecciones": [
+      {
+       "titulo": "Eventos, comandos y consultas como mensajes",
+       "slug": "eventos-comandos-y-consultas-como-mensajes"
+      },
+      {
+       "titulo": "Notificación de evento vs. transferencia de estado",
+       "slug": "notificacion-de-evento-vs-transferencia-de-estado"
+      },
+      {
+       "titulo": "Eventos de dominio vs. eventos de integración",
+       "slug": "eventos-de-dominio-vs-eventos-de-integracion"
+      },
+      {
+       "titulo": "Colas, temas y suscripciones",
+       "slug": "colas-temas-y-suscripciones"
+      },
+      {
+       "titulo": "Diseñar el contenido de un evento y su esquema",
+       "slug": "disenar-el-contenido-de-un-evento-y"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Garantías de entrega",
+     "slug": "garantias-de-entrega",
+     "lecciones": [
+      {
+       "titulo": "Como máximo una vez, al menos una vez, exactamente una vez",
+       "slug": "como-maximo-una-vez-al-menos-una"
+      },
+      {
+       "titulo": "Duplicados e idempotencia",
+       "slug": "duplicados-e-idempotencia"
+      },
+      {
+       "titulo": "El orden de los mensajes",
+       "slug": "el-orden-de-los-mensajes"
+      },
+      {
+       "titulo": "Errores, reintentos y colas de mensajes muertos",
+       "slug": "errores-reintentos-y-colas-de-mensajes-muertos"
+      },
+      {
+       "titulo": "Contratos y versionado de mensajes",
+       "slug": "contratos-y-versionado-de-mensajes"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "La saga de pago y cancelación",
+     "slug": "la-saga-de-pago-y-cancelacion",
+     "lecciones": [
+      {
+       "titulo": "Por qué no hay una transacción que lo abarque todo",
+       "slug": "por-que-no-hay-una-transaccion-que"
+      },
+      {
+       "titulo": "Qué es una saga y qué son las compensaciones",
+       "slug": "que-es-una-saga-y-que-son"
+      },
+      {
+       "titulo": "Coreografía: cada módulo reacciona",
+       "slug": "coreografia-cada-modulo-reacciona"
+      },
+      {
+       "titulo": "Orquestación: un coordinador",
+       "slug": "orquestacion-un-coordinador"
+      },
+      {
+       "titulo": "La saga de pago y cancelación del sistema",
+       "slug": "la-saga-de-pago-y-cancelacion-del"
+      },
+      {
+       "titulo": "Elegir entre coreografía y orquestación",
+       "slug": "elegir-entre-coreografia-y-orquestacion"
+      },
+      {
+       "titulo": "Correlación, procesos largos y tiempos de espera",
+       "slug": "correlacion-procesos-largos-y-tiempos-de-espera"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Del bus en memoria a RabbitMQ",
+     "slug": "del-bus-en-memoria-a-rabbitmq",
+     "lecciones": [
+      {
+       "titulo": "El problema de publicar después de guardar",
+       "slug": "el-problema-de-publicar-despues-de-guardar"
+      },
+      {
+       "titulo": "El patrón Outbox en PostgreSQL",
+       "slug": "el-patron-outbox-en-postgresql"
+      },
+      {
+       "titulo": "El relé que vacía la bandeja de salida",
+       "slug": "el-rele-que-vacia-la-bandeja-de"
+      },
+      {
+       "titulo": "RabbitMQ: lo esencial",
+       "slug": "rabbitmq-lo-esencial"
+      },
+      {
+       "titulo": "Mover el bus del sistema a RabbitMQ",
+       "slug": "mover-el-bus-del-sistema-a-rabbitmq"
+      },
+      {
+       "titulo": "*Inbox* e idempotencia en el consumidor",
+       "slug": "inbox-e-idempotencia-en-el-consumidor"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "Operación, frontend y cuándo no usarla",
+     "slug": "operacion-frontend-y-cuando-no-usarla",
+     "lecciones": [
+      {
+       "titulo": "Seguir un evento por todo el sistema: trazas y correlación",
+       "slug": "seguir-un-evento-por-todo-el-sistema"
+      },
+      {
+       "titulo": "Probar flujos con eventos",
+       "slug": "probar-flujos-con-eventos"
+      },
+      {
+       "titulo": "Errores comunes: cadenas de eventos imposibles de seguir",
+       "slug": "errores-comunes-cadenas-de-eventos-imposibles-de"
+      },
+      {
+       "titulo": "Eventos en el frontend: buses y estado global",
+       "slug": "eventos-en-el-frontend-buses-y-estado"
+      },
+      {
+       "titulo": "Notificaciones en vivo a la app del cliente",
+       "slug": "notificaciones-en-vivo-a-la-app-del"
+      },
+      {
+       "titulo": "Cuándo no usarla",
+       "slug": "cuando-no-usarla"
+      }
+     ]
+    }
+   ],
+   "slug": "eventos"
+  },
+  {
+   "n": 11,
+   "titulo": "Escalabilidad y alta disponibilidad",
+   "version": "v8",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema: la hora del almuerzo",
+     "slug": "el-problema-la-hora-del-almuerzo",
+     "lecciones": [
+      {
+       "titulo": "Diez veces más pedidos en dos horas",
+       "slug": "diez-veces-mas-pedidos-en-dos-horas"
+      },
+      {
+       "titulo": "Escalabilidad, rendimiento, disponibilidad y elasticidad: no son lo mismo",
+       "slug": "escalabilidad-rendimiento-disponibilidad-y-elasticidad-no-son"
+      },
+      {
+       "titulo": "Latencia, *throughput* y percentiles",
+       "slug": "latencia-throughput-y-percentiles"
+      },
+      {
+       "titulo": "Cálculos a mano alzada: cuántos pedidos, cuántas consultas, cuántos datos",
+       "slug": "calculos-a-mano-alzada-cuantos-pedidos-cuantas"
+      },
+      {
+       "titulo": "Medir antes de escalar: encontrar el cuello de botella",
+       "slug": "medir-antes-de-escalar-encontrar-el-cuello"
+      },
+      {
+       "titulo": "¿Hacen falta microservicios para escalar? Casi nunca",
+       "slug": "hacen-falta-microservicios-para-escalar-casi-nunca"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Escalar la aplicación",
+     "slug": "escalar-la-aplicacion",
+     "lecciones": [
+      {
+       "titulo": "Escalar vertical u horizontalmente",
+       "slug": "escalar-vertical-u-horizontalmente"
+      },
+      {
+       "titulo": "Aplicaciones sin estado: sacar la sesión del servidor",
+       "slug": "aplicaciones-sin-estado-sacar-la-sesion-del"
+      },
+      {
+       "titulo": "Balanceadores de carga: qué hacen y cómo reparten",
+       "slug": "balanceadores-de-carga-que-hacen-y-como"
+      },
+      {
+       "titulo": "Chequeos de salud: sacar de la rotación una instancia enferma",
+       "slug": "chequeos-de-salud-sacar-de-la-rotacion"
+      },
+      {
+       "titulo": "Varias copias del monolito modular detrás de un balanceador (Docker Compose)",
+       "slug": "varias-copias-del-monolito-modular-detras-de"
+      },
+      {
+       "titulo": "Tareas en segundo plano y programadas cuando hay varias instancias",
+       "slug": "tareas-en-segundo-plano-y-programadas-cuando"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Caché",
+     "slug": "cache",
+     "lecciones": [
+      {
+       "titulo": "Qué es una caché y por qué funciona",
+       "slug": "que-es-una-cache-y-por-que"
+      },
+      {
+       "titulo": "Dónde cachear: navegador, CDN, aplicación y base de datos",
+       "slug": "donde-cachear-navegador-cdn-aplicacion-y-base"
+      },
+      {
+       "titulo": "Estrategias: *cache-aside*, *read-through*, *write-through* y *write-behind*",
+       "slug": "estrategias-cache-aside-read-through-write-through"
+      },
+      {
+       "titulo": "Invalidar: tiempo de vida, por evento y por versión",
+       "slug": "invalidar-tiempo-de-vida-por-evento-y"
+      },
+      {
+       "titulo": "Cachear el menú con Redis o Valkey",
+       "slug": "cachear-el-menu-con-redis-o-valkey"
+      },
+      {
+       "titulo": "Caché HTTP: `Cache-Control` y `ETag`",
+       "slug": "cache-http-cache-control-y-etag"
+      },
+      {
+       "titulo": "Problemas: avalancha de peticiones, datos viejos y caché fría",
+       "slug": "problemas-avalancha-de-peticiones-datos-viejos-y"
+      },
+      {
+       "titulo": "Qué no conviene cachear",
+       "slug": "que-no-conviene-cachear"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Escalar la base de datos",
+     "slug": "escalar-la-base-de-datos",
+     "lecciones": [
+      {
+       "titulo": "La base de datos, el cuello de botella de siempre",
+       "slug": "la-base-de-datos-el-cuello-de"
+      },
+      {
+       "titulo": "Lo primero y más barato: índices y consultas",
+       "slug": "lo-primero-y-mas-barato-indices-y"
+      },
+      {
+       "titulo": "*Pool* de conexiones",
+       "slug": "pool-de-conexiones"
+      },
+      {
+       "titulo": "Réplicas de lectura",
+       "slug": "replicas-de-lectura"
+      },
+      {
+       "titulo": "Leer de una réplica: el retraso de replicación y \"leer lo que escribiste\"",
+       "slug": "leer-de-una-replica-el-retraso-de"
+      },
+      {
+       "titulo": "Particionado y *sharding*: cuándo hacen falta (casi nunca al principio)",
+       "slug": "particionado-y-sharding-cuando-hacen-falta-casi"
+      },
+      {
+       "titulo": "Una base de lectura separada con CQRS (enlace al tema 8)",
+       "slug": "una-base-de-lectura-separada-con-cqrs"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Alta disponibilidad",
+     "slug": "alta-disponibilidad",
+     "lecciones": [
+      {
+       "titulo": "Qué significa \"disponible\": los nueves, SLA, SLO y SLI",
+       "slug": "que-significa-disponible-los-nueves-sla-slo"
+      },
+      {
+       "titulo": "Puntos únicos de falla",
+       "slug": "puntos-unicos-de-falla"
+      },
+      {
+       "titulo": "Redundancia: activo-pasivo y activo-activo",
+       "slug": "redundancia-activo-pasivo-y-activo-activo"
+      },
+      {
+       "titulo": "Si se cae la base de datos: réplica, *failover* y promoción",
+       "slug": "si-se-cae-la-base-de-datos"
+      },
+      {
+       "titulo": "Respaldos y restauración: RPO y RTO",
+       "slug": "respaldos-y-restauracion-rpo-y-rto"
+      },
+      {
+       "titulo": "Probar la recuperación: un respaldo que no se probó no existe",
+       "slug": "probar-la-recuperacion-un-respaldo-que-no"
+      },
+      {
+       "titulo": "Varias zonas y regiones, en una mirada",
+       "slug": "varias-zonas-y-regiones-en-una-mirada"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "Picos y protección",
+     "slug": "picos-y-proteccion",
+     "lecciones": [
+      {
+       "titulo": "Colas para absorber los picos",
+       "slug": "colas-para-absorber-los-picos"
+      },
+      {
+       "titulo": "Limitar las peticiones (*rate limiting*) y sus algoritmos",
+       "slug": "limitar-las-peticiones-rate-limiting-y-sus"
+      },
+      {
+       "titulo": "Contrapresión: rechazar a tiempo",
+       "slug": "contrapresion-rechazar-a-tiempo"
+      },
+      {
+       "titulo": "Tiempos de espera y reintentos con espera exponencial",
+       "slug": "tiempos-de-espera-y-reintentos-con-espera"
+      },
+      {
+       "titulo": "*Circuit breaker* (adelanto del tema 12)",
+       "slug": "circuit-breaker-adelanto-del-tema-12"
+      },
+      {
+       "titulo": "Degradarse con elegancia: qué apagar cuando todo arde",
+       "slug": "degradarse-con-elegancia-que-apagar-cuando-todo"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "titulo": "Datos distribuidos: lo justo",
+     "slug": "datos-distribuidos-lo-justo",
+     "lecciones": [
+      {
+       "titulo": "El teorema CAP, sin fórmulas",
+       "slug": "el-teorema-cap-sin-formulas"
+      },
+      {
+       "titulo": "PACELC: también se elige cuando no hay fallas",
+       "slug": "pacelc-tambien-se-elige-cuando-no-hay"
+      },
+      {
+       "titulo": "Consistencia fuerte vs. eventual",
+       "slug": "consistencia-fuerte-vs-eventual"
+      },
+      {
+       "titulo": "Idempotencia en un sistema que reintenta",
+       "slug": "idempotencia-en-un-sistema-que-reintenta"
+      },
+      {
+       "titulo": "Relojes y orden: por qué no confiar en la hora",
+       "slug": "relojes-y-orden-por-que-no-confiar"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "titulo": "Observabilidad y pruebas de carga",
+     "slug": "observabilidad-y-pruebas-de-carga",
+     "lecciones": [
+      {
+       "titulo": "Logs, métricas y trazas",
+       "slug": "logs-metricas-y-trazas"
+      },
+      {
+       "titulo": "Las métricas que importan: latencia, tráfico, errores y saturación",
+       "slug": "las-metricas-que-importan-latencia-trafico-errores"
+      },
+      {
+       "titulo": "Alertas que sirven",
+       "slug": "alertas-que-sirven"
+      },
+      {
+       "titulo": "Pruebas de carga: simular la hora del almuerzo con k6",
+       "slug": "pruebas-de-carga-simular-la-hora-del"
+      },
+      {
+       "titulo": "Leer los resultados y decidir",
+       "slug": "leer-los-resultados-y-decidir"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "titulo": "Errores y cuándo no",
+     "slug": "errores-y-cuando-no",
+     "lecciones": [
+      {
+       "titulo": "Escalar antes de tiempo",
+       "slug": "escalar-antes-de-tiempo"
+      },
+      {
+       "titulo": "La caché como curita de un problema de diseño",
+       "slug": "la-cache-como-curita-de-un-problema"
+      },
+      {
+       "titulo": "*Sharding* prematuro",
+       "slug": "sharding-prematuro"
+      },
+      {
+       "titulo": "Elasticidad en la nube y su costo",
+       "slug": "elasticidad-en-la-nube-y-su-costo"
+      },
+      {
+       "titulo": "Escalar el frontend: CDN, recursos estáticos y renderizado",
+       "slug": "escalar-el-frontend-cdn-recursos-estaticos-y"
+      },
+      {
+       "titulo": "Cuando esto ya no alcanza: el puente a Microservicios",
+       "slug": "cuando-esto-ya-no-alcanza-el-puente"
+      }
+     ]
+    }
+   ],
+   "slug": "escalabilidad"
+  },
+  {
+   "n": 12,
+   "titulo": "Microservicios",
+   "version": "v9",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "El problema y el origen",
+     "slug": "el-problema-y-el-origen",
+     "lecciones": [
+      {
+       "titulo": "Qué es un microservicio (y qué no)",
+       "slug": "que-es-un-microservicio-y-que-no"
+      },
+      {
+       "titulo": "Lewis y Fowler (2014) y la herencia de SOA",
+       "slug": "lewis-y-fowler-2014-y-la-herencia"
+      },
+      {
+       "titulo": "Lo que se gana: despliegue independiente, autonomía y escala selectiva",
+       "slug": "lo-que-se-gana-despliegue-independiente-autonomia"
+      },
+      {
+       "titulo": "Lo que se paga: la red, los datos distribuidos y la operación",
+       "slug": "lo-que-se-paga-la-red-los"
+      },
+      {
+       "titulo": "El monolito modular como punto de partida",
+       "slug": "el-monolito-modular-como-punto-de-partida"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "¿Son para ti?",
+     "slug": "son-para-ti",
+     "lecciones": [
+      {
+       "titulo": "*MonolithFirst*",
+       "slug": "monolithfirst"
+      },
+      {
+       "titulo": "Tamaño del equipo y ley de Conway",
+       "slug": "tamano-del-equipo-y-ley-de-conway"
+      },
+      {
+       "titulo": "Señales de que sí y de que no",
+       "slug": "senales-de-que-si-y-de-que"
+      },
+      {
+       "titulo": "Casos de vuelta atrás",
+       "slug": "casos-de-vuelta-atras"
+      },
+      {
+       "titulo": "El \"impuesto\" de los microservicios",
+       "slug": "el-impuesto-de-los-microservicios"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Dividir",
+     "slug": "dividir",
+     "lecciones": [
+      {
+       "titulo": "Dividir por subdominio y por *bounded context*",
+       "slug": "dividir-por-subdominio-y-por-bounded-context"
+      },
+      {
+       "titulo": "El tamaño correcto: ni nano servicios ni mini monolitos",
+       "slug": "el-tamano-correcto-ni-nano-servicios-ni"
+      },
+      {
+       "titulo": "Fuerzas que separan y fuerzas que juntan",
+       "slug": "fuerzas-que-separan-y-fuerzas-que-juntan"
+      },
+      {
+       "titulo": "Qué servicios saldrían del sistema de pedidos",
+       "slug": "que-servicios-saldrian-del-sistema-de-pedidos"
+      },
+      {
+       "titulo": "El diagrama C4 de contenedores del sistema",
+       "slug": "el-diagrama-c4-de-contenedores-del-sistema"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Comunicación",
+     "slug": "comunicacion",
+     "lecciones": [
+      {
+       "titulo": "Síncrona: HTTP y gRPC",
+       "slug": "sincrona-http-y-grpc"
+      },
+      {
+       "titulo": "Asíncrona: mensajes y eventos",
+       "slug": "asincrona-mensajes-y-eventos"
+      },
+      {
+       "titulo": "Cadenas de llamadas y disponibilidad",
+       "slug": "cadenas-de-llamadas-y-disponibilidad"
+      },
+      {
+       "titulo": "Contratos y versionado de APIs",
+       "slug": "contratos-y-versionado-de-apis"
+      },
+      {
+       "titulo": "Descubrimiento de servicios y configuración",
+       "slug": "descubrimiento-de-servicios-y-configuracion"
+      },
+      {
+       "titulo": "Elegir el estilo para cada interacción",
+       "slug": "elegir-el-estilo-para-cada-interaccion"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Datos",
+     "slug": "datos",
+     "lecciones": [
+      {
+       "titulo": "Una base de datos por servicio",
+       "slug": "una-base-de-datos-por-servicio"
+      },
+      {
+       "titulo": "Consultas entre servicios: composición de API",
+       "slug": "consultas-entre-servicios-composicion-de-api"
+      },
+      {
+       "titulo": "CQRS entre servicios: vistas replicadas",
+       "slug": "cqrs-entre-servicios-vistas-replicadas"
+      },
+      {
+       "titulo": "Datos de referencia compartidos",
+       "slug": "datos-de-referencia-compartidos"
+      },
+      {
+       "titulo": "Reportes",
+       "slug": "reportes"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "Transacciones",
+     "slug": "transacciones",
+     "lecciones": [
+      {
+       "titulo": "Por qué no usar transacciones distribuidas (2PC)",
+       "slug": "por-que-no-usar-transacciones-distribuidas-2pc"
+      },
+      {
+       "titulo": "Sagas entre servicios",
+       "slug": "sagas-entre-servicios"
+      },
+      {
+       "titulo": "Outbox entre servicios",
+       "slug": "outbox-entre-servicios"
+      },
+      {
+       "titulo": "Falta de aislamiento y contramedidas",
+       "slug": "falta-de-aislamiento-y-contramedidas"
+      },
+      {
+       "titulo": "Consistencia eventual para el usuario",
+       "slug": "consistencia-eventual-para-el-usuario"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "titulo": "Extraer servicios del monolito modular",
+     "slug": "extraer-servicios-del-monolito-modular",
+     "lecciones": [
+      {
+       "titulo": "Estrategias de migración",
+       "slug": "estrategias-de-migracion"
+      },
+      {
+       "titulo": "*Strangler Fig*",
+       "slug": "strangler-fig"
+      },
+      {
+       "titulo": "*Branch by abstraction*",
+       "slug": "branch-by-abstraction"
+      },
+      {
+       "titulo": "Separar la base de datos",
+       "slug": "separar-la-base-de-datos"
+      },
+      {
+       "titulo": "Extraer Notificaciones: el primero y el más fácil",
+       "slug": "extraer-notificaciones-el-primero-y-el-mas"
+      },
+      {
+       "titulo": "Extraer Pagos",
+       "slug": "extraer-pagos"
+      },
+      {
+       "titulo": "Ejecución en paralelo y vuelta atrás",
+       "slug": "ejecucion-en-paralelo-y-vuelta-atras"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "titulo": "Puertas de entrada",
+     "slug": "puertas-de-entrada",
+     "lecciones": [
+      {
+       "titulo": "*API Gateway*",
+       "slug": "api-gateway"
+      },
+      {
+       "titulo": "*Backend for Frontend* (BFF)",
+       "slug": "backend-for-frontend-bff"
+      },
+      {
+       "titulo": "Autenticación y autorización entre servicios",
+       "slug": "autenticacion-y-autorizacion-entre-servicios"
+      },
+      {
+       "titulo": "Micro-frontends: primera mirada",
+       "slug": "micro-frontends-primera-mirada"
+      },
+      {
+       "titulo": "La app del repartidor",
+       "slug": "la-app-del-repartidor"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "titulo": "Resiliencia y operación",
+     "slug": "resiliencia-y-operacion",
+     "lecciones": [
+      {
+       "titulo": "Fallas parciales en cadena entre servicios",
+       "slug": "fallas-parciales-en-cadena-entre-servicios"
+      },
+      {
+       "titulo": "*Circuit breaker* y *bulkhead* entre servicios",
+       "slug": "circuit-breaker-y-bulkhead-entre-servicios"
+      },
+      {
+       "titulo": "Trazas distribuidas: seguir una petición por varios servicios",
+       "slug": "trazas-distribuidas-seguir-una-peticion-por-varios"
+      },
+      {
+       "titulo": "La salud de los servicios",
+       "slug": "la-salud-de-los-servicios"
+      },
+      {
+       "titulo": "Levantar el sistema con Docker Compose",
+       "slug": "levantar-el-sistema-con-docker-compose"
+      },
+      {
+       "titulo": "Desplegar un servicio sin tocar los demás",
+       "slug": "desplegar-un-servicio-sin-tocar-los-demas"
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "titulo": "Pruebas",
+     "slug": "pruebas",
+     "lecciones": [
+      {
+       "titulo": "La pirámide de pruebas en microservicios",
+       "slug": "la-piramide-de-pruebas-en-microservicios"
+      },
+      {
+       "titulo": "Pruebas de componente de un servicio",
+       "slug": "pruebas-de-componente-de-un-servicio"
+      },
+      {
+       "titulo": "Pruebas de contrato",
+       "slug": "pruebas-de-contrato"
+      },
+      {
+       "titulo": "Pocas pruebas de extremo a extremo",
+       "slug": "pocas-pruebas-de-extremo-a-extremo"
+      },
+      {
+       "titulo": "Probar en producción (con cuidado)",
+       "slug": "probar-en-produccion-con-cuidado"
+      }
+     ]
+    },
+    {
+     "n": 11,
+     "titulo": "Serverless, errores y cuándo no usarlos",
+     "slug": "serverless-errores-y-cuando-no-usarlos",
+     "lecciones": [
+      {
+       "titulo": "**Serverless:** funciones como servicio, cómo encajan con servicios y eventos, arranque en frío, dependencia del proveedor, depuración, cuándo sí y cuándo no",
+       "slug": "serverless-funciones-como-servicio-como-encajan-con"
+      },
+      {
+       "titulo": "El monolito distribuido",
+       "slug": "el-monolito-distribuido"
+      },
+      {
+       "titulo": "Servicios demasiado pequeños",
+       "slug": "servicios-demasiado-pequenos"
+      },
+      {
+       "titulo": "Cuándo no usar microservicios",
+       "slug": "cuando-no-usar-microservicios"
+      },
+      {
+       "titulo": "Volver atrás: de microservicios a un monolito modular",
+       "slug": "volver-atras-de-microservicios-a-un-monolito"
+      }
+     ]
+    }
+   ],
+   "slug": "microservicios"
+  },
+  {
+   "n": 13,
+   "titulo": "Pruebas de arquitectura y evolución",
+   "version": "cierre",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "Funciones de aptitud",
+     "slug": "funciones-de-aptitud",
+     "lecciones": [
+      {
+       "titulo": "Qué es una función de aptitud",
+       "slug": "que-es-una-funcion-de-aptitud"
+      },
+      {
+       "titulo": "Tipos: atómicas y holísticas, por evento y continuas",
+       "slug": "tipos-atomicas-y-holisticas-por-evento-y"
+      },
+      {
+       "titulo": "La pirámide de pruebas de arquitectura",
+       "slug": "la-piramide-de-pruebas-de-arquitectura"
+      },
+      {
+       "titulo": "Elegir qué vigilar a partir de los atributos de calidad",
+       "slug": "elegir-que-vigilar-a-partir-de-los"
+      },
+      {
+       "titulo": "Funciones de aptitud en el *pipeline* de CI",
+       "slug": "funciones-de-aptitud-en-el-pipeline-de"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Herramientas",
+     "slug": "herramientas",
+     "lecciones": [
+      {
+       "titulo": "dependency-cruiser a fondo",
+       "slug": "dependency-cruiser-a-fondo"
+      },
+      {
+       "titulo": "eslint-plugin-boundaries a fondo",
+       "slug": "eslint-plugin-boundaries-a-fondo"
+      },
+      {
+       "titulo": "Detectar ciclos",
+       "slug": "detectar-ciclos"
+      },
+      {
+       "titulo": "Métricas de modularidad",
+       "slug": "metricas-de-modularidad"
+      },
+      {
+       "titulo": "Visualizar las dependencias",
+       "slug": "visualizar-las-dependencias"
+      },
+      {
+       "titulo": "Lo mismo en otros lenguajes: ArchUnit, NetArchTest y ArchUnitNET",
+       "slug": "lo-mismo-en-otros-lenguajes-archunit-netarchtest"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Evolucionar sin romper",
+     "slug": "evolucionar-sin-romper",
+     "lecciones": [
+      {
+       "titulo": "Deuda técnica: cuándo pagarla",
+       "slug": "deuda-tecnica-cuando-pagarla"
+      },
+      {
+       "titulo": "Refactorizar hacia otra arquitectura en pasos pequeños",
+       "slug": "refactorizar-hacia-otra-arquitectura-en-pasos-pequenos"
+      },
+      {
+       "titulo": "*Strangler Fig* dentro de un monolito",
+       "slug": "strangler-fig-dentro-de-un-monolito"
+      },
+      {
+       "titulo": "La gran reescritura y por qué casi siempre falla",
+       "slug": "la-gran-reescritura-y-por-que-casi"
+      },
+      {
+       "titulo": "Modernizar sistemas heredados",
+       "slug": "modernizar-sistemas-heredados"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "El recorrido completo",
+     "slug": "el-recorrido-completo",
+     "lecciones": [
+      {
+       "titulo": "Espagueti → capas → Clean → módulos → servicios (la animación central completa)",
+       "slug": "espagueti-capas-clean-modulos-servicios-la-animacion"
+      },
+      {
+       "titulo": "Los ADR de cada paso",
+       "slug": "los-adr-de-cada-paso"
+      },
+      {
+       "titulo": "Qué arquitectura usar mañana en tu trabajo",
+       "slug": "que-arquitectura-usar-manana-en-tu-trabajo"
+      },
+      {
+       "titulo": "Para seguir aprendiendo",
+       "slug": "para-seguir-aprendiendo"
+      },
+      {
+       "titulo": "Repaso final y reto integrador",
+       "slug": "repaso-final-y-reto-integrador"
+      }
+     ]
+    }
+   ],
+   "slug": "pruebas-y-evolucion"
+  },
+  {
+   "n": null,
+   "titulo": "Arquitectura frontend",
+   "version": "más adelante",
+   "secciones": [
+    {
+     "n": 1,
+     "titulo": "MVC, MVP y MVVM",
+     "slug": "mvc-mvp-y-mvvm",
+     "lecciones": [
+      {
+       "titulo": "Por qué el frontend tiene su propia arquitectura",
+       "slug": "por-que-el-frontend-tiene-su-propia"
+      },
+      {
+       "titulo": "MVC",
+       "slug": "mvc"
+      },
+      {
+       "titulo": "MVP",
+       "slug": "mvp"
+      },
+      {
+       "titulo": "MVVM",
+       "slug": "mvvm"
+      },
+      {
+       "titulo": "Dónde quedan React, Angular y Vue",
+       "slug": "donde-quedan-react-angular-y-vue"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "titulo": "Flux y Redux",
+     "slug": "flux-y-redux",
+     "lecciones": [
+      {
+       "titulo": "El flujo de datos en un solo sentido",
+       "slug": "el-flujo-de-datos-en-un-solo"
+      },
+      {
+       "titulo": "Flux",
+       "slug": "flux"
+      },
+      {
+       "titulo": "Redux: acciones, reductores y *store*",
+       "slug": "redux-acciones-reductores-y-store"
+      },
+      {
+       "titulo": "Estado del servidor vs. estado del cliente",
+       "slug": "estado-del-servidor-vs-estado-del-cliente"
+      },
+      {
+       "titulo": "Alternativas: estado local, contextos y librerías ligeras",
+       "slug": "alternativas-estado-local-contextos-y-librerias-ligeras"
+      },
+      {
+       "titulo": "Cuándo hace falta un estado global",
+       "slug": "cuando-hace-falta-un-estado-global"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "titulo": "Arquitectura de componentes",
+     "slug": "arquitectura-de-componentes",
+     "lecciones": [
+      {
+       "titulo": "Componentes de presentación y contenedores",
+       "slug": "componentes-de-presentacion-y-contenedores"
+      },
+      {
+       "titulo": "Composición",
+       "slug": "composicion"
+      },
+      {
+       "titulo": "*Hooks* y lógica reutilizable",
+       "slug": "hooks-y-logica-reutilizable"
+      },
+      {
+       "titulo": "*Design systems* y librerías de componentes",
+       "slug": "design-systems-y-librerias-de-componentes"
+      },
+      {
+       "titulo": "Fronteras entre componentes",
+       "slug": "fronteras-entre-componentes"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "titulo": "Feature-Sliced Design a fondo",
+     "slug": "feature-sliced-design-a-fondo",
+     "lecciones": [
+      {
+       "titulo": "Capas, *slices* y segmentos",
+       "slug": "capas-slices-y-segmentos"
+      },
+      {
+       "titulo": "Las capas: app, pages, widgets, features, entities y shared",
+       "slug": "las-capas-app-pages-widgets-features-entities"
+      },
+      {
+       "titulo": "La API pública de un *slice*",
+       "slug": "la-api-publica-de-un-slice"
+      },
+      {
+       "titulo": "Reglas de importación y el linter Steiger",
+       "slug": "reglas-de-importacion-y-el-linter-steiger"
+      },
+      {
+       "titulo": "La app del cliente en Feature-Sliced Design",
+       "slug": "la-app-del-cliente-en-feature-sliced"
+      },
+      {
+       "titulo": "Feature-Sliced Design vs. Clean en el frontend",
+       "slug": "feature-sliced-design-vs-clean-en-el"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "titulo": "Micro-frontends",
+     "slug": "micro-frontends",
+     "lecciones": [
+      {
+       "titulo": "Qué son y qué problema resuelven",
+       "slug": "que-son-y-que-problema-resuelven"
+      },
+      {
+       "titulo": "Componer al compilar vs. al ejecutar",
+       "slug": "componer-al-compilar-vs-al-ejecutar"
+      },
+      {
+       "titulo": "*Module Federation*",
+       "slug": "module-federation"
+      },
+      {
+       "titulo": "Comunicación y estado compartido",
+       "slug": "comunicacion-y-estado-compartido"
+      },
+      {
+       "titulo": "Cuándo no usarlos",
+       "slug": "cuando-no-usarlos"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "titulo": "BFF",
+     "slug": "bff",
+     "lecciones": [
+      {
+       "titulo": "Un backend para cada frontend",
+       "slug": "un-backend-para-cada-frontend"
+      },
+      {
+       "titulo": "BFF vs. *API Gateway*",
+       "slug": "bff-vs-api-gateway"
+      },
+      {
+       "titulo": "Construir el BFF de la app del cliente",
+       "slug": "construir-el-bff-de-la-app-del"
+      },
+      {
+       "titulo": "Errores y cuándo no usarlo",
+       "slug": "errores-y-cuando-no-usarlo"
+      }
+     ]
+    }
+   ],
+   "slug": "frontend"
+  }
+ ]
+}
