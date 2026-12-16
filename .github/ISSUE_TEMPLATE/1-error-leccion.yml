@@ -1,0 +1,46 @@
+name: Error en una lección o ejercicio
+description: Algo está mal explicado, el código no hace lo que dice, el diagrama muestra algo raro o un ejercicio tiene mal la respuesta.
+title: "[Lección] "
+labels: ["contenido"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por avisar! Cada reporte ayuda a que el curso sea mejor para todos.
+        Si llegaste desde el enlace al final de una lección, la página ya viene completada.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: La dirección de la lección donde viste el problema.
+      placeholder: https://domina-arquitectura.pages.dev/n-capas/que-es-arquitectura/las-dos-leyes
+    validations:
+      required: true
+  - type: dropdown
+    id: donde
+    attributes:
+      label: ¿Dónde está el problema?
+      options:
+        - En el texto de la lección
+        - En un diagrama
+        - En el código de ejemplo
+        - En «En el frontend»
+        - En un ejercicio (Ponte a prueba)
+        - En una tabla
+        - En «Quién lo creó» (un autor, una fecha o una fuente)
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué está mal?
+      description: Si es un ejercicio, di cuál (su pregunta) y qué respondiste. Si es el código, di en qué lenguaje y qué línea.
+      placeholder: En la pregunta «¿Qué capa conoce a la base de datos?» elegí la opción B y me la marcó como incorrecta.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: ¿Qué esperabas?
+      description: Opcional. Si sabes cuál sería lo correcto, cuéntalo.
