@@ -83,13 +83,13 @@ const d = entrada.data;
 
   /* Cuerpo escrito en MDX: los h2 son los bloques de la lección, numerados */
   .cuerpo { counter-reset: bloque; }
-  .cuerpo :global(> h2), .cuerpo :global(h2.bloque) { counter-increment: bloque; font-size: 1.6rem; margin: 34px 0 12px; color: var(--c); display: flex; align-items: center; gap: 12px; }
+  .cuerpo :global(> h2), .cuerpo :global(h2.bloque) { counter-increment: bloque; font-size: 1.6rem; margin: 34px 0 12px; color: var(--azul); display: flex; align-items: center; gap: 12px; }
   .cuerpo :global(> h2::before), .cuerpo :global(h2.bloque::before) {
     content: counter(bloque); flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px;
-    border-radius: 7px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--texto); font: 700 .95rem var(--fuente-mono);
+    border-radius: 7px; border: 2px solid var(--azul); background: color-mix(in srgb, var(--azul) 16%, transparent); color: var(--texto); font: 700 .95rem var(--fuente-mono);
   }
   .cuerpo :global(> h2:first-child) { margin-top: 0; }
-  .cuerpo :global(h3) { font-size: 1.25rem; margin: 22px 0 8px; color: #8fc1ff; }
+  .cuerpo :global(h3) { font-size: 1.25rem; margin: 22px 0 8px; color: var(--rosa); }
   .cuerpo :global(p), .cuerpo :global(li) { color: #c9c9d1; }
   .cuerpo :global(p) { margin: 0 0 14px; }
   .cuerpo :global(strong) { color: var(--amarillo); font-weight: 700; }
@@ -102,7 +102,7 @@ const d = entrada.data;
   .cuerpo :global(blockquote) { margin: 0 0 18px; padding: 14px 20px; border-left: 4px solid var(--c); border-radius: 0 var(--radio) var(--radio) 0; background: color-mix(in srgb, var(--c) 9%, var(--superficie)); }
   .cuerpo :global(blockquote p) { margin: 0; font: 700 1.3rem/1.35 var(--fuente-titulo); color: var(--texto); }
   .cuerpo :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 22px; font-size: .94rem; display: block; overflow-x: auto; }
-  .cuerpo :global(th) { text-align: left; font: 700 1rem var(--fuente-titulo); color: var(--c); border-bottom: 2px solid var(--c); padding: 8px 12px; }
+  .cuerpo :global(th) { text-align: left; font: 700 1rem var(--fuente-titulo); color: var(--azul); border-bottom: 2px solid var(--azul); padding: 8px 12px; }
   .cuerpo :global(td) { padding: 9px 12px; border-bottom: 1px solid var(--borde); color: #c9c9d1; vertical-align: top; }
   .cuerpo :global(td:first-child) { color: #f0f0f3; font-weight: 700; min-width: 170px; }
 
