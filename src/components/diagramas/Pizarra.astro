@@ -142,7 +142,7 @@ const COLORES: Color[] = ['texto', 'lima', 'mal', 'azul', 'naranja', 'rosa', 'am
               <path class="fondo" d={`M ${c.x} ${c.y + 10} v ${c.h - 20} a ${c.w / 2} 10 0 0 0 ${c.w} 0 v ${-(c.h - 20)}`} />
               <ellipse class="tapa" cx={c.x + c.w / 2} cy={c.y + 10} rx={c.w / 2} ry="10" />
             </> : forma === 'persona' ? <>
-              <circle class="fondo" cx={c.x + c.w / 2} cy={c.y + 16} r="14" />
+              <circle class="fondo" cx={c.x + c.w / 2} cy={Math.max(c.y + 16, c.y + c.h - 70)} r="14" />
               <path class="fondo" d={`M ${c.x + c.w / 2 - 26} ${c.y + c.h - 26} q 0 -26 26 -26 q 26 0 26 26 z`} />
             </> : forma === 'nota' ? (
               <rect class="nota" x={c.x} y={c.y} width={c.w} height={c.h} rx="3" transform={`rotate(-1.5 ${c.x + c.w / 2} ${c.y + c.h / 2})`} />
