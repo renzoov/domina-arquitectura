@@ -47,6 +47,18 @@ El lenguaje **evoluciona**. Mantenerlo vivo es un hábito, no un proyecto:
   ]}
 />
 
+### Por qué el lenguaje se queda atrás
+
+El negocio cambia más rápido que el código. Cada vez que el equipo de negocio descubre algo, lo empieza a nombrar en sus conversaciones, pero nadie abre un ticket para «cambiar una palabra». El código, el glosario y las pruebas siguen con el nombre viejo. Un año después hay dos idiomas: el que se habla en las reuniones y el que está escrito en el código. Cada persona nueva tiene que aprender los dos y saber traducir entre ellos.
+
+El costo no se ve de golpe. Aparece como malentendidos: soporte pide «que las reservas no se puedan cancelar con menos de dos horas», y el desarrollador tiene que averiguar que «reserva» es el `esProgramado` del código, y que además no todos los pedidos programados son reservas.
+
+### Los tres hábitos, en la práctica
+
+- **Escuchar:** en cada conversación con expertos, anota las palabras que no reconoces o que se usan distinto. Una palabra nueva casi siempre es un concepto nuevo o una regla que falta.
+- **Renombrar:** los editores renombran clases y métodos de forma segura en segundos. Hazlo en un commit propio, con el código, el glosario y las pruebas a la vez, para que el cambio sea fácil de revisar.
+- **Revisar:** en las revisiones de código, si un cambio toca el dominio, pregunta si el glosario sigue diciendo lo mismo.
+
 ### Cuando una palabra se divide
 
 A veces una palabra se **divide**: «programado» resulta ser dos cosas, «reserva» (con anticipo) y «pedido para más tarde» (sin anticipo). Es una señal de que el modelo se volvió **más profundo**: dos conceptos con reglas propias en vez de un booleano.

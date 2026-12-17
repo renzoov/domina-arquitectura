@@ -54,6 +54,20 @@ El lenguaje se nota en **tres lugares** del código:
   ]}
 />
 
+### Por qué importa que el código hable igual
+
+Cuando el código usa otras palabras que el negocio, cada conversación necesita una **traducción**. Soporte dice: «un cliente reclama que no pudo cancelar un pedido aunque la cocina no había empezado». El desarrollador tiene que pensar: «cancelar es `setStatus(5)`… la cocina empezó es `status >= 3`… ¿o era el campo `kitchenFlag`?». Cada traducción es una oportunidad de error, y el conocimiento queda en la cabeza de quien sabe traducir.
+
+Si el código dice `pedido.cancelar()` y falla con `NoSePuedeCancelar('comanda_en_preparacion')`, la conversación con soporte y la lectura del código usan las mismas palabras. Una persona nueva entiende la regla leyendo el método, y un experto podría seguir una prueba aunque no programe.
+
+### Los tres lugares
+
+- **Nombres:** las clases son sustantivos del negocio (`Pedido`, `Comanda`, `Cupon`) y los métodos son verbos del negocio (`realizar`, `cancelar`, `aplicarCupon`). Nada de `process`, `handle` o `update` genéricos dentro del dominio.
+- **Módulos:** las carpetas del dominio se llaman como los conceptos del negocio. Una carpeta `helpers/` no dice nada; `cupones/` dice exactamente qué hay adentro.
+- **Pruebas:** el nombre de cada prueba se lee como una regla. Si un experto lee la lista de pruebas de `Pedido`, debería reconocer las reglas que contó en el taller.
+
+Hay un cuarto lugar que se olvida seguido: **los errores**. Un error que se llama `NoSePuedeCancelar` con un motivo del negocio es mucho más útil que un `Error('invalid state')`.
+
 ## En el código
 
 ```ts title="Los errores también hablan el idioma"

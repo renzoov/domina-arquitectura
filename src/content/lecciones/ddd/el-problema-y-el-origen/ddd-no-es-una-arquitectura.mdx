@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "DDD no dice cómo organizar las carpetas ni hacia dónde apuntan las dependencias. Es una forma de entender y modelar el dominio. Por eso combina con Clean, Hexagonal, Onion o Vertical Slice: ellas dan la estructura, DDD da el modelo."
 preguntas:
   - pregunta: "¿Qué tipo de cosa es DDD?"
@@ -44,6 +44,21 @@ DDD responde **qué** modelar y **cómo dividir**. Las arquitecturas responden *
 | ¿Cómo divido el sistema en partes con su propio modelo? | DDD (estratégico) |
 | ¿Dónde vive el dominio y quién depende de quién? | Clean, Hexagonal, Onion |
 | ¿Organizo por capas o por funcionalidad? | N-capas, Vertical Slice |
+
+### Por qué se confunden
+
+La confusión tiene una causa clara: los ejemplos de DDD casi siempre vienen con una arquitectura puesta. Un tutorial muestra agregados dentro de Onion, otro muestra contextos con Hexagonal, y es fácil concluir que «hacer DDD» es copiar esa estructura de carpetas.
+
+Pero puedes tener una estructura Onion impecable con entidades sin comportamiento y nombres que nadie del negocio reconoce: eso no es DDD. Y puedes tener un modelo rico, con el lenguaje del negocio y contextos bien delimitados, organizado con rebanadas verticales: eso sí lo es.
+
+### Las dos decisiones, por separado
+
+Cuando empieces un sistema, conviene tomar las dos decisiones a conciencia y por separado:
+
+1. **La decisión de modelado (DDD):** qué partes del negocio son complejas, cómo se llaman las cosas, dónde están las fronteras entre contextos y qué reglas protege cada agregado.
+2. **La decisión de estructura (arquitectura):** cómo se organizan las carpetas dentro de cada contexto y hacia dónde apuntan las dependencias.
+
+Lo interesante es que la segunda puede ser distinta **en cada contexto**. El contexto de pedidos, con reglas ricas, puede usar un dominio puro con Onion. El de catálogo, que casi solo guarda y muestra platos, puede ser un CRUD con N-capas. DDD es lo que te da el criterio para decidir cuál merece cada cosa.
 
 ### La «arquitectura en capas» del libro
 

@@ -39,6 +39,16 @@ Un **bounded context** (contexto delimitado) es una **frontera explícita**. Den
 
 <MapaDeContextos resaltar="pedidos" titulo="Cada óvalo es un contexto delimitado" />
 
+### Por qué hace falta una frontera explícita
+
+En la sección 3 viste que «pedido» significa cosas distintas para la cocina, para pagos y para reparto. La solución era tener varios modelos, cada uno con lo que su área necesita. Pero si esos modelos viven mezclados en el mismo código, sin una línea que los separe, la presión diaria los vuelve a juntar: alguien necesita el estado del cobro en una pantalla de pedidos y agrega un campo; alguien importa `Comanda` desde Pedidos porque ya tiene las notas del cliente. Cada atajo es pequeño, pero en un año vuelve a haber un solo modelo enorme.
+
+Un bounded context convierte esa intención en una **regla visible**: este es el contexto de Pedidos, aquí «pedido» significa esto, y lo de adentro no se toca desde afuera. La palabra clave es **explícita**. No basta con que el equipo «sepa» dónde están los límites: tienen que estar escritos en las carpetas, en las reglas de dependencias y en el glosario de cada contexto.
+
+### Coherente por dentro, no por fuera
+
+Dentro de un contexto, el modelo es **coherente**: no hay dos significados para la misma palabra ni dos clases para el mismo concepto. Entre contextos, en cambio, se **acepta** que las cosas se llamen distinto o que el mismo concepto tenga formas diferentes. El `Pedido` de Pedidos tiene líneas y cupones; la `Entrega` de Reparto tiene dirección y repartidor. Los dos se relacionan por el `pedidoId`, y cada uno es correcto en su propio contexto.
+
 ### Qué marca la frontera
 
 | Aspecto | Dentro del contexto Pedidos |

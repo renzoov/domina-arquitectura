@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Para cada subdominio decides: construir (núcleo y soporte específico), comprar un producto o contratar un servicio (genéricos). La decisión considera costo, control, riesgo de dependencia y qué tan bien encaja."
 preguntas:
   - pregunta: "¿Qué conviene para el subdominio núcleo?"
@@ -46,6 +46,22 @@ Para cada subdominio, tres opciones:
     { id: 's', x: 540, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Contratar', lineas: ['un servicio externo', 'pago por uso', 'genéricos'], color: 'lima', info: 'Una API de terceros: pasarela de pago, correo, mapas.' },
   ]}
 />
+
+### El costo que no se ve al construir
+
+El equipo del problema calculó cuánto tardaría en construir el envío de correos: un par de semanas. No calculó lo que vino después: reintentos cuando el servidor de correo rechaza un mensaje, listas de rebote, configuración para que los correos no caigan en spam, plantillas que se ven bien en todos los clientes de correo, métricas de entrega. Cada una de esas cosas es trabajo que un servicio de correo ya resolvió para miles de clientes.
+
+Construir un subdominio genérico tiene un costo inicial y un **costo de mantenimiento que no termina**. Y ese tiempo sale de algún lado: casi siempre, del núcleo, que es donde más falta hace.
+
+### La relación con el tipo de subdominio
+
+La decisión sigue bastante de cerca la clasificación de la lección anterior:
+
+- **Núcleo → construir.** Es la ventaja; comprarlo hecho sería entregarla. Y como cambia seguido, necesitas control total del código.
+- **Soporte → construir simple, o comprar si algo encaja.** Si existe un producto que cubre el 90% de lo que necesitas, puede convenir adaptarse a él.
+- **Genérico → contratar o comprar.** Lo que otros hacen bien y es igual para todos no merece tu tiempo.
+
+Las excepciones existen: datos que no pueden salir de tu infraestructura por regulación, o un costo de servicio que a gran escala supera el de construir. Pero conviene que sean decisiones explícitas, no la costumbre de «hacerlo nosotros».
 
 ### Preguntas para decidir
 

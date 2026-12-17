@@ -47,6 +47,18 @@ Seis contextos, uno por subdominio, cada uno con su modelo:
 | Reparto | Entrega, Repartidor | «asignado», «en camino» |
 | Notificaciones | Aviso | «enviado», «rebotado» |
 
+### Cómo se llegó a estos seis
+
+Cada frontera responde a alguna de las pistas de la lección anterior:
+
+- **Menú y Pedidos** se separan porque cambian los expertos y el lenguaje: quien arma la carta habla de «agotado» y «combo»; quien toma pedidos habla de «mínimo» y «cupón». Además, Pedidos es núcleo y Menú es soporte: juntarlos haría que el menú reciba un cuidado que no necesita.
+- **Pedidos y Pagos** se separan porque Pagos es genérico, depende de una pasarela externa y tiene su propio vocabulario («autorizado», «capturado», «reembolsado»).
+- **Pedidos y Cocina** se separan porque el trabajo cambia de manos: una vez aceptado, el pedido se convierte en una comanda que solo tiene platos, cantidades y notas.
+- **Cocina y Reparto** se separan por la misma razón: cuando la comanda está lista, empieza la entrega, con otras personas y otros datos.
+- **Notificaciones** queda aparte porque es genérico y lo usan todos.
+
+Hubo una frontera candidata que se descartó: separar **Cupones** de Pedidos. Como viste en la lección anterior, «cupón» significa lo mismo en los dos, y realizar un pedido necesitaría preguntar a Cupones en cada petición. Por eso sigue dentro de Pedidos.
+
 ### Qué cruza las fronteras
 
 Solo **identificadores** y **eventos**: `pedidoId`, `PedidoRealizado`, `PagoConfirmado`. Ningún contexto lee las tablas de otro ni importa su modelo.

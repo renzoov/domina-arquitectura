@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Los expertos del dominio son quienes conocen el negocio por hacerlo: la persona que atiende a los restaurantes, la que resuelve reclamos, el repartidor. No siempre son quienes piden el software. Sin hablar con ellos, el modelo es una suposición."
 preguntas:
   - pregunta: "¿Quién es un experto del dominio?"
@@ -48,6 +48,22 @@ El conocimiento del negocio está repartido entre personas que **lo practican**.
     { id: 'e', x: 200, y: 200, w: 400, h: 90, forma: 'nota', nombre: 'Quien pide el software', lineas: ['conoce el objetivo, no siempre los casos raros'], color: 'gris', info: 'Importante para el porqué; insuficiente para las reglas.' },
   ]}
 />
+
+### Quién es experto del dominio
+
+Un experto del dominio no es quien tiene el cargo más alto ni quien firma el proyecto: es quien **hace el trabajo** que el software va a apoyar. En el sistema de pedidos, el gerente sabe por qué hace falta el sistema (más pedidos, menos reclamos), pero quien sabe qué pasa cuando un restaurante se queda sin un plato a mitad del almuerzo es la persona que atiende a los restaurantes.
+
+Por eso conviene hablar con **varias personas** que ven el negocio desde lugares distintos. Cada una conoce una parte de las reglas, y ninguna las conoce todas.
+
+### Las contradicciones son pistas
+
+Pronto vas a escuchar versiones distintas de la misma regla. Soporte dice: «un pedido se puede cancelar mientras no haya salido del restaurante». El jefe de cocina dice: «una vez que empezamos a cocinar, no se cancela». No es que alguien esté equivocado. Esa contradicción revela algo que el modelo necesita:
+
+- Quizá hay **dos momentos distintos** (comanda en cocina y pedido despachado) que conviene nombrar por separado.
+- Quizá soporte **hace excepciones** (cancela igual y absorbe el costo), y eso es otra regla: el reembolso parcial.
+- Quizá las dos áreas usan la palabra «pedido» con **significados distintos**, una pista de que hay dos contextos (lo verás en la sección 5).
+
+Cuando aparezca una contradicción, no elijas una versión: junta a las dos personas y pregunta con un ejemplo concreto.
 
 ### Cómo trabajar con ellos
 

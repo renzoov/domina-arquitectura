@@ -52,6 +52,16 @@ Cuatro pasos para pasar de la pared al modelo:
   ]}
 />
 
+### Cada paso, con más detalle
+
+**1. Pasar la pared a texto.** El mismo día del taller, antes de que se pierda el contexto. Las fotos sirven de respaldo, pero un documento con los eventos en orden, los comandos que los provocan y los puntos calientes (las dudas sin resolver) es lo que el equipo va a usar.
+
+**2. Agrupar por quién decide.** Mira cada evento y pregunta: **¿quién tiene la información para decidir si esto puede pasar?** «Pedido realizado» lo decide el pedido, que sabe si el restaurante está abierto y si llega al mínimo. «Comanda empezó a prepararse» lo decide la cocina. «Reembolso emitido» lo decide pagos. Cada grupo es un candidato a agregado o a contexto.
+
+**3. Escribir las reglas de cada grupo.** Para cada grupo, lista lo que tiene que ser verdad siempre: «un pedido no se cancela si su comanda está en preparación», «un pedido no baja del mínimo». Estas reglas son las que el código va a proteger, y son el material de las pruebas.
+
+**4. Escribir un primer modelo.** Con los nombres exactos de la pared: si en el taller se dijo «rechazar», el método se llama `rechazar`, no `decline` ni `setRechazado`.
+
 ### Un borrador
 
 El primer modelo **va a estar mal** en algo. Está bien: escribir el código revela preguntas que la pared no mostró. Vuelve con ellas a los expertos.

@@ -59,6 +59,14 @@ En 1968, Melvin Conway publicó una observación que hoy se llama **ley de Conwa
   ]}
 />
 
+### Por qué el código copia a la organización
+
+La ley de Conway no es una regla que alguien imponga: es lo que pasa solo. Las personas que hablan todos los días toman decisiones juntas y comparten código sin problema. Las que casi no hablan necesitan acuerdos explícitos para integrarse, y esos acuerdos terminan siendo las fronteras del sistema.
+
+En el ejemplo del problema, un equipo de ocho personas toca los seis contextos. Para ellas, importar algo de Pagos desde Pedidos es tan fácil como preguntarle algo al compañero de al lado. Nada en la organización frena el atajo, así que el código termina siendo **un solo bloque**, como el equipo.
+
+El caso contrario también pasa: si dos equipos que casi no se hablan comparten el mismo contexto, cada uno modela a su manera y el contexto se parte en dos por dentro, sin que nadie lo haya decidido.
+
 ### Usar la ley a favor
 
 Si quieres contextos separados, organiza **equipos** que sean dueños de ellos. Un equipo puede tener varios contextos; lo que conviene evitar es que **un contexto** tenga **varios equipos** sin coordinación.

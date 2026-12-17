@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Los subdominios son del problema: existen en el negocio. Los contextos son de la solución: los diseñas tú. Lo ideal es que coincidan uno a uno, pero no siempre pasa: un contexto puede cubrir dos subdominios o un subdominio repartirse en dos contextos."
 preguntas:
   - pregunta: "¿Cuál es la diferencia principal?"
@@ -70,6 +70,20 @@ Lo ideal es que **coincidan**. En la práctica, no siempre:
     { de: 's1', a: 'c5', vistas: ['part'] }, { de: 's2', a: 'c6', vistas: ['part'] }, { de: 's3', a: 'c7', vistas: ['part'] }, { de: 's3', a: 'c8', vistas: ['part'] },
   ]}
 />
+
+### Por qué no siempre coinciden
+
+Los subdominios son **hechos del negocio**: el negocio cobra, cocina y reparte, haya o no software. Los contextos son **decisiones de diseño**: dónde decide el equipo trazar las fronteras del modelo. Como una cosa la descubres y la otra la decides, pueden no calzar. Las tres vistas del diagrama muestran los casos:
+
+- **Uno a uno** (lo ideal): cada subdominio tiene su contexto. El modelo de Pagos solo habla de cobros; el de Cocina, solo de comandas.
+- **Un contexto para varios subdominios:** pasa mucho en sistemas heredados. Un módulo `restaurante/` maneja el menú y la cocina a la vez, porque al principio parecía lo mismo. Funciona, pero los dos modelos se pisan: un cambio en cómo se muestran los platos puede afectar a las comandas.
+- **Varios contextos para un subdominio:** pasa cuando, dentro de la misma área del negocio, aparecen lenguajes distintos. Dentro de Pedidos, las reservas con anticipo tienen reglas y palabras propias, y el equipo decide separarlas en su propio contexto.
+
+### Qué hacer cuando no coinciden
+
+El segundo caso es el que más conviene vigilar, sobre todo si mezcla subdominios **de distinto tipo**. Si un contexto junta una parte del núcleo con una genérica, el código genérico recibe el mismo cuidado que el núcleo (esfuerzo desperdiciado), o el núcleo se trata con la ligereza del genérico (riesgo). Separarlos suele valer la pena.
+
+El tercer caso, en cambio, suele ser una buena decisión: refleja que el equipo entendió mejor el negocio.
 
 ## En el código
 

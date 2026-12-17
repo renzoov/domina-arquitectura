@@ -52,9 +52,20 @@ La misma palabra tiene **significados distintos** según quién la use. Toca cad
   flechas={[{ de: 'p', a: 'c', tipo: 'datos' }, { de: 'p', a: 'g', tipo: 'datos' }, { de: 'p', a: 'r', tipo: 'datos' }]}
 />
 
+### Cómo se nota en el código
+
+Cuando una palabra significa varias cosas y el código tiene una sola clase para todas, aparecen síntomas reconocibles:
+
+- **Campos que casi nunca se usan juntos.** `Pedido` tiene `repartidorAsignado`, `medioDePago` y `notasParaCocina`, y cada pantalla usa un tercio.
+- **Campos opcionales por todas partes.** `repartidorAsignado?` es opcional porque la cocina crea el pedido antes de que haya repartidor.
+- **Estados mezclados.** Un solo campo `estado` intenta representar a la vez «en preparación» (cocina), «cobro rechazado» (pagos) y «en camino» (reparto). Las combinaciones posibles se vuelven imposibles de razonar.
+- **Cambios que rompen áreas ajenas.** Pagos agrega un campo para reintentos de cobro y una prueba de cocina falla.
+
 ### Qué hacer
 
 **No** busques el significado «correcto» para toda la empresa. Acepta que hay varios, cada uno **válido en su contexto**, con su propio nombre si hace falta: **comanda**, **cobro**, **entrega**.
+
+Darle un nombre distinto a cada significado ayuda mucho en las conversaciones: «la comanda está lista» no se confunde con «el cobro está listo». Pero no es obligatorio. Dentro del contexto de reparto, la gente puede seguir diciendo «pedido» para la entrega, y eso está bien, porque dentro de ese contexto no hay ambigüedad. Lo que importa es que **cada modelo tenga solo lo que su área necesita**, y que el identificador común (`pedidoId`) permita relacionarlos.
 
 ## En el código
 

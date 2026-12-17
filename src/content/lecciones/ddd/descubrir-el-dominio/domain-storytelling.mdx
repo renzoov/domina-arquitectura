@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Domain Storytelling cuenta un escenario concreto como una historia dibujada: actores, objetos de trabajo y actividades numeradas. Es más guiado que Event Storming y funciona muy bien para un caso específico con pocos expertos."
 autoria: hofer-schwentner-storytelling
 preguntas:
@@ -53,6 +53,24 @@ Event Storming es potente pero exige mucha gente y una pared larga. A veces solo
     { en: 'cli', ficha: 'respuesta', texto: '5. El cliente <strong>recibe</strong> la confirmación del reembolso.' },
   ]}
 />
+
+### Cómo se lleva una sesión
+
+Una sesión de Domain Storytelling es pequeña: un experto que cuenta, alguien que dibuja y, si hace falta, una o dos personas que preguntan. Dura entre media hora y una hora. El ritmo es siempre el mismo:
+
+1. **Elige un escenario concreto:** «el restaurante rechaza un pedido ya pagado», no «cómo funcionan los rechazos».
+2. **El experto cuenta**, paso a paso, quién hace qué con qué.
+3. **Quien dibuja** pone en la pizarra cada paso como una frase simple: actor, verbo, objeto. Y lo numera.
+4. **Al terminar, se relee la historia completa** en voz alta. El experto corrige lo que no es así.
+
+La gracia está en el paso 3. Cada actividad es una frase con sujeto, verbo y objeto («el restaurante **rechaza** el pedido»), y eso obliga a precisar: ¿quién rechaza, la persona del restaurante o un sistema? ¿Qué rechaza, el pedido entero o un plato? Las preguntas que surgen al dibujar son justamente las que el modelo necesita responder.
+
+### Cuándo usarla y cuándo no
+
+- **Úsala** para entender un caso concreto a fondo, para revisar un proceso que se sabe que falla, o cuando solo tienes acceso a uno o dos expertos.
+- **Prefiere Event Storming** cuando necesitas una vista de todo el negocio, con muchas áreas en la misma sala.
+
+Las dos se complementan: un Event Storming muestra dónde están los puntos calientes, y una historia aclara cada uno.
 
 ### Lo que aparece
 

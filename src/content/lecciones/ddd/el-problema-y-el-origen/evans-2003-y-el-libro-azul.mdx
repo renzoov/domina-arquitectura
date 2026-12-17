@@ -53,6 +53,21 @@ Sobre la fecha: el libro salió a fines de 2003, pero la edición lleva fecha de
   flechas={[{ de: 'm', a: 'l' }, { de: 'm', a: 'c' }, { de: 'm', a: 'b' }]}
 />
 
+### Qué cambió de enfoque
+
+Antes del libro, la pregunta habitual al empezar un sistema era técnica: qué base de datos, qué framework, cómo dividir en capas. El negocio entraba como una lista de requisitos que alguien traducía a tablas y pantallas. Evans propuso invertir el orden de atención: **primero entender el negocio a fondo**, y que la tecnología se acomode a ese entendimiento.
+
+Eso tiene consecuencias prácticas que recorren todo este tema:
+
+- **Los desarrolladores hablan con los expertos del negocio**, sin intermediarios que traduzcan.
+- **El código usa las palabras del negocio.** Si en la cocina dicen «comanda», en el código hay una `Comanda`.
+- **El modelo cambia** cada vez que el equipo entiende algo nuevo, y el código cambia con él.
+- **No todo el sistema merece el mismo esfuerzo.** Evans dedica buena parte del libro a decidir dónde concentrar el diseño cuidadoso y dónde basta con algo simple.
+
+### Las dos mitades del libro
+
+El libro se suele leer en dos mitades, que verás en la próxima lección. La parte **táctica** (entidades, value objects, agregados, repositorios) es la más citada, porque se traduce directo a código. La parte **estratégica** (contextos delimitados, mapas de contexto, el núcleo del dominio) llega al final del libro, y el propio Evans dijo después que habría preferido darle más protagonismo: es la que más impacto tiene en sistemas grandes.
+
 ### Un catálogo con nombres
 
 Gran parte del valor del libro es haber **dado nombre** a ideas que los buenos equipos ya practicaban a medias: *bounded context*, *ubiquitous language*, *aggregate*, *anticorruption layer*. Con nombre, se pueden enseñar y discutir.

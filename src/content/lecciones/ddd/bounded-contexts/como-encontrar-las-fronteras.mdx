@@ -48,6 +48,20 @@ Cuatro pistas para encontrar fronteras. Toca cada una:
   ]}
 />
 
+### La pista más fuerte: cambia el significado
+
+De las cuatro pistas, la más confiable es el **lenguaje**. Escucha cómo hablan las distintas áreas. Cuando la cocina dice «el pedido está listo», quiere decir que los platos salieron. Cuando reparto dice «el pedido está listo», quiere decir que el repartidor puede pasar a buscarlo. Si la misma palabra significa cosas distintas, o si un área usa palabras que otra no entiende («autorizado», «capturado» en pagos), hay una frontera cerca.
+
+Las otras tres pistas refuerzan la primera:
+
+- **Cambian los expertos.** Si para entender una parte hay que hablar con otras personas, es probable que sea otro contexto.
+- **Cambia el proceso.** Si hay un momento en que el trabajo «pasa de manos» (el pedido aceptado pasa a ser una comanda en la cocina), ahí suele haber una frontera.
+- **Cambia el dueño de los datos.** Si hay una pregunta del tipo «¿quién decide si esto es válido?» con respuestas distintas, son contextos distintos.
+
+### Por qué no por tablas ni por pantallas
+
+Trazar fronteras por tablas parece natural: una tabla `pedidos`, otra `pagos`, otra `entregas`. Pero una tabla es una decisión de almacenamiento, no de modelo. Y las pantallas mezclan datos de varias áreas a propósito: el detalle del pedido muestra los platos, el estado del cobro y la ubicación del repartidor. Si cada pantalla fuera un contexto, todos dependerían de todos.
+
 ### En la pared de Event Storming
 
 Después del taller, traza líneas verticales donde los eventos **cambian de dueño**: entre «Pedido aceptado» (Pedidos) y «Comanda lista» (Cocina) hay una frontera. Los eventos que cruzan la línea serán **eventos de integración**.

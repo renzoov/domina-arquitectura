@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "El dominio es el negocio entero: entregar comida de restaurantes a clientes. Los subdominios son sus partes: menú, pedidos, pagos, cocina, reparto, notificaciones. Existen en el negocio aunque no haya software."
 autoria: evans-referencia
 preguntas:
@@ -51,6 +51,20 @@ El **dominio** es el negocio entero. Los **subdominios** son sus partes. Existen
     { id: 'n', x: 540, y: 190, w: 210, h: 90, nombre: 'Notificaciones', sub: 'avisos', color: 'azul', info: 'Correos y avisos push.' },
   ]}
 />
+
+### Cómo reconocer un subdominio
+
+Un subdominio es un área del negocio con **su propio trabajo, sus propias personas y su propio vocabulario**. Tres preguntas ayudan a encontrarlos:
+
+- **¿Hay personas que se dedican a esto?** El equipo de atención a restaurantes arma menús; la cocina prepara; los repartidores entregan. Cada grupo es una pista.
+- **¿Funcionaría aunque el resto cambiara?** Se puede cambiar de pasarela de pago sin cambiar cómo cocina la cocina. Áreas que cambian por separado suelen ser subdominios distintos.
+- **¿Existía antes del software?** Antes de la app, alguien anotaba pedidos por teléfono, alguien cobraba en efectivo y alguien salía en moto. Las áreas que ya existían sin sistema son subdominios del negocio, no inventos técnicos.
+
+Una pista en contra: «base de datos», «autenticación» o «API» no son subdominios del negocio de entrega de comida. Son temas técnicos. La autenticación puede ser un subdominio genérico, pero porque el negocio necesita identificar clientes, no porque haya una tabla de usuarios.
+
+### Por qué distinguirlos
+
+La razón práctica es **invertir bien el tiempo**. Un equipo nunca tiene tiempo para diseñarlo todo con el mismo cuidado. Si sabe cuáles son las partes del negocio y cuál importa más, puede decidir dónde poner un modelo rico y dónde basta con algo simple o con un servicio contratado. Las próximas lecciones dan el criterio para esa decisión.
 
 ### Problema y solución
 
