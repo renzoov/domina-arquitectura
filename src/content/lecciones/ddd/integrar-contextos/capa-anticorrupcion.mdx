@@ -56,6 +56,23 @@ Una **capa anticorrupción** (ACL) **traduce** el modelo externo al tuyo. Es lo 
   ]}
 />
 
+### Qué es «corromper» un modelo
+
+El nombre suena exagerado, pero describe bien lo que pasa. Un modelo se corrompe cuando **los conceptos de otro sistema reemplazan a los tuyos**. Empieza con un detalle: se guarda el `status` de la pasarela tal cual en la tabla de cobros. Después aparece un `if (cobro.status === 'requires_capture')` en una regla. Más tarde, soporte pregunta qué significa «requires_capture» y nadie del negocio lo sabe, porque no es una palabra del negocio: es de la pasarela.
+
+En ese punto, el modelo de Pagos ya no habla el idioma del negocio (cobro autorizado, cobro rechazado por fondos insuficientes), sino el del proveedor. Y cambiar de pasarela obliga a revisar cada regla que usa esos estados.
+
+### Qué traduce la capa
+
+La ACL traduce en las dos direcciones, y no solo nombres:
+
+- **Conceptos:** el «payment intent» de la pasarela es un `Cobro` en tu modelo.
+- **Valores:** tu `Dinero` se convierte en `amount` en centavos más `currency`.
+- **Estados:** `requires_capture`, `succeeded` y `canceled` se convierten en los estados que tu negocio usa.
+- **Errores:** `insufficient_funds` pasa a ser `FondosInsuficientes`, un motivo que soporte entiende y que el cliente puede leer.
+
+Todo eso queda en una carpeta, `anticorrupcion/`. El resto del contexto no sabe que existe una pasarela con esos nombres.
+
 ### Más que un adaptador
 
 En Hexagonal viste los adaptadores: cambian la **tecnología**. Una ACL además cambia el **modelo**: traduce conceptos, nombres, estados y errores.

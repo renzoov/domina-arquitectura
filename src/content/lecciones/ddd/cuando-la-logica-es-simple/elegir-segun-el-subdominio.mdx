@@ -54,6 +54,19 @@ La **clasificación** decide la **forma**:
   flechas={[{ de: 'n', a: 'p' }, { de: 's', a: 'm' }, { de: 's', a: 'c' }, { de: 'g', a: 'pg' }]}
 />
 
+### El razonamiento detrás de cada elección
+
+- **Pedidos (núcleo) → modelo de dominio.** Las reglas son muchas y se cruzan: horario, mínimo, cupones, envío, cancelación según la comanda. Es la ventaja del negocio y cambia seguido. Merece el modelo más cuidado, probado sin base.
+- **Menú (soporte) → active record.** Los platos son casi idénticos a su tabla y las reglas son locales. El active record mantiene las validaciones juntas sin la ceremonia de un repositorio.
+- **Cocina (soporte) → transaction script.** Son procesos cortos («empezar», «marcar lista») con reglas que caben en la condición de un `update`.
+- **Reparto (soporte) → scripts y conformista.** Asignar repartidor y calcular la ruta son procedimientos simples, y el modelo de rutas se toma del servicio de mapas tal cual.
+- **Pagos (genérico) → interfaz y servicio externo, con ACL.** La lógica la pone la pasarela; el contexto solo traduce y registra.
+- **Notificaciones (genérico) → interfaz y servicio externo.** Ni siquiera necesita ACL: el modelo de un aviso es tan simple que no hay mucho que proteger.
+
+### Una decisión por contexto, no por sistema
+
+Lo importante de esta tabla es que **cada contexto tiene su forma**. Un mismo sistema puede tener un modelo rico en un lugar y un CRUD en otro sin contradicción. Esa es una de las ideas más prácticas de DDD: el diseño cuidadoso es caro, así que se reserva para donde rinde.
+
 ## En el código
 
 ```md title="docs/decisiones/0025-forma-de-cada-contexto.md"

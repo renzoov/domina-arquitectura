@@ -39,6 +39,14 @@ Pedidos ofrece un **servicio abierto** (*open host service*): una forma única d
 
 <MapaDeContextos resaltar="ohs" titulo="Pedidos publica; tres contextos consumen" leyenda={false} />
 
+### Por qué una sola forma para todos
+
+Sin un servicio abierto, cada consumidor negocia su integración. Cocina pide un aviso con los platos y las notas. Reparto pide otro con la dirección. Notificaciones pide un tercero con el correo del cliente. Pedidos termina manteniendo tres integraciones a medida, y cada vez que refactoriza su modelo tiene que revisar las tres.
+
+Con un servicio abierto, Pedidos publica **un evento** (`PedidoAceptado`) con todo lo que los consumidores necesitan en conjunto. Cada consumidor toma lo que le sirve e ignora el resto. Un consumidor nuevo, como un panel de métricas, se suma sin pedirle nada a Pedidos.
+
+La relación cambia de sentido: en vez de que cada consumidor pida algo distinto, el proveedor ofrece un contrato y los consumidores lo usan. Es la opción natural cuando **muchos** contextos dependen de uno.
+
 ### Lenguaje publicado no es el modelo interno
 
 El evento publicado **no** es la entidad `Pedido` serializada. Es un contrato pensado para quien lo consume, que se mantiene estable aunque el modelo interno cambie.

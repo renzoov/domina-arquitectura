@@ -48,6 +48,24 @@ Tres **value objects** para el sistema de pedidos. Cada uno se **valida al crear
   ]}
 />
 
+### Qué hace a algo un value object
+
+Un value object es lo contrario de una entidad: **importa por cómo es, no por quién es**. Dos montos de US$ 24.50 son intercambiables; no tiene sentido preguntar «¿cuál de los dos US$ 24.50 es?». Lo mismo con una dirección o una cantidad: lo único que importa es su valor.
+
+Por eso un value object no tiene identidad ni ciclo de vida. Si el precio cambia, no se modifica el objeto: se usa **otro** monto.
+
+### Qué gana el código
+
+Envolver un `number` en un `Dinero` parece burocracia. La ganancia aparece cuando lo comparas con los problemas del inicio:
+
+- **Validación en un solo lugar.** Un `Dinero` no puede tener centavos con decimales; una `Cantidad` no puede ser −3; una `Direccion` no puede estar vacía. Una vez creado el objeto, cualquier código que lo reciba puede confiar en que es válido. Ninguna función necesita repetir el `if`.
+- **Operaciones con significado.** `subtotal.mas(envio)` dice qué hace. `subtotal + envio` funciona igual hasta que uno de los dos está en dólares y el otro en centavos.
+- **Unidades explícitas.** `Dinero.dolares(24.5)` y `Dinero.centavos(2450)` crean lo mismo. Ya no hay que adivinar qué unidad trae un número.
+
+### Cuándo conviene
+
+No todo merece un value object. Conviene cuando el valor **tiene reglas** (un rango válido, un formato), **tiene operaciones** (sumar dinero, comparar cantidades) o **se confunde fácil** con otro valor del mismo tipo primitivo. Un texto libre, como las notas del cliente para la cocina, puede seguir siendo un `string`.
+
 ## En el código
 
 ```ts title="contextos/pedidos/dominio/dinero.ts"

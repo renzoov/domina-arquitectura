@@ -61,6 +61,21 @@ Dos relaciones río arriba / río abajo, según **cuánto poder** tiene el de ab
   ]}
 />
 
+### Cliente-proveedor: el de abajo tiene voz
+
+En una relación **cliente-proveedor**, el contexto de río abajo (el cliente) puede **pedir** cambios, y el de río arriba (el proveedor) los incluye en su planificación. Pedidos necesita saber si un plato está agotado; Menú acepta agregar ese dato a lo que publica y lo prioriza como cualquier otro trabajo.
+
+Para que funcione hacen falta dos cosas:
+
+- **Un acuerdo explícito:** qué publica el proveedor, con qué forma y con qué aviso cambia. En el código es `menu/publico.ts`, el único archivo de Menú que Pedidos puede importar.
+- **Una forma de detectar roturas:** el cliente escribe pruebas de contrato («`platosDisponibles` devuelve `agotado` para cada plato») y el proveedor las corre en su CI. Si Menú cambia algo que rompe a Pedidos, se entera antes de publicarlo.
+
+### Conformista: el de abajo se adapta sin pedir
+
+A veces el de río abajo **no tiene voz**. El servicio de mapas que usa Reparto es de otra empresa, con miles de clientes: no va a cambiar su modelo de «ruta» porque Reparto se lo pida. Reparto tiene dos opciones: traducir ese modelo al suyo, o **adoptarlo tal cual**. La segunda es el patrón **conformista**.
+
+Ser conformista no es un error: es una decisión. Ahorra el trabajo de traducir y mantener una traducción. El costo es que los conceptos del proveedor (`legs`, `duration_in_traffic`) entran a tu código, y si el proveedor cambia, tu código cambia con él.
+
 ### Cuándo ser conformista está bien
 
 Para Reparto (soporte), traducir el modelo de mapas no compensa: se usa tal cual. Si fuera el **núcleo**, sería peligroso: el modelo externo dictaría tus reglas. Ahí conviene una **capa anticorrupción** (siguiente lección).

@@ -53,6 +53,28 @@ Cuando un primitivo representa un **concepto con reglas** o se **confunde** con 
   ]}
 />
 
+### Qué es la obsesión por los primitivos
+
+Es el hábito de representar todo con los tipos básicos del lenguaje: `string` para los ids, `number` para el dinero, `string` para el estado. Fowler la incluye entre los «olores» del código en *Refactoring*. No es un error en sí, pero abre la puerta a tres tipos de errores:
+
+- **Confusiones:** un `pedidoId` y un `clienteId` son los dos `string`, así que el compilador no avisa si los inviertes. El error aparece en ejecución, como un «pedido no encontrado» que nadie entiende.
+- **Unidades mezcladas:** un subtotal en centavos y un mínimo en dólares son los dos `number`. La comparación `subtotal < minimo` compila y da un resultado absurdo.
+- **Validaciones dispersas:** si un código de cupón tiene que estar en mayúsculas y sin espacios, cada función que lo recibe tiene que acordarse de normalizarlo.
+
+### Por qué el compilador es el mejor aliado
+
+Con tipos propios, esos errores pasan de ser **errores en ejecución** (que descubres en producción o, con suerte, en una prueba) a ser **errores de compilación** (que el editor marca mientras escribes). En el código de abajo, invertir `clienteId` y `pedidoId` ya no compila. Es el tipo de error más barato de corregir: lo ves antes de guardar el archivo.
+
+### Por dónde empezar en un proyecto existente
+
+Convertir todos los primitivos de golpe es mucho trabajo y poco valor. Conviene ir por orden de rentabilidad:
+
+1. **Los ids.** Son el caso más común de confusión y el más barato de arreglar: un tipo de marca por entidad (`PedidoId`, `ClienteId`, `RestauranteId`) y una función de creación. No cambia nada en la base ni en las respuestas JSON.
+2. **El dinero.** Es donde las confusiones cuestan plata de verdad: centavos contra dólares, redondeos con decimales. Un `Dinero` con sus operaciones elimina toda esa familia de errores.
+3. **Los valores con reglas de formato:** códigos de cupón, correos, teléfonos. Cada uno con su validación en un solo lugar.
+
+El resto, como las notas del cliente o el nombre de un plato, puede quedar como `string` sin problema. La meta no es eliminar los primitivos, sino que **los conceptos con reglas** tengan un tipo que las haga cumplir.
+
 ### Señales
 
 - El mismo **if de validación** aparece en varios lugares.

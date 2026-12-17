@@ -52,6 +52,26 @@ Una entidad tiene **identidad** y **ciclo de vida**. Sus métodos son las **tran
   ]}
 />
 
+### Qué hace a algo una entidad
+
+Una entidad es un objeto que **importa por quién es**, no por cómo es. Dos pedidos pueden tener los mismos platos, el mismo cliente y el mismo total, y seguir siendo pedidos distintos: si el cliente cancela uno, el otro no cambia. Lo que los distingue es su **identidad**, el `PedidoId`.
+
+Además, una entidad **cambia con el tiempo** sin dejar de ser la misma: el pedido p-7 nace pendiente, se acepta, entra a cocina y se entrega. En cada momento sus datos son distintos, pero sigue siendo el pedido p-7. Ese recorrido es su **ciclo de vida**.
+
+### Las transiciones como métodos
+
+El problema de `pedido.estado = 'entregado'` es que cualquier código puede poner cualquier estado en cualquier momento. Las reglas de qué estado puede seguir a cuál quedan repartidas en cada lugar que asigna, y basta con que uno se olvide de revisar para que un pedido cancelado aparezca como entregado.
+
+Con una entidad, el estado es **privado** y solo cambia a través de métodos que representan las transiciones del negocio: `aceptar()`, `rechazar()`, `cancelar()`, `marcarEntregado()`. Cada método revisa que la transición sea válida desde el estado actual. Si no lo es, lanza un error con el motivo. Así:
+
+- **La lista de transiciones posibles** está en un solo archivo: basta con leer los métodos de `Pedido`.
+- **Ninguna transición inválida puede ocurrir**, porque no hay otra forma de cambiar el estado.
+- **Los nombres son del negocio:** nadie del equipo de soporte dice «setear estado 4», dicen «el restaurante aceptó».
+
+### Por qué generar la identidad en el dominio
+
+Si el id lo pone la base al insertar, el pedido no tiene identidad hasta que se guarda. Eso complica cosas simples: el evento `PedidoRealizado` necesita el id, y las pruebas sin base no tendrían uno. Generar el id en el dominio (`PedidoId.nuevo()`, por ejemplo con un UUID) hace que el pedido sea completo desde que nace.
+
 ## En el código
 
 ```ts title="contextos/pedidos/dominio/pedido.ts"

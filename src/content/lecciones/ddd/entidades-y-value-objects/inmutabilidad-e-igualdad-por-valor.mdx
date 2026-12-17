@@ -57,6 +57,24 @@ Los value objects son **inmutables** y se comparan **por valor**:
   ]}
 />
 
+### Por qué inmutables
+
+En el ejemplo del problema, `total` y `pedido.subtotal` apuntan **al mismo objeto**. Cuando `agregar` lo modifica, los dos cambian. Es un error difícil de rastrear: el código que modifica `total` parece inocente, y el que lee `pedido.subtotal` no tiene idea de que alguien más lo tocó.
+
+Si `Dinero` es inmutable, ese error no puede pasar. `mas` no cambia el objeto: **devuelve uno nuevo**. `subtotal.mas(envio)` deja `subtotal` intacto y entrega un tercer objeto con la suma. Cambia la vista de la izquierda del diagrama por la de la derecha: cada variable tiene su propio objeto.
+
+La consecuencia práctica es que un value object se puede **compartir sin miedo**. El pedido puede devolver su `subtotal` a cualquiera, y nadie podrá alterarlo desde afuera. No hace falta copiar para protegerse.
+
+### Por qué igualdad por valor
+
+En JavaScript, `===` entre objetos compara **referencias**: dos `Dinero` de 2 450 centavos creados por separado no son `===`, aunque representen lo mismo. Para un value object, esa comparación no tiene sentido. Lo que importa es si **valen lo mismo**.
+
+Por eso cada value object define su propia comparación, `esIgualA`, que compara sus campos. Dos `Dinero` con los mismos centavos y la misma moneda son iguales, vengan de donde vengan.
+
+### Inmutable en TypeScript
+
+TypeScript ofrece dos niveles de protección. `readonly` impide la asignación en tiempo de compilación, pero un cast (`as any`) lo saltea. `Object.freeze` impide la modificación también en ejecución. Para value objects del dominio, usar los dos es barato y cierra la puerta por completo.
+
 ## En el código
 
 ```ts title="Inmutable en TypeScript"

@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 5
 resumen: "A veces lo mejor es no integrar. Caminos separados: dos contextos que podrían conectarse resuelven su necesidad cada uno por su lado, porque el costo de integrar supera al beneficio."
 autoria: evans-referencia
 preguntas:
@@ -52,6 +52,16 @@ Marketing quiere que Notificaciones use la lista de clientes «frecuentes» de P
   ]}
   flechas={[{ de: 'p', a: 'c', vistas: ['int'] }, { de: 'c', a: 'n', vistas: ['int'] }, { de: 'p', a: 'r', tipo: 'datos', vistas: ['sep'] }]}
 />
+
+### Por qué no integrar puede ser lo correcto
+
+Cada integración entre contextos tiene un costo que sigue después de construirla: un contrato que mantener, versiones que coordinar, pruebas de contrato, y un acoplamiento que hace que los cambios de un lado afecten al otro. En una integración frecuente e importante (Pedidos avisa a Cocina en cada pedido), ese costo se paga solo. En una necesidad pequeña, no.
+
+En el ejemplo, marketing necesita la lista de clientes frecuentes **una vez al mes**. Integrar Pedidos con Notificaciones para eso significa diseñar un contrato, que Pedidos lo mantenga para siempre y que cada cambio en cómo se calcula «frecuente» se coordine entre dos equipos. La alternativa es mucho más barata: Pedidos ya tiene un reporte, marketing lo exporta y lo sube a su herramienta de correo. Diez minutos al mes, ningún acoplamiento.
+
+### El costo de no integrar
+
+Caminos separados tampoco es gratis. Se pierde automatización (alguien tiene que acordarse de exportar el reporte), puede haber datos desactualizados (la lista tiene hasta un mes de antigüedad) y, a veces, hay que duplicar algo de lógica en los dos lados. La decisión es comparar ese costo con el de integrar, y revisarla si cambian las condiciones.
 
 ### Señales
 

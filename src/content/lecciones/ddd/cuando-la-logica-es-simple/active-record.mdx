@@ -51,6 +51,26 @@ Fowler describe el **active record** como un objeto que **envuelve una fila** de
   flechas={[{ de: 'p', a: 't', tipo: 'datos' }]}
 />
 
+### Cuándo encaja
+
+El active record encaja cuando **el objeto y la tabla son casi lo mismo**: cada campo del plato es una columna, y cada plato es una fila. En ese caso, separar un modelo de dominio de su persistencia (entidad, repositorio, mapeo) es duplicar la misma forma en tres lugares.
+
+Con active record, el plato sabe:
+
+- **Cargarse** desde la base (`Plato.buscar`).
+- **Validarse** (precio positivo, nombre no vacío).
+- **Cambiar** sus datos con métodos del negocio (`agotar`, `cambiarPrecio`).
+- **Guardarse** (`guardar`).
+
+Las validaciones quedan en un solo lugar, el objeto, y no se repiten en cada operación como pasaría con scripts.
+
+### Por qué no sirve para el núcleo
+
+El active record mezcla dos responsabilidades: las reglas del negocio y el acceso a la base. Eso tiene dos costos que en Menú se aceptan y en Pedidos no:
+
+- **Las pruebas necesitan la base.** Para probar que un plato no acepta precio negativo, hay que crear un `Plato`, y crear un `Plato` requiere una conexión. En Menú, con tres reglas, unas pocas pruebas lentas no molestan. En Pedidos, con decenas de reglas que se combinan, sí.
+- **El modelo queda atado a la tabla.** Si una regla necesita una forma distinta a la de la tabla (un pedido con sus líneas y sus cupones como una unidad), el active record no ayuda: cada objeto es una fila.
+
 ## En el código
 
 ```ts title="contextos/menu/plato.ts"

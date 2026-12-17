@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "En DDD, el transaction script es la opción para contextos con procesos simples: un procedimiento por operación. Cocina lo usa: empezar a preparar una comanda y marcarla lista son dos funciones cortas."
 autoria: fowler-transaction-script
 preguntas:
@@ -51,6 +51,26 @@ Un **transaction script** por operación basta:
     { en: 'ev', marca: 'publica', texto: 'Publica <code>ComandaLista</code> para que Reparto asigne repartidor.' },
   ]}
 />
+
+### Qué es un transaction script
+
+Fowler describe el **transaction script** como un procedimiento que resuelve **una operación completa** de principio a fin: lee lo que necesita, aplica las reglas y guarda. No hay objetos de dominio intermedios: el script trabaja con los datos directamente.
+
+Para Cocina encaja bien por tres razones:
+
+- **Las operaciones son pocas y claras:** empezar a preparar y marcar lista.
+- **Las reglas son simples y locales:** cada una mira solo el estado de la comanda.
+- **No hay reglas que se crucen:** marcar lista no afecta a ninguna otra regla de Cocina.
+
+### La regla dentro de la consulta
+
+Un detalle del código merece atención. En vez de leer la comanda, revisar su estado con un `if` y después actualizarla, el script hace un solo `update` **con la condición incluida**: «actualiza la comanda c-31 a lista, solo si está en preparación». Si no actualizó ninguna fila, la comanda no estaba en preparación.
+
+Esto tiene una ventaja importante: si dos personas de la cocina tocan «lista» al mismo tiempo, solo una actualización encuentra la fila en `en_preparacion`. La otra no actualiza nada y recibe el error. Con «leer, revisar, guardar» en tres pasos, las dos podrían leer el estado viejo y las dos guardarían.
+
+### Cuándo deja de alcanzar
+
+El transaction script empieza a doler cuando las reglas **se repiten** en varios scripts o **se combinan**. Si mañana Cocina tiene reglas como «una comanda con platos fríos y calientes se marca lista solo cuando ambos están listos, salvo que el cliente pidió entrega escalonada», un modelo empieza a valer la pena. La sección 12 muestra cómo hacer ese paso.
 
 ## En el código
 

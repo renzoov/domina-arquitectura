@@ -47,6 +47,16 @@ Los patrones tácticos tienen **costo**. Antes de usarlos, pregunta si el contex
   ]}
 />
 
+### Qué cuesta un modelo de dominio
+
+Un modelo de dominio completo tiene piezas que se justifican cuando hay reglas que proteger: entidades con comportamiento, value objects, agregados con invariantes, repositorios que traducen entre filas y objetos, fábricas, eventos. Cada pieza es código que escribir, probar y mantener.
+
+En Menú, ese costo no compra nada. Las reglas son tres: precio positivo, nombre único por restaurante, y un plato agotado no aparece en la carta. Ninguna regla depende de otra, ninguna necesita coordinar varios objetos. Con veinte archivos, cada cambio pequeño («agregar una foto al plato») obliga a tocar la entidad, el repositorio, el mapeo y la fábrica. Con un CRUD con validaciones, es un campo y una columna.
+
+### La pregunta que decide
+
+La pregunta no es «¿esto es importante?», sino **«¿las reglas interactúan entre sí?»**. Un sistema puede ser importante y tener reglas simples (el cobro con tarjeta es crítico, pero lo resuelve la pasarela). Y un sistema pequeño puede tener reglas que se cruzan (un cupón que cambia el mínimo, que cambia el envío, que cambia el total). Cuando las reglas interactúan, un modelo que las mantenga juntas y consistentes se paga. Cuando son independientes, alcanza con validarlas una por una.
+
 ### La escala de opciones
 
 Fowler, en *Patterns of Enterprise Application Architecture*, describe tres formas de organizar la lógica, de menos a más estructura: **transaction script**, **table module** y **domain model**. Junto a ellas está el **active record**. En este curso usamos tres:

@@ -51,6 +51,21 @@ Dos formas, según el caso:
   ]}
 />
 
+### Cómo funciona un tipo de marca
+
+TypeScript compara tipos por su **forma**, no por su nombre. Si defines `type PedidoId = string` y `type ClienteId = string`, para el compilador los dos son simplemente `string`, y puedes pasar uno donde va el otro.
+
+Un tipo de marca agrega una propiedad **que solo existe para el compilador**: `string & { [marca]: 'PedidoId' }`. En ejecución, el valor sigue siendo un `string` común: se guarda en la base, se serializa en JSON y se compara con `===` sin ningún cambio. Pero para el compilador, `PedidoId` y `ClienteId` ya tienen formas distintas, y no se pueden intercambiar.
+
+La única forma de obtener un `PedidoId` es a través de una función de creación (`PedidoId.desde`), que puede validar el formato antes de hacer el cast. Así, todo `PedidoId` del sistema pasó por esa validación.
+
+### Cuándo usar cada forma
+
+- **Tipo de marca** para valores **sin operaciones** propias: ids, códigos de cupón, correos. Son livianos, no cambian nada en ejecución y evitan confusiones.
+- **Clase** para valores **con operaciones**: `Dinero` necesita sumar, restar y comparar; `Direccion` puede formatearse o calcular si está dentro de una zona. Una clase agrupa esas operaciones con sus datos.
+
+La regla común a las dos es que haya **un único punto de creación** que valide. Un `as PedidoId` suelto en cualquier parte del código anula toda la protección, por eso conviene prohibirlo con una regla del linter.
+
 ## En el código
 
 ```ts title="contextos/pedidos/dominio/ids.ts (tipos de marca)"

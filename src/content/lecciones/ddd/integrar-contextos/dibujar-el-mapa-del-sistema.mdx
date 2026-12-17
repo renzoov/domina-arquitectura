@@ -48,6 +48,17 @@ El mapa completo. Toca cada relación para repasar su patrón:
 | ¿Dónde aceptamos depender de un externo? | **CF** en Reparto |
 | ¿Quién negocia con quién? | **C/S** (Menú provee a Pedidos) |
 
+### Cómo se dibuja, paso a paso
+
+Si tienes que dibujar el mapa de un sistema existente, conviene seguir este orden:
+
+1. **Pon los contextos** que ya identificaste, y también los **sistemas externos** (la pasarela de pago, el servicio de mapas). Los externos también son contextos, solo que no los controlas.
+2. **Traza una línea por cada dependencia real**, mirando el código: quién importa a quién, quién escucha los eventos de quién, quién llama a qué API.
+3. **Marca río arriba y río abajo** en cada línea: ¿quién se adapta cuando el otro cambia?
+4. **Ponle nombre al patrón** de cada línea. Si no sabes cuál es, pregunta cómo se resuelven los cambios: si se negocian, es cliente-proveedor; si uno se adapta sin preguntar, es conformista; si hay traducción, es ACL.
+
+El paso 4 suele traer sorpresas. Es común descubrir que el núcleo es conformista con algún sistema externo sin que nadie lo haya decidido, o que dos contextos comparten tablas sin acuerdo explícito.
+
 ### Decisiones que salen del mapa
 
 - **Pedidos** debe versionar `PedidoAceptado`: tres contextos dependen de él.

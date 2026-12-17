@@ -43,6 +43,22 @@ El **mapa de contextos** dibuja las relaciones. Es el dibujo más conocido del D
 
 En cada relación, un contexto está **río arriba** (*upstream*, **U**) y otro **río abajo** (*downstream*, **D**). Los cambios de río arriba afectan a río abajo, no al revés. Menú está río arriba de Pedidos: si Menú cambia cómo representa un plato, Pedidos tiene que adaptarse.
 
+### Por qué río arriba importa
+
+Saber quién está río arriba responde una pregunta práctica: **cuando algo cambia, ¿quién tiene que adaptarse?** Si Menú decide que un plato ahora tiene variantes (tamaño chico y grande), Pedidos tiene que aprender a manejarlas. Al revés no pasa: Pedidos puede cambiar cómo calcula los cupones sin que Menú se entere.
+
+Eso tiene consecuencias para la planificación. Si Pedidos, que es el núcleo, depende de Menú, cada cambio de Menú puede frenar al núcleo. El mapa hace visible ese riesgo, y los patrones de esta sección son formas de manejarlo: acordar cambios (cliente-proveedor), protegerse (capa anticorrupción) o publicar un contrato estable (servicio abierto).
+
+### El mapa como herramienta de conversación
+
+El mapa no es documentación para archivar. Sirve para que el equipo y el negocio vean de un vistazo **dónde están las dependencias y dónde duelen**. Algunas preguntas que el mapa ayuda a responder:
+
+- ¿Qué contextos se verían afectados si cambiamos de pasarela de pago?
+- ¿Por qué cada cambio en el menú obliga a coordinar con el equipo de pedidos?
+- ¿Qué relación conviene mejorar primero?
+
+También deja ver las relaciones **políticas**, no solo las técnicas: quién tiene poder para pedir cambios, a quién se escucha y quién se adapta sin que le pregunten.
+
 ### Los patrones
 
 Cada línea lleva el nombre de un patrón de la DDD Reference. Los verás uno por uno en esta sección:
