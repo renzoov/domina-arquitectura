@@ -1,0 +1,173 @@
+---
+// Los dibujos con los que se reconocen los patrones de interfaz: el triángulo de MVC, la línea de MVP,
+// el enlace de datos de MVVM y el ciclo en un solo sentido de Flux. En cada vista, «▶ Tocar Agregar»
+// recorre paso a paso qué pieza hace qué cuando el cliente agrega una pizza al carrito.
+type Vista = 'mvc' | 'mvp' | 'mvvm' | 'flux';
+interface Props { vista?: Vista; titulo?: string; solo?: boolean }
+const { vista = 'mvc', titulo = 'Cuatro formas de ordenar una interfaz', solo = false } = Astro.props;
+const uid = 'pf' + Math.random().toString(36).slice(2, 7);
+type Caja = { id: string; n: string; s: string; x: number; y: number; c: string; info: string };
+type Flecha = { de: string; a: string; t: string; off?: number; via?: [number, number][] };
+type Patron = { id: Vista; n: string; t: string; cajas: Caja[]; flechas: Flecha[]; pasos: { en: string; t: string }[] };
+const W = 160, H = 70;
+const P: Patron[] = [
+  { id: 'mvc', n: 'MVC', t: '<strong>MVC</strong> (Reenskaug, 1979): el controlador recibe lo que hace el usuario, cambia el modelo, y la vista se entera porque observa al modelo.',
+    cajas: [
+      { id: 'm', n: 'Modelo', s: 'carrito', x: 320, y: 24, c: 'var(--amarillo)', info: '<strong>Modelo:</strong> los datos y reglas (el carrito y su total). No sabe nada de la pantalla.' },
+      { id: 'v', n: 'Vista', s: 'lo que se ve', x: 90, y: 200, c: 'var(--azul)', info: '<strong>Vista:</strong> dibuja el modelo y se redibuja cuando este avisa.' },
+      { id: 'c', n: 'Controlador', s: 'recibe el clic', x: 550, y: 200, c: 'var(--lima)', info: '<strong>Controlador:</strong> traduce lo que hace el usuario en cambios del modelo.' },
+    ],
+    flechas: [{ de: 'c', a: 'm', t: 'cambia' }, { de: 'm', a: 'v', t: 'avisa' }, { de: 'c', a: 'v', t: 'elige' }],
+    pasos: [
+      { en: 'c', t: '1. El clic en «Agregar» llega al <strong>controlador</strong>.' },
+      { en: 'm', t: '2. El controlador llama a <code>carrito.agregar(pizza)</code> en el <strong>modelo</strong>.' },
+      { en: 'v', t: '3. El modelo avisa a quien lo observa; la <strong>vista</strong> lee el total nuevo y se redibuja.' },
+    ] },
+  { id: 'mvp', n: 'MVP', t: '<strong>MVP</strong> (Taligent, 1996): la vista es pasiva y pasa todo al presentador, que habla con el modelo y le dice a la vista qué mostrar.',
+    cajas: [
+      { id: 'v', n: 'Vista', s: 'pasiva', x: 30, y: 110, c: 'var(--azul)', info: '<strong>Vista:</strong> solo muestra y reenvía eventos. Fácil de reemplazar por un doble en pruebas.' },
+      { id: 'p', n: 'Presentador', s: 'decide qué mostrar', x: 320, y: 110, c: 'var(--rosa)', info: '<strong>Presentador:</strong> toda la lógica de la pantalla, sin depender de la tecnología de la vista.' },
+      { id: 'm', n: 'Modelo', s: 'carrito', x: 610, y: 110, c: 'var(--amarillo)', info: '<strong>Modelo:</strong> los datos y reglas.' },
+    ],
+    flechas: [{ de: 'v', a: 'p', t: 'evento', off: -14 }, { de: 'p', a: 'v', t: 'muestra', off: 14 }, { de: 'p', a: 'm', t: 'cambia', off: -14 }, { de: 'm', a: 'p', t: 'datos', off: 14 }],
+    pasos: [
+      { en: 'v', t: '1. La <strong>vista</strong> no decide nada: llama a <code>presentador.alAgregar(pizza)</code>.' },
+      { en: 'p', t: '2. El <strong>presentador</strong> valida y pide al modelo que agregue.' },
+      { en: 'm', t: '3. El <strong>modelo</strong> devuelve el carrito actualizado.' },
+      { en: 'v', t: '4. El presentador llama a <code>vista.mostrarTotal("US$ 18.50")</code>.' },
+    ] },
+  { id: 'mvvm', n: 'MVVM', t: '<strong>MVVM</strong> (Gossman, 2005): la vista se <em>enlaza</em> a las propiedades del modelo de vista; cuando cambian, la vista se actualiza sola.',
+    cajas: [
+      { id: 'v', n: 'Vista', s: 'enlazada', x: 30, y: 110, c: 'var(--azul)', info: '<strong>Vista:</strong> declara a qué propiedades se enlaza; no tiene código de actualización.' },
+      { id: 'vm', n: 'VistaModelo', s: 'estado de la pantalla', x: 320, y: 110, c: 'var(--lima)', info: '<strong>VistaModelo:</strong> el estado y los comandos de la pantalla, listos para enlazar.' },
+      { id: 'm', n: 'Modelo', s: 'carrito', x: 610, y: 110, c: 'var(--amarillo)', info: '<strong>Modelo:</strong> los datos y reglas.' },
+    ],
+    flechas: [{ de: 'v', a: 'vm', t: 'comando', off: -14 }, { de: 'vm', a: 'v', t: 'enlace', off: 14 }, { de: 'vm', a: 'm', t: 'usa' }],
+    pasos: [
+      { en: 'v', t: '1. El botón está enlazado al comando <code>agregar</code> del modelo de vista.' },
+      { en: 'vm', t: '2. El <strong>VistaModelo</strong> ejecuta el comando y usa el modelo.' },
+      { en: 'm', t: '3. El <strong>modelo</strong> cambia; el VistaModelo actualiza su propiedad <code>total</code>.' },
+      { en: 'v', t: '4. El <strong>enlace</strong> detecta el cambio y la vista muestra el total nuevo, sin código extra.' },
+    ] },
+  { id: 'flux', n: 'Flux', t: '<strong>Flux</strong> (Facebook, 2014): los datos van en <strong>un solo sentido</strong>. La vista no cambia el estado: envía una acción.',
+    cajas: [
+      { id: 'a', n: 'Acción', s: '{ tipo, datos }', x: 20, y: 70, c: 'var(--naranja)', info: '<strong>Acción:</strong> un objeto que describe lo que pasó: <code>{ tipo: "agregar", pizza }</code>.' },
+      { id: 'd', n: 'Despachador', s: 'uno solo', x: 220, y: 70, c: 'var(--rosa)', info: '<strong>Despachador:</strong> entrega cada acción a todos los stores, en orden.' },
+      { id: 's', n: 'Store', s: 'estado + lógica', x: 420, y: 70, c: 'var(--amarillo)', info: '<strong>Store:</strong> guarda el estado y decide cómo cambia con cada acción.' },
+      { id: 'v', n: 'Vista', s: 'componentes', x: 620, y: 70, c: 'var(--azul)', info: '<strong>Vista:</strong> se dibuja a partir del store y, ante un clic, crea una acción.' },
+    ],
+    flechas: [{ de: 'a', a: 'd', t: '' }, { de: 'd', a: 's', t: '' }, { de: 's', a: 'v', t: '' }, { de: 'v', a: 'a', t: 'nueva acción', via: [[700, 142], [700, 230], [100, 230], [100, 142]] }],
+    pasos: [
+      { en: 'v', t: '1. El clic en la <strong>vista</strong> crea la acción <code>{ tipo: "agregar", pizza }</code>.' },
+      { en: 'a', t: '2. La <strong>acción</strong> se envía al despachador.' },
+      { en: 'd', t: '3. El <strong>despachador</strong> la entrega a cada store.' },
+      { en: 's', t: '4. El <strong>store</strong> del carrito calcula el estado nuevo y avisa que cambió.' },
+      { en: 'v', t: '5. La <strong>vista</strong> se redibuja con el estado nuevo. El ciclo siempre gira igual.' },
+    ] },
+];
+// Recorta el segmento centro→centro al borde de las cajas
+const borde = (cx: number, cy: number, dx: number, dy: number) => {
+  const k = Math.min(dx ? (W / 2 + 4) / Math.abs(dx) : Infinity, dy ? (H / 2 + 4) / Math.abs(dy) : Infinity);
+  return [cx + dx * k, cy + dy * k];
+};
+const trazo = (p: Patron, f: Flecha) => {
+  const A = p.cajas.find((c) => c.id === f.de)!, B = p.cajas.find((c) => c.id === f.a)!;
+  if (f.via) {
+    const pts = f.via.map(([x, y]) => `${x},${y}`).join(' L');
+    return { d: `M${pts}`, tx: (f.via[1][0] + f.via[2][0]) / 2, ty: f.via[1][1] - 8 };
+  }
+  const o = f.off ?? 0;
+  const ax = A.x + W / 2, ay = A.y + H / 2 + o, bx = B.x + W / 2, by = B.y + H / 2 + o;
+  const [x1, y1] = borde(ax, ay, bx - ax, by - ay);
+  const [x2, y2] = borde(bx, by, ax - bx, ay - by);
+  const tx = (x1 + x2) / 2, ty = (y1 + y2) / 2 + (o > 0 ? 18 : o < 0 ? -8 : -8);
+  return { d: `M${x1},${y1} L${x2},${y2}`, tx, ty };
+};
+const v0 = P.find((p) => p.id === vista)!;
+---
+
+<figure class="diagrama patfront" data-vista={vista}>
+  {!solo && (
+    <div class="vistas" role="group" aria-label="Patrones">
+      {P.map((p) => <button type="button" data-v={p.id} aria-pressed={p.id === vista ? 'true' : 'false'}>{p.n}</button>)}
+    </div>
+  )}
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <svg viewBox="0 0 800 290" style="min-width:640px" role="img" aria-labelledby={`${uid}-t`}>
+      <defs><marker id={`${uid}-g`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--texto-2)" /></marker></defs>
+      {P.map((p) => (
+        <g class={`v v-${p.id}`}>
+          {p.flechas.map((f) => { const t = trazo(p, f); return (
+            <g>
+              <path class="f" d={t.d} marker-end={`url(#${uid}-g)`} />
+              {f.t && <text class="ft" x={t.tx} y={t.ty} text-anchor="middle">{f.t}</text>}
+            </g>
+          ); })}
+          {p.cajas.map((c) => (
+            <g class="pieza" data-id={c.id} style={`--k:${c.c}`} data-info={c.info} tabindex="0" role="button" aria-label={c.n}>
+              <rect class="caja" x={c.x} y={c.y} width={W} height={H} rx="10" />
+              <text class="n" x={c.x + W / 2} y={c.y + 32} text-anchor="middle">{c.n}</text>
+              <text class="s" x={c.x + W / 2} y={c.y + 52} text-anchor="middle">{c.s}</text>
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
+  </div>
+  <div class="controles">
+    <button type="button" class="tocar">▶ Tocar «Agregar»</button>
+  </div>
+  <figcaption class="info" aria-live="polite" set:html={v0.t} />
+  <script type="application/json" class="pf-datos" set:html={JSON.stringify(Object.fromEntries(P.map((p) => [p.id, { t: p.t, pasos: p.pasos }])))} />
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.patfront').forEach((fig) => {
+    const info = fig.querySelector<HTMLElement>('.info')!;
+    const datos = JSON.parse(fig.querySelector('.pf-datos')!.textContent!);
+    let reloj = 0;
+    const limpiar = () => { clearTimeout(reloj); fig.querySelectorAll('.pieza.activa').forEach((g) => g.classList.remove('activa')); };
+    const grupo = () => fig.querySelector(`.v-${fig.dataset.vista}`)!;
+    const paso = (i: number) => {
+      const pasos = datos[fig.dataset.vista!].pasos;
+      fig.querySelectorAll('.pieza.activa').forEach((g) => g.classList.remove('activa'));
+      if (i >= pasos.length) return;
+      grupo().querySelector(`.pieza[data-id="${pasos[i].en}"]`)?.classList.add('activa');
+      info.innerHTML = pasos[i].t;
+      reloj = window.setTimeout(() => paso(i + 1), 1700);
+    };
+    fig.querySelector('.tocar')!.addEventListener('click', () => { limpiar(); paso(0); });
+    fig.querySelectorAll<HTMLButtonElement>('.vistas button').forEach((b) => b.addEventListener('click', () => {
+      limpiar();
+      fig.dataset.vista = b.dataset.v!;
+      fig.querySelectorAll('.vistas button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      info.innerHTML = datos[b.dataset.v!].t;
+    }));
+    fig.querySelectorAll<SVGGElement>('.pieza').forEach((g) => {
+      const elegir = () => { limpiar(); info.innerHTML = g.dataset.info!; };
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+    });
+  });
+</script>
+
+<style>
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .v { display: none; }
+  .patfront[data-vista='mvc'] .v-mvc, .patfront[data-vista='mvp'] .v-mvp, .patfront[data-vista='mvvm'] .v-mvvm, .patfront[data-vista='flux'] .v-flux { display: inline; }
+  .pieza { cursor: pointer; outline: none; }
+  .caja { fill: color-mix(in srgb, var(--k) 14%, var(--superficie)); stroke: var(--k); stroke-width: 2.2; transition: fill .3s, stroke-width .3s; }
+  .pieza:focus-visible .caja { stroke-width: 4; }
+  .pieza.activa .caja { stroke-width: 5; fill: color-mix(in srgb, var(--k) 34%, var(--superficie)); }
+  .n { font: 700 17px var(--fuente-titulo); fill: var(--k); }
+  .s { font-size: 11px; fill: var(--texto-2); }
+  .f { fill: none; stroke: var(--texto-2); stroke-width: 1.6; }
+  .ft { font-size: 12px; fill: var(--texto-2); }
+  .controles { display: flex; gap: 8px; margin-top: 6px; }
+  .tocar { font: 700 .85rem var(--fuente-texto); color: var(--texto); background: transparent; border: 1.5px solid var(--borde-fuerte); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .info { margin-top: 8px; color: var(--texto-2); font-size: .94rem; min-height: 1.5em; }
+  .vistas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .vistas button { font: 700 .85rem var(--fuente-texto); color: var(--texto-2); background: transparent; border: 1.5px solid var(--borde-fuerte); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  .vistas button[aria-pressed='true'] { background: var(--azul); border-color: var(--azul); color: #0b0b0c; }
+</style>

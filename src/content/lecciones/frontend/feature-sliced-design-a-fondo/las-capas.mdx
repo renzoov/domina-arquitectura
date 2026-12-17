@@ -1,0 +1,74 @@
+---
+minutos: 6
+resumen: "Las seis capas, de arriba abajo: app (arranque y proveedores), pages (una por ruta), widgets (bloques grandes y autónomos), features (acciones del usuario), entities (conceptos del negocio) y shared (lo genérico). Una capa solo importa de las que están debajo. La antigua capa processes está obsoleta."
+autoria: feature-sliced-design
+preguntas:
+  - pregunta: "¿Qué capa contiene «agregar al carrito»?"
+    opciones:
+      - texto: "features."
+        bien: true
+      - texto: "entities."
+      - texto: "shared."
+    explica: "Acción del usuario."
+  - pregunta: "¿Qué capa contiene el concepto «plato»?"
+    opciones:
+      - texto: "entities."
+        bien: true
+      - texto: "pages."
+      - texto: "app."
+    explica: "Concepto del negocio."
+  - pregunta: "¿Puede entities importar de features?"
+    opciones:
+      - texto: "No: solo de capas inferiores (shared)."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo los martes."
+    explica: "Hacia abajo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«¿Esto es una feature o una entity?». El equipo discute dónde va cada archivo y cada uno decide distinto.
+
+## La idea
+
+Toca cada capa para ver qué contiene en la app del cliente:
+
+<Pizarra
+  titulo="Las capas de Feature-Sliced Design"
+  alto={370}
+  pista="Toca cada capa: cada una solo importa de las de abajo."
+  cajas={[
+    { id: 'app', x: 120, y: 10, w: 560, h: 52, nombre: 'app', sub: 'arranque, rutas, proveedores', color: 'rosa', info: '<strong>app:</strong> configuración global, rutas, proveedores y estilos globales.' },
+    { id: 'pages', x: 120, y: 68, w: 560, h: 52, nombre: 'pages', sub: 'una por ruta', color: 'naranja', info: '<strong>pages:</strong> pantallas completas, una por ruta (menú, carrito, seguimiento).' },
+    { id: 'widgets', x: 120, y: 126, w: 560, h: 52, nombre: 'widgets', sub: 'bloques grandes', color: 'amarillo', info: '<strong>widgets:</strong> bloques autónomos de pantalla (cabecera con carrito, lista de platos).' },
+    { id: 'features', x: 120, y: 184, w: 560, h: 52, nombre: 'features', sub: 'acciones del usuario', color: 'lima', info: '<strong>features:</strong> acciones con valor para el usuario (agregar al carrito, aplicar cupón).' },
+    { id: 'entities', x: 120, y: 242, w: 560, h: 52, nombre: 'entities', sub: 'conceptos del negocio', color: 'azul', info: '<strong>entities:</strong> conceptos del negocio (plato, pedido, restaurante) con su modelo y UI básica.' },
+    { id: 'shared', x: 120, y: 300, w: 560, h: 52, nombre: 'shared', sub: 'genérico, sin negocio', color: 'gris', info: '<strong>shared:</strong> design system, cliente de API, utilidades. No sabe qué es un pedido.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Dónde va cada cosa"
+Lista de platos con filtros         → widgets/lista-de-platos
+Botón «Agregar» y su lógica          → features/agregar-al-carrito
+Tarjeta y tipo Plato                 → entities/plato
+Botón genérico, cliente HTTP         → shared/ui, shared/api
+Pantalla /r/:id                      → pages/menu
+```
+
+<Ojo>
+  - **Ante la duda entre feature y entity:** si es una acción del usuario, feature; si es un concepto, entity.
+  - **La capa processes** de versiones anteriores ya no se recomienda.
+</Ojo>
+
+<Resumen>
+  - **app**, **pages**, **widgets**, **features**, **entities**, **shared**.
+  - Solo se importa **hacia abajo**.
+  - Acción: **feature**; concepto: **entity**.
+  - **processes**, obsoleta.
+</Resumen>

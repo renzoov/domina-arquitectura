@@ -1,0 +1,75 @@
+---
+minutos: 6
+resumen: "La app del cliente del sistema de pedidos en Feature-Sliced Design: entities plato, restaurante y pedido; features agregar-al-carrito, aplicar-cupon y pagar; widgets cabecera y lista-de-platos; pages menu, carrito y seguimiento. El carrito vive en entities/carrito porque varias features lo usan."
+autoria: feature-sliced-design
+preguntas:
+  - pregunta: "¿Dónde va el estado del carrito si varias features lo usan?"
+    opciones:
+      - texto: "En entities/carrito."
+        bien: true
+      - texto: "En una de las features."
+      - texto: "En pages."
+    explica: "Reúso hacia abajo."
+  - pregunta: "¿Qué capa compone la lista de platos con el botón de agregar?"
+    opciones:
+      - texto: "widgets."
+        bien: true
+      - texto: "shared."
+      - texto: "entities."
+    explica: "Composición arriba."
+  - pregunta: "¿Dónde va el cliente HTTP genérico?"
+    opciones:
+      - texto: "shared/api."
+        bien: true
+      - texto: "features."
+      - texto: "pages."
+    explica: "Genérico."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Con la teoría clara, toca ordenar la app real.
+
+## La idea
+
+La app del cliente, capa por capa:
+
+<Pizarra
+  titulo="La app del cliente en FSD"
+  alto={330}
+  pista="Toca cada capa."
+  cajas={[
+    { id: 'p', x: 20, y: 10, w: 760, h: 50, nombre: 'pages', sub: 'menu · carrito · seguimiento', color: 'naranja', info: 'Una por ruta; casi solo componen widgets.' },
+    { id: 'w', x: 20, y: 75, w: 760, h: 50, nombre: 'widgets', sub: 'cabecera · lista-de-platos · resumen-del-pedido', color: 'amarillo', info: 'La lista de platos usa entities/plato y features/agregar-al-carrito.' },
+    { id: 'f', x: 20, y: 140, w: 760, h: 50, nombre: 'features', sub: 'agregar-al-carrito · aplicar-cupon · pagar', color: 'lima', info: 'Cada una, una acción del usuario.' },
+    { id: 'e', x: 20, y: 205, w: 760, h: 50, nombre: 'entities', sub: 'plato · restaurante · pedido · carrito', color: 'azul', info: 'El carrito es una entity porque lo usan varias features.' },
+    { id: 's', x: 20, y: 270, w: 760, h: 50, nombre: 'shared', sub: 'ui · api · lib · config', color: 'gris', info: 'Design system, cliente HTTP, formateo de dinero en US$.' },
+  ]}
+/>
+
+## En el código
+
+```tsx title="widgets/lista-de-platos/ui/ListaDePlatos.tsx"
+import { TarjetaPlato, usePlatos } from '@/entities/plato';
+import { BotonAgregar } from '@/features/agregar-al-carrito';
+
+export function ListaDePlatos({ restauranteId }: { restauranteId: string }) {
+  const { data: platos = [] } = usePlatos(restauranteId);
+  return <ul>{platos.map((p) => <TarjetaPlato key={p.id} plato={p} accion={<BotonAgregar plato={p} />} />)}</ul>;
+}
+```
+
+<Ojo>
+  - **La composición en widgets** evita que features se importen entre sí.
+  - **Empieza con pocas capas** y agrega cuando aparezca la necesidad.
+</Ojo>
+
+<Resumen>
+  - **Entities:** plato, pedido, carrito.
+  - **Features:** acciones del usuario.
+  - **Widgets** componen.
+  - **Pages** por ruta.
+</Resumen>

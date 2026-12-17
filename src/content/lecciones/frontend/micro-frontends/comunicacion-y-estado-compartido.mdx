@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "Los micro-frontends deben depender poco entre sí: se comunican con eventos del navegador (CustomEvent) o a través de la URL, y comparten solo lo mínimo (sesión, idioma) que pasa el contenedor. Un store global compartido entre todos los vuelve a acoplar."
+preguntas:
+  - pregunta: "¿Cómo se comunican?"
+    opciones:
+      - texto: "Con eventos del navegador o la URL."
+        bien: true
+      - texto: "Con un store global compartido."
+      - texto: "Importándose entre sí."
+    explica: "Bajo acoplamiento."
+  - pregunta: "¿Qué comparte el contenedor?"
+    opciones:
+      - texto: "Lo mínimo: sesión, idioma."
+        bien: true
+      - texto: "Todo el estado."
+      - texto: "Nada nunca."
+    explica: "Contrato pequeño."
+  - pregunta: "¿Qué pasa con un store global para todos?"
+    opciones:
+      - texto: "Vuelve a acoplarlos: cambiar su forma rompe a todos."
+        bien: true
+      - texto: "Nada."
+      - texto: "Mejora todo."
+    explica: "Monolito distribuido."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El micro-frontend de pedidos necesita avisar al de repartidores que un pedido está listo. Alguien propone un store de Redux compartido por los cuatro.
+
+## La idea
+
+Encuentra la forma de comunicarse **con menos acoplamiento**:
+
+<Pizarra
+  titulo="¿Cómo se avisan?"
+  alto={290}
+  encontrar={{ pregunta: '¿Qué opción acopla menos a los micro-frontends?', bien: '¡Bien! Un evento del navegador con un contrato pequeño: ninguno conoce el código del otro.', mal: 'Esta opción hace que uno dependa del código o del estado interno del otro.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Store compartido', lineas: ['los cuatro leen', 'y escriben'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Evento', lineas: ['pedido:listo', '{ pedidoId }'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Import directo', lineas: ['de la función', 'del otro equipo'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```ts title="Un evento del navegador con contrato"
+// pedidos
+window.dispatchEvent(new CustomEvent('pedido:listo', { detail: { pedidoId: 'p-42' } }));
+// repartidores
+window.addEventListener('pedido:listo', (e) => resaltar((e as CustomEvent<{ pedidoId: string }>).detail.pedidoId));
+```
+
+<Ojo>
+  - **Documenta los eventos** como contratos, igual que los del backend.
+  - **Si se comunican todo el tiempo,** quizá la frontera está mal puesta.
+</Ojo>
+
+<Resumen>
+  - **Eventos** del navegador o la **URL**.
+  - El contenedor comparte lo **mínimo**.
+  - Nada de **store compartido**.
+  - Eventos como **contratos**.
+</Resumen>

@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "Flux tiene cuatro piezas: acciones (lo que pasó), un despachador único que entrega cada acción, stores que guardan el estado y deciden cómo cambia, y vistas que se dibujan a partir de los stores. Facebook lo presentó en 2014."
+autoria: facebook-flux
+preguntas:
+  - pregunta: "¿Qué hace el despachador?"
+    opciones:
+      - texto: "Entrega cada acción a todos los stores."
+        bien: true
+      - texto: "Dibuja la vista."
+      - texto: "Guarda el estado."
+    explica: "Uno solo."
+  - pregunta: "¿Dónde vive la lógica que cambia el estado?"
+    opciones:
+      - texto: "En los stores."
+        bien: true
+      - texto: "En la vista."
+      - texto: "En el despachador."
+    explica: "Stores."
+  - pregunta: "¿Cuándo se presentó Flux?"
+    opciones:
+      - texto: "En 2014, en F8."
+        bien: true
+      - texto: "En 1979."
+      - texto: "En 2005."
+    explica: "Facebook."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
+
+## El problema
+
+¿Qué piezas hacen falta para que el estado cambie siempre por el mismo camino?
+
+## La idea
+
+El ciclo de Flux. Toca cada pieza y pulsa **▶ Tocar «Agregar»**:
+
+<PatronesFrontend vista="flux" solo={true} titulo="Flux" />
+
+Jing Chen lo presentó en F8 2014; Bill Fisher y Jing Chen lo describieron en el blog de React.
+
+## En el código
+
+```ts title="Flux, la idea mínima"
+type Accion = { tipo: 'carrito/agregar'; plato: Plato } | { tipo: 'carrito/quitar'; platoId: string };
+
+const stores: ((a: Accion) => void)[] = [];
+export const despachar = (a: Accion) => stores.forEach((s) => s(a));     // despachador
+
+let lineas: Linea[] = [];                                                 // store del carrito
+stores.push((a) => {
+  if (a.tipo === 'carrito/agregar') lineas = [...lineas, { plato: a.plato, cantidad: 1 }];
+  if (a.tipo === 'carrito/quitar') lineas = lineas.filter((l) => l.plato.id !== a.platoId);
+  avisar();                                                               // las vistas se redibujan
+});
+```
+
+<Ojo>
+  - **La librería Flux de Facebook** está archivada; la idea sigue viva en Redux y otras.
+  - **Varios stores** necesitan coordinarse con `waitFor`; Redux lo simplificó con un solo store.
+</Ojo>
+
+<Resumen>
+  - **Acción**, **despachador**, **store**, **vista**.
+  - El estado cambia en los **stores**.
+  - Un solo **sentido**.
+  - **Facebook**, 2014.
+</Resumen>

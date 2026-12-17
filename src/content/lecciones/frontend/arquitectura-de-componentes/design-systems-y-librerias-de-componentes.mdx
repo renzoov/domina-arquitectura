@@ -1,0 +1,72 @@
+---
+minutos: 5
+resumen: "Un design system reúne decisiones de diseño (colores, tipografía, espaciado como tokens) y componentes base accesibles (botón, campo, diálogo) que todas las pantallas reutilizan. Da consistencia visual y evita reimplementar lo mismo; tiene un dueño y versiones como cualquier librería."
+preguntas:
+  - pregunta: "¿Qué son los tokens de diseño?"
+    opciones:
+      - texto: "Decisiones como colores y espaciados guardadas como variables."
+        bien: true
+      - texto: "Contraseñas."
+      - texto: "Tokens JWT."
+    explica: "Variables de diseño."
+  - pregunta: "¿Qué componentes van en un design system?"
+    opciones:
+      - texto: "Los base y genéricos: botón, campo, diálogo."
+        bien: true
+      - texto: "La pantalla de pago completa."
+      - texto: "Las reglas de precios."
+    explica: "Sin lógica de negocio."
+  - pregunta: "¿Qué necesita para mantenerse?"
+    opciones:
+      - texto: "Un dueño, versiones y documentación."
+        bien: true
+      - texto: "Nada."
+      - texto: "Un único archivo CSS."
+    explica: "Es un producto."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Hay siete botones distintos en la app, tres tonos de rojo para errores y dos diálogos, uno de ellos sin soporte de teclado.
+
+## La idea
+
+Las capas de un design system. Toca cada una:
+
+<Pizarra
+  titulo="Un design system"
+  alto={290}
+  pista="Toca cada capa."
+  cajas={[
+    { id: 't', x: 20, y: 200, w: 760, h: 60, nombre: 'tokens', sub: 'color, tipografía, espacio', color: 'amarillo', info: '<code>--color-peligro</code>, <code>--espacio-2</code>: una sola fuente de verdad.' },
+    { id: 'b', x: 80, y: 115, w: 640, h: 60, nombre: 'componentes base', sub: 'Botón, Campo, Diálogo', color: 'azul', info: 'Accesibles y probados una vez.' },
+    { id: 'p', x: 200, y: 30, w: 400, h: 60, nombre: 'patrones', sub: 'formulario, lista vacía', color: 'lima', info: 'Combinaciones documentadas.' },
+  ]}
+/>
+
+## En el código
+
+```tsx title="shared/ui/Boton.tsx"
+export function Boton({ variante = 'primario', ...props }: BotonProps) {
+  return <button className={estilos[variante]} {...props} />;
+}
+```
+
+```css title="shared/ui/tokens.css"
+:root { --color-primario: #4f8cff; --color-peligro: #ff6b6b; --espacio-2: 8px; --radio: 10px; }
+```
+
+<Ojo>
+  - **Sin lógica de negocio** en el design system: un botón no sabe qué es un pedido.
+  - **Storybook** o similar sirve de catálogo vivo.
+</Ojo>
+
+<Resumen>
+  - **Tokens** de diseño.
+  - Componentes **base** accesibles.
+  - **Consistencia** visual.
+  - Con **dueño** y **versiones**.
+</Resumen>

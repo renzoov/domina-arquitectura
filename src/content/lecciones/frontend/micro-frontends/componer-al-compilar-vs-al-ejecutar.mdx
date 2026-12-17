@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Componer al compilar (cada parte es un paquete npm que el contenedor instala) es simple, pero exige recompilar el contenedor en cada cambio. Componer al ejecutar (el navegador carga cada parte desde su URL) permite despliegues independientes, a cambio de más complejidad y riesgo de versiones distintas."
+preguntas:
+  - pregunta: "¿Qué problema tiene componer al compilar?"
+    opciones:
+      - texto: "Cada cambio de una parte exige recompilar y desplegar el contenedor."
+        bien: true
+      - texto: "Es imposible."
+      - texto: "Ninguno."
+    explica: "Despliegue acoplado."
+  - pregunta: "¿Qué permite componer al ejecutar?"
+    opciones:
+      - texto: "Que cada parte se despliegue sola."
+        bien: true
+      - texto: "Nada."
+      - texto: "Usar un solo repositorio."
+    explica: "Independencia real."
+  - pregunta: "¿Qué riesgo trae al ejecutar?"
+    opciones:
+      - texto: "Versiones distintas de dependencias compartidas y fallos de carga."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Más CSS."
+    explica: "Contratos en tiempo de ejecución."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Los micro-frontends del panel son paquetes npm. Para publicar un cambio en el editor de menú, hay que actualizar la versión en el contenedor y desplegarlo. La independencia era solo de nombre.
+
+## La idea
+
+Compara las dos formas:
+
+<Pizarra
+  titulo="¿Cuándo se juntan las partes?"
+  alto={280}
+  vistas={[
+    { id: 'c', nombre: 'Al compilar', texto: 'El contenedor instala cada parte como dependencia: un solo artefacto.' },
+    { id: 'e', nombre: 'Al ejecutar', texto: 'El navegador carga cada parte desde su URL al abrir la pantalla.' },
+  ]}
+  cajas={[
+    { id: 'k', x: 280, y: 40, w: 240, h: 70, nombre: 'contenedor', color: 'gris' },
+    { id: 'a', x: 40, y: 180, w: 200, h: 70, nombre: 'pedidos', color: 'azul' },
+    { id: 'b', x: 300, y: 180, w: 200, h: 70, nombre: 'menú', color: 'lima' },
+    { id: 'c', x: 560, y: 180, w: 200, h: 70, nombre: 'pagos', color: 'rosa' },
+  ]}
+  flechas={[
+    { de: 'k', a: 'a', vistas: ['c'] }, { de: 'k', a: 'b', vistas: ['c'] }, { de: 'k', a: 'c', vistas: ['c'] },
+    { de: 'a', a: 'k', tipo: 'datos', vistas: ['e'] }, { de: 'b', a: 'k', tipo: 'datos', vistas: ['e'] }, { de: 'c', a: 'k', tipo: 'datos', vistas: ['e'] },
+  ]}
+/>
+
+## En el código
+
+```json title="Al compilar: package.json del contenedor"
+{ "dependencies": { "@panel/pedidos": "1.8.2", "@panel/menu": "2.3.0" } }
+```
+
+```ts title="Al ejecutar: cargar desde una URL"
+const { montar } = await import(/* @vite-ignore */ 'https://cdn.interna/panel-menu/entrada.js');
+montar(document.getElementById('menu')!, { sesion, idioma: 'es' });
+```
+
+<Ojo>
+  - **Al ejecutar,** prepara un plan si una parte no carga: un aviso, no una pantalla en blanco.
+  - **El contrato de montaje** (qué recibe cada parte) es una API: versiónala.
+</Ojo>
+
+<Resumen>
+  - **Al compilar:** simple, despliegue acoplado.
+  - **Al ejecutar:** independiente, más complejo.
+  - Contrato de **montaje**.
+  - Plan ante **fallos de carga**.
+</Resumen>

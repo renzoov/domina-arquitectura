@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "Antes de un store global: estado local en el componente, subirlo al padre común, Context para datos que cambian poco (tema, sesión) y librerías ligeras como Zustand o Jotai para estado compartido sencillo. Cada escalón suma alcance y algo de complejidad."
+preguntas:
+  - pregunta: "¿Qué probar primero?"
+    opciones:
+      - texto: "Estado local en el componente."
+        bien: true
+      - texto: "Un store global."
+      - texto: "Una base de datos."
+    explica: "Lo más simple."
+  - pregunta: "¿Para qué conviene Context?"
+    opciones:
+      - texto: "Datos que cambian poco, como el tema o la sesión."
+        bien: true
+      - texto: "Datos que cambian en cada tecla."
+      - texto: "Nada."
+    explica: "Re-render de todos los consumidores."
+  - pregunta: "¿Qué es Zustand?"
+    opciones:
+      - texto: "Una librería ligera de estado compartido."
+        bien: true
+      - texto: "Un framework de CSS."
+      - texto: "Un servidor."
+    explica: "Alternativa simple."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Para guardar si el panel lateral está abierto, alguien agregó una acción, un reductor y un selector de Redux.
+
+## La idea
+
+Una escalera: sube solo cuando haga falta. Toca cada escalón:
+
+<Pizarra
+  titulo="Escalera del estado"
+  alto={300}
+  pista="Toca cada escalón."
+  cajas={[
+    { id: 'a', x: 20, y: 220, w: 180, h: 60, nombre: 'local', sub: 'useState', color: 'lima', info: 'Solo lo usa un componente.' },
+    { id: 'b', x: 215, y: 160, w: 180, h: 60, nombre: 'subir al padre', sub: 'props', color: 'azul', info: 'Dos hermanos lo comparten.' },
+    { id: 'c', x: 410, y: 100, w: 180, h: 60, nombre: 'Context', sub: 'tema, sesión', color: 'amarillo', info: 'Muchos lo leen y cambia poco.' },
+    { id: 'd', x: 605, y: 40, w: 175, h: 60, nombre: 'librería', sub: 'Zustand, Redux', color: 'rosa', info: 'Compartido, cambia seguido y tiene lógica.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="El carrito con Zustand"
+export const useCarrito = create<{ lineas: Linea[]; agregar: (p: Plato) => void }>((set) => ({
+  lineas: [],
+  agregar: (p) => set((s) => ({ lineas: [...s.lineas, { plato: p, cantidad: 1 }] })),
+}));
+// en un componente: const total = useCarrito((s) => totalDe(s.lineas));
+```
+
+<Ojo>
+  - **Context no es un gestor de estado:** cada cambio redibuja a todos sus consumidores.
+  - **Baja de escalón** si el estado deja de compartirse.
+</Ojo>
+
+<Resumen>
+  - **Local** primero.
+  - **Subir** al padre común.
+  - **Context** para lo que cambia poco.
+  - **Librería** para lo compartido y vivo.
+</Resumen>

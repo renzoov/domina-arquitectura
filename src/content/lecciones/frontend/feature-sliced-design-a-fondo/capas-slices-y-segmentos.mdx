@@ -1,0 +1,82 @@
+---
+minutos: 6
+resumen: "Feature-Sliced Design organiza el frontend en tres niveles: capas (app, pages, widgets, features, entities, shared), slices dentro de cada capa por área del negocio (carrito, plato) y segmentos dentro de cada slice por propósito técnico (ui, model, api, lib, config)."
+autoria: feature-sliced-design
+preguntas:
+  - pregunta: "¿Cuáles son los tres niveles?"
+    opciones:
+      - texto: "Capas, slices y segmentos."
+        bien: true
+      - texto: "Carpetas, archivos y líneas."
+      - texto: "Vistas, modelos y controladores."
+    explica: "FSD."
+  - pregunta: "¿Cómo se divide una capa en slices?"
+    opciones:
+      - texto: "Por área del negocio: carrito, plato, pedido."
+        bien: true
+      - texto: "Por tipo de archivo."
+      - texto: "Al azar."
+    explica: "Dominio."
+  - pregunta: "¿Qué segmento guarda el estado y la lógica?"
+    opciones:
+      - texto: "model."
+        bien: true
+      - texto: "ui."
+      - texto: "config."
+    explica: "ui, model, api, lib, config."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La carpeta `components/` tiene 180 archivos. `hooks/` tiene 60. Para cambiar el carrito hay que tocar archivos en seis carpetas distintas.
+
+## La idea
+
+Este es el dibujo con el que se reconoce **Feature-Sliced Design**. Toca cada capa:
+
+<Pizarra
+  titulo="Las capas de Feature-Sliced Design"
+  alto={370}
+  pista="Toca cada capa: cada una solo importa de las de abajo."
+  cajas={[
+    { id: 'app', x: 120, y: 10, w: 560, h: 52, nombre: 'app', sub: 'arranque, rutas, proveedores', color: 'rosa', info: '<strong>app:</strong> configuración global, rutas, proveedores y estilos globales.' },
+    { id: 'pages', x: 120, y: 68, w: 560, h: 52, nombre: 'pages', sub: 'una por ruta', color: 'naranja', info: '<strong>pages:</strong> pantallas completas, una por ruta (menú, carrito, seguimiento).' },
+    { id: 'widgets', x: 120, y: 126, w: 560, h: 52, nombre: 'widgets', sub: 'bloques grandes', color: 'amarillo', info: '<strong>widgets:</strong> bloques autónomos de pantalla (cabecera con carrito, lista de platos).' },
+    { id: 'features', x: 120, y: 184, w: 560, h: 52, nombre: 'features', sub: 'acciones del usuario', color: 'lima', info: '<strong>features:</strong> acciones con valor para el usuario (agregar al carrito, aplicar cupón).' },
+    { id: 'entities', x: 120, y: 242, w: 560, h: 52, nombre: 'entities', sub: 'conceptos del negocio', color: 'azul', info: '<strong>entities:</strong> conceptos del negocio (plato, pedido, restaurante) con su modelo y UI básica.' },
+    { id: 'shared', x: 120, y: 300, w: 560, h: 52, nombre: 'shared', sub: 'genérico, sin negocio', color: 'gris', info: '<strong>shared:</strong> design system, cliente de API, utilidades. No sabe qué es un pedido.' },
+  ]}
+/>
+
+### Tres niveles
+
+- **Capas:** el nivel de responsabilidad (de app a shared).
+- **Slices:** dentro de una capa, por área del negocio: `features/agregar-al-carrito`.
+- **Segmentos:** dentro de un slice, por propósito: `ui`, `model`, `api`, `lib`, `config`.
+
+## En el código
+
+```md title="La estructura de la app del cliente"
+src/
+  app/                     proveedores, rutas
+  pages/menu/  pages/carrito/  pages/seguimiento/
+  widgets/cabecera/  widgets/lista-de-platos/
+  features/agregar-al-carrito/{ui,model,index.ts}
+  entities/plato/{ui,model,api,index.ts}  entities/pedido/
+  shared/{ui,api,lib,config}
+```
+
+<Ojo>
+  - **No todas las capas son obligatorias:** una app pequeña puede no tener widgets.
+  - **Es el Vertical Slice del frontend** con capas añadidas para ordenar el reúso.
+</Ojo>
+
+<Resumen>
+  - **Capas** por responsabilidad.
+  - **Slices** por negocio.
+  - **Segmentos** por propósito.
+  - Metodología de la **comunidad FSD**.
+</Resumen>

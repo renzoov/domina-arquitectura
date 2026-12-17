@@ -1,0 +1,83 @@
+---
+minutos: 5
+resumen: "Module Federation, que llegó con webpack 5, permite que una aplicación cargue módulos de otra en tiempo de ejecución y comparta dependencias como React entre ellas. Hoy existe también fuera de webpack (Rspack, Vite mediante plugins)."
+preguntas:
+  - pregunta: "¿Qué permite Module Federation?"
+    opciones:
+      - texto: "Cargar módulos de otra aplicación al ejecutar y compartir dependencias."
+        bien: true
+      - texto: "Compilar CSS."
+      - texto: "Crear bases de datos."
+    explica: "Composición en ejecución."
+  - pregunta: "¿Qué significa shared: { react: { singleton: true } }?"
+    opciones:
+      - texto: "Que todas las partes usen una única copia de React."
+        bien: true
+      - texto: "Que React no se use."
+      - texto: "Nada."
+    explica: "Una sola instancia."
+  - pregunta: "¿Con qué llegó?"
+    opciones:
+      - texto: "Con webpack 5."
+        bien: true
+      - texto: "Con jQuery."
+      - texto: "Con HTML5."
+    explica: "Y luego otras herramientas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Cada micro-frontend del panel trae su propia copia de React: el navegador descarga React cuatro veces y algunos hooks fallan por mezclar instancias.
+
+## La idea
+
+Sigue cómo el contenedor carga una parte remota:
+
+<Recorrido
+  titulo="Cargar el editor de menú"
+  cajas={[
+    { id: 'h', nombre: 'Contenedor', color: 'gris', sub: 'host' },
+    { id: 'r', nombre: 'remoteEntry.js', color: 'amarillo', sub: 'manifiesto' },
+    { id: 'm', nombre: 'Menú', color: 'lima', sub: 'remoto' },
+  ]}
+  pasos={[
+    { en: 'h', marca: 'import', texto: 'El contenedor hace <code>import("menu/Editor")</code>.' },
+    { en: 'r', marca: 'manifiesto', texto: 'Descarga el <code>remoteEntry.js</code> de Menú, que dice qué expone y qué comparte.' },
+    { en: 'm', marca: 'carga', texto: 'Se carga el código del editor, reutilizando el React del contenedor.' },
+    { en: 'h', texto: 'El editor se dibuja dentro del panel. Menú puede desplegar sin tocar el contenedor.' },
+  ]}
+/>
+
+## En el código
+
+```js title="webpack.config.js de Menú (remoto)"
+new ModuleFederationPlugin({
+  name: 'menu',
+  filename: 'remoteEntry.js',
+  exposes: { './Editor': './src/Editor' },
+  shared: { react: { singleton: true }, 'react-dom': { singleton: true } },
+});
+```
+
+```js title="webpack.config.js del contenedor (host)"
+new ModuleFederationPlugin({
+  name: 'panel',
+  remotes: { menu: 'menu@https://cdn.interna/menu/remoteEntry.js' },
+  shared: { react: { singleton: true }, 'react-dom': { singleton: true } },
+});
+```
+
+<Ojo>
+  - **Las versiones compartidas** deben ser compatibles: acuerda rangos entre equipos.
+  - **Consulta la documentación actual:** la herramienta ha evolucionado más allá de webpack.
+</Ojo>
+
+<Resumen>
+  - Cargar módulos **remotos** al ejecutar.
+  - **Compartir** dependencias.
+  - Llegó con **webpack 5**.
+  - Versiones **compatibles**.
+</Resumen>

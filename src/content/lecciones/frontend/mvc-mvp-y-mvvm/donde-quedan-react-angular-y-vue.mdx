@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "Los frameworks actuales no aplican un patrón puro. React dibuja la vista como una función del estado y deja libre dónde vive ese estado; Angular combina componentes con servicios inyectados; Vue usa estado reactivo enlazado a plantillas. Las ideas de MVC, MVP y MVVM aparecen mezcladas."
+preguntas:
+  - pregunta: "¿Cómo dibuja React la vista?"
+    opciones:
+      - texto: "Como una función del estado: UI = f(estado)."
+        bien: true
+      - texto: "Con controladores."
+      - texto: "Con XML."
+    explica: "Declarativo."
+  - pregunta: "¿Qué patrón recuerda Vue con su reactividad?"
+    opciones:
+      - texto: "MVVM, por el enlace entre estado y plantilla."
+        bien: true
+      - texto: "MVP puro."
+      - texto: "Ninguno."
+    explica: "Binding."
+  - pregunta: "¿Elegir framework decide la arquitectura?"
+    opciones:
+      - texto: "No del todo: dónde vive el estado y cómo se separa la lógica sigue siendo tu decisión."
+        bien: true
+      - texto: "Sí, completamente."
+      - texto: "No tiene relación."
+    explica: "Decisiones propias."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«¿React es MVC?». La pregunta aparece en cada entrevista y casi nadie da la misma respuesta.
+
+## La idea
+
+Toca cada framework:
+
+<Pizarra
+  titulo="Los frameworks y los patrones"
+  alto={280}
+  pista="Toca cada framework."
+  cajas={[
+    { id: 'r', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'React', lineas: ['UI = f(estado)', 'el estado, donde elijas'], color: 'azul', info: 'Solo la «V»: el resto (estado global, datos del servidor) lo decides tú.' },
+    { id: 'a', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Angular', lineas: ['componentes', '+ servicios inyectados'], color: 'rosa', info: 'Los servicios hacen de modelo y lógica; los componentes, de vista con enlace.' },
+    { id: 'v', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Vue', lineas: ['estado reactivo', 'enlazado a plantillas'], color: 'lima', info: 'Muy cercano a MVVM.' },
+  ]}
+/>
+
+## En el código
+
+```tsx title="React: la vista es una función del estado"
+function Total({ lineas }: { lineas: Linea[] }) {
+  const total = lineas.reduce((t, l) => t + l.plato.precioCentavos * l.cantidad, 0);
+  return <p>Total: US$ {(total / 100).toFixed(2)}</p>;
+}
+```
+
+<Ojo>
+  - **Las etiquetas importan poco:** importa que el estado tenga un dueño claro y la lógica no viva en los botones.
+  - **El resto del tema** sirve para cualquiera de los tres; los ejemplos usan React.
+</Ojo>
+
+<Resumen>
+  - Ningún framework es un patrón **puro**.
+  - React: **UI = f(estado)**.
+  - Angular: **servicios**; Vue: **reactividad**.
+  - Las decisiones siguen siendo **tuyas**.
+</Resumen>

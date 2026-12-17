@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "Clean en el frontend pone el dominio al centro con puertos y adaptadores; Feature-Sliced Design ordena por capas de reúso y por negocio. No se excluyen: las reglas puras de precios pueden vivir en entities/*/model sin depender de React, cumpliendo la regla de dependencias de Clean dentro de FSD."
+preguntas:
+  - pregunta: "¿Se excluyen FSD y Clean?"
+    opciones:
+      - texto: "No: se pueden combinar."
+        bien: true
+      - texto: "Sí, totalmente."
+      - texto: "Solo en Angular."
+    explica: "Complementarios."
+  - pregunta: "¿Dónde pondrías las reglas puras de precios?"
+    opciones:
+      - texto: "En entities/*/model, sin depender de React."
+        bien: true
+      - texto: "En un componente."
+      - texto: "En shared/ui."
+    explica: "Dominio puro."
+  - pregunta: "¿Qué aporta FSD que Clean no detalla?"
+    opciones:
+      - texto: "Una forma concreta de ordenar la interfaz por reúso y negocio."
+        bien: true
+      - texto: "Nada."
+      - texto: "Servidores."
+    explica: "Estructura de carpetas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo viene de Clean en el backend y quiere `domain/`, `application/`, `infrastructure/` en el frontend. Otro grupo prefiere Feature-Sliced Design. ¿Hay que elegir?
+
+## La idea
+
+Compara las dos miradas:
+
+<Pizarra
+  titulo="Clean y FSD en el frontend"
+  alto={290}
+  vistas={[
+    { id: 'c', nombre: 'Clean', texto: 'Capas por dependencia: el dominio no conoce React ni la API.' },
+    { id: 'f', nombre: 'FSD + dominio puro', texto: 'Capas de FSD, y dentro de entities/*/model, funciones puras sin React.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 40, y: 60, w: 220, h: 160, nombre: 'dominio', sub: 'reglas puras', color: 'amarillo', vistas: ['c'] },
+    { id: 'b', x: 290, y: 60, w: 220, h: 160, nombre: 'aplicación', sub: 'casos de uso', color: 'lima', vistas: ['c'] },
+    { id: 'd', x: 540, y: 60, w: 220, h: 160, nombre: 'infraestructura', sub: 'React, HTTP', color: 'azul', vistas: ['c'] },
+    { id: 'e', x: 160, y: 40, w: 480, h: 200, forma: 'grupo', nombre: 'entities/carrito', color: 'azul', vistas: ['f'] },
+    { id: 'g', x: 190, y: 100, w: 200, h: 100, nombre: 'model/reglas', sub: 'puro, sin React', color: 'amarillo', vistas: ['f'] },
+    { id: 'h', x: 410, y: 100, w: 200, h: 100, nombre: 'model/store', sub: 'Zustand', color: 'lima', vistas: ['f'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="entities/carrito/model/reglas.ts: puro"
+export const totalCentavos = (lineas: Linea[], cupon?: Cupon) => {
+  const bruto = lineas.reduce((t, l) => t + l.precioCentavos * l.cantidad, 0);
+  return cupon ? Math.max(0, bruto - descuento(cupon, bruto)) : bruto;
+};
+```
+
+<Ojo>
+  - **La mayoría de los frontends** tienen poco dominio propio: el negocio vive en el backend.
+  - **Usa Clean dentro de FSD** solo donde haya reglas que lo justifiquen.
+</Ojo>
+
+<Resumen>
+  - **Clean:** dependencias hacia el dominio.
+  - **FSD:** reúso y negocio.
+  - Se **combinan**.
+  - Dominio puro donde haya **reglas**.
+</Resumen>

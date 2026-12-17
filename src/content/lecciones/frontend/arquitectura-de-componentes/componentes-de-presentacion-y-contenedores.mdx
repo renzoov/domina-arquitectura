@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "Separar componentes de presentación (reciben datos por props y solo dibujan) de contenedores (obtienen datos y manejan acciones) hace la interfaz más fácil de probar y reutilizar. Dan Abramov lo difundió en 2015; desde los hooks, la lógica suele ir en hooks propios en vez de en contenedores."
+autoria: abramov-contenedores
+preguntas:
+  - pregunta: "¿Qué hace un componente de presentación?"
+    opciones:
+      - texto: "Recibe datos por props y dibuja."
+        bien: true
+      - texto: "Llama a la API."
+      - texto: "Maneja el store."
+    explica: "Puro."
+  - pregunta: "¿Qué cambió con los hooks?"
+    opciones:
+      - texto: "La lógica suele ir en hooks propios en vez de contenedores."
+        bien: true
+      - texto: "Nada."
+      - texto: "Desapareció la presentación."
+    explica: "Abramov lo actualizó en 2019."
+  - pregunta: "¿Qué ventaja tiene la presentación pura?"
+    opciones:
+      - texto: "Se prueba y se muestra en Storybook sin backend."
+        bien: true
+      - texto: "Es más lenta."
+      - texto: "Ninguna."
+    explica: "Aislada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La tarjeta de plato llama a la API, decide si mostrar el descuento y dibuja. Para usarla en otra pantalla, hay que llevarse también la llamada a la API.
+
+## La idea
+
+Compara las dos formas:
+
+<Pizarra
+  titulo="Separar dibujar de obtener"
+  alto={290}
+  vistas={[
+    { id: 'c', nombre: 'Contenedor', texto: 'Un contenedor obtiene los datos y pasa props a la presentación.' },
+    { id: 'h', nombre: 'Con hook', texto: 'Con hooks, la lógica va en un hook propio; el componente lo usa y dibuja.' },
+  ]}
+  cajas={[
+    { id: 'k', x: 60, y: 60, w: 300, h: 160, nombre: 'MenuContenedor', sub: 'useQuery, acciones', color: 'amarillo', vistas: ['c'] },
+    { id: 'p', x: 440, y: 60, w: 300, h: 160, nombre: 'ListaDePlatos', sub: 'props → dibujo', color: 'azul' },
+    { id: 'h', x: 60, y: 60, w: 300, h: 160, nombre: 'useMenu()', sub: 'datos y acciones', color: 'lima', vistas: ['h'] },
+  ]}
+  flechas={[{ de: 'k', a: 'p', vistas: ['c'] }, { de: 'h', a: 'p', vistas: ['h'] }]}
+/>
+
+Dan Abramov difundió la separación en 2015; en 2019 agregó al artículo que, con hooks, ya no la recomienda como regla.
+
+## En el código
+
+```tsx title="Presentación pura + hook propio"
+function ListaDePlatos({ platos, alAgregar }: { platos: Plato[]; alAgregar: (p: Plato) => void }) {
+  return <ul>{platos.map((p) => <TarjetaPlato key={p.id} plato={p} alAgregar={alAgregar} />)}</ul>;
+}
+
+function PantallaMenu({ restauranteId }: { restauranteId: string }) {
+  const { platos, agregar } = useMenu(restauranteId);   // la lógica, en el hook
+  return <ListaDePlatos platos={platos} alAgregar={agregar} />;
+}
+```
+
+<Ojo>
+  - **La idea de fondo sigue valiendo:** separar lo que dibuja de lo que decide.
+  - **No hace falta dividir todo:** un componente pequeño puede hacer ambas cosas.
+</Ojo>
+
+<Resumen>
+  - **Presentación:** props y dibujo.
+  - **Contenedor** u **hook:** datos y acciones.
+  - Más fácil de **probar**.
+  - **Abramov**, 2015 (y 2019).
+</Resumen>

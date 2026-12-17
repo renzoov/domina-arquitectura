@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Dos reglas principales: una capa solo importa de capas inferiores, y los slices de una misma capa no se importan entre sí. Steiger, el linter de Feature-Sliced Design, las comprueba junto a otras (API pública, nombres de segmentos). Es la función de aptitud del frontend."
+autoria: feature-sliced-design
+preguntas:
+  - pregunta: "¿Pueden dos features importarse entre sí?"
+    opciones:
+      - texto: "No: los slices de una misma capa no se importan."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo si son pequeñas."
+    explica: "Aislamiento horizontal."
+  - pregunta: "¿Qué es Steiger?"
+    opciones:
+      - texto: "El linter de Feature-Sliced Design."
+        bien: true
+      - texto: "Un framework."
+      - texto: "Un servidor."
+    explica: "Comprueba las reglas."
+  - pregunta: "¿Qué hacer si dos features necesitan compartir algo?"
+    opciones:
+      - texto: "Bajarlo a entities o shared, o componerlas en un widget."
+        bien: true
+      - texto: "Importarse igual."
+      - texto: "Copiar el código."
+    explica: "Composición arriba o reúso abajo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+`features/aplicar-cupon` importa de `features/agregar-al-carrito`, que importa de `features/aplicar-cupon`. Un ciclo entre dos acciones que deberían ser independientes.
+
+## La idea
+
+Encuentra el import **prohibido**:
+
+<Pizarra
+  titulo="¿Qué import rompe las reglas?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos imports prohíbe Feature-Sliced Design?', bien: '¡Bien! Dos slices de la misma capa no se importan entre sí.', mal: 'Este import va hacia una capa inferior: está permitido.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'widgets → features', lineas: ['cabecera usa', 'agregar-al-carrito'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'features → features', lineas: ['cupón importa', 'carrito'], color: 'gris', correcta: true },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'features → entities', lineas: ['usa Plato'], color: 'gris', correcta: false },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'entities → shared', lineas: ['usa Boton'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```ts title="steiger.config.ts"
+import { defineConfig } from 'steiger';
+import fsd from '@feature-sliced/steiger-plugin';
+export default defineConfig([...fsd.configs.recommended]);
+```
+
+```bash title="En CI"
+npx steiger ./src
+```
+
+<Ojo>
+  - **Entre entities** existe una notación especial para cruces explícitos; úsala con moderación.
+  - **Puedes combinar** Steiger con eslint-plugin-boundaries o dependency-cruiser.
+</Ojo>
+
+<Resumen>
+  - Importar solo **hacia abajo**.
+  - Sin imports entre slices de la **misma capa**.
+  - **Steiger** lo comprueba.
+  - La función de aptitud del **frontend**.
+</Resumen>

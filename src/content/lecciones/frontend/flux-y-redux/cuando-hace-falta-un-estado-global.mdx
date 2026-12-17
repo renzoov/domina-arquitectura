@@ -1,0 +1,69 @@
+---
+minutos: 4
+resumen: "Un estado global se justifica cuando muchas pantallas lejanas leen y cambian el mismo dato del cliente, con lógica no trivial (el carrito, la sesión, preferencias). Si el dato viene del servidor, una librería de datos remotos suele bastar; si lo usa una pantalla, que sea local."
+preguntas:
+  - pregunta: "¿Cuándo se justifica?"
+    opciones:
+      - texto: "Muchas pantallas lejanas leen y cambian el mismo dato del cliente."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Compartido y vivo."
+  - pregunta: "¿Qué dato de la app del cliente lo justifica?"
+    opciones:
+      - texto: "El carrito."
+        bien: true
+      - texto: "El color de un botón."
+      - texto: "El menú del servidor."
+    explica: "Lo leen cabecera, panel y pago."
+  - pregunta: "¿Y los datos del servidor?"
+    opciones:
+      - texto: "Mejor una librería de datos remotos."
+        bien: true
+      - texto: "Siempre en el store global."
+      - texto: "En localStorage."
+    explica: "Caché y revalidación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El store global tiene 40 claves. La mitad solo las usa una pantalla y otras diez son copias de datos del servidor.
+
+## La idea
+
+Encuentra la clave que **sí** pertenece al estado global:
+
+<Pizarra
+  titulo="¿Va al estado global?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas claves justifica estado global?', bien: '¡Bien! El carrito lo leen y cambian pantallas lejanas, con lógica propia.', mal: 'Esta clave es local o es estado del servidor.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'filtroAbierto', lineas: ['solo en la', 'pantalla de menú'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'carrito', lineas: ['cabecera, panel,', 'pago'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'pedidos', lineas: ['vienen de', 'la API'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```md title="Dónde vive cada dato de la app del cliente"
+carrito        → store global (Zustand o Redux)
+sesión         → Context
+menú, pedidos  → TanStack Query
+modal, filtros → estado local
+```
+
+<Ojo>
+  - **Revisa el store** de vez en cuando: tiende a llenarse de cosas que no le tocan.
+  - **Feature-Sliced Design** (sección 4) da un lugar a cada estado según su alcance.
+</Ojo>
+
+<Resumen>
+  - Global si es **compartido**, **lejano** y **del cliente**.
+  - Del servidor: **datos remotos**.
+  - De una pantalla: **local**.
+  - Revisa el **store**.
+</Resumen>

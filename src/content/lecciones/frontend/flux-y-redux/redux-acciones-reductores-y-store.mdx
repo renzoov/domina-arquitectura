@@ -1,0 +1,85 @@
+---
+minutos: 6
+resumen: "Redux simplifica Flux: un único store, y el estado nuevo lo calcula un reductor, una función pura (estado, acción) → estado. Como el estado no se muta, se puede inspeccionar cada cambio y «viajar en el tiempo». Redux Toolkit es hoy la forma recomendada de escribirlo."
+autoria: abramov-redux
+preguntas:
+  - pregunta: "¿Qué es un reductor?"
+    opciones:
+      - texto: "Una función pura (estado, acción) → estado nuevo."
+        bien: true
+      - texto: "Un componente."
+      - texto: "Una petición HTTP."
+    explica: "Pura y sin efectos."
+  - pregunta: "¿Cuántos stores hay en Redux?"
+    opciones:
+      - texto: "Uno."
+        bien: true
+      - texto: "Uno por componente."
+      - texto: "Ninguno."
+    explica: "Simplifica Flux."
+  - pregunta: "¿Qué permite no mutar el estado?"
+    opciones:
+      - texto: "Inspeccionar cada cambio y volver a estados anteriores."
+        bien: true
+      - texto: "Nada."
+      - texto: "Más velocidad siempre."
+    explica: "Viaje en el tiempo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Con varios stores de Flux, saber el estado completo de la app en un momento dado exige mirar todos.
+
+## La idea
+
+Sigue una acción por Redux:
+
+<Recorrido
+  titulo="Una acción en Redux"
+  cajas={[
+    { id: 'v', nombre: 'Vista', color: 'azul', sub: 'dispatch' },
+    { id: 'r', nombre: 'Reductor', color: 'amarillo', sub: 'función pura' },
+    { id: 's', nombre: 'Store', color: 'lima', sub: 'estado único' },
+  ]}
+  pasos={[
+    { en: 'v', marca: 'acción', texto: 'El botón llama a <code>dispatch(agregar(pizza))</code>.' },
+    { en: 'r', marca: 'calcula', texto: 'El reductor recibe el estado actual y la acción, y devuelve un estado nuevo.' },
+    { en: 's', marca: 'nuevo', texto: 'El store guarda el estado nuevo y avisa a los componentes suscritos.' },
+    { en: 'v', texto: 'Los componentes que leen el total se redibujan.' },
+  ]}
+/>
+
+Dan Abramov empezó Redux en 2015, con Andrew Clark como colaborador.
+
+## En el código
+
+```ts title="carrito/model/slice.ts (Redux Toolkit)"
+const carritoSlice = createSlice({
+  name: 'carrito',
+  initialState: { lineas: [] as Linea[] },
+  reducers: {
+    agregar(estado, accion: PayloadAction<Plato>) {
+      const l = estado.lineas.find((x) => x.plato.id === accion.payload.id);
+      if (l) l.cantidad++; else estado.lineas.push({ plato: accion.payload, cantidad: 1 });   // Immer: parece mutar, no muta
+    },
+  },
+});
+export const { agregar } = carritoSlice.actions;
+export const store = configureStore({ reducer: { carrito: carritoSlice.reducer } });
+export const selectTotal = (s: RootState) => s.carrito.lineas.reduce((t, l) => t + l.plato.precioCentavos * l.cantidad, 0);
+```
+
+<Ojo>
+  - **Redux Toolkit** evita casi todo el código repetitivo del Redux clásico.
+  - **Selectores** calculan datos derivados (el total) en vez de guardarlos duplicados.
+</Ojo>
+
+<Resumen>
+  - Un **store** único.
+  - **Reductores** puros.
+  - Estado **inmutable**.
+  - **Abramov y Clark**, 2015.
+</Resumen>

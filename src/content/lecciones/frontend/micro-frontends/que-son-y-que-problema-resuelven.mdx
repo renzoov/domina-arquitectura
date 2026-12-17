@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Los micro-frontends dividen una aplicación web en partes que equipos distintos construyen, prueban y despliegan por separado, cada una de punta a punta. Resuelven un problema organizativo: muchos equipos bloqueándose en una sola interfaz."
+autoria: jackson-micro-frontends
+preguntas:
+  - pregunta: "¿Qué problema resuelven?"
+    opciones:
+      - texto: "Muchos equipos que se bloquean en una misma interfaz."
+        bien: true
+      - texto: "La lentitud de React."
+      - texto: "Los estilos CSS."
+    explica: "Organizativo."
+  - pregunta: "¿Qué significa «de punta a punta»?"
+    opciones:
+      - texto: "Cada equipo es dueño de su parte desde la interfaz hasta su backend."
+        bien: true
+      - texto: "Que se despliega todo junto."
+      - texto: "Nada."
+    explica: "Equipo vertical."
+  - pregunta: "¿Quién los describió en martinfowler.com en 2019?"
+    opciones:
+      - texto: "Cam Jackson."
+        bien: true
+      - texto: "Dan Abramov."
+      - texto: "Sam Newman."
+    explica: "Micro Frontends."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El panel del restaurante es un único proyecto de React. Cuatro equipos lo tocan, cada uno con su ritmo. Un despliegue necesita que los cuatro terminen.
+
+## La idea
+
+Cada equipo, dueño de su parte. Toca cada una:
+
+<Pizarra
+  titulo="El panel del restaurante en micro-frontends"
+  alto={290}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 'h', x: 20, y: 20, w: 760, h: 50, nombre: 'contenedor', sub: 'navegación, sesión, rutas', color: 'gris', info: 'Lo mínimo compartido: decide qué micro-frontend mostrar.' },
+    { id: 'a', x: 20, y: 90, w: 370, h: 80, nombre: 'Pedidos del día', sub: 'equipo Pedidos', color: 'azul', info: 'Se construye y despliega solo.' },
+    { id: 'b', x: 410, y: 90, w: 370, h: 80, nombre: 'Editor de menú', sub: 'equipo Menú', color: 'lima', info: 'Se construye y despliega solo.' },
+    { id: 'c', x: 20, y: 190, w: 370, h: 80, nombre: 'Liquidaciones', sub: 'equipo Pagos', color: 'rosa', info: 'Se construye y despliega solo.' },
+    { id: 'd', x: 410, y: 190, w: 370, h: 80, nombre: 'Repartidores', sub: 'equipo Reparto', color: 'naranja', info: 'Se construye y despliega solo.' },
+  ]}
+/>
+
+Cam Jackson los describió en *Micro Frontends* (2019), en martinfowler.com.
+
+## En el código
+
+```md title="Lo que cada micro-frontend tiene propio"
+- Repositorio o carpeta, pipeline y despliegue.
+- Su equipo, alineado con un servicio del backend.
+- Contrato con el contenedor: cómo se monta, qué recibe (sesión, idioma).
+```
+
+<Ojo>
+  - **Es Conway en la interfaz:** la estructura sigue a los equipos.
+  - **Microservicios no exigen micro-frontends:** muchos sistemas tienen servicios y una sola interfaz.
+</Ojo>
+
+<Resumen>
+  - Partes **independientes** de una interfaz.
+  - Equipos **de punta a punta**.
+  - Problema **organizativo**.
+  - **Cam Jackson**, 2019.
+</Resumen>

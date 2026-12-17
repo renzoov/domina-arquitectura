@@ -1,0 +1,69 @@
+---
+minutos: 4
+resumen: "Errores comunes: meter reglas del negocio en el BFF, compartir un BFF entre interfaces muy distintas hasta que se vuelve genérico, o crear uno por dispositivo sin necesidad. No hace falta un BFF si hay una sola interfaz y la API de los servicios ya le sirve."
+preguntas:
+  - pregunta: "¿Qué error es común?"
+    opciones:
+      - texto: "Poner reglas del negocio en el BFF."
+        bien: true
+      - texto: "Usar Hono."
+      - texto: "Tener tipos."
+    explica: "Lógica duplicada."
+  - pregunta: "¿Cuándo no hace falta?"
+    opciones:
+      - texto: "Con una sola interfaz a la que la API ya le sirve."
+        bien: true
+      - texto: "Con muchas interfaces."
+      - texto: "Nunca hace falta pensar."
+    explica: "Costo sin beneficio."
+  - pregunta: "¿Qué pasa si un BFF sirve a interfaces muy distintas?"
+    opciones:
+      - texto: "Se vuelve genérico y pierde su razón de ser."
+        bien: true
+      - texto: "Nada."
+      - texto: "Mejora."
+    explica: "Un BFF por experiencia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El BFF de la app calcula descuentos, valida horarios del restaurante y decide si un pedido se puede cancelar. Ahora esas reglas están en el BFF y en Pedidos, y no coinciden.
+
+## La idea
+
+Encuentra lo que **no** debería estar en el BFF:
+
+<Pizarra
+  titulo="¿Va en el BFF?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas cosas no debería estar en el BFF?', bien: '¡Bien! Decidir si un pedido se puede cancelar es una regla del negocio: va en Pedidos.', mal: 'Esto es composición o formato: sí puede ir en el BFF.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Formatear', lineas: ['US$ 18.50'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: '¿Se puede cancelar?', lineas: ['según estado', 'y minutos'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Juntar', lineas: ['pedido + entrega'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```ts title="La regla, donde corresponde"
+// ✗ en el BFF
+const puedeCancelar = pedido.estado === 'confirmado' && minutosDesde(pedido.creadoEn) < 5;
+// ✓ Pedidos la expone en su respuesta
+const { puedeCancelar } = await pedidos.obtener(id);
+```
+
+<Ojo>
+  - **El tema cierra aquí:** con esto tienes las herramientas para ordenar el frontend del sistema.
+  - **Vuelve a Pruebas y evolución** para vigilar estas fronteras con funciones de aptitud.
+</Ojo>
+
+<Resumen>
+  - Sin **reglas del negocio**.
+  - Un BFF **por experiencia**.
+  - No hace falta con **una sola interfaz** bien servida.
+  - Las reglas, en los **servicios**.
+</Resumen>

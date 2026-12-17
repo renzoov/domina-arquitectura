@@ -1,0 +1,76 @@
+---
+minutos: 5
+resumen: "Cada slice expone una API pública (un index.ts) con lo que los demás pueden usar, y todo lo demás es interno. Así un slice puede reorganizarse por dentro sin romper a nadie. Es la misma regla que la API pública de los módulos en el monolito modular."
+autoria: feature-sliced-design
+preguntas:
+  - pregunta: "¿Qué es la API pública de un slice?"
+    opciones:
+      - texto: "Su index.ts con lo que otros pueden usar."
+        bien: true
+      - texto: "Todos sus archivos."
+      - texto: "Un endpoint HTTP."
+    explica: "Puerta de entrada."
+  - pregunta: "¿Se puede importar features/carrito/model/reglas.ts desde fuera?"
+    opciones:
+      - texto: "No: solo por el index.ts."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo en pruebas."
+    explica: "Interno."
+  - pregunta: "¿Qué permite?"
+    opciones:
+      - texto: "Reorganizar el slice por dentro sin romper a otros."
+        bien: true
+      - texto: "Nada."
+      - texto: "Desplegar por separado."
+    explica: "Encapsulación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Una página importa `features/agregar-al-carrito/model/calcularCantidad.ts` directamente. Al renombrar ese archivo, se rompen tres páginas.
+
+## La idea
+
+Sigue un import por la puerta correcta:
+
+<Recorrido
+  titulo="Usar un slice desde fuera"
+  cajas={[
+    { id: 'p', nombre: 'pages/menu', color: 'naranja', sub: 'consumidor' },
+    { id: 'i', nombre: 'index.ts', color: 'amarillo', sub: 'API pública' },
+    { id: 'n', nombre: 'interno', color: 'lima', sub: 'ui, model' },
+  ]}
+  pasos={[
+    { en: 'p', marca: 'import', texto: 'La página importa de <code>@/features/agregar-al-carrito</code>.' },
+    { en: 'i', marca: 'exporta', texto: 'El <code>index.ts</code> exporta <code>BotonAgregar</code> y nada más.' },
+    { en: 'n', marca: 'libre', texto: 'Dentro, el slice puede mover y renombrar archivos.' },
+    { en: 'p', texto: 'La página no se entera: su import sigue igual.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="features/agregar-al-carrito/index.ts"
+export { BotonAgregar } from './ui/BotonAgregar';
+```
+
+```ts title="pages/menu/ui/PaginaMenu.tsx"
+import { BotonAgregar } from '@/features/agregar-al-carrito';                 // ✓
+// import { calcularCantidad } from '@/features/agregar-al-carrito/model/x';  // ✗ interno
+```
+
+<Ojo>
+  - **Exporta lo mínimo:** cada export es una promesa.
+  - **Evita los «barrel» enormes** en shared que reexportan todo: frenan el empaquetado y crean ciclos.
+</Ojo>
+
+<Resumen>
+  - Un **index.ts** por slice.
+  - Lo demás es **interno**.
+  - Libertad para **reorganizar**.
+  - Como el **monolito modular**.
+</Resumen>

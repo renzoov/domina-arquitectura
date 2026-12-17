@@ -1,0 +1,61 @@
+---
+minutos: 5
+resumen: "Con enlaces en dos sentidos, un cambio puede disparar otro, y ese otro más: cuesta saber quién cambió qué. El flujo en un solo sentido hace que el estado solo cambie por un camino (acción → estado → vista), y la vista nunca lo modifique directamente."
+preguntas:
+  - pregunta: "¿Qué problema tiene el enlace en dos sentidos a gran escala?"
+    opciones:
+      - texto: "Cambios en cascada difíciles de seguir."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Es lento de escribir."
+    explica: "Quién cambió qué."
+  - pregunta: "¿Cuál es el camino en un solo sentido?"
+    opciones:
+      - texto: "Acción → estado → vista."
+        bien: true
+      - texto: "Vista → base de datos."
+      - texto: "Estado → acción → base."
+    explica: "Siempre igual."
+  - pregunta: "¿Puede la vista modificar el estado directamente?"
+    opciones:
+      - texto: "No: envía una acción."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo los viernes."
+    explica: "Un solo camino."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
+
+## El problema
+
+Cambiar la dirección de entrega actualiza la zona, que recalcula el costo de envío, que cambia el total, que activa una promoción, que vuelve a cambiar el total. Un error en el total y nadie sabe por dónde empezó.
+
+## La idea
+
+El ciclo en **un solo sentido**. Pulsa **▶ Tocar «Agregar»**:
+
+<PatronesFrontend vista="flux" solo={true} titulo="Datos en un solo sentido" />
+
+## En el código
+
+```ts title="Un solo camino para cambiar el estado"
+// ✗ la vista cambia el estado donde quiere
+carrito.lineas.push(linea); carrito.total += precio;
+
+// ✓ la vista describe lo que pasó; un único lugar decide el estado nuevo
+despachar({ tipo: 'carrito/agregar', plato });
+```
+
+<Ojo>
+  - **Más ceremonia** a cambio de **previsibilidad**: no compensa en pantallas simples.
+  - **Facebook** lo presentó como respuesta a los problemas de las actualizaciones en cascada.
+</Ojo>
+
+<Resumen>
+  - Dos sentidos: **cascadas**.
+  - Un sentido: **acción → estado → vista**.
+  - La vista **no** modifica el estado.
+  - **Previsible**.
+</Resumen>

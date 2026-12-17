@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "En MVP la vista es pasiva: reenvía cada evento al Presentador, que habla con el modelo y le dice a la vista exactamente qué mostrar. Como la vista es una interfaz delgada, el presentador se prueba sin interfaz real. Mike Potel lo describió en 1996 en Taligent."
+autoria: potel-mvp
+preguntas:
+  - pregunta: "¿Qué hace la vista en MVP?"
+    opciones:
+      - texto: "Muestra y reenvía eventos; no decide nada."
+        bien: true
+      - texto: "Toda la lógica."
+      - texto: "Guarda los datos."
+    explica: "Vista pasiva."
+  - pregunta: "¿Qué ventaja da para las pruebas?"
+    opciones:
+      - texto: "El presentador se prueba con una vista falsa."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Las pruebas son más lentas."
+    explica: "Interfaz delgada."
+  - pregunta: "¿Quién lo describió en 1996?"
+    opciones:
+      - texto: "Mike Potel, de Taligent."
+        bien: true
+      - texto: "Trygve Reenskaug."
+      - texto: "Kent Beck."
+    explica: "CommonPoint."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
+
+## El problema
+
+Probar la lógica del carrito exige montar la pantalla entera en un navegador simulado. Las pruebas tardan y fallan por detalles de diseño.
+
+## La idea
+
+La línea de MVP. Pulsa **▶ Tocar «Agregar»**:
+
+<PatronesFrontend vista="mvp" solo={true} titulo="MVP" />
+
+Mike Potel lo describió en 1996 como el modelo de programación de Taligent para C++ y Java.
+
+## En el código
+
+```ts title="El presentador no conoce el DOM"
+interface VistaCarrito { mostrarTotal(texto: string): void; mostrarError(texto: string): void; }
+
+class PresentadorCarrito {
+  constructor(private vista: VistaCarrito, private carrito: Carrito) {}
+  alAgregar(p: Plato) {
+    if (!p.disponible) return this.vista.mostrarError('Ese plato se agotó');
+    this.carrito.agregar(p);
+    this.vista.mostrarTotal(`US$ ${(this.carrito.total() / 100).toFixed(2)}`);
+  }
+}
+
+// prueba: una vista falsa
+const vista = { mostrarTotal: vi.fn(), mostrarError: vi.fn() };
+new PresentadorCarrito(vista, new Carrito()).alAgregar(pizza);
+expect(vista.mostrarTotal).toHaveBeenCalledWith('US$ 12.50');
+```
+
+<Ojo>
+  - **Es el humble object** del tema de Clean aplicado a la pantalla.
+  - **Mucho código de ida y vuelta:** cada cambio visual pasa por el presentador.
+</Ojo>
+
+<Resumen>
+  - Vista **pasiva**.
+  - El **presentador** decide qué mostrar.
+  - Fácil de **probar**.
+  - **Potel**, 1996.
+</Resumen>

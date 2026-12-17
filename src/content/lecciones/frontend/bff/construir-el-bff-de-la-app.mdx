@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "El BFF de la app del cliente con Hono: una ruta por pantalla, llamadas en paralelo a los servicios con tiempo de espera, degradación si uno falla, y tipos compartidos con el frontend para que el contrato no se desincronice."
+preguntas:
+  - pregunta: "¿Cuántas llamadas hace la app por pantalla con el BFF?"
+    opciones:
+      - texto: "Una."
+        bien: true
+      - texto: "Una por servicio."
+      - texto: "Ninguna."
+    explica: "El BFF compone."
+  - pregunta: "¿Qué hace el BFF si Reparto falla?"
+    opciones:
+      - texto: "Responde con lo que tiene y marca el dato faltante."
+        bien: true
+      - texto: "Devuelve error 500 siempre."
+      - texto: "Se cuelga."
+    explica: "Degradación."
+  - pregunta: "¿Cómo se evita que el contrato se desincronice?"
+    opciones:
+      - texto: "Compartiendo los tipos entre BFF y app."
+        bien: true
+      - texto: "Con comentarios."
+      - texto: "No se puede."
+    explica: "Tipos compartidos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Con el diseño claro, toca escribir el BFF de la app del cliente.
+
+## La idea
+
+Sigue la ruta de la pantalla de seguimiento:
+
+<Recorrido
+  titulo="GET /pantallas/seguimiento/:id"
+  cajas={[
+    { id: 'r', nombre: 'Ruta', color: 'lima', sub: 'Hono' },
+    { id: 'p', nombre: 'Pedidos', color: 'azul', sub: 'estado, total' },
+    { id: 'd', nombre: 'Reparto', color: 'naranja', sub: 'repartidor, eta' },
+  ]}
+  pasos={[
+    { en: 'r', marca: 'auth', texto: 'Llega con el token que puso el gateway.' },
+    { en: 'p', marca: '∥', texto: 'Pide el pedido a Pedidos…' },
+    { en: 'd', marca: '∥', texto: '…y en paralelo la entrega a Reparto, con 800 ms de tiempo de espera.' },
+    { en: 'r', texto: 'Arma la respuesta. Si Reparto no respondió, <code>etaMin</code> va como <code>null</code> y la app muestra «calculando…».' },
+  ]}
+/>
+
+## En el código
+
+```ts title="bff-app/src/pantallas/seguimiento.ts"
+import type { PantallaSeguimiento } from '@pedidos/contratos-app';   // tipos compartidos con la app
+
+app.get('/pantallas/seguimiento/:id', async (c) => {
+  const id = c.req.param('id');
+  const [pedido, entrega] = await Promise.allSettled([
+    pedidos.obtener(id, { timeoutMs: 800 }),
+    reparto.entregaDe(id, { timeoutMs: 800 }),
+  ]);
+  if (pedido.status === 'rejected') return c.json({ error: 'pedido no disponible' }, 503);
+  const e = entrega.status === 'fulfilled' ? entrega.value : null;
+  const r: PantallaSeguimiento = {
+    estado: pedido.value.estado,
+    etaMin: e?.etaMin ?? null,
+    repartidor: e?.nombre ?? null,
+    totalTexto: `US$ ${(pedido.value.totalCentavos / 100).toFixed(2)}`,
+  };
+  return c.json(r);
+});
+```
+
+<Ojo>
+  - **Sin reglas del negocio:** formatear el total sí; calcularlo, no.
+  - **Pruebas de contrato** entre el BFF y los servicios, como en Microservicios.
+</Ojo>
+
+<Resumen>
+  - **Una ruta** por pantalla.
+  - Llamadas **en paralelo** con tiempo de espera.
+  - **Degradar** si algo falla.
+  - **Tipos compartidos**.
+</Resumen>

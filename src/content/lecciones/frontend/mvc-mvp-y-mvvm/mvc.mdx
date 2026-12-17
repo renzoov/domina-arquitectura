@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "MVC separa el Modelo (datos y reglas), la Vista (lo que se dibuja) y el Controlador (lo que traduce las acciones del usuario). La vista observa al modelo y se redibuja cuando este cambia. Trygve Reenskaug lo definió en 1979 en Xerox PARC."
+autoria: reenskaug-mvc
+preguntas:
+  - pregunta: "¿Quién definió MVC?"
+    opciones:
+      - texto: "Trygve Reenskaug, en 1979."
+        bien: true
+      - texto: "Dan Abramov."
+      - texto: "John Gossman."
+    explica: "Xerox PARC."
+  - pregunta: "¿Qué hace el controlador?"
+    opciones:
+      - texto: "Traduce las acciones del usuario en cambios del modelo."
+        bien: true
+      - texto: "Dibuja la pantalla."
+      - texto: "Guarda en la base."
+    explica: "Entrada."
+  - pregunta: "¿Cómo se entera la vista de un cambio?"
+    opciones:
+      - texto: "Observa al modelo, que avisa cuando cambia."
+        bien: true
+      - texto: "Pregunta cada segundo."
+      - texto: "No se entera."
+    explica: "Observador."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
+
+## El problema
+
+El componente del carrito calcula totales, valida promociones, llama a la API y pinta la lista. Para cambiar el diseño hay que leer las reglas de precios.
+
+## La idea
+
+El triángulo de MVC. Pulsa **▶ Tocar «Agregar»**:
+
+<PatronesFrontend vista="mvc" solo={true} titulo="MVC" />
+
+Trygve Reenskaug lo definió en dos notas técnicas de 1979, en Xerox PARC. El término «MVC» se usó después para muchas variantes, sobre todo en frameworks web del lado del servidor.
+
+## En el código
+
+```ts title="MVC en pocas líneas"
+class Carrito {                                   // Modelo
+  private lineas: Linea[] = []; private oyentes: (() => void)[] = [];
+  agregar(p: Plato) { this.lineas.push({ plato: p, cantidad: 1 }); this.oyentes.forEach((f) => f()); }
+  total() { return this.lineas.reduce((t, l) => t + l.plato.precioCentavos * l.cantidad, 0); }
+  observar(f: () => void) { this.oyentes.push(f); }
+}
+class VistaCarrito {                              // Vista
+  constructor(private carrito: Carrito, private el: HTMLElement) { carrito.observar(() => this.dibujar()); }
+  dibujar() { this.el.textContent = `US$ ${(this.carrito.total() / 100).toFixed(2)}`; }
+}
+class ControladorCarrito {                        // Controlador
+  constructor(private carrito: Carrito) {}
+  alAgregar(p: Plato) { this.carrito.agregar(p); }
+}
+```
+
+<Ojo>
+  - **«MVC» en Rails o Express** no es exactamente el de 1979: allí el controlador responde peticiones HTTP.
+  - **El modelo no conoce la vista:** solo avisa a quien lo observe.
+</Ojo>
+
+<Resumen>
+  - **Modelo**, **Vista**, **Controlador**.
+  - La vista **observa** al modelo.
+  - El controlador traduce la **entrada**.
+  - **Reenskaug**, 1979.
+</Resumen>

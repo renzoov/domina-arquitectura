@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "En MVVM la vista se enlaza (data binding) a las propiedades y comandos de un VistaModelo. Cuando una propiedad cambia, el enlace actualiza la vista sin código manual. John Gossman lo presentó en 2005 para WPF; Vue y Angular usan ideas parecidas."
+autoria: gossman-mvvm
+preguntas:
+  - pregunta: "¿Qué conecta la vista con el VistaModelo?"
+    opciones:
+      - texto: "El enlace de datos (data binding)."
+        bien: true
+      - texto: "Llamadas manuales a cada elemento."
+      - texto: "La base de datos."
+    explica: "Binding."
+  - pregunta: "¿Qué contiene el VistaModelo?"
+    opciones:
+      - texto: "El estado y los comandos de la pantalla, listos para enlazar."
+        bien: true
+      - texto: "El HTML."
+      - texto: "Solo estilos."
+    explica: "Modelo de la vista."
+  - pregunta: "¿Quién lo presentó en 2005?"
+    opciones:
+      - texto: "John Gossman, en Microsoft."
+        bien: true
+      - texto: "Mike Potel."
+      - texto: "Dan Abramov."
+    explica: "WPF."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
+
+## El problema
+
+En MVP hay que escribir `vista.mostrarTotal()`, `vista.mostrarError()`, `vista.habilitarBoton()`… Cada dato visible necesita su método.
+
+## La idea
+
+El enlace de MVVM. Pulsa **▶ Tocar «Agregar»**:
+
+<PatronesFrontend vista="mvvm" solo={true} titulo="MVVM" />
+
+John Gossman lo presentó en 2005 en su blog de Microsoft, para las aplicaciones WPF.
+
+## En el código
+
+```vue title="Vue: la vista se enlaza al estado"
+<script setup lang="ts">
+const carrito = useCarrito();                                // modelo
+const total = computed(() => formatear(carrito.total()));    // propiedad del «VistaModelo»
+const agregar = (p: Plato) => carrito.agregar(p);            // comando
+</script>
+
+<template>
+  <button @click="agregar(pizza)">Agregar</button>
+  <p>Total: {{ total }}</p>   <!-- se actualiza solo -->
+</template>
+```
+
+<Ojo>
+  - **El enlace en dos sentidos** (formularios) es cómodo, pero hace más difícil seguir quién cambió qué.
+  - **El VistaModelo no conoce la vista:** se prueba sin interfaz.
+</Ojo>
+
+<Resumen>
+  - La vista se **enlaza**.
+  - El **VistaModelo** expone estado y comandos.
+  - Sin código manual de **actualización**.
+  - **Gossman**, 2005.
+</Resumen>

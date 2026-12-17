@@ -1,0 +1,72 @@
+---
+minutos: 5
+resumen: "Un BFF (Backend for Frontend) es un backend dedicado a una interfaz: la app del cliente tiene el suyo, el panel del restaurante otro. Cada BFF compone servicios y da forma a los datos como esa interfaz los necesita, y lo mantiene el equipo de esa interfaz."
+autoria: newman-bff
+preguntas:
+  - pregunta: "¿Qué es un BFF?"
+    opciones:
+      - texto: "Un backend dedicado a una interfaz concreta."
+        bien: true
+      - texto: "Una base de datos."
+      - texto: "Un framework."
+    explica: "Backend for Frontend."
+  - pregunta: "¿Quién lo mantiene?"
+    opciones:
+      - texto: "El equipo de esa interfaz."
+        bien: true
+      - texto: "Un equipo central."
+      - texto: "Nadie."
+    explica: "Autonomía."
+  - pregunta: "¿Quién describió el patrón en 2015?"
+    opciones:
+      - texto: "Sam Newman."
+        bien: true
+      - texto: "Cam Jackson."
+      - texto: "Dan Abramov."
+    explica: "Nombrado por Phil Calçado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La pantalla de seguimiento hace cuatro peticiones a cuatro servicios, recibe objetos enormes y usa tres campos de cada uno. En el móvil tarda en cargar.
+
+## La idea
+
+Un backend por interfaz:
+
+<Pizarra
+  titulo="Un BFF por interfaz"
+  alto={300}
+  pista="Toca cada BFF."
+  cajas={[
+    { id: 'a', x: 40, y: 20, w: 220, h: 50, nombre: 'app del cliente', color: 'gris' },
+    { id: 'b', x: 540, y: 20, w: 220, h: 50, nombre: 'panel', color: 'gris' },
+    { id: 'ba', x: 40, y: 110, w: 220, h: 70, nombre: 'BFF app', sub: 'una llamada por pantalla', color: 'lima', info: 'Respuestas pequeñas y a medida.' },
+    { id: 'bb', x: 540, y: 110, w: 220, h: 70, nombre: 'BFF panel', sub: 'tablas y filtros', color: 'azul', info: 'Paginación y exportaciones.' },
+    { id: 's', x: 40, y: 220, w: 720, h: 60, nombre: 'servicios: Pedidos · Pagos · Reparto · Menú', color: 'amarillo' },
+  ]}
+  flechas={[{ de: 'a', a: 'ba' }, { de: 'b', a: 'bb' }, { de: 'ba', a: 's' }, { de: 'bb', a: 's' }]}
+/>
+
+Sam Newman describió el patrón en 2015 a partir de casos en REA y SoundCloud; cuenta que Phil Calçado le dio el nombre.
+
+## En el código
+
+```ts title="bff-app: la respuesta exacta para la pantalla"
+type PantallaSeguimiento = { estado: string; etaMin: number | null; repartidor: string | null; totalTexto: string };
+```
+
+<Ojo>
+  - **Ya apareció en Microservicios;** aquí se construye desde el lado del frontend.
+  - **Un BFF por experiencia,** no por dispositivo: si web y móvil muestran lo mismo, pueden compartirlo.
+</Ojo>
+
+<Resumen>
+  - Un backend **por interfaz**.
+  - **Compone** y **da forma**.
+  - Lo mantiene el equipo de la **interfaz**.
+  - **Sam Newman**, 2015.
+</Resumen>

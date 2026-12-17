@@ -1,0 +1,66 @@
+---
+minutos: 5
+resumen: "Una interfaz tiene problemas propios: estado que cambia con cada clic, varias partes de la pantalla que muestran el mismo dato, eventos asíncronos y datos que llegan del servidor. Por eso tiene patrones propios, que ordenan quién guarda el estado, quién lo cambia y quién lo dibuja."
+preguntas:
+  - pregunta: "¿Qué problema es propio de una interfaz?"
+    opciones:
+      - texto: "Varias partes de la pantalla que muestran y cambian el mismo dato."
+        bien: true
+      - texto: "Guardar en la base de datos."
+      - texto: "Enviar correos."
+    explica: "Estado compartido en pantalla."
+  - pregunta: "¿Qué ordenan los patrones de interfaz?"
+    opciones:
+      - texto: "Quién guarda el estado, quién lo cambia y quién lo dibuja."
+        bien: true
+      - texto: "El orden de los archivos CSS."
+      - texto: "Los nombres de las variables."
+    explica: "Responsabilidades."
+  - pregunta: "¿Sirve lo aprendido en el backend?"
+    opciones:
+      - texto: "Sí: separar responsabilidades y controlar dependencias sigue valiendo."
+        bien: true
+      - texto: "No, nada."
+      - texto: "Solo los nombres."
+    explica: "Mismos principios."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
+
+## El problema
+
+La app del cliente muestra el total del carrito en tres sitios: la cabecera, el panel lateral y el botón de pagar. Al agregar una pizza, uno de los tres se queda con el total viejo.
+
+## La idea
+
+Este es el dibujo del tema: el mismo clic, ordenado de cuatro formas. Cambia de vista y pulsa **▶ Tocar «Agregar»**:
+
+<PatronesFrontend />
+
+### Lo que cada patrón responde
+
+- **¿Dónde vive el estado?** (el carrito)
+- **¿Quién lo cambia?** (ante el clic)
+- **¿Cómo se entera la pantalla?** (para redibujarse)
+
+## En el código
+
+```tsx title="El problema en pequeño: tres copias del total"
+const [totalCabecera, setTotalCabecera] = useState(0);
+const [totalPanel, setTotalPanel] = useState(0);
+const [totalBoton, setTotalBoton] = useState(0);
+// ...y alguien se olvida de actualizar una
+```
+
+<Ojo>
+  - **Este tema es opcional:** profundiza en el frontend del sistema de pedidos.
+  - **Los principios no cambian:** cohesión, dependencias que apuntan a lo estable, fronteras.
+</Ojo>
+
+<Resumen>
+  - La interfaz tiene **problemas propios**.
+  - **Estado** compartido y eventos.
+  - Los patrones ordenan **quién hace qué**.
+  - Los **principios** siguen valiendo.
+</Resumen>

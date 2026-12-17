@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "El API Gateway es la puerta única y genérica: autentica, limita y enruta, sin saber de pantallas. El BFF es específico de una interfaz: compone y da forma a los datos. Suelen convivir: el gateway delante, un BFF por interfaz detrás."
+preguntas:
+  - pregunta: "¿Qué hace el API Gateway?"
+    opciones:
+      - texto: "Autentica, limita y enruta, de forma genérica."
+        bien: true
+      - texto: "Da forma a cada pantalla."
+      - texto: "Guarda los datos."
+    explica: "Transversal."
+  - pregunta: "¿Qué hace el BFF?"
+    opciones:
+      - texto: "Compone y da forma a los datos para una interfaz."
+        bien: true
+      - texto: "Solo enruta."
+      - texto: "Nada."
+    explica: "Específico."
+  - pregunta: "¿Se excluyen?"
+    opciones:
+      - texto: "No: suelen convivir, gateway delante y BFF detrás."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo en la nube."
+    explica: "Capas distintas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+«¿Para qué un BFF si ya tenemos API Gateway?». Y al revés: alguien quiere meter la composición de pantallas dentro del gateway.
+
+## La idea
+
+Sigue una petición por los dos:
+
+<Recorrido
+  titulo="Una petición de la app"
+  cajas={[
+    { id: 'a', nombre: 'App', color: 'gris', sub: 'pantalla' },
+    { id: 'g', nombre: 'Gateway', color: 'amarillo', sub: 'genérico' },
+    { id: 'b', nombre: 'BFF app', color: 'lima', sub: 'específico' },
+    { id: 's', nombre: 'Servicios', color: 'azul', sub: 'dominio' },
+  ]}
+  pasos={[
+    { en: 'a', marca: 'GET', texto: 'La app pide <code>/app/pantallas/seguimiento/p-42</code>.' },
+    { en: 'g', marca: 'auth', texto: 'El gateway valida la sesión, aplica límites y enruta al BFF de la app.' },
+    { en: 'b', marca: 'compone', texto: 'El BFF llama a Pedidos y Reparto en paralelo y arma la respuesta.' },
+    { en: 'a', texto: 'La app recibe exactamente lo que dibuja.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Qué va en cada uno"
+Gateway: TLS, autenticación, límites, enrutamiento, registros  (sin conocer pantallas)
+BFF:     composición, forma de la respuesta, formato de textos  (sin reglas del negocio)
+Servicios: reglas del negocio y datos
+```
+
+<Ojo>
+  - **Gateway con composición** se vuelve un cuello de botella compartido por todos los equipos.
+  - **BFF con reglas del negocio** duplica lógica que debería estar en los servicios.
+</Ojo>
+
+<Resumen>
+  - **Gateway:** genérico y transversal.
+  - **BFF:** específico de una interfaz.
+  - **Conviven**.
+  - Sin reglas del negocio en **ninguno**.
+</Resumen>

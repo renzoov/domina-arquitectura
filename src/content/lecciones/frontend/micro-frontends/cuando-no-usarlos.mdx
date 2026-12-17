@@ -1,0 +1,70 @@
+---
+minutos: 4
+resumen: "No uses micro-frontends con un solo equipo, con una interfaz pequeña o cuando la consistencia visual y el rendimiento de carga son críticos y no hay una plataforma que los cuide. Un monolito de frontend bien ordenado (con Feature-Sliced Design) resuelve la mayoría de los casos."
+preguntas:
+  - pregunta: "¿Cuándo no conviene?"
+    opciones:
+      - texto: "Con un solo equipo o una interfaz pequeña."
+        bien: true
+      - texto: "Con muchos equipos."
+      - texto: "Nunca hay que evitarlos."
+    explica: "Costo sin beneficio."
+  - pregunta: "¿Qué alternativa suele bastar?"
+    opciones:
+      - texto: "Un frontend único bien ordenado, por ejemplo con FSD."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Reescribir en jQuery."
+    explica: "Monolito modular del frontend."
+  - pregunta: "¿Qué costos traen?"
+    opciones:
+      - texto: "Más descargas, consistencia visual difícil y operación de varios despliegues."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Menos código."
+    explica: "Igual que en el backend."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un equipo de tres personas divide su app en cinco micro-frontends. La primera carga baja de velocidad y cada botón tiene un tono distinto.
+
+## La idea
+
+Toca cada caso:
+
+<Pizarra
+  titulo="¿Micro-frontends?"
+  alto={290}
+  pista="Toca cada caso."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 240, h: 110, nombre: '1 equipo', sub: 'no: FSD basta', color: 'gris', info: 'Sin problema organizativo, solo costos.' },
+    { id: 'b', x: 280, y: 30, w: 240, h: 110, nombre: '4 equipos, 1 panel', sub: 'sí, con plataforma', color: 'ok', info: 'Independencia que vale su costo.' },
+    { id: 'c', x: 540, y: 30, w: 240, h: 110, nombre: 'App móvil web', sub: 'cuidado: carga', color: 'mal', info: 'Cada parte suma descargas en redes lentas.' },
+    { id: 'd', x: 150, y: 170, w: 240, h: 110, nombre: 'Sin design system', sub: 'primero eso', color: 'gris', info: 'La consistencia se pierde rápido.' },
+    { id: 'e', x: 410, y: 170, w: 240, h: 110, nombre: 'Migrar de a poco', sub: 'sí, temporal', color: 'ok', info: 'Strangler Fig en la interfaz: convivir mientras se reemplaza.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Antes de dividir la interfaz"
+- [ ] ¿Hay varios equipos que se bloquean en esta interfaz?
+- [ ] ¿Hay un design system compartido?
+- [ ] ¿Quién operará el contenedor y los despliegues?
+```
+
+<Ojo>
+  - **Mismas lecciones que microservicios:** independencia a cambio de operación.
+  - **Migrar un frontend viejo** es un buen uso temporal.
+</Ojo>
+
+<Resumen>
+  - No con **un equipo** ni interfaces **pequeñas**.
+  - Cuidado con la **carga** y la **consistencia**.
+  - **FSD** basta casi siempre.
+  - Útil para **migrar**.
+</Resumen>

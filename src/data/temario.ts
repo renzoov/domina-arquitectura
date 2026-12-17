@@ -48,7 +48,7 @@ const EXTRA: Record<string, { corto: string; barrio: number; disponible?: boolea
   escalabilidad: { corto: 'Escalabilidad', barrio: 3, disponible: true },
   microservicios: { corto: 'Microservicios', barrio: 3, disponible: true },
   'pruebas-y-evolucion': { corto: 'Pruebas', barrio: 4, disponible: true },
-  frontend: { corto: 'Frontend', barrio: 4, version: 'opcional' },
+  frontend: { corto: 'Frontend', barrio: 4, version: 'opcional', disponible: true },
 };
 
 export const TEMAS: Tema[] = datos.temas.map((t) => {

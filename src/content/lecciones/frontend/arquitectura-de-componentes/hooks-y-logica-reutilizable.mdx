@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Los hooks de React (desde la versión 16.8, en 2019) permiten sacar lógica con estado a funciones reutilizables: useCarrito, useMenu, useSeguimiento. El componente queda para dibujar y el hook se prueba por separado. Es el lugar natural para la lógica de la interfaz."
+preguntas:
+  - pregunta: "¿Desde qué versión existen los hooks?"
+    opciones:
+      - texto: "React 16.8, en 2019."
+        bien: true
+      - texto: "React 1.0."
+      - texto: "React 19."
+    explica: "Febrero de 2019."
+  - pregunta: "¿Qué va en un hook propio?"
+    opciones:
+      - texto: "Lógica con estado reutilizable de la interfaz."
+        bien: true
+      - texto: "Solo estilos."
+      - texto: "HTML."
+    explica: "useCarrito."
+  - pregunta: "¿Deben los hooks contener reglas del negocio complejas?"
+    opciones:
+      - texto: "Mejor que llamen a funciones puras del dominio."
+        bien: true
+      - texto: "Sí, todas."
+      - texto: "No pueden llamar funciones."
+    explica: "Dominio aparte."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La lógica del seguimiento en vivo (abrir la conexión, reconectar, ordenar eventos) está copiada en tres pantallas con diferencias sutiles.
+
+## La idea
+
+Sigue cómo un hook ordena la lógica:
+
+<Recorrido
+  titulo="useSeguimiento"
+  cajas={[
+    { id: 'c', nombre: 'Componente', color: 'azul', sub: 'dibuja' },
+    { id: 'h', nombre: 'Hook', color: 'lima', sub: 'estado y efectos' },
+    { id: 'd', nombre: 'Dominio', color: 'amarillo', sub: 'funciones puras' },
+  ]}
+  pasos={[
+    { en: 'c', marca: 'usa', texto: 'La pantalla llama a <code>useSeguimiento(pedidoId)</code>.' },
+    { en: 'h', marca: 'SSE', texto: 'El hook abre la conexión, reconecta y guarda el estado.' },
+    { en: 'd', marca: 'puro', texto: 'Para calcular la hora estimada, llama a una función pura del dominio.' },
+    { en: 'c', texto: 'La pantalla recibe <code>{ estado, etaMin }</code> y dibuja.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="features/seguimiento/model/useSeguimiento.ts"
+export function useSeguimiento(pedidoId: string) {
+  const [estado, setEstado] = useState<EstadoPedido>('confirmado');
+  useEffect(() => {
+    const es = new EventSource(`/api/pedidos/${pedidoId}/eventos`);
+    es.onmessage = (m) => setEstado(JSON.parse(m.data).estado);
+    return () => es.close();
+  }, [pedidoId]);
+  return { estado, etaMin: etaPara(estado) };   // etaPara: función pura, probada aparte
+}
+```
+
+<Ojo>
+  - **Prueba el hook** con `renderHook` de Testing Library.
+  - **Las reglas del negocio** (precios, promociones) en funciones puras, no en hooks.
+</Ojo>
+
+<Resumen>
+  - Hooks para **lógica con estado**.
+  - El componente **dibuja**.
+  - El **dominio**, en funciones puras.
+  - React **16.8**, 2019.
+</Resumen>

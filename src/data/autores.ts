@@ -542,6 +542,49 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'En <em>Working Effectively with Legacy Code</em> (Prentice Hall, 2004) llama código heredado al código sin pruebas, y propone técnicas para ponerlo bajo prueba antes de cambiarlo',
     fuente: { titulo: 'O’Reilly', url: 'https://www.oreilly.com/library/view/-/0131177052/' },
   },
+  // Fuentes revisadas el 2026-12-16 (Frontend)
+  'reenskaug-mvc': {
+    anio: '1979',
+    verbo: 'Creado por',
+    quien: 'Trygve Reenskaug',
+    nota: 'Lo definió en dos notas técnicas de 1979 (<em>Thing-Model-View-Editor</em> en mayo y <em>Models–Views–Controllers</em> en diciembre), escritas como investigador visitante en Xerox PARC',
+    fuente: { titulo: 'The original MVC reports (Universidad de Oslo)', url: 'https://www.duo.uio.no/handle/10852/9621' },
+  },
+  'potel-mvp': {
+    anio: '1996',
+    verbo: 'Descrito por',
+    quien: 'Mike Potel',
+    nota: 'En <em>MVP: Model-View-Presenter. The Taligent Programming Model for C++ and Java</em>; el modelo venía del entorno CommonPoint de Taligent',
+    fuente: { titulo: 'Portafolio de Mike Potel', url: 'https://www.wildcrest.com/Potel/Portfolio/Portfolio.htm' },
+  },
+  'gossman-mvvm': {
+    anio: '2005',
+    verbo: 'Presentado por',
+    quien: 'John Gossman',
+    nota: 'En <em>Introduction to Model/View/ViewModel pattern for building WPF apps</em>, en su blog de Microsoft; el equipo de Expression Blend ya lo usaba',
+    fuente: { titulo: 'Archivo de blogs de Microsoft', url: 'https://learn.microsoft.com/en-us/archive/blogs/johngossman/introduction-to-modelviewviewmodel-pattern-for-building-wpf-apps' },
+  },
+  'facebook-flux': {
+    anio: '2014',
+    verbo: 'Presentado por',
+    quien: 'Facebook (Jing Chen y Bill Fisher)',
+    nota: 'Jing Chen lo presentó en F8 2014; Bill Fisher y Jing Chen lo describieron en el blog de React como una arquitectura de flujo de datos en un solo sentido',
+    fuente: { titulo: 'Blog de React, mayo de 2014', url: 'https://legacy.reactjs.org/blog/2014/05/06/flux.html' },
+  },
+  'abramov-redux': {
+    anio: '2015',
+    verbo: 'Creado por',
+    quien: 'Dan Abramov y Andrew Clark',
+    nota: 'Abramov empezó Redux a mediados de 2015 para mostrar la depuración con viaje en el tiempo; Clark, autor de Flummox, colaboró en la API. Toma ideas de Flux y de Elm',
+    fuente: { titulo: 'A (Brief) History of Redux', url: 'https://redux.js.org/understanding/history-and-design/history-of-redux' },
+  },
+  'abramov-contenedores': {
+    anio: '2015',
+    verbo: 'Difundido por',
+    quien: 'Dan Abramov',
+    nota: 'En <em>Presentational and Container Components</em>; el propio artículo dice que el patrón circulaba con otros nombres y, en 2019, agregó que con los hooks ya no lo recomienda como regla',
+    fuente: { titulo: 'Medium', url: 'https://medium.com/@dan_abramov/7ca2f9a7c7d0' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

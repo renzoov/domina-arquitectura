@@ -1,0 +1,76 @@
+---
+minutos: 5
+resumen: "Componer es armar componentes grandes juntando pequeños, pasando contenido por children o por props con nombre (slots) en lugar de agregar banderas. Una tarjeta que recibe su pie como children sirve para mil casos; una con diez props booleanas, para ninguno bien."
+preguntas:
+  - pregunta: "¿Qué es componer?"
+    opciones:
+      - texto: "Armar componentes juntando otros, pasando contenido."
+        bien: true
+      - texto: "Copiar componentes."
+      - texto: "Heredar clases."
+    explica: "children y slots."
+  - pregunta: "¿Qué señal indica que falta composición?"
+    opciones:
+      - texto: "Muchas props booleanas para cada variante."
+        bien: true
+      - texto: "Usar children."
+      - texto: "Componentes pequeños."
+    explica: "mostrarX, ocultarY…"
+  - pregunta: "¿Qué ventaja tiene?"
+    opciones:
+      - texto: "Un componente sirve para muchos casos sin crecer."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Más props."
+    explica: "Abierto a extensión."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+`<TarjetaPlato>` tiene props `mostrarDescuento`, `mostrarBotonAgregar`, `modoCompacto`, `mostrarCalorias`, `esFavorito`… Cada pantalla nueva agrega otra.
+
+## La idea
+
+Compara banderas y composición:
+
+<Pizarra
+  titulo="Banderas o composición"
+  alto={290}
+  vistas={[
+    { id: 'b', nombre: 'Banderas', texto: 'Cada variante es una prop más; el componente sabe de todas las pantallas.' },
+    { id: 'c', nombre: 'Composición', texto: 'La tarjeta da la estructura; cada pantalla pone su contenido.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 160, y: 50, w: 480, h: 180, forma: 'nota', nombre: 'TarjetaPlato', lineas: ['mostrarDescuento, modoCompacto,', 'mostrarCalorias, esFavorito…'], color: 'mal', vistas: ['b'] },
+    { id: 'g', x: 160, y: 40, w: 480, h: 200, forma: 'grupo', nombre: 'Tarjeta', color: 'lima', vistas: ['c'] },
+    { id: 'x', x: 190, y: 100, w: 200, h: 100, nombre: 'children', sub: 'contenido', color: 'azul', vistas: ['c'] },
+    { id: 'y', x: 410, y: 100, w: 200, h: 100, nombre: 'pie', sub: 'slot', color: 'amarillo', vistas: ['c'] },
+  ]}
+/>
+
+## En el código
+
+```tsx title="Composición con children y slots"
+function Tarjeta({ children, pie }: { children: ReactNode; pie?: ReactNode }) {
+  return <article className="tarjeta"><div>{children}</div>{pie && <footer>{pie}</footer>}</article>;
+}
+
+<Tarjeta pie={<BotonAgregar plato={p} />}>
+  <NombrePlato plato={p} /><Precio centavos={p.precioCentavos} />
+</Tarjeta>
+```
+
+<Ojo>
+  - **Es el principio abierto/cerrado** en la interfaz: extender sin modificar.
+  - **No abuses:** demasiados slots también confunden.
+</Ojo>
+
+<Resumen>
+  - Componer con **children** y **slots**.
+  - Menos **banderas**.
+  - Un componente, **muchos usos**.
+  - Abierto a **extensión**.
+</Resumen>

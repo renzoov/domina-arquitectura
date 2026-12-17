@@ -1,0 +1,68 @@
+---
+minutos: 5
+resumen: "Las mismas fronteras del backend valen en la interfaz: una funcionalidad expone una API pública (un index.ts) y oculta sus piezas internas; los componentes genéricos no importan los de negocio; y una regla de lint impide los atajos. Feature-Sliced Design formaliza estas reglas."
+preguntas:
+  - pregunta: "¿Qué expone una funcionalidad?"
+    opciones:
+      - texto: "Una API pública, normalmente un index.ts."
+        bien: true
+      - texto: "Todos sus archivos."
+      - texto: "Nada."
+    explica: "Igual que un módulo."
+  - pregunta: "¿Puede un componente genérico importar uno de negocio?"
+    opciones:
+      - texto: "No: lo genérico no conoce lo específico."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo si es pequeño."
+    explica: "Dirección de dependencias."
+  - pregunta: "¿Qué impide los atajos?"
+    opciones:
+      - texto: "Una regla de lint sobre los imports."
+        bien: true
+      - texto: "La buena voluntad."
+      - texto: "Nada."
+    explica: "Funciones de aptitud."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El botón genérico importa `useCarrito` para mostrar un contador. Ahora el design system depende del carrito y no se puede usar en el panel del restaurante.
+
+## La idea
+
+Encuentra el import que **rompe** una frontera:
+
+<Pizarra
+  titulo="¿Qué import está mal?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos imports cruza mal una frontera?', bien: '¡Bien! Lo genérico (shared) no puede conocer una funcionalidad concreta.', mal: 'Este import respeta las fronteras.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'pages → features', lineas: ['la página usa', 'agregar-al-carrito'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'shared → features', lineas: ['Boton importa', 'useCarrito'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'features → shared', lineas: ['usa Boton'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```ts title="features/agregar-al-carrito/index.ts: la API pública"
+export { BotonAgregar } from './ui/BotonAgregar';
+export { useAgregarAlCarrito } from './model/useAgregarAlCarrito';
+// lo demás (ui/Contador.tsx, model/reglas.ts) es interno
+```
+
+<Ojo>
+  - **Las funciones de aptitud** del tema anterior funcionan igual en el frontend.
+  - **La siguiente sección** convierte estas reglas en una metodología completa.
+</Ojo>
+
+<Resumen>
+  - **API pública** por funcionalidad.
+  - Lo genérico **no conoce** lo específico.
+  - Reglas de **lint**.
+  - Sigue **Feature-Sliced Design**.
+</Resumen>

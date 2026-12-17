@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "El menú y los pedidos son estado del servidor: viven allí, pueden cambiar sin que la app lo sepa y necesitan caché, reintentos y revalidación. El carrito sin enviar o un modal abierto son estado del cliente. Mezclarlos en un store global obliga a reinventar la caché."
+preguntas:
+  - pregunta: "¿El menú del restaurante es estado del…?"
+    opciones:
+      - texto: "Servidor: vive allí y puede cambiar sin avisar."
+        bien: true
+      - texto: "Cliente."
+      - texto: "Navegador."
+    explica: "Copia en caché."
+  - pregunta: "¿Qué necesita el estado del servidor?"
+    opciones:
+      - texto: "Caché, reintentos y revalidación."
+        bien: true
+      - texto: "Nada."
+      - texto: "Un reductor."
+    explica: "Datos remotos."
+  - pregunta: "¿Qué herramientas lo manejan bien?"
+    opciones:
+      - texto: "TanStack Query, SWR o RTK Query."
+        bien: true
+      - texto: "Solo useState."
+      - texto: "CSS."
+    explica: "Librerías de datos remotos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El store de Redux tiene `menu`, `menuCargando`, `menuError`, `menuActualizadoEn`… y lo mismo para pedidos, restaurantes y zonas. La mitad del código es caché casera.
+
+## La idea
+
+Encuentra el estado que es **del cliente**:
+
+<Pizarra
+  titulo="¿Del servidor o del cliente?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos es estado del cliente?', bien: '¡Bien! Si el modal está abierto solo lo sabe esta pantalla.', mal: 'Este dato vive en el servidor; la app solo tiene una copia.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Menú', lineas: ['platos y precios'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Mis pedidos', lineas: ['y su estado'], color: 'gris', correcta: false },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Modal abierto', lineas: ['elegir tamaño'], color: 'gris', correcta: true },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Zonas', lineas: ['de reparto'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```tsx title="Estado del servidor con TanStack Query"
+const { data: menu, isPending, error } = useQuery({
+  queryKey: ['menu', restauranteId],
+  queryFn: () => api.menu(restauranteId),
+  staleTime: 60_000,          // un minuto sin volver a pedir
+});
+```
+
+<Ojo>
+  - **El carrito** es un caso intermedio: del cliente hasta que se envía el pedido.
+  - **Al separar,** el store global suele quedarse casi vacío.
+</Ojo>
+
+<Resumen>
+  - Del **servidor**: copia con caché.
+  - Del **cliente**: solo lo sabe la app.
+  - Librerías de **datos remotos** para el primero.
+  - El store global **adelgaza**.
+</Resumen>
