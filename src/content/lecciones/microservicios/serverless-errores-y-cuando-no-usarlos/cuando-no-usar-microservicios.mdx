@@ -1,0 +1,75 @@
+---
+minutos: 4
+resumen: "No uses microservicios con un equipo pequeño, un dominio aún incierto, sin automatización de despliegues ni observabilidad, o cuando el problema real es de rendimiento y se resuelve escalando un monolito. Úsalos cuando la independencia de equipos y despliegues valga su costo."
+preguntas:
+  - pregunta: "¿Cuándo no conviene?"
+    opciones:
+      - texto: "Con un equipo pequeño y un dominio incierto."
+        bien: true
+      - texto: "Con muchos equipos."
+      - texto: "Nunca hay que evitarlos."
+    explica: "Costo sin beneficio."
+  - pregunta: "¿Qué requisitos hacen falta?"
+    opciones:
+      - texto: "Despliegues automatizados y observabilidad."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Un logo nuevo."
+    explica: "Operación madura."
+  - pregunta: "¿Qué tema sigue?"
+    opciones:
+      - texto: "Pruebas y evolución."
+        bien: true
+      - texto: "Frontend."
+      - texto: "Ninguno."
+    explica: "Tema 13."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Hagamos microservicios» como objetivo, no como medio. El sistema resultante es más lento de cambiar que el monolito que reemplazó.
+
+## La idea
+
+Toca cada caso:
+
+<Pizarra
+  titulo="¿Microservicios?"
+  alto={290}
+  pista="Toca cada caso."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 240, h: 110, nombre: 'Equipo de 4', sub: 'monolito modular', color: 'gris', info: 'La prima no se recupera.' },
+    { id: 'b', x: 280, y: 30, w: 240, h: 110, nombre: '6 equipos bloqueados', sub: 'sí, con motivo', color: 'ok', info: 'Independencia que vale su costo.' },
+    { id: 'c', x: 540, y: 30, w: 240, h: 110, nombre: 'Lento al mediodía', sub: 'escalar primero', color: 'gris', info: 'Tema 11: réplicas, caché, colas.' },
+    { id: 'd', x: 20, y: 170, w: 240, h: 110, nombre: 'Dominio nuevo', sub: 'todavía no', color: 'gris', info: 'Las fronteras aún cambian.' },
+    { id: 'e', x: 280, y: 170, w: 240, h: 110, nombre: 'Sin CI/CD', sub: 'primero automatizar', color: 'mal', info: 'Sin esto, cada servicio es un despliegue manual.' },
+    { id: 'f', x: 540, y: 170, w: 240, h: 110, nombre: 'Pagos con PCI', sub: 'separar esa parte', color: 'ok', info: 'Aislamiento por seguridad.' },
+  ]}
+/>
+
+### El siguiente tema
+
+El tema 13, **Pruebas y evolución**, trata cómo mantener cualquier arquitectura sana con el tiempo: funciones de aptitud, herramientas de dependencias y cómo cambiar sin romper.
+
+## En el código
+
+```md title="Antes de extraer el siguiente servicio"
+- [ ] ¿Qué problema concreto resuelve? (equipo, ritmo, carga, seguridad)
+- [ ] ¿Lo resolvería algo más barato?
+- [ ] ¿Quién lo operará?
+```
+
+<Ojo>
+  - **Un monolito modular bien hecho** es una arquitectura completa, no un paso intermedio obligatorio.
+  - **La decisión es por parte,** no para todo el sistema.
+</Ojo>
+
+<Resumen>
+  - No con equipos **pequeños** ni dominios **inciertos**.
+  - No sin **automatización** ni **observabilidad**.
+  - Sí cuando la **independencia** vale su costo.
+  - Sigue **Pruebas y evolución**.
+</Resumen>

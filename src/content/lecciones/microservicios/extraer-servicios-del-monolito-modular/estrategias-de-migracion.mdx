@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "Extraer servicios se hace de a uno y en pasos reversibles: elegir el candidato, aislar su código detrás de una interfaz, separar sus datos, desviar el tráfico poco a poco y poder volver atrás en cada paso. Nunca una reescritura de todo a la vez."
+preguntas:
+  - pregunta: "¿Cómo se extraen servicios?"
+    opciones:
+      - texto: "De a uno, en pasos pequeños y reversibles."
+        bien: true
+      - texto: "Todos a la vez."
+      - texto: "Reescribiendo todo."
+    explica: "Incremental."
+  - pregunta: "¿Qué debe permitir cada paso?"
+    opciones:
+      - texto: "Volver atrás si algo sale mal."
+        bien: true
+      - texto: "Nada."
+      - texto: "Borrar el monolito."
+    explica: "Reversibilidad."
+  - pregunta: "¿Qué se separa primero, el código o los datos?"
+    opciones:
+      - texto: "Normalmente el código detrás de una interfaz, y después los datos."
+        bien: true
+      - texto: "Siempre los datos."
+      - texto: "Ninguno."
+    explica: "Lo más reversible primero."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+El plan original era «reescribir todo en microservicios en seis meses». A los ocho, ni el sistema viejo ni el nuevo funcionan del todo.
+
+## La idea
+
+Avanza los pasos: **de a uno**:
+
+<MapaDeServicios vista="extraer" />
+
+### Los pasos de cada extracción
+
+1. **Elegir** el candidato (sección 3).
+2. **Aislar** su código detrás de una interfaz.
+3. **Desplegar** el servicio nuevo y desviar parte del tráfico.
+4. **Separar los datos.**
+5. **Retirar** el código viejo.
+
+## En el código
+
+```md title="Plan de extracción de Notificaciones"
+1. Interfaz Notificador en el monolito (ya existe por el módulo).
+2. Servicio nuevo consume los mismos eventos, en modo sombra (no envía).
+3. Comparar resultados una semana.
+4. Activar envío en el servicio; apagar en el monolito (bandera).
+5. Borrar el módulo del monolito.
+```
+
+<Ojo>
+  - **Una bandera por paso** permite volver atrás en segundos.
+  - **Termina una extracción** antes de empezar otra.
+</Ojo>
+
+<Resumen>
+  - **De a uno**.
+  - Pasos **reversibles**.
+  - Código primero, **datos** después.
+  - **Banderas** para volver atrás.
+</Resumen>

@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "El circuit breaker deja de llamar a una dependencia que falla mucho y falla al instante durante un rato. El bulkhead (mamparo) separa los recursos por dependencia: un pool de conexiones para Reparto y otro para Pagos, para que uno lento no agote los del otro."
+autoria: fowler-circuit-breaker
+preguntas:
+  - pregunta: "¿Qué hace un bulkhead?"
+    opciones:
+      - texto: "Separa los recursos por dependencia para que un fallo no los agote todos."
+        bien: true
+      - texto: "Abre el circuito."
+      - texto: "Reintenta."
+    explica: "Como los compartimentos de un barco."
+  - pregunta: "¿Qué hace un circuit breaker abierto?"
+    opciones:
+      - texto: "Falla al instante sin llamar."
+        bien: true
+      - texto: "Llama más."
+      - texto: "Espera para siempre."
+    explica: "Visto en Escalabilidad."
+  - pregunta: "¿Se combinan?"
+    opciones:
+      - texto: "Sí: mamparo para aislar y circuito para dejar de insistir."
+        bien: true
+      - texto: "No."
+      - texto: "Solo en Java."
+    explica: "Complementarios."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pedidos usa un único pool de 50 conexiones HTTP para todo. Reparto lento las ocupa todas y Pagos, que funciona perfectamente, ya no recibe llamadas.
+
+## La idea
+
+Compartimentos separados, como en un barco:
+
+<Pizarra
+  titulo="Mamparos y circuitos"
+  alto={290}
+  vistas={[
+    { id: 'u', nombre: 'Un pool', texto: 'Reparto lento ocupa las 50 conexiones; Pagos se queda sin ninguna.' },
+    { id: 'b', nombre: 'Mamparos', texto: '20 para Reparto, 20 para Pagos, 10 para Menú: Reparto lento solo agota las suyas.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 160, y: 60, w: 480, h: 170, nombre: 'pool único (50)', sub: '50 esperando a Reparto', color: 'mal', vistas: ['u'] },
+    { id: 'r', x: 20, y: 60, w: 240, h: 170, nombre: 'Reparto (20)', sub: '20 esperando · circuito abierto', color: 'mal', vistas: ['b'] },
+    { id: 'p', x: 280, y: 60, w: 240, h: 170, nombre: 'Pagos (20)', sub: 'funciona', color: 'ok', vistas: ['b'] },
+    { id: 'm', x: 540, y: 60, w: 240, h: 170, nombre: 'Menú (10)', sub: 'funciona', color: 'ok', vistas: ['b'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="Un mamparo y un circuito por dependencia"
+const deps = {
+  reparto: { pool: new Bottleneck({ maxConcurrent: 20 }), circuito: new CircuitBreaker(llamarReparto, { timeout: 800, resetTimeout: 20_000 }) },
+  pagos:   { pool: new Bottleneck({ maxConcurrent: 20 }), circuito: new CircuitBreaker(llamarPagos, { timeout: 2_000, resetTimeout: 30_000 }) },
+};
+export const aReparto = (...a: unknown[]) => deps.reparto.pool.schedule(() => deps.reparto.circuito.fire(...a));
+```
+
+<Ojo>
+  - **Un *service mesh*** puede aplicar estas políticas fuera del código; tiene su propio costo de operación.
+  - **Nygard** describe estos patrones en *Release It!*, según cita Fowler.
+</Ojo>
+
+<Resumen>
+  - **Bulkhead:** recursos separados.
+  - **Circuit breaker:** dejar de insistir.
+  - **Uno por dependencia**.
+  - Se **combinan**.
+</Resumen>

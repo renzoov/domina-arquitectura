@@ -1,0 +1,171 @@
+---
+// El dibujo con el que se reconocen los microservicios: clientes arriba, una puerta de entrada (API Gateway),
+// una fila de servicios cada uno con su propia base, y un broker abajo que los comunica por eventos.
+// Vistas: «Servicios» (el mapa), «Falla Pagos» (qué sigue funcionando y qué no cuando un servicio cae) y
+// «Extraer» (el monolito modular que suelta servicios paso a paso, con Strangler Fig).
+type Vista = 'servicios' | 'falla' | 'extraer';
+interface Props { vista?: Vista; paso?: number; titulo?: string; soloMapa?: boolean }
+const { vista = 'servicios', paso = 0, titulo = 'El sistema de pedidos en microservicios', soloMapa = false } = Astro.props;
+const uid = 'ms' + Math.random().toString(36).slice(2, 7);
+const SERV = [
+  { id: 'pedidos', n: 'Pedidos', c: 'var(--azul)', f: 'afectado', fs: 'pago pendiente', info: '<strong>Pedidos:</strong> crea pedidos y coordina la saga. Tiene su propia base.' },
+  { id: 'menu', n: 'Menú', c: 'var(--lima)', f: 'ok', fs: 'sigue', info: '<strong>Menú:</strong> platos, precios y disponibilidad. Muy leído, poco escrito.' },
+  { id: 'cocina', n: 'Cocina', c: 'var(--amarillo)', f: 'ok', fs: 'espera eventos', info: '<strong>Cocina:</strong> comandas y pantalla del restaurante.' },
+  { id: 'reparto', n: 'Reparto', c: 'var(--naranja)', f: 'ok', fs: 'sigue', info: '<strong>Reparto:</strong> asigna repartidores y sigue la entrega.' },
+  { id: 'pagos', n: 'Pagos', c: 'var(--rosa)', f: 'caido', fs: 'caído', info: '<strong>Pagos:</strong> cobros, reembolsos y la pasarela externa.' },
+  { id: 'notif', n: 'Notificaciones', c: 'var(--azul)', f: 'ok', fs: 'sigue', info: '<strong>Notificaciones:</strong> correos y avisos. Solo consume eventos.' },
+];
+const X = (i: number) => 40 + i * 122;
+const PASOS = [
+  'Paso 0: todo vive en el <strong>monolito modular</strong>, con una base y un esquema por módulo.',
+  'Paso 1: sale <strong>Notificaciones</strong>, el más fácil: solo consume eventos.',
+  'Paso 2: sale <strong>Pagos</strong>, con su base propia. El gateway desvía <code>/pagos</code> hacia él.',
+  'Paso 3: sale <strong>Reparto</strong>, que necesita escalar aparte por el seguimiento en vivo.',
+];
+const VISTAS: { id: Vista; n: string; t: string }[] = [
+  { id: 'servicios', n: 'Servicios', t: 'Cada servicio se despliega solo y tiene <strong>su propia base</strong>. Las llamadas entran por el gateway; los eventos viajan por el broker.' },
+  { id: 'falla', n: 'Falla Pagos', t: 'Pagos se cae. Menú, Cocina y Reparto <strong>siguen</strong>; los pedidos nuevos quedan en «pago pendiente» hasta que vuelva.' },
+  { id: 'extraer', n: 'Extraer', t: PASOS[paso] },
+];
+const v0 = VISTAS.find((v) => v.id === vista)!;
+---
+
+<figure class="diagrama mapams" data-vista={vista} data-paso={paso}>
+  {!soloMapa && (
+    <div class="vistas" role="group" aria-label="Vistas">
+      {VISTAS.map((v) => <button type="button" data-v={v.id} aria-pressed={v.id === vista ? 'true' : 'false'}>{v.n}</button>)}
+    </div>
+  )}
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <svg viewBox="0 0 800 400" style="min-width:660px" role="img" aria-labelledby={`${uid}-t`}>
+      <defs><marker id={`${uid}-g`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--texto-2)" /></marker></defs>
+
+      {['app del cliente', 'app del repartidor', 'panel del restaurante'].map((n, i) => (
+        <g>
+          <rect class="cliente" x={60 + i * 250} y="10" width="180" height="38" rx="19" />
+          <text class="cli-t" x={150 + i * 250} y="34" text-anchor="middle">{n}</text>
+          <line class="f" x1={150 + i * 250} y1="50" x2={150 + i * 250} y2="76" marker-end={`url(#${uid}-g)`} />
+        </g>
+      ))}
+
+      <g class="pieza" style="--k:var(--amarillo)" data-info="<strong>API Gateway:</strong> la única puerta de entrada. Autentica, limita peticiones y enruta cada ruta al servicio que corresponde." tabindex="0" role="button" aria-label="API Gateway">
+        <rect class="caja" x="40" y="80" width="720" height="40" rx="8" />
+        <text class="n" x="400" y="106" text-anchor="middle">API Gateway</text>
+      </g>
+
+      <!-- monolito (vista extraer) -->
+      <g class="v v-extraer">
+        <rect class="mono" x="34" y="146" width="740" height="92" rx="12" />
+        <text class="mono-t" x="46" y="140">monolito modular</text>
+        <path class="cil mono-db" d="M40 268 a360 9 0 0 0 720 0 v40 a360 9 0 0 1 -720 0 z" />
+        <text class="s mono-db-t" x="400" y="296" text-anchor="middle">base del monolito (un esquema por módulo)</text>
+      </g>
+
+      {SERV.map((s, i) => (
+        <g class="srv" data-i={i} data-f={s.f}>
+          <line class="f arriba" x1={X(i) + 55} y1="122" x2={X(i) + 55} y2="152" marker-end={`url(#${uid}-g)`} />
+          <g class="pieza" style={`--k:${s.c}`} data-info={s.info} tabindex="0" role="button" aria-label={s.n}>
+            <rect class="caja srv-c" x={X(i)} y="156" width="110" height="74" rx="8" />
+            <text class="n chico" x={X(i) + 55} y="186" text-anchor="middle">{s.n === 'Notificaciones' ? 'Notific.' : s.n}</text>
+            <text class="s v v-servicios v-extraer" x={X(i) + 55} y="208" text-anchor="middle">servicio</text>
+            <text class={`s v v-falla est-${s.f}`} x={X(i) + 55} y="208" text-anchor="middle">{s.f === 'caido' ? '✕ caído' : s.fs}</text>
+          </g>
+          <line class="f db-l" x1={X(i) + 55} y1="232" x2={X(i) + 55} y2="262" />
+          <g class="db">
+            <path class="cil" style={`--k:${s.c}`} d={`M${X(i) + 10} 268 a45 7 0 0 0 90 0 v34 a45 7 0 0 1 -90 0 z`} />
+            <path class="cil-t" style={`--k:${s.c}`} d={`M${X(i) + 10} 268 a45 7 0 0 1 90 0 a45 7 0 0 1 -90 0`} />
+            <text class="s" x={X(i) + 55} y="294" text-anchor="middle">su base</text>
+          </g>
+          <line class="f bus-l" x1={X(i) + 55} y1="312" x2={X(i) + 55} y2="340" stroke-dasharray="4 4" />
+        </g>
+      ))}
+
+      <g class="pieza" style="--k:var(--naranja)" data-info="<strong>Broker:</strong> los servicios publican y consumen eventos. Si un consumidor está caído, sus mensajes esperan en su cola." tabindex="0" role="button" aria-label="Broker">
+        <rect class="caja" x="40" y="344" width="720" height="40" rx="8" />
+        <text class="n" x="400" y="370" text-anchor="middle">broker de eventos</text>
+      </g>
+    </svg>
+  </div>
+  <div class="controles">
+    <button type="button" class="atras" aria-label="Paso anterior">‹</button>
+    <span class="cuenta" aria-live="polite">Paso {paso} de 3</span>
+    <button type="button" class="adelante" aria-label="Paso siguiente">›</button>
+  </div>
+  <figcaption class="info" aria-live="polite" set:html={v0.t} />
+  <script type="application/json" class="ms-datos" set:html={JSON.stringify({ vistas: Object.fromEntries(VISTAS.map((v) => [v.id, v.t])), pasos: PASOS })} />
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.mapams').forEach((fig) => {
+    const info = fig.querySelector<HTMLElement>('.info')!;
+    const { vistas, pasos } = JSON.parse(fig.querySelector('.ms-datos')!.textContent!);
+    let paso = Number(fig.dataset.paso);
+    const pintar = () => {
+      fig.dataset.paso = String(paso);
+      const extraer = fig.dataset.vista === 'extraer';
+      const fuera = 6 - paso;                                   // los últimos «paso» servicios ya salieron
+      fig.querySelectorAll<SVGGElement>('.srv').forEach((g) => g.classList.toggle('dentro', extraer && Number(g.dataset.i) < fuera));
+      const w = fuera * 122 - 6;
+      fig.querySelector('.mono')!.setAttribute('width', String(w + 6));
+      fig.querySelector('.mono-db')!.setAttribute('d', `M40 268 a${w / 2} 9 0 0 0 ${w} 0 v40 a${w / 2} 9 0 0 1 -${w} 0 z`);
+      fig.querySelector('.mono-db-t')!.setAttribute('x', String(40 + w / 2));
+      fig.querySelector('.cuenta')!.textContent = `Paso ${paso} de 3`;
+      if (extraer) info.innerHTML = pasos[paso];
+    };
+    fig.querySelector('.atras')!.addEventListener('click', () => { paso = Math.max(0, paso - 1); pintar(); });
+    fig.querySelector('.adelante')!.addEventListener('click', () => { paso = Math.min(3, paso + 1); pintar(); });
+    fig.querySelectorAll<HTMLButtonElement>('.vistas button').forEach((b) => b.addEventListener('click', () => {
+      fig.dataset.vista = b.dataset.v!;
+      fig.querySelectorAll('.vistas button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      info.innerHTML = vistas[b.dataset.v!];
+      pintar();
+    }));
+    fig.querySelectorAll<SVGGElement>('.pieza').forEach((g) => {
+      const elegir = () => { info.innerHTML = g.dataset.info!; };
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+    });
+    pintar();
+  });
+</script>
+
+<style>
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .v { display: none; }
+  .mapams[data-vista='servicios'] .v-servicios, .mapams[data-vista='falla'] .v-falla, .mapams[data-vista='extraer'] .v-extraer { display: inline; }
+  .mapams:not([data-vista='extraer']) .controles { visibility: hidden; }
+  .pieza { cursor: pointer; outline: none; transition: opacity .2s; }
+  .caja { fill: color-mix(in srgb, var(--k) 14%, var(--superficie)); stroke: var(--k); stroke-width: 2.2; }
+  .pieza:focus-visible .caja { stroke-width: 4; }
+  .n { font: 700 16px var(--fuente-titulo); fill: var(--k); }
+  .n.chico { font-size: 14px; }
+  .s { font-size: 11px; fill: var(--texto-2); }
+  .cliente { fill: var(--superficie); stroke: var(--texto-2); stroke-width: 1.5; }
+  .cli-t { font-size: 12px; fill: var(--texto-2); }
+  .cil { fill: color-mix(in srgb, var(--k) 15%, var(--fondo)); stroke: var(--k); stroke-width: 2; }
+  .cil-t { fill: none; stroke: var(--k); stroke-width: 2; }
+  .f { stroke: var(--texto-2); stroke-width: 1.6; }
+  .mono { fill: color-mix(in srgb, var(--azul) 8%, transparent); stroke: var(--azul); stroke-width: 2.5; stroke-dasharray: 7 5; transition: width .3s; }
+  .mono-t { font: 700 14px var(--fuente-titulo); fill: var(--azul); }
+  .mono-db { --k: var(--azul); }
+  /* falla */
+  .mapams[data-vista='falla'] .srv[data-f='caido'] .caja { stroke: var(--mal, #ff6b6b); stroke-dasharray: 6 4; fill: color-mix(in srgb, var(--mal, #ff6b6b) 10%, var(--superficie)); }
+  .mapams[data-vista='falla'] .srv[data-f='caido'] .n { fill: var(--mal, #ff6b6b); }
+  .mapams[data-vista='falla'] .srv[data-f='caido'] .db { opacity: .35; }
+  .est-afectado { fill: var(--amarillo) !important; font-weight: 700; }
+  .est-caido { fill: var(--mal, #ff6b6b) !important; font-weight: 700; }
+  .caido-x { font: 700 54px var(--fuente-titulo); fill: var(--mal, #ff6b6b); opacity: .35; pointer-events: none; }
+  /* extraer: los módulos que siguen dentro del monolito */
+  .srv.dentro .caja { stroke-dasharray: 4 4; fill: transparent; }
+  .srv.dentro .db, .srv.dentro .db-l, .srv.dentro .arriba { display: none; }
+  .mapams[data-vista='extraer'] .srv.dentro text.v-extraer { display: none; }
+  .mapams:not([data-vista='extraer']) .srv .db, .srv:not(.dentro) .db { display: inline; }
+  .controles { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .controles button { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--borde-fuerte); background: transparent; color: var(--texto); font-size: 1rem; cursor: pointer; }
+  .cuenta { font-size: .85rem; color: var(--texto-2); }
+  .info { margin-top: 8px; color: var(--texto-2); font-size: .94rem; min-height: 1.5em; }
+  .vistas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .vistas button { font: 700 .85rem var(--fuente-texto); color: var(--texto-2); background: transparent; border: 1.5px solid var(--borde-fuerte); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  .vistas button[aria-pressed='true'] { background: var(--azul); border-color: var(--azul); color: #0b0b0c; }
+</style>

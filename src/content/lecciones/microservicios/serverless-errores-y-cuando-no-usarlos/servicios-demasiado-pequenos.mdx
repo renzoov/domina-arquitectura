@@ -1,0 +1,76 @@
+---
+minutos: 4
+resumen: "Servicios demasiado pequeños multiplican las llamadas por la red, los pipelines y las alertas sin aportar independencia: siempre cambian juntos. La solución es juntarlos en un servicio con fronteras internas, como módulos."
+preguntas:
+  - pregunta: "¿Qué señal indica servicios demasiado pequeños?"
+    opciones:
+      - texto: "Siempre cambian y se despliegan juntos."
+        bien: true
+      - texto: "Tienen pocas líneas."
+      - texto: "Usan poca memoria."
+    explica: "Cambios en pareja."
+  - pregunta: "¿Qué se hace?"
+    opciones:
+      - texto: "Juntarlos en un servicio con módulos internos."
+        bien: true
+      - texto: "Dividirlos más."
+      - texto: "Nada."
+    explica: "Fusión."
+  - pregunta: "¿Qué se gana al juntarlos?"
+    opciones:
+      - texto: "Menos red, menos operación y transacciones locales."
+        bien: true
+      - texto: "Nada."
+      - texto: "Más latencia."
+    explica: "Simplicidad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Precios», «Descuentos» e «Impuestos» son tres servicios. Cada pedido los llama en cadena y cualquier cambio de precios toca los tres.
+
+## La idea
+
+Compara antes y después de juntarlos:
+
+<Pizarra
+  titulo="Juntar servicios"
+  alto={280}
+  vistas={[
+    { id: 'a', nombre: 'Tres servicios', texto: 'Tres llamadas en cadena, tres pipelines, siempre cambian juntos.' },
+    { id: 'd', nombre: 'Uno con módulos', texto: 'Un servicio Precios con tres módulos internos: una llamada, una transacción.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 20, y: 90, w: 220, h: 100, nombre: 'Precios', color: 'lima', vistas: ['a'] },
+    { id: 'd', x: 290, y: 90, w: 220, h: 100, nombre: 'Descuentos', color: 'lima', vistas: ['a'] },
+    { id: 'i', x: 560, y: 90, w: 220, h: 100, nombre: 'Impuestos', color: 'lima', vistas: ['a'] },
+    { id: 'g', x: 160, y: 40, w: 480, h: 200, forma: 'grupo', nombre: 'servicio Precios', color: 'lima', vistas: ['d'] },
+    { id: 'm1', x: 190, y: 110, w: 130, h: 70, nombre: 'precios', color: 'lima', vistas: ['d'] },
+    { id: 'm2', x: 335, y: 110, w: 130, h: 70, nombre: 'descuentos', color: 'lima', vistas: ['d'] },
+    { id: 'm3', x: 480, y: 110, w: 130, h: 70, nombre: 'impuestos', color: 'lima', vistas: ['d'] },
+  ]}
+  flechas={[{ de: 'p', a: 'd', vistas: ['a'] }, { de: 'd', a: 'i', vistas: ['a'] }]}
+/>
+
+## En el código
+
+```md title="docs/adr/0031-unir-servicios-de-precios.md (resumen)"
+Contexto: 3 servicios que cambian siempre juntos; p95 de 180 ms solo en llamadas entre ellos.
+Decisión: unirlos en «precios» con módulos internos y reglas de dependencia.
+Consecuencia: 1 pipeline, transacciones locales, p95 de 25 ms.
+```
+
+<Ojo>
+  - **Juntar no es fracasar:** es corregir una frontera con lo aprendido.
+  - **Conserva las fronteras internas** con las herramientas del monolito modular.
+</Ojo>
+
+<Resumen>
+  - Demasiado pequeños = **cambian juntos**.
+  - **Juntar** en un servicio.
+  - Fronteras **internas**.
+  - Menos **red** y **operación**.
+</Resumen>

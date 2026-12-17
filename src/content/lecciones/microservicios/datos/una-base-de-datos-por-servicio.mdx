@@ -1,0 +1,60 @@
+---
+minutos: 5
+resumen: "Cada servicio es dueño de su base: nadie más lee ni escribe sus tablas. Así puede cambiar su modelo sin romper a otros y desplegarse solo. Compartir una base entre servicios los vuelve a acoplar, aunque el código esté separado."
+preguntas:
+  - pregunta: "¿Puede Pedidos leer las tablas de Pagos directamente?"
+    opciones:
+      - texto: "No: debe usar la API o los eventos de Pagos."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo de noche."
+    explica: "Dueño de sus datos."
+  - pregunta: "¿Qué pasa si dos servicios comparten tablas?"
+    opciones:
+      - texto: "Un cambio de esquema en uno rompe al otro: vuelven a estar acoplados."
+        bien: true
+      - texto: "Nada."
+      - texto: "Van más rápido."
+    explica: "Acoplamiento por la base."
+  - pregunta: "¿Exige una base por servicio un servidor por servicio?"
+    opciones:
+      - texto: "No: puede ser otro esquema o base en el mismo servidor, con permisos separados."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Depende del color."
+    explica: "Separación lógica."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Pagos y Pedidos están separados en el código, pero los dos leen la tabla `pedidos`. Pagos agrega una columna, cambia un tipo, y Pedidos falla en producción.
+
+## La idea
+
+Cada servicio con **su** base. Mira el mapa:
+
+<MapaDeServicios soloMapa={true} titulo="Una base por servicio" />
+
+## En el código
+
+```sql title="Permisos: cada servicio solo ve lo suyo"
+create role servicio_pagos login;
+grant usage on schema pagos to servicio_pagos;
+grant select, insert, update on all tables in schema pagos to servicio_pagos;
+-- ningún grant sobre el esquema pedidos
+```
+
+<Ojo>
+  - **Ya lo preparaste** con un esquema por módulo en el monolito modular.
+  - **Una vista o tabla compartida «solo de lectura»** también acopla: el esquema se vuelve contrato.
+</Ojo>
+
+<Resumen>
+  - Cada servicio, **dueño** de su base.
+  - Nadie lee **tablas ajenas**.
+  - Separación **lógica** basta al principio.
+  - Compartir tablas **acopla**.
+</Resumen>

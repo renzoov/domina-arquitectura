@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "Se paga la red (latencia, fallos parciales), los datos distribuidos (sin transacciones comunes, consistencia eventual, consultas entre servicios) y la operación (despliegues, monitoreo, trazas, versiones de contratos). Las falacias de la computación distribuida se vuelven el día a día."
+preguntas:
+  - pregunta: "¿Qué introduce la red entre servicios?"
+    opciones:
+      - texto: "Latencia y fallos parciales."
+        bien: true
+      - texto: "Nada."
+      - texto: "Más velocidad."
+    explica: "Una llamada puede fallar."
+  - pregunta: "¿Qué se pierde al separar los datos?"
+    opciones:
+      - texto: "Las transacciones y las consultas que juntaban tablas de varios módulos."
+        bien: true
+      - texto: "Nada."
+      - texto: "Los índices."
+    explica: "Consistencia eventual."
+  - pregunta: "¿Qué falacias se vuelven cotidianas?"
+    opciones:
+      - texto: "Las de la computación distribuida: la red no es fiable, la latencia no es cero…"
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Las del CSS."
+    explica: "Peter Deutsch y otros."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Tras separar en servicios, crear un pedido pasa de 40 ms a 320 ms, un reporte que era un `join` necesita tres llamadas, y el equipo pasa los lunes investigando por qué falló algo el domingo.
+
+## La idea
+
+Mira qué pasa cuando un servicio falla:
+
+<MapaDeServicios vista="falla" />
+
+### La factura
+
+- **La red:** latencia, tiempos de espera, fallos parciales.
+- **Los datos:** sin transacciones comunes; sagas y consistencia eventual.
+- **La operación:** N pipelines, N despliegues, trazas distribuidas.
+
+## En el código
+
+```ts title="Antes: una llamada en memoria"
+const precio = menu.precioDe(platoId);                         // nanosegundos, nunca falla por la red
+```
+
+```ts title="Después: una llamada por la red"
+const r = await fetch(`${MENU_URL}/platos/${platoId}`, { signal: AbortSignal.timeout(500) });
+if (!r.ok) throw new MenuNoDisponible();                      // y ahora, ¿qué hace Pedidos?
+const { precioCentavos } = await r.json();
+```
+
+<Ojo>
+  - **Las falacias de la computación distribuida** (tema de fundamentos) dejan de ser teoría.
+  - **Cuenta el costo** antes de separar: es permanente.
+</Ojo>
+
+<Resumen>
+  - Se paga la **red**.
+  - Se pagan los **datos distribuidos**.
+  - Se paga la **operación**.
+  - El costo es **permanente**.
+</Resumen>

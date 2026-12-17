@@ -1,0 +1,64 @@
+---
+minutos: 5
+resumen: "Un API Gateway es la única puerta de entrada para los clientes: enruta cada petición al servicio que corresponde y concentra lo transversal (autenticación, límites de peticiones, registros). Evita que los clientes conozcan la estructura interna."
+preguntas:
+  - pregunta: "¿Qué es un API Gateway?"
+    opciones:
+      - texto: "La única puerta de entrada que enruta a los servicios."
+        bien: true
+      - texto: "Una base de datos."
+      - texto: "Un servicio de correo."
+    explica: "Punto de entrada."
+  - pregunta: "¿Qué concentra?"
+    opciones:
+      - texto: "Autenticación, límites de peticiones y registros."
+        bien: true
+      - texto: "Las reglas de negocio."
+      - texto: "Los datos."
+    explica: "Lo transversal."
+  - pregunta: "¿Qué no debe contener?"
+    opciones:
+      - texto: "Reglas de negocio de los servicios."
+        bien: true
+      - texto: "Rutas."
+      - texto: "Certificados."
+    explica: "Tubería tonta."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+La app del cliente conoce las direcciones de seis servicios. Cada vez que uno cambia, hay que publicar una versión nueva de la app.
+
+## La idea
+
+Toca el **API Gateway**:
+
+<MapaDeServicios soloMapa={true} titulo="La puerta de entrada" />
+
+El catálogo de microservices.io lo define como **la única puerta de entrada** para todos los clientes.
+
+## En el código
+
+```yaml title="gateway.yaml (esquema genérico)"
+rutas:
+  - { prefijo: /menu,     destino: http://monolito:3000 }
+  - { prefijo: /pedidos,  destino: http://monolito:3000 }
+  - { prefijo: /pagos,    destino: http://pagos:3000 }
+  - { prefijo: /reparto,  destino: http://reparto:3000 }
+transversal: [ autenticacion-jwt, limite-por-cliente, id-de-peticion, registros ]
+```
+
+<Ojo>
+  - **Sin reglas de negocio** en el gateway: si no, se vuelve el nuevo monolito.
+  - **Redundante:** es un punto único de falla si hay una sola copia.
+</Ojo>
+
+<Resumen>
+  - **Una puerta** de entrada.
+  - **Enruta** a los servicios.
+  - Concentra lo **transversal**.
+  - Sin **reglas de negocio**.
+</Resumen>

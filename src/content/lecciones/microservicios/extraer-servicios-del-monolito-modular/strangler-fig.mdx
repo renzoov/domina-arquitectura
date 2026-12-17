@@ -1,0 +1,61 @@
+---
+minutos: 5
+resumen: "Strangler Fig reemplaza un sistema poco a poco: una capa delante (el gateway) desvía cada ruta al servicio nuevo cuando está listo, y el sistema viejo se va quedando sin trabajo hasta que se puede retirar. Fowler tomó el nombre de las higueras estranguladoras."
+autoria: fowler-strangler
+preguntas:
+  - pregunta: "¿Qué hace la capa delante del sistema?"
+    opciones:
+      - texto: "Desvía cada ruta al sistema nuevo cuando está listo."
+        bien: true
+      - texto: "Nada."
+      - texto: "Borra el viejo."
+    explica: "Enrutar por partes."
+  - pregunta: "¿De dónde viene el nombre?"
+    opciones:
+      - texto: "De las higueras estranguladoras, que crecen sobre un árbol hasta reemplazarlo."
+        bien: true
+      - texto: "De un videojuego."
+      - texto: "De una base de datos."
+    explica: "Fowler en Queensland."
+  - pregunta: "¿Cuándo se retira el sistema viejo?"
+    opciones:
+      - texto: "Cuando ya no recibe tráfico."
+        bien: true
+      - texto: "El primer día."
+      - texto: "Nunca."
+    explica: "Se queda sin trabajo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+No puedes apagar el monolito un lunes y encender los servicios. Los clientes necesitan pedir todo el tiempo.
+
+## La idea
+
+El gateway desvía las rutas **de a una**. Avanza los pasos y mira qué sale del monolito:
+
+<MapaDeServicios vista="extraer" paso={2} titulo="El gateway desvía rutas al servicio nuevo" />
+
+Martin Fowler tomó el nombre de las **higueras estranguladoras**, que crecen sobre un árbol hasta reemplazarlo.
+
+## En el código
+
+```nginx title="El gateway desvía /pagos al servicio nuevo"
+location /pagos/ { proxy_pass http://servicio-pagos:3000; }   # nuevo
+location /       { proxy_pass http://monolito:3000; }         # todo lo demás
+```
+
+<Ojo>
+  - **Desvía por porcentaje** al principio (10 %, 50 %, 100 %) si el gateway lo permite.
+  - **El viejo debe seguir funcionando** hasta el último día.
+</Ojo>
+
+<Resumen>
+  - Una capa **delante** desvía rutas.
+  - El sistema viejo se queda **sin trabajo**.
+  - Se retira al final.
+  - **Fowler**, la higuera estranguladora.
+</Resumen>

@@ -1,0 +1,66 @@
+---
+minutos: 6
+resumen: "Con Docker Compose levantas en local el gateway, el monolito modular, los servicios Pagos, Reparto y Notificaciones, sus bases, RabbitMQ y un visor de trazas. Es el entorno para desarrollar y para las pruebas de extremo a extremo."
+preguntas:
+  - pregunta: "¿Para qué sirve el entorno con Docker Compose?"
+    opciones:
+      - texto: "Para desarrollar y probar el sistema completo en local."
+        bien: true
+      - texto: "Para producción."
+      - texto: "Para nada."
+    explica: "Entorno reproducible."
+  - pregunta: "¿Cuántas bases hay?"
+    opciones:
+      - texto: "Una por servicio, más la del monolito."
+        bien: true
+      - texto: "Una."
+      - texto: "Ninguna."
+    explica: "Datos separados también en local."
+  - pregunta: "¿Hace falta levantar todo para trabajar en un servicio?"
+    opciones:
+      - texto: "No: puedes levantar solo sus dependencias."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Nunca."
+    explica: "Perfiles."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Un desarrollador nuevo tarda dos días en tener el sistema funcionando en su máquina: cada servicio tiene instrucciones distintas.
+
+## La idea
+
+Un archivo, todo el sistema. Toca cada pieza del mapa:
+
+<MapaDeServicios soloMapa={true} titulo="El sistema completo en local" />
+
+## En el código
+
+```yaml title="docker-compose.yml (fragmento)"
+services:
+  gateway:   { image: nginx:1.27, ports: ["8080:80"], volumes: ["./infra/gateway.conf:/etc/nginx/conf.d/default.conf:ro"] }
+  monolito:  { build: ./monolito, environment: { DATABASE_URL: postgres://app:app@db-monolito/pedidos, RABBIT_URL: amqp://rabbit } }
+  pagos:     { build: ./servicios/pagos, environment: { DATABASE_URL: postgres://app:app@db-pagos/pagos, RABBIT_URL: amqp://rabbit } }
+  reparto:   { build: ./servicios/reparto, profiles: [completo] }
+  notificaciones: { build: ./servicios/notificaciones, profiles: [completo] }
+  db-monolito: { image: postgres:17 }
+  db-pagos:    { image: postgres:17 }
+  rabbit:      { image: rabbitmq:4-management, ports: ["15672:15672"] }
+  trazas:      { image: jaegertracing/all-in-one, ports: ["16686:16686"] }
+```
+
+<Ojo>
+  - **Perfiles:** `docker compose --profile completo up` para todo; sin perfil, lo mínimo.
+  - **Datos de ejemplo** con un script de semilla, igual para todos.
+</Ojo>
+
+<Resumen>
+  - **Todo el sistema** en un archivo.
+  - Una **base por servicio**.
+  - **Perfiles** para levantar solo lo necesario.
+  - **Semilla** de datos común.
+</Resumen>

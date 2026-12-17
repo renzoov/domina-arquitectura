@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "Se gana despliegue independiente (Pagos sale un martes sin esperar a nadie), autonomía de los equipos (cada uno decide dentro de su servicio) y escala selectiva (Reparto con diez copias, Menú con dos). También aislamiento de fallos, si se diseña bien."
+preguntas:
+  - pregunta: "¿Qué permite el despliegue independiente?"
+    opciones:
+      - texto: "Publicar un servicio sin coordinar con los demás equipos."
+        bien: true
+      - texto: "Desplegar todo junto."
+      - texto: "No desplegar."
+    explica: "Ritmos distintos."
+  - pregunta: "¿Qué es la escala selectiva?"
+    opciones:
+      - texto: "Dar más copias solo al servicio que lo necesita."
+        bien: true
+      - texto: "Escalar todo igual."
+      - texto: "No escalar."
+    explica: "Reparto con más instancias."
+  - pregunta: "¿El aislamiento de fallos viene gratis?"
+    opciones:
+      - texto: "No: hay que diseñarlo con tiempos de espera, colas y circuit breakers."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "No existe."
+    explica: "Sin diseño, los fallos se propagan."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Seis equipos trabajan en el mismo monolito. Cada despliegue necesita que los seis terminen, prueben y den el visto bueno. Se despliega una vez por semana, con miedo.
+
+## La idea
+
+Tres ganancias. Toca cada una:
+
+<Pizarra
+  titulo="Lo que se gana"
+  alto={290}
+  pista="Toca cada ganancia."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Despliegue', lineas: ['Pagos sale el martes', 'sin esperar a nadie'], color: 'lima', info: 'Cada equipo con su ritmo.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Autonomía', lineas: ['cada equipo', 'decide por dentro'], color: 'azul', info: 'Base, bibliotecas, estructura interna: decisión del equipo.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Escala selectiva', lineas: ['Reparto ×10', 'Menú ×2'], color: 'amarillo', info: 'Recursos donde hacen falta.' },
+  ]}
+/>
+
+## En el código
+
+```yaml title="Un pipeline por servicio"
+# .github/workflows/pagos.yml
+on: { push: { paths: ['servicios/pagos/**'] } }
+jobs:
+  desplegar:
+    steps: [ pruebas, construir-imagen, pruebas-de-contrato, desplegar-pagos ]
+```
+
+<Ojo>
+  - **Las ganancias son sobre todo organizativas:** con un solo equipo, casi desaparecen.
+  - **La escala selectiva** se puede lograr también con un monolito y colas de trabajo.
+</Ojo>
+
+<Resumen>
+  - **Despliegue** independiente.
+  - **Autonomía** de los equipos.
+  - **Escala** selectiva.
+  - Ganancias sobre todo **organizativas**.
+</Resumen>

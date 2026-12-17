@@ -1,0 +1,67 @@
+---
+minutos: 5
+resumen: "Un nanoservicio (una función por servicio) multiplica la red y la operación sin beneficio. Un mini monolito (un servicio con medio sistema) pierde la independencia. El tamaño correcto es el que un equipo puede entender y operar, y que cambia mayormente solo."
+preguntas:
+  - pregunta: "¿Qué es un nanoservicio?"
+    opciones:
+      - texto: "Un servicio tan pequeño que su costo de red y operación supera su valor."
+        bien: true
+      - texto: "Un servicio rápido."
+      - texto: "Un contenedor."
+    explica: "Demasiado fino."
+  - pregunta: "¿Qué señal indica que un servicio es demasiado pequeño?"
+    opciones:
+      - texto: "Casi todo cambio en él exige cambiar otro servicio a la vez."
+        bien: true
+      - texto: "Que tiene pocas líneas."
+      - texto: "Ninguna."
+    explica: "Cambios acoplados."
+  - pregunta: "¿Cuál es el tamaño correcto?"
+    opciones:
+      - texto: "El que un equipo entiende, opera y cambia mayormente solo."
+        bien: true
+      - texto: "100 líneas."
+      - texto: "10 000 líneas."
+    explica: "Criterio, no número."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un servicio «CalcularImpuesto», otro «CalcularDescuento», otro «CalcularTotal». Cada pedido hace tres llamadas en cadena para sumar números.
+
+## La idea
+
+Encuentra el tamaño razonable:
+
+<Pizarra
+  titulo="¿Qué tamaño tiene sentido?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos es un servicio de tamaño razonable?', bien: '¡Bien! Una capacidad completa del negocio, que cambia mayormente sola.', mal: 'Demasiado pequeño o demasiado grande.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'CalcularImpuesto', lineas: ['una función'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Pagos', lineas: ['cobros, reembolsos,', 'pasarela'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Operaciones', lineas: ['pedidos, cocina,', 'reparto, pagos'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```md title="Señales de tamaño"
+Demasiado pequeño: cambios siempre en pareja · llamadas en cadena para una operación simple
+Demasiado grande:  varios equipos dentro · partes con ritmos muy distintos
+```
+
+<Ojo>
+  - **Contar líneas** no sirve como criterio.
+  - **Empieza grande** y divide cuando haya razón: juntar es más caro que separar.
+</Ojo>
+
+<Resumen>
+  - Ni **nano** ni **mini monolito**.
+  - Lo que un **equipo** opera.
+  - Que cambie **mayormente solo**.
+  - Empieza **grande**.
+</Resumen>

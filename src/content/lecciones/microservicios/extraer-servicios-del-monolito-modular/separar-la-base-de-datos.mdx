@@ -1,0 +1,73 @@
+---
+minutos: 6
+resumen: "Separar los datos es el paso más delicado. Con un esquema por módulo ya está medio hecho: se copia el esquema a la base nueva, se sincroniza mientras conviven, se apunta el servicio a la base nueva y se cortan los permisos viejos. Las consultas que cruzaban esquemas deben haberse eliminado antes."
+preguntas:
+  - pregunta: "¿Qué ayuda mucho a separar la base?"
+    opciones:
+      - texto: "Tener ya un esquema por módulo sin joins entre esquemas."
+        bien: true
+      - texto: "Nada."
+      - texto: "Tener una sola tabla."
+    explica: "Monolito modular."
+  - pregunta: "¿Qué hay que eliminar antes?"
+    opciones:
+      - texto: "Las consultas que cruzan esquemas de varios módulos."
+        bien: true
+      - texto: "Los índices."
+      - texto: "Los usuarios."
+    explica: "Joins prohibidos."
+  - pregunta: "¿Cómo se evita perder datos al cortar?"
+    opciones:
+      - texto: "Sincronizando mientras conviven y cortando en un momento controlado."
+        bien: true
+      - texto: "Copiando una vez y esperando."
+      - texto: "No se puede."
+    explica: "Replicación y corte."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El código de Pagos ya es un servicio, pero sigue usando el esquema `pagos` de la base del monolito. No es independiente del todo.
+
+## La idea
+
+Sigue el corte:
+
+<Recorrido
+  titulo="Mover el esquema pagos a su base"
+  cajas={[
+    { id: 'm', nombre: 'Base monolito', color: 'azul', sub: 'esquema pagos' },
+    { id: 's', nombre: 'Sincronizar', color: 'amarillo', sub: 'replicación lógica' },
+    { id: 'n', nombre: 'Base Pagos', color: 'rosa', sub: 'nueva' },
+  ]}
+  pasos={[
+    { en: 'm', marca: 'revisar', texto: 'Se verifica que ningún otro módulo consulta <code>pagos.*</code>.' },
+    { en: 's', marca: 'copia', texto: 'Replicación lógica de PostgreSQL copia el esquema y lo mantiene al día.' },
+    { en: 'n', marca: 'corte', texto: 'En una ventana tranquila: se detienen escrituras, se espera a que la réplica alcance, el servicio apunta a la base nueva.' },
+    { en: 'm', texto: 'Se revocan los permisos sobre el esquema viejo y, semanas después, se borra.' },
+  ]}
+/>
+
+## En el código
+
+```sql title="Replicación lógica del esquema pagos"
+-- en la base del monolito
+create publication pub_pagos for tables in schema pagos;
+-- en la base nueva
+create subscription sub_pagos connection 'host=monolito dbname=pedidos user=replica' publication pub_pagos;
+```
+
+<Ojo>
+  - **Ensaya el corte** en un entorno de prueba con datos reales anonimizados.
+  - **Deja el esquema viejo de solo lectura** un tiempo: es tu vuelta atrás.
+</Ojo>
+
+<Resumen>
+  - Con **un esquema por módulo**, medio camino hecho.
+  - Sin **joins entre esquemas**.
+  - **Sincronizar**, cortar, revocar.
+  - Ensayar el **corte**.
+</Resumen>

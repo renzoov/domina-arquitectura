@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Una traza distribuida sigue una petición por cada servicio que toca, con el tiempo de cada tramo. El contexto (traceparent) viaja en los encabezados HTTP y en los mensajes del broker. OpenTelemetry instrumenta los servicios y un visor muestra la traza completa."
+preguntas:
+  - pregunta: "¿Qué muestra una traza distribuida?"
+    opciones:
+      - texto: "El recorrido de una petición por cada servicio, con tiempos."
+        bien: true
+      - texto: "Los logs de un servicio."
+      - texto: "El código."
+    explica: "Spans encadenados."
+  - pregunta: "¿Cómo viaja el contexto?"
+    opciones:
+      - texto: "En encabezados HTTP y de los mensajes."
+        bien: true
+      - texto: "En la URL."
+      - texto: "No viaja."
+    explica: "traceparent."
+  - pregunta: "¿Qué estándar instrumenta los servicios?"
+    opciones:
+      - texto: "OpenTelemetry."
+        bien: true
+      - texto: "FTP."
+      - texto: "CSS."
+    explica: "Abierto y neutral."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+«Crear pedido tarda 3 segundos». ¿En Pedidos? ¿En Pagos? ¿En la pasarela? ¿En el broker? Cada equipo dice que su servicio responde rápido.
+
+## La idea
+
+Sigue la traza de una petición:
+
+<Recorrido
+  titulo="La traza de crear un pedido"
+  cajas={[
+    { id: 'g', nombre: 'Gateway', color: 'amarillo', sub: '3,1 s' },
+    { id: 'p', nombre: 'Pedidos', color: 'azul', sub: '3,0 s' },
+    { id: 'c', nombre: 'Pagos', color: 'rosa', sub: '2,8 s' },
+    { id: 'x', nombre: 'Pasarela', color: 'mal', sub: '2,7 s' },
+  ]}
+  pasos={[
+    { en: 'g', marca: 't-9f', texto: 'El gateway abre la traza y pasa <code>traceparent</code>.' },
+    { en: 'p', marca: '120 ms', texto: 'Pedidos trabaja 120 ms y llama a Pagos con el mismo contexto.' },
+    { en: 'c', marca: '100 ms', texto: 'Pagos trabaja 100 ms y llama a la pasarela.' },
+    { en: 'x', marca: '2,7 s', texto: 'La pasarela tarda 2,7 s. Ahí está el problema.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="servicios/*/telemetria.ts"
+import { NodeSDK } from '@opentelemetry/sdk-node';
+import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
+new NodeSDK({ serviceName: process.env.SERVICIO, instrumentations: [getNodeAutoInstrumentations()] }).start();
+// fetch, pg y amqplib se instrumentan solos; el contexto viaja en los encabezados
+```
+
+<Ojo>
+  - **Muestreo:** guardar todas las trazas es caro; guarda un porcentaje y todas las que fallan.
+  - **Por los mensajes** el contexto también viaja (tema 10).
+</Ojo>
+
+<Resumen>
+  - Una traza **cruza servicios**.
+  - Contexto en **encabezados**.
+  - **OpenTelemetry**.
+  - **Muestreo** para el costo.
+</Resumen>

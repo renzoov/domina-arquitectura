@@ -1,0 +1,76 @@
+---
+minutos: 5
+resumen: "La API de un servicio es un contrato: se describe con OpenAPI (o .proto), se cambia de forma compatible (agregar campos opcionales) y, ante un cambio incompatible, se publica una versión nueva que convive con la anterior hasta que los consumidores migran."
+preguntas:
+  - pregunta: "¿Con qué se describe una API HTTP?"
+    opciones:
+      - texto: "Con OpenAPI."
+        bien: true
+      - texto: "Con un correo."
+      - texto: "Con un comentario."
+    explica: "Contrato escrito."
+  - pregunta: "¿Qué cambio es compatible?"
+    opciones:
+      - texto: "Agregar un campo opcional a la respuesta."
+        bien: true
+      - texto: "Quitar un campo."
+      - texto: "Renombrar una ruta."
+    explica: "Los consumidores viejos lo ignoran."
+  - pregunta: "¿Qué hacer ante un cambio incompatible?"
+    opciones:
+      - texto: "Publicar /v2 junto a /v1 hasta que todos migren."
+        bien: true
+      - texto: "Cambiar /v1 sin avisar."
+      - texto: "Borrar la API."
+    explica: "Convivencia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pagos renombra `monto` a `montoCentavos` en su respuesta y despliega. Pedidos, que no se desplegó, empieza a leer `undefined`.
+
+## La idea
+
+Compatible directo; incompatible, **en paralelo**:
+
+<Pizarra
+  titulo="Cambiar una API"
+  alto={280}
+  vistas={[
+    { id: 'c', nombre: 'Compatible', texto: 'Agregar un campo opcional: nadie se rompe.' },
+    { id: 'i', nombre: 'Incompatible', texto: '/v1 y /v2 conviven hasta que el último consumidor migra.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 160, y: 60, w: 480, h: 160, forma: 'nota', nombre: 'POST /v1/cobros', lineas: ['respuesta: { estado, referencia,', '  metodo? }   ← nuevo'], color: 'lima', vistas: ['c'] },
+    { id: 'b', x: 40, y: 60, w: 320, h: 160, forma: 'nota', nombre: '/v1/cobros', lineas: ['se mantiene', 'con fecha de retiro'], color: 'amarillo', vistas: ['i'] },
+    { id: 'd', x: 440, y: 60, w: 320, h: 160, forma: 'nota', nombre: '/v2/cobros', lineas: ['monto: { centavos,', '  moneda }'], color: 'lima', vistas: ['i'] },
+  ]}
+/>
+
+## En el código
+
+```yaml title="servicios/pagos/openapi.yaml (fragmento)"
+paths:
+  /v1/cobros:
+    post:
+      deprecated: true
+      x-retiro: "2027-06-30"
+  /v2/cobros:
+    post:
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/CobroV2' } } } }
+```
+
+<Ojo>
+  - **Las pruebas de contrato** (sección 10) detectan la ruptura antes de desplegar.
+  - **Avisa con fecha de retiro** y mide quién sigue usando la versión vieja.
+</Ojo>
+
+<Resumen>
+  - La API es un **contrato**.
+  - Describe con **OpenAPI**.
+  - Compatible: **agregar opcional**.
+  - Incompatible: **v2 en paralelo**.
+</Resumen>

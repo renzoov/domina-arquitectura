@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "Algunas cosas solo se ven en producción. Técnicas para hacerlo con cuidado: despliegues canario, banderas para un grupo pequeño, tráfico en sombra, transacciones sintéticas que recorren el sistema y vigilancia de las señales para volver atrás rápido."
+preguntas:
+  - pregunta: "¿Qué es un despliegue canario?"
+    opciones:
+      - texto: "Enviar un porcentaje pequeño del tráfico a la versión nueva."
+        bien: true
+      - texto: "Desplegar de noche."
+      - texto: "Un pájaro."
+    explica: "Probar con pocos."
+  - pregunta: "¿Qué es una transacción sintética?"
+    opciones:
+      - texto: "Una operación automática y marcada que recorre el sistema para verificar que funciona."
+        bien: true
+      - texto: "Un pedido real."
+      - texto: "Un error."
+    explica: "Pedido de prueba."
+  - pregunta: "¿Qué hay que tener siempre?"
+    opciones:
+      - texto: "Una forma rápida de volver atrás."
+        bien: true
+      - texto: "Nada."
+      - texto: "Más servidores."
+    explica: "Reversibilidad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Todas las pruebas pasan, pero en producción hay datos, cargas y combinaciones que ningún entorno de prueba reproduce.
+
+## La idea
+
+Técnicas de menor a mayor exposición. Toca cada una:
+
+<Pizarra
+  titulo="Probar en producción con cuidado"
+  alto={290}
+  pista="Toca cada técnica."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 210, forma: 'nota', nombre: 'Sombra', lineas: ['copia del tráfico', 'sin efectos'], color: 'gris', info: 'La versión nueva procesa pero no responde.' },
+    { id: 'b', x: 215, y: 40, w: 180, h: 210, forma: 'nota', nombre: 'Sintéticas', lineas: ['pedido de prueba', 'cada 5 min'], color: 'azul', info: 'Marcado para no cobrar ni cocinar.' },
+    { id: 'c', x: 410, y: 40, w: 180, h: 210, forma: 'nota', nombre: 'Bandera', lineas: ['solo el equipo', 'o 5 restaurantes'], color: 'amarillo', info: 'Exposición controlada.' },
+    { id: 'd', x: 605, y: 40, w: 175, h: 210, forma: 'nota', nombre: 'Canario', lineas: ['5 % del tráfico'], color: 'lima', info: 'Con vuelta atrás automática.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Un pedido sintético cada 5 minutos"
+cron.schedule('*/5 * * * *', async () => {
+  const r = await api.post('/pedidos', { restauranteId: 'r-sintetico', platos: [{ id: 'prueba', cantidad: 1 }] }, { headers: { 'X-Sintetico': '1' } });
+  metricas.sintetico.observe({ ok: r.status === 201 });
+});
+// Pagos y Cocina ignoran los pedidos con X-Sintetico
+```
+
+<Ojo>
+  - **Marca todo lo sintético** para que no llegue a reportes ni a la pasarela real.
+  - **Nunca sin observabilidad:** probar en producción a ciegas es solo arriesgar.
+</Ojo>
+
+<Resumen>
+  - **Sombra**, **sintéticas**, **banderas**, **canario**.
+  - De menor a mayor **exposición**.
+  - Marcar lo **sintético**.
+  - Siempre con **vuelta atrás**.
+</Resumen>

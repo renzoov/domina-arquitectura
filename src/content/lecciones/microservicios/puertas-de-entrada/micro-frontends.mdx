@@ -1,0 +1,72 @@
+---
+minutos: 4
+resumen: "Los micro-frontends llevan la idea de los microservicios a la interfaz: cada equipo es dueño de una parte de la aplicación web, de punta a punta, y la despliega por separado. Tienen sentido con muchos equipos en una misma interfaz; con pocos, complican sin beneficio."
+autoria: jackson-micro-frontends
+preguntas:
+  - pregunta: "¿Qué son los micro-frontends?"
+    opciones:
+      - texto: "Partes de una interfaz web que equipos distintos construyen y despliegan por separado."
+        bien: true
+      - texto: "Componentes pequeños."
+      - texto: "Una librería CSS."
+    explica: "Microservicios en la interfaz."
+  - pregunta: "¿Cuándo tienen sentido?"
+    opciones:
+      - texto: "Con muchos equipos trabajando sobre la misma interfaz."
+        bien: true
+      - texto: "Con un solo desarrollador."
+      - texto: "Siempre."
+    explica: "Problema organizativo."
+  - pregunta: "¿Dónde se ven a fondo?"
+    opciones:
+      - texto: "En el tema de Frontend."
+        bien: true
+      - texto: "En ningún lado."
+      - texto: "En Pruebas."
+    explica: "Tema opcional."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El panel del restaurante lo tocan cuatro equipos (Pedidos, Menú, Pagos, Reparto). Cada despliegue del panel necesita coordinarlos.
+
+## La idea
+
+Cada equipo, dueño de su parte de la pantalla:
+
+<Pizarra
+  titulo="Un panel, cuatro equipos"
+  alto={280}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 'h', x: 20, y: 20, w: 760, h: 50, nombre: 'contenedor: navegación y sesión', color: 'gris', info: 'Lo mínimo compartido.' },
+    { id: 'a', x: 20, y: 90, w: 370, h: 80, nombre: 'Pedidos del día', sub: 'equipo Pedidos', color: 'azul', info: 'Se despliega solo.' },
+    { id: 'b', x: 410, y: 90, w: 370, h: 80, nombre: 'Editor de menú', sub: 'equipo Menú', color: 'lima', info: 'Se despliega solo.' },
+    { id: 'c', x: 20, y: 190, w: 370, h: 70, nombre: 'Liquidaciones', sub: 'equipo Pagos', color: 'rosa', info: 'Se despliega solo.' },
+    { id: 'd', x: 410, y: 190, w: 370, h: 70, nombre: 'Repartidores', sub: 'equipo Reparto', color: 'naranja', info: 'Se despliega solo.' },
+  ]}
+/>
+
+Cam Jackson los describió en *Micro Frontends* (2019), en martinfowler.com.
+
+## En el código
+
+```html title="El contenedor carga cada parte"
+<panel-pedidos-del-dia restaurante="r-7"></panel-pedidos-del-dia>
+<script type="module" src="https://cdn.interna/pedidos/panel@1.8.2.js"></script>
+```
+
+<Ojo>
+  - **Con un solo equipo,** un buen diseño de componentes basta.
+  - **Consistencia visual:** un design system compartido es imprescindible.
+</Ojo>
+
+<Resumen>
+  - Microservicios en la **interfaz**.
+  - Cada equipo **de punta a punta**.
+  - Solo con **muchos equipos**.
+  - A fondo en el tema de **Frontend**.
+</Resumen>

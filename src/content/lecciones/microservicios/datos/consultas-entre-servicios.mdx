@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Para mostrar datos de varios servicios, la composición de API llama a cada uno y une los resultados en memoria. Es simple para pocos datos; con listas grandes o filtros que cruzan servicios se vuelve lenta y frágil."
+preguntas:
+  - pregunta: "¿Qué es la composición de API?"
+    opciones:
+      - texto: "Llamar a varios servicios y unir las respuestas en memoria."
+        bien: true
+      - texto: "Un join en SQL."
+      - texto: "Un tipo de base."
+    explica: "El join, en el código."
+  - pregunta: "¿Cuándo funciona bien?"
+    opciones:
+      - texto: "Para pocos elementos, como el detalle de un pedido."
+        bien: true
+      - texto: "Para reportes de millones de filas."
+      - texto: "Nunca."
+    explica: "Volúmenes pequeños."
+  - pregunta: "¿Cuándo se vuelve un problema?"
+    opciones:
+      - texto: "Con listas grandes o filtros sobre datos de varios servicios."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Con un solo servicio."
+    explica: "Paginación y filtros cruzados."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+«Pedidos de hoy con su estado de pago y repartidor» era un `join` de tres tablas. Ahora los datos viven en tres servicios.
+
+## La idea
+
+Sigue la composición:
+
+<Recorrido
+  titulo="El detalle de un pedido por composición"
+  cajas={[
+    { id: 'c', nombre: 'Compositor', color: 'amarillo', sub: 'gateway o BFF' },
+    { id: 'p', nombre: 'Pedidos', color: 'azul', sub: 'el pedido' },
+    { id: 'g', nombre: 'Pagos', color: 'rosa', sub: 'el cobro' },
+    { id: 'r', nombre: 'Reparto', color: 'naranja', sub: 'el repartidor' },
+  ]}
+  pasos={[
+    { en: 'p', marca: '1', texto: 'Pide el pedido p-42.' },
+    { en: 'g', marca: '2', texto: 'En paralelo, pide el cobro de p-42.' },
+    { en: 'r', marca: '3', texto: 'Y el repartidor asignado.' },
+    { en: 'c', texto: 'Une las tres respuestas. Si una falla, muestra el resto con un aviso.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Composición con tolerancia a fallos"
+const [pedido, cobro, entrega] = await Promise.allSettled([
+  pedidos.obtener(id), pagos.cobroDe(id), reparto.entregaDe(id),
+]);
+return {
+  ...valor(pedido),
+  pago: cobro.status === 'fulfilled' ? cobro.value : { estado: 'desconocido' },
+  repartidor: entrega.status === 'fulfilled' ? entrega.value.repartidor : null,
+};
+```
+
+<Ojo>
+  - **Para listas y filtros,** usa vistas replicadas (siguiente lección).
+  - **Siempre en paralelo** y con tiempo de espera.
+</Ojo>
+
+<Resumen>
+  - Componer = **llamar y unir**.
+  - Bien para **pocos** datos.
+  - Mal para **listas** y **filtros** cruzados.
+  - En **paralelo**, tolerando fallos.
+</Resumen>

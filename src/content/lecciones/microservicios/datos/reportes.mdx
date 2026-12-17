@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "Los reportes cruzan todos los datos del negocio, justo lo que los microservicios separan. Se resuelven llevando los eventos o copias de cada servicio a un almacén de análisis, donde se pueden hacer los joins que ya no se pueden hacer entre servicios."
+preguntas:
+  - pregunta: "¿Por qué los reportes son difíciles con microservicios?"
+    opciones:
+      - texto: "Porque cruzan datos que ahora viven en bases separadas."
+        bien: true
+      - texto: "No lo son."
+      - texto: "Por el formato PDF."
+    explica: "Datos repartidos."
+  - pregunta: "¿Cómo se resuelven?"
+    opciones:
+      - texto: "Llevando eventos o copias a un almacén de análisis."
+        bien: true
+      - texto: "Leyendo todas las bases en producción."
+      - texto: "No se hacen."
+    explica: "Un lugar para analizar."
+  - pregunta: "¿Debe el almacén de análisis usarse para operar?"
+    opciones:
+      - texto: "No: es para analizar; la operación sigue en cada servicio."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo los viernes."
+    explica: "Propósitos distintos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Finanzas pide «ventas por restaurante, con comisiones, reembolsos y tiempo de entrega». Son datos de Pedidos, Pagos y Reparto.
+
+## La idea
+
+Los eventos de todos, en un lugar para **analizar**:
+
+<Pizarra
+  titulo="Un almacén de análisis"
+  alto={290}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'p', x: 20, y: 30, w: 200, h: 60, nombre: 'Pedidos', color: 'azul', info: 'Publica sus eventos.' },
+    { id: 'g', x: 20, y: 115, w: 200, h: 60, nombre: 'Pagos', color: 'rosa', info: 'Publica sus eventos.' },
+    { id: 'r', x: 20, y: 200, w: 200, h: 60, nombre: 'Reparto', color: 'naranja', info: 'Publica sus eventos.' },
+    { id: 'c', x: 300, y: 110, w: 180, h: 70, nombre: 'cargador', color: 'gris', info: 'Consume eventos y los escribe en el almacén.' },
+    { id: 'a', x: 560, y: 90, w: 220, h: 110, forma: 'cilindro', nombre: 'almacén de análisis', color: 'lima', info: 'Aquí sí se hacen joins entre datos de todos.' },
+  ]}
+  flechas={[{ de: 'p', a: 'c' }, { de: 'g', a: 'c' }, { de: 'r', a: 'c' }, { de: 'c', a: 'a', tipo: 'datos' }]}
+/>
+
+## En el código
+
+```sql title="El reporte, en el almacén"
+select p.restaurante_id, count(*) as pedidos, sum(g.monto_centavos) as cobrado, avg(r.minutos_entrega) as entrega
+from analitica.pedidos p join analitica.pagos g using (pedido_id) join analitica.entregas r using (pedido_id)
+where p.dia = current_date - 1 group by 1;
+```
+
+<Ojo>
+  - **Los eventos de integración** sirven también aquí: otra razón para diseñarlos bien.
+  - **Datos personales:** aplica las mismas reglas de privacidad en el almacén.
+</Ojo>
+
+<Resumen>
+  - Los reportes **cruzan** servicios.
+  - Eventos hacia un **almacén de análisis**.
+  - Allí sí hay **joins**.
+  - No se usa para **operar**.
+</Resumen>

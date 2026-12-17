@@ -1,0 +1,76 @@
+---
+minutos: 5
+resumen: "Hay casos públicos de equipos que volvieron de microservicios a algo más unido. Segment, por ejemplo, contó en 2018 cómo juntó más de cien servicios de destinos en uno solo porque el costo de operarlos superaba los beneficios."
+autoria: noonan-segment
+preguntas:
+  - pregunta: "¿Qué hizo Segment según su artículo de 2018?"
+    opciones:
+      - texto: "Juntó muchos servicios pequeños en uno solo."
+        bien: true
+      - texto: "Separó más."
+      - texto: "Cerró la empresa."
+    explica: "Goodbye Microservices."
+  - pregunta: "¿Por qué volvieron?"
+    opciones:
+      - texto: "El costo de operar tantos servicios superaba los beneficios."
+        bien: true
+      - texto: "Por moda."
+      - texto: "Por un error de DNS."
+    explica: "Costo operativo."
+  - pregunta: "¿Qué enseñan estos casos?"
+    opciones:
+      - texto: "Que la decisión no es irreversible ni universal."
+        bien: true
+      - texto: "Que los microservicios no sirven nunca."
+      - texto: "Nada."
+    explica: "Depende del contexto."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+«Si las grandes empresas usan microservicios, nosotros también». Algunas de esas empresas contaron después por qué volvieron atrás en partes de su sistema.
+
+## La idea
+
+Sigue el caso:
+
+<Recorrido
+  titulo="Un caso de vuelta atrás"
+  cajas={[
+    { id: 'a', nombre: 'Al principio', color: 'lima', sub: 'un servicio' },
+    { id: 'b', nombre: 'Crecimiento', color: 'amarillo', sub: 'uno por destino' },
+    { id: 'c', nombre: 'Costo', color: 'mal', sub: 'operar cientos' },
+    { id: 'd', nombre: 'Vuelta', color: 'azul', sub: 'uno solo' },
+  ]}
+  pasos={[
+    { en: 'a', marca: '1', texto: 'Un servicio enviaba datos a varios destinos.' },
+    { en: 'b', marca: '100+', texto: 'Para aislar fallos, crearon un servicio por destino.' },
+    { en: 'c', marca: 'carga', texto: 'Mantener y desplegar cada uno se volvió la mayor parte del trabajo.' },
+    { en: 'd', marca: '1', texto: 'Los juntaron en un solo servicio, con pruebas y aislamiento internos.' },
+  ]}
+/>
+
+Alexandra Noonan lo contó en *Goodbye Microservices* (2018), en el blog de Segment.
+
+## En el código
+
+```md title="Lo que conservaron al juntar"
+- Aislamiento de fallos por destino, ahora dentro de un proceso (colas separadas).
+- Un único repositorio y un único despliegue.
+- Pruebas compartidas.
+```
+
+<Ojo>
+  - **Un caso no es una regla:** úsalo para preguntarte si tu contexto se parece.
+  - **Volver atrás es legítimo;** la última lección del tema lo trata.
+</Ojo>
+
+<Resumen>
+  - Hay casos públicos de **vuelta atrás**.
+  - **Segment**, 2018.
+  - Motivo: costo de **operación**.
+  - La decisión **no es universal**.
+</Resumen>

@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "La pirámide sigue valiendo: muchas pruebas unitarias, bastantes de componente (un servicio con sus dependencias simuladas), pruebas de contrato entre servicios y muy pocas de extremo a extremo. Lo nuevo son los contratos, que reemplazan a buena parte de las pruebas de extremo a extremo."
+autoria: cohn-piramide
+preguntas:
+  - pregunta: "¿Qué capa nueva aparece con microservicios?"
+    opciones:
+      - texto: "Las pruebas de contrato."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Las pruebas de CSS."
+    explica: "Entre servicios."
+  - pregunta: "¿Cuántas pruebas de extremo a extremo?"
+    opciones:
+      - texto: "Muy pocas: los caminos críticos."
+        bien: true
+      - texto: "Muchísimas."
+      - texto: "Ninguna nunca."
+    explica: "Lentas y frágiles."
+  - pregunta: "¿Qué es una prueba de componente?"
+    opciones:
+      - texto: "Un servicio completo con sus dependencias externas simuladas."
+        bien: true
+      - texto: "Una prueba de un botón."
+      - texto: "Una prueba manual."
+    explica: "El servicio como caja."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo prueba todo con 400 pruebas de extremo a extremo que levantan los seis servicios. Tardan 50 minutos y fallan al azar.
+
+## La idea
+
+Toca cada capa:
+
+<Pizarra
+  titulo="La pirámide en microservicios"
+  alto={300}
+  pista="Toca cada capa."
+  cajas={[
+    { id: 'e', x: 300, y: 20, w: 200, h: 50, nombre: 'extremo a extremo', color: 'mal', info: 'Pocas: pedir y pagar, de punta a punta.' },
+    { id: 'c', x: 230, y: 85, w: 340, h: 50, nombre: 'contrato', color: 'amarillo', info: 'Entre cada consumidor y proveedor.' },
+    { id: 'k', x: 150, y: 150, w: 500, h: 50, nombre: 'componente', color: 'azul', info: 'Cada servicio con base real y dependencias simuladas.' },
+    { id: 'u', x: 60, y: 215, w: 680, h: 55, nombre: 'unitarias', color: 'lima', info: 'Dominio y lógica, en milisegundos.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Proporción orientativa por servicio"
+unitarias      cientos   segundos
+componente     decenas   1-2 minutos
+contrato       una por interacción
+extremo a extremo  5-10 en todo el sistema
+```
+
+<Ojo>
+  - **La pirámide de Mike Cohn** del tema de pruebas aplica igual.
+  - **Cada equipo** es dueño de las pruebas de su servicio.
+</Ojo>
+
+<Resumen>
+  - **Unitarias** en la base.
+  - **Componente** por servicio.
+  - **Contrato** entre servicios.
+  - **Pocas** de extremo a extremo.
+</Resumen>

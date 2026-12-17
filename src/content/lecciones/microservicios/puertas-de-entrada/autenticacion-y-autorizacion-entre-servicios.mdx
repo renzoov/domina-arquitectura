@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "El gateway autentica al usuario y pasa a los servicios un token firmado (JWT) con su identidad. Cada servicio verifica la firma y decide la autorización con sus propias reglas. Entre servicios, cada uno se identifica también (credenciales de servicio o mTLS)."
+preguntas:
+  - pregunta: "¿Dónde se autentica al usuario?"
+    opciones:
+      - texto: "En el gateway (o un servicio de identidad), una vez."
+        bien: true
+      - texto: "En cada servicio con contraseña."
+      - texto: "En el navegador."
+    explica: "Una vez en la entrada."
+  - pregunta: "¿Debe cada servicio confiar ciegamente en lo que llega?"
+    opciones:
+      - texto: "No: verifica la firma del token y aplica su autorización."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo los lunes."
+    explica: "Confianza cero."
+  - pregunta: "¿Cómo se identifican los servicios entre sí?"
+    opciones:
+      - texto: "Con credenciales de servicio o mTLS."
+        bien: true
+      - texto: "No se identifican."
+      - texto: "Con el nombre del equipo."
+    explica: "Identidad de máquina."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Pagos confía en un encabezado `X-Usuario: 42` que pone el gateway. Un servicio interno comprometido puede enviar cualquier `X-Usuario` y reembolsar lo que quiera.
+
+## La idea
+
+Sigue una petición autenticada:
+
+<Recorrido
+  titulo="Un reembolso autenticado"
+  cajas={[
+    { id: 'c', nombre: 'Panel', color: 'gris', sub: 'sesión' },
+    { id: 'g', nombre: 'Gateway', color: 'amarillo', sub: 'emite JWT' },
+    { id: 'p', nombre: 'Pagos', color: 'rosa', sub: 'verifica' },
+  ]}
+  pasos={[
+    { en: 'c', marca: 'login', texto: 'La persona de soporte inicia sesión.' },
+    { en: 'g', marca: 'JWT', texto: 'El gateway valida la sesión y pasa un JWT firmado con <code>sub</code> y <code>roles</code>.' },
+    { en: 'p', marca: 'firma', texto: 'Pagos verifica la firma con la clave pública.' },
+    { en: 'p', texto: 'Pagos decide: solo el rol <code>soporte</code> puede reembolsar, y hasta US$ 50 sin aprobación.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="servicios/pagos: verificar y autorizar"
+app.use('/reembolsos/*', async (c, next) => {
+  const token = c.req.header('Authorization')?.replace('Bearer ', '');
+  const { payload } = await jwtVerify(token!, clavesPublicas, { issuer: 'gateway', audience: 'pagos' });
+  c.set('usuario', payload);
+  await next();
+});
+app.post('/reembolsos', (c) => {
+  const u = c.get('usuario');
+  if (!u.roles.includes('soporte')) return c.json({ error: 'prohibido' }, 403);
+  /* … */
+});
+```
+
+<Ojo>
+  - **Tokens de vida corta** (minutos) y audiencia específica por servicio.
+  - **La autorización es del servicio:** el gateway no conoce las reglas de reembolso.
+</Ojo>
+
+<Resumen>
+  - Autenticar **una vez** en la entrada.
+  - **JWT** firmado hacia los servicios.
+  - Cada servicio **verifica** y **autoriza**.
+  - Servicios con **identidad** propia.
+</Resumen>

@@ -1,0 +1,65 @@
+---
+minutos: 5
+resumen: "En un sistema distribuido, siempre hay algo fallando un poco. Un servicio lento agota los hilos y conexiones de quien lo llama, que a su vez se vuelve lento para los suyos: el fallo se propaga en cascada. Se corta con tiempos de espera, límites y aislamiento."
+preguntas:
+  - pregunta: "¿Qué es una falla en cascada?"
+    opciones:
+      - texto: "Un servicio lento vuelve lentos a los que lo llaman, y así sucesivamente."
+        bien: true
+      - texto: "Un error de CSS."
+      - texto: "Una caída total programada."
+    explica: "Propagación."
+  - pregunta: "¿Qué es más peligroso: un servicio caído o uno lento?"
+    opciones:
+      - texto: "Uno lento: consume recursos de quien espera."
+        bien: true
+      - texto: "Uno caído."
+      - texto: "Igual."
+    explica: "Fallar rápido es mejor."
+  - pregunta: "¿Qué corta la cascada?"
+    opciones:
+      - texto: "Tiempos de espera, límites de concurrencia y aislamiento."
+        bien: true
+      - texto: "Más reintentos."
+      - texto: "Nada."
+    explica: "Defensas en cada llamada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Reparto tarda 15 segundos en responder por un problema de su base. Pedidos, que lo llama al crear cada pedido, agota sus conexiones esperando. Ahora tampoco se pueden ver menús, que no tienen nada que ver con Reparto.
+
+## La idea
+
+Mira qué pasa cuando un servicio falla y qué sigue funcionando:
+
+<MapaDeServicios vista="falla" titulo="Una falla que no se propaga" />
+
+### Defensas
+
+- **Tiempo de espera** en cada llamada.
+- **Límite de concurrencia** por dependencia.
+- **Circuit breaker** y **bulkhead** (siguiente lección).
+- **Asíncrono** donde se pueda.
+
+## En el código
+
+```ts title="Defensas mínimas en un cliente HTTP"
+export const llamar = (url: string, init: RequestInit = {}) =>
+  limitador.schedule(() => fetch(url, { ...init, signal: AbortSignal.timeout(800) }));   // bottleneck: máx. 20 a la vez
+```
+
+<Ojo>
+  - **Fallar rápido** es una forma de amabilidad con el resto del sistema.
+  - **Mide la latencia de cada dependencia** por separado.
+</Ojo>
+
+<Resumen>
+  - Siempre hay **algo fallando**.
+  - Lo **lento** es peor que lo caído.
+  - Cortar con **tiempos** y **límites**.
+  - Asíncrono **donde se pueda**.
+</Resumen>

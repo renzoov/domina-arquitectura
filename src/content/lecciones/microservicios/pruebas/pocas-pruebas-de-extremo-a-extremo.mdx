@@ -1,0 +1,71 @@
+---
+minutos: 4
+resumen: "Las pruebas de extremo a extremo levantan todo y recorren un camino como lo haría un usuario. Son lentas, frágiles y difíciles de diagnosticar, así que se reservan para los caminos críticos: pedir, pagar y seguir un pedido."
+preguntas:
+  - pregunta: "¿Para qué se reservan?"
+    opciones:
+      - texto: "Para los caminos críticos del negocio."
+        bien: true
+      - texto: "Para cada función."
+      - texto: "Para nada."
+    explica: "Pocas y valiosas."
+  - pregunta: "¿Qué problema tienen?"
+    opciones:
+      - texto: "Son lentas, frágiles y difíciles de diagnosticar."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Son demasiado rápidas."
+    explica: "Muchas piezas."
+  - pregunta: "¿Qué las reemplaza en buena parte?"
+    opciones:
+      - texto: "Las pruebas de contrato y de componente."
+        bien: true
+      - texto: "Nada."
+      - texto: "Las pruebas manuales."
+    explica: "Capas inferiores."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Una prueba de extremo a extremo falla una de cada diez veces sin cambios en el código. El equipo se acostumbra a reintentarla, y un día ignora un fallo real.
+
+## La idea
+
+Encuentra la que **sí** vale la pena:
+
+<Pizarra
+  titulo="¿Qué merece una prueba de extremo a extremo?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos casos justifica una prueba de extremo a extremo?', bien: '¡Bien! Pedir y pagar es el camino que no puede romperse.', mal: 'Esto se prueba mejor con pruebas unitarias, de componente o de contrato.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Validar email', lineas: ['en el registro'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Pedir y pagar', lineas: ['de punta a punta'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Formato de fecha', lineas: ['en el panel'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```ts title="e2e/pedir-y-pagar.spec.ts (Playwright)"
+test('un cliente pide y paga', async ({ page }) => {
+  await page.goto('/r/r-7');
+  await page.getByRole('button', { name: 'Agregar pizza' }).click();
+  await page.getByRole('button', { name: /Pagar/ }).click();
+  await expect(page.getByRole('status')).toHaveText(/Pedido confirmado/, { timeout: 15_000 });
+});
+```
+
+<Ojo>
+  - **Una prueba inestable** se arregla o se borra: reintentarla esconde fallos.
+  - **Corre en un entorno estable**, no en el portátil de cada uno.
+</Ojo>
+
+<Resumen>
+  - **Pocas**, para lo **crítico**.
+  - Lentas y **frágiles**.
+  - Contratos y componentes **cubren el resto**.
+  - Las inestables, **arreglar o borrar**.
+</Resumen>

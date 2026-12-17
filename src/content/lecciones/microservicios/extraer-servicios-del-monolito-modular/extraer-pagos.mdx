@@ -1,0 +1,76 @@
+---
+minutos: 6
+resumen: "Pagos es más delicado: lo llaman (cobrar), publica eventos que otros esperan y maneja dinero. Se combina branch by abstraction (el cliente HTTP detrás de la interfaz Cobrador), Strangler Fig en el gateway para sus rutas públicas, separación de la base y un despliegue gradual por restaurante."
+preguntas:
+  - pregunta: "¿Por qué Pagos es más delicado que Notificaciones?"
+    opciones:
+      - texto: "Lo llaman, publica eventos críticos y maneja dinero."
+        bien: true
+      - texto: "Es más pequeño."
+      - texto: "No lo es."
+    explica: "Más dependencias."
+  - pregunta: "¿Qué técnicas se combinan?"
+    opciones:
+      - texto: "Branch by abstraction, Strangler Fig, separar la base y despliegue gradual."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Solo reescribir."
+    explica: "Todo lo de la sección."
+  - pregunta: "¿Cómo se limita el riesgo al activar?"
+    opciones:
+      - texto: "Activando por restaurante, de pocos a todos."
+        bien: true
+      - texto: "Activando todo a la vez."
+      - texto: "De noche, sin mirar."
+    explica: "Gradual."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Pedidos llama a `moduloPagos.cobrar()` en memoria. El panel llama a `/pagos/reembolsos`. La saga espera `PagoConfirmado`. Todo debe seguir funcionando mientras Pagos se muda.
+
+## La idea
+
+El paso 2 del mapa:
+
+<MapaDeServicios vista="extraer" paso={2} titulo="Paso 2: Pagos fuera" />
+
+<Recorrido
+  titulo="Extraer Pagos"
+  cajas={[
+    { id: 'i', nombre: 'Interfaz', color: 'amarillo', sub: 'Cobrador' },
+    { id: 'g', nombre: 'Gateway', color: 'azul', sub: '/pagos' },
+    { id: 'b', nombre: 'Base', color: 'rosa', sub: 'separada' },
+    { id: 'r', nombre: 'Gradual', color: 'ok', sub: 'por restaurante' },
+  ]}
+  pasos={[
+    { en: 'i', marca: 'HTTP', texto: 'Pedidos usa <code>Cobrador</code>; la bandera elige módulo o servicio.' },
+    { en: 'g', marca: 'desvía', texto: 'El gateway envía <code>/pagos/*</code> al servicio.' },
+    { en: 'b', marca: 'corte', texto: 'El esquema pagos se mueve a su base con replicación lógica.' },
+    { en: 'r', marca: '5 → 100 %', texto: 'Se activa para 5 restaurantes, luego 50, luego todos.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="La bandera por restaurante"
+const usarServicio = banderas.activa('pagos-servicio', { restauranteId: pedido.restauranteId });
+const cobrador = usarServicio ? cobradorHttp : cobradorModulo;
+const r = await cobrador.cobrar(pedido.id, pedido.totalCentavos);   // con Idempotency-Key = pedido.id
+```
+
+<Ojo>
+  - **La misma clave de idempotencia** en los dos caminos evita cobros dobles si se cambia a mitad.
+  - **Concilia con la pasarela** cada día durante la migración.
+</Ojo>
+
+<Resumen>
+  - **Branch by abstraction** para las llamadas.
+  - **Strangler Fig** para las rutas.
+  - **Base** separada.
+  - Activación **gradual**.
+</Resumen>

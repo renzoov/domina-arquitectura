@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "El commit en dos fases (2PC) coordina una transacción entre varias bases: todas preparan y luego todas confirman. Bloquea recursos mientras espera, depende de un coordinador y muchos sistemas (brokers, APIs externas) no lo admiten. Entre microservicios casi nunca se usa."
+preguntas:
+  - pregunta: "¿Qué hace el commit en dos fases?"
+    opciones:
+      - texto: "Pide a todos que preparen y, si todos pueden, que confirmen."
+        bien: true
+      - texto: "Confirma dos veces."
+      - texto: "Borra datos."
+    explica: "Preparar y confirmar."
+  - pregunta: "¿Qué problema tiene?"
+    opciones:
+      - texto: "Bloquea recursos mientras espera y depende del coordinador."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Es demasiado rápido."
+    explica: "Disponibilidad baja."
+  - pregunta: "¿Qué se usa en su lugar?"
+    opciones:
+      - texto: "Sagas con compensaciones."
+        bien: true
+      - texto: "Nada."
+      - texto: "Una base compartida."
+    explica: "Tema 10."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+«¿Por qué no usamos una transacción distribuida y listo?». Suena a la solución obvia para mantener todo consistente.
+
+## La idea
+
+Sigue el 2PC y su punto débil:
+
+<Recorrido
+  titulo="Commit en dos fases"
+  cajas={[
+    { id: 'c', nombre: 'Coordinador', color: 'amarillo', sub: '2PC' },
+    { id: 'p', nombre: 'Pedidos', color: 'azul', sub: 'prepara' },
+    { id: 'g', nombre: 'Pagos', color: 'rosa', sub: 'prepara' },
+  ]}
+  pasos={[
+    { en: 'c', marca: 'fase 1', texto: 'El coordinador pide a todos «prepárate».' },
+    { en: 'p', marca: 'bloquea', texto: 'Cada uno bloquea sus filas y responde «listo».' },
+    { en: 'c', marca: 'cae', texto: 'El coordinador se cae antes de la fase 2.' },
+    { en: 'g', texto: 'Los participantes quedan con filas bloqueadas, sin saber si confirmar o deshacer.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Por qué no encaja entre servicios"
+- Bloqueos mientras dura la coordinación.
+- El broker y la pasarela de pagos no participan en 2PC.
+- La disponibilidad total depende de que todos respondan.
+→ Sagas: pasos locales + compensaciones (tema 10).
+```
+
+<Ojo>
+  - **Dentro de una base,** las transacciones normales siguen siendo la herramienta correcta.
+  - **2PC tiene usos** en sistemas cerrados y homogéneos; entre microservicios, rara vez.
+</Ojo>
+
+<Resumen>
+  - 2PC: **preparar** y **confirmar**.
+  - **Bloquea** y depende del **coordinador**.
+  - Muchos sistemas **no lo admiten**.
+  - Se usan **sagas**.
+</Resumen>

@@ -1,0 +1,73 @@
+---
+minutos: 4
+resumen: "Martin Fowler propuso en 2015 empezar con un monolito: casi todas las historias de éxito con microservicios empezaron así, y las que empezaron con microservicios desde cero suelen tener problemas, porque las fronteras correctas solo se conocen con el tiempo."
+autoria: fowler-monolith-first
+preguntas:
+  - pregunta: "¿Qué propone MonolithFirst?"
+    opciones:
+      - texto: "Empezar con un monolito y separar cuando las fronteras estén claras."
+        bien: true
+      - texto: "Empezar con 30 servicios."
+      - texto: "No usar servicios nunca."
+    explica: "Fowler, 2015."
+  - pregunta: "¿Por qué?"
+    opciones:
+      - texto: "Porque las fronteras correctas se descubren con el tiempo."
+        bien: true
+      - texto: "Por moda."
+      - texto: "Porque es más barato el hardware."
+    explica: "Cambiar fronteras entre servicios es caro."
+  - pregunta: "¿Qué cuesta mover una frontera mal puesta?"
+    opciones:
+      - texto: "Mucho más entre servicios que entre módulos."
+        bien: true
+      - texto: "Nada."
+      - texto: "Lo mismo."
+    explica: "Contratos, datos, despliegues."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un equipo nuevo divide el sistema en 12 servicios antes de tener el primer cliente. Seis meses después, la mitad de los cambios tocan tres servicios a la vez: las fronteras estaban mal.
+
+## La idea
+
+Compara cuánto cuesta corregir una frontera:
+
+<Pizarra
+  titulo="Mover una frontera"
+  alto={280}
+  vistas={[
+    { id: 'm', nombre: 'Entre módulos', texto: 'Mover una clase de un módulo a otro: un refactor en el mismo repositorio.' },
+    { id: 's', nombre: 'Entre servicios', texto: 'Mover datos entre bases, cambiar contratos, coordinar despliegues.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 160, y: 60, w: 480, h: 160, forma: 'nota', nombre: 'Un refactor', lineas: ['una tarde', 'un commit'], color: 'lima', vistas: ['m'] },
+    { id: 'b', x: 160, y: 60, w: 480, h: 160, forma: 'nota', nombre: 'Un proyecto', lineas: ['semanas', 'migración de datos, versiones de API'], color: 'mal', vistas: ['s'] },
+  ]}
+/>
+
+Martin Fowler lo resumió en *MonolithFirst* (2015): las historias exitosas suelen empezar con un monolito que se separa después.
+
+## En el código
+
+```md title="El orden recomendado"
+1. Monolito modular con fronteras claras.
+2. Aprender el dominio: dónde cambian juntas las cosas.
+3. Extraer el primer servicio cuando haya una razón concreta.
+```
+
+<Ojo>
+  - **No es una regla absoluta:** el propio Fowler menciona excepciones.
+  - **El monolito modular** hace que «después» sea viable.
+</Ojo>
+
+<Resumen>
+  - Empieza con un **monolito**.
+  - Las fronteras se **descubren**.
+  - Moverlas entre servicios **cuesta mucho**.
+  - **Fowler**, 2015.
+</Resumen>

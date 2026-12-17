@@ -478,6 +478,41 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'En <em>CircuitBreaker</em> (6 de marzo de 2014), donde señala que el libro <em>Release It!</em> de Michael Nygard popularizó el patrón para evitar fallos en cascada',
     fuente: { titulo: 'CircuitBreaker', url: 'https://martinfowler.com/bliki/CircuitBreaker.html' },
   },
+  'fowler-strangler': {
+    anio: '2024',
+    verbo: 'Nombrado por',
+    quien: 'Martin Fowler',
+    nota: 'En <em>Strangler Fig</em> (versión del 22 de agosto de 2024, que reemplaza su antiguo artículo <em>Strangler Application</em>): reemplazar un sistema poco a poco, como la higuera estranguladora que vio en Queensland en 2001',
+    fuente: { titulo: 'Strangler Fig', url: 'https://martinfowler.com/bliki/StranglerFigApplication.html' },
+  },
+  'hammant-branch': {
+    anio: '2014',
+    verbo: 'Nombrado por',
+    quien: 'Paul Hammant',
+    nota: 'Según Martin Fowler en <em>BranchByAbstraction</em> (7 de enero de 2014), Paul Hammant introdujo el nombre al defender el desarrollo en una sola rama, y atribuye la idea original a Stacy Curl',
+    fuente: { titulo: 'BranchByAbstraction', url: 'https://martinfowler.com/bliki/BranchByAbstraction.html' },
+  },
+  'newman-bff': {
+    anio: '2015',
+    verbo: 'Descrito por',
+    quien: 'Sam Newman',
+    nota: 'En <em>Pattern: Backends For Frontends</em> (18 de noviembre de 2015), donde cuenta que vio el patrón en REA y SoundCloud y que Phil Calçado le dio el nombre',
+    fuente: { titulo: 'Pattern: Backends For Frontends', url: 'https://samnewman.io/patterns/architectural/bff/' },
+  },
+  'jackson-micro-frontends': {
+    anio: '2019',
+    verbo: 'Descrito por',
+    quien: 'Cam Jackson',
+    nota: 'En <em>Micro Frontends</em>, publicado en martinfowler.com en junio de 2019',
+    fuente: { titulo: 'Micro Frontends', url: 'https://martinfowler.com/articles/micro-frontends.html' },
+  },
+  'robinson-contratos': {
+    anio: '2006',
+    verbo: 'Descrito por',
+    quien: 'Ian Robinson',
+    nota: 'En <em>Consumer-Driven Contracts: A Service Evolution Pattern</em> (12 de junio de 2006): los consumidores expresan lo que esperan de un servicio y el proveedor lo verifica',
+    fuente: { titulo: 'Consumer-Driven Contracts', url: 'https://martinfowler.com/articles/consumerDrivenContracts.html' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

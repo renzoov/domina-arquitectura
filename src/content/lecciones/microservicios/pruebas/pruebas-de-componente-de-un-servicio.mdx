@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "Una prueba de componente levanta un servicio completo (con su base real en un contenedor) y simula lo que está fuera: otros servicios, el broker o la pasarela. Prueba el servicio como lo verían sus clientes, sin depender del resto del sistema."
+preguntas:
+  - pregunta: "¿Qué es real en una prueba de componente?"
+    opciones:
+      - texto: "El servicio y su base."
+        bien: true
+      - texto: "Todos los servicios."
+      - texto: "Nada."
+    explica: "Lo propio, real."
+  - pregunta: "¿Qué se simula?"
+    opciones:
+      - texto: "Otros servicios, la pasarela y el broker (o se usa uno de prueba)."
+        bien: true
+      - texto: "La base del servicio."
+      - texto: "El código del servicio."
+    explica: "Lo ajeno."
+  - pregunta: "¿Qué herramienta ayuda a levantar la base?"
+    opciones:
+      - texto: "Testcontainers."
+        bien: true
+      - texto: "Un correo."
+      - texto: "Ninguna."
+    explica: "Contenedores en las pruebas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Para probar un reembolso en Pagos hay que levantar Pedidos, Reparto y el gateway. Si cualquiera falla, la prueba de Pagos falla.
+
+## La idea
+
+El servicio, **solo**, con lo de fuera simulado:
+
+<Pizarra
+  titulo="Prueba de componente de Pagos"
+  alto={280}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 't', x: 20, y: 100, w: 160, h: 80, nombre: 'prueba', color: 'gris', info: 'Llama a la API HTTP de Pagos.' },
+    { id: 'g', x: 220, y: 30, w: 360, h: 220, forma: 'grupo', nombre: 'real', color: 'lima' },
+    { id: 's', x: 250, y: 60, w: 300, h: 60, nombre: 'Pagos', color: 'rosa', info: 'El servicio de verdad.' },
+    { id: 'b', x: 330, y: 145, w: 140, h: 90, forma: 'cilindro', nombre: 'PostgreSQL', color: 'rosa', info: 'En un contenedor.' },
+    { id: 'x', x: 620, y: 50, w: 160, h: 70, nombre: 'pasarela', sub: 'simulada', color: 'gris', info: 'Un doble HTTP.' },
+    { id: 'y', x: 620, y: 160, w: 160, h: 70, nombre: 'broker', sub: 'en memoria', color: 'gris', info: 'Se verifica qué se publicó.' },
+  ]}
+  flechas={[{ de: 't', a: 's' }, { de: 's', a: 'b' }, { de: 's', a: 'x' }, { de: 's', a: 'y' }]}
+/>
+
+## En el código
+
+```ts title="servicios/pagos/pruebas/reembolso.componente.test.ts"
+const pg = await new PostgreSqlContainer('postgres:17').start();
+const pasarela = dobleHttp({ 'POST /refunds': { status: 200, body: { id: 're_1' } } });
+const bus = busEnMemoria();
+const app = crearApp({ databaseUrl: pg.getConnectionUri(), pasarelaUrl: pasarela.url, bus });
+
+it('un reembolso publica ReembolsoHecho', async () => {
+  await sembrarCobro(pg, { pedidoId: 'p-1', montoCentavos: 2500 });
+  const r = await app.request('/reembolsos', { method: 'POST', body: JSON.stringify({ pedidoId: 'p-1', montoCentavos: 1000 }) });
+  expect(r.status).toBe(201);
+  expect(bus.publicados()).toContainEqual(expect.objectContaining({ tipo: 'ReembolsoHecho' }));
+});
+```
+
+<Ojo>
+  - **Reutiliza el contenedor** entre pruebas para que sean rápidas.
+  - **Los dobles** deben parecerse al contrato real: las pruebas de contrato lo garantizan.
+</Ojo>
+
+<Resumen>
+  - El servicio **real** con su **base** real.
+  - Lo **ajeno**, simulado.
+  - **Testcontainers** para la base.
+  - Independiente del **resto**.
+</Resumen>

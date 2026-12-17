@@ -1,0 +1,63 @@
+---
+minutos: 5
+resumen: "Para consultas que cruzan servicios, un servicio mantiene una vista local con los datos ajenos que necesita, alimentada por los eventos de los otros. Es CQRS entre servicios: lecturas rápidas y sin llamadas, a cambio de consistencia eventual."
+preguntas:
+  - pregunta: "¿Qué es una vista replicada?"
+    opciones:
+      - texto: "Una copia local de datos de otros servicios, mantenida por sus eventos."
+        bien: true
+      - texto: "Una réplica de la base."
+      - texto: "Un caché HTTP."
+    explica: "CQRS entre servicios."
+  - pregunta: "¿Qué se gana?"
+    opciones:
+      - texto: "Consultas rápidas sin llamar a otros servicios."
+        bien: true
+      - texto: "Consistencia fuerte."
+      - texto: "Nada."
+    explica: "Autonomía al leer."
+  - pregunta: "¿Quién es dueño de los datos originales?"
+    opciones:
+      - texto: "El servicio que los publica; la vista es una copia."
+        bien: true
+      - texto: "El que los copia."
+      - texto: "Nadie."
+    explica: "La verdad no cambia de lugar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import LadosCqrs from '../../../../components/diagramas/LadosCqrs.astro';
+
+## El problema
+
+El panel del restaurante filtra «pedidos pagados y sin repartidor». Por composición, habría que traer todos los pedidos y preguntar a Pagos y a Reparto por cada uno.
+
+## La idea
+
+Una vista local alimentada por **eventos**, como en el tema 8:
+
+<LadosCqrs vista="dos" titulo="Una vista local con datos de otros servicios" />
+
+## En el código
+
+```ts title="Pedidos mantiene su vista para el panel"
+bus.suscribir('pagos', 'pedidos-panel', conInbox(db, 'pedidos-panel', (tx, s) =>
+  s.tipo === 'PagoConfirmado' && tx.update(panel).set({ pagado: true }).where(eq(panel.pedidoId, s.contenido.pedidoId))));
+bus.suscribir('reparto', 'pedidos-panel', conInbox(db, 'pedidos-panel', (tx, s) =>
+  s.tipo === 'RepartidorAsignado' && tx.update(panel).set({ repartidor: s.contenido.nombre }).where(eq(panel.pedidoId, s.contenido.pedidoId))));
+
+// la consulta, local y rápida
+await db.select().from(panel).where(and(eq(panel.pagado, true), isNull(panel.repartidor)));
+```
+
+<Ojo>
+  - **Copia solo lo que necesitas**, no el modelo entero del otro servicio.
+  - **Reconstruible:** si se corrompe, se vuelve a llenar desde los eventos o una carga inicial.
+</Ojo>
+
+<Resumen>
+  - Una **vista local** con datos ajenos.
+  - Alimentada por **eventos**.
+  - Consultas **sin llamadas**.
+  - **Consistencia eventual**.
+</Resumen>

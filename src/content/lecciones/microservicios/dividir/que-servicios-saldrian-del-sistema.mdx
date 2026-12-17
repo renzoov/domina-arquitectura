@@ -1,0 +1,65 @@
+---
+minutos: 5
+resumen: "En el sistema de pedidos, los candidatos más claros son Notificaciones (solo consume eventos), Pagos (seguridad y auditoría) y Reparto (carga del seguimiento en vivo). Pedidos, Menú y Cocina pueden seguir juntos en el monolito modular mucho tiempo."
+preguntas:
+  - pregunta: "¿Por qué Notificaciones es el primer candidato?"
+    opciones:
+      - texto: "Solo consume eventos y no lo llama nadie: separarlo casi no cambia nada."
+        bien: true
+      - texto: "Porque es el más grande."
+      - texto: "Por el nombre."
+    explica: "Bajo riesgo."
+  - pregunta: "¿Qué justifica separar Reparto?"
+    opciones:
+      - texto: "La carga del seguimiento en vivo, muy distinta del resto."
+        bien: true
+      - texto: "Nada."
+      - texto: "El color."
+    explica: "Escala selectiva."
+  - pregunta: "¿Deben salir todos?"
+    opciones:
+      - texto: "No: el resto puede quedar en el monolito mientras no haya razón."
+        bien: true
+      - texto: "Sí."
+      - texto: "Ninguno."
+    explica: "Solo con motivo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Con las fuerzas claras, toca decidir: ¿qué saldría del monolito modular, y en qué orden?
+
+## La idea
+
+Avanza los pasos de extracción:
+
+<MapaDeServicios vista="extraer" paso={1} />
+
+### Por qué cada uno
+
+- **Notificaciones:** solo consume eventos. Riesgo mínimo.
+- **Pagos:** seguridad, auditoría, equipo propio.
+- **Reparto:** el seguimiento en vivo tiene una carga muy distinta.
+
+## En el código
+
+```md title="docs/adr/0021-servicios-a-extraer.md (resumen)"
+Orden: Notificaciones → Pagos → Reparto.
+Pedidos, Menú y Cocina siguen en el monolito modular.
+Revisar en 6 meses con métricas de despliegue y carga.
+```
+
+<Ojo>
+  - **Cada extracción es un proyecto:** termina una antes de empezar otra.
+  - **Revisa la decisión** con datos; no es para siempre.
+</Ojo>
+
+<Resumen>
+  - **Notificaciones**, **Pagos**, **Reparto**.
+  - El resto, en el **monolito**.
+  - **De a uno**.
+  - Revisar con **datos**.
+</Resumen>

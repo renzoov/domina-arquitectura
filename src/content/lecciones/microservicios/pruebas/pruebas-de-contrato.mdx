@@ -1,0 +1,81 @@
+---
+minutos: 6
+resumen: "En una prueba de contrato dirigida por el consumidor, Pedidos describe qué espera de Pagos (petición y forma de la respuesta); ese contrato se publica y Pagos lo verifica contra su código antes de desplegar. Pact es una herramienta de código abierto para esto. Ian Robinson describió el patrón en 2006."
+autoria: robinson-contratos
+preguntas:
+  - pregunta: "¿Quién escribe el contrato en una prueba dirigida por el consumidor?"
+    opciones:
+      - texto: "El consumidor, que describe lo que espera."
+        bien: true
+      - texto: "El proveedor."
+      - texto: "Un tercero."
+    explica: "Pedidos describe a Pagos."
+  - pregunta: "¿Qué hace el proveedor?"
+    opciones:
+      - texto: "Verifica que su código cumple todos los contratos de sus consumidores."
+        bien: true
+      - texto: "Nada."
+      - texto: "Escribe los contratos."
+    explica: "Antes de desplegar."
+  - pregunta: "¿Quién describió el patrón en 2006?"
+    opciones:
+      - texto: "Ian Robinson."
+        bien: true
+      - texto: "Sam Newman."
+      - texto: "Martin Fowler."
+    explica: "En martinfowler.com."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Pagos cambia una respuesta. Sus pruebas pasan. Las de Pedidos también, porque usan un doble de Pagos que nadie actualizó. En producción, Pedidos falla.
+
+## La idea
+
+El contrato une las dos pruebas:
+
+<Recorrido
+  titulo="Un contrato entre Pedidos y Pagos"
+  cajas={[
+    { id: 'c', nombre: 'Pedidos', color: 'azul', sub: 'consumidor' },
+    { id: 'b', nombre: 'Broker', color: 'gris', sub: 'de contratos' },
+    { id: 'p', nombre: 'Pagos', color: 'rosa', sub: 'proveedor' },
+  ]}
+  pasos={[
+    { en: 'c', marca: 'escribe', texto: 'La prueba de Pedidos dice: «al hacer POST /cobros espero 201 con <code>estado</code> y <code>referencia</code>».' },
+    { en: 'b', marca: 'publica', texto: 'El contrato se publica en un broker de contratos.' },
+    { en: 'p', marca: 'verifica', texto: 'El pipeline de Pagos reproduce las peticiones del contrato contra su código.' },
+    { en: 'p', texto: 'Si Pagos quitó <code>referencia</code>, su pipeline falla antes de desplegar.' },
+  ]}
+/>
+
+Ian Robinson describió los **contratos dirigidos por el consumidor** en 2006; **Pact** es una herramienta de código abierto que los implementa.
+
+## En el código
+
+```ts title="servicios/pedidos/pruebas/pagos.pact.test.ts"
+const proveedor = new PactV3({ consumer: 'pedidos', provider: 'pagos' });
+it('cobra un pedido', () => proveedor
+  .uponReceiving('un cobro')
+  .withRequest({ method: 'POST', path: '/v1/cobros', body: { pedidoId: like('p-1'), montoCentavos: integer(2500) } })
+  .willRespondWith({ status: 201, body: { estado: like('aceptado'), referencia: like('ch_1') } })
+  .executeTest(async (srv) => {
+    const r = await new CobradorHttp(srv.url).cobrar('p-1', 2500);
+    expect(r.estado).toBe('aceptado');
+  }));
+```
+
+<Ojo>
+  - **El contrato contiene solo lo que el consumidor usa:** Pagos puede cambiar el resto libremente.
+  - **También para mensajes:** Pact permite contratos de eventos.
+</Ojo>
+
+<Resumen>
+  - El **consumidor** describe lo que espera.
+  - El **proveedor** lo verifica antes de desplegar.
+  - **Pact** lo automatiza.
+  - **Ian Robinson**, 2006.
+</Resumen>

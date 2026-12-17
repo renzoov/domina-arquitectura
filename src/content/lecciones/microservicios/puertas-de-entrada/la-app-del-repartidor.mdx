@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "La app del repartidor tiene necesidades propias: envía su posición cada pocos segundos, funciona con mala conexión y recibe asignaciones en vivo. Tiene su propio BFF frente a Reparto, con un canal en vivo y una cola local en el teléfono para cuando no hay señal."
+preguntas:
+  - pregunta: "¿Qué necesita la app del repartidor que no necesitan otras?"
+    opciones:
+      - texto: "Enviar su posición seguido y funcionar con mala conexión."
+        bien: true
+      - texto: "Nada distinto."
+      - texto: "Imprimir facturas."
+    explica: "Movilidad."
+  - pregunta: "¿Qué pasa si no hay señal?"
+    opciones:
+      - texto: "Las posiciones y acciones se guardan en el teléfono y se envían al volver."
+        bien: true
+      - texto: "Se pierden."
+      - texto: "La app se cierra."
+    explica: "Cola local."
+  - pregunta: "¿Con qué servicio habla sobre todo?"
+    opciones:
+      - texto: "Reparto, a través de su BFF."
+        bien: true
+      - texto: "Pagos."
+      - texto: "Menú."
+    explica: "Su dominio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Los repartidores pierden señal en ascensores y sótanos. La app actual falla al marcar «entregado» y el cliente sigue viendo «en camino».
+
+## La idea
+
+Sigue una entrega sin señal:
+
+<Recorrido
+  titulo="Marcar entregado sin señal"
+  cajas={[
+    { id: 'a', nombre: 'App', color: 'naranja', sub: 'cola local' },
+    { id: 'b', nombre: 'BFF repartidor', color: 'lima', sub: 'recibe' },
+    { id: 'r', nombre: 'Reparto', color: 'naranja', sub: 'servicio' },
+  ]}
+  pasos={[
+    { en: 'a', marca: 'sin señal', texto: 'El repartidor marca «entregado» en el sótano. Se guarda en el teléfono con una clave única.' },
+    { en: 'a', marca: 'señal', texto: 'Al salir, la app envía lo pendiente en orden.' },
+    { en: 'b', marca: 'idempotente', texto: 'El BFF lo pasa a Reparto con la clave: si llega dos veces, se aplica una.' },
+    { en: 'r', texto: 'Reparto publica <code>PedidoEntregado</code> con la hora real del teléfono como dato.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="app-repartidor: cola local de acciones"
+async function registrar(accion: Accion) {
+  await colaLocal.agregar({ ...accion, clave: crypto.randomUUID(), en: new Date().toISOString() });
+  void vaciar();
+}
+async function vaciar() {
+  for (const a of await colaLocal.pendientes()) {
+    const r = await fetch(`${BFF}/acciones`, { method: 'POST', body: JSON.stringify(a), headers: { 'Idempotency-Key': a.clave } }).catch(() => null);
+    if (!r?.ok) return;            // sin señal: se reintenta más tarde
+    await colaLocal.quitar(a.clave);
+  }
+}
+```
+
+<Ojo>
+  - **La hora del teléfono** se guarda como dato, no se usa para ordenar (lección de relojes).
+  - **Las posiciones** pueden muestrearse: no hace falta guardar cada una.
+</Ojo>
+
+<Resumen>
+  - Necesidades **móviles** propias.
+  - Un **BFF** frente a Reparto.
+  - **Cola local** sin señal.
+  - **Idempotencia** al reenviar.
+</Resumen>

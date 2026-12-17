@@ -1,0 +1,61 @@
+---
+minutos: 5
+resumen: "Los servicios se trazan siguiendo el dominio: subdominios y contextos delimitados de DDD. Cada contexto tiene su lenguaje y su modelo, y por eso es un buen candidato a servicio. Dividir por capas técnicas (un servicio de base de datos, uno de UI) produce dependencias en todo cambio."
+preguntas:
+  - pregunta: "¿Qué es un buen candidato a servicio?"
+    opciones:
+      - texto: "Un contexto delimitado con su propio lenguaje y modelo."
+        bien: true
+      - texto: "Una capa técnica."
+      - texto: "Una tabla."
+    explica: "DDD."
+  - pregunta: "¿Qué pasa al dividir por capas técnicas?"
+    opciones:
+      - texto: "Cada cambio toca varios servicios."
+        bien: true
+      - texto: "Nada."
+      - texto: "Va más rápido."
+    explica: "Acoplamiento alto."
+  - pregunta: "¿Coincide siempre un contexto con un servicio?"
+    opciones:
+      - texto: "No siempre: un servicio puede contener varios contextos pequeños."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Nunca."
+    explica: "Al menos no partir un contexto."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+
+## El problema
+
+Alguien propone tres servicios: «API», «lógica» y «datos». Cada funcionalidad nueva cambia los tres.
+
+## La idea
+
+El mapa de contextos que hiciste en DDD es el punto de partida:
+
+<MapaDeContextos />
+
+## En el código
+
+```md title="De contextos a candidatos"
+Contexto Pedidos    → servicio Pedidos
+Contexto Pagos      → servicio Pagos
+Contexto Cocina     → servicio Cocina
+Contexto Reparto    → servicio Reparto
+Menú + Restaurantes → un servicio (contextos pequeños y muy relacionados)
+```
+
+<Ojo>
+  - **Nunca partas un contexto** en dos servicios: dividirías su modelo.
+  - **Juntar contextos** en un servicio es aceptable al principio.
+</Ojo>
+
+<Resumen>
+  - Divide por **dominio**.
+  - **Contextos** = buenos candidatos.
+  - Nunca por **capas técnicas**.
+  - No partas un **contexto**.
+</Resumen>

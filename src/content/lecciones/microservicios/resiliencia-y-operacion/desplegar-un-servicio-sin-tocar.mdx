@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "El objetivo de todo el esfuerzo: desplegar Pagos sin coordinar con nadie. Requiere un pipeline propio, pruebas de contrato que confirmen que no rompe a sus consumidores, cambios compatibles en la API y los eventos, y un despliegue gradual con vuelta atrás."
+preguntas:
+  - pregunta: "¿Qué confirma que un despliegue de Pagos no rompe a Pedidos?"
+    opciones:
+      - texto: "Las pruebas de contrato."
+        bien: true
+      - texto: "Un correo."
+      - texto: "La suerte."
+    explica: "Verificación automática."
+  - pregunta: "¿Qué tipo de cambios permite desplegar solo?"
+    opciones:
+      - texto: "Cambios compatibles en la API y los eventos."
+        bien: true
+      - texto: "Cualquier cambio."
+      - texto: "Ninguno."
+    explica: "Compatibilidad."
+  - pregunta: "¿Cómo se despliega con poco riesgo?"
+    opciones:
+      - texto: "De forma gradual (canario) con vuelta atrás automática."
+        bien: true
+      - texto: "Todo de golpe."
+      - texto: "Los viernes por la tarde."
+    explica: "Canario."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Teóricamente Pagos se despliega solo. En la práctica, cada despliegue va precedido de un mensaje en el chat: «¿alguien tiene algo en curso con Pagos?».
+
+## La idea
+
+Sigue un despliegue independiente:
+
+<Recorrido
+  titulo="Desplegar Pagos un martes"
+  cajas={[
+    { id: 'c', nombre: 'Pipeline', color: 'azul', sub: 'pagos' },
+    { id: 't', nombre: 'Contratos', color: 'amarillo', sub: 'consumidores' },
+    { id: 'k', nombre: 'Canario', color: 'lima', sub: '5 %' },
+    { id: 'f', nombre: 'Completo', color: 'ok', sub: '100 %' },
+  ]}
+  pasos={[
+    { en: 'c', marca: 'pruebas', texto: 'Pruebas propias y de componente de Pagos.' },
+    { en: 't', marca: 'verifica', texto: 'Se verifican los contratos de Pedidos y del panel contra la versión nueva.' },
+    { en: 'k', marca: '5 %', texto: 'La versión nueva recibe el 5 % del tráfico. Se vigilan errores y latencia.' },
+    { en: 'f', texto: 'Sin problemas en 15 minutos: 100 %. Si hubiera fallado, vuelve atrás sola.' },
+  ]}
+/>
+
+## En el código
+
+```yaml title=".github/workflows/pagos.yml (resumen)"
+jobs:
+  probar:    { run: npm test -w servicios/pagos }
+  contratos: { run: npx pact-broker can-i-deploy --pacticipant pagos --version $SHA --to-environment produccion }
+  desplegar: { needs: [probar, contratos], run: ./desplegar.sh pagos $SHA --canario 5 --vigilar 15m }
+```
+
+<Ojo>
+  - **«¿Puedo desplegar?»** debe responderlo el pipeline, no una persona en el chat.
+  - **Si siempre hay que coordinar,** algo del diseño está acoplado.
+</Ojo>
+
+<Resumen>
+  - **Pipeline** propio.
+  - **Contratos** verificados.
+  - **Canario** con vuelta atrás.
+  - Sin **coordinar** con nadie.
+</Resumen>

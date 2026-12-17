@@ -1,0 +1,61 @@
+---
+minutos: 5
+resumen: "La saga del pedido funciona igual entre servicios que entre módulos: pasos locales con compensaciones, coordinados por coreografía o por un orquestador. Lo nuevo es que los mensajes cruzan procesos y la red, así que outbox, inbox y tiempos de espera dejan de ser opcionales."
+autoria: garcia-molina-sagas
+preguntas:
+  - pregunta: "¿Cambia la idea de saga entre servicios?"
+    opciones:
+      - texto: "No: pasos locales y compensaciones, igual que antes."
+        bien: true
+      - texto: "Sí, totalmente."
+      - texto: "Ya no se usan."
+    explica: "Misma idea."
+  - pregunta: "¿Qué deja de ser opcional?"
+    opciones:
+      - texto: "Outbox, inbox y tiempos de espera."
+        bien: true
+      - texto: "Nada."
+      - texto: "Los comentarios."
+    explica: "La red falla."
+  - pregunta: "¿Dónde vive el orquestador de la saga del pedido?"
+    opciones:
+      - texto: "En el servicio dueño del proceso: Pedidos."
+        bien: true
+      - texto: "En el gateway."
+      - texto: "En el broker."
+    explica: "Dueño del proceso."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
+
+## El problema
+
+Pagos ya es un servicio aparte. La saga que coordinaba pedido, cobro y comanda dentro del monolito ahora cruza la red.
+
+## La idea
+
+Los mismos pasos, ahora entre servicios:
+
+<BrokerDeEventos vista="mediador" titulo="La saga del pedido entre servicios" />
+
+## En el código
+
+```ts title="El orquestador envía comandos por el broker (con outbox)"
+await db.transaction(async (tx) => {
+  await tx.update(sagas).set({ paso: 'cobrando', venceEn: addMinutes(new Date(), 10) }).where(eq(sagas.pedidoId, id));
+  await tx.insert(outbox).values({ id: uuid(), tema: 'pagos.comandos', sobre: sobre('Cobrar', 1, id, { pedidoId: id, montoCentavos }) });
+});
+```
+
+<Ojo>
+  - **Repasa la sección 4 del tema 10:** todo aplica sin cambios.
+  - **Las compensaciones también cruzan la red:** se reintentan y se vigilan.
+</Ojo>
+
+<Resumen>
+  - La saga es la **misma idea**.
+  - Ahora cruza la **red**.
+  - **Outbox**, **inbox**, **tiempos de espera**.
+  - El orquestador en el **dueño** del proceso.
+</Resumen>

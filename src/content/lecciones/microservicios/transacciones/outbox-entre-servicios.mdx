@@ -1,0 +1,72 @@
+---
+minutos: 4
+resumen: "Cada servicio tiene su propia tabla outbox en su propia base y su propio relé. El patrón no cambia: guardar el cambio y el mensaje en la misma transacción local, y publicar después. Sin outbox, un servicio que se cae pierde mensajes que otros servicios esperaban."
+preguntas:
+  - pregunta: "¿Cuántas tablas outbox hay?"
+    opciones:
+      - texto: "Una por servicio, en su base."
+        bien: true
+      - texto: "Una para todos."
+      - texto: "Ninguna."
+    explica: "Cada uno la suya."
+  - pregunta: "¿Qué garantiza?"
+    opciones:
+      - texto: "Que el cambio y el mensaje se guardan juntos."
+        bien: true
+      - texto: "Que el mensaje llega una sola vez."
+      - texto: "Nada."
+    explica: "Atomicidad local."
+  - pregunta: "¿Qué pasa sin outbox entre servicios?"
+    opciones:
+      - texto: "Un servicio que cae entre guardar y publicar deja a otros sin enterarse."
+        bien: true
+      - texto: "Nada."
+      - texto: "Va más rápido."
+    explica: "Mensajes perdidos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pagos confirma un cobro, se reinicia antes de publicar `PagoConfirmado`, y Pedidos espera para siempre (o hasta que su saga venza).
+
+## La idea
+
+Cada servicio con su outbox y su relé:
+
+<Pizarra
+  titulo="Outbox por servicio"
+  alto={280}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'g', x: 20, y: 30, w: 340, h: 220, forma: 'grupo', nombre: 'servicio Pagos', color: 'rosa' },
+    { id: 'c', x: 45, y: 90, w: 140, h: 100, forma: 'cilindro', nombre: 'cobros', color: 'rosa', info: 'El cambio de negocio.' },
+    { id: 'o', x: 200, y: 90, w: 140, h: 100, forma: 'cilindro', nombre: 'outbox', color: 'naranja', info: 'El mensaje, en la misma transacción.' },
+    { id: 'r', x: 420, y: 110, w: 140, h: 60, nombre: 'relé', color: 'lima', info: 'Publica lo pendiente.' },
+    { id: 'b', x: 620, y: 100, w: 160, h: 80, nombre: 'broker', color: 'naranja', info: 'Entrega a Pedidos, Notificaciones…' },
+  ]}
+  flechas={[{ de: 'o', a: 'r' }, { de: 'r', a: 'b' }]}
+/>
+
+## En el código
+
+```ts title="servicios/pagos: el mismo patrón del tema 10"
+await db.transaction(async (tx) => {
+  await tx.update(cobros).set({ estado: 'confirmado' }).where(eq(cobros.id, cobroId));
+  await tx.insert(outbox).values({ id: uuid(), tema: 'pagos', sobre: sobre('PagoConfirmado', 1, pedidoId, { pedidoId, montoCentavos }) });
+});
+```
+
+<Ojo>
+  - **Una biblioteca compartida** para outbox, relé e inbox evita que cada equipo lo reinvente.
+  - **Los consumidores, idempotentes:** el relé puede duplicar.
+</Ojo>
+
+<Resumen>
+  - Un **outbox por servicio**.
+  - Cambio y mensaje **juntos**.
+  - Un **relé** publica.
+  - Consumidores **idempotentes**.
+</Resumen>

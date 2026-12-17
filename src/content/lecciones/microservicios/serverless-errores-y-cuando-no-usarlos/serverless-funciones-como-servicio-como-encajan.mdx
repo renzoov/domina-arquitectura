@@ -1,0 +1,79 @@
+---
+minutos: 6
+resumen: "Serverless ejecuta funciones en respuesta a eventos (una petición, un mensaje, un archivo) sin gestionar servidores, y cobra por uso. Encaja bien con tareas esporádicas o muy variables. Sus costos: arranque en frío, límites de tiempo, dependencia del proveedor y depuración más difícil."
+preguntas:
+  - pregunta: "¿Qué es serverless?"
+    opciones:
+      - texto: "Ejecutar funciones por eventos sin gestionar servidores, pagando por uso."
+        bien: true
+      - texto: "No tener servidores en absoluto."
+      - texto: "Un lenguaje."
+    explica: "Hay servidores; no los gestionas tú."
+  - pregunta: "¿Qué es el arranque en frío?"
+    opciones:
+      - texto: "La demora de la primera ejecución cuando no hay una instancia lista."
+        bien: true
+      - texto: "Un error."
+      - texto: "Apagar el equipo."
+    explica: "Cold start."
+  - pregunta: "¿Cuándo encaja bien?"
+    opciones:
+      - texto: "Tareas esporádicas o con carga muy variable, como procesar fotos subidas."
+        bien: true
+      - texto: "Procesos largos con conexiones abiertas."
+      - texto: "Siempre."
+    explica: "Por evento."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Los restaurantes suben fotos de platos de vez en cuando. Hay que generar tres tamaños de cada una. Un servicio encendido todo el día para esto desperdicia recursos.
+
+## La idea
+
+Encuentra el mejor caso para una función serverless:
+
+<Pizarra
+  titulo="¿Dónde encaja serverless?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas tareas encaja mejor en una función serverless?', bien: '¡Bien! Esporádica, disparada por un evento y corta.', mal: 'Esta tarea sufre con el arranque en frío, los límites de tiempo o necesita conexiones largas.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Seguimiento', lineas: ['conexión abierta', 'con cada cliente'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Fotos subidas', lineas: ['generar tamaños'], color: 'gris', correcta: true },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Crear pedido', lineas: ['p95 < 300 ms', 'tráfico constante'], color: 'gris', correcta: false },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Liquidación', lineas: ['2 horas', 'de cálculo'], color: 'gris', correcta: false },
+  ]}
+/>
+
+### Costos a tener en cuenta
+
+- **Arranque en frío:** la primera llamada tarda más.
+- **Límites** de tiempo y memoria por ejecución.
+- **Dependencia del proveedor:** sus eventos, sus APIs.
+- **Depuración:** reproducir el entorno en local cuesta más.
+
+## En el código
+
+```ts title="funciones/redimensionar.ts (forma genérica)"
+export const alSubirFoto = async (evento: { clave: string }) => {
+  const original = await almacen.obtener(evento.clave);
+  for (const ancho of [320, 640, 1280]) {
+    await almacen.guardar(evento.clave.replace('/originales/', `/${ancho}/`), await redimensionar(original, ancho));
+  }
+};
+```
+
+<Ojo>
+  - **Mantén la lógica fuera del manejador** de la función: así la pruebas y la mueves de proveedor.
+  - **Con tráfico constante,** un servicio normal suele ser más barato.
+</Ojo>
+
+<Resumen>
+  - Funciones **por evento**, pago **por uso**.
+  - Bien para lo **esporádico**.
+  - **Arranque en frío** y **límites**.
+  - Lógica **fuera del manejador**.
+</Resumen>

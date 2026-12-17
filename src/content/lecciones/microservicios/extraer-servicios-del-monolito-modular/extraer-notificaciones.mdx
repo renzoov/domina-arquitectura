@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Notificaciones es el primer servicio a extraer: nadie lo llama, solo consume eventos y sus datos (plantillas, envíos) no los usa nadie más. Se despliega en modo sombra, se compara y se activa con una bandera."
+preguntas:
+  - pregunta: "¿Por qué Notificaciones primero?"
+    opciones:
+      - texto: "Nadie lo llama: solo consume eventos."
+        bien: true
+      - texto: "Porque es el más importante."
+      - texto: "Al azar."
+    explica: "Bajo acoplamiento."
+  - pregunta: "¿Qué es el modo sombra?"
+    opciones:
+      - texto: "El servicio nuevo procesa los eventos pero no envía; se comparan resultados."
+        bien: true
+      - texto: "Apagar el monolito."
+      - texto: "Un tema oscuro."
+    explica: "Probar sin efectos."
+  - pregunta: "¿Cómo se activa?"
+    opciones:
+      - texto: "Con una bandera que apaga el envío en el monolito y lo enciende en el servicio."
+        bien: true
+      - texto: "Con un despliegue gigante."
+      - texto: "A mano."
+    explica: "Reversible."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Primera extracción. Tiene que salir bien para ganar confianza.
+
+## La idea
+
+El paso 1 del mapa:
+
+<MapaDeServicios vista="extraer" paso={1} titulo="Paso 1: Notificaciones fuera" />
+
+<Recorrido
+  titulo="Extraer Notificaciones"
+  cajas={[
+    { id: 's', nombre: 'Sombra', color: 'gris', sub: 'no envía' },
+    { id: 'c', nombre: 'Comparar', color: 'amarillo', sub: '1 semana' },
+    { id: 'a', nombre: 'Activar', color: 'ok', sub: 'bandera' },
+  ]}
+  pasos={[
+    { en: 's', marca: 'consume', texto: 'El servicio consume los mismos eventos y registra lo que enviaría.' },
+    { en: 'c', marca: '99,9 %', texto: 'Se compara con lo que envió el monolito: coincide salvo un caso de plantilla.' },
+    { en: 'a', marca: 'on', texto: 'Se corrige, se activa el envío en el servicio y se apaga en el monolito.' },
+    { en: 'a', texto: 'Dos semanas sin problemas: se borra el módulo del monolito.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="servicios/notificaciones/main.ts"
+bus.suscribir('pedidos', 'notificaciones', conInbox(db, 'notificaciones', async (tx, s) => {
+  const mensaje = plantillas.para(s);
+  if (!mensaje) return;
+  if (banderas.activa('notificaciones-envia')) await correo.enviar(mensaje);
+  else await tx.insert(sombra).values({ eventoId: s.id, mensaje });
+}));
+```
+
+<Ojo>
+  - **Los mensajes ya enviados** por el monolito no se reenvían: el inbox empieza vacío pero la bandera evita duplicados.
+  - **Celebra la primera extracción** y anota lo aprendido para la siguiente.
+</Ojo>
+
+<Resumen>
+  - Nadie lo **llama**.
+  - Modo **sombra** y **comparación**.
+  - Activación con **bandera**.
+  - Borrar el **módulo** al final.
+</Resumen>

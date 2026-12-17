@@ -1,0 +1,67 @@
+---
+minutos: 4
+resumen: "Algunos datos los necesitan casi todos: zonas de reparto, monedas, categorías de platos. Tienen un dueño que los publica; los demás guardan una copia o los consultan con caché. No se resuelve con una tabla compartida."
+preguntas:
+  - pregunta: "¿Qué son datos de referencia?"
+    opciones:
+      - texto: "Datos que muchos servicios usan y cambian poco, como zonas o monedas."
+        bien: true
+      - texto: "Datos de pago."
+      - texto: "Logs."
+    explica: "Catálogos."
+  - pregunta: "¿Cómo se comparten?"
+    opciones:
+      - texto: "Un dueño los publica; los demás copian o consultan con caché."
+        bien: true
+      - texto: "Con una tabla compartida."
+      - texto: "Copiando a mano."
+    explica: "Dueño único."
+  - pregunta: "¿Y si cambian muy poco y son estables?"
+    opciones:
+      - texto: "Pueden ir en una biblioteca o configuración versionada."
+        bien: true
+      - texto: "Nunca."
+      - texto: "En el navegador."
+    explica: "Monedas ISO, por ejemplo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cinco servicios necesitan las zonas de reparto. Alguien propone una tabla `zonas` compartida «solo de lectura».
+
+## La idea
+
+Tres opciones según cuánto cambian. Toca cada una:
+
+<Pizarra
+  titulo="Datos que todos usan"
+  alto={290}
+  pista="Toca cada opción."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Copia por eventos', lineas: ['Reparto publica', 'ZonaActualizada'], color: 'lima', info: 'Para datos que cambian de vez en cuando.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Consulta con caché', lineas: ['GET /zonas', 'cache 10 min'], color: 'azul', info: 'Simple si un retraso corto es aceptable.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Biblioteca', lineas: ['monedas, países', 'versionada'], color: 'amarillo', info: 'Para datos casi inmutables.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Una copia local de zonas"
+bus.suscribir('reparto', 'pedidos-zonas', (s) =>
+  s.tipo === 'ZonaActualizada' && db.insert(zonasLocal).values(s.contenido).onConflictDoUpdate({ target: zonasLocal.id, set: s.contenido }));
+```
+
+<Ojo>
+  - **Siempre un dueño:** si todos pueden editar, nadie sabe cuál es la versión buena.
+  - **Una carga inicial** llena la copia la primera vez.
+</Ojo>
+
+<Resumen>
+  - Datos de referencia con **un dueño**.
+  - **Copia** por eventos o **consulta** con caché.
+  - Lo inmutable, en una **biblioteca**.
+  - Nunca una **tabla compartida**.
+</Resumen>

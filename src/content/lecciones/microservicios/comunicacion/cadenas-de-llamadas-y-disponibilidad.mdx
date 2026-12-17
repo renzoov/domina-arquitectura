@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Si una operación llama a cinco servicios en cadena y cada uno está disponible el 99,9 % del tiempo, la operación entera lo está cerca del 99,5 %. Las disponibilidades se multiplican. Las cadenas largas de llamadas síncronas bajan la disponibilidad y suben la latencia."
+preguntas:
+  - pregunta: "Cinco servicios al 99,9 % en cadena, ¿disponibilidad total?"
+    opciones:
+      - texto: "Cerca del 99,5 %."
+        bien: true
+      - texto: "99,9 %."
+      - texto: "100 %."
+    explica: "0,999⁵ ≈ 0,995."
+  - pregunta: "¿Qué pasa con la latencia en una cadena?"
+    opciones:
+      - texto: "Se suma la de cada salto."
+        bien: true
+      - texto: "Baja."
+      - texto: "No cambia."
+    explica: "Esperas acumuladas."
+  - pregunta: "¿Cómo se acorta una cadena?"
+    opciones:
+      - texto: "Con eventos, datos replicados localmente o juntando servicios muy conversadores."
+        bien: true
+      - texto: "Con más saltos."
+      - texto: "No se puede."
+    explica: "Menos llamadas síncronas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Mostrar el detalle de un pedido llama a Pedidos, que llama a Menú, a Pagos, a Reparto y a Clientes. Cada uno es fiable por separado. El detalle falla varias veces al día.
+
+## La idea
+
+Las disponibilidades **se multiplican**:
+
+<Recorrido
+  titulo="Una cadena de cinco llamadas"
+  cajas={[
+    { id: 'a', nombre: 'Pedidos', color: 'azul', sub: '99,9 %' },
+    { id: 'b', nombre: 'Menú', color: 'lima', sub: '99,9 %' },
+    { id: 'c', nombre: 'Pagos', color: 'rosa', sub: '99,9 %' },
+    { id: 'd', nombre: 'Reparto', color: 'naranja', sub: '99,9 %' },
+  ]}
+  pasos={[
+    { en: 'a', marca: '99,9', texto: 'Un servicio: 99,9 % (unas 8,8 h de caída al año).' },
+    { en: 'b', marca: '99,8', texto: 'Dos en cadena: 0,999 × 0,999 ≈ 99,8 %.' },
+    { en: 'c', marca: '99,7', texto: 'Tres: ≈ 99,7 %.' },
+    { en: 'd', marca: '99,6', texto: 'Cuatro: ≈ 99,6 %, más de 35 horas al año. Y la latencia de los cuatro, sumada.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Acortar la cadena con datos locales"
+// ✗ cuatro llamadas para pintar un detalle
+// ✓ una vista local en Pedidos, mantenida por eventos de Pagos y Reparto
+const detalle = await db.select().from(detallePedido).where(eq(detallePedido.id, pedidoId));
+```
+
+<Ojo>
+  - **En paralelo** en vez de en cadena ayuda con la latencia, no con la disponibilidad.
+  - **Datos replicados por eventos** (sección 5) cortan la cadena.
+</Ojo>
+
+<Resumen>
+  - Las disponibilidades **se multiplican**.
+  - Las latencias **se suman**.
+  - Acorta con **eventos** y **datos locales**.
+  - Junta servicios muy **conversadores**.
+</Resumen>

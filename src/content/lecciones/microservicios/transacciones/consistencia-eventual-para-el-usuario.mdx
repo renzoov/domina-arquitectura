@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "El usuario no debería tener que entender la consistencia eventual. La interfaz muestra estados intermedios honestos («confirmando tu pago…»), actualiza en vivo cuando llega el resultado y evita que el cliente repita acciones mientras tanto."
+preguntas:
+  - pregunta: "¿Cómo se presenta un estado intermedio?"
+    opciones:
+      - texto: "Con un mensaje honesto, como «confirmando tu pago…»."
+        bien: true
+      - texto: "Ocultándolo."
+      - texto: "Con un error."
+    explica: "Transparencia."
+  - pregunta: "¿Cómo llega el resultado a la pantalla?"
+    opciones:
+      - texto: "En vivo (SSE) o con una consulta periódica corta."
+        bien: true
+      - texto: "Recargando a mano."
+      - texto: "Por correo solamente."
+    explica: "Tema 10."
+  - pregunta: "¿Qué hay que evitar mientras tanto?"
+    opciones:
+      - texto: "Que el cliente repita la acción (doble pago)."
+        bien: true
+      - texto: "Que mire la pantalla."
+      - texto: "Nada."
+    explica: "Botón deshabilitado e idempotencia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El cliente pulsa «pagar», ve «pedido recibido» y luego, a los 3 segundos, «pago rechazado». Se confunde, vuelve a pagar con otra tarjeta y termina con dos pedidos.
+
+## La idea
+
+Sigue la experiencia diseñada:
+
+<Recorrido
+  titulo="Pagar sin confundir al cliente"
+  cajas={[
+    { id: 'a', nombre: 'Pagar', color: 'azul', sub: 'botón' },
+    { id: 'b', nombre: 'Confirmando', color: 'amarillo', sub: 'estado honesto' },
+    { id: 'c', nombre: 'Resultado', color: 'ok', sub: 'en vivo' },
+  ]}
+  pasos={[
+    { en: 'a', marca: 'clic', texto: 'El botón se deshabilita; se envía con una clave de idempotencia.' },
+    { en: 'b', marca: '202', texto: 'La pantalla muestra «Confirmando tu pago…» con un indicador.' },
+    { en: 'c', marca: 'SSE', texto: 'Llega <code>PagoConfirmado</code> por el canal en vivo: «¡Pedido confirmado!».' },
+    { en: 'c', texto: 'Si llega un rechazo, se explica y se ofrece otro medio. Nunca dos pedidos.' },
+  ]}
+/>
+
+## En el código
+
+```tsx title="app-cliente: estados de la pantalla de pago"
+{estado === 'confirmando' && <p role="status">Confirmando tu pago…</p>}
+{estado === 'confirmado' && <p role="status">¡Pedido confirmado! Llega en {eta} min.</p>}
+{estado === 'rechazado' && <p role="alert">Tu banco rechazó el pago: {motivo}. Prueba con otro medio.</p>}
+<button disabled={estado === 'confirmando'} onClick={pagar}>Pagar US$ {total}</button>
+```
+
+<Ojo>
+  - **Muestra lo que ya sabes:** el pedido, el total, el restaurante, mientras llega el resto.
+  - **Un tiempo máximo visible:** si tarda más, ofrece revisar en «Mis pedidos».
+</Ojo>
+
+<Resumen>
+  - Estados intermedios **honestos**.
+  - Resultado **en vivo**.
+  - **Deshabilitar** y usar **idempotencia**.
+  - El usuario no ve la **arquitectura**.
+</Resumen>

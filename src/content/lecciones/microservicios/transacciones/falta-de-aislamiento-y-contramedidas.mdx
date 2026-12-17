@@ -1,0 +1,68 @@
+---
+minutos: 5
+resumen: "Una saga no tiene el aislamiento de una transacción: otros pueden ver estados intermedios (un pedido «pagado» que luego se cancela) o pisar cambios. Contramedidas: estados explícitos de «pendiente», bloqueo semántico, releer antes de actuar y ordenar los pasos para que lo irreversible vaya al final."
+preguntas:
+  - pregunta: "¿Qué falta en una saga frente a una transacción?"
+    opciones:
+      - texto: "Aislamiento: otros ven los estados intermedios."
+        bien: true
+      - texto: "Nada."
+      - texto: "Los datos."
+    explica: "La I de ACID."
+  - pregunta: "¿Qué es un bloqueo semántico?"
+    opciones:
+      - texto: "Un estado como «pendiente» que avisa a otros que el dato está en proceso."
+        bien: true
+      - texto: "Un lock de la base."
+      - texto: "Un error."
+    explica: "Bloqueo a nivel de negocio."
+  - pregunta: "¿Dónde poner los pasos irreversibles?"
+    opciones:
+      - texto: "Al final, cuando ya no puede fallar nada antes."
+        bien: true
+      - texto: "Al principio."
+      - texto: "Da igual."
+    explica: "Ej.: el correo de confirmación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El panel del restaurante muestra un pedido «pagado» y la cocina empieza a preparar. Dos segundos después, la saga lo cancela porque el restaurante cerró. La pizza ya está en el horno.
+
+## La idea
+
+Encuentra la mejor contramedida:
+
+<Pizarra
+  titulo="¿Cómo evitar que otros actúen sobre un estado intermedio?"
+  alto={290}
+  encontrar={{ pregunta: '¿Qué contramedida resuelve este caso?', bien: '¡Bien! Un estado «pendiente» explícito avisa que todavía puede cancelarse.', mal: 'Esta medida no evita que se vea el estado intermedio.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Reintentar más', lineas: ['la saga'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Estado pendiente', lineas: ['cocina espera', '«confirmado»'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Más réplicas', lineas: ['de la base'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```ts title="Estados explícitos"
+type EstadoPedido = 'pendiente_de_pago' | 'pagado_pendiente_de_confirmar' | 'confirmado' | 'cancelado';
+// Cocina solo reacciona a PedidoConfirmado, que la saga publica cuando todo salió bien
+bus.suscribir('pedidos', 'cocina', (s) => s.tipo === 'PedidoConfirmado' && crearComanda(s.contenido));
+```
+
+<Ojo>
+  - **Nombra los estados intermedios** en la interfaz: «confirmando con el restaurante…».
+  - **Releer antes de actuar:** el dato pudo cambiar mientras llegaba el mensaje.
+</Ojo>
+
+<Resumen>
+  - Las sagas **no aíslan**.
+  - Estados **pendientes** explícitos.
+  - **Releer** antes de actuar.
+  - Lo **irreversible** al final.
+</Resumen>

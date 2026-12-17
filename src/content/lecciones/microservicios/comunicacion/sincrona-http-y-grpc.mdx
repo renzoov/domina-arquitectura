@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "La comunicación síncrona espera la respuesta: HTTP con JSON es universal y fácil de depurar; gRPC usa contratos con Protocol Buffers, es más eficiente y genera clientes tipados. Las dos acoplan en el tiempo: si el otro no responde, quien llama espera o falla."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene HTTP con JSON?"
+    opciones:
+      - texto: "Universal, legible y fácil de depurar."
+        bien: true
+      - texto: "Es el más rápido siempre."
+      - texto: "No necesita red."
+    explica: "Lo entiende todo."
+  - pregunta: "¿Qué aporta gRPC?"
+    opciones:
+      - texto: "Contratos estrictos, mensajes binarios eficientes y clientes generados."
+        bien: true
+      - texto: "Nada."
+      - texto: "Es asíncrono."
+    explica: "Protocol Buffers."
+  - pregunta: "¿Qué comparten las dos?"
+    opciones:
+      - texto: "El acoplamiento temporal: quien llama espera la respuesta."
+        bien: true
+      - texto: "Nada."
+      - texto: "El formato."
+    explica: "Síncronas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pedidos necesita saber si el cobro fue aceptado antes de responder al cliente. Necesita una respuesta, ahora.
+
+## La idea
+
+Compara las dos opciones:
+
+<Pizarra
+  titulo="HTTP o gRPC"
+  alto={290}
+  pista="Toca cada opción."
+  cajas={[
+    { id: 'h', x: 20, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'HTTP + JSON', lineas: ['universal, legible', 'OpenAPI para el contrato', 'navegadores incluidos'], color: 'lima', info: 'La opción por defecto, sobre todo hacia afuera.' },
+    { id: 'g', x: 410, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'gRPC', lineas: ['binario, eficiente', 'contrato .proto', 'clientes generados'], color: 'azul', info: 'Útil entre servicios internos con mucho tráfico.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Pedidos llama a Pagos por HTTP"
+const r = await fetch(`${PAGOS_URL}/cobros`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'Idempotency-Key': pedidoId },
+  body: JSON.stringify({ pedidoId, montoCentavos }),
+  signal: AbortSignal.timeout(2_000),
+});
+```
+
+```proto title="El mismo contrato en gRPC"
+service Pagos { rpc Cobrar (CobroPedido) returns (ResultadoCobro); }
+message CobroPedido { string pedido_id = 1; int64 monto_centavos = 2; }
+```
+
+<Ojo>
+  - **Siempre con tiempo de espera** e idempotencia.
+  - **gRPC en el navegador** necesita una capa extra; para clientes web, HTTP.
+</Ojo>
+
+<Resumen>
+  - **HTTP + JSON:** universal.
+  - **gRPC:** eficiente y tipado.
+  - Ambos **acoplan en el tiempo**.
+  - Siempre **tiempo de espera**.
+</Resumen>

@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "James Lewis y Martin Fowler describieron el estilo en 2014: servicios organizados alrededor de capacidades del negocio, desplegados de forma independiente, con gestión de datos descentralizada y «extremos inteligentes, tuberías tontas». Heredan ideas de SOA, sin su bus central pesado."
+autoria: lewis-fowler-microservicios
+preguntas:
+  - pregunta: "¿Quiénes describieron el estilo en 2014?"
+    opciones:
+      - texto: "James Lewis y Martin Fowler."
+        bien: true
+      - texto: "Eric Evans."
+      - texto: "Robert C. Martin."
+    explica: "Artículo Microservices."
+  - pregunta: "¿Qué significa «extremos inteligentes, tuberías tontas»?"
+    opciones:
+      - texto: "La lógica vive en los servicios; la comunicación es simple."
+        bien: true
+      - texto: "La red decide todo."
+      - texto: "Los servicios no hacen nada."
+    explica: "Sin un bus que contenga reglas."
+  - pregunta: "¿En qué se diferencia de SOA tal como se practicó?"
+    opciones:
+      - texto: "Evita un bus central pesado con lógica y datos compartidos."
+        bien: true
+      - texto: "En nada."
+      - texto: "Usa XML."
+    explica: "Herencia con correcciones."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Microservicios» se volvió una palabra de moda que significa cualquier cosa. ¿De dónde viene la descripción que se usa como referencia?
+
+## La idea
+
+Algunas características del artículo. Toca cada una:
+
+<Pizarra
+  titulo="Características del estilo"
+  alto={300}
+  pista="Toca cada característica."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 370, h: 110, nombre: 'Por capacidad del negocio', sub: 'equipos y servicios alineados', color: 'lima', info: 'Pagos, Reparto, Menú: no «capa de datos» o «capa de UI».' },
+    { id: 'b', x: 410, y: 30, w: 370, h: 110, nombre: 'Despliegue independiente', sub: 'automatizado', color: 'azul', info: 'Cada servicio con su propio ciclo de entrega.' },
+    { id: 'c', x: 20, y: 160, w: 370, h: 110, nombre: 'Datos descentralizados', sub: 'cada uno su base', color: 'naranja', info: 'Nada de una base compartida por todos.' },
+    { id: 'd', x: 410, y: 160, w: 370, h: 110, nombre: 'Extremos inteligentes', sub: 'tuberías tontas', color: 'amarillo', info: 'HTTP simple o un broker liviano; las reglas, en los servicios.' },
+  ]}
+/>
+
+James Lewis y Martin Fowler publicaron *Microservices* en 2014. Allí reconocen la herencia de **SOA** y se distancian de su práctica habitual, con buses empresariales cargados de lógica.
+
+## En el código
+
+```md title="Tubería tonta frente a tubería lista"
+✗ ESB que transforma, enruta según reglas de negocio y orquesta todo
+✓ HTTP o un broker que solo entrega; cada servicio decide
+```
+
+<Ojo>
+  - **El artículo describe un estilo,** no una receta: lee las advertencias que incluye.
+  - **Muchas ideas ya existían;** el aporte fue darles nombre y forma.
+</Ojo>
+
+<Resumen>
+  - **Lewis y Fowler**, 2014.
+  - Servicios por **capacidad del negocio**.
+  - **Datos** descentralizados.
+  - Herencia de **SOA**, sin bus pesado.
+</Resumen>

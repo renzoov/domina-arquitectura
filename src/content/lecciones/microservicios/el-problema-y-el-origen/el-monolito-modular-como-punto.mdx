@@ -1,0 +1,60 @@
+---
+minutos: 4
+resumen: "El monolito modular que construiste ya tiene fronteras, API públicas, un esquema por módulo y eventos. Es el mejor punto de partida: puedes extraer un módulo cuando haya una razón concreta, y mientras tanto no pagas el costo de la red."
+preguntas:
+  - pregunta: "¿Por qué es buen punto de partida el monolito modular?"
+    opciones:
+      - texto: "Porque ya tiene fronteras, datos separados y eventos."
+        bien: true
+      - texto: "Porque es grande."
+      - texto: "No lo es."
+    explica: "La preparación está hecha."
+  - pregunta: "¿Cuándo extraer un módulo?"
+    opciones:
+      - texto: "Cuando haya una razón concreta: equipo, ritmo, escala o tecnología."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Con motivo."
+  - pregunta: "¿Qué cambia al extraer?"
+    opciones:
+      - texto: "La llamada en memoria pasa a ser por la red, y el esquema pasa a otra base."
+        bien: true
+      - texto: "Nada."
+      - texto: "Todo el sistema."
+    explica: "Lo justo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+El equipo quiere microservicios «desde cero» y tirar el monolito modular. Se perderían años de reglas probadas.
+
+## La idea
+
+Avanza los pasos: el monolito suelta servicios **de a uno**:
+
+<MapaDeServicios vista="extraer" />
+
+## En el código
+
+```md title="Lo que el monolito modular ya resolvió"
+- Fronteras con API pública por módulo        → serán contratos HTTP
+- Un esquema de base por módulo               → serán bases separadas
+- Eventos con outbox                          → irán por el broker
+- Reglas de dependencia verificadas en CI     → ya no hay atajos que cortar
+```
+
+<Ojo>
+  - **Extraer un módulo bien hecho** es mucho más fácil que diseñar un servicio desde cero.
+  - **La sección 7** recorre la extracción paso a paso.
+</Ojo>
+
+<Resumen>
+  - El monolito modular es el **punto de partida**.
+  - Ya tiene **fronteras** y **eventos**.
+  - Extraer **con motivo**.
+  - **De a uno**.
+</Resumen>

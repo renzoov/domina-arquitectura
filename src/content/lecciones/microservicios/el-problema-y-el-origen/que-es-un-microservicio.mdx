@@ -1,0 +1,66 @@
+---
+minutos: 5
+resumen: "Un microservicio es una parte del sistema que se despliega sola, es dueña de sus datos y se comunica con las demás por la red, con contratos explícitos. No es «un servicio pequeño»: el tamaño importa menos que la independencia."
+preguntas:
+  - pregunta: "¿Qué define a un microservicio?"
+    opciones:
+      - texto: "Despliegue independiente, datos propios y comunicación por la red."
+        bien: true
+      - texto: "Tener menos de 100 líneas."
+      - texto: "Usar contenedores."
+    explica: "Independencia, no tamaño."
+  - pregunta: "¿Es un microservicio un módulo que comparte base con otros?"
+    opciones:
+      - texto: "No: si comparte base, no es dueño de sus datos."
+        bien: true
+      - texto: "Sí."
+      - texto: "Depende del lenguaje."
+    explica: "Datos propios."
+  - pregunta: "¿Usar Docker te da microservicios?"
+    opciones:
+      - texto: "No: un contenedor es una forma de empaquetar, no una arquitectura."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo con Kubernetes."
+    explica: "Herramienta, no estilo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+«Ya tenemos microservicios: cada módulo corre en su contenedor». Todos comparten la misma base, se despliegan juntos y se llaman en cadena. No son microservicios, son un monolito repartido.
+
+## La idea
+
+Este es el dibujo con el que se reconocen los **microservicios**. Toca cada pieza:
+
+<MapaDeServicios />
+
+### Lo que lo define
+
+- **Se despliega solo**, sin coordinar con los demás.
+- **Es dueño de sus datos**: nadie más entra en su base.
+- **Habla por la red**, con contratos (HTTP o eventos).
+
+## En el código
+
+```md title="Una prueba rápida"
+¿Puedo desplegar Pagos un martes sin avisar a nadie?          sí / no
+¿Otro servicio lee las tablas de Pagos directamente?           sí / no
+¿Si Pagos cambia su modelo interno, alguien más se rompe?      sí / no
+Microservicio de verdad: sí · no · no
+```
+
+<Ojo>
+  - **El nombre engaña:** «micro» hace pensar en tamaño; lo importante es la independencia.
+  - **Todo lo que viste en Monolito modular** (fronteras, API pública, eventos) sigue valiendo, ahora con red de por medio.
+</Ojo>
+
+<Resumen>
+  - **Despliegue** independiente.
+  - **Datos** propios.
+  - Comunicación por la **red**.
+  - Independencia, **no tamaño**.
+</Resumen>

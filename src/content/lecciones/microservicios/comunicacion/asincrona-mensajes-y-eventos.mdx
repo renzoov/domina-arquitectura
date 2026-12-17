@@ -1,0 +1,59 @@
+---
+minutos: 5
+resumen: "La comunicación asíncrona no espera: se publica un evento o se envía un comando a una cola, y el receptor lo procesa cuando puede. Desacopla en el tiempo y tolera caídas temporales, a cambio de consistencia eventual. Todo lo del tema 10 aplica entre servicios."
+preguntas:
+  - pregunta: "¿Qué gana la comunicación asíncrona?"
+    opciones:
+      - texto: "Que el receptor puede estar caído un rato sin que falle quien envía."
+        bien: true
+      - texto: "Respuestas inmediatas."
+      - texto: "Nada."
+    explica: "Desacople temporal."
+  - pregunta: "¿Qué se acepta a cambio?"
+    opciones:
+      - texto: "Consistencia eventual."
+        bien: true
+      - texto: "Pérdida de datos."
+      - texto: "Nada."
+    explica: "El efecto llega después."
+  - pregunta: "¿Qué tema trató esto en detalle?"
+    opciones:
+      - texto: "El tema 10, Eventos."
+        bien: true
+      - texto: "El tema 1."
+      - texto: "Ninguno."
+    explica: "Outbox, inbox, sagas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Cuando Notificaciones se cae, ¿deberían fallar los pedidos? Claro que no. El correo puede salir dos minutos después.
+
+## La idea
+
+Mira la vista con falla: lo que va por el broker **espera** en la cola:
+
+<MapaDeServicios vista="falla" titulo="Lo asíncrono tolera caídas" />
+
+## En el código
+
+```ts title="Pedidos publica; Notificaciones consume cuando puede"
+await tx.insert(outbox).values(sobre('PedidoConfirmado', 1, pedido.id, { pedidoId: pedido.id, clienteId }));
+// servicio notificaciones
+bus.suscribir('pedidos', 'notificaciones', conInbox(db, 'notificaciones', (tx, s) => enviarConfirmacion(tx, s.contenido)));
+```
+
+<Ojo>
+  - **Outbox, inbox, reintentos y mensajes muertos:** todo el tema 10 entra aquí.
+  - **No todo puede ser asíncrono:** el cobro necesita respuesta.
+</Ojo>
+
+<Resumen>
+  - Publicar **sin esperar**.
+  - Tolera **caídas** temporales.
+  - **Consistencia eventual**.
+  - Todo el **tema 10** aplica.
+</Resumen>

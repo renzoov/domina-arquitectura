@@ -1,0 +1,72 @@
+---
+minutos: 4
+resumen: "Cada servicio expone chequeos de vida y de disponibilidad, y sus métricas con las cuatro señales doradas. Un panel por servicio, alertas por síntomas y un responsable claro de cada servicio completan la operación básica."
+preguntas:
+  - pregunta: "¿Qué expone cada servicio?"
+    opciones:
+      - texto: "Chequeos de vida y disponibilidad, y métricas."
+        bien: true
+      - texto: "Su base de datos."
+      - texto: "Nada."
+    explica: "Observabilidad básica."
+  - pregunta: "¿Quién responde por un servicio?"
+    opciones:
+      - texto: "Un equipo dueño claramente identificado."
+        bien: true
+      - texto: "Nadie."
+      - texto: "Todos."
+    explica: "Propiedad."
+  - pregunta: "¿Qué señales mide el panel de cada servicio?"
+    opciones:
+      - texto: "Latencia, tráfico, errores y saturación."
+        bien: true
+      - texto: "Solo CPU."
+      - texto: "El número de commits."
+    explica: "Tema 11."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Hay seis servicios y un panel general con 200 gráficos. Cuando algo falla, nadie sabe qué servicio mirar ni a quién llamar.
+
+## La idea
+
+Lo mínimo por servicio. Toca cada parte:
+
+<Pizarra
+  titulo="La salud de un servicio"
+  alto={290}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 210, forma: 'nota', nombre: 'Chequeos', lineas: ['/vivo', '/listo'], color: 'lima', info: 'Para la plataforma y el balanceador.' },
+    { id: 'b', x: 215, y: 40, w: 180, h: 210, forma: 'nota', nombre: 'Señales', lineas: ['latencia, tráfico,', 'errores, saturación'], color: 'azul', info: 'Un panel por servicio.' },
+    { id: 'c', x: 410, y: 40, w: 180, h: 210, forma: 'nota', nombre: 'Alertas', lineas: ['por síntomas', 'con guía'], color: 'amarillo', info: 'Pocas y accionables.' },
+    { id: 'd', x: 605, y: 40, w: 175, h: 210, forma: 'nota', nombre: 'Dueño', lineas: ['equipo', 'y guardia'], color: 'rosa', info: 'Un catálogo dice quién responde por cada servicio.' },
+  ]}
+/>
+
+## En el código
+
+```yaml title="catalogo/pagos.yaml"
+servicio: pagos
+equipo: equipo-pagos
+guardia: rotacion-pagos
+panel: https://grafana.interna/d/pagos
+guias: https://wiki.interna/pagos/guias
+dependencias: [ pasarela, rabbitmq, postgres-pagos ]
+```
+
+<Ojo>
+  - **Un catálogo de servicios** (aunque sea un YAML por servicio) evita el «¿de quién es esto?».
+  - **Repasa el tema 11:** métricas, alertas y chequeos aplican tal cual.
+</Ojo>
+
+<Resumen>
+  - **Chequeos** de vida y disponibilidad.
+  - **Señales** doradas por servicio.
+  - **Alertas** por síntomas.
+  - Un **dueño** claro.
+</Resumen>

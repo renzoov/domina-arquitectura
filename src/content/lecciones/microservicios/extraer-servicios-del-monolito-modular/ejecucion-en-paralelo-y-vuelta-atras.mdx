@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Durante la migración, se puede ejecutar el camino viejo y el nuevo a la vez y comparar resultados (sin efectos dobles), y cada paso tiene un plan de vuelta atrás probado: apagar la bandera, devolver la ruta, volver a la base anterior."
+preguntas:
+  - pregunta: "¿Qué es la ejecución en paralelo?"
+    opciones:
+      - texto: "Ejecutar el camino viejo y el nuevo y comparar, usando solo uno para el efecto real."
+        bien: true
+      - texto: "Desplegar dos veces."
+      - texto: "Duplicar los cobros."
+    explica: "Comparar sin riesgo."
+  - pregunta: "¿Qué debe tener cada paso?"
+    opciones:
+      - texto: "Un plan de vuelta atrás probado."
+        bien: true
+      - texto: "Nada."
+      - texto: "Un comentario."
+    explica: "Reversibilidad."
+  - pregunta: "¿Qué no puede ejecutarse dos veces?"
+    opciones:
+      - texto: "Los efectos externos, como cobrar o enviar correos."
+        bien: true
+      - texto: "Las lecturas."
+      - texto: "Los cálculos."
+    explica: "Solo uno con efecto."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El servicio Pagos calcula las comisiones de forma ligeramente distinta. Nadie lo nota hasta fin de mes.
+
+## La idea
+
+Ejecuta **los dos** y compara:
+
+<Recorrido
+  titulo="Comparar el viejo y el nuevo"
+  cajas={[
+    { id: 'p', nombre: 'Petición', color: 'azul', sub: 'comisión de p-42' },
+    { id: 'v', nombre: 'Viejo', color: 'gris', sub: 'resultado real' },
+    { id: 'n', nombre: 'Nuevo', color: 'lima', sub: 'solo compara' },
+  ]}
+  pasos={[
+    { en: 'v', marca: 'US$ 3.75', texto: 'El camino viejo calcula y su resultado es el que se usa.' },
+    { en: 'n', marca: 'US$ 3.74', texto: 'El nuevo calcula lo mismo, en paralelo, sin efecto.' },
+    { en: 'p', marca: 'diferencia', texto: 'Se registra la diferencia: un redondeo distinto.' },
+    { en: 'n', texto: 'Se corrige el nuevo. Cuando no hay diferencias en una semana, se cambia.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Comparar sin efectos dobles"
+const real = await comisionVieja(pedido);
+comisionNueva(pedido)
+  .then((nuevo) => { if (nuevo !== real) log.warn({ pedidoId: pedido.id, real, nuevo }, 'diferencia de comisión'); })
+  .catch((err) => log.warn({ err }, 'falló el camino nuevo'));
+return real;
+```
+
+<Ojo>
+  - **Solo para cálculos y lecturas:** nunca cobres o envíes dos veces.
+  - **Practica la vuelta atrás** antes de necesitarla.
+</Ojo>
+
+<Resumen>
+  - Ejecutar **los dos** y comparar.
+  - Solo uno con **efecto**.
+  - **Vuelta atrás** en cada paso.
+  - **Practicarla** antes.
+</Resumen>

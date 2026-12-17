@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "La ley de Conway dice que los sistemas reflejan la estructura de comunicación de quienes los diseñan. Con un equipo de cinco personas, diez servicios es una estructura sin equipos que la sostengan. Los microservicios tienen sentido cuando hay varios equipos que necesitan independencia."
+autoria: conway-ley
+preguntas:
+  - pregunta: "¿Qué dice la ley de Conway?"
+    opciones:
+      - texto: "Que los sistemas reflejan la estructura de comunicación de sus diseñadores."
+        bien: true
+      - texto: "Que el código crece solo."
+      - texto: "Nada."
+    explica: "Melvin Conway, 1968."
+  - pregunta: "¿Cuántos servicios para un equipo de cinco?"
+    opciones:
+      - texto: "Pocos o ninguno: un monolito modular suele bastar."
+        bien: true
+      - texto: "Diez."
+      - texto: "Cincuenta."
+    explica: "Un servicio por equipo, como orden de magnitud."
+  - pregunta: "¿Qué es la maniobra inversa de Conway?"
+    opciones:
+      - texto: "Organizar los equipos según la arquitectura que se quiere."
+        bien: true
+      - texto: "Ignorar a los equipos."
+      - texto: "Un patrón de base de datos."
+    explica: "Equipos y servicios alineados."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un equipo de cuatro personas mantiene once servicios. Cada uno tiene su pipeline, su base y sus alertas. Pasan más tiempo operando que construyendo.
+
+## La idea
+
+Equipos y servicios **se parecen**. Compara:
+
+<Pizarra
+  titulo="Equipos y servicios"
+  alto={280}
+  vistas={[
+    { id: 'u', nombre: 'Un equipo', texto: 'Cuatro personas: un monolito modular, un despliegue, una guardia.' },
+    { id: 'v', nombre: 'Varios equipos', texto: 'Cada equipo, dueño de uno o dos servicios, con su ritmo.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 160, y: 70, w: 480, h: 140, nombre: 'equipo de 4', sub: 'monolito modular', color: 'lima', vistas: ['u'] },
+    { id: 'b', x: 20, y: 70, w: 240, h: 140, nombre: 'equipo Pagos', sub: 'servicio Pagos', color: 'rosa', vistas: ['v'] },
+    { id: 'c', x: 280, y: 70, w: 240, h: 140, nombre: 'equipo Reparto', sub: 'Reparto', color: 'naranja', vistas: ['v'] },
+    { id: 'd', x: 540, y: 70, w: 240, h: 140, nombre: 'equipo Pedidos', sub: 'Pedidos y Menú', color: 'azul', vistas: ['v'] },
+  ]}
+/>
+
+Melvin Conway lo observó en 1968: el diseño de un sistema copia la estructura de comunicación de la organización que lo hace.
+
+## En el código
+
+```md title="Una regla práctica"
+Servicios ≈ equipos (o un poco más)
+Si un equipo tiene más servicios de los que puede operar con calma → juntar.
+```
+
+<Ojo>
+  - **Separar sin equipos que lo justifiquen** crea un monolito distribuido.
+  - **Reorganizar equipos** es una decisión de arquitectura.
+</Ojo>
+
+<Resumen>
+  - Los sistemas **copian** a los equipos.
+  - Servicios **≈** equipos.
+  - Un equipo pequeño: **monolito modular**.
+  - **Conway**, 1968.
+</Resumen>

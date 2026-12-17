@@ -1,0 +1,67 @@
+---
+minutos: 5
+resumen: "Fuerzas que separan: equipos distintos, ritmos de cambio distintos, cargas distintas, seguridad o tecnología distintas. Fuerzas que juntan: transacciones que deben ser atómicas, datos que se consultan juntos, cambios que siempre van en pareja, flujos muy conversacionales."
+preguntas:
+  - pregunta: "¿Qué fuerza separa?"
+    opciones:
+      - texto: "Ritmos de cambio muy distintos."
+        bien: true
+      - texto: "Transacciones atómicas."
+      - texto: "Consultas conjuntas."
+    explica: "Independencia útil."
+  - pregunta: "¿Qué fuerza junta?"
+    opciones:
+      - texto: "Datos que deben cambiar en una misma transacción."
+        bien: true
+      - texto: "Equipos distintos."
+      - texto: "Cargas distintas."
+    explica: "Atomicidad."
+  - pregunta: "¿Qué hacer si las fuerzas empatan?"
+    opciones:
+      - texto: "Mantener juntos: separar es más caro de deshacer."
+        bien: true
+      - texto: "Separar siempre."
+      - texto: "Tirar una moneda."
+    explica: "En la duda, juntos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+¿Pedidos y Pagos van juntos o separados? Hay argumentos para ambos lados.
+
+## La idea
+
+Toca cada fuerza:
+
+<Pizarra
+  titulo="Fuerzas"
+  alto={290}
+  pista="Toca cada fuerza."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Separan', lineas: ['equipos distintos', 'ritmo de cambio', 'carga, seguridad', 'tecnología'], color: 'lima', info: 'Pagos tiene requisitos de seguridad y auditoría propios: fuerza a separar.' },
+    { id: 'b', x: 410, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Juntan', lineas: ['transacción atómica', 'consultas conjuntas', 'cambios en pareja', 'mucha conversación'], color: 'amarillo', info: 'Pedido y pago no necesitan ser atómicos: una saga basta. La fuerza a juntar es débil.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Pedidos y Pagos"
+Separan: seguridad (PCI), auditoría propia, equipo propio      → fuertes
+Juntan:  saga de cobro (resuelta con eventos)                  → débil
+Decisión: separar Pagos.
+```
+
+<Ojo>
+  - **Escribe el análisis en un ADR:** dentro de un año alguien preguntará por qué.
+  - **En la duda,** juntos.
+</Ojo>
+
+<Resumen>
+  - Separan: **equipos**, **ritmo**, **carga**, **seguridad**.
+  - Juntan: **atomicidad**, **consultas**, **cambios en pareja**.
+  - Decide con un **ADR**.
+  - En la duda, **juntos**.
+</Resumen>

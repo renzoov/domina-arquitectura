@@ -1,0 +1,59 @@
+---
+minutos: 4
+resumen: "Volver de microservicios a un monolito modular es una corrección legítima: se juntan servicios en un proceso, se conservan las fronteras como módulos y se reemplazan llamadas por la red por llamadas en memoria. Las mismas técnicas de extracción sirven en sentido inverso."
+preguntas:
+  - pregunta: "¿Es un fracaso volver atrás?"
+    opciones:
+      - texto: "No: es corregir una decisión con lo aprendido."
+        bien: true
+      - texto: "Sí."
+      - texto: "Está prohibido."
+    explica: "Decisión reversible."
+  - pregunta: "¿Qué se conserva?"
+    opciones:
+      - texto: "Las fronteras, ahora como módulos con API pública."
+        bien: true
+      - texto: "Nada."
+      - texto: "La red."
+    explica: "Modularidad."
+  - pregunta: "¿Qué técnicas sirven?"
+    opciones:
+      - texto: "Las mismas de extracción, al revés: interfaz, bandera, migración de datos."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Reescribir todo."
+    explica: "Branch by abstraction al revés."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Tras dos años, el equipo pasó de doce personas a cinco. Mantienen nueve servicios. La mayor parte del tiempo se va en operar.
+
+## La idea
+
+Retrocede los pasos: los servicios **vuelven** al monolito modular:
+
+<MapaDeServicios vista="extraer" paso={3} titulo="Volver atrás también es de a uno" />
+
+## En el código
+
+```ts title="Al revés: del cliente HTTP al módulo"
+const cobrador: Cobrador = banderas.activa('pagos-en-monolito')
+  ? new CobradorModulo(moduloPagos)    // vuelve a ser una llamada en memoria
+  : new CobradorHttp(cfg.PAGOS_URL);
+```
+
+<Ojo>
+  - **Mantén las reglas de dependencia** del monolito modular para no volver al espagueti.
+  - **Los eventos internos** pueden seguir pasando por el bus en memoria.
+</Ojo>
+
+<Resumen>
+  - Volver atrás es **legítimo**.
+  - Las fronteras quedan como **módulos**.
+  - Mismas técnicas, **al revés**.
+  - **De a uno**.
+</Resumen>

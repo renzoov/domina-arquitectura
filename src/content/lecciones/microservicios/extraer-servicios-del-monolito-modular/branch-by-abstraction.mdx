@@ -1,0 +1,77 @@
+---
+minutos: 5
+resumen: "Branch by abstraction cambia una pieza interna sin una rama larga: se pone una interfaz delante de la implementación vieja, se escribe la nueva detrás de la misma interfaz, se cambia el tráfico con una bandera y se borra la vieja. Todo en la rama principal."
+autoria: hammant-branch
+preguntas:
+  - pregunta: "¿Qué evita branch by abstraction?"
+    opciones:
+      - texto: "Una rama de código larga que diverge durante meses."
+        bien: true
+      - texto: "Las pruebas."
+      - texto: "Las interfaces."
+    explica: "Todo en la rama principal."
+  - pregunta: "¿Cuál es el primer paso?"
+    opciones:
+      - texto: "Poner una interfaz delante de la implementación actual."
+        bien: true
+      - texto: "Borrar el código viejo."
+      - texto: "Crear una rama."
+    explica: "La abstracción."
+  - pregunta: "¿Cómo se cambia de implementación?"
+    opciones:
+      - texto: "Con una bandera, sin desplegar código nuevo."
+        bien: true
+      - texto: "Con un merge gigante."
+      - texto: "Reiniciando."
+    explica: "Reversible."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El equipo crea una rama `servicio-pagos` que vive tres meses. Al intentar unirla, hay 400 conflictos.
+
+## La idea
+
+Sigue los pasos, todos en la rama principal:
+
+<Recorrido
+  titulo="Cambiar Pagos interno por el servicio"
+  cajas={[
+    { id: 'i', nombre: 'Interfaz', color: 'amarillo', sub: 'Cobrador' },
+    { id: 'v', nombre: 'Vieja', color: 'gris', sub: 'módulo' },
+    { id: 'n', nombre: 'Nueva', color: 'lima', sub: 'cliente HTTP' },
+  ]}
+  pasos={[
+    { en: 'i', marca: '1', texto: 'Todo el código usa la interfaz <code>Cobrador</code>.' },
+    { en: 'v', marca: '2', texto: 'La implementación actual (el módulo) la cumple.' },
+    { en: 'n', marca: '3', texto: 'Se agrega la nueva: un cliente HTTP del servicio Pagos.' },
+    { en: 'i', marca: '4', texto: 'Una bandera elige cuál usar. Al final, se borra la vieja.' },
+  ]}
+/>
+
+Martin Fowler cuenta en *BranchByAbstraction* (2014) que Paul Hammant introdujo el nombre.
+
+## En el código
+
+```ts title="Dos implementaciones, una interfaz"
+export interface Cobrador { cobrar(pedidoId: string, montoCentavos: number): Promise<ResultadoCobro>; }
+
+const cobrador: Cobrador = banderas.activa('pagos-servicio', { pedidoId })
+  ? new CobradorHttp(cfg.PAGOS_URL)
+  : new CobradorModulo(moduloPagos);
+```
+
+<Ojo>
+  - **La bandera puede ir por porcentaje** o por restaurante para empezar con pocos.
+  - **Borra la vieja** cuando termines: dos implementaciones para siempre es deuda.
+</Ojo>
+
+<Resumen>
+  - Una **interfaz** delante.
+  - La **nueva** detrás de la misma interfaz.
+  - **Bandera** para cambiar.
+  - Sin **ramas largas**.
+</Resumen>

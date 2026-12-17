@@ -1,0 +1,63 @@
+---
+minutos: 5
+resumen: "El nivel de contenedores del modelo C4 muestra las piezas desplegables: aplicaciones, servicios, bases y brokers, con sus tecnologías y cómo se comunican. Es el diagrama natural para un sistema de microservicios y el primero que hay que mantener al día."
+autoria: brown-c4
+preguntas:
+  - pregunta: "¿Qué muestra el nivel de contenedores de C4?"
+    opciones:
+      - texto: "Las piezas desplegables y cómo se comunican."
+        bien: true
+      - texto: "Las clases."
+      - texto: "Los usuarios únicamente."
+    explica: "Apps, servicios, bases."
+  - pregunta: "¿Quién creó el modelo C4?"
+    opciones:
+      - texto: "Simon Brown."
+        bien: true
+      - texto: "Martin Fowler."
+      - texto: "Eric Evans."
+    explica: "Tema de fundamentos."
+  - pregunta: "¿Por qué mantenerlo al día?"
+    opciones:
+      - texto: "Porque es el mapa que usan todos para entender el sistema."
+        bien: true
+      - texto: "No hace falta."
+      - texto: "Por estética."
+    explica: "Documentación viva."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
+
+## El problema
+
+Un desarrollador nuevo pregunta «¿qué servicios hay y quién llama a quién?». Nadie tiene un dibujo actualizado.
+
+## La idea
+
+El sistema de pedidos tras extraer tres servicios, al nivel de contenedores. Toca cada pieza:
+
+<MapaDeServicios soloMapa={true} titulo="Contenedores del sistema de pedidos" />
+
+## En el código
+
+```md title="docs/c4/contenedores.dsl (Structurizr, fragmento)"
+pedidos = container "Monolito modular" "Pedidos, Menú, Cocina" "Node + Hono"
+pagos = container "Servicio Pagos" "Cobros y reembolsos" "Node + Hono"
+reparto = container "Servicio Reparto" "Asignación y seguimiento" "Node + Hono"
+broker = container "Broker" "Eventos" "RabbitMQ"
+pedidos -> pagos "Cobrar (HTTP)"
+pagos -> broker "PagoConfirmado"
+```
+
+<Ojo>
+  - **Diagramas como código** en el repositorio: se revisan como el código.
+  - **Un diagrama por nivel;** no mezcles clases con contenedores.
+</Ojo>
+
+<Resumen>
+  - Nivel de **contenedores** de C4.
+  - Piezas **desplegables** y su comunicación.
+  - **Simon Brown**.
+  - Como **código**, al día.
+</Resumen>
