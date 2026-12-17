@@ -56,6 +56,17 @@ Repartes las reglas en los dos anillos del dominio:
   ]}
 />
 
+### Por qué cada regla va donde va
+
+La pregunta para repartir es siempre la misma: **¿qué datos necesita la regla para decidir?**
+
+- **«El total es subtotal + envío − descuento, y nunca negativo»** solo necesita los montos del propio pedido. Va en `Pedido`.
+- **«El cupón está vigente y el subtotal llega al mínimo»** necesita el cupón y un subtotal que se le pasa. Va en `Cupon`, con el método `aplicaA`.
+- **«El envío es gratis desde US$ 30; si no, tarifa por km con mínimo de US$ 2»** necesita el subtotal, la tarifa del restaurante y la distancia: tres fuentes distintas. Ninguna entidad las tiene todas, así que va en un **servicio de dominio**, `CalculadoraDeEnvio`.
+- **«Un cupón se usa una vez por cliente»** necesita saber cuántas veces lo usó, un dato que sale de otros pedidos. Va en `ValidadorDeCupones`, que **recibe** ese número ya contado.
+
+Fíjate en el último punto: el validador no consulta la base. Si lo hiciera, dependería de un repositorio y ya no podría probarse con una línea. El servicio de aplicación cuenta los usos y se los pasa; el dominio solo decide.
+
 ### Un resultado en vez de una excepción
 
 El validador devuelve **qué pasó**: el descuento, o el motivo por el que no aplica. La aplicación decide si eso es un error para el cliente. Así cada motivo se prueba con una línea.

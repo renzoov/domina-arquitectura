@@ -56,6 +56,18 @@ Reorganizas el interior en **anillos** y separas el núcleo en un **paquete**:
   ]}
 />
 
+### Por qué hace falta un anillo nuevo
+
+En Hexagonal, el interior tenía dos niveles: el dominio (`Pedido`, `Dinero`) y los casos de uso. Con las reglas que había hasta ahora, alcanzaba: cada regla era de una sola entidad.
+
+El costo de envío rompe ese esquema. Para calcularlo hacen falta **tres cosas que no viven juntas**: el subtotal del pedido, la tarifa del restaurante y la distancia. Tienes tres lugares posibles, y dos son malos:
+
+- **En `Pedido`:** tendría que conocer restaurantes y distancias. La entidad crece con cosas que no son suyas.
+- **En `RealizarPedido`:** la regla «gratis desde US$ 30» quedaría mezclada con cargar, guardar y avisar, y no se podría probar sin armar el caso de uso entero.
+- **En una pieza propia del dominio**, que recibe los tres datos y decide: esa pieza es un **servicio de dominio**, y Onion le da su propio anillo.
+
+Lo mismo pasa con «un cupón por cliente», que necesita el cupón y los usos anteriores. Por eso la versión 3 no solo mueve carpetas: **agrega un anillo** entre el modelo y la aplicación.
+
 ### La estructura
 
 ```arbol title="Monorepo, versión 3"

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 7
 resumen: "En el centro de la cebolla está el modelo de dominio: entidades y value objects con sus reglas. No depende de nada, ni siquiera de las interfaces de los repositorios."
 preguntas:
   - pregunta: "¿Qué hay en el modelo de dominio?"
@@ -48,6 +48,22 @@ El anillo central es el **modelo de dominio**: **entidades** y **value objects**
 | `Ubicacion` (latitud, longitud) | La distancia por calles (la da un servicio externo) |
 
 La última columna marca la frontera: si una regla necesita **algo de afuera** o **varias entidades**, ya no es del modelo.
+
+### Cómo reconocer una regla del modelo
+
+Una regla pertenece al modelo cuando se puede comprobar **solo con los datos del propio objeto**. Esas reglas se llaman **invariantes**: cosas que tienen que ser verdad siempre, en cualquier momento de la vida del objeto.
+
+- «Un pedido entregado no se puede cancelar»: basta con mirar el estado del pedido. **Es del modelo.**
+- «El descuento de un cupón no puede superar su monto mínimo»: basta con los dos montos del cupón. **Es del modelo.**
+- «Un cliente usa cada cupón una sola vez»: hay que mirar **otros pedidos**. Ya no es del modelo; es de un servicio de dominio.
+
+La pregunta práctica es: **¿necesito consultar algo para decidir?** Si la respuesta es no, la regla va dentro de la entidad o del value object. Si es sí, va un anillo más afuera.
+
+### Por qué el modelo protege sus reglas
+
+Fíjate en el código de abajo: el constructor de `Cupon` es **privado** y la única forma de crear uno es `Cupon.crear`, que valida. Así **no existe** en todo el sistema un cupón con un descuento mayor que su mínimo. Ningún servicio tiene que acordarse de revisarlo, porque el objeto inválido no se puede construir.
+
+Esa es la diferencia con el «montón de tipos» del problema. Con una `interface Pedido { estado: string }`, cualquier código puede escribir `pedido.estado = 'cancelado'` y la regla depende de que todos recuerden el mismo `if`. Con una clase que expone `cancelar()`, la regla vive en un solo lugar y nadie se la puede saltar.
 
 ### Igual que las entidades de Clean
 

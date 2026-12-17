@@ -57,6 +57,23 @@ Todo lo demás es interno.
   flechas={[{ de: 'ui', a: 'pub' }, { de: 'inf', a: 'pub', color: 'ok' }]}
 />
 
+### Qué pasa sin contrato
+
+Imagina que el borde puede importar cualquier archivo del núcleo. Las rutas de Hono empiezan a crear `Pedido` directamente con `new Pedido(...)` para una pantalla de prueba. El script de soporte llama a `CalculadoraDeEnvio` para recalcular envíos sin pasar por `RealizarPedido`. Cada atajo parece inofensivo.
+
+Un mes después decides que el costo de envío necesita la hora del pedido (es más caro de noche). Cambias la firma de `CalculadoraDeEnvio`… y se rompen las rutas, el script y dos pruebas del borde que nadie sabía que la usaban. Una decisión interna del dominio se volvió un cambio en todo el sistema.
+
+Con un contrato pequeño, eso no pasa: el borde solo conoce `RealizarPedido`, y lo que ocurra dentro es asunto del núcleo.
+
+### Cómo decidir qué exportar
+
+Antes de agregar algo al `index.ts`, pregúntate **quién lo necesita desde afuera y para qué**:
+
+- **El borde lo llama** (un servicio de aplicación): se exporta.
+- **El borde lo implementa** (una interfaz de repositorio): se exporta.
+- **El borde lo traduce** (un error de negocio, un tipo de respuesta): se exporta.
+- **El borde solo quiere un atajo** (una entidad, un servicio de dominio): no se exporta. Si de verdad hace falta, falta un servicio de aplicación o un tipo de respuesta.
+
 ### Por qué un paquete
 
 Con un paquete aparte (en el monorepo, `packages/nucleo`):

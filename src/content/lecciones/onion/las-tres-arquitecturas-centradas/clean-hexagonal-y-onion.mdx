@@ -44,6 +44,16 @@ En los tres dibujos pasa lo mismo:
 2. **La infraestructura está afuera** (adaptadores, borde, frameworks y drivers).
 3. **Las dependencias apuntan hacia adentro.**
 
+### Por qué hay tres nombres para una idea
+
+No son tres escuelas enfrentadas: son **tres intentos sucesivos** de explicar el mismo problema, cada uno apoyado en el anterior.
+
+- **Hexagonal** (Cockburn, 2005) partió de las pruebas: quería poder manejar la aplicación tanto desde la interfaz como desde pruebas automáticas, sin cambiar el interior. Por eso habla de **puertos** y de **quién conduce**.
+- **Onion** (Palermo, 2008) partió de N-capas: veía que en las capas clásicas todo terminaba dependiendo de la base de datos. Por eso **pone la base afuera** y divide el interior en anillos.
+- **Clean** (Martin, 2012) las reunió: en su artículo cita a Hexagonal y Onion, entre otras, como antecedentes, y formuló la **regla de dependencias** que todas comparten.
+
+Cada autor dibujó lo que más le preocupaba. Por eso los dibujos cambian, pero la regla de fondo es la misma.
+
 ### La misma pieza en los tres
 
 | Pieza del sistema de pedidos | Hexagonal | Onion | Clean |

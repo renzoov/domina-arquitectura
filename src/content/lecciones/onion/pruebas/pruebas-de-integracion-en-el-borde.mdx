@@ -34,7 +34,20 @@ El núcleo está muy probado con dobles. Pero los dobles no detectan un error de
 
 ## La idea
 
-El borde se prueba con **las herramientas reales**, solo en **lo que traduce**:
+### Por qué los dobles no bastan
+
+El repositorio en memoria **imita** el contrato de `RepositorioDeCupones`, pero no es PostgreSQL. Hay errores que solo existen en la herramienta real:
+
+- **SQL mal escrito:** un `join` que duplica filas, una columna con otro nombre.
+- **Migraciones:** el código espera la columna `usado_en` y nadie la creó.
+- **Restricciones:** la regla «un cupón por cliente» depende de un índice único. En memoria, dos usos simultáneos pasan los dos.
+- **Traducciones:** la API de mapas responde en metros y el adaptador olvidó dividir por mil.
+
+Ninguna prueba del núcleo puede encontrarlos, porque el núcleo no sabe que existen PostgreSQL ni la API de mapas. Por eso el borde tiene **sus propias pruebas**.
+
+### Qué se prueba (y qué no)
+
+El borde se prueba con **las herramientas reales**, solo en **lo que traduce**. La regla del cupón vencido ya está probada en el núcleo; aquí se prueba que el repositorio **guarda y lee** bien, que las rutas **traducen** bien los errores y que el cliente de mapas **convierte** bien las respuestas:
 
 <Pizarra
   titulo="Qué se prueba en el borde"

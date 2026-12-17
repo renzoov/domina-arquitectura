@@ -57,6 +57,20 @@ El tercer anillo son los **servicios de aplicación**: uno por **caso de uso**. 
   ]}
 />
 
+### Lo que sí hace un servicio de aplicación
+
+«No tiene reglas del negocio» no significa que no haga nada. Tiene responsabilidades propias, que no son del dominio ni del borde:
+
+- **Cargar y guardar:** pide los datos por las interfaces y guarda el resultado. El dominio no sabe que existen repositorios.
+- **Decidir el orden:** primero la distancia, después el envío, después el cupón. El orden es parte del caso de uso, no de la regla.
+- **Marcar la transacción:** si guardar el pedido y registrar el uso del cupón deben pasar juntos o no pasar, el servicio de aplicación lo coordina.
+- **Comprobar permisos de la operación:** por ejemplo, que el pedido que se cancela sea del cliente que lo pide.
+- **Traducir la respuesta:** devuelve un tipo simple (`{ pedidoId, totalCentavos }`), no la entidad entera, para que el borde no dependa del modelo.
+
+### Una prueba rápida para el «if» sospechoso
+
+Si encuentras un `if` dentro de un servicio de aplicación, pregúntate **quién perdería si lo borras**. Si lo que se rompe es una regla del negocio («el envío es gratis desde US$ 30»), ese `if` está en el anillo equivocado: muévelo al dominio. Si lo que se rompe es la coordinación («si no hay cupón, no lo busques»), está bien donde está.
+
 ### Lo mismo que los casos de uso de Clean
 
 Si vienes de Clean, es el mismo anillo con otro nombre. Onion lo llama **servicio de aplicación** porque viene del vocabulario de DDD.

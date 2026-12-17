@@ -43,6 +43,18 @@ Cada interfaz del núcleo tiene un **doble con estado**, escrito una vez y reuti
 | `Distancias` | `DistanciasFijas` | Devuelve los km que la prueba pida |
 | `Reloj` | `RelojFijo` | Una fecha fija |
 
+### Mock o doble con estado: la diferencia
+
+Un *mock* con `vi.fn()` **graba llamadas**: la prueba configura qué devuelve cada método y después comprueba que se llamó con ciertos argumentos. Un doble con estado **se comporta** como la implementación real, pero en memoria: si guardas algo, después lo encuentras; si registras un uso, el contador sube.
+
+La diferencia se nota cuando cambias el interior sin cambiar el comportamiento. Supón que `RealizarPedido` deja de llamar a `usosDe` y empieza a pedir los usos de otra forma. Con *mocks*, la prueba falla aunque la regla «un cupón por cliente» siga funcionando, porque esperaba una llamada concreta. Con `CuponesEnMemoria`, la prueba sigue pasando: solo mira el resultado (el segundo pedido se rechaza), no el camino.
+
+### Escrito una vez, usado en todas partes
+
+Como el doble vive junto a las pruebas del núcleo, **cada prueba nueva cuesta una línea de preparación**. La función `prepararNucleo` arma `RealizarPedido` con todos los dobles y deja cambiar solo los que la prueba necesita. Es la composición de las pruebas, igual que `main.ts` es la de producción.
+
+El riesgo es que el doble **mienta**: que en memoria todo funcione y la base real se comporte distinto. Para eso están las pruebas de contrato, que se mencionan abajo.
+
 <Recorrido
   titulo="Una prueba con dobles: cupón usado dos veces"
   cajas={[

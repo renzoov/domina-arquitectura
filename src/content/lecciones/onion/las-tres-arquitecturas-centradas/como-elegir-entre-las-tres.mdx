@@ -47,6 +47,16 @@ Elige por **lo que más necesitas explicar** en tu sistema:
   ]}
 />
 
+### Por qué «casi da igual»
+
+Las tres comparten **la misma regla**: las dependencias apuntan hacia el dominio, y la base de datos y la web son detalles del borde. Si tu código respeta esa regla, pasar de una a otra es sobre todo **renombrar carpetas**. Lo que no da igual es **elegir una y usarla con coherencia**: un proyecto donde una carpeta se llama `puertos`, otra `interfaces` y otra `gateways` para lo mismo confunde a todo el que llega.
+
+Por eso la pregunta útil no es cuál es mejor, sino **cuál explica mejor tu sistema** a quien lo lea por primera vez. Cada una pone el foco en algo distinto:
+
+- **Hexagonal** pone el foco en el **borde**: quién usa el sistema y de qué depende. Brilla cuando hay muchos actores y proveedores.
+- **Onion** pone el foco en el **interior**: modelo, servicios de dominio y aplicación como anillos separados. Brilla cuando el dominio es rico.
+- **Clean** pone el foco en **la regla y los casos de uso**, con un dibujo muy conocido. Brilla cuando el equipo necesita una referencia simple y compartida.
+
 ### Una guía rápida
 
 | Si tu sistema… | Empieza por |

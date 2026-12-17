@@ -64,6 +64,22 @@ Una regla automática **por anillo**:
 | `aplicacion` | el borde, librerías npm |
 | Todo `packages/nucleo` | `api/`, `app-cliente/` |
 
+### Por qué una regla por anillo y no una sola
+
+En Hexagonal bastaba con una frontera: adentro o afuera del hexágono. Onion tiene **tres anillos dentro del núcleo**, y la regla «todo apunta hacia el centro» también vale entre ellos. Una sola regla del tipo «el núcleo no importa el borde» no detectaría que un servicio de dominio importó `RealizarPedido`, porque los dos están dentro del núcleo.
+
+Ese error es el más sutil de Onion. Por ejemplo, `ValidadorDeCupones` necesita saber cuántas veces se usó un cupón, y alguien decide llamar a un servicio de aplicación que ya lo consulta. Funciona, pero ahora el servicio de dominio depende del anillo de afuera: ya no se puede probar sin repositorios y la regla del cupón queda atada a la orquestación. La solución correcta es que el servicio de aplicación **consulte los usos y se los pase** al validador, como ya hace el código de la lección del dominio.
+
+### Qué hacer cuando una regla falla
+
+El mensaje de dependency-cruiser dice qué regla, qué archivo y qué `import` la rompió. Casi siempre la corrección es una de estas tres:
+
+- **Invertir la llamada:** el anillo de afuera consulta el dato y se lo pasa al de adentro como parámetro.
+- **Mover la pieza:** si una «regla» de un servicio de aplicación la necesita un servicio de dominio, quizá esa regla era del dominio desde el principio.
+- **Crear una interfaz en el anillo de adentro** que el de afuera implemente, como con los repositorios.
+
+Desactivar la regla nunca es una de las opciones: es justo el atajo que la regla está ahí para impedir.
+
 ## En el código
 
 ```js title=".dependency-cruiser.cjs"

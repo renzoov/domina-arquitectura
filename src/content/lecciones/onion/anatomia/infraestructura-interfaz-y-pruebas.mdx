@@ -52,6 +52,19 @@ Palermo pone las tres **en el mismo anillo**, el de afuera: **interfaz de usuari
 
 Porque **ninguna es más central que otra**. Cambiar Hono por otro framework, Drizzle por otro ORM o Vitest por otro runner no toca el núcleo. Es la misma idea que los dos lados del hexágono, dibujada como un anillo.
 
+### El cambio de mirada sobre la base de datos
+
+En N-capas, lo primero que se diseñaba eran las tablas, y todo lo demás se construía encima. Onion le da la vuelta: lo primero es el **modelo de dominio**, y la base es un lugar donde ese modelo se guarda. La diferencia se nota en las preguntas que hace el equipo:
+
+- **Con la base en el centro:** «¿qué columnas tiene la tabla de cupones?», y después «¿cómo hago que el código respete eso?».
+- **Con el dominio en el centro:** «¿qué reglas tiene un cupón?», y después «¿cómo lo guardo?».
+
+Esto no significa que la base sea poco importante: un índice mal puesto o una migración rota pueden tumbar el sistema. Significa que es un **detalle de implementación**: el núcleo funciona, y se prueba, sin ella.
+
+### Las pruebas como un cliente más
+
+Poner las pruebas en el anillo de afuera tiene una consecuencia práctica: una prueba usa el núcleo **igual que la web**, por los servicios de aplicación, y lo conecta a dobles **igual que la infraestructura**, implementando sus interfaces. Si una prueba necesita algo que la web no puede usar (un método interno, un atajo), es una señal de que el núcleo expone poco, o de que la prueba mira detalles que no debería.
+
 ## En el código
 
 ```arbol title="El borde, en carpetas"

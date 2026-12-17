@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Las tres arquitecturas cuestan interfaces, mapeos y capas. En un CRUD, un prototipo o un sitio pequeño, N-capas o un vertical slice son mejores. Y siempre puedes crecer hacia ellas cuando aparezcan las reglas."
 autoria: palermo-onion
 preguntas:
@@ -49,6 +49,18 @@ Las tres comparten también **cuándo no usarlas**. Palermo lo dijo de Onion en 
     { id: 'e', x: 170, y: 220, w: 460, h: 70, nombre: 'Siempre puedes crecer hacia ellas', sub: 'con pruebas, cuando aparezcan las reglas', color: 'ok', info: 'Sacar un núcleo y poner interfaces es una refactorización gradual, como viste en N-capas y Clean.' },
   ]}
 />
+
+### Qué cuesta un núcleo vacío
+
+Imagina un panel interno donde el equipo de soporte da de alta restaurantes: un formulario, una tabla, editar y borrar. Con Onion tendrías la entidad `Restaurante`, la interfaz `RepositorioDeRestaurantes`, el servicio de aplicación `RegistrarRestaurante`, el repositorio con Drizzle, el mapeo entre filas y entidades, los tipos de petición y respuesta, y la composición en `main.ts`.
+
+Siete piezas para algo que **no tiene ninguna regla**: el servicio de aplicación recibe datos, los pasa al repositorio y devuelve lo mismo. Cada campo nuevo del formulario obliga a tocar todas las capas. Ese es el costo que Palermo advertía: la arquitectura no se paga sola, se paga con las reglas que protege. Si no hay reglas, solo queda el costo.
+
+### No es una decisión para siempre
+
+Elegir algo simple hoy no te encierra. Si el panel de soporte un día necesita reglas («un restaurante no puede abrir sin una tarifa de envío», «solo un supervisor aprueba cambios de comisión»), puedes sacar esas reglas a un núcleo **en ese momento**, con las pruebas como red. Es la misma refactorización gradual que hiciste al pasar de N-capas a Clean.
+
+Lo que sí conviene desde el principio, sea cual sea la arquitectura: **pruebas** que describan el comportamiento y una **separación mínima** entre la lógica y el framework. Con eso, crecer cuesta poco.
 
 ### Las alternativas
 

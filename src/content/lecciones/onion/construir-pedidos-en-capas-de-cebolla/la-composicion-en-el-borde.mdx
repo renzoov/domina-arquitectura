@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Todo se arma en el borde: main.ts crea las implementaciones de infraestructura, los servicios de aplicación y la interfaz web. Es el único archivo que conoce todos los anillos."
 preguntas:
   - pregunta: "¿Dónde se crean las implementaciones de las interfaces?"
@@ -51,6 +51,27 @@ La **composición** también está en el borde: `main.ts` crea las implementacio
     { de: 'inf', a: 'app', color: 'ok' }, { de: 'web', a: 'app' }, { de: 'app', a: 'dom' },
   ]}
 />
+
+### Qué es la «raíz de composición»
+
+En Onion, cada pieza del núcleo **pide** lo que necesita por el constructor, pero **no lo crea**. `RealizarPedido` dice «necesito un `RepositorioDePedidos`», sin saber si será Drizzle, memoria o cualquier otra cosa. Alguien tiene que tomar esas decisiones, y tiene que hacerlo **en un solo lugar**: ese lugar se llama **raíz de composición** (*composition root*).
+
+Fíjate en las flechas del dibujo: `main.ts` apunta a todos, pero nadie apunta a `main.ts`. Eso no es casualidad. Si un servicio de aplicación importara `main.ts` para obtener el repositorio, el núcleo dependería del borde y la regla de Onion se rompería por la puerta de atrás.
+
+### El orden de armado
+
+La composición se arma **de afuera hacia adentro**, al revés de como fluyen las dependencias:
+
+1. **La configuración**: variables de entorno, claves, URL. Si falta algo, el arranque falla aquí, antes de atender un solo pedido.
+2. **La infraestructura**: la conexión a la base, los repositorios, el cliente de mapas.
+3. **Los servicios de aplicación**, recibiendo esa infraestructura por el constructor.
+4. **La interfaz** (las rutas de Hono), recibiendo los servicios de aplicación.
+
+Los **servicios de dominio** no aparecen en `main.ts`: no tienen dependencias externas, así que el propio servicio de aplicación los crea con `new`. Solo se inyecta lo que **cruza el borde**.
+
+### ¿Y un contenedor de inyección de dependencias?
+
+Librerías como InversifyJS o tsyringe arman todo automáticamente a partir de decoradores. Funcionan, pero esconden el armado: para saber qué repositorio usa `RealizarPedido` hay que buscar registros por todo el proyecto. Con un `main.ts` escrito a mano, el armado se **lee de arriba abajo**. Mientras el sistema tenga unas decenas de piezas, escribirlo a mano es más claro. Un contenedor empieza a compensar cuando las piezas se cuentan por cientos.
 
 ## En el código
 

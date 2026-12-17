@@ -59,6 +59,22 @@ La **infraestructura** está en el borde e **implementa** las interfaces del nú
 - **Maneja lo técnico**: transacciones, tiempos de espera, reintentos.
 - **No decide reglas**: contar usos sí; decidir si el cupón vale, no.
 
+### Reconstruir entidades válidas
+
+Fíjate en `buscar`: no devuelve la fila tal cual, sino que llama a `Cupon.crear` con los datos de la base. Así el cupón que sale del repositorio **pasa por las mismas validaciones** que uno nuevo. Si alguien cambió a mano un descuento en la base y lo dejó mayor que el mínimo, el error aparece al leerlo, no en medio de un cobro.
+
+Lo mismo con el dinero: la base guarda centavos como enteros (`descuento_centavos`) y el repositorio los convierte en `Dinero`. El núcleo nunca ve un número suelto que podría confundirse entre dólares y centavos.
+
+### Los servicios externos fallan
+
+Un repositorio falla poco. Una API de mapas, en cambio, puede tardar, devolver un error o cambiar su formato. `DistanciasPorMapas` se encarga de eso **sin que el núcleo se entere**:
+
+- **Tiempo de espera:** si la API no responde en dos segundos, corta la llamada y lanza un error claro, en vez de dejar al cliente esperando.
+- **Traducción:** la API responde en metros; la interfaz `Distancias` promete kilómetros.
+- **Fallar con ruido:** si no hay distancia, lanza un error. Devolver `0` haría que el envío salga con la tarifa mínima o gratis, y nadie se daría cuenta hasta ver las cuentas del mes.
+
+Qué hacer con ese error (reintentar, mostrar un mensaje, usar una tarifa fija) es una decisión del caso de uso o del negocio, no del adaptador.
+
 ## En el código
 
 ```ts title="api/src/infraestructura/repositorio-de-cupones-drizzle.ts"
