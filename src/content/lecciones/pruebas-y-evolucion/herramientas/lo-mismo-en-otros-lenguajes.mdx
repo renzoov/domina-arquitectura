@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "La misma idea existe en otros ecosistemas: ArchUnit en Java, NetArchTest y ArchUnitNET en .NET. Se escriben como pruebas unitarias que fallan si una dependencia rompe una regla, y corren con el resto de la suite."
+preguntas:
+  - pregunta: "¿Qué herramienta es para Java?"
+    opciones:
+      - texto: "ArchUnit."
+        bien: true
+      - texto: "NetArchTest."
+      - texto: "dependency-cruiser."
+    explica: "Pruebas de arquitectura en Java."
+  - pregunta: "¿Y para .NET?"
+    opciones:
+      - texto: "NetArchTest y ArchUnitNET."
+        bien: true
+      - texto: "ArchUnit."
+      - texto: "Ninguna."
+    explica: "Dos opciones."
+  - pregunta: "¿Cómo se escriben?"
+    opciones:
+      - texto: "Como pruebas unitarias con una API fluida."
+        bien: true
+      - texto: "En un archivo YAML."
+      - texto: "A mano en la revisión."
+    explica: "Corren con la suite."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Tu próximo trabajo usa Java o C#. ¿Se pierde todo lo aprendido con dependency-cruiser?
+
+## La idea
+
+La misma regla en tres ecosistemas. Toca cada uno:
+
+<Pizarra
+  titulo="«Dominio puro» en tres lenguajes"
+  alto={280}
+  pista="Toca cada herramienta."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'ArchUnit', lineas: ['Java', 'prueba JUnit'], color: 'naranja', info: 'Analiza el bytecode y expone una API fluida.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'NetArchTest', lineas: ['.NET', 'API fluida'], color: 'azul', info: 'Reglas sobre ensamblados y espacios de nombres.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'ArchUnitNET', lineas: ['.NET', 'estilo ArchUnit'], color: 'rosa', info: 'Inspirada en ArchUnit, para C#.' },
+  ]}
+/>
+
+## En el código
+
+```java title="Java · ArchUnit"
+@ArchTest
+static final ArchRule dominioPuro = noClasses().that().resideInAPackage("..dominio..")
+    .should().dependOnClassesThat().resideInAPackage("..infraestructura..");
+```
+
+```csharp title="C# · NetArchTest"
+var resultado = Types.InAssembly(typeof(Pedido).Assembly)
+    .That().ResideInNamespace("Pedidos.Dominio")
+    .ShouldNot().HaveDependencyOn("Pedidos.Infraestructura")
+    .GetResult();
+Assert.True(resultado.IsSuccessful);
+```
+
+```csharp title="C# · ArchUnitNET"
+IArchRule regla = Types().That().ResideInNamespace("Pedidos.Dominio")
+    .Should().NotDependOnAny(Types().That().ResideInNamespace("Pedidos.Infraestructura"));
+regla.Check(Arquitectura);
+```
+
+<Ojo>
+  - **La herramienta cambia; la idea no:** reglas objetivas, en CI, ligadas a decisiones.
+  - **Consulta la documentación** de cada una para las opciones de tu versión.
+</Ojo>
+
+<Resumen>
+  - **ArchUnit** en Java.
+  - **NetArchTest** y **ArchUnitNET** en .NET.
+  - Escritas como **pruebas**.
+  - La misma **idea**.
+</Resumen>

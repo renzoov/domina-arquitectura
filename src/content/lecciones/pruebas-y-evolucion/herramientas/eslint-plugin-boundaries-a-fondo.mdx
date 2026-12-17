@@ -1,0 +1,89 @@
+---
+minutos: 5
+resumen: "eslint-plugin-boundaries define tipos de elementos (módulo, dominio, aplicación, compartido) por patrones de carpetas y reglas de qué tipo puede importar a cuál. Al ser una regla de ESLint, el error aparece en el editor mientras escribes, no solo en CI."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene sobre una herramienta solo de CI?"
+    opciones:
+      - texto: "El error aparece en el editor al escribir el import."
+        bien: true
+      - texto: "Es más lento."
+      - texto: "No tiene ventajas."
+    explica: "Retroalimentación inmediata."
+  - pregunta: "¿Cómo se definen los elementos?"
+    opciones:
+      - texto: "Con tipos y patrones de carpetas en la configuración."
+        bien: true
+      - texto: "Con comentarios en cada archivo."
+      - texto: "No se definen."
+    explica: "boundaries/elements."
+  - pregunta: "¿Se puede usar junto a dependency-cruiser?"
+    opciones:
+      - texto: "Sí: uno en el editor y otro en CI con reglas más globales."
+        bien: true
+      - texto: "No."
+      - texto: "Solo en Java."
+    explica: "Complementarios."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La regla de dependency-cruiser falla en CI diez minutos después del push. El desarrollador ya cambió de tarea.
+
+## La idea
+
+El error, **mientras escribes**:
+
+<Recorrido
+  titulo="Un import prohibido en el editor"
+  cajas={[
+    { id: 'e', nombre: 'Editor', color: 'azul', sub: 'escribes el import' },
+    { id: 'l', nombre: 'ESLint', color: 'amarillo', sub: 'boundaries' },
+    { id: 'c', nombre: 'CI', color: 'lima', sub: 'la misma regla' },
+  ]}
+  pasos={[
+    { en: 'e', marca: 'import', texto: 'En <code>pedidos/dominio/pedido.ts</code> escribes un import de <code>pedidos/infraestructura</code>.' },
+    { en: 'l', marca: 'subrayado', texto: 'ESLint lo subraya al instante: «dominio no puede importar infraestructura».' },
+    { en: 'e', marca: 'arreglo', texto: 'Lo resuelves con un puerto antes de guardar.' },
+    { en: 'c', texto: 'En CI corre la misma regla, por si alguien la ignoró en su editor.' },
+  ]}
+/>
+
+## En el código
+
+```js title="eslint.config.js (fragmento)"
+import boundaries from 'eslint-plugin-boundaries';
+export default [{
+  plugins: { boundaries },
+  settings: {
+    'boundaries/elements': [
+      { type: 'dominio', pattern: 'src/modulos/*/dominio', capture: ['modulo'] },
+      { type: 'aplicacion', pattern: 'src/modulos/*/aplicacion', capture: ['modulo'] },
+      { type: 'infraestructura', pattern: 'src/modulos/*/infraestructura', capture: ['modulo'] },
+    ],
+  },
+  rules: {
+    'boundaries/element-types': [2, {
+      default: 'disallow',
+      rules: [
+        { from: 'aplicacion', allow: ['dominio'] },
+        { from: 'infraestructura', allow: ['aplicacion', 'dominio'] },
+      ],
+    }],
+  },
+}];
+```
+
+<Ojo>
+  - **Revisa la documentación de tu versión:** los nombres de las reglas han cambiado entre versiones mayores.
+  - **Las dos herramientas a la vez** está bien; evita que sus reglas se contradigan.
+</Ojo>
+
+<Resumen>
+  - **Tipos** de elementos por carpetas.
+  - Reglas de quién importa a quién.
+  - Error **en el editor**.
+  - Combina con **dependency-cruiser**.
+</Resumen>

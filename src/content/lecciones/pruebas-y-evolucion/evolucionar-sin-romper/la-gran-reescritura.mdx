@@ -1,0 +1,76 @@
+---
+minutos: 5
+resumen: "Reescribir todo desde cero parece más rápido que arreglar, pero el sistema viejo contiene años de reglas y casos raros que nadie documentó. Mientras se reescribe, el viejo sigue cambiando y el nuevo no entrega valor. Joel Spolsky lo argumentó en 2000 con el caso de Netscape."
+autoria: spolsky-reescritura
+preguntas:
+  - pregunta: "¿Por qué suele fallar la gran reescritura?"
+    opciones:
+      - texto: "El código viejo contiene reglas y casos que nadie documentó, y el negocio no espera."
+        bien: true
+      - texto: "Porque el código nuevo es peor."
+      - texto: "Nunca falla."
+    explica: "Conocimiento oculto."
+  - pregunta: "¿Qué caso usó Spolsky?"
+    opciones:
+      - texto: "Netscape."
+        bien: true
+      - texto: "Google."
+      - texto: "Segment."
+    explica: "Things You Should Never Do."
+  - pregunta: "¿Qué alternativa conviene casi siempre?"
+    opciones:
+      - texto: "Reemplazo incremental: Strangler Fig y refactorización por áreas."
+        bien: true
+      - texto: "Reescribir dos veces."
+      - texto: "No cambiar nada nunca."
+    explica: "Pasos pequeños."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+«Este código es imposible. Lo reescribimos en seis meses, bien hecho». Al año, el sistema nuevo aún no maneja los reembolsos parciales, y el viejo sigue recibiendo cambios urgentes.
+
+## La idea
+
+Sigue la reescritura típica:
+
+<Recorrido
+  titulo="La gran reescritura"
+  cajas={[
+    { id: 'a', nombre: 'Inicio', color: 'lima', sub: 'optimismo' },
+    { id: 'b', nombre: 'Persecución', color: 'amarillo', sub: 'el viejo cambia' },
+    { id: 'c', nombre: 'Casos raros', color: 'naranja', sub: 'reglas ocultas' },
+    { id: 'd', nombre: 'Atasco', color: 'mal', sub: 'dos sistemas' },
+  ]}
+  pasos={[
+    { en: 'a', marca: '6 meses', texto: 'Se estima a partir de lo que se ve del sistema.' },
+    { en: 'b', marca: 'urgente', texto: 'El negocio sigue pidiendo cambios: hay que hacerlos en los dos.' },
+    { en: 'c', marca: '¿por qué?', texto: 'Aparecen reglas que solo estaban en el código: redondeos, horarios, clientes especiales.' },
+    { en: 'd', texto: 'Dos sistemas a medias que mantener. El nuevo no entrega valor hasta que lo hace todo.' },
+  ]}
+/>
+
+Joel Spolsky lo argumentó en *Things You Should Never Do, Part I* (2000), con el caso de Netscape.
+
+## En el código
+
+```md title="Antes de proponer una reescritura"
+- [ ] ¿Qué reglas viven solo en el código? (pruebas de caracterización)
+- [ ] ¿Se puede reemplazar por partes? (Strangler Fig, fachada)
+- [ ] ¿Qué valor entrega el primer mes?
+```
+
+<Ojo>
+  - **A veces sí se reescribe:** piezas pequeñas, tecnología sin soporte, código casi sin uso.
+  - **Las pruebas de caracterización** capturan lo que el código hace hoy, antes de tocarlo.
+</Ojo>
+
+<Resumen>
+  - El código viejo guarda **conocimiento**.
+  - El negocio **no espera**.
+  - Reemplazar **por partes**.
+  - **Spolsky**, 2000.
+</Resumen>

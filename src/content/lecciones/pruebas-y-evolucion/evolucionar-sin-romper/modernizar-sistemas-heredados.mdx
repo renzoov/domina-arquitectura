@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "Michael Feathers llama código heredado al código sin pruebas. Para modernizarlo: pruebas de caracterización que fijan el comportamiento actual, puntos de corte (seams) donde introducir dobles, y luego refactorización hacia la estructura deseada, área por área."
+autoria: feathers-legado
+preguntas:
+  - pregunta: "¿Cómo define Feathers el código heredado?"
+    opciones:
+      - texto: "Código sin pruebas."
+        bien: true
+      - texto: "Código viejo."
+      - texto: "Código en COBOL."
+    explica: "Working Effectively with Legacy Code."
+  - pregunta: "¿Qué es una prueba de caracterización?"
+    opciones:
+      - texto: "Una prueba que fija lo que el código hace hoy, aunque sea raro."
+        bien: true
+      - texto: "Una prueba del personaje."
+      - texto: "Una prueba manual."
+    explica: "Red de seguridad."
+  - pregunta: "¿Qué es un seam?"
+    opciones:
+      - texto: "Un punto donde cambiar el comportamiento sin editar ese código, por ejemplo para meter un doble."
+        bien: true
+      - texto: "Un error."
+      - texto: "Una rama de git."
+    explica: "Punto de corte."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Te toca el sistema de liquidaciones a restaurantes: ocho años, sin pruebas, nadie del equipo original. Hay que agregar un tipo de comisión.
+
+## La idea
+
+Sigue los pasos para tocarlo sin miedo:
+
+<Recorrido
+  titulo="Modernizar las liquidaciones"
+  cajas={[
+    { id: 'c', nombre: 'Caracterizar', color: 'amarillo', sub: 'fijar lo actual' },
+    { id: 's', nombre: 'Seam', color: 'azul', sub: 'cortar dependencias' },
+    { id: 'r', nombre: 'Refactorizar', color: 'lima', sub: 'hacia la forma nueva' },
+    { id: 'n', nombre: 'Cambiar', color: 'ok', sub: 'la comisión' },
+  ]}
+  pasos={[
+    { en: 'c', marca: 'fijar', texto: 'Se ejecuta con datos reales anonimizados y se guardan las salidas como pruebas.' },
+    { en: 's', marca: 'doble', texto: 'Se extrae el acceso a la base detrás de una interfaz para poder probar sin ella.' },
+    { en: 'r', marca: 'pasos', texto: 'Se mueve el cálculo a funciones puras con pruebas propias.' },
+    { en: 'n', texto: 'Ahora la comisión nueva es un cambio pequeño, protegido por las pruebas.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Una prueba de caracterización"
+it.each(casosReales)('liquidación de %s no cambia', async (caso) => {
+  const resultado = await liquidar(caso.entrada);
+  expect(resultado).toEqual(caso.salidaGuardada);   // lo que hace hoy, aunque sea raro
+});
+```
+
+<Ojo>
+  - **Si una caracterización muestra un error,** no lo arregles de paso: anótalo y decide aparte.
+  - **Modernizar no es reescribir:** es poner bajo prueba y mejorar por partes.
+</Ojo>
+
+<Resumen>
+  - Heredado = **sin pruebas**.
+  - **Caracterizar** antes de cambiar.
+  - **Seams** para meter dobles.
+  - **Feathers**, 2004.
+</Resumen>

@@ -513,6 +513,35 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'En <em>Consumer-Driven Contracts: A Service Evolution Pattern</em> (12 de junio de 2006): los consumidores expresan lo que esperan de un servicio y el proveedor lo verifica',
     fuente: { titulo: 'Consumer-Driven Contracts', url: 'https://martinfowler.com/articles/consumerDrivenContracts.html' },
   },
+  // Fuentes revisadas el 2026-12-16 (Pruebas y evolución)
+  'ford-aptitud': {
+    anio: '2017',
+    verbo: 'Propuestas por',
+    quien: 'Neal Ford, Rebecca Parsons y Patrick Kua',
+    nota: 'En <em>Building Evolutionary Architectures</em> (O’Reilly, 2017; segunda edición en 2022 con Pramod Sadalage) toman de los algoritmos genéticos la idea de «función de aptitud» para vigilar las características de una arquitectura',
+    fuente: { titulo: 'O’Reilly, capítulo 2: Fitness Functions', url: 'https://www.oreilly.com/library/view/building-evolutionary-architectures/9781491986356/ch02.html' },
+  },
+  'cunningham-deuda': {
+    anio: '1992',
+    verbo: 'Metáfora de',
+    quien: 'Ward Cunningham',
+    nota: 'En su informe de experiencia <em>The WyCash Portfolio Management System</em> (OOPSLA 1992) compara el código inmaduro con pedir un préstamo que hay que devolver',
+    fuente: { titulo: 'OOPSLA ’92 (c2.com)', url: 'https://c2.com/doc/oopsla92.html' },
+  },
+  'spolsky-reescritura': {
+    anio: '2000',
+    verbo: 'Argumento de',
+    quien: 'Joel Spolsky',
+    nota: 'En <em>Things You Should Never Do, Part I</em> usa el caso de Netscape para argumentar contra reescribir un producto desde cero',
+    fuente: { titulo: 'Joel on Software', url: 'https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/' },
+  },
+  'feathers-legado': {
+    anio: '2004',
+    verbo: 'Definición de',
+    quien: 'Michael Feathers',
+    nota: 'En <em>Working Effectively with Legacy Code</em> (Prentice Hall, 2004) llama código heredado al código sin pruebas, y propone técnicas para ponerlo bajo prueba antes de cambiarlo',
+    fuente: { titulo: 'O’Reilly', url: 'https://www.oreilly.com/library/view/-/0131177052/' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

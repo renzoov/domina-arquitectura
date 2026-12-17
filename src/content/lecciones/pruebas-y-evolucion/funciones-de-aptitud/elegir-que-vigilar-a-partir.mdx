@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "No se vigila todo: se parte de los atributos de calidad que el equipo priorizó (en Fundamentos) y de los ADR. Por cada atributo importante, una o dos funciones de aptitud que avisen cuando se degrada. Si un atributo no tiene ninguna, nadie se enterará cuando se pierda."
+preguntas:
+  - pregunta: "¿De dónde salen las funciones de aptitud?"
+    opciones:
+      - texto: "De los atributos de calidad priorizados y de los ADR."
+        bien: true
+      - texto: "De una lista genérica de internet."
+      - texto: "Del azar."
+    explica: "Lo que importa a este sistema."
+  - pregunta: "Atributo: «se puede cambiar Pagos sin tocar Pedidos». ¿Función?"
+    opciones:
+      - texto: "Pedidos solo importa la API pública de Pagos."
+        bien: true
+      - texto: "p95 menor a 300 ms."
+      - texto: "Cobertura del 100 %."
+    explica: "Modularidad."
+  - pregunta: "¿Qué pasa con un atributo sin función de aptitud?"
+    opciones:
+      - texto: "Se puede perder sin que nadie lo note."
+        bien: true
+      - texto: "Nada."
+      - texto: "Se cumple solo."
+    explica: "Lo no medido se degrada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Alguien encuentra una lista de «50 reglas de arquitectura» y quiere activarlas todas. El pipeline se llena de alertas que nadie entiende.
+
+## La idea
+
+Encuentra la función de aptitud que protege el atributo **«Pagos se cambia sin tocar Pedidos»**:
+
+<Pizarra
+  titulo="¿Qué vigilar?"
+  alto={290}
+  encontrar={{ pregunta: '¿Qué función protege la independencia entre Pedidos y Pagos?', bien: '¡Bien! Si Pedidos solo usa la API pública, Pagos puede cambiar por dentro sin romperlo.', mal: 'Esta comprobación protege otro atributo, o ninguno.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Cobertura 90 %', lineas: ['en todo el código'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Solo API pública', lineas: ['Pedidos → pagos/index.ts'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Archivos < 300', lineas: ['líneas'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```md title="De atributo a función de aptitud"
+Atributo (Fundamentos)               → Función de aptitud
+Modularidad: cambiar Pagos solo      → pedidos/** solo importa pagos/index.ts
+Testabilidad: dominio sin infra      → dominio-puro (dependency-cruiser)
+Rendimiento: almuerzo sin demoras    → p95 de crear pedido < 300 ms (alerta)
+Disponibilidad: Pagos cae, menú no   → prueba de componente de Pedidos con Pagos caído
+```
+
+<Ojo>
+  - **Pocas y con dueño:** cada función debe tener alguien que la entienda.
+  - **Enlaza el ADR** en el comentario de la regla: el porqué viaja con ella.
+</Ojo>
+
+<Resumen>
+  - Parte de los **atributos** priorizados.
+  - Una o dos funciones por **atributo**.
+  - **Enlaza** el ADR.
+  - **Pocas** y con dueño.
+</Resumen>

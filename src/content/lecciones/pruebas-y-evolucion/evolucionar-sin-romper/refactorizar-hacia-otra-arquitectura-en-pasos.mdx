@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "Pasar de capas a Clean, o de un monolito revuelto a módulos, se hace en pasos pequeños, cada uno integrado y desplegado: primero una función de aptitud en modo aviso, luego mover un área a la nueva forma, endurecer la regla para esa área, y repetir."
+preguntas:
+  - pregunta: "¿Cómo se cambia de arquitectura?"
+    opciones:
+      - texto: "En pasos pequeños, cada uno integrado y desplegado."
+        bien: true
+      - texto: "En una rama larga."
+      - texto: "De golpe un fin de semana."
+    explica: "Incremental."
+  - pregunta: "¿Qué papel juega la función de aptitud?"
+    opciones:
+      - texto: "Marca el destino y evita retroceder en lo ya migrado."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Bloquea todo desde el principio."
+    explica: "Trinquete."
+  - pregunta: "¿Por dónde empezar?"
+    opciones:
+      - texto: "Por el área que más se cambia o la que más duele."
+        bien: true
+      - texto: "Por la más fácil sin valor."
+      - texto: "Por todas."
+    explica: "Valor primero."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El equipo decide «pasar a Clean». Abren una rama `clean` y la mantienen cuatro meses. Nunca se integra.
+
+## La idea
+
+Sigue los pasos, todos en la rama principal:
+
+<Recorrido
+  titulo="De capas a Clean, área por área"
+  cajas={[
+    { id: 'r', nombre: 'Regla', color: 'amarillo', sub: 'en modo aviso' },
+    { id: 'a', nombre: 'Un área', color: 'azul', sub: 'Pedidos' },
+    { id: 'e', nombre: 'Endurecer', color: 'ok', sub: 'error en Pedidos' },
+  ]}
+  pasos={[
+    { en: 'r', marca: 'aviso', texto: 'Se escribe la regla «dominio puro» con severidad <code>warn</code>: muestra 60 avisos.' },
+    { en: 'a', marca: 'mover', texto: 'Se mueve Pedidos a dominio y aplicación, con puertos. Cada PR es pequeño.' },
+    { en: 'e', marca: 'error', texto: 'La regla pasa a <code>error</code> solo para Pedidos: ya no puede retroceder.' },
+    { en: 'a', texto: 'Se repite con Menú, Pagos… Los avisos bajan de 60 a 0.' },
+  ]}
+/>
+
+## En el código
+
+```js title="La regla, endureciéndose por área"
+{ name: 'dominio-puro-migrado', severity: 'error', from: { path: '^src/modulos/(pedidos|menu)/dominio' }, to: { path: 'drizzle-orm' } },
+{ name: 'dominio-puro-pendiente', severity: 'warn', from: { path: '^src/modulos/[^/]+/dominio' }, to: { path: 'drizzle-orm' } },
+```
+
+<Ojo>
+  - **Cada paso deja el sistema funcionando:** se puede parar en cualquier momento.
+  - **No migres por migrar:** un área estable que nadie toca puede quedarse como está.
+</Ojo>
+
+<Resumen>
+  - **Pasos pequeños**, integrados.
+  - Una regla en **aviso** marca el destino.
+  - **Endurecer** lo ya migrado.
+  - Empezar por lo que **duele**.
+</Resumen>

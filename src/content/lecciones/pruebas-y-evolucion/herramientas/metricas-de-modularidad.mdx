@@ -1,0 +1,73 @@
+---
+minutos: 6
+resumen: "Robert C. Martin propuso métricas para los paquetes: inestabilidad (I = Ce / (Ca + Ce)), abstracción (A) y distancia a la secuencia principal (D = |A + I − 1|). Un dominio debería ser estable; un adaptador, inestable. Medirlas en el tiempo muestra si la estructura mejora o empeora."
+autoria: martin-estabilidad
+preguntas:
+  - pregunta: "¿Qué mide la inestabilidad I?"
+    opciones:
+      - texto: "La proporción de dependencias salientes: Ce / (Ca + Ce)."
+        bien: true
+      - texto: "El número de errores."
+      - texto: "Las líneas de código."
+    explica: "Martin."
+  - pregunta: "¿Qué inestabilidad debería tener el dominio?"
+    opciones:
+      - texto: "Baja: muchos dependen de él y él de pocos."
+        bien: true
+      - texto: "Alta."
+      - texto: "Da igual."
+    explica: "Estable."
+  - pregunta: "¿Para qué medirlas en el tiempo?"
+    opciones:
+      - texto: "Para ver la tendencia: si la estructura mejora o se degrada."
+        bien: true
+      - texto: "Para castigar."
+      - texto: "Para nada."
+    explica: "Tendencia más que valor."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«El código está más acoplado que antes». ¿Más que cuándo? ¿Cuánto? Sin números, la discusión no avanza.
+
+## La idea
+
+Toca cada métrica:
+
+<Pizarra
+  titulo="Métricas de un módulo"
+  alto={290}
+  pista="Toca cada métrica."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Inestabilidad', lineas: ['I = Ce / (Ca + Ce)', '0 estable · 1 inestable'], color: 'lima', info: 'Ca: cuántos dependen de mí. Ce: de cuántos dependo yo.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Abstracción', lineas: ['A = abstractos / total', 'interfaces y tipos'], color: 'azul', info: 'Qué parte del módulo son interfaces o tipos abstractos.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Distancia', lineas: ['D = |A + I − 1|', 'cerca de 0, mejor'], color: 'amarillo', info: 'Lejos de 0: rígido y concreto (zona de dolor) o abstracto e inútil.' },
+  ]}
+/>
+
+## En el código
+
+```js title="scripts/metricas-modulos.mjs (idea)"
+// A partir del JSON de dependency-cruiser: npx depcruise src --output-type json > deps.json
+const mod = (ruta) => ruta.match(/^src\/modulos\/([^/]+)/)?.[1];
+for (const m of modulos) {
+  const ce = new Set(enlaces.filter((e) => mod(e.de) === m && mod(e.a) && mod(e.a) !== m).map((e) => mod(e.a))).size;
+  const ca = new Set(enlaces.filter((e) => mod(e.a) === m && mod(e.de) && mod(e.de) !== m).map((e) => mod(e.de))).size;
+  console.log(m, 'I =', (ce / (ca + ce || 1)).toFixed(2));
+}
+```
+
+<Ojo>
+  - **Úsalas como tendencia**, no como meta: optimizar una métrica a ciegas produce código raro.
+  - **dependency-cruiser** puede mostrar métricas de inestabilidad con su opción `--metrics`.
+</Ojo>
+
+<Resumen>
+  - **Inestabilidad**, **abstracción**, **distancia**.
+  - Dominio **estable**, adaptadores **inestables**.
+  - Medir la **tendencia**.
+  - **Robert C. Martin**.
+</Resumen>

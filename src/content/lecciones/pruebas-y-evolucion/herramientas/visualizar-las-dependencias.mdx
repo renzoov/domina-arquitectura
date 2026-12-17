@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Un grafo de dependencias generado desde el código nunca miente, a diferencia de un diagrama dibujado a mano. dependency-cruiser produce grafos en formato dot (Graphviz) o HTML, a nivel de archivos o agrupados por carpeta, y se pueden publicar en cada build."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene un grafo generado desde el código?"
+    opciones:
+      - texto: "Siempre refleja el código real."
+        bien: true
+      - texto: "Es más bonito."
+      - texto: "Ninguna."
+    explica: "No se desactualiza."
+  - pregunta: "¿Qué formato usa Graphviz?"
+    opciones:
+      - texto: "dot."
+        bien: true
+      - texto: "docx."
+      - texto: "mp3."
+    explica: "Lenguaje de grafos."
+  - pregunta: "¿Conviene ver todos los archivos?"
+    opciones:
+      - texto: "Mejor agrupar por módulo: con cientos de archivos el grafo no se lee."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "No hay forma de agrupar."
+    explica: "Nivel de detalle."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El diagrama de módulos de la wiki muestra cinco flechas limpias. El código tiene diecisiete, y algunas que nadie dibujó.
+
+## La idea
+
+Compara el dibujo a mano con el generado:
+
+<Pizarra
+  titulo="Dibujado frente a generado"
+  alto={290}
+  vistas={[
+    { id: 'm', nombre: 'A mano', texto: 'Lo que el equipo cree: flechas limpias.' },
+    { id: 'g', nombre: 'Generado', texto: 'Lo que el código dice: una flecha de Menú a Pagos que nadie esperaba.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 40, y: 110, w: 180, h: 70, nombre: 'Pedidos', color: 'azul' },
+    { id: 'g', x: 580, y: 40, w: 180, h: 70, nombre: 'Pagos', color: 'rosa' },
+    { id: 'm', x: 580, y: 180, w: 180, h: 70, nombre: 'Menú', color: 'lima' },
+  ]}
+  flechas={[
+    { de: 'p', a: 'g' },
+    { de: 'p', a: 'm' },
+    { de: 'm', a: 'g', tipo: 'datos', vistas: ['g'] },
+  ]}
+  textos={[{ x: 470, y: 150, t: '¡Menú importa Pagos!', ancla: 'middle', mano: true, color: 'mal', vistas: ['g'] }]}
+/>
+
+## En el código
+
+```bash title="Grafos en cada build"
+# por módulo (agrupa por carpeta), en SVG
+npx depcruise src --config .dependency-cruiser.cjs --collapse "^src/modulos/[^/]+" --output-type dot | dot -T svg > docs/modulos.svg
+# informe HTML navegable con las violaciones
+npx depcruise src --config .dependency-cruiser.cjs --output-type err-html > docs/violaciones.html
+```
+
+<Ojo>
+  - **Publica el grafo** como artefacto del pipeline: así se revisa en cada PR.
+  - **El diagrama C4** sigue siendo útil para explicar; el generado sirve para verificar.
+</Ojo>
+
+<Resumen>
+  - El grafo generado **no miente**.
+  - **dot** o **HTML**.
+  - Agrupa por **módulo**.
+  - Publícalo en cada **build**.
+</Resumen>

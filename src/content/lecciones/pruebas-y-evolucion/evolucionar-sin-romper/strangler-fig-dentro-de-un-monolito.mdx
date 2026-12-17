@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "Strangler Fig no necesita servicios: dentro del mismo monolito, un punto de entrada (una ruta, una fachada) desvía a la implementación nueva lo que ya está listo, y la vieja se queda sin uso hasta borrarla. Es la forma de reemplazar un módulo entero sin parar."
+autoria: fowler-strangler
+preguntas:
+  - pregunta: "¿Hace falta extraer servicios para usar Strangler Fig?"
+    opciones:
+      - texto: "No: funciona dentro del monolito con una fachada."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo en la nube."
+    explica: "El patrón es más general."
+  - pregunta: "¿Qué desvía las llamadas?"
+    opciones:
+      - texto: "Un punto de entrada: una ruta o una fachada."
+        bien: true
+      - texto: "La base de datos."
+      - texto: "Nada."
+    explica: "Un único sitio que decide."
+  - pregunta: "¿Cuándo se borra el código viejo?"
+    opciones:
+      - texto: "Cuando ya no recibe llamadas."
+        bien: true
+      - texto: "El primer día."
+      - texto: "Nunca."
+    explica: "Se queda sin trabajo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El módulo de precios es un archivo de 3 000 líneas sin pruebas. Hay que reemplazarlo, pero los pedidos no pueden dejar de calcularse.
+
+## La idea
+
+Una fachada que desvía **caso por caso**:
+
+<Recorrido
+  titulo="Reemplazar el cálculo de precios"
+  cajas={[
+    { id: 'f', nombre: 'Fachada', color: 'amarillo', sub: 'calcularPrecio()' },
+    { id: 'v', nombre: 'Viejo', color: 'gris', sub: '3 000 líneas' },
+    { id: 'n', nombre: 'Nuevo', color: 'lima', sub: 'con pruebas' },
+  ]}
+  pasos={[
+    { en: 'f', marca: '1', texto: 'Todo el código llama a <code>calcularPrecio()</code>, que delega en el viejo.' },
+    { en: 'n', marca: 'sin promo', texto: 'El nuevo cubre los pedidos sin promoción; la fachada los desvía.' },
+    { en: 'n', marca: 'promos', texto: 'Luego las promociones simples; después los combos.' },
+    { en: 'v', texto: 'El viejo ya no recibe llamadas: se borra.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="precios/index.ts: la fachada"
+export function calcularPrecio(pedido: Pedido): Centavos {
+  if (cubiertoPorElNuevo(pedido)) return nuevo.calcular(pedido);
+  return viejo.calcular(pedido);
+}
+const cubiertoPorElNuevo = (p: Pedido) => p.promociones.every((x) => x.tipo !== 'combo');
+```
+
+<Ojo>
+  - **Compara en paralelo** antes de desviar cada caso (lo viste en Microservicios).
+  - **La fachada es temporal:** cuando el viejo desaparece, se simplifica.
+</Ojo>
+
+<Resumen>
+  - Strangler Fig **sin servicios**.
+  - Una **fachada** desvía.
+  - Caso por caso.
+  - El viejo se **borra** al quedarse sin uso.
+</Resumen>

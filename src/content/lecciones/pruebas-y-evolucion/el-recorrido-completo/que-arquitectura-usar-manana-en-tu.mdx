@@ -1,0 +1,67 @@
+---
+minutos: 5
+resumen: "En tu trabajo, empieza por entender qué duele (cambios lentos, fallos, equipos que se pisan), qué atributos importan y qué tamaño tiene el equipo. Con eso, elige el paso más pequeño del recorrido que resuelva el problema, escríbelo en un ADR y protégelo con una función de aptitud."
+preguntas:
+  - pregunta: "¿Por dónde empezar en un sistema existente?"
+    opciones:
+      - texto: "Por entender qué duele y qué atributos importan."
+        bien: true
+      - texto: "Por elegir la arquitectura de moda."
+      - texto: "Por reescribir."
+    explica: "Problema primero."
+  - pregunta: "¿Qué paso elegir?"
+    opciones:
+      - texto: "El más pequeño que resuelva el problema."
+        bien: true
+      - texto: "El más grande."
+      - texto: "Todos a la vez."
+    explica: "Mínimo suficiente."
+  - pregunta: "¿Qué hacer después de decidir?"
+    opciones:
+      - texto: "Escribir un ADR y una función de aptitud que lo proteja."
+        bien: true
+      - texto: "Nada."
+      - texto: "Un correo."
+    explica: "Decidir y vigilar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import QueArquitectura from '../../../../components/diagramas/QueArquitectura.astro';
+
+## El problema
+
+Mañana vuelves a tu proyecto real. No es una plataforma de pedidos, y nadie te pidió cambiar la arquitectura. ¿Qué haces con todo esto?
+
+## La idea
+
+La herramienta de Vertical Slice sigue sirviendo como punto de partida:
+
+<QueArquitectura />
+
+### Tres preguntas antes de cambiar nada
+
+1. **¿Qué duele?** Cambios lentos, errores repetidos, equipos que se pisan.
+2. **¿Qué atributos importan** en este negocio?
+3. **¿Cuál es el paso más pequeño** que alivia el dolor?
+
+## En el código
+
+```md title="Tu primera semana"
+Lunes:      dibujar el sistema en C4 (contexto y contenedores).
+Martes:     generar el grafo de dependencias y comparar con el dibujo.
+Miércoles:  listar dolores con el equipo; elegir uno.
+Jueves:     escribir el ADR del paso más pequeño.
+Viernes:    una función de aptitud en modo aviso.
+```
+
+<Ojo>
+  - **No hace falta permiso** para escribir un ADR o una regla en modo aviso: empieza por ahí.
+  - **Enseña con el ejemplo:** un PR pequeño convence más que una presentación.
+</Ojo>
+
+<Resumen>
+  - Empieza por lo que **duele**.
+  - El paso **más pequeño**.
+  - Un **ADR** y una **función de aptitud**.
+  - **Pequeño** y visible.
+</Resumen>

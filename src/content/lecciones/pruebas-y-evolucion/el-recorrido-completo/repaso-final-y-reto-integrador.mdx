@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "El reto integrador: tomar un sistema propio (o el de pedidos), dibujarlo en C4, generar su grafo de dependencias, escribir tres ADR con su arquitectura actual y el siguiente paso, y protegerlos con tres funciones de aptitud en CI."
+preguntas:
+  - pregunta: "¿Qué arquitectura protege mejor un dominio con muchas reglas?"
+    opciones:
+      - texto: "Una centrada en el dominio (Clean, Hexagonal u Onion)."
+        bien: true
+      - texto: "Espagueti."
+      - texto: "Ninguna."
+    explica: "Temas 2 a 4."
+  - pregunta: "¿Qué resuelve un monolito modular?"
+    opciones:
+      - texto: "Fronteras por dominio sin el costo de la red."
+        bien: true
+      - texto: "Escalar a millones automáticamente."
+      - texto: "Nada."
+    explica: "Tema 7."
+  - pregunta: "¿Qué mantiene sana una arquitectura con el tiempo?"
+    opciones:
+      - texto: "Decisiones escritas (ADR) y funciones de aptitud automáticas."
+        bien: true
+      - texto: "La memoria del equipo."
+      - texto: "La suerte."
+    explica: "Este tema."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Leer no es lo mismo que hacer. El reto final junta todo en un ejercicio sobre un sistema real.
+
+## La idea
+
+El reto, paso a paso:
+
+<Recorrido
+  titulo="El reto integrador"
+  cajas={[
+    { id: 'a', nombre: 'Dibujar', color: 'azul', sub: 'C4' },
+    { id: 'b', nombre: 'Medir', color: 'lima', sub: 'grafo' },
+    { id: 'c', nombre: 'Decidir', color: 'amarillo', sub: '3 ADR' },
+    { id: 'd', nombre: 'Vigilar', color: 'ok', sub: '3 funciones' },
+  ]}
+  pasos={[
+    { en: 'a', marca: 'C4', texto: 'Dibuja contexto y contenedores de un sistema que conozcas.' },
+    { en: 'b', marca: 'grafo', texto: 'Genera el grafo de dependencias y anota dónde difiere del dibujo.' },
+    { en: 'c', marca: 'ADR', texto: 'Escribe tres ADR: la arquitectura actual, el dolor principal y el siguiente paso.' },
+    { en: 'd', texto: 'Escribe tres funciones de aptitud en CI que protejan esas decisiones. Empieza en modo aviso.' },
+  ]}
+/>
+
+### Repaso del recorrido
+
+- **N-capas:** ordenar por responsabilidad técnica.
+- **Clean, Hexagonal, Onion:** el dominio en el centro.
+- **Vertical Slice:** organizar por funcionalidad.
+- **DDD:** modelar el dominio y sus contextos.
+- **Monolito modular:** fronteras por dominio en un despliegue.
+- **CQRS, Event Sourcing, Eventos:** separar lecturas, guardar hechos, comunicar sin acoplar.
+- **Escalabilidad y Microservicios:** crecer cuando hace falta, y solo entonces.
+
+## En el código
+
+```md title="Entregable del reto"
+reto/
+  c4-contexto.png, c4-contenedores.png
+  dependencias.svg
+  adr/0001-arquitectura-actual.md
+  adr/0002-el-dolor-principal.md
+  adr/0003-el-siguiente-paso.md
+  .dependency-cruiser.cjs (o ArchUnit / NetArchTest)
+```
+
+<Ojo>
+  - **No hay una respuesta correcta:** importa que el porqué esté escrito y vigilado.
+  - **Repite el ejercicio** cada pocos meses: la arquitectura cambia con el sistema.
+</Ojo>
+
+<Resumen>
+  - **Dibujar**, **medir**, **decidir**, **vigilar**.
+  - Todo el recorrido, **aplicado**.
+  - El porqué, **escrito**.
+  - Las decisiones, **protegidas**.
+</Resumen>

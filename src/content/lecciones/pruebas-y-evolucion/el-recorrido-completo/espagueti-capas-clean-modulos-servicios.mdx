@@ -1,0 +1,68 @@
+---
+minutos: 6
+resumen: "El sistema de pedidos recorrió toda la web: empezó como espagueti, se ordenó en capas, protegió su dominio con Clean, se partió en módulos por dominio y soltó algunos servicios. Cada paso respondió a un problema concreto, no a una moda."
+preguntas:
+  - pregunta: "¿Qué problema resolvieron las capas?"
+    opciones:
+      - texto: "Separar presentación, negocio y datos del espagueti."
+        bien: true
+      - texto: "Escalar a millones."
+      - texto: "Ninguno."
+    explica: "Primer orden."
+  - pregunta: "¿Qué aportaron los módulos?"
+    opciones:
+      - texto: "Fronteras por dominio dentro de un despliegue."
+        bien: true
+      - texto: "Más servidores."
+      - texto: "Nada."
+    explica: "Monolito modular."
+  - pregunta: "¿Debe todo sistema llegar a servicios?"
+    opciones:
+      - texto: "No: cada paso se da solo si hay un problema que lo justifique."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Sí, al año."
+    explica: "Con motivo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EvolucionArquitectura from '../../../../components/diagramas/EvolucionArquitectura.astro';
+
+## El problema
+
+Después de trece temas, cuesta ver el hilo. ¿Cómo encaja cada arquitectura con las demás?
+
+## La idea
+
+La animación central de la web, completa. Avanza los pasos:
+
+<EvolucionArquitectura vista="recorrido" titulo="El recorrido completo del sistema de pedidos" />
+
+### El porqué de cada paso
+
+- **Capas:** el espagueti no se podía cambiar sin romper algo lejos.
+- **Clean:** las reglas del negocio dependían de la base y del framework.
+- **Módulos:** varios equipos se pisaban en el mismo código.
+- **Servicios:** Pagos, Reparto y Notificaciones tenían razones propias para salir.
+
+## En el código
+
+```md title="El historial del sistema"
+2024-03  Capas (N-capas)             → ADR-0002
+2024-09  Dominio al centro (Clean)   → ADR-0007
+2025-04  Monolito modular            → ADR-0012
+2025-11  Notificaciones fuera        → ADR-0021
+2026-02  Pagos fuera                 → ADR-0024
+```
+
+<Ojo>
+  - **Hexagonal, Onion, Vertical Slice, DDD, CQRS y Event Sourcing** aparecen dentro de estos pasos, donde hacen falta.
+  - **Cada paso es opcional:** muchos sistemas viven felices en el paso 1 o 3.
+</Ojo>
+
+<Resumen>
+  - **Espagueti → capas → Clean → módulos → servicios**.
+  - Cada paso por un **problema**.
+  - Ningún paso es **obligatorio**.
+  - Las otras arquitecturas, **dentro**.
+</Resumen>

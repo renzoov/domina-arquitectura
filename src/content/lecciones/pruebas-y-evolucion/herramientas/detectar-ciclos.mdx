@@ -1,0 +1,72 @@
+---
+minutos: 5
+resumen: "Un ciclo entre módulos los convierte en uno solo: no se pueden entender, probar ni separar por separado. Se detectan con dependency-cruiser (circular), con la regla import/no-cycle de ESLint o con madge, y se rompen invirtiendo una dependencia o publicando un evento."
+preguntas:
+  - pregunta: "¿Por qué un ciclo es grave entre módulos?"
+    opciones:
+      - texto: "Porque los módulos del ciclo ya no se pueden separar ni entender solos."
+        bien: true
+      - texto: "Porque es lento."
+      - texto: "No es grave."
+    explica: "Se vuelven uno."
+  - pregunta: "¿Qué herramientas los detectan?"
+    opciones:
+      - texto: "dependency-cruiser, import/no-cycle de ESLint o madge."
+        bien: true
+      - texto: "Solo a ojo."
+      - texto: "Ninguna."
+    explica: "Automático."
+  - pregunta: "¿Cómo se rompe un ciclo entre Pedidos y Notificaciones?"
+    opciones:
+      - texto: "Invirtiendo la dependencia o con un evento."
+        bien: true
+      - texto: "Copiando el código."
+      - texto: "Juntando los archivos."
+    explica: "Clean y Eventos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+`pedidos` importa `menu` para validar platos, `menu` importa `cocina` para la disponibilidad, y `cocina` importa `pedidos` para leer la comanda. Nadie lo diseñó así: cada import parecía razonable.
+
+## La idea
+
+Sigue el ciclo y cómo se rompe:
+
+<Recorrido
+  titulo="Un ciclo de tres módulos"
+  cajas={[
+    { id: 'p', nombre: 'Pedidos', color: 'azul', sub: 'importa Menú' },
+    { id: 'm', nombre: 'Menú', color: 'lima', sub: 'importa Cocina' },
+    { id: 'c', nombre: 'Cocina', color: 'amarillo', sub: 'importa Pedidos' },
+  ]}
+  pasos={[
+    { en: 'p', marca: '→', texto: 'Pedidos usa Menú para validar platos: correcto.' },
+    { en: 'm', marca: '→', texto: 'Menú usa Cocina para saber si un plato está disponible.' },
+    { en: 'c', marca: 'ciclo', texto: 'Cocina usa Pedidos para leer la comanda: el ciclo se cierra.' },
+    { en: 'c', texto: 'Solución: Pedidos publica <code>PedidoConfirmado</code> con lo que Cocina necesita. Cocina deja de importar Pedidos.' },
+  ]}
+/>
+
+## En el código
+
+```bash title="Tres formas de encontrarlos"
+npx depcruise src --config .dependency-cruiser.cjs     # regla con circular: true
+npx eslint src --rule 'import/no-cycle: error'          # eslint-plugin-import
+npx madge --circular --extensions ts src
+```
+
+<Ojo>
+  - **Los ciclos entre archivos** del mismo módulo molestan menos que entre módulos; prioriza estos.
+  - **Repasa la lección «Sin ciclos»** del tema de Clean: las técnicas son las mismas.
+</Ojo>
+
+<Resumen>
+  - Un ciclo **funde** módulos.
+  - Se detecta con **herramientas**.
+  - Se rompe con **inversión** o **eventos**.
+  - Prioriza los ciclos **entre módulos**.
+</Resumen>

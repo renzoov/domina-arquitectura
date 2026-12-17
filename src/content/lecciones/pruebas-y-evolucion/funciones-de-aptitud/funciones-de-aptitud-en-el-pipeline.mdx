@@ -1,0 +1,68 @@
+---
+minutos: 5
+resumen: "Las funciones de aptitud por evento corren en el pipeline de CI junto a las pruebas, y bloquean la integración si fallan. Al adoptarlas en un sistema existente, se empieza en modo aviso con una línea base de violaciones conocidas, y se va endureciendo."
+preguntas:
+  - pregunta: "¿Qué pasa si una función de aptitud falla en CI?"
+    opciones:
+      - texto: "El cambio no se integra, como con una prueba que falla."
+        bien: true
+      - texto: "Nada."
+      - texto: "Se despliega igual."
+    explica: "Bloquea."
+  - pregunta: "¿Cómo adoptarlas en un sistema con muchas violaciones?"
+    opciones:
+      - texto: "Con una línea base de lo conocido, bloqueando solo lo nuevo."
+        bien: true
+      - texto: "Arreglando todo antes de activarlas."
+      - texto: "No se puede."
+    explica: "No empeorar."
+  - pregunta: "¿Qué debe decir el mensaje de error?"
+    opciones:
+      - texto: "Qué regla se rompió, por qué existe y cómo arreglarlo."
+        bien: true
+      - texto: "Solo «error»."
+      - texto: "Nada."
+    explica: "Enseñar, no solo bloquear."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EvolucionArquitectura from '../../../../components/diagramas/EvolucionArquitectura.astro';
+
+## El problema
+
+Activan la regla «dominio puro» en un sistema de tres años y aparecen 140 violaciones. Nadie puede integrar nada.
+
+## La idea
+
+Mira cómo la puerta deja pasar o frena un cambio:
+
+<EvolucionArquitectura solo={true} titulo="La puerta de funciones de aptitud en CI" />
+
+### Adoptarlas sin parar al equipo
+
+1. **Línea base:** registra las violaciones de hoy.
+2. **Bloquea solo lo nuevo.**
+3. **Reduce la línea base** de a poco, como deuda que se paga.
+
+## En el código
+
+```yaml title=".github/workflows/ci.yml (fragmento)"
+- run: npm test
+- run: npx depcruise src --config .dependency-cruiser.cjs --ignore-known   # funciones de aptitud
+```
+
+```bash title="Crear la línea base una vez"
+npx depcruise src --config .dependency-cruiser.cjs --output-type baseline > .dependency-cruiser-known-violations.json
+```
+
+<Ojo>
+  - **Rápidas:** si tardan minutos, alguien las desactivará.
+  - **Revisa la línea base** en cada retrospectiva: debe bajar.
+</Ojo>
+
+<Resumen>
+  - Corren en **CI** junto a las pruebas.
+  - **Bloquean** si fallan.
+  - Adopción con **línea base**.
+  - Mensajes que **enseñan**.
+</Resumen>

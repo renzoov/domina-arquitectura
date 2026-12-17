@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Igual que con las pruebas de código, conviene tener muchas comprobaciones baratas y pocas caras: en la base, reglas estáticas de dependencias; en el medio, métricas y contratos; arriba, pocas comprobaciones holísticas en producción. Es una forma de ordenar, no una regla de un autor."
+preguntas:
+  - pregunta: "¿Qué va en la base?"
+    opciones:
+      - texto: "Reglas estáticas de dependencias, rápidas y exactas."
+        bien: true
+      - texto: "Pruebas en producción."
+      - texto: "Revisiones manuales."
+    explica: "Baratas."
+  - pregunta: "¿Qué va arriba?"
+    opciones:
+      - texto: "Pocas comprobaciones holísticas en producción."
+        bien: true
+      - texto: "Miles de reglas."
+      - texto: "Nada."
+    explica: "Caras y valiosas."
+  - pregunta: "¿Por qué esa forma?"
+    opciones:
+      - texto: "Porque lo barato y rápido debe detectar la mayoría de los problemas."
+        bien: true
+      - texto: "Por estética."
+      - texto: "Porque lo dice una norma ISO."
+    explica: "Igual que la pirámide de Cohn."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo descubre las violaciones de arquitectura en la revisión de código, a mano, cuando alguien tiene tiempo. Lo que se escapa aparece meses después.
+
+## La idea
+
+Toca cada capa:
+
+<Pizarra
+  titulo="Pirámide de comprobaciones de arquitectura"
+  alto={290}
+  pista="Toca cada capa."
+  cajas={[
+    { id: 'p', x: 290, y: 20, w: 220, h: 55, nombre: 'en producción', color: 'naranja', info: 'Pocas: pedido sintético, alertas por síntomas.' },
+    { id: 'm', x: 190, y: 95, w: 420, h: 55, nombre: 'métricas y contratos', color: 'azul', info: 'Inestabilidad de módulos, pruebas de contrato, pruebas de carga cortas.' },
+    { id: 'e', x: 70, y: 170, w: 660, h: 70, nombre: 'reglas de dependencias', color: 'lima', info: 'Decenas de reglas, segundos en CI: capas, ciclos, API pública.' },
+  ]}
+/>
+
+Esta pirámide es una forma de ordenar que propone la web, inspirada en la pirámide de pruebas de Mike Cohn.
+
+## En el código
+
+```json title="package.json: la base de la pirámide en un comando"
+{
+  "scripts": {
+    "arq": "depcruise src --config .dependency-cruiser.cjs && eslint src",
+    "arq:metricas": "node scripts/metricas-modulos.mjs --max-inestabilidad-dominio 0.3"
+  }
+}
+```
+
+<Ojo>
+  - **Las reglas de dependencias** son las de mejor relación costo-valor: empieza por ahí.
+  - **La revisión de código** sigue siendo útil para lo que no se puede automatizar.
+</Ojo>
+
+<Resumen>
+  - Muchas **reglas** baratas en la base.
+  - **Métricas** y **contratos** en el medio.
+  - Pocas en **producción**.
+  - Una forma de **ordenar**.
+</Resumen>

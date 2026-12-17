@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "Las funciones de aptitud se clasifican en ejes: atómicas (una característica aislada, como las dependencias) u holísticas (varias a la vez, como seguridad y rendimiento juntas); por evento (en cada commit) o continuas (vigilando producción todo el tiempo)."
+autoria: ford-aptitud
+preguntas:
+  - pregunta: "¿Qué es una función atómica?"
+    opciones:
+      - texto: "Una que comprueba una sola característica en un contexto aislado."
+        bien: true
+      - texto: "Una muy rápida."
+      - texto: "Una sobre átomos."
+    explica: "Ej.: sin ciclos."
+  - pregunta: "¿Qué es una función continua?"
+    opciones:
+      - texto: "Una que vigila sin parar, normalmente en producción."
+        bien: true
+      - texto: "Una que corre en cada commit."
+      - texto: "Una que nunca termina por error."
+    explica: "Ej.: alerta de latencia."
+  - pregunta: "«Sin ciclos entre módulos, en cada PR» es…"
+    opciones:
+      - texto: "Atómica y por evento."
+        bien: true
+      - texto: "Holística y continua."
+      - texto: "Ninguna de las dos."
+    explica: "Una característica, al disparar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo tiene una regla de dependencias y una alerta de latencia. ¿Son lo mismo? ¿Dónde corre cada una?
+
+## La idea
+
+Dos ejes. Toca cada combinación:
+
+<Pizarra
+  titulo="Dos ejes de las funciones de aptitud"
+  alto={300}
+  pista="Toca cada cuadrante."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 370, h: 115, forma: 'nota', nombre: 'Atómica · por evento', lineas: ['sin ciclos, en cada PR'], color: 'lima', info: 'La más común: barata, rápida y exacta.' },
+    { id: 'b', x: 410, y: 30, w: 370, h: 115, forma: 'nota', nombre: 'Holística · por evento', lineas: ['carga + seguridad, antes de desplegar'], color: 'azul', info: 'Varias características juntas, porque interactúan.' },
+    { id: 'c', x: 20, y: 165, w: 370, h: 115, forma: 'nota', nombre: 'Atómica · continua', lineas: ['alerta de p95 de un servicio'], color: 'amarillo', info: 'Vigila en producción todo el tiempo.' },
+    { id: 'd', x: 410, y: 165, w: 370, h: 115, forma: 'nota', nombre: 'Holística · continua', lineas: ['pedido sintético cada 5 min'], color: 'naranja', info: 'Recorre el sistema entero en producción.' },
+  ]}
+/>
+
+El libro de Ford, Parsons y Kua describe estos ejes y otros (estáticas o dinámicas, automáticas o manuales).
+
+## En el código
+
+```md title="El catálogo de funciones de aptitud del sistema"
+| nombre            | tipo                  | dónde corre          |
+| dominio-puro      | atómica, por evento   | CI, cada PR          |
+| sin-ciclos        | atómica, por evento   | CI, cada PR          |
+| contratos-pagos   | atómica, por evento   | CI de Pagos          |
+| p95-crear-pedido  | atómica, continua     | alerta en producción |
+| pedido-sintetico  | holística, continua   | producción, 5 min    |
+```
+
+<Ojo>
+  - **Empieza por las atómicas por evento:** son las más baratas.
+  - **Las continuas** son las métricas y alertas del tema 11 vistas con otros ojos.
+</Ojo>
+
+<Resumen>
+  - **Atómica** u **holística**.
+  - **Por evento** o **continua**.
+  - Empieza por **atómica y por evento**.
+  - Lleva un **catálogo**.
+</Resumen>

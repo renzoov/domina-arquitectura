@@ -1,0 +1,74 @@
+---
+minutos: 4
+resumen: "Para profundizar: Fundamentals of Software Architecture (Richards y Ford), Building Evolutionary Architectures (Ford, Parsons y Kua), Domain-Driven Design (Evans), Clean Architecture (Martin), Building Microservices (Newman), Working Effectively with Legacy Code (Feathers) y Designing Data-Intensive Applications (Kleppmann)."
+preguntas:
+  - pregunta: "¿Qué libro trata las funciones de aptitud?"
+    opciones:
+      - texto: "Building Evolutionary Architectures."
+        bien: true
+      - texto: "Clean Code."
+      - texto: "El Quijote."
+    explica: "Ford, Parsons y Kua."
+  - pregunta: "¿Qué libro trata datos, réplicas y consistencia a fondo?"
+    opciones:
+      - texto: "Designing Data-Intensive Applications."
+        bien: true
+      - texto: "Domain-Driven Design."
+      - texto: "Release It!"
+    explica: "Kleppmann."
+  - pregunta: "¿Cuál es la mejor forma de seguir aprendiendo?"
+    opciones:
+      - texto: "Aplicar las ideas en un proyecto real y escribir lo que decides."
+        bien: true
+      - texto: "Leer sin practicar."
+      - texto: "Esperar."
+    explica: "Práctica."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Esta web es un mapa. Cada tema tiene libros enteros detrás.
+
+## La idea
+
+Una biblioteca básica. Toca cada libro:
+
+<Pizarra
+  titulo="Para seguir leyendo"
+  alto={300}
+  pista="Toca cada libro."
+  cajas={[
+    { id: 'a', x: 20, y: 20, w: 240, h: 80, nombre: 'Fundamentals', sub: 'Richards y Ford · 2020', color: 'amarillo', info: 'Panorama de estilos, características y el oficio del arquitecto.' },
+    { id: 'b', x: 280, y: 20, w: 240, h: 80, nombre: 'Evolutionary', sub: 'Ford, Parsons y Kua · 2017', color: 'lima', info: 'Funciones de aptitud y arquitecturas que cambian.' },
+    { id: 'c', x: 540, y: 20, w: 240, h: 80, nombre: 'DDD', sub: 'Evans · 2003', color: 'azul', info: 'Modelado del dominio, lenguaje ubicuo y contextos.' },
+    { id: 'd', x: 20, y: 120, w: 240, h: 80, nombre: 'Clean Architecture', sub: 'Martin · 2017', color: 'rosa', info: 'La regla de dependencias y los principios de componentes.' },
+    { id: 'e', x: 280, y: 120, w: 240, h: 80, nombre: 'Building Microservices', sub: 'Newman · 2015, 2021', color: 'naranja', info: 'Servicios, migración y operación.' },
+    { id: 'f', x: 540, y: 120, w: 240, h: 80, nombre: 'Legacy Code', sub: 'Feathers · 2004', color: 'gris', info: 'Poner bajo prueba y cambiar código heredado.' },
+    { id: 'g', x: 150, y: 220, w: 500, h: 70, nombre: 'Data-Intensive Applications', sub: 'Kleppmann · 2017', color: 'azul', info: 'Réplicas, particiones, consistencia y flujos de datos.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Un plan de lectura según lo que te toque"
+¿Un monolito que duele?     → Legacy Code, luego Clean Architecture
+¿Un dominio complejo?       → DDD
+¿Varios equipos y servicios? → Building Microservices
+¿Datos y escala?            → Data-Intensive Applications
+¿Mantenerlo sano?           → Evolutionary Architectures
+```
+
+<Ojo>
+  - **Lee con un problema en mente:** se aprovecha mucho más.
+  - **Las fuentes de cada lección** (en la franja bajo el título) llevan a los textos originales.
+</Ojo>
+
+<Resumen>
+  - Una **biblioteca** básica.
+  - Lee según tu **problema**.
+  - Vuelve a las **fuentes** originales.
+  - **Practica** lo que leas.
+</Resumen>

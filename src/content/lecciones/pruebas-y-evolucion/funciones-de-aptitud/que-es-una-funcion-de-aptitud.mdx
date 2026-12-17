@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Una función de aptitud es cualquier comprobación objetiva de que la arquitectura sigue cumpliendo una característica decidida: «el dominio no importa la base», «no hay ciclos», «crear un pedido tarda menos de 300 ms». Si se automatiza en el pipeline, la arquitectura se vigila sola."
+autoria: ford-aptitud
+preguntas:
+  - pregunta: "¿Qué es una función de aptitud?"
+    opciones:
+      - texto: "Una comprobación objetiva de una característica de la arquitectura."
+        bien: true
+      - texto: "Una función de JavaScript que mide la CPU."
+      - texto: "Un documento de diseño."
+    explica: "Objetiva y verificable."
+  - pregunta: "¿De dónde viene el nombre?"
+    opciones:
+      - texto: "De los algoritmos genéticos, donde mide qué tan buena es una solución."
+        bien: true
+      - texto: "Del gimnasio."
+      - texto: "De la biología molecular."
+    explica: "Ford, Parsons y Kua."
+  - pregunta: "¿«El código debe ser legible» es una función de aptitud?"
+    opciones:
+      - texto: "No: no se puede comprobar de forma objetiva."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo en Java."
+    explica: "Tiene que poder medirse."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EvolucionArquitectura from '../../../../components/diagramas/EvolucionArquitectura.astro';
+
+## El problema
+
+En el tema de Clean decidiste que el dominio no importa la base de datos. Seis meses y tres personas nuevas después, `pedido.ts` importa `drizzle-orm`. Nadie lo notó en la revisión.
+
+## La idea
+
+Este es el dibujo del tema. Prueba los dos botones:
+
+<EvolucionArquitectura />
+
+Una **función de aptitud** comprueba de forma objetiva que la arquitectura sigue cumpliendo lo que decidiste. Neal Ford, Rebecca Parsons y Patrick Kua tomaron el nombre de los algoritmos genéticos en *Building Evolutionary Architectures* (2017).
+
+### Lo que la hace útil
+
+- **Objetiva:** pasa o falla, sin discusión.
+- **Automática:** corre sola en cada cambio.
+- **Ligada a una decisión:** protege algo que el equipo eligió a propósito (y que suele estar en un ADR).
+
+## En el código
+
+```js title=".dependency-cruiser.cjs: «dominio puro» como función de aptitud"
+module.exports = {
+  forbidden: [{
+    name: 'dominio-puro',
+    comment: 'ADR-0007: el dominio no conoce la infraestructura',
+    severity: 'error',
+    from: { path: '^src/[^/]+/dominio' },
+    to: { path: 'node_modules/(drizzle-orm|hono|pg)' },
+  }],
+};
+```
+
+<Ojo>
+  - **No es solo para dependencias:** también cuentan una prueba de carga, una métrica o una prueba de contrato.
+  - **Ya escribiste varias** en temas anteriores; este tema las ordena.
+</Ojo>
+
+<Resumen>
+  - Comprueba una **característica** de la arquitectura.
+  - **Objetiva** y **automática**.
+  - Ligada a una **decisión**.
+  - **Ford, Parsons y Kua**, 2017.
+</Resumen>

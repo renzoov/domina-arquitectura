@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "Cada paso del recorrido dejó un ADR con su contexto, su decisión y sus consecuencias. Leídos en orden, cuentan la historia del sistema y explican por qué es como es. Algunos ADR reemplazan a otros: los viejos se marcan como sustituidos, no se borran."
+autoria: nygard-adr
+preguntas:
+  - pregunta: "¿Qué se hace con un ADR que una decisión nueva reemplaza?"
+    opciones:
+      - texto: "Se marca como sustituido y se enlaza al nuevo."
+        bien: true
+      - texto: "Se borra."
+      - texto: "Se edita para que diga lo nuevo."
+    explica: "La historia se conserva."
+  - pregunta: "¿Qué cuentan los ADR leídos en orden?"
+    opciones:
+      - texto: "La historia y el porqué del sistema."
+        bien: true
+      - texto: "El código fuente."
+      - texto: "Nada."
+    explica: "Memoria del equipo."
+  - pregunta: "¿Quién propuso los ADR en 2011?"
+    opciones:
+      - texto: "Michael Nygard."
+        bien: true
+      - texto: "Martin Fowler."
+      - texto: "Kent Beck."
+    explica: "Tema 1."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un desarrollador nuevo pregunta: «¿por qué Menú sigue en el monolito si Pagos ya es un servicio?». La respuesta está en la cabeza de alguien que ya no trabaja aquí.
+
+## La idea
+
+Los ADR del recorrido. Toca cada uno:
+
+<Pizarra
+  titulo="Los ADR del sistema de pedidos"
+  alto={300}
+  pista="Toca cada ADR."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 240, h: 110, forma: 'nota', nombre: 'ADR-0002', lineas: ['capas', 'sustituido por 0007'], color: 'gris', info: 'Contexto: espagueti. Decisión: tres capas. Luego, el dominio pasó al centro.' },
+    { id: 'b', x: 280, y: 30, w: 240, h: 110, forma: 'nota', nombre: 'ADR-0007', lineas: ['dominio al centro', 'aceptado'], color: 'lima', info: 'El dominio no conoce la infraestructura. Función de aptitud: dominio-puro.' },
+    { id: 'c', x: 540, y: 30, w: 240, h: 110, forma: 'nota', nombre: 'ADR-0012', lineas: ['monolito modular', 'aceptado'], color: 'azul', info: 'Módulos por dominio con API pública. Función: api-publica.' },
+    { id: 'd', x: 20, y: 170, w: 370, h: 110, forma: 'nota', nombre: 'ADR-0021', lineas: ['extraer Notificaciones', 'aceptado'], color: 'amarillo', info: 'Solo consume eventos; bajo riesgo para la primera extracción.' },
+    { id: 'e', x: 410, y: 170, w: 370, h: 110, forma: 'nota', nombre: 'ADR-0024', lineas: ['extraer Pagos; Menú se queda', 'aceptado'], color: 'rosa', info: 'Pagos: seguridad y equipo propio. Menú: sin razón para salir.' },
+  ]}
+/>
+
+## En el código
+
+```md title="docs/adr/0002-capas.md (cabecera)"
+# 2. Organizar el sistema en tres capas
+Estado: Sustituido por [7. El dominio en el centro](0007-dominio-al-centro.md)
+```
+
+<Ojo>
+  - **Enlaza ADR y funciones de aptitud** en las dos direcciones.
+  - **Escribir el ADR cuesta minutos;** reconstruir el porqué años después, mucho más.
+</Ojo>
+
+<Resumen>
+  - Un **ADR** por paso.
+  - En orden, cuentan la **historia**.
+  - Los viejos se marcan **sustituidos**.
+  - Enlazados con las **funciones de aptitud**.
+</Resumen>

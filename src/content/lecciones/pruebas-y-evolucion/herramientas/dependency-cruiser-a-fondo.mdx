@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "dependency-cruiser analiza los imports de un proyecto JavaScript o TypeScript y los compara con reglas escritas en un archivo de configuración: prohibidas, permitidas y obligatorias. Detecta capas cruzadas, ciclos, módulos huérfanos e imports a archivos internos de otro módulo, y además dibuja el grafo."
+preguntas:
+  - pregunta: "¿Qué analiza dependency-cruiser?"
+    opciones:
+      - texto: "Los imports entre archivos y paquetes."
+        bien: true
+      - texto: "El rendimiento."
+      - texto: "Los estilos CSS."
+    explica: "El grafo de dependencias."
+  - pregunta: "¿Qué tipos de reglas admite?"
+    opciones:
+      - texto: "Prohibidas (forbidden), permitidas (allowed) y obligatorias (required)."
+        bien: true
+      - texto: "Solo prohibidas."
+      - texto: "Ninguna."
+    explica: "Tres listas."
+  - pregunta: "¿Qué hace la condición circular: true?"
+    opciones:
+      - texto: "Detecta dependencias que forman un ciclo."
+        bien: true
+      - texto: "Dibuja círculos."
+      - texto: "Ignora ciclos."
+    explica: "Sin ciclos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Ya usaste dependency-cruiser con una o dos reglas en temas anteriores. Ahora toca escribir el conjunto completo para el monolito modular.
+
+## La idea
+
+Las reglas del sistema. Toca cada una:
+
+<Pizarra
+  titulo="Reglas del monolito modular"
+  alto={290}
+  pista="Toca cada regla."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 210, forma: 'nota', nombre: 'dominio-puro', lineas: ['dominio sin', 'infraestructura'], color: 'lima', info: 'from dominio, to node_modules de infraestructura.' },
+    { id: 'b', x: 215, y: 40, w: 180, h: 210, forma: 'nota', nombre: 'api-publica', lineas: ['otro módulo solo', 'por su index.ts'], color: 'azul', info: 'Usa grupos de captura para comparar el módulo de origen y el de destino.' },
+    { id: 'c', x: 410, y: 40, w: 180, h: 210, forma: 'nota', nombre: 'sin-ciclos', lineas: ['circular: true'], color: 'amarillo', info: 'Ningún ciclo entre archivos de src.' },
+    { id: 'd', x: 605, y: 40, w: 175, h: 210, forma: 'nota', nombre: 'sin-huerfanos', lineas: ['orphan: true'], color: 'gris', info: 'Archivos que nadie importa: suelen ser código muerto.' },
+  ]}
+/>
+
+## En el código
+
+```js title=".dependency-cruiser.cjs"
+module.exports = {
+  forbidden: [
+    { name: 'dominio-puro', severity: 'error',
+      from: { path: '^src/modulos/[^/]+/dominio' },
+      to: { path: ['node_modules/(drizzle-orm|hono|pg|amqplib)', '^src/modulos/[^/]+/infraestructura'] } },
+    { name: 'api-publica', severity: 'error',
+      comment: 'Entre módulos, solo por index.ts (ADR-0012)',
+      from: { path: '^src/modulos/([^/]+)/' },
+      to: { path: '^src/modulos/([^/]+)/.+', pathNot: ['^src/modulos/$1/', '^src/modulos/[^/]+/index\\.ts$'] } },
+    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
+    { name: 'sin-huerfanos', severity: 'warn', from: { orphan: true, pathNot: '\\.test\\.ts$' }, to: {} },
+  ],
+  options: { tsConfig: { fileName: 'tsconfig.json' }, doNotFollow: { path: 'node_modules' } },
+};
+```
+
+<Ojo>
+  - **`$1` en `pathNot`** se refiere al grupo capturado en `from`: así se escribe «otro módulo».
+  - **`npx depcruise --init`** genera una configuración inicial con reglas útiles.
+</Ojo>
+
+<Resumen>
+  - Analiza los **imports**.
+  - Reglas **forbidden**, **allowed**, **required**.
+  - Ciclos, huérfanos, capas, **API pública**.
+  - Una configuración **versionada**.
+</Resumen>

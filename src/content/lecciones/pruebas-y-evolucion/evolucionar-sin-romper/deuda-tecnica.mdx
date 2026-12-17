@@ -1,0 +1,72 @@
+---
+minutos: 5
+resumen: "Ward Cunningham comparó en 1992 el código inmaduro con un préstamo: acelera hoy, pero se pagan intereses en cada cambio hasta que se devuelve. Conviene pagarla cuando sus intereses frenan el trabajo frecuente; la deuda en código que nadie toca puede esperar."
+autoria: cunningham-deuda
+preguntas:
+  - pregunta: "¿Quién propuso la metáfora de la deuda técnica?"
+    opciones:
+      - texto: "Ward Cunningham, en 1992."
+        bien: true
+      - texto: "Joel Spolsky."
+      - texto: "Eric Evans."
+    explica: "Informe de OOPSLA."
+  - pregunta: "¿Qué son los «intereses»?"
+    opciones:
+      - texto: "El costo extra en cada cambio que toca ese código."
+        bien: true
+      - texto: "Dinero real."
+      - texto: "Las horas extra."
+    explica: "Fricción."
+  - pregunta: "¿Qué deuda pagar primero?"
+    opciones:
+      - texto: "La del código que se cambia seguido."
+        bien: true
+      - texto: "La del código más viejo."
+      - texto: "Toda a la vez."
+    explica: "Donde duelen los intereses."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La lista de «deuda técnica» tiene 230 elementos. El equipo dedica un sprint entero a pagar deuda y, al terminar, el trabajo diario no va más rápido.
+
+## La idea
+
+Encuentra la deuda que conviene pagar **primero**:
+
+<Pizarra
+  titulo="¿Qué deuda pagar?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál conviene pagar antes?', bien: '¡Bien! Se toca cada semana: los intereses se pagan cada semana.', mal: 'Esta deuda casi no cobra intereses: puede esperar.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Exportador 2019', lineas: ['nadie lo toca'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Cálculo de precios', lineas: ['cambia cada semana', 'y nadie lo entiende'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Nombres feos', lineas: ['en un script', 'de migración'], color: 'gris', correcta: false },
+  ]}
+/>
+
+Ward Cunningham usó la metáfora en su informe *The WyCash Portfolio Management System* (OOPSLA, 1992).
+
+## En el código
+
+```md title="docs/deuda.md: deuda con intereses medidos"
+| deuda                         | cambios/mes | costo extra por cambio | decisión          |
+| precios sin pruebas           | 12          | ~2 h                   | pagar este mes    |
+| exportador con SQL a mano     | 0           | —                      | dejar             |
+| Pagos lee tabla de Pedidos    | 3           | riesgo de rotura       | pagar antes de extraer Pagos |
+```
+
+<Ojo>
+  - **La deuda deliberada** («salimos así y lo arreglamos en dos semanas») está bien si se paga.
+  - **Paga junto al trabajo:** al tocar un área, déjala un poco mejor.
+</Ojo>
+
+<Resumen>
+  - Deuda = **préstamo** con intereses.
+  - Paga donde los **intereses** duelen.
+  - La deuda quieta puede **esperar**.
+  - **Cunningham**, 1992.
+</Resumen>
