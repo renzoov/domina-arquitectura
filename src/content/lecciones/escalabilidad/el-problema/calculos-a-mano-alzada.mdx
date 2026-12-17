@@ -1,0 +1,74 @@
+---
+minutos: 6
+resumen: "Antes de comprar servidores, calcula: pedidos por segundo en el pico, consultas por pedido, tamaño de cada fila y crecimiento anual. Con números redondos sabes si necesitas una máquina o cien, y casi siempre la respuesta sorprende por lo pequeña."
+preguntas:
+  - pregunta: "380 pedidos por minuto, ¿cuántos por segundo?"
+    opciones:
+      - texto: "Unos 6,3."
+        bien: true
+      - texto: "Unos 380."
+      - texto: "Unos 23 000."
+    explica: "Dividir entre 60."
+  - pregunta: "¿Para qué sirven estos cálculos?"
+    opciones:
+      - texto: "Para saber el orden de magnitud antes de decidir la arquitectura."
+        bien: true
+      - texto: "Para la factura."
+      - texto: "No sirven."
+    explica: "¿Una máquina o cien?"
+  - pregunta: "¿Qué precisión hace falta?"
+    opciones:
+      - texto: "El orden de magnitud: números redondos."
+        bien: true
+      - texto: "Tres decimales."
+      - texto: "Exactitud total."
+    explica: "Estimar, no medir."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Alguien propone Kubernetes con 30 nodos «para aguantar el almuerzo». Nadie calculó cuántos pedidos por segundo son.
+
+## La idea
+
+Un cálculo rápido. Avanza paso a paso:
+
+<Recorrido
+  titulo="La hora del almuerzo, en números"
+  cajas={[
+    { id: 'p', nombre: 'Pedidos', color: 'azul', sub: 'por segundo' },
+    { id: 'c', nombre: 'Consultas', color: 'amarillo', sub: 'por segundo' },
+    { id: 'd', nombre: 'Datos', color: 'naranja', sub: 'por año' },
+  ]}
+  pasos={[
+    { en: 'p', marca: '6,3/s', texto: '380 pedidos por minuto en el pico ÷ 60 ≈ 6,3 pedidos por segundo.' },
+    { en: 'c', marca: '~250/s', texto: 'Cada pedido genera unas 40 consultas (menú, seguimiento, pantallas): unas 250 por segundo.' },
+    { en: 'd', marca: '~7 GB', texto: '20 000 pedidos al día × 365 × 1 KB por pedido y sus filas ≈ 7 GB al año.' },
+    { en: 'c', texto: 'Un PostgreSQL bien indexado atiende eso con holgura. No hacen falta 30 nodos.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Números útiles de memoria (órdenes de magnitud)"
+Leer de memoria            ~ nanosegundos
+Consulta indexada simple   ~ 1 ms o menos
+Ida y vuelta en la misma zona ~ 0,5 ms
+Ida y vuelta entre continentes ~ 100-150 ms
+1 día = 86 400 s  ≈ 10⁵ s
+```
+
+<Ojo>
+  - **Calcula el pico, no el promedio diario.**
+  - **Revisa el cálculo con mediciones** reales en cuanto puedas.
+</Ojo>
+
+<Resumen>
+  - Pedidos, consultas y datos **por segundo y por año**.
+  - Números **redondos**.
+  - Sirve para el **orden de magnitud**.
+  - Casi siempre es **menos** de lo que parece.
+</Resumen>

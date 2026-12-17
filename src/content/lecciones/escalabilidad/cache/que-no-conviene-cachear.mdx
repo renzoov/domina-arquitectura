@@ -1,0 +1,70 @@
+---
+minutos: 4
+resumen: "No conviene cachear datos que cambian en cada lectura, datos que se leen una sola vez, saldos y estados de pago que deben ser exactos, ni datos personales en capas compartidas sin cuidado. Cachear lo que no se repite solo agrega complejidad."
+preguntas:
+  - pregunta: "¿Conviene cachear el estado de un pago?"
+    opciones:
+      - texto: "No: debe ser exacto en el momento."
+        bien: true
+      - texto: "Sí, una hora."
+      - texto: "Siempre."
+    explica: "Dinero exacto."
+  - pregunta: "¿Conviene cachear una consulta que nadie repite?"
+    opciones:
+      - texto: "No: nunca habrá aciertos."
+        bien: true
+      - texto: "Sí."
+      - texto: "Depende del color."
+    explica: "Solo complejidad."
+  - pregunta: "¿Qué cuidado hay con datos personales?"
+    opciones:
+      - texto: "No guardarlos en cachés compartidas sin una clave por usuario y TTL corto."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Ponerlos en la CDN."
+    explica: "Privacidad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Alguien cacheó «el estado del pedido» durante 60 segundos. Los clientes ven «pagando» un minuto después de pagar y vuelven a pagar.
+
+## La idea
+
+Encuentra lo que **sí** conviene cachear:
+
+<Pizarra
+  titulo="¿Cachear o no?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos datos conviene cachear?', bien: '¡Bien! Se lee mucho, cambia poco y un retraso corto es aceptable.', mal: 'Este dato no se beneficia de la caché o necesita ser exacto.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Estado del pago', lineas: ['debe ser exacto'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Menú público', lineas: ['muchas lecturas', 'pocos cambios'], color: 'gris', correcta: true },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Reporte único', lineas: ['se pide una vez'], color: 'gris', correcta: false },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Posición', lineas: ['del repartidor', 'cada 2 s'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```md title="Antes de cachear, tres preguntas"
+- ¿Se lee muchas más veces de las que cambia?
+- ¿Es aceptable mostrarlo unos segundos tarde?
+- ¿Es seguro guardarlo donde lo voy a guardar?
+Tres «sí» → cachear. Si no → optimizar la consulta.
+```
+
+<Ojo>
+  - **La caché como curita** de una consulta lenta esconde el problema (sección 9).
+  - **Mide antes y después:** si no mejora, quítala.
+</Ojo>
+
+<Resumen>
+  - No: datos **exactos** (pagos).
+  - No: lo que **no se repite**.
+  - Cuidado con datos **personales**.
+  - Si no mejora, **quítala**.
+</Resumen>

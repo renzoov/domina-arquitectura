@@ -1,0 +1,74 @@
+---
+minutos: 6
+resumen: "Si la base principal cae, una réplica se promueve a principal (failover) y las aplicaciones se reconectan a ella. Los servicios gestionados lo hacen en uno o dos minutos. Con replicación asíncrona se pueden perder los últimos segundos de escrituras."
+preguntas:
+  - pregunta: "¿Qué es el failover?"
+    opciones:
+      - texto: "Promover una réplica a principal cuando la principal cae."
+        bien: true
+      - texto: "Borrar la base."
+      - texto: "Reiniciar la app."
+    explica: "Tomar el relevo."
+  - pregunta: "¿Qué puede perderse con replicación asíncrona?"
+    opciones:
+      - texto: "Las últimas escrituras que no llegaron a la réplica."
+        bien: true
+      - texto: "Nada."
+      - texto: "Toda la base."
+    explica: "Segundos de datos."
+  - pregunta: "¿Cómo se reconecta la app?"
+    opciones:
+      - texto: "A un nombre que siempre apunta a la principal actual."
+        bien: true
+      - texto: "Cambiando el código."
+      - texto: "No se reconecta."
+    explica: "Un endpoint estable."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La máquina de la base principal falla a las 12:15. ¿Cuánto tiempo sin pedidos? ¿Qué datos se pierden?
+
+## La idea
+
+Sigue el relevo:
+
+<Recorrido
+  titulo="Failover de la base"
+  cajas={[
+    { id: 'p', nombre: 'Principal', color: 'mal', sub: 'cae' },
+    { id: 'r', nombre: 'Réplica', color: 'naranja', sub: 'se promueve' },
+    { id: 'a', nombre: 'Apps', color: 'lima', sub: 'reconectan' },
+  ]}
+  pasos={[
+    { en: 'p', marca: '12:15', texto: 'La principal deja de responder.' },
+    { en: 'r', marca: '+40 s', texto: 'El sistema detecta la caída y promueve la réplica.' },
+    { en: 'a', marca: '+60 s', texto: 'El nombre <code>db.interna</code> ahora apunta a la nueva principal; las apps reconectan.' },
+    { en: 'r', texto: 'Con replicación asíncrona, las escrituras del último segundo pueden haberse perdido.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Reintentar al reconectar"
+pool.on('error', (err) => log.warn({ err }, 'conexión perdida'));
+export const conReintento = async <T>(f: () => Promise<T>, intentos = 3): Promise<T> => {
+  try { return await f(); }
+  catch (e) { if (intentos > 0 && esErrorDeConexion(e)) { await esperar(1_000); return conReintento(f, intentos - 1); } throw e; }
+};
+```
+
+<Ojo>
+  - **La replicación síncrona** evita perder datos a cambio de escrituras más lentas.
+  - **Un servicio gestionado** (de cualquier nube) hace casi todo esto por ti.
+</Ojo>
+
+<Resumen>
+  - Una **réplica** toma el relevo.
+  - Las apps reconectan a un **nombre estable**.
+  - Asíncrona puede **perder** segundos.
+  - Gestionado = **menos trabajo**.
+</Resumen>

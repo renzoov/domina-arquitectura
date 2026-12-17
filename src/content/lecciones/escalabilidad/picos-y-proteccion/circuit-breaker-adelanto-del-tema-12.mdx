@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "Un circuit breaker vigila las llamadas a una dependencia. Si fallan demasiadas, se abre y falla al instante sin llamar, dando tiempo a que la dependencia se recupere. Tras un rato deja pasar una prueba; si funciona, se cierra. Fowler lo explicó en 2014 y señala que Nygard lo popularizó."
+autoria: fowler-circuit-breaker
+preguntas:
+  - pregunta: "¿Qué hace un circuit breaker abierto?"
+    opciones:
+      - texto: "Falla al instante sin llamar a la dependencia."
+        bien: true
+      - texto: "Llama más."
+      - texto: "Nada."
+    explica: "Protege a los dos lados."
+  - pregunta: "¿Qué es el estado semiabierto?"
+    opciones:
+      - texto: "Deja pasar una llamada de prueba para ver si la dependencia se recuperó."
+        bien: true
+      - texto: "Un error."
+      - texto: "Siempre abierto."
+    explica: "Half-open."
+  - pregunta: "¿Quién popularizó el patrón, según Fowler?"
+    opciones:
+      - texto: "Michael Nygard, en Release It!"
+        bien: true
+      - texto: "Eric Evans."
+      - texto: "Kent Beck."
+    explica: "Para evitar fallos en cascada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La pasarela de pagos está caída. Cada pedido espera 3 segundos, reintenta tres veces y falla. Los clientes esperan 12 segundos para saber que no se puede pagar.
+
+## La idea
+
+Tres estados. Sigue el circuito:
+
+<Recorrido
+  titulo="Un circuit breaker ante la pasarela"
+  cajas={[
+    { id: 'c', nombre: 'Cerrado', color: 'ok', sub: 'llama' },
+    { id: 'a', nombre: 'Abierto', color: 'mal', sub: 'falla rápido' },
+    { id: 's', nombre: 'Semiabierto', color: 'amarillo', sub: 'prueba' },
+  ]}
+  pasos={[
+    { en: 'c', marca: '50 %', texto: 'Las llamadas pasan. La mitad de las últimas 20 falló.' },
+    { en: 'a', marca: '30 s', texto: 'Se abre: durante 30 s, fallar al instante con «pagos no disponible».' },
+    { en: 's', marca: '1', texto: 'Pasados 30 s, deja pasar una llamada de prueba.' },
+    { en: 'c', texto: 'Funcionó: se cierra. Si hubiera fallado, vuelve a abrirse.' },
+  ]}
+/>
+
+Martin Fowler lo explicó en *CircuitBreaker* (2014) y atribuye su popularidad al libro *Release It!* de Michael Nygard. Lo verás en detalle en el tema 12.
+
+## En el código
+
+```ts title="Con una biblioteca (opossum)"
+const cobrar = new CircuitBreaker(pasarela.cobrar, { timeout: 3_000, errorThresholdPercentage: 50, resetTimeout: 30_000 });
+cobrar.fallback(() => { throw new PagosNoDisponible(); });
+await cobrar.fire(pedidoId, montoCentavos);
+```
+
+<Ojo>
+  - **Muestra un mensaje claro** al cliente: «el pago no está disponible, intenta en un minuto».
+  - **Un circuito por dependencia,** no uno global.
+</Ojo>
+
+<Resumen>
+  - **Cerrado:** llama normal.
+  - **Abierto:** falla al instante.
+  - **Semiabierto:** prueba.
+  - Evita **fallos en cascada**.
+</Resumen>

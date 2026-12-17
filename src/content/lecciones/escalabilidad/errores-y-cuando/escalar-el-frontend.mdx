@@ -1,0 +1,72 @@
+---
+minutos: 5
+resumen: "El frontend escala casi gratis: los archivos estáticos (JS, CSS, imágenes) se sirven desde una CDN con nombres con hash y caché larga. Renderizar en el servidor o generar páginas estáticas cambia dónde se gasta el trabajo; las imágenes optimizadas ahorran más que muchas optimizaciones de servidor."
+preguntas:
+  - pregunta: "¿Desde dónde se sirven los archivos estáticos?"
+    opciones:
+      - texto: "Desde una CDN, cerca del usuario."
+        bien: true
+      - texto: "Desde la base."
+      - texto: "Desde cada instancia."
+    explica: "Fuera del servidor de la app."
+  - pregunta: "¿Por qué nombres con hash?"
+    opciones:
+      - texto: "Para poder cachearlos por mucho tiempo: un cambio genera otro nombre."
+        bien: true
+      - texto: "Por seguridad."
+      - texto: "Por estética."
+    explica: "app.3f9a1c.js."
+  - pregunta: "¿Qué suele ahorrar mucho en una app de comida?"
+    opciones:
+      - texto: "Imágenes de platos optimizadas y en el tamaño justo."
+        bien: true
+      - texto: "Nada."
+      - texto: "Más JS."
+    explica: "Las fotos pesan."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La web del cliente carga 4 MB por visita: fotos de platos de 2 000 píxeles mostradas a 300. Al mediodía, el ancho de banda de los servidores es lo primero que se satura.
+
+## La idea
+
+Cuatro palancas. Toca cada una:
+
+<Pizarra
+  titulo="Escalar el frontend"
+  alto={300}
+  pista="Toca cada palanca."
+  cajas={[
+    { id: 'c', x: 20, y: 30, w: 370, h: 110, nombre: 'CDN', sub: 'estáticos cerca del usuario', color: 'lima', info: 'El servidor de la app no sirve archivos.' },
+    { id: 'h', x: 410, y: 30, w: 370, h: 110, nombre: 'Hash + caché larga', sub: 'app.3f9a1c.js · 1 año', color: 'azul', info: 'Inmutables: el navegador no vuelve a pedirlos.' },
+    { id: 'i', x: 20, y: 160, w: 370, h: 110, nombre: 'Imágenes', sub: 'AVIF/WebP, tamaño justo', color: 'amarillo', info: 'Suele ser el mayor ahorro.' },
+    { id: 'r', x: 410, y: 160, w: 370, h: 110, nombre: 'Renderizado', sub: 'estático donde se pueda', color: 'rosa', info: 'Páginas que no cambian por usuario se generan una vez.' },
+  ]}
+/>
+
+## En el código
+
+```nginx title="Caché larga para archivos con hash"
+location /assets/ {
+  add_header Cache-Control "public, max-age=31536000, immutable";
+}
+location = /index.html {
+  add_header Cache-Control "no-cache";     # siempre revalidar: apunta a los nombres nuevos
+}
+```
+
+<Ojo>
+  - **`index.html` nunca con caché larga:** es quien apunta a los archivos nuevos.
+  - **Mide en un teléfono de gama media** con red lenta, no en tu portátil.
+</Ojo>
+
+<Resumen>
+  - Estáticos en **CDN**.
+  - **Hash** en el nombre, caché de un año.
+  - **Imágenes** del tamaño justo.
+  - Renderizar **estático** cuando se pueda.
+</Resumen>

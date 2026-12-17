@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Cuando no se puede con todo, se apaga lo accesorio para salvar lo esencial: recomendaciones, reseñas o el mapa en vivo se desactivan; crear y pagar pedidos sigue funcionando. Las banderas de funcionalidad permiten hacerlo sin desplegar."
+preguntas:
+  - pregunta: "¿Qué significa degradarse con elegancia?"
+    opciones:
+      - texto: "Apagar lo accesorio para que lo esencial siga funcionando."
+        bien: true
+      - texto: "Caerse por completo."
+      - texto: "Ignorar los errores."
+    explica: "Priorizar."
+  - pregunta: "¿Qué es esencial en el sistema de pedidos?"
+    opciones:
+      - texto: "Ver el menú, crear y pagar pedidos."
+        bien: true
+      - texto: "Las recomendaciones."
+      - texto: "Las reseñas."
+    explica: "Lo que da de comer."
+  - pregunta: "¿Cómo se apaga algo sin desplegar?"
+    opciones:
+      - texto: "Con banderas de funcionalidad (feature flags)."
+        bien: true
+      - texto: "Borrando código."
+      - texto: "No se puede."
+    explica: "Un interruptor."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Black Friday de comida: el sistema está al límite. Las recomendaciones personalizadas consumen el 30 % de la base, y nadie pidió comida por una recomendación hoy.
+
+## La idea
+
+Encuentra lo **esencial**:
+
+<Pizarra
+  titulo="¿Qué no se apaga nunca?"
+  alto={290}
+  encontrar={{ pregunta: '¿Qué funcionalidad debe seguir funcionando aunque todo arda?', bien: '¡Bien! Pedir y pagar es lo esencial; lo demás se puede apagar.', mal: 'Esto se puede apagar temporalmente para salvar lo esencial.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Recomendaciones', lineas: ['«te puede gustar»'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Reseñas', lineas: ['estrellas', 'y comentarios'], color: 'gris', correcta: false },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Pedir y pagar', lineas: ['el negocio'], color: 'gris', correcta: true },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Mapa en vivo', lineas: ['se puede', 'actualizar menos'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```ts title="Banderas para degradar"
+app.get('/inicio', async (c) => {
+  const [menu, recs] = await Promise.all([
+    menuConCache(c.get('zona')),
+    banderas.activa('recomendaciones') ? recomendaciones(c.get('clienteId')).catch(() => []) : [],
+  ]);
+  return c.json({ menu, recomendaciones: recs });
+});
+```
+
+<Ojo>
+  - **Decide la lista antes del incendio,** no durante.
+  - **Cada degradación** debe tener un mensaje amable en la interfaz.
+</Ojo>
+
+<Resumen>
+  - Apaga lo **accesorio**.
+  - Salva lo **esencial**: pedir y pagar.
+  - **Banderas** para hacerlo sin desplegar.
+  - La lista, **antes** del incendio.
+</Resumen>

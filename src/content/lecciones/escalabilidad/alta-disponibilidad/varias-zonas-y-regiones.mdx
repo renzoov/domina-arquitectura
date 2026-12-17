@@ -1,0 +1,68 @@
+---
+minutos: 4
+resumen: "Una zona es un centro de datos dentro de una región; una región, un conjunto de zonas en una ciudad o país. Repartir instancias y réplicas entre zonas protege contra la caída de un edificio. Varias regiones protegen contra desastres mayores, con mucha más complejidad y costo."
+preguntas:
+  - pregunta: "¿Contra qué protege repartir entre zonas?"
+    opciones:
+      - texto: "Contra la caída de un centro de datos."
+        bien: true
+      - texto: "Contra errores de código."
+      - texto: "Contra nada."
+    explica: "Un edificio."
+  - pregunta: "¿Qué agrega usar varias regiones?"
+    opciones:
+      - texto: "Protección ante desastres mayores, con mucha más complejidad y latencia entre copias."
+        bien: true
+      - texto: "Nada."
+      - texto: "Menos costo."
+    explica: "Datos lejos entre sí."
+  - pregunta: "¿Por dónde empezar?"
+    opciones:
+      - texto: "Varias zonas en una región."
+        bien: true
+      - texto: "Cinco regiones."
+      - texto: "Un solo servidor."
+    explica: "Lo razonable primero."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Una falla eléctrica deja sin servicio un centro de datos entero. Todas las instancias estaban en él.
+
+## La idea
+
+Tres niveles. Toca cada uno:
+
+<Pizarra
+  titulo="Zonas y regiones"
+  alto={290}
+  pista="Toca cada nivel."
+  cajas={[
+    { id: 'u', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Una zona', lineas: ['un edificio', 'barato'], color: 'gris', info: 'Si el edificio cae, cae todo.' },
+    { id: 'z', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Varias zonas', lineas: ['misma región', 'latencia baja'], color: 'lima', info: 'Lo razonable para la mayoría: instancias y réplica en zonas distintas.' },
+    { id: 'r', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Varias regiones', lineas: ['otra ciudad', 'caro y complejo'], color: 'naranja', info: 'Para desastres mayores o requisitos legales. Datos con más latencia entre copias.' },
+  ]}
+/>
+
+## En el código
+
+```md title="El objetivo inicial del sistema de pedidos"
+- 3 instancias de la app repartidas en 3 zonas.
+- Base principal en zona A, réplica en espera en zona B.
+- Respaldos en otra región.
+```
+
+<Ojo>
+  - **Varias regiones activas** a la vez es de los problemas más difíciles: CAP aparece en serio (sección 7).
+  - **El costo** de tráfico entre zonas y regiones no es cero.
+</Ojo>
+
+<Resumen>
+  - **Zona:** un centro de datos.
+  - **Región:** varias zonas.
+  - Empieza con **varias zonas**.
+  - Regiones: **caro y complejo**.
+</Resumen>

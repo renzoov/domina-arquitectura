@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Los relojes de distintas máquinas nunca coinciden del todo: unos milisegundos de diferencia bastan para ordenar mal dos eventos. Para saber qué pasó antes, se usan versiones o contadores, no la hora. Lamport formalizó la relación «ocurrió antes» y los relojes lógicos en 1978."
+autoria: lamport-relojes
+preguntas:
+  - pregunta: "¿Por qué no ordenar eventos por la hora de cada máquina?"
+    opciones:
+      - texto: "Porque los relojes difieren y pueden ordenar al revés."
+        bien: true
+      - texto: "Porque la hora no existe."
+      - texto: "Sí se puede."
+    explica: "Desfase de relojes."
+  - pregunta: "¿Qué se usa en su lugar?"
+    opciones:
+      - texto: "Versiones o contadores que crecen con cada cambio."
+        bien: true
+      - texto: "La hora del cliente."
+      - texto: "Nada."
+    explica: "Orden lógico."
+  - pregunta: "¿Quién describió los relojes lógicos en 1978?"
+    opciones:
+      - texto: "Leslie Lamport."
+        bien: true
+      - texto: "Eric Brewer."
+      - texto: "Daniel Abadi."
+    explica: "Communications of the ACM."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El reloj de la instancia 2 va 400 ms adelantado. Seguimiento ordena por `ocurrioEn` y muestra «entregado» antes de «en camino».
+
+## La idea
+
+Sigue el desorden por la hora:
+
+<Recorrido
+  titulo="Dos relojes, un orden equivocado"
+  cajas={[
+    { id: 'a', nombre: 'Instancia 1', color: 'azul', sub: 'reloj bien' },
+    { id: 'b', nombre: 'Instancia 2', color: 'mal', sub: '+400 ms' },
+    { id: 's', nombre: 'Seguimiento', color: 'lima', sub: 'ordena' },
+  ]}
+  pasos={[
+    { en: 'b', marca: '12:00:00.500', texto: '<code>PedidoEnCamino</code>, sellado con el reloj adelantado.' },
+    { en: 'a', marca: '12:00:00.300', texto: '<code>PedidoEntregado</code>, que pasó después, sellado antes.' },
+    { en: 's', marca: 'al revés', texto: 'Ordenar por hora pone «entregado» antes de «en camino».' },
+    { en: 's', texto: 'Con la versión del pedido (3 y 4), el orden es correcto aunque los relojes mientan.' },
+  ]}
+/>
+
+Leslie Lamport formalizó en 1978 la relación **«ocurrió antes»** y los **relojes lógicos**, que ordenan eventos sin depender de la hora.
+
+## En el código
+
+```ts title="Ordenar por versión, mostrar la hora"
+const pasos = eventos.sort((a, b) => a.version - b.version);     // el orden
+pasos.forEach((p) => mostrar(p.estado, p.ocurrioEn));             // la hora, solo para leer
+```
+
+<Ojo>
+  - **La hora sirve para personas,** no para decidir el orden entre máquinas.
+  - **Sincroniza los relojes** (NTP) igualmente: reduce el problema, no lo elimina.
+</Ojo>
+
+<Resumen>
+  - Los relojes **no coinciden**.
+  - Ordena por **versión** o contador.
+  - La hora, para **mostrar**.
+  - **Lamport**, 1978.
+</Resumen>

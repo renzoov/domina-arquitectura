@@ -1,0 +1,61 @@
+---
+minutos: 5
+resumen: "Entre las 12:00 y las 14:00 llegan diez veces más pedidos que a media mañana. El sistema que funcionaba bien empieza a tardar, luego a fallar. Escalar es lograr que el sistema aguante más carga sin rehacerlo."
+preguntas:
+  - pregunta: "¿Qué significa escalar?"
+    opciones:
+      - texto: "Aguantar más carga agregando recursos, sin rehacer el sistema."
+        bien: true
+      - texto: "Reescribir todo en microservicios."
+      - texto: "Cambiar de lenguaje."
+    explica: "Crecer con la demanda."
+  - pregunta: "¿Qué pasa primero cuando un sistema se acerca a su límite?"
+    opciones:
+      - texto: "La latencia sube; después llegan los errores."
+        bien: true
+      - texto: "Se apaga de golpe."
+      - texto: "Nada."
+    explica: "Las colas crecen antes de desbordar."
+  - pregunta: "¿Por qué importa el pico y no el promedio?"
+    opciones:
+      - texto: "Porque el sistema debe aguantar el peor momento, no el día medio."
+        bien: true
+      - texto: "No importa."
+      - texto: "Porque el promedio es mayor."
+    explica: "La hora del almuerzo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+A las 12:40, la app tarda 8 segundos en confirmar un pedido. A las 12:50 empiezan los errores 502. A las 14:00 todo vuelve a la normalidad, y con ella, cientos de pedidos perdidos.
+
+## La idea
+
+Este es el dibujo con el que se reconoce la **escalabilidad horizontal**. Sube la **carga** a 6× y luego agrega **instancias**:
+
+<EscalarSistema vista="uno" carga={1} />
+
+Con un solo servidor, a partir de cierta carga todo se satura. Cambia a **Horizontal**: varias copias detrás de un balanceador reparten el trabajo.
+
+## En el código
+
+```md title="El patrón del día"
+10:00   ▁▁        40 pedidos/min
+12:00   ▅▅▆▇█     380 pedidos/min   ← diez veces más
+14:30   ▂▂        60 pedidos/min
+```
+
+<Ojo>
+  - **Escalar no es optimizar:** a veces la mejor solución es una consulta más rápida, no más servidores.
+  - **Este tema** recorre las herramientas de la más barata a la más cara.
+</Ojo>
+
+<Resumen>
+  - El sistema debe aguantar **el pico**.
+  - Cerca del límite, primero sube la **latencia**.
+  - Escalar es **agregar recursos** sin rehacer.
+  - De lo **barato** a lo **caro**.
+</Resumen>

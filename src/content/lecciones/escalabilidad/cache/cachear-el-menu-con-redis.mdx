@@ -1,0 +1,83 @@
+---
+minutos: 6
+resumen: "Implementas la caché del menú con Redis o Valkey (una alternativa de código abierto a Redis lanzada por la Linux Foundation en 2024): cache-aside, TTL de cinco minutos, invalidación por evento y una métrica de aciertos."
+preguntas:
+  - pregunta: "¿Qué es Valkey?"
+    opciones:
+      - texto: "Una alternativa de código abierto a Redis, impulsada por la Linux Foundation desde 2024."
+        bien: true
+      - texto: "Una base SQL."
+      - texto: "Un balanceador."
+    explica: "Compatible con los clientes de Redis."
+  - pregunta: "¿Qué se mide para saber si la caché sirve?"
+    opciones:
+      - texto: "La tasa de aciertos."
+        bien: true
+      - texto: "El tamaño del código."
+      - texto: "Nada."
+    explica: "Aciertos sobre total."
+  - pregunta: "¿Qué pasa si Redis está caído?"
+    opciones:
+      - texto: "La aplicación debe seguir funcionando leyendo de la base."
+        bien: true
+      - texto: "Todo se cae."
+      - texto: "Se pierden pedidos."
+    explica: "La caché es opcional."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Ya sabes la teoría. Falta escribir la caché del menú de verdad, con su invalidación y sus métricas.
+
+## La idea
+
+El recorrido de una lectura del menú:
+
+<Recorrido
+  titulo="Leer el menú de r-7"
+  cajas={[
+    { id: 'a', nombre: 'API', color: 'lima', sub: 'GET /menu/r-7' },
+    { id: 'c', nombre: 'Valkey', color: 'rosa', sub: 'menu:r-7' },
+    { id: 'b', nombre: 'PostgreSQL', color: 'naranja', sub: '5 tablas' },
+  ]}
+  pasos={[
+    { en: 'c', marca: 'fallo', texto: 'Primera lectura del día: no está.' },
+    { en: 'b', marca: '35 ms', texto: 'Se consulta la base y se guarda con TTL de 300 s.' },
+    { en: 'c', marca: 'acierto', texto: 'Las 2 400 lecturas siguientes se sirven en menos de 1 ms.' },
+    { en: 'a', texto: 'Si Valkey no responde, se lee de la base y se registra el fallo.' },
+  ]}
+/>
+
+Valkey es una alternativa de código abierto a Redis que la Linux Foundation lanzó en marzo de 2024; sus clientes son compatibles.
+
+## En el código
+
+```ts title="modulos/menu/interno/cache-menu.ts"
+const aciertos = new Counter({ name: 'cache_menu_total', help: 'Lecturas del menú', labelNames: ['resultado'] });
+
+export async function menuConCache(id: string): Promise<Menu> {
+  try {
+    const guardado = await redis.get(`menu:${id}`);
+    if (guardado) { aciertos.inc({ resultado: 'acierto' }); return JSON.parse(guardado); }
+  } catch (err) { log.warn({ err }, 'cache no disponible'); }
+  aciertos.inc({ resultado: 'fallo' });
+  const menu = await consultarMenu(id);
+  redis.set(`menu:${id}`, JSON.stringify(menu), { EX: 300 }).catch(() => {});
+  return menu;
+}
+```
+
+<Ojo>
+  - **Un tiempo de espera corto** para Redis (50 ms): si tarda, mejor ir a la base.
+  - **Revisa la licencia** de Redis y de Valkey para tu caso; las dos son muy usadas.
+</Ojo>
+
+<Resumen>
+  - **Cache-aside** con TTL de 5 min.
+  - **Invalidación** por evento.
+  - Métrica de **aciertos**.
+  - Si la caché cae, **la base responde**.
+</Resumen>

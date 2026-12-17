@@ -1,0 +1,88 @@
+---
+minutos: 6
+resumen: "Cache-aside: la aplicación mira la caché y, si falla, lee de la base y la llena. Read-through: la caché lee de la base por su cuenta. Write-through: se escribe en la caché y en la base a la vez. Write-behind: se escribe en la caché y la base se actualiza después."
+preguntas:
+  - pregunta: "¿Quién llena la caché en cache-aside?"
+    opciones:
+      - texto: "La aplicación, tras un fallo."
+        bien: true
+      - texto: "La base."
+      - texto: "Nadie."
+    explica: "La más común."
+  - pregunta: "¿Qué riesgo tiene write-behind?"
+    opciones:
+      - texto: "Perder escrituras si la caché cae antes de pasarlas a la base."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Que es lento."
+    explica: "Rápido pero arriesgado."
+  - pregunta: "¿Qué ventaja tiene write-through?"
+    opciones:
+      - texto: "La caché queda siempre al día con lo escrito."
+        bien: true
+      - texto: "Escrituras más rápidas."
+      - texto: "No usa base."
+    explica: "A costa de escrituras más lentas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Pon una caché» no dice cuándo se llena, quién la llena ni qué pasa al escribir.
+
+## La idea
+
+Cuatro estrategias. Cambia de vista:
+
+<Pizarra
+  titulo="Estrategias de caché"
+  alto={280}
+  vistas={[
+    { id: 'ca', nombre: 'Cache-aside', texto: 'La app mira la caché; si falla, lee la base y llena la caché.' },
+    { id: 'rt', nombre: 'Read-through', texto: 'La app solo habla con la caché; la caché lee la base cuando falla.' },
+    { id: 'wt', nombre: 'Write-through', texto: 'Cada escritura va a la caché y a la base, juntas.' },
+    { id: 'wb', nombre: 'Write-behind', texto: 'Se escribe en la caché; la base se actualiza después, en lote.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 20, y: 100, w: 180, h: 80, nombre: 'Aplicación', color: 'lima' },
+    { id: 'c', x: 310, y: 100, w: 180, h: 80, forma: 'cilindro', nombre: 'Caché', color: 'rosa' },
+    { id: 'b', x: 600, y: 100, w: 180, h: 80, forma: 'cilindro', nombre: 'Base', color: 'naranja' },
+  ]}
+  flechas={[
+    { de: 'a', a: 'c', vistas: ['ca', 'rt', 'wt', 'wb'] },
+    { de: 'c', a: 'b', vistas: ['rt', 'wt'] },
+    { de: 'c', a: 'b', tipo: 'datos', vistas: ['wb'] },
+  ]}
+  textos={[
+    { x: 400, y: 240, t: 'en cache-aside, la app también lee la base al fallar', ancla: 'middle', mano: true, color: 'amarillo', vistas: ['ca'] },
+    { x: 400, y: 240, t: 'después, en lote: rápido, con riesgo', ancla: 'middle', mano: true, color: 'amarillo', vistas: ['wb'] },
+  ]}
+/>
+
+La documentación de arquitectura de Azure describe *cache-aside* como cargar los datos en la caché bajo demanda desde el almacén.
+
+## En el código
+
+```ts title="Cache-aside al leer, borrar al escribir"
+export const menus = {
+  async leer(id: string) { return (await cache.obtener(id)) ?? cache.poner(id, await db.menu(id), 300); },
+  async actualizar(id: string, cambios: CambiosMenu) {
+    await db.actualizarMenu(id, cambios);
+    await cache.borrar(id);                   // la próxima lectura recarga
+  },
+};
+```
+
+<Ojo>
+  - **Cache-aside con borrado al escribir** es el punto de partida más sano.
+  - **Write-behind** solo para datos que toleran pérdida (contadores de vistas).
+</Ojo>
+
+<Resumen>
+  - **Cache-aside:** la app llena al fallar.
+  - **Read-through:** la caché llena sola.
+  - **Write-through:** escribe en las dos.
+  - **Write-behind:** base después, con riesgo.
+</Resumen>

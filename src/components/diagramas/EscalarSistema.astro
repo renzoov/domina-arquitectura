@@ -1,0 +1,198 @@
+---
+// El dibujo con el que se reconoce la escalabilidad horizontal: clientes, un balanceador, varias copias
+// de la aplicación sin estado, una caché y una base principal con réplicas de lectura.
+// Es interactivo: se sube la carga (1× a 10×) y se agregan o quitan instancias; cada instancia muestra
+// su uso de CPU y abajo se estima la latencia p95. Vistas: «Un servidor» y «Horizontal».
+type Vista = 'uno' | 'horizontal';
+interface Props { vista?: Vista; carga?: number; instancias?: number; titulo?: string; soloHorizontal?: boolean; resaltar?: 'balanceador' | 'instancias' | 'cache' | 'base' | 'replicas' }
+const { vista = 'horizontal', carga = 1, instancias = 2, titulo = 'Escalar horizontalmente', soloHorizontal = false, resaltar } = Astro.props;
+const uid = 'es' + Math.random().toString(36).slice(2, 7);
+const VISTAS: { id: Vista; n: string; t: string }[] = [
+  { id: 'uno', n: 'Un servidor', t: 'Una sola copia de la aplicación. Sube la carga: a partir de cierto punto <strong>se satura</strong> y la latencia se dispara.' },
+  { id: 'horizontal', n: 'Horizontal', t: 'Un balanceador reparte entre <strong>copias sin estado</strong>. La caché y las réplicas quitan lecturas a la base principal.' },
+];
+const SLOT = [40, 118, 196, 274];
+const v0 = VISTAS.find((v) => v.id === vista)!;
+---
+
+<figure class="diagrama escalar" data-vista={vista} data-resaltar={resaltar} data-carga={carga} data-n={instancias}>
+  {!soloHorizontal && (
+    <div class="vistas" role="group" aria-label="Vistas">
+      {VISTAS.map((v) => <button type="button" data-v={v.id} aria-pressed={v.id === vista ? 'true' : 'false'}>{v.n}</button>)}
+    </div>
+  )}
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <svg viewBox="0 0 800 380" style="min-width:640px" role="img" aria-labelledby={`${uid}-t`}>
+      <defs><marker id={`${uid}-g`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--texto-2)" /></marker></defs>
+
+      <g class="pieza" style="--k:var(--azul)" data-info="<strong>Clientes:</strong> la app y la web. A la hora del almuerzo llegan diez veces más pedidos." tabindex="0" role="button" aria-label="Clientes">
+        <rect class="caja" x="20" y="150" width="110" height="80" rx="10" />
+        <text class="n" x="75" y="186" text-anchor="middle">Clientes</text>
+        <text class="s carga-t" x="75" y="208" text-anchor="middle">carga {carga}×</text>
+      </g>
+
+      <!-- Un servidor -->
+      <g class="v v-uno">
+        <line class="f" x1="132" y1="190" x2="216" y2="190" marker-end={`url(#${uid}-g)`} />
+        <g class="pieza inst" data-i="1" style="--k:var(--lima)" data-info="<strong>Un servidor:</strong> todo pasa por aquí. Escalar vertical es darle más CPU y memoria, hasta un techo." tabindex="0" role="button" aria-label="Servidor">
+          <rect class="caja" x="220" y="140" width="220" height="100" rx="10" />
+          <text class="n" x="236" y="172">servidor</text>
+          <rect class="barra-f" x="236" y="200" width="188" height="14" rx="7" />
+          <rect class="barra" x="236" y="200" width="0" height="14" rx="7" />
+          <text class="s pct" x="424" y="232" text-anchor="end">CPU 0%</text>
+        </g>
+        <line class="f" x1="442" y1="190" x2="556" y2="190" marker-end={`url(#${uid}-g)`} />
+        <g class="pieza" style="--k:var(--naranja)" data-info="<strong>La base de datos:</strong> una sola, que recibe todas las lecturas y escrituras." tabindex="0" role="button" aria-label="Base de datos">
+          <path class="cil" d="M560 155 a90 10 0 0 0 180 0 v70 a90 10 0 0 1 -180 0 z" />
+          <path class="cil-t" d="M560 155 a90 10 0 0 1 180 0 a90 10 0 0 1 -180 0" />
+          <text class="n" x="650" y="196" text-anchor="middle">PostgreSQL</text>
+          <text class="s pct-base" x="650" y="216" text-anchor="middle">uso 0%</text>
+        </g>
+      </g>
+
+      <!-- Horizontal -->
+      <g class="v v-horizontal">
+        <line class="f" x1="132" y1="190" x2="166" y2="190" marker-end={`url(#${uid}-g)`} />
+        <g class="pieza g-balanceador" style="--k:var(--amarillo)" data-info="<strong>Balanceador:</strong> reparte las peticiones entre las instancias sanas y saca de la rotación a las que fallan su chequeo de salud." tabindex="0" role="button" aria-label="Balanceador">
+          <rect class="caja" x="170" y="150" width="110" height="80" rx="10" />
+          <text class="n" x="225" y="186" text-anchor="middle">balanceador</text>
+          <text class="s" x="225" y="208" text-anchor="middle">reparte</text>
+        </g>
+        {SLOT.map((y, i) => (
+          <g class="inst-g" data-i={i + 1}>
+            <line class="f" x1="282" y1="190" x2="326" y2={y + 28} marker-end={`url(#${uid}-g)`} />
+            <g class="pieza inst g-instancias" data-i={i + 1} style="--k:var(--lima)" data-info="<strong>Instancia sin estado:</strong> una copia idéntica del monolito modular. La sesión vive fuera, así que cualquiera atiende cualquier petición." tabindex="0" role="button" aria-label={`Instancia ${i + 1}`}>
+              <rect class="caja" x="330" y={y} width="170" height="56" rx="8" />
+              <text class="n chico" x="344" y={y + 22}>app {i + 1}</text>
+              <rect class="barra-f" x="344" y={y + 32} width="100" height="10" rx="5" />
+              <rect class="barra" x="344" y={y + 32} width="0" height="10" rx="5" />
+              <text class="s pct" x="490" y={y + 42} text-anchor="end">0%</text>
+            </g>
+          </g>
+        ))}
+        <line class="f" x1="502" y1="150" x2="556" y2="80" marker-end={`url(#${uid}-g)`} />
+        <line class="f" x1="502" y1="190" x2="556" y2="190" marker-end={`url(#${uid}-g)`} />
+        <line class="f" x1="502" y1="230" x2="556" y2="296" marker-end={`url(#${uid}-g)`} />
+        <g class="pieza g-cache" style="--k:var(--rosa)" data-info="<strong>Caché (Redis o Valkey):</strong> el menú y otros datos muy leídos se sirven desde memoria sin tocar la base." tabindex="0" role="button" aria-label="Caché">
+          <path class="cil" d="M560 50 a100 9 0 0 0 200 0 v50 a100 9 0 0 1 -200 0 z" />
+          <path class="cil-t" d="M560 50 a100 9 0 0 1 200 0 a100 9 0 0 1 -200 0" />
+          <text class="n chico" x="660" y="84" text-anchor="middle">caché</text>
+        </g>
+        <g class="pieza g-base" style="--k:var(--naranja)" data-info="<strong>Base principal:</strong> recibe todas las escrituras. Suele ser el cuello de botella de siempre." tabindex="0" role="button" aria-label="Base principal">
+          <path class="cil" d="M560 160 a100 9 0 0 0 200 0 v56 a100 9 0 0 1 -200 0 z" />
+          <path class="cil-t" d="M560 160 a100 9 0 0 1 200 0 a100 9 0 0 1 -200 0" />
+          <text class="n chico" x="660" y="192" text-anchor="middle">base principal</text>
+          <text class="s pct-base" x="660" y="210" text-anchor="middle">uso 0%</text>
+        </g>
+        <line class="f rep" x1="660" y1="228" x2="660" y2="264" marker-end={`url(#${uid}-g)`} />
+        <g class="pieza g-replicas" style="--k:var(--azul)" data-info="<strong>Réplicas de lectura:</strong> copias de la base que atienden consultas. Van unos milisegundos (o segundos) atrasadas." tabindex="0" role="button" aria-label="Réplicas">
+          <path class="cil" d="M560 278 a47 7 0 0 0 94 0 v40 a47 7 0 0 1 -94 0 z" />
+          <path class="cil-t" d="M560 278 a47 7 0 0 1 94 0 a47 7 0 0 1 -94 0" />
+          <path class="cil" d="M666 278 a47 7 0 0 0 94 0 v40 a47 7 0 0 1 -94 0 z" />
+          <path class="cil-t" d="M666 278 a47 7 0 0 1 94 0 a47 7 0 0 1 -94 0" />
+          <text class="n chico" x="660" y="352" text-anchor="middle">réplicas</text>
+        </g>
+      </g>
+
+      <text class="estado" x="20" y="300">p95 ≈ 120 ms</text>
+      <text class="s estado-s" x="20" y="322">todo bien</text>
+    </svg>
+  </div>
+  <div class="controles">
+    <label>Carga <input type="range" class="r-carga" min="1" max="10" step="1" value={carga} /> <output class="o-carga">{carga}×</output></label>
+    <span class="inst-c">Instancias
+      <button type="button" class="menos" aria-label="Quitar una instancia">−</button>
+      <output class="o-n">{instancias}</output>
+      <button type="button" class="mas" aria-label="Agregar una instancia">+</button>
+    </span>
+  </div>
+  <figcaption class="info" aria-live="polite" set:html={v0.t} />
+  <script type="application/json" class="es-datos" set:html={JSON.stringify(Object.fromEntries(VISTAS.map((v) => [v.id, v.t])))} />
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.escalar').forEach((fig) => {
+    const info = fig.querySelector<HTMLElement>('.info')!;
+    const vistas = JSON.parse(fig.querySelector('.es-datos')!.textContent!);
+    let carga = Number(fig.dataset.carga), n = Number(fig.dataset.n);
+    const pintar = () => {
+      const uno = fig.dataset.vista === 'uno';
+      const k = uno ? 1 : n;
+      const uso = (carga * 0.3) / k;                       // 1× ocupa el 30 % de una instancia
+      fig.querySelectorAll<SVGGElement>('.inst-g').forEach((g) => (g.style.display = Number(g.dataset.i) <= n ? '' : 'none'));
+      fig.querySelectorAll<SVGGElement>(uno ? '.v-uno .inst' : '.v-horizontal .inst').forEach((g) => {
+        const b = g.querySelector<SVGRectElement>('.barra')!, f = g.querySelector<SVGRectElement>('.barra-f')!;
+        const w = Number(f.getAttribute('width'));
+        b.setAttribute('width', String(Math.min(1, uso) * w));
+        b.dataset.nivel = uso < 0.7 ? 'ok' : uso < 1 ? 'alto' : 'mal';
+        g.querySelector('.pct')!.textContent = `${uno ? 'CPU ' : ''}${Math.round(uso * 100)}%`;
+      });
+      const usoBase = carga * (uno ? 0.13 : 0.11);          // la caché y las réplicas quitan algo de lectura
+      fig.querySelectorAll<SVGTextElement>('.pct-base').forEach((t) => { t.textContent = `uso ${Math.round(usoBase * 100)}%`; t.dataset.nivel = usoBase < 0.7 ? 'ok' : usoBase < 1 ? 'alto' : 'mal'; });
+      const peor = Math.max(uso, usoBase), culpable = usoBase > uso ? 'la base' : uno ? 'el servidor' : 'las instancias';
+      const p95 = peor < 0.7 ? 120 : peor < 1 ? Math.round(120 / (1 - peor) / 3.3) : null;
+      const est = fig.querySelector<SVGTextElement>('.estado')!;
+      est.textContent = p95 === null ? 'p95: sin respuesta' : `p95 ≈ ${p95 >= 1000 ? (p95 / 1000).toFixed(1) + ' s' : p95 + ' ms'}`;
+      est.dataset.nivel = peor < 0.7 ? 'ok' : peor < 1 ? 'alto' : 'mal';
+      fig.querySelector('.estado-s')!.textContent = peor < 0.7 ? 'todo bien' : peor < 1 ? `cerca del límite: ${culpable}` : `saturado: ${culpable}`;
+      fig.querySelector('.carga-t')!.textContent = `carga ${carga}×`;
+      fig.querySelector('.o-carga')!.textContent = `${carga}×`;
+      fig.querySelector('.o-n')!.textContent = String(n);
+    };
+    fig.querySelector<HTMLInputElement>('.r-carga')!.addEventListener('input', (e) => { carga = Number((e.target as HTMLInputElement).value); pintar(); });
+    fig.querySelector('.mas')!.addEventListener('click', () => { n = Math.min(4, n + 1); pintar(); });
+    fig.querySelector('.menos')!.addEventListener('click', () => { n = Math.max(1, n - 1); pintar(); });
+    fig.querySelectorAll<HTMLButtonElement>('.vistas button').forEach((b) => b.addEventListener('click', () => {
+      fig.dataset.vista = b.dataset.v!;
+      fig.querySelectorAll('.vistas button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      info.innerHTML = vistas[b.dataset.v!];
+      pintar();
+    }));
+    fig.querySelectorAll<SVGGElement>('.pieza').forEach((g) => {
+      const elegir = () => { info.innerHTML = g.dataset.info!; };
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+    });
+    pintar();
+  });
+</script>
+
+<style>
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .v { display: none; }
+  .escalar[data-vista='uno'] .v-uno, .escalar[data-vista='horizontal'] .v-horizontal { display: inline; }
+  .escalar[data-vista='uno'] .inst-c { visibility: hidden; }
+  .pieza { cursor: pointer; outline: none; transition: opacity .2s; }
+  .caja { fill: color-mix(in srgb, var(--k) 14%, var(--superficie)); stroke: var(--k); stroke-width: 2.5; }
+  .pieza:focus-visible .caja, .pieza:focus-visible .cil { stroke-width: 4.5; }
+  .n { font: 700 16px var(--fuente-titulo); fill: var(--k); }
+  .n.chico { font-size: 14px; }
+  .s { font-size: 11.5px; fill: var(--texto-2); }
+  .cil { fill: color-mix(in srgb, var(--k) 15%, var(--fondo)); stroke: var(--k); stroke-width: 2.5; }
+  .cil-t { fill: none; stroke: var(--k); stroke-width: 2.5; }
+  .f { stroke: var(--texto-2); stroke-width: 1.8; }
+  .barra-f { fill: color-mix(in srgb, var(--texto-2) 20%, var(--fondo)); }
+  .barra { fill: var(--ok, #6ee7a0); transition: width .25s; }
+  .barra[data-nivel='alto'] { fill: var(--amarillo); }
+  .barra[data-nivel='mal'] { fill: var(--mal, #ff6b6b); }
+  .pct-base[data-nivel='alto'] { fill: var(--amarillo); font-weight: 700; }
+  .pct-base[data-nivel='mal'] { fill: var(--mal, #ff6b6b); font-weight: 700; }
+  .estado { font: 700 16px var(--fuente-mono); fill: var(--ok, #6ee7a0); }
+  .estado[data-nivel='alto'] { fill: var(--amarillo); }
+  .estado[data-nivel='mal'] { fill: var(--mal, #ff6b6b); }
+  .escalar[data-resaltar='balanceador'] .v-horizontal .pieza:not(.g-balanceador),
+  .escalar[data-resaltar='instancias'] .v-horizontal .pieza:not(.g-instancias),
+  .escalar[data-resaltar='cache'] .v-horizontal .pieza:not(.g-cache),
+  .escalar[data-resaltar='base'] .v-horizontal .pieza:not(.g-base),
+  .escalar[data-resaltar='replicas'] .v-horizontal .pieza:not(.g-replicas) { opacity: .3; }
+  .controles { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 6px; font-size: .88rem; color: var(--texto-2); }
+  .controles label, .inst-c { display: inline-flex; align-items: center; gap: 8px; }
+  .controles input[type='range'] { accent-color: var(--naranja); width: 160px; }
+  .controles output { font: 700 .9rem var(--fuente-mono); color: var(--texto); min-width: 2.2em; text-align: center; }
+  .inst-c button { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--borde-fuerte); background: transparent; color: var(--texto); cursor: pointer; font-size: 1rem; }
+  .info { margin-top: 8px; color: var(--texto-2); font-size: .94rem; min-height: 1.5em; }
+  .vistas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .vistas button { font: 700 .85rem var(--fuente-texto); color: var(--texto-2); background: transparent; border: 1.5px solid var(--borde-fuerte); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  .vistas button[aria-pressed='true'] { background: var(--azul); border-color: var(--azul); color: #0b0b0c; }
+</style>

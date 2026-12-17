@@ -1,0 +1,66 @@
+---
+minutos: 5
+resumen: "Logs: registros de lo que pasó, con detalle. Métricas: números agregados en el tiempo, baratos y buenos para alertas. Trazas: el recorrido de una petición por cada componente. Se complementan: la métrica avisa, la traza ubica, el log explica."
+preguntas:
+  - pregunta: "¿Para qué sirven sobre todo las métricas?"
+    opciones:
+      - texto: "Para ver tendencias y disparar alertas."
+        bien: true
+      - texto: "Para leer el detalle de un error."
+      - texto: "Para nada."
+    explica: "Números en el tiempo."
+  - pregunta: "¿Qué muestra una traza?"
+    opciones:
+      - texto: "El recorrido de una petición por cada componente, con tiempos."
+        bien: true
+      - texto: "El uso de CPU."
+      - texto: "El código."
+    explica: "Dónde se fue el tiempo."
+  - pregunta: "¿Cómo se usan juntos?"
+    opciones:
+      - texto: "La métrica avisa, la traza ubica, el log explica."
+        bien: true
+      - texto: "Se usa solo uno."
+      - texto: "No se relacionan."
+    explica: "Tres herramientas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+A las 12:40 alguien dice «está lento». Hay 40 GB de logs del día. Nadie sabe por dónde empezar.
+
+## La idea
+
+Tres herramientas. Toca cada una:
+
+<Pizarra
+  titulo="Los tres pilares"
+  alto={290}
+  pista="Toca cada herramienta."
+  cajas={[
+    { id: 'm', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Métricas', lineas: ['p95 subió a 3 s', 'a las 12:38'], color: 'lima', info: 'Avisan: algo cambió y cuándo.' },
+    { id: 't', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Trazas', lineas: ['2,7 s en la', 'consulta de cocina'], color: 'amarillo', info: 'Ubican: en qué parte se fue el tiempo.' },
+    { id: 'l', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Logs', lineas: ['«lock timeout en', 'comandas»'], color: 'azul', info: 'Explican: qué pasó exactamente.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Un log estructurado, con traza y correlación"
+log.info({ ruta: '/pedidos', pedidoId: 'p-42', traceId: span.spanContext().traceId, ms: 2734 }, 'pedido creado');
+```
+
+<Ojo>
+  - **Logs estructurados** (JSON), no frases sueltas: se buscan y filtran.
+  - **OpenTelemetry** cubre los tres con un solo estándar.
+</Ojo>
+
+<Resumen>
+  - **Métricas** avisan.
+  - **Trazas** ubican.
+  - **Logs** explican.
+  - Todo con **correlación**.
+</Resumen>

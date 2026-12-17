@@ -1,0 +1,68 @@
+---
+minutos: 5
+resumen: "La réplica copia también los errores: un DELETE sin WHERE se replica al instante. Los respaldos protegen contra eso. RPO es cuántos datos aceptas perder; RTO, cuánto tiempo aceptas tardar en volver. Con respaldos continuos se puede restaurar a un minuto concreto."
+preguntas:
+  - pregunta: "¿Protege una réplica contra un DELETE equivocado?"
+    opciones:
+      - texto: "No: lo copia al instante."
+        bien: true
+      - texto: "Sí."
+      - texto: "A veces."
+    explica: "Por eso hacen falta respaldos."
+  - pregunta: "¿Qué es el RPO?"
+    opciones:
+      - texto: "Cuántos datos (en tiempo) aceptas perder."
+        bien: true
+      - texto: "Cuánto tardas en volver."
+      - texto: "Un tipo de base."
+    explica: "Punto de recuperación."
+  - pregunta: "¿Qué es el RTO?"
+    opciones:
+      - texto: "Cuánto tiempo aceptas tardar en volver a funcionar."
+        bien: true
+      - texto: "Cuántos datos pierdes."
+      - texto: "Un protocolo."
+    explica: "Tiempo de recuperación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un script de limpieza borra los pedidos de la semana por un filtro mal escrito. La réplica los borra también, 200 ms después.
+
+## La idea
+
+Dos números que el negocio debe decidir:
+
+<Pizarra
+  titulo="RPO y RTO"
+  alto={280}
+  pista="Toca cada número."
+  cajas={[
+    { id: 'o', x: 20, y: 60, w: 360, h: 170, forma: 'nota', nombre: 'RPO: 5 minutos', lineas: ['como mucho, se pierden', 'los últimos 5 minutos'], color: 'amarillo', info: 'Exige respaldos continuos del registro de cambios (WAL).' },
+    { id: 't', x: 420, y: 60, w: 360, h: 170, forma: 'nota', nombre: 'RTO: 1 hora', lineas: ['en una hora', 'se vuelve a funcionar'], color: 'azul', info: 'Exige haber practicado la restauración y saber cuánto tarda.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Plan de respaldos de pedidos"
+- Respaldo completo diario (03:00), retenido 30 días.
+- Archivo continuo del WAL → restauración a cualquier minuto de los últimos 7 días.
+- Copias en otra región y otra cuenta.
+- Restauración de prueba: cada mes (siguiente lección).
+```
+
+<Ojo>
+  - **Respaldos en otra cuenta:** si alguien obtiene acceso a la principal, no debe poder borrar también los respaldos.
+  - **RPO y RTO los decide el negocio,** con su costo delante.
+</Ojo>
+
+<Resumen>
+  - Las réplicas **copian errores**.
+  - **RPO:** datos que aceptas perder.
+  - **RTO:** tiempo para volver.
+  - Respaldos en **otra cuenta** y región.
+</Resumen>

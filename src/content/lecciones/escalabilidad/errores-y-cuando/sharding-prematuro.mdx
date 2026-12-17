@@ -1,0 +1,71 @@
+---
+minutos: 4
+resumen: "Repartir los datos entre varias bases antes de agotar lo demás complica cada consulta, cada transacción y cada migración para siempre. PostgreSQL en una máquina grande con réplicas atiende mucho más de lo que la mayoría de negocios necesita."
+preguntas:
+  - pregunta: "¿Qué complica el sharding para siempre?"
+    opciones:
+      - texto: "Consultas entre shards, transacciones y migraciones."
+        bien: true
+      - texto: "Nada."
+      - texto: "Solo el nombre."
+    explica: "Costo permanente."
+  - pregunta: "¿Qué agotar antes?"
+    opciones:
+      - texto: "Índices, vertical, réplicas, caché, CQRS y particionado."
+        bien: true
+      - texto: "Nada."
+      - texto: "Solo índices."
+    explica: "De lo barato a lo caro."
+  - pregunta: "¿Cuántos pedidos al día necesitarías para considerarlo?"
+    opciones:
+      - texto: "Muchísimos más de lo que suele parecer: haz el cálculo."
+        bien: true
+      - texto: "100."
+      - texto: "1 000."
+    explica: "Cálculos a mano alzada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un equipo repartió los restaurantes en cuatro bases desde el primer día. Un reporte de ventas por ciudad ahora consulta las cuatro y une en memoria. Cada migración se ejecuta cuatro veces.
+
+## La idea
+
+La escalera de la base. Toca cada peldaño:
+
+<Pizarra
+  titulo="Antes del sharding"
+  alto={290}
+  pista="Toca cada peldaño."
+  cajas={[
+    { id: 'a', x: 20, y: 220, w: 140, h: 50, nombre: 'índices', color: 'lima', info: 'Lo primero y más barato.' },
+    { id: 'b', x: 170, y: 180, w: 140, h: 50, nombre: 'vertical', color: 'lima', info: 'Una máquina más grande.' },
+    { id: 'c', x: 320, y: 140, w: 140, h: 50, nombre: 'réplicas', color: 'lima', info: 'Lecturas repartidas.' },
+    { id: 'd', x: 470, y: 100, w: 140, h: 50, nombre: 'caché · CQRS', color: 'amarillo', info: 'Menos lecturas a la principal.' },
+    { id: 'e', x: 620, y: 40, w: 160, h: 50, nombre: 'sharding', color: 'mal', info: 'Solo si todo lo anterior no alcanza.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Antes de proponer sharding"
+- [ ] ¿Las consultas principales usan índices?
+- [ ] ¿La base está en la máquina más grande razonable?
+- [ ] ¿Las lecturas van a réplicas o cachés?
+- [ ] ¿Las escrituras de verdad superan lo que una base aguanta?
+```
+
+<Ojo>
+  - **Elegir la clave** de sharding mal es casi irreversible.
+  - **Hay servicios** que reparten por ti; también tienen su costo.
+</Ojo>
+
+<Resumen>
+  - Complica **para siempre**.
+  - Agota antes la **escalera**.
+  - Haz el **cálculo**.
+  - La clave es casi **irreversible**.
+</Resumen>

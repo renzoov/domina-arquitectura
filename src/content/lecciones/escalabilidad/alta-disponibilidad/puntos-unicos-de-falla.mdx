@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Un punto único de falla es una pieza cuya caída detiene todo el sistema: la única base, el único balanceador, la única pasarela de pagos o un DNS mal configurado. Encontrarlos es el primer paso hacia la alta disponibilidad."
+preguntas:
+  - pregunta: "¿Qué es un punto único de falla?"
+    opciones:
+      - texto: "Una pieza cuya caída detiene todo."
+        bien: true
+      - texto: "Una pieza lenta."
+      - texto: "Un error de código."
+    explica: "SPOF."
+  - pregunta: "¿Es la pasarela de pagos un punto único de falla?"
+    opciones:
+      - texto: "Sí, si no hay alternativa cuando cae."
+        bien: true
+      - texto: "No, nunca."
+      - texto: "Solo de noche."
+    explica: "Dependencias externas también cuentan."
+  - pregunta: "¿Cómo se encuentran?"
+    opciones:
+      - texto: "Preguntando, pieza por pieza: «si esto cae, ¿qué pasa?»."
+        bien: true
+      - texto: "No se pueden encontrar."
+      - texto: "Con suerte."
+    explica: "Un ejercicio en el diagrama."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Tres instancias, un balanceador, caché… y una única base en una única máquina. El día que esa máquina reinicia, el sistema entero se detiene.
+
+## La idea
+
+Encuentra el punto único de falla:
+
+<Pizarra
+  titulo="¿Qué pieza detiene todo si cae?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas piezas es un punto único de falla?', bien: '¡Bien! Hay una sola base: si cae, nada funciona.', mal: 'Esta pieza tiene redundancia o su caída no detiene todo.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'app 1, 2, 3', lineas: ['tres copias'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Caché', lineas: ['si cae, se lee', 'de la base'], color: 'gris', correcta: false },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'PostgreSQL', lineas: ['una sola', 'máquina'], color: 'gris', correcta: true },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Notificaciones', lineas: ['si cae, los', 'correos esperan'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```md title="El ejercicio: si cae X, ¿qué pasa?"
+| pieza          | copias | si cae…                         | ¿SPOF? |
+| -------------- | ------ | ------------------------------- | ------ |
+| app            | 3      | las otras atienden              | no     |
+| balanceador    | 1      | nadie entra                     | sí     |
+| PostgreSQL     | 1      | nada funciona                   | sí     |
+| pasarela       | 1      | no se cobra                     | sí     |
+| Valkey         | 1      | más lento, funciona             | no     |
+```
+
+<Ojo>
+  - **No todo punto único es urgente:** prioriza por probabilidad e impacto.
+  - **Las personas también:** si solo una sabe restaurar la base, es un punto único.
+</Ojo>
+
+<Resumen>
+  - Una pieza que **detiene todo**.
+  - Revisa **cada pieza** del diagrama.
+  - Incluye las **externas**.
+  - Prioriza por **impacto**.
+</Resumen>

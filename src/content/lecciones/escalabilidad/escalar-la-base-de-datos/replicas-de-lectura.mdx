@@ -1,0 +1,61 @@
+---
+minutos: 5
+resumen: "Una réplica de lectura es una copia de la base que recibe los cambios de la principal y atiende consultas. Las escrituras siguen yendo a la principal. Sirve cuando la mayoría de la carga son lecturas, como menús, listados y reportes."
+preguntas:
+  - pregunta: "¿Qué atiende una réplica de lectura?"
+    opciones:
+      - texto: "Consultas; las escrituras van a la principal."
+        bien: true
+      - texto: "Escrituras."
+      - texto: "Nada."
+    explica: "Solo lectura."
+  - pregunta: "¿Cuándo ayudan las réplicas?"
+    opciones:
+      - texto: "Cuando la mayoría de la carga son lecturas."
+        bien: true
+      - texto: "Cuando todo son escrituras."
+      - texto: "Nunca."
+    explica: "Reparto de lecturas."
+  - pregunta: "¿Están al día las réplicas?"
+    opciones:
+      - texto: "Casi: van con un pequeño retraso."
+        bien: true
+      - texto: "Siempre exactas."
+      - texto: "Una hora atrás."
+    explica: "Replicación asíncrona."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+El 85 % de las consultas al mediodía son lecturas: menús, seguimiento, reportes del panel. Todas compiten con las escrituras de pedidos en la misma base.
+
+## La idea
+
+Toca las **réplicas**:
+
+<EscalarSistema soloHorizontal={true} carga={6} instancias={3} resaltar="replicas" titulo="Réplicas de lectura" />
+
+## En el código
+
+```ts title="infra/db.ts: dos conexiones"
+export const escritura = drizzle(new Pool({ connectionString: cfg.DATABASE_URL }));
+export const lectura = drizzle(new Pool({ connectionString: cfg.DATABASE_REPLICA_URL }));
+
+// en una consulta de solo lectura
+const pedidos = await lectura.select().from(pedidosTabla).where(eq(pedidosTabla.restauranteId, id));
+```
+
+<Ojo>
+  - **Los reportes pesados** en una réplica dedicada no afectan a los pedidos.
+  - **Las réplicas no ayudan** con las escrituras.
+</Ojo>
+
+<Resumen>
+  - Copias para **leer**.
+  - Escrituras a la **principal**.
+  - Ayudan si la carga es de **lectura**.
+  - Van con **retraso**.
+</Resumen>

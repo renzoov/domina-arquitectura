@@ -1,0 +1,76 @@
+---
+minutos: 6
+resumen: "Particionar divide una tabla grande en partes dentro de la misma base (por fecha, por ejemplo). Sharding reparte los datos entre varias bases por una clave. El primero es relativamente simple; el segundo complica consultas, transacciones y operaciones, y casi nunca hace falta al principio."
+preguntas:
+  - pregunta: "¿Qué hace el particionado?"
+    opciones:
+      - texto: "Divide una tabla en partes dentro de la misma base."
+        bien: true
+      - texto: "Reparte entre varias bases."
+      - texto: "Borra datos."
+    explica: "Por fecha, por ejemplo."
+  - pregunta: "¿Qué complica el sharding?"
+    opciones:
+      - texto: "Consultas entre shards, transacciones y operación."
+        bien: true
+      - texto: "Nada."
+      - texto: "Solo el nombre."
+    explica: "Mucho más."
+  - pregunta: "¿Cuándo hace falta el sharding?"
+    opciones:
+      - texto: "Cuando una sola base, bien optimizada y escalada vertical, ya no alcanza."
+        bien: true
+      - texto: "Desde el primer día."
+      - texto: "Nunca."
+    explica: "Casi nunca al principio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La tabla de eventos de seguimiento tiene 900 millones de filas. Borrar los datos de hace dos años tarda horas y bloquea la tabla.
+
+## La idea
+
+Compara las dos ideas:
+
+<Pizarra
+  titulo="Particionado y sharding"
+  alto={290}
+  vistas={[
+    { id: 'p', nombre: 'Particionado', texto: 'Una base, una tabla lógica, partes por mes. Borrar un mes es soltar una partición.' },
+    { id: 's', nombre: 'Sharding', texto: 'Varias bases, cada una con un grupo de restaurantes. Una consulta entre todos toca todas.' },
+  ]}
+  cajas={[
+    { id: 'b', x: 20, y: 40, w: 760, h: 220, forma: 'grupo', nombre: 'una base', color: 'naranja', vistas: ['p'] },
+    { id: 'p1', x: 50, y: 100, w: 220, h: 120, forma: 'cilindro', nombre: '2026-10', color: 'naranja', vistas: ['p'] },
+    { id: 'p2', x: 290, y: 100, w: 220, h: 120, forma: 'cilindro', nombre: '2026-11', color: 'naranja', vistas: ['p'] },
+    { id: 'p3', x: 530, y: 100, w: 220, h: 120, forma: 'cilindro', nombre: '2026-12', color: 'naranja', vistas: ['p'] },
+    { id: 's1', x: 20, y: 100, w: 240, h: 120, forma: 'cilindro', nombre: 'base A', sub: 'restaurantes 1-999', color: 'azul', vistas: ['s'] },
+    { id: 's2', x: 280, y: 100, w: 240, h: 120, forma: 'cilindro', nombre: 'base B', sub: '1000-1999', color: 'azul', vistas: ['s'] },
+    { id: 's3', x: 540, y: 100, w: 240, h: 120, forma: 'cilindro', nombre: 'base C', sub: '2000+', color: 'azul', vistas: ['s'] },
+  ]}
+/>
+
+## En el código
+
+```sql title="Particionar por mes en PostgreSQL"
+create table seguimiento.posiciones (pedido_id text, en timestamptz not null, lat float8, lng float8) partition by range (en);
+create table seguimiento.posiciones_2026_12 partition of seguimiento.posiciones for values from ('2026-12-01') to ('2027-01-01');
+-- borrar un mes viejo: instantáneo
+drop table seguimiento.posiciones_2024_12;
+```
+
+<Ojo>
+  - **El particionado** es una herramienta de mantenimiento más que de escala.
+  - **Antes del sharding,** agota vertical, réplicas, caché y CQRS.
+</Ojo>
+
+<Resumen>
+  - **Particionado:** partes en la misma base.
+  - **Sharding:** varias bases por clave.
+  - El sharding **complica** mucho.
+  - Casi nunca **al principio**.
+</Resumen>

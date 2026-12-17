@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "Con consistencia fuerte, toda lectura ve la última escritura. Con consistencia eventual, las copias pueden diferir un tiempo, pero convergen si no hay cambios nuevos. Caché, réplicas, proyecciones y eventos son todos casos de consistencia eventual."
+preguntas:
+  - pregunta: "¿Qué garantiza la consistencia fuerte?"
+    opciones:
+      - texto: "Que toda lectura ve la última escritura confirmada."
+        bien: true
+      - texto: "Que nunca falla."
+      - texto: "Que es rápida."
+    explica: "Lo más intuitivo."
+  - pregunta: "¿Qué promete la eventual?"
+    opciones:
+      - texto: "Que las copias convergen si dejan de llegar cambios."
+        bien: true
+      - texto: "Nada."
+      - texto: "Que nunca difieren."
+    explica: "Tarde o temprano."
+  - pregunta: "¿Qué piezas del sistema son eventuales?"
+    opciones:
+      - texto: "Caché, réplicas, proyecciones y consumidores de eventos."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Solo la base principal."
+    explica: "Las has usado todo el curso."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El cliente ve su pedido «en camino» en la app y «preparando» en la web, durante dos segundos. Un desarrollador lo reporta como bug.
+
+## La idea
+
+Encuentra la pieza con consistencia **fuerte**:
+
+<Pizarra
+  titulo="¿Fuerte o eventual?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas lecturas tiene consistencia fuerte?', bien: '¡Bien! Leer de la principal tras confirmar ve siempre lo último.', mal: 'Esta pieza es eventual: puede ir unos instantes atrasada.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Caché', lineas: ['TTL 5 min'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Réplica', lineas: ['300 ms atrás'], color: 'gris', correcta: false },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Principal', lineas: ['tras el commit'], color: 'gris', correcta: true },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Proyección', lineas: ['por eventos'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```md title="Qué necesita cada pantalla"
+Confirmar el pago                  → fuerte (principal)
+Mis pedidos, recién creado         → leer lo que escribiste (lección de réplicas)
+Seguimiento en vivo                → eventual, con versión para no retroceder
+Menú                               → eventual (caché)
+```
+
+<Ojo>
+  - **Eventual no significa «lento»:** suele ser milisegundos.
+  - **Lo que molesta es retroceder:** usa versiones para no mostrar un estado anterior al ya visto.
+</Ojo>
+
+<Resumen>
+  - **Fuerte:** siempre lo último.
+  - **Eventual:** converge.
+  - Caché, réplicas, proyecciones: **eventuales**.
+  - Elige **por pantalla**.
+</Resumen>

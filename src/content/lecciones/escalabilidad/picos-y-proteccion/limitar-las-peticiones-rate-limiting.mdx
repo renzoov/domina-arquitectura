@@ -1,0 +1,77 @@
+---
+minutos: 6
+resumen: "Limitar peticiones protege al sistema de clientes abusivos o con errores. Algoritmos comunes: ventana fija, ventana deslizante y cubeta de fichas (token bucket), que permite ráfagas cortas. Al pasar el límite se responde 429 con Retry-After."
+preguntas:
+  - pregunta: "¿Qué código HTTP se responde al pasar el límite?"
+    opciones:
+      - texto: "429 Too Many Requests."
+        bien: true
+      - texto: "200."
+      - texto: "404."
+    explica: "Con Retry-After."
+  - pregunta: "¿Qué permite la cubeta de fichas?"
+    opciones:
+      - texto: "Ráfagas cortas sin superar un ritmo medio."
+        bien: true
+      - texto: "Nada."
+      - texto: "Peticiones infinitas."
+    explica: "Fichas que se recargan."
+  - pregunta: "¿Dónde guardar los contadores con varias instancias?"
+    opciones:
+      - texto: "En un lugar compartido, como Redis."
+        bien: true
+      - texto: "En la memoria de cada una."
+      - texto: "En el navegador."
+    explica: "Si no, cada instancia cuenta aparte."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Una app de terceros con un error consulta el menú 300 veces por segundo en un bucle. Los clientes reales empiezan a recibir errores.
+
+## La idea
+
+Una **cubeta de fichas** por cliente. Sigue el caso:
+
+<Recorrido
+  titulo="Cubeta de 10 fichas, 5 por segundo"
+  cajas={[
+    { id: 'c', nombre: 'Cliente', color: 'azul', sub: 'app x' },
+    { id: 'b', nombre: 'Cubeta', color: 'amarillo', sub: '10 fichas' },
+    { id: 'a', nombre: 'API', color: 'lima', sub: 'atiende' },
+  ]}
+  pasos={[
+    { en: 'b', marca: '10', texto: 'La cubeta empieza llena: permite una ráfaga de 10.' },
+    { en: 'a', marca: 'ok', texto: 'Cada petición gasta una ficha. Se recargan 5 por segundo.' },
+    { en: 'b', marca: '0', texto: 'El bucle vacía la cubeta en milisegundos.' },
+    { en: 'c', marca: '429', texto: 'Las siguientes reciben <code>429</code> con <code>Retry-After: 1</code>. Los demás clientes no notan nada.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Cubeta de fichas en Redis (simplificada)"
+async function permitir(clave: string, capacidad = 10, porSegundo = 5) {
+  const ahora = Date.now() / 1000;
+  const [fichas, ultima] = (await redis.hmGet(`rl:${clave}`, ['f', 't'])).map(Number);
+  const disponibles = Math.min(capacidad, (Number.isNaN(fichas) ? capacidad : fichas) + (ahora - (ultima || ahora)) * porSegundo);
+  if (disponibles < 1) return false;
+  await redis.hSet(`rl:${clave}`, { f: disponibles - 1, t: ahora }); await redis.expire(`rl:${clave}`, 60);
+  return true;
+}
+```
+
+<Ojo>
+  - **Esta versión no es atómica:** en producción, usa un script Lua o una biblioteca probada.
+  - **Límites distintos** por tipo de cliente: la app propia, socios, anónimos.
+</Ojo>
+
+<Resumen>
+  - Protege de **abusos** y errores.
+  - **Ventana fija**, **deslizante**, **cubeta**.
+  - Responde **429** con **Retry-After**.
+  - Contadores **compartidos**.
+</Resumen>

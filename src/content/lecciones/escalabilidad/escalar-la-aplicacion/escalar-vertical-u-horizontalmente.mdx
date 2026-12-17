@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "Escalar vertical es usar una máquina más grande: simple, sin cambiar código, pero con techo y un único punto de falla. Escalar horizontal es usar más máquinas: sin techo práctico y con redundancia, pero exige aplicaciones sin estado y un balanceador."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene escalar vertical?"
+    opciones:
+      - texto: "Es simple: no exige cambiar el código."
+        bien: true
+      - texto: "No tiene límite."
+      - texto: "Da redundancia."
+    explica: "Más CPU y memoria."
+  - pregunta: "¿Qué exige escalar horizontal?"
+    opciones:
+      - texto: "Que la aplicación no guarde estado en memoria y un balanceador."
+        bien: true
+      - texto: "Nada."
+      - texto: "Microservicios."
+    explica: "Copias intercambiables."
+  - pregunta: "¿Por dónde empezar?"
+    opciones:
+      - texto: "Por lo simple: vertical hasta donde tenga sentido, preparando el horizontal."
+        bien: true
+      - texto: "Por 50 máquinas."
+      - texto: "Por sharding."
+    explica: "Barato primero."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+El servidor está al 90 % de CPU al mediodía. ¿Compras uno con el doble de núcleos o pones otro al lado?
+
+## La idea
+
+Compara las dos vistas, con la carga en 6×:
+
+<EscalarSistema vista="uno" carga={6} instancias={2} titulo="Vertical u horizontal" />
+
+### Vertical
+
+- **Simple:** el mismo código en una máquina mayor.
+- **Techo:** la máquina más grande disponible.
+- **Un solo punto de falla.**
+
+### Horizontal
+
+- **Sin techo práctico.**
+- **Redundancia:** si una copia cae, las demás siguen.
+- **Exige** aplicaciones sin estado y un balanceador.
+
+## En el código
+
+```md title="Las dos palancas"
+Vertical:   2 vCPU / 4 GB  → 8 vCPU / 32 GB    (un cambio de tamaño)
+Horizontal: 1 × 2 vCPU     → 4 × 2 vCPU         (más réplicas)
+```
+
+<Ojo>
+  - **Para la base de datos**, vertical suele ser la primera opción razonable.
+  - **Para la aplicación**, horizontal da además disponibilidad.
+</Ojo>
+
+<Resumen>
+  - **Vertical:** más grande, simple, con techo.
+  - **Horizontal:** más copias, redundante.
+  - Horizontal exige **sin estado**.
+  - Base: vertical; app: **horizontal**.
+</Resumen>

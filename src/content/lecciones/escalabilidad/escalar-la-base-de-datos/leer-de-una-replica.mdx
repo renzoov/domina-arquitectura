@@ -1,0 +1,77 @@
+---
+minutos: 6
+resumen: "La réplica va unos milisegundos (a veces segundos) atrasada. Si el cliente crea un pedido y en seguida lo lee de la réplica, puede no encontrarlo. «Leer lo que escribiste» se garantiza leyendo de la principal justo después de escribir."
+preguntas:
+  - pregunta: "¿Qué es el retraso de replicación?"
+    opciones:
+      - texto: "El tiempo que tarda un cambio de la principal en llegar a la réplica."
+        bien: true
+      - texto: "Un error."
+      - texto: "La latencia HTTP."
+    explica: "Lag."
+  - pregunta: "¿Qué problema causa?"
+    opciones:
+      - texto: "El usuario puede no ver lo que acaba de escribir."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Datos borrados."
+    explica: "«¿Dónde está mi pedido?»"
+  - pregunta: "¿Cómo se garantiza leer lo que escribiste?"
+    opciones:
+      - texto: "Leyendo de la principal durante unos segundos tras escribir."
+        bien: true
+      - texto: "Esperando una hora."
+      - texto: "No se puede."
+    explica: "Leer tu propia escritura."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El cliente confirma el pedido y la app lo redirige a «Mis pedidos». La lista viene de la réplica, que va 300 ms atrasada. El pedido no aparece y el cliente vuelve a pedir.
+
+## La idea
+
+Sigue el caso y su solución:
+
+<Recorrido
+  titulo="Leer lo que escribiste"
+  cajas={[
+    { id: 'c', nombre: 'Cliente', color: 'azul', sub: 'crea p-42' },
+    { id: 'p', nombre: 'Principal', color: 'naranja', sub: 'tiene p-42' },
+    { id: 'r', nombre: 'Réplica', color: 'gris', sub: '300 ms atrás' },
+  ]}
+  pasos={[
+    { en: 'p', marca: 'escribe', texto: 'El pedido p-42 se guarda en la principal.' },
+    { en: 'r', marca: 'falta', texto: '50 ms después, la réplica todavía no lo tiene.' },
+    { en: 'c', marca: 'marca', texto: 'La respuesta guarda una marca: «escribió hace menos de 5 s».' },
+    { en: 'p', texto: 'Mientras la marca esté vigente, las lecturas de ese cliente van a la principal.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Elegir la conexión según la última escritura"
+const ESCRIBIO_HACE = 5_000;
+export const conexionPara = (c: Context) => {
+  const ultima = Number(getCookie(c, 'ultima_escritura') ?? 0);
+  return Date.now() - ultima < ESCRIBIO_HACE ? escritura : lectura;
+};
+
+// tras crear el pedido
+setCookie(c, 'ultima_escritura', String(Date.now()), { httpOnly: true, sameSite: 'Lax' });
+```
+
+<Ojo>
+  - **Mide el retraso** de las réplicas y alerta si crece.
+  - **La pantalla puede ayudar:** mostrar el pedido recién creado con los datos que ya tiene.
+</Ojo>
+
+<Resumen>
+  - Las réplicas van **atrasadas**.
+  - Tras escribir, se puede **no ver** lo escrito.
+  - Leer de la **principal** unos segundos.
+  - Mide el **retraso**.
+</Resumen>

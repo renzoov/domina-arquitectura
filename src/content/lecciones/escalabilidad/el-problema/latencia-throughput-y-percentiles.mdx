@@ -1,0 +1,73 @@
+---
+minutos: 6
+resumen: "Latencia es cuánto tarda una petición; throughput, cuántas se atienden por segundo. El promedio engaña: el percentil 95 o 99 dice cuánto esperan los clientes con peor suerte. Se mide y se decide con percentiles."
+preguntas:
+  - pregunta: "¿Qué dice el p95?"
+    opciones:
+      - texto: "Que el 95 % de las peticiones tardó eso o menos."
+        bien: true
+      - texto: "El promedio."
+      - texto: "La petición más rápida."
+    explica: "El 5 % tarda más."
+  - pregunta: "¿Por qué el promedio engaña?"
+    opciones:
+      - texto: "Pocas peticiones muy lentas quedan escondidas entre muchas rápidas."
+        bien: true
+      - texto: "No engaña."
+      - texto: "Porque siempre es mayor."
+    explica: "Las colas largas."
+  - pregunta: "¿Qué es el throughput?"
+    opciones:
+      - texto: "Peticiones atendidas por unidad de tiempo."
+        bien: true
+      - texto: "La latencia."
+      - texto: "El tamaño de la base."
+    explica: "Capacidad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El panel dice «latencia media: 180 ms». Sin embargo, soporte recibe quejas de clientes que esperan 6 segundos. Los dos datos son ciertos.
+
+## La idea
+
+Mira cómo el promedio esconde la cola:
+
+<Pizarra
+  titulo="La misma latencia, tres números"
+  alto={290}
+  pista="Toca cada número."
+  cajas={[
+    { id: 'm', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Promedio', lineas: ['180 ms', 'parece bien'], color: 'gris', info: 'Mezcla 950 peticiones de 100 ms con 50 de 1,7 s.' },
+    { id: 'p50', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'p50', lineas: ['100 ms', 'la mitad tarda menos'], color: 'lima', info: 'La mediana: la experiencia típica.' },
+    { id: 'p99', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'p99', lineas: ['6 s', '1 de cada 100'], color: 'mal', info: 'Con 20 000 pedidos al día, 200 clientes esperan 6 segundos.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Medir latencias como histograma (prom-client)"
+const latencia = new Histogram({ name: 'http_latencia_segundos', help: 'Latencia HTTP', labelNames: ['ruta', 'estado'], buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5] });
+
+app.use(async (c, next) => {
+  const fin = latencia.startTimer({ ruta: c.req.routePath });
+  await next();
+  fin({ estado: c.res.status });
+});
+// p95: histogram_quantile(0.95, sum(rate(http_latencia_segundos_bucket[5m])) by (le))
+```
+
+<Ojo>
+  - **Los clientes más valiosos** suelen hacer más peticiones: les toca el p99 más a menudo.
+  - **Fija objetivos en percentiles:** «p95 bajo 500 ms», no «promedio bajo 200 ms».
+</Ojo>
+
+<Resumen>
+  - **Latencia:** cuánto tarda.
+  - **Throughput:** cuántas por segundo.
+  - El **promedio** esconde la cola.
+  - Decide con **p95 y p99**.
+</Resumen>

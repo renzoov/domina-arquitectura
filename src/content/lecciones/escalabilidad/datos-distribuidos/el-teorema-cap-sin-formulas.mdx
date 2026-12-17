@@ -1,0 +1,75 @@
+---
+minutos: 6
+resumen: "Cuando la red se parte en dos (una partición), un sistema distribuido debe elegir: responder con datos que quizá estén desactualizados (disponibilidad) o negarse a responder hasta estar seguro (consistencia). Brewer lo conjeturó en 2000; Gilbert y Lynch lo demostraron en 2002."
+autoria: brewer-cap
+preguntas:
+  - pregunta: "¿Qué obliga a elegir según CAP?"
+    opciones:
+      - texto: "Una partición de red entre las copias."
+        bien: true
+      - texto: "Un error de código."
+      - texto: "Un servidor lento."
+    explica: "Sin partición, no hay dilema de CAP."
+  - pregunta: "Durante una partición, ¿qué significa elegir consistencia?"
+    opciones:
+      - texto: "Negarse a responder si no se puede garantizar el dato actual."
+        bien: true
+      - texto: "Responder siempre."
+      - texto: "Borrar datos."
+    explica: "CP."
+  - pregunta: "¿Quién conjeturó CAP en el año 2000?"
+    opciones:
+      - texto: "Eric Brewer."
+        bien: true
+      - texto: "Leslie Lamport."
+      - texto: "Martin Fowler."
+    explica: "En una charla en PODC 2000."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La réplica de la zona B pierde contacto con la principal de la zona A. Un cliente consulta su saldo de puntos en la zona B. ¿Le respondes con lo último que sabes o le dices que no se puede?
+
+## La idea
+
+Durante una **partición**, elige. Cambia de vista:
+
+<Pizarra
+  titulo="Una partición: ¿consistencia o disponibilidad?"
+  alto={300}
+  vistas={[
+    { id: 'c', nombre: 'Consistencia (CP)', texto: 'La zona B se niega a responder hasta reconectar: nadie ve datos viejos, pero algunos no reciben respuesta.' },
+    { id: 'a', nombre: 'Disponibilidad (AP)', texto: 'La zona B responde con lo último que sabe: todos reciben respuesta, quizá desactualizada.' },
+  ]}
+  cajas={[
+    { id: 'za', x: 20, y: 80, w: 280, h: 130, nombre: 'zona A', sub: 'puntos: 120', color: 'lima' },
+    { id: 'zb1', x: 500, y: 80, w: 280, h: 130, nombre: 'zona B', sub: 'responde: «no disponible»', color: 'amarillo', vistas: ['c'] },
+    { id: 'zb2', x: 500, y: 80, w: 280, h: 130, nombre: 'zona B', sub: 'responde: «puntos: 100»', color: 'amarillo', vistas: ['a'] },
+  ]}
+  textos={[{ x: 400, y: 150, t: '✂ partición', ancla: 'middle', mano: true, color: 'rosa' }]}
+/>
+
+Eric Brewer lo planteó como conjetura en una charla en **PODC 2000**; Seth Gilbert y Nancy Lynch lo demostraron formalmente en **2002**.
+
+## En el código
+
+```md title="Elegir por tipo de dato, no por sistema"
+Saldo de pago / cobro           → CP: mejor «no disponible» que cobrar dos veces
+Menú y fotos                    → AP: mejor un menú de hace 30 s que nada
+Puntos de fidelidad (mostrar)   → AP; (canjear) → CP
+```
+
+<Ojo>
+  - **No es «elige dos de tres» en todo momento:** sin partición, puedes tener consistencia y disponibilidad.
+  - **La partición no es opcional** en un sistema distribuido: la red falla.
+</Ojo>
+
+<Resumen>
+  - Con una **partición**, se elige.
+  - **CP:** no responder antes que mentir.
+  - **AP:** responder aunque esté viejo.
+  - **Brewer** (2000), **Gilbert y Lynch** (2002).
+</Resumen>

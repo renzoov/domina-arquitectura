@@ -1,0 +1,78 @@
+---
+minutos: 6
+resumen: "Toda llamada a otro sistema necesita un tiempo de espera; si no, una dependencia lenta deja hilos y conexiones colgados. Los reintentos ayudan con fallos pasajeros, pero deben esperar cada vez más (espera exponencial) y con algo de azar, o multiplicarán la carga sobre quien ya sufre."
+preguntas:
+  - pregunta: "¿Por qué siempre un tiempo de espera?"
+    opciones:
+      - texto: "Para no dejar recursos colgados si la otra parte no responde."
+        bien: true
+      - texto: "Por costumbre."
+      - texto: "No hace falta."
+    explica: "Fallar rápido."
+  - pregunta: "¿Qué es la espera exponencial?"
+    opciones:
+      - texto: "Esperar 1 s, 2 s, 4 s… entre reintentos."
+        bien: true
+      - texto: "Reintentar al instante."
+      - texto: "Esperar siempre lo mismo."
+    explica: "Backoff."
+  - pregunta: "¿Para qué el azar (jitter)?"
+    opciones:
+      - texto: "Para que miles de clientes no reintenten todos a la vez."
+        bien: true
+      - texto: "Para nada."
+      - texto: "Para cifrar."
+    explica: "Evitar sincronización."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La pasarela de pagos empieza a tardar 20 segundos. Cada instancia tiene 10 conexiones esperándola, y los reintentos inmediatos duplican la presión justo cuando la pasarela está peor.
+
+## La idea
+
+Sigue los reintentos con espera:
+
+<Recorrido
+  titulo="Reintentar con espera exponencial"
+  cajas={[
+    { id: 'a', nombre: 'Pagos', color: 'amarillo', sub: 'cliente' },
+    { id: 'g', nombre: 'Pasarela', color: 'mal', sub: 'lenta' },
+  ]}
+  pasos={[
+    { en: 'g', marca: '3 s', texto: 'Intento 1: tiempo de espera de 3 s cumplido.' },
+    { en: 'a', marca: '~1 s', texto: 'Espera 1 s ± azar.' },
+    { en: 'g', marca: '3 s', texto: 'Intento 2: falla de nuevo. Espera 2 s ± azar.' },
+    { en: 'a', texto: 'Intento 3 funciona. Si no, se da por fallido y la saga decide.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="compartido/reintentar.ts"
+export async function reintentar<T>(f: (senal: AbortSignal) => Promise<T>, { intentos = 3, espera = 3_000, base = 1_000 } = {}) {
+  for (let i = 0; ; i++) {
+    try { return await f(AbortSignal.timeout(espera)); }
+    catch (e) {
+      if (i + 1 >= intentos || !esPasajero(e)) throw e;
+      const ms = base * 2 ** i * (0.5 + Math.random());     // exponencial con azar
+      await new Promise((r) => setTimeout(r, ms));
+    }
+  }
+}
+```
+
+<Ojo>
+  - **Reintenta solo lo idempotente** o con clave de idempotencia (cobros).
+  - **Los reintentos en varias capas se multiplican:** 3 × 3 × 3 = 27 llamadas.
+</Ojo>
+
+<Resumen>
+  - Siempre un **tiempo de espera**.
+  - Reintentos con espera **exponencial**.
+  - Con **azar**.
+  - Solo operaciones **idempotentes**.
+</Resumen>

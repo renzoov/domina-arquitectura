@@ -1,0 +1,75 @@
+---
+minutos: 6
+resumen: "Tres formas de invalidar: un tiempo de vida (TTL) que expira solo; borrar la entrada cuando llega un evento de cambio; o incluir una versión en la clave para que los datos nuevos usen otra entrada. Se suelen combinar."
+preguntas:
+  - pregunta: "¿Qué garantiza un TTL?"
+    opciones:
+      - texto: "Que un dato viejo no dure más que ese tiempo."
+        bien: true
+      - texto: "Que siempre es fresco."
+      - texto: "Nada."
+    explica: "Un límite a la antigüedad."
+  - pregunta: "¿Cómo se invalida por evento?"
+    opciones:
+      - texto: "Un consumidor de MenuActualizado borra la entrada en la caché."
+        bien: true
+      - texto: "Esperando."
+      - texto: "Reiniciando Redis."
+    explica: "Los eventos del tema 10."
+  - pregunta: "¿Qué hace la versión en la clave?"
+    opciones:
+      - texto: "Que los datos nuevos usen una clave nueva; la vieja expira sola."
+        bien: true
+      - texto: "Nada."
+      - texto: "Cifra la clave."
+    explica: "menu:r-7:v42."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Un restaurante quita un plato agotado. La caché lo sigue mostrando cinco minutos y llegan pedidos que no se pueden preparar.
+
+## La idea
+
+Tres herramientas, combinables. Sigue el caso con un evento:
+
+<Recorrido
+  titulo="Invalidar el menú por evento"
+  cajas={[
+    { id: 'm', nombre: 'Menú', color: 'azul', sub: 'quita plato' },
+    { id: 'b', nombre: 'Broker', color: 'naranja', sub: 'MenuActualizado' },
+    { id: 'c', nombre: 'Caché', color: 'rosa', sub: 'borra' },
+  ]}
+  pasos={[
+    { en: 'm', marca: 'cambio', texto: 'El restaurante marca la pizza como agotada.' },
+    { en: 'b', marca: 'evento', texto: 'Menú publica <code>MenuActualizado</code> para el restaurante r-7.' },
+    { en: 'c', marca: 'borra', texto: 'Un consumidor borra <code>menu:r-7</code>.' },
+    { en: 'c', texto: 'La próxima lectura recarga desde la base. El TTL de 5 min sigue como red de seguridad.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Las tres juntas"
+// 1. TTL como red de seguridad
+await redis.set(`menu:${id}:v${version}`, json, { EX: 300 });
+// 2. borrar por evento
+bus.suscribir('menu', 'cache-menu', async (e) => { if (e.tipo === 'MenuActualizado') await redis.del(`menu:${e.contenido.restauranteId}:v${e.contenido.versionAnterior}`); });
+// 3. versión en la clave: el menú nuevo usa otra clave
+const clave = `menu:${id}:v${await versionDelMenu(id)}`;
+```
+
+<Ojo>
+  - **Hay dos cosas difíciles en informática,** dice el chiste: invalidar cachés y poner nombres. No es exageración.
+  - **El evento puede llegar tarde:** por eso el TTL sigue siendo útil.
+</Ojo>
+
+<Resumen>
+  - **TTL:** límite a la antigüedad.
+  - **Por evento:** borrar al cambiar.
+  - **Por versión:** clave nueva para datos nuevos.
+  - **Combínalas.**
+</Resumen>

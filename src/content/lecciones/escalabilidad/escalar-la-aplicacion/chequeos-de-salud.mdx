@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "El balanceador pregunta periódicamente a cada instancia si está sana. Una instancia que falla el chequeo sale de la rotación hasta recuperarse. Conviene distinguir «estoy vivo» (liveness) de «estoy listo para recibir tráfico» (readiness)."
+preguntas:
+  - pregunta: "¿Qué hace el balanceador con una instancia que falla el chequeo?"
+    opciones:
+      - texto: "La saca de la rotación hasta que vuelva a estar sana."
+        bien: true
+      - texto: "La borra."
+      - texto: "Le manda más tráfico."
+    explica: "Protege a los clientes."
+  - pregunta: "¿Qué diferencia hay entre vivo y listo?"
+    opciones:
+      - texto: "Vivo: el proceso responde; listo: puede atender tráfico (conectado a la base, cachés cargadas)."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Listo es menos."
+    explica: "Liveness y readiness."
+  - pregunta: "¿Debe el chequeo de vida depender de la base?"
+    opciones:
+      - texto: "No: si la base cae, reiniciar todas las instancias no ayuda."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Da igual."
+    explica: "Evitar reinicios en cascada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Una instancia perdió la conexión con la base y responde 500 a todo. El balanceador le sigue enviando un tercio del tráfico.
+
+## La idea
+
+Un chequeo por instancia. Sigue el caso:
+
+<Recorrido
+  titulo="Una instancia enferma"
+  cajas={[
+    { id: 'b', nombre: 'Balanceador', color: 'amarillo', sub: 'cada 5 s' },
+    { id: 'a', nombre: 'app 2', color: 'mal', sub: '/listo → 503' },
+    { id: 'o', nombre: 'app 1 y 3', color: 'lima', sub: 'sanas' },
+  ]}
+  pasos={[
+    { en: 'b', marca: 'GET', texto: 'El balanceador pide <code>/listo</code> a cada instancia.' },
+    { en: 'a', marca: '503', texto: 'app 2 no llega a la base: responde 503 tres veces seguidas.' },
+    { en: 'o', marca: '50 %', texto: 'Sale de la rotación: app 1 y app 3 reciben todo.' },
+    { en: 'a', texto: 'Cuando vuelve a responder 200, regresa a la rotación.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="infra/salud.ts (Hono)"
+app.get('/vivo', (c) => c.text('ok'));                       // el proceso responde
+
+app.get('/listo', async (c) => {                             // puede atender tráfico
+  try { await db.execute(sql`select 1`); await redis.ping(); return c.text('ok'); }
+  catch { return c.text('no listo', 503); }
+});
+```
+
+<Ojo>
+  - **Al apagar una instancia,** responde «no listo» primero y espera a que terminen las peticiones en curso.
+  - **Chequeos baratos:** se ejecutan cada pocos segundos.
+</Ojo>
+
+<Resumen>
+  - Un chequeo saca a las **enfermas**.
+  - **Vivo** ≠ **listo**.
+  - El chequeo de vida **no depende** de la base.
+  - Apagado **ordenado**.
+</Resumen>

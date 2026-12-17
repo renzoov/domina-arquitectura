@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Un respaldo que nunca se restauró es una esperanza. Se prueba de forma periódica: restaurar en un entorno aparte, verificar los datos y medir cuánto tardó. Lo mismo con el failover: provocarlo a propósito en un momento tranquilo."
+preguntas:
+  - pregunta: "¿Por qué probar la restauración?"
+    opciones:
+      - texto: "Porque solo así sabes que el respaldo sirve y cuánto tarda."
+        bien: true
+      - texto: "Por gusto."
+      - texto: "No hace falta."
+    explica: "Esperanza no es plan."
+  - pregunta: "¿Qué se mide en la prueba?"
+    opciones:
+      - texto: "El tiempo de restauración real y que los datos estén completos."
+        bien: true
+      - texto: "El tamaño del logo."
+      - texto: "Nada."
+    explica: "Comparar con el RTO."
+  - pregunta: "¿Cuándo provocar un failover de prueba?"
+    opciones:
+      - texto: "En un momento tranquilo y planificado."
+        bien: true
+      - texto: "A las 12:30."
+      - texto: "Nunca."
+    explica: "No en el pico."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El día del desastre, el equipo descubre que los respaldos llevaban tres meses fallando en silencio por un permiso vencido.
+
+## La idea
+
+Una práctica mensual:
+
+<Recorrido
+  titulo="Restauración de prueba"
+  cajas={[
+    { id: 'r', nombre: 'Respaldo', color: 'amarillo', sub: 'de anoche' },
+    { id: 'e', nombre: 'Entorno', color: 'gris', sub: 'aparte' },
+    { id: 'v', nombre: 'Verificar', color: 'lima', sub: 'datos y tiempo' },
+  ]}
+  pasos={[
+    { en: 'r', marca: 'elige', texto: 'Se toma el respaldo de anoche y el WAL hasta las 10:00.' },
+    { en: 'e', marca: 'restaura', texto: 'Se restaura en una base nueva, aislada.' },
+    { en: 'v', marca: '38 min', texto: 'Se cuentan pedidos del día anterior y se compara con producción. Tardó 38 minutos.' },
+    { en: 'v', texto: 'Se anota el resultado. 38 min está dentro del RTO de 1 hora.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="scripts/verificar-restauracion.ts"
+const restaurada = drizzle(new Pool({ connectionString: process.env.RESTAURADA_URL }));
+const [{ n }] = await restaurada.execute(sql`select count(*)::int as n from pedidos.pedidos where creado_en::date = current_date - 1`);
+const [{ m }] = await produccion.execute(sql`select count(*)::int as m from pedidos.pedidos where creado_en::date = current_date - 1`);
+if (n !== m) throw new Error(`restauración incompleta: ${n} de ${m}`);
+```
+
+<Ojo>
+  - **Automatiza la prueba** y alerta si falla.
+  - **Documenta el procedimiento** paso a paso: el día real habrá nervios.
+</Ojo>
+
+<Resumen>
+  - Un respaldo no probado **no existe**.
+  - Restaurar **periódicamente**.
+  - Medir **tiempo** y **datos**.
+  - Practicar el **failover** en calma.
+</Resumen>

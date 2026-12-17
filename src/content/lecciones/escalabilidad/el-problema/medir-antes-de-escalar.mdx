@@ -1,0 +1,65 @@
+---
+minutos: 5
+resumen: "Antes de agregar servidores, encuentra el cuello de botella: la parte que se satura primero. Puede ser la CPU, la base de datos, una consulta sin índice, un pool de conexiones pequeño o una API externa. Escalar lo que no es el cuello no mejora nada."
+preguntas:
+  - pregunta: "¿Qué es el cuello de botella?"
+    opciones:
+      - texto: "La parte que se satura primero y limita a todo el sistema."
+        bien: true
+      - texto: "El servidor más caro."
+      - texto: "El código más largo."
+    explica: "El eslabón más débil."
+  - pregunta: "Si la base está al 100 % y las instancias al 30 %, ¿sirve agregar instancias?"
+    opciones:
+      - texto: "No: el límite está en la base."
+        bien: true
+      - texto: "Sí."
+      - texto: "A veces."
+    explica: "Más instancias, más presión sobre la base."
+  - pregunta: "¿Qué se mide primero?"
+    opciones:
+      - texto: "Latencia y saturación de cada componente bajo carga."
+        bien: true
+      - texto: "Las líneas de código."
+      - texto: "Nada."
+    explica: "Dónde se acumula la espera."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+El equipo duplicó las instancias de la API. La latencia del mediodía empeoró: ahora hay el doble de conexiones peleando por la misma base de datos.
+
+## La idea
+
+Sube la carga y mira **qué se satura primero**. Toca la base:
+
+<EscalarSistema soloHorizontal={true} carga={9} instancias={4} resaltar="base" titulo="Más instancias no ayudan si el límite es la base" />
+
+### Dónde suele estar
+
+- **Una consulta sin índice** que recorre toda la tabla.
+- **El pool de conexiones** demasiado pequeño (o demasiado grande).
+- **Una API externa** lenta, como la pasarela de pagos.
+- **La CPU** de la aplicación, menos a menudo de lo que se cree.
+
+## En el código
+
+```sql title="Las consultas que más tiempo consumen (pg_stat_statements)"
+select query, calls, round(total_exec_time) as ms_total, round(mean_exec_time, 1) as ms_media
+from pg_stat_statements order by total_exec_time desc limit 5;
+```
+
+<Ojo>
+  - **Al quitar un cuello aparece el siguiente:** es normal; mide de nuevo.
+  - **Sin métricas** (sección 8) esto es adivinar.
+</Ojo>
+
+<Resumen>
+  - Busca el **cuello de botella**.
+  - Escalar otra cosa **no ayuda**.
+  - Suele ser la **base** o una **consulta**.
+  - **Mide**, quita, vuelve a medir.
+</Resumen>

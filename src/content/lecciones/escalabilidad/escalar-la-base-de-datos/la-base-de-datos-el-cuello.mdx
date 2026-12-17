@@ -1,0 +1,65 @@
+---
+minutos: 5
+resumen: "Las instancias de la aplicación se multiplican fácilmente porque no tienen estado. La base de datos sí lo tiene: todas las escrituras van a un solo lugar. Por eso, cuando un sistema sin estado deja de escalar, el límite suele estar en la base."
+preguntas:
+  - pregunta: "¿Por qué la base es el cuello de siempre?"
+    opciones:
+      - texto: "Porque tiene estado: todas las escrituras van a un solo lugar."
+        bien: true
+      - texto: "Porque es lenta por naturaleza."
+      - texto: "No lo es."
+    explica: "Las instancias se copian; la base no tanto."
+  - pregunta: "¿Qué pasa al agregar instancias si la base está saturada?"
+    opciones:
+      - texto: "Empeora: más conexiones y más consultas contra la misma base."
+        bien: true
+      - texto: "Mejora."
+      - texto: "Nada."
+    explica: "Más presión."
+  - pregunta: "¿Cuál es el orden razonable para aliviarla?"
+    opciones:
+      - texto: "Índices y consultas, pool, caché, réplicas, y solo al final particionar."
+        bien: true
+      - texto: "Sharding primero."
+      - texto: "Cambiar de motor."
+    explica: "De lo barato a lo caro."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+Con cuatro instancias de la aplicación al 40 %, la base está al 98 % de CPU. Agregar una quinta instancia empeora la latencia.
+
+## La idea
+
+Sube la carga y mira qué se satura primero. Toca la base:
+
+<EscalarSistema soloHorizontal={true} carga={9} instancias={4} resaltar="base" titulo="La base, el cuello de siempre" />
+
+### El orden de esta sección
+
+1. **Índices y consultas.**
+2. **Pool de conexiones.**
+3. **Réplicas de lectura.**
+4. **Particionado**, casi nunca al principio.
+
+## En el código
+
+```sql title="¿Está saturada? Una mirada rápida"
+select state, count(*) from pg_stat_activity group by state;            -- conexiones activas y esperando
+select wait_event_type, count(*) from pg_stat_activity where state = 'active' group by 1;
+```
+
+<Ojo>
+  - **La caché** (sección anterior) también le quita carga.
+  - **Escalar la base vertical** suele ser lo primero razonable y barato.
+</Ojo>
+
+<Resumen>
+  - La base tiene **estado**.
+  - Más instancias, **más presión** sobre ella.
+  - De lo **barato** a lo **caro**.
+  - Vertical es una buena **primera** opción.
+</Resumen>

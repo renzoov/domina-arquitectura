@@ -1,0 +1,63 @@
+---
+minutos: 5
+resumen: "Casi nunca. Un monolito modular sin estado escala horizontalmente con un balanceador, se apoya en caché y réplicas, y aguanta mucho más de lo que la mayoría de los negocios necesita. Los microservicios resuelven otros problemas: equipos y despliegues independientes."
+preguntas:
+  - pregunta: "¿Escala horizontalmente un monolito?"
+    opciones:
+      - texto: "Sí, si no guarda estado en memoria: varias copias detrás de un balanceador."
+        bien: true
+      - texto: "No, nunca."
+      - texto: "Solo en la nube."
+    explica: "Copias idénticas."
+  - pregunta: "¿Qué problema resuelven sobre todo los microservicios?"
+    opciones:
+      - texto: "Que equipos distintos desplieguen y escalen partes por separado."
+        bien: true
+      - texto: "La velocidad de una consulta."
+      - texto: "Nada."
+    explica: "Organización y autonomía."
+  - pregunta: "¿Cuándo tiene sentido escalar una parte por separado?"
+    opciones:
+      - texto: "Cuando una parte tiene una carga muy distinta y medida, como un procesamiento de imágenes."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Con datos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+«Si queremos escalar, tenemos que pasar a microservicios». Es una de las frases más caras de la industria.
+
+## La idea
+
+El monolito modular escala así. Cambia el número de instancias:
+
+<EscalarSistema soloHorizontal={true} carga={8} instancias={3} titulo="El monolito modular, escalado" />
+
+Cada copia contiene **todos los módulos**. Si el mediodía exige tres copias, se levantan tres. El tema 12 trata cuándo sí conviene separar.
+
+## En el código
+
+```yaml title="docker-compose.yml (fragmento)"
+services:
+  app:
+    image: pedidos-app:1.42
+    deploy: { replicas: 3 }       # el mismo monolito, tres veces
+    environment: [DATABASE_URL, REDIS_URL]
+```
+
+<Ojo>
+  - **Separar por carga** tiene sentido para una pieza concreta y medida, no para todo.
+  - **Lo que de verdad limita** suele ser la base, y los microservicios no la hacen desaparecer.
+</Ojo>
+
+<Resumen>
+  - Un monolito **sin estado** escala horizontal.
+  - Caché y réplicas ayudan **igual**.
+  - Microservicios: **equipos** y **despliegues** independientes.
+  - Separar por carga, solo **con datos**.
+</Resumen>

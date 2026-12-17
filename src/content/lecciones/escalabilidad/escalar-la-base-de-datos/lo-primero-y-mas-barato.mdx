@@ -1,0 +1,81 @@
+---
+minutos: 6
+resumen: "La mayoría de los problemas de base de datos se resuelven con un índice o reescribiendo una consulta. EXPLAIN ANALYZE muestra qué hace la base; un recorrido completo de una tabla grande suele delatar el índice que falta. Las consultas N+1 son el otro gran culpable."
+preguntas:
+  - pregunta: "¿Qué muestra EXPLAIN ANALYZE?"
+    opciones:
+      - texto: "El plan que usa la base y cuánto tardó cada paso."
+        bien: true
+      - texto: "Los datos de la tabla."
+      - texto: "Los usuarios conectados."
+    explica: "El plan real."
+  - pregunta: "¿Qué es una consulta N+1?"
+    opciones:
+      - texto: "Una consulta para la lista y una más por cada elemento."
+        bien: true
+      - texto: "Una consulta muy rápida."
+      - texto: "Un índice."
+    explica: "1 + N viajes."
+  - pregunta: "¿Tienen costo los índices?"
+    opciones:
+      - texto: "Sí: espacio y escrituras más lentas."
+        bien: true
+      - texto: "No."
+      - texto: "Solo en lectura."
+    explica: "Solo los que se usan."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El listado de pedidos del restaurante tarda 2,4 segundos al mediodía. El equipo pide una base más grande. Le falta un índice.
+
+## La idea
+
+Sigue el diagnóstico:
+
+<Recorrido
+  titulo="De 2,4 s a 3 ms"
+  cajas={[
+    { id: 'q', nombre: 'Consulta', color: 'azul', sub: 'pedidos de r-7' },
+    { id: 'e', nombre: 'EXPLAIN', color: 'amarillo', sub: 'Seq Scan' },
+    { id: 'i', nombre: 'Índice', color: 'lima', sub: '(restaurante, creado)' },
+  ]}
+  pasos={[
+    { en: 'q', marca: '2,4 s', texto: 'Los pedidos de hoy del restaurante r-7, ordenados por hora.' },
+    { en: 'e', marca: 'Seq Scan', texto: 'La base recorre 4 millones de filas para encontrar 120.' },
+    { en: 'i', marca: 'crea', texto: 'Se crea un índice sobre <code>(restaurante_id, creado_en)</code>.' },
+    { en: 'q', marca: '3 ms', texto: 'El plan pasa a <code>Index Scan</code>: 3 milisegundos.' },
+  ]}
+/>
+
+## En el código
+
+```sql title="Diagnosticar y corregir"
+explain analyze
+select id, total_centavos, estado from pedidos.pedidos
+where restaurante_id = 'r-7' and creado_en >= current_date order by creado_en desc;
+
+create index concurrently pedidos_restaurante_creado on pedidos.pedidos (restaurante_id, creado_en desc);
+```
+
+```ts title="N+1 y su arreglo"
+// ✗ una consulta por pedido
+for (const p of pedidos) p.lineas = await db.select().from(lineas).where(eq(lineas.pedidoId, p.id));
+// ✓ una sola
+const todas = await db.select().from(lineas).where(inArray(lineas.pedidoId, pedidos.map((p) => p.id)));
+```
+
+<Ojo>
+  - **`create index concurrently`** evita bloquear la tabla en producción.
+  - **Revisa los índices que nadie usa:** cuestan en cada escritura.
+</Ojo>
+
+<Resumen>
+  - **EXPLAIN ANALYZE** primero.
+  - Un **índice** resuelve la mayoría.
+  - Evita **N+1**.
+  - Los índices **cuestan** en escritura.
+</Resumen>

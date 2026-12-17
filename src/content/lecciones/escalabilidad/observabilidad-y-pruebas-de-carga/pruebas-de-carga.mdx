@@ -1,0 +1,85 @@
+---
+minutos: 6
+resumen: "Una prueba de carga simula la hora del almuerzo antes de que llegue: con k6, una herramienta de código abierto de Grafana, describes usuarios virtuales que ven el menú, arman el carrito y pagan, subiendo la carga por etapas, y fijas umbrales que deben cumplirse."
+preguntas:
+  - pregunta: "¿Qué es k6?"
+    opciones:
+      - texto: "Una herramienta de pruebas de rendimiento de código abierto."
+        bien: true
+      - texto: "Una base de datos."
+      - texto: "Un balanceador."
+    explica: "De Grafana."
+  - pregunta: "¿Por qué subir la carga por etapas?"
+    opciones:
+      - texto: "Para ver en qué punto empieza a degradarse."
+        bien: true
+      - texto: "Por estética."
+      - texto: "No conviene."
+    explica: "Encontrar el límite."
+  - pregunta: "¿Dónde correr la prueba?"
+    opciones:
+      - texto: "En un entorno parecido a producción, nunca contra la pasarela real."
+        bien: true
+      - texto: "En producción al mediodía."
+      - texto: "En tu teléfono."
+    explica: "Con dobles de los externos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El equipo cree que el sistema aguanta 500 pedidos por minuto. Nunca lo probó. El primer viernes de diciembre lo descubrirá.
+
+## La idea
+
+Una prueba por etapas. Avanza:
+
+<Recorrido
+  titulo="Simular el almuerzo con k6"
+  cajas={[
+    { id: 'k', nombre: 'k6', color: 'amarillo', sub: 'usuarios virtuales' },
+    { id: 'a', nombre: 'Sistema', color: 'lima', sub: 'entorno de prueba' },
+    { id: 'r', nombre: 'Resultado', color: 'azul', sub: 'umbrales' },
+  ]}
+  pasos={[
+    { en: 'k', marca: '50', texto: '2 min con 50 usuarios: calentamiento.' },
+    { en: 'k', marca: '400', texto: '10 min subiendo a 400 usuarios: la hora punta.' },
+    { en: 'a', marca: 'p95', texto: 'Se vigilan p95, errores y saturación de cada pieza.' },
+    { en: 'r', texto: 'Si el p95 supera 800 ms o los errores el 1 %, la prueba falla.' },
+  ]}
+/>
+
+## En el código
+
+```js title="carga/almuerzo.js (k6)"
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  stages: [{ duration: '2m', target: 50 }, { duration: '10m', target: 400 }, { duration: '2m', target: 0 }],
+  thresholds: { http_req_duration: ['p(95)<800'], http_req_failed: ['rate<0.01'] },
+};
+
+export default function () {
+  http.get(`${__ENV.BASE}/menu/r-7`);
+  sleep(2);
+  const r = http.post(`${__ENV.BASE}/pedidos`, JSON.stringify({ platos: [{ id: 'pizza', cantidad: 1 }] }),
+    { headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() } });
+  check(r, { creado: (x) => x.status === 201 });
+  sleep(5);
+}
+```
+
+<Ojo>
+  - **Nunca contra la pasarela real:** usa su entorno de pruebas o un doble.
+  - **Datos realistas:** un menú de 3 platos no se parece a uno de 200.
+</Ojo>
+
+<Resumen>
+  - Simula el **pico** antes de que llegue.
+  - **k6:** usuarios virtuales y etapas.
+  - **Umbrales** que deben cumplirse.
+  - Nunca contra **externos reales**.
+</Resumen>

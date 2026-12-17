@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "Abrir una conexión a PostgreSQL es caro y cada una consume memoria en el servidor. Un pool mantiene unas pocas abiertas y las presta. Con varias instancias, la suma de los pools no debe superar lo que la base aguanta; un pooler como PgBouncer ayuda."
+preguntas:
+  - pregunta: "¿Por qué usar un pool?"
+    opciones:
+      - texto: "Porque abrir conexiones es caro y cada una consume memoria en la base."
+        bien: true
+      - texto: "Por estética."
+      - texto: "Para cifrar."
+    explica: "Reutilizar."
+  - pregunta: "Cuatro instancias con pool de 50, ¿cuántas conexiones?"
+    opciones:
+      - texto: "Hasta 200: puede superar el límite de la base."
+        bien: true
+      - texto: "50."
+      - texto: "4."
+    explica: "Los pools se suman."
+  - pregunta: "¿Un pool más grande siempre es mejor?"
+    opciones:
+      - texto: "No: demasiadas conexiones compiten y la base rinde menos."
+        bien: true
+      - texto: "Sí."
+      - texto: "Da igual."
+    explica: "Hay un punto óptimo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Al levantar la sexta instancia, la base empieza a rechazar con «too many connections». Cada instancia abría hasta 30.
+
+## La idea
+
+Los pools **se suman**. Sigue la cuenta:
+
+<Recorrido
+  titulo="Conexiones con varias instancias"
+  cajas={[
+    { id: 'a', nombre: '6 instancias', color: 'lima', sub: 'pool de 30' },
+    { id: 'p', nombre: 'PgBouncer', color: 'amarillo', sub: 'reparte' },
+    { id: 'b', nombre: 'PostgreSQL', color: 'naranja', sub: 'máx. 100' },
+  ]}
+  pasos={[
+    { en: 'a', marca: '180', texto: '6 × 30 = 180 conexiones posibles.' },
+    { en: 'b', marca: 'rechaza', texto: 'La base admite 100. A partir de ahí, rechaza.' },
+    { en: 'p', marca: '40', texto: 'Con PgBouncer en modo transacción, las 180 comparten 40 conexiones reales.' },
+    { en: 'b', texto: 'La base trabaja con 40 conexiones activas: menos competencia, más rendimiento.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="infra/db.ts"
+export const pool = new Pool({
+  connectionString: cfg.DATABASE_URL,     // apunta a PgBouncer
+  max: 10,                                 // por instancia
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 2_000,          // mejor fallar rápido que esperar para siempre
+});
+```
+
+<Ojo>
+  - **En modo transacción** de PgBouncer, evita sentencias preparadas con nombre y variables de sesión.
+  - **Mide la espera por conexión:** si crece, el pool es el cuello.
+</Ojo>
+
+<Resumen>
+  - Un **pool** reutiliza conexiones.
+  - Los pools de cada instancia **se suman**.
+  - Más grande **no** es mejor.
+  - **PgBouncer** las comparte.
+</Resumen>

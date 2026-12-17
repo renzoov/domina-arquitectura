@@ -1,0 +1,72 @@
+---
+minutos: 5
+resumen: "Una alerta útil avisa de algo que afecta a los clientes, requiere acción humana y llega a quien puede actuar. Alertar por síntomas (p95 alto, errores) en vez de causas (CPU al 80 %) y basarse en el SLO evita el ruido que hace ignorar todas las alertas."
+preguntas:
+  - pregunta: "¿Qué tiene una alerta útil?"
+    opciones:
+      - texto: "Afecta a clientes, requiere acción y llega a quien puede actuar."
+        bien: true
+      - texto: "Mucho texto."
+      - texto: "Se dispara seguido."
+    explica: "Accionable."
+  - pregunta: "¿Por qué alertar por síntomas?"
+    opciones:
+      - texto: "Porque es lo que sienten los clientes; las causas pueden no importar."
+        bien: true
+      - texto: "Porque es más fácil."
+      - texto: "No conviene."
+    explica: "CPU al 80 % puede estar bien."
+  - pregunta: "¿Qué pasa con demasiadas alertas?"
+    opciones:
+      - texto: "Se ignoran todas, incluidas las importantes."
+        bien: true
+      - texto: "Mejor vigilancia."
+      - texto: "Nada."
+    explica: "Fatiga de alertas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El teléfono de guardia suena 30 veces por noche por «CPU al 80 %». Una noche, entre ellas, había una alerta real de pagos fallando. Nadie la vio.
+
+## La idea
+
+Encuentra la alerta que **sirve**:
+
+<Pizarra
+  titulo="¿Qué alerta despertaría a alguien con razón?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas alertas vale la pena?', bien: '¡Bien! Es un síntoma que afecta a clientes y exige actuar.', mal: 'Esta alerta genera ruido: no afecta a clientes o no requiere acción.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'CPU > 80 %', lineas: ['5 min'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Pagos fallidos', lineas: ['> 5 % durante', '10 min'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Disco al 60 %', lineas: ['crecimiento normal'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```yaml title="alertas/pedidos.yml (Prometheus)"
+- alert: PagosFallandoMucho
+  expr: sum(rate(pagos_total{resultado="fallido"}[10m])) / sum(rate(pagos_total[10m])) > 0.05
+  for: 10m
+  labels: { severidad: pagina }
+  annotations:
+    resumen: "Más del 5 % de pagos fallan"
+    guia: "https://wiki.interna/guias/pagos-fallando"
+```
+
+<Ojo>
+  - **Cada alerta con una guía:** qué mirar y qué hacer.
+  - **Revisa las alertas** cada mes: borra las que nadie atendió.
+</Ojo>
+
+<Resumen>
+  - Afecta a **clientes**, exige **acción**.
+  - Alerta por **síntomas**.
+  - Cada una con su **guía**.
+  - Menos alertas, **más atención**.
+</Resumen>

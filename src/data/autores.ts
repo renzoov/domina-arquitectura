@@ -443,6 +443,41 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'En <em>Software Architecture Patterns</em> (O’Reilly, 2015) describe dos topologías de la arquitectura orientada a eventos: con mediador, para orquestar varios pasos, y con broker, para encadenar eventos sin coordinador central',
     fuente: { titulo: 'Software Architecture Patterns, capítulo 2', url: 'https://www.oreilly.com/library/view/software-architecture-patterns/9781491971437/ch02.html' },
   },
+  'brewer-cap': {
+    anio: '2000',
+    verbo: 'Conjeturado por',
+    quien: 'Eric Brewer',
+    nota: 'En una charla invitada en PODC 2000: un servicio distribuido no puede garantizar a la vez consistencia, disponibilidad y tolerancia a particiones. Seth Gilbert y Nancy Lynch lo demostraron formalmente en 2002',
+    fuente: { titulo: 'Gilbert y Lynch, Brewer’s Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services (SIGACT News, 2002)', url: 'https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf' },
+  },
+  'abadi-pacelc': {
+    anio: '2012',
+    verbo: 'Propuesto por',
+    quien: 'Daniel Abadi',
+    nota: 'En <em>Consistency Tradeoffs in Modern Distributed Database System Design</em> (IEEE Computer, febrero de 2012): además de CAP, sin particiones también se elige entre latencia y consistencia',
+    fuente: { titulo: 'ODBMS.org, Consistency Tradeoffs in Modern Distributed Database System Design', url: 'https://www.odbms.org/2012/01/consistency-tradeoffs-in-modern-distributed-database-system-design/' },
+  },
+  'lamport-relojes': {
+    anio: '1978',
+    verbo: 'Descrito por',
+    quien: 'Leslie Lamport',
+    nota: 'En <em>Time, Clocks, and the Ordering of Events in a Distributed System</em> (Communications of the ACM, julio de 1978): la relación «ocurrió antes» y los relojes lógicos',
+    fuente: { titulo: 'Microsoft Research, Time, Clocks and the Ordering of Events in a Distributed System', url: 'https://www.microsoft.com/en-us/research/publication/time-clocks-ordering-events-distributed-system/' },
+  },
+  'google-senales': {
+    anio: '2017',
+    verbo: 'Nombradas por',
+    quien: 'Rob Ewaschuk (Google SRE)',
+    nota: 'En el capítulo <em>Monitoring Distributed Systems</em> del libro de SRE de Google, editado por Betsy Beyer: las cuatro señales doradas son latencia, tráfico, errores y saturación',
+    fuente: { titulo: 'Google SRE Book, Monitoring Distributed Systems', url: 'https://sre.google/sre-book/monitoring-distributed-systems/' },
+  },
+  'fowler-circuit-breaker': {
+    anio: '2014',
+    verbo: 'Explicado por',
+    quien: 'Martin Fowler',
+    nota: 'En <em>CircuitBreaker</em> (6 de marzo de 2014), donde señala que el libro <em>Release It!</em> de Michael Nygard popularizó el patrón para evitar fallos en cascada',
+    fuente: { titulo: 'CircuitBreaker', url: 'https://martinfowler.com/bliki/CircuitBreaker.html' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

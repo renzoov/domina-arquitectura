@@ -1,0 +1,73 @@
+---
+minutos: 4
+resumen: "Una caché delante de una consulta de 3 segundos esconde el problema hasta que la caché falla, se vacía o expira en el peor momento. Primero se arregla la consulta; la caché viene después, para lo que ya es rápido pero se lee mucho."
+preguntas:
+  - pregunta: "¿Qué esconde una caché delante de una consulta lenta?"
+    opciones:
+      - texto: "El problema de fondo, que reaparece cuando la caché falla."
+        bien: true
+      - texto: "Nada."
+      - texto: "Los datos."
+    explica: "Curita."
+  - pregunta: "¿Qué se hace primero?"
+    opciones:
+      - texto: "Arreglar la consulta (índice, diseño)."
+        bien: true
+      - texto: "Poner Redis."
+      - texto: "Comprar servidores."
+    explica: "Causa antes que síntoma."
+  - pregunta: "¿Cuándo sí cachear?"
+    opciones:
+      - texto: "Cuando el dato ya se obtiene razonablemente rápido pero se lee muchísimo."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Para multiplicar, no para tapar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El reporte de ventas tardaba 3 segundos. Se cacheó una hora. Tras un reinicio de Redis al mediodía, 200 restaurantes lo pidieron a la vez y la base cayó.
+
+## La idea
+
+Compara los dos caminos:
+
+<Pizarra
+  titulo="¿Curita o arreglo?"
+  alto={280}
+  vistas={[
+    { id: 'c', nombre: 'Curita', texto: 'La consulta sigue tardando 3 s; la caché lo esconde hasta que falla.' },
+    { id: 'a', nombre: 'Arreglo', texto: 'Un índice y una vista resumida: 40 ms. La caché es opcional.' },
+  ]}
+  cajas={[
+    { id: 'x', x: 40, y: 80, w: 320, h: 120, nombre: 'caché', sub: 'esconde 3 s', color: 'rosa', vistas: ['c'] },
+    { id: 'y', x: 440, y: 80, w: 320, h: 120, forma: 'cilindro', nombre: 'consulta', sub: '3 s', color: 'mal', vistas: ['c'] },
+    { id: 'z', x: 240, y: 80, w: 320, h: 120, forma: 'cilindro', nombre: 'consulta', sub: '40 ms', color: 'ok', vistas: ['a'] },
+  ]}
+  flechas={[{ de: 'x', a: 'y', vistas: ['c'] }]}
+/>
+
+## En el código
+
+```sql title="El arreglo: una vista resumida"
+create materialized view reportes.ventas_diarias as
+select restaurante_id, creado_en::date as dia, count(*) as pedidos, sum(total_centavos) as total_centavos
+from pedidos.pedidos group by 1, 2;
+-- refrescar cada 5 min: refresh materialized view concurrently reportes.ventas_diarias;
+```
+
+<Ojo>
+  - **Prueba sin caché:** si el sistema no aguanta, tienes un problema escondido.
+  - **Una proyección** (tema 8) es otra forma de arreglarlo.
+</Ojo>
+
+<Resumen>
+  - La caché no arregla una **consulta lenta**.
+  - Primero el **arreglo**.
+  - Caché para **multiplicar**, no para tapar.
+  - Prueba **sin caché**.
+</Resumen>

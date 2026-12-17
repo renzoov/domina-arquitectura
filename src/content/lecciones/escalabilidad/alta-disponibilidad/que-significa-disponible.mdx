@@ -1,0 +1,69 @@
+---
+minutos: 6
+resumen: "Disponibilidad es la fracción del tiempo en que el sistema funciona. 99,9 % permite unas 8,8 horas de caída al año; 99,99 %, unos 53 minutos. Un SLI es lo que mides, un SLO el objetivo interno y un SLA el compromiso con el cliente, con consecuencias."
+preguntas:
+  - pregunta: "¿Cuánta caída permite 99,9 % al año?"
+    opciones:
+      - texto: "Unas 8,8 horas."
+        bien: true
+      - texto: "Un minuto."
+      - texto: "Un mes."
+    explica: "0,1 % de 8 760 h."
+  - pregunta: "¿Qué es un SLO?"
+    opciones:
+      - texto: "Un objetivo interno, como «p95 bajo 500 ms el 99,5 % del tiempo»."
+        bien: true
+      - texto: "Un contrato con multas."
+      - texto: "Una métrica sin objetivo."
+    explica: "Objetivo de nivel de servicio."
+  - pregunta: "¿Qué tiene un SLA que no tiene un SLO?"
+    opciones:
+      - texto: "Consecuencias contractuales si no se cumple."
+        bien: true
+      - texto: "Nada."
+      - texto: "Más nueves siempre."
+    explica: "Acuerdo con el cliente."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El gerente pide «disponibilidad del 100 %». Nadie sabe cuánto costaría ni cómo se mediría.
+
+## La idea
+
+Toca cada término:
+
+<Pizarra
+  titulo="Nueves, SLI, SLO y SLA"
+  alto={300}
+  pista="Toca cada término."
+  cajas={[
+    { id: 'n', x: 20, y: 30, w: 760, h: 80, nombre: '99 % ≈ 3,7 días · 99,9 % ≈ 8,8 h · 99,99 % ≈ 53 min de caída al año', color: 'amarillo', info: 'Cada nueve más cuesta mucho más que el anterior.' },
+    { id: 'i', x: 20, y: 140, w: 240, h: 130, nombre: 'SLI', sub: 'lo que mides', color: 'azul', info: 'Ej.: porcentaje de pedidos confirmados en menos de 2 s.' },
+    { id: 'o', x: 280, y: 140, w: 240, h: 130, nombre: 'SLO', sub: 'tu objetivo', color: 'lima', info: 'Ej.: 99,5 % de pedidos confirmados en menos de 2 s, por mes.' },
+    { id: 'a', x: 540, y: 140, w: 240, h: 130, nombre: 'SLA', sub: 'tu promesa', color: 'naranja', info: 'Ej.: si baja de 99 %, se devuelve parte de la comisión a los restaurantes.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Un SLO del sistema de pedidos"
+SLI:  pedidos confirmados en < 2 s / pedidos intentados
+SLO:  ≥ 99,5 % en ventanas de 30 días
+Presupuesto de error: 0,5 % ≈ 3,6 h de mal servicio al mes
+```
+
+<Ojo>
+  - **El 100 % no existe:** también fallan la red del cliente y su teléfono.
+  - **El presupuesto de error** ayuda a decidir: si se gastó, se frenan los cambios arriesgados.
+</Ojo>
+
+<Resumen>
+  - Disponibilidad = fracción del tiempo **funcionando**.
+  - **SLI** mide, **SLO** objetivo, **SLA** promesa.
+  - Cada **nueve** cuesta mucho más.
+  - El **100 %** no existe.
+</Resumen>

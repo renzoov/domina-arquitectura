@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "PACELC completa a CAP: si hay partición (P), se elige entre disponibilidad y consistencia (A o C); si no la hay (E, else), se elige entre latencia y consistencia (L o C). Esperar a que todas las copias confirmen da consistencia y cuesta tiempo. Abadi lo propuso en 2012."
+autoria: abadi-pacelc
+preguntas:
+  - pregunta: "¿Qué agrega PACELC a CAP?"
+    opciones:
+      - texto: "Que sin partición también se elige entre latencia y consistencia."
+        bien: true
+      - texto: "Nada."
+      - texto: "Una cuarta letra sin sentido."
+    explica: "El día normal."
+  - pregunta: "¿Qué cuesta esperar a que todas las réplicas confirmen?"
+    opciones:
+      - texto: "Latencia."
+        bien: true
+      - texto: "Nada."
+      - texto: "Disponibilidad siempre."
+    explica: "EC frente a EL."
+  - pregunta: "¿Quién propuso PACELC?"
+    opciones:
+      - texto: "Daniel Abadi, en 2012."
+        bien: true
+      - texto: "Eric Brewer."
+      - texto: "Leslie Lamport."
+    explica: "IEEE Computer."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+No hay ninguna partición, y aun así la escritura de pedidos es más lenta desde que se activó la replicación síncrona. ¿CAP no decía que sin partición no había que elegir?
+
+## La idea
+
+Las cuatro letras, en dos situaciones. Toca cada una:
+
+<Pizarra
+  titulo="PACELC"
+  alto={280}
+  pista="Toca cada situación."
+  cajas={[
+    { id: 'p', x: 20, y: 50, w: 370, h: 180, forma: 'nota', nombre: 'Si hay partición (P)', lineas: ['A: responder igual', 'C: negarse hasta estar seguro'], color: 'rosa', info: 'Lo que ya dice CAP.' },
+    { id: 'e', x: 410, y: 50, w: 370, h: 180, forma: 'nota', nombre: 'Si no (E)', lineas: ['L: responder rápido', 'C: esperar a las réplicas'], color: 'azul', info: 'El día a día: replicación síncrona (C) frente a asíncrona (L).' },
+  ]}
+/>
+
+Daniel Abadi lo propuso en *Consistency Tradeoffs in Modern Distributed Database System Design* (2012): la elección entre latencia y consistencia influye en el diseño tanto o más que CAP.
+
+## En el código
+
+```sql title="La elección en PostgreSQL"
+-- EL: confirmar sin esperar a la réplica (más rápido, puede perder lo último)
+set synchronous_commit = local;
+-- EC: esperar a que la réplica síncrona confirme (más lento, no pierde)
+set synchronous_commit = on;
+```
+
+<Ojo>
+  - **Se puede elegir por operación:** síncrono para pagos, asíncrono para seguimiento.
+  - **Pregunta qué elige** cada base o servicio que uses; casi todos lo documentan.
+</Ojo>
+
+<Resumen>
+  - **P:** A o C.
+  - **E:** L o C.
+  - Consistencia **cuesta latencia**.
+  - **Abadi**, 2012.
+</Resumen>

@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Activo-pasivo: una copia trabaja y otra espera para tomar el relevo si la primera falla. Activo-activo: todas trabajan a la vez y se reparten la carga. Las aplicaciones sin estado suelen ser activo-activo; las bases, activo-pasivo."
+preguntas:
+  - pregunta: "¿Qué es activo-pasivo?"
+    opciones:
+      - texto: "Una copia trabaja y otra espera para reemplazarla."
+        bien: true
+      - texto: "Todas trabajan."
+      - texto: "Ninguna trabaja."
+    explica: "Respaldo en espera."
+  - pregunta: "¿Por qué las apps sin estado son activo-activo?"
+    opciones:
+      - texto: "Porque cualquier copia puede atender cualquier petición."
+        bien: true
+      - texto: "Por costumbre."
+      - texto: "No lo son."
+    explica: "Sin coordinación."
+  - pregunta: "¿Por qué las bases suelen ser activo-pasivo?"
+    opciones:
+      - texto: "Porque varias copias escribiendo a la vez exige resolver conflictos."
+        bien: true
+      - texto: "Porque son lentas."
+      - texto: "No lo son."
+    explica: "Una sola principal."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Para eliminar el punto único de la base, alguien propone «dos bases escribiendo a la vez». Suena bien hasta el primer conflicto.
+
+## La idea
+
+Compara las dos formas:
+
+<Pizarra
+  titulo="Dos formas de redundancia"
+  alto={280}
+  vistas={[
+    { id: 'ap', nombre: 'Activo-pasivo', texto: 'Una trabaja; la otra recibe los cambios y espera para tomar el relevo.' },
+    { id: 'aa', nombre: 'Activo-activo', texto: 'Las dos trabajan a la vez; el balanceador reparte.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 60, y: 80, w: 280, h: 120, nombre: 'principal', sub: 'atiende', color: 'lima', vistas: ['ap'] },
+    { id: 'b', x: 460, y: 80, w: 280, h: 120, nombre: 'en espera', sub: 'recibe cambios', color: 'gris', vistas: ['ap'] },
+    { id: 'c', x: 60, y: 80, w: 280, h: 120, nombre: 'app 1', sub: 'atiende', color: 'lima', vistas: ['aa'] },
+    { id: 'd', x: 460, y: 80, w: 280, h: 120, nombre: 'app 2', sub: 'atiende', color: 'lima', vistas: ['aa'] },
+  ]}
+  flechas={[{ de: 'a', a: 'b', tipo: 'datos', vistas: ['ap'] }]}
+/>
+
+## En el código
+
+```md title="Qué usar en cada pieza"
+app            → activo-activo (sin estado)
+balanceador    → el servicio gestionado de la nube (redundante por diseño)
+PostgreSQL     → activo-pasivo con réplica en espera y failover
+Valkey         → réplica + sentinel, o servicio gestionado
+```
+
+<Ojo>
+  - **Activo-activo con escrituras** en varias bases es posible, pero exige resolver conflictos: rara vez vale la pena al principio.
+  - **Un pasivo que nunca se probó** no sirve (lección de probar la recuperación).
+</Ojo>
+
+<Resumen>
+  - **Activo-pasivo:** uno trabaja, otro espera.
+  - **Activo-activo:** todos trabajan.
+  - Apps: **activo-activo**.
+  - Bases: **activo-pasivo**.
+</Resumen>

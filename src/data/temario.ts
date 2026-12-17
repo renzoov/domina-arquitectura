@@ -45,7 +45,7 @@ const EXTRA: Record<string, { corto: string; barrio: number; disponible?: boolea
   cqrs: { corto: 'CQRS', barrio: 2, disponible: true },
   'event-sourcing': { corto: 'Event Sourcing', barrio: 2, disponible: true },
   eventos: { corto: 'Eventos', barrio: 2, disponible: true },
-  escalabilidad: { corto: 'Escalabilidad', barrio: 3 },
+  escalabilidad: { corto: 'Escalabilidad', barrio: 3, disponible: true },
   microservicios: { corto: 'Microservicios', barrio: 3 },
   'pruebas-y-evolucion': { corto: 'Pruebas', barrio: 4 },
   frontend: { corto: 'Frontend', barrio: 4, version: 'opcional' },

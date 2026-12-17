@@ -1,0 +1,76 @@
+---
+minutos: 6
+resumen: "HTTP ya trae caché: Cache-Control dice quién puede guardar una respuesta y por cuánto tiempo; ETag permite preguntar «¿cambió?» y recibir un 304 sin cuerpo. Bien usados, ahorran tráfico sin escribir una línea de Redis."
+preguntas:
+  - pregunta: "¿Qué hace Cache-Control: public, max-age=60?"
+    opciones:
+      - texto: "Permite que navegador y CDN guarden la respuesta 60 segundos."
+        bien: true
+      - texto: "Prohíbe guardarla."
+      - texto: "Nada."
+    explica: "Público y por un minuto."
+  - pregunta: "¿Qué devuelve el servidor si el ETag coincide?"
+    opciones:
+      - texto: "304 Not Modified, sin cuerpo."
+        bien: true
+      - texto: "200 con todo."
+      - texto: "500."
+    explica: "Ahorra el envío."
+  - pregunta: "¿Qué directiva usar para datos de un solo usuario?"
+    opciones:
+      - texto: "private, para que solo el navegador lo guarde."
+        bien: true
+      - texto: "public."
+      - texto: "Ninguna."
+    explica: "Nunca en la CDN."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La app pide el menú entero cada vez que el cliente vuelve a la pantalla, aunque no haya cambiado. Son 80 KB por visita.
+
+## La idea
+
+Sigue una revalidación con `ETag`:
+
+<Recorrido
+  titulo="¿Cambió el menú?"
+  cajas={[
+    { id: 'n', nombre: 'Navegador', color: 'azul', sub: 'tiene v42' },
+    { id: 's', nombre: 'Servidor', color: 'lima', sub: 'compara' },
+  ]}
+  pasos={[
+    { en: 'n', marca: 'If-None-Match', texto: 'Pide el menú con <code>If-None-Match: "v42"</code>.' },
+    { en: 's', marca: 'igual', texto: 'La versión actual sigue siendo v42.' },
+    { en: 'n', marca: '304', texto: 'Recibe <code>304 Not Modified</code>, sin cuerpo: usa su copia.' },
+    { en: 's', texto: 'Cuando cambie a v43, responderá 200 con el menú nuevo y el ETag nuevo.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/menu/http.ts (Hono)"
+app.get('/menu/:id', async (c) => {
+  const version = await versionDelMenu(c.req.param('id'));
+  const etag = `"v${version}"`;
+  c.header('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+  c.header('ETag', etag);
+  if (c.req.header('If-None-Match') === etag) return c.body(null, 304);
+  return c.json(await menuConCache(c.req.param('id')));
+});
+```
+
+<Ojo>
+  - **`no-store`** para lo sensible: datos de pago o de la cuenta.
+  - **`stale-while-revalidate`** sirve la copia mientras se revalida en segundo plano.
+</Ojo>
+
+<Resumen>
+  - **Cache-Control:** quién y cuánto tiempo.
+  - **ETag** + **304** ahorran envíos.
+  - **private** para datos personales.
+  - **no-store** para lo sensible.
+</Resumen>

@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "Con tres copias, una tarea programada «cada noche a las 3:00» se ejecuta tres veces. Hay que elegir una sola: con un bloqueo en la base (advisory lock), con una cola de trabajos o con un proceso dedicado a tareas."
+preguntas:
+  - pregunta: "¿Qué pasa con un cron dentro de cada copia?"
+    opciones:
+      - texto: "Se ejecuta una vez por copia."
+        bien: true
+      - texto: "Se ejecuta una vez."
+      - texto: "No se ejecuta."
+    explica: "Tres liquidaciones."
+  - pregunta: "¿Qué hace un advisory lock de PostgreSQL?"
+    opciones:
+      - texto: "Permite que una sola copia tome la tarea; las demás la saltan."
+        bien: true
+      - texto: "Borra tablas."
+      - texto: "Nada."
+    explica: "Un candado con nombre."
+  - pregunta: "¿Qué ventaja tiene una cola de trabajos?"
+    opciones:
+      - texto: "Reparte tareas entre trabajadores, con reintentos."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Que es síncrona."
+    explica: "Trabajo en segundo plano escalable."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La liquidación diaria a restaurantes se ejecutó tres veces la primera noche con tres copias. Tres transferencias por restaurante.
+
+## La idea
+
+Tres soluciones. Toca cada una:
+
+<Pizarra
+  titulo="Una sola ejecución"
+  alto={290}
+  pista="Toca cada opción."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Candado en la base', lineas: ['pg_try_advisory_lock', 'una gana'], color: 'lima', info: 'La copia que obtiene el candado ejecuta; las demás lo saltan.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Cola de trabajos', lineas: ['un trabajo,', 'un trabajador'], color: 'amarillo', info: 'Bibliotecas como pg-boss o BullMQ: reintentos y reparto incluidos.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Proceso dedicado', lineas: ['1 réplica', 'de tareas'], color: 'azul', info: 'Un servicio «worker» con una sola réplica para lo programado.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Una sola copia ejecuta la liquidación"
+cron.schedule('0 3 * * *', async () => {
+  const [{ tomado }] = await db.execute(sql`select pg_try_advisory_lock(4201) as tomado`);
+  if (!tomado) return;                                   // otra copia ya la tiene
+  try { await liquidarRestaurantes(hoy()); }
+  finally { await db.execute(sql`select pg_advisory_unlock(4201)`); }
+});
+```
+
+<Ojo>
+  - **Además, haz la tarea idempotente:** «liquidar el día X» no debe pagar dos veces aunque se repita.
+  - **El candado de sesión** necesita la misma conexión para tomarlo y soltarlo.
+</Ojo>
+
+<Resumen>
+  - Un cron por copia = **N ejecuciones**.
+  - **Candado**, **cola** o **proceso dedicado**.
+  - La tarea, además, **idempotente**.
+  - Cuidado con la **conexión** del candado.
+</Resumen>

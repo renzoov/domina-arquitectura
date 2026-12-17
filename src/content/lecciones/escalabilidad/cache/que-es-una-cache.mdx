@@ -1,0 +1,63 @@
+---
+minutos: 5
+resumen: "Una caché guarda una copia de un dato caro de obtener en un lugar más rápido. Funciona porque pocos datos se leen muchas veces (el menú de los restaurantes populares) y porque una copia algo vieja suele ser aceptable."
+preguntas:
+  - pregunta: "¿Por qué funciona una caché?"
+    opciones:
+      - texto: "Porque pocos datos se leen muchas veces."
+        bien: true
+      - texto: "Porque todos los datos se leen igual."
+      - texto: "No funciona."
+    explica: "Localidad."
+  - pregunta: "¿Qué es un acierto?"
+    opciones:
+      - texto: "Encontrar el dato en la caché."
+        bien: true
+      - texto: "Un error."
+      - texto: "Escribir en la base."
+    explica: "Hit."
+  - pregunta: "¿Qué se acepta al usar caché?"
+    opciones:
+      - texto: "Que el dato pueda estar algo desactualizado."
+        bien: true
+      - texto: "Nada."
+      - texto: "Perder datos."
+    explica: "Frescura a cambio de velocidad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+El menú del restaurante más popular se consulta 40 veces por segundo al mediodía. Cambia dos veces al día. Cada consulta junta cinco tablas.
+
+## La idea
+
+Toca la **caché**:
+
+<EscalarSistema soloHorizontal={true} carga={4} instancias={2} resaltar="cache" titulo="La caché entre la aplicación y la base" />
+
+## En el código
+
+```ts title="La idea en cinco líneas"
+async function menuDe(restauranteId: string) {
+  const guardado = await cache.get(`menu:${restauranteId}`);
+  if (guardado) return JSON.parse(guardado);                       // acierto
+  const menu = await consultarMenu(restauranteId);                  // fallo: a la base
+  await cache.set(`menu:${restauranteId}`, JSON.stringify(menu), { EX: 300 });
+  return menu;
+}
+```
+
+<Ojo>
+  - **Mide la tasa de aciertos:** una caché con 20 % de aciertos casi no ayuda.
+  - **La caché no es la fuente de verdad:** si se borra, todo debe seguir funcionando.
+</Ojo>
+
+<Resumen>
+  - Copia de un dato **caro** en un lugar **rápido**.
+  - Pocos datos se leen **muchas veces**.
+  - Se acepta algo de **antigüedad**.
+  - Mide los **aciertos**.
+</Resumen>

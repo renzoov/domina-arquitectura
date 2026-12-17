@@ -1,0 +1,72 @@
+---
+minutos: 5
+resumen: "Se puede cachear en el navegador, en una CDN cerca del usuario, en la memoria de la aplicación, en una caché compartida como Redis o Valkey, y en la propia base de datos. Cuanto más cerca del usuario, más rápido y más difícil de invalidar."
+preguntas:
+  - pregunta: "¿Qué capa está más cerca del usuario?"
+    opciones:
+      - texto: "El navegador."
+        bien: true
+      - texto: "La base de datos."
+      - texto: "Redis."
+    explica: "Lo más rápido."
+  - pregunta: "¿Qué problema tiene la caché en memoria de cada instancia?"
+    opciones:
+      - texto: "Cada copia tiene la suya y pueden diferir."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Es lenta."
+    explica: "Inconsistencia entre instancias."
+  - pregunta: "¿Qué sirve bien una CDN?"
+    opciones:
+      - texto: "Recursos estáticos y respuestas públicas iguales para todos."
+        bien: true
+      - texto: "Datos privados de cada cliente."
+      - texto: "Escrituras."
+    explica: "Imágenes, JS, el menú público."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo pone Redis delante de todo, pero las fotos de los platos siguen viajando desde el servidor en cada visita.
+
+## La idea
+
+Cinco lugares. Toca cada uno:
+
+<Pizarra
+  titulo="Capas de caché"
+  alto={260}
+  pista="Toca cada capa."
+  cajas={[
+    { id: 'n', x: 20, y: 60, w: 140, h: 110, nombre: 'Navegador', sub: 'Cache-Control', color: 'azul', info: 'Lo más rápido. Difícil de invalidar: el archivo ya está en el teléfono.' },
+    { id: 'c', x: 175, y: 60, w: 140, h: 110, nombre: 'CDN', sub: 'cerca del usuario', color: 'lima', info: 'Fotos, JS y el menú público.' },
+    { id: 'm', x: 330, y: 60, w: 140, h: 110, nombre: 'Memoria', sub: 'de cada instancia', color: 'amarillo', info: 'Rápida, pero cada copia tiene la suya.' },
+    { id: 'r', x: 485, y: 60, w: 140, h: 110, nombre: 'Redis / Valkey', sub: 'compartida', color: 'rosa', info: 'Todas las instancias ven lo mismo.' },
+    { id: 'b', x: 640, y: 60, w: 140, h: 110, nombre: 'Base', sub: 'buffers, vistas', color: 'naranja', info: 'PostgreSQL ya cachea páginas en memoria; las vistas materializadas también ayudan.' },
+  ]}
+  flechas={[{ de: 'n', a: 'c' }, { de: 'c', a: 'm' }, { de: 'm', a: 'r' }, { de: 'r', a: 'b' }]}
+/>
+
+## En el código
+
+```ts title="Dos capas: memoria local corta + Redis"
+const local = new LRUCache<string, Menu>({ max: 500, ttl: 10_000 });     // 10 s en cada instancia
+async function menuDe(id: string) {
+  return local.get(id) ?? await (async () => { const m = await menuDesdeRedisOBase(id); local.set(id, m); return m; })();
+}
+```
+
+<Ojo>
+  - **Nada privado en una CDN** ni en cachés compartidas sin clave por usuario.
+  - **Una caché local corta** (segundos) es una buena compañera de Redis.
+</Ojo>
+
+<Resumen>
+  - **Navegador**, **CDN**, **memoria**, **Redis**, **base**.
+  - Más cerca = más **rápido**.
+  - Más cerca = más **difícil de invalidar**.
+  - Nada **privado** en capas públicas.
+</Resumen>

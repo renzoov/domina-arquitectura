@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "En un sistema que reintenta (clientes, balanceadores, colas), la misma operación puede llegar dos veces. Una clave de idempotencia que envía el cliente permite al servidor reconocer el reintento y devolver el mismo resultado sin repetir el efecto."
+preguntas:
+  - pregunta: "¿Por qué una operación puede llegar dos veces?"
+    opciones:
+      - texto: "Porque cliente, balanceador o cola reintentan cuando no reciben respuesta."
+        bien: true
+      - texto: "Nunca llega dos veces."
+      - texto: "Por un virus."
+    explica: "Reintentos en todas las capas."
+  - pregunta: "¿Quién genera la clave de idempotencia?"
+    opciones:
+      - texto: "El cliente, una por intento lógico."
+        bien: true
+      - texto: "El servidor al azar."
+      - texto: "La base."
+    explica: "Igual en cada reintento."
+  - pregunta: "¿Qué devuelve el servidor ante un reintento?"
+    opciones:
+      - texto: "La misma respuesta que la primera vez."
+        bien: true
+      - texto: "Un error."
+      - texto: "Un pedido nuevo."
+    explica: "Sin repetir el efecto."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La conexión del cliente se corta justo después de enviar «confirmar pedido». La app reintenta. El cliente termina con dos pedidos y dos cobros.
+
+## La idea
+
+Una **clave** por intento lógico. Sigue el reintento:
+
+<Recorrido
+  titulo="Confirmar dos veces, un solo pedido"
+  cajas={[
+    { id: 'c', nombre: 'App', color: 'azul', sub: 'clave k-71' },
+    { id: 's', nombre: 'API', color: 'lima', sub: 'recuerda' },
+    { id: 't', nombre: 'Tabla', color: 'gris', sub: 'claves' },
+  ]}
+  pasos={[
+    { en: 'c', marca: 'k-71', texto: 'La app genera <code>Idempotency-Key: k-71</code> y envía.' },
+    { en: 't', marca: 'guarda', texto: 'La API crea el pedido y guarda k-71 con la respuesta, en la misma transacción.' },
+    { en: 'c', marca: 'reintenta', texto: 'La respuesta se perdió; la app reenvía con la misma clave.' },
+    { en: 's', marca: 'misma', texto: 'La API encuentra k-71 y devuelve la respuesta guardada. Un solo pedido.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Middleware de idempotencia"
+app.post('/pedidos', async (c) => {
+  const clave = c.req.header('Idempotency-Key');
+  if (!clave) return c.json({ error: 'falta Idempotency-Key' }, 400);
+  const previa = await db.query.idempotencia.findFirst({ where: eq(idempotencia.clave, clave) });
+  if (previa) return c.json(previa.respuesta, previa.estado);
+  return db.transaction(async (tx) => {
+    const pedido = await crearPedido(tx, await c.req.json());
+    await tx.insert(idempotencia).values({ clave, estado: 201, respuesta: pedido });
+    return c.json(pedido, 201);
+  });
+});
+```
+
+<Ojo>
+  - **Las pasarelas de pago** suelen aceptar su propia clave de idempotencia: pásala también.
+  - **Una clave por intento lógico,** no por petición HTTP.
+</Ojo>
+
+<Resumen>
+  - Todo sistema **reintenta**.
+  - Clave de idempotencia **del cliente**.
+  - Ante un reintento, **la misma respuesta**.
+  - Guardar clave y efecto **juntos**.
+</Resumen>

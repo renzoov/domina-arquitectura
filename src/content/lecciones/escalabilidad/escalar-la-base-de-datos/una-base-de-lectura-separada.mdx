@@ -1,0 +1,58 @@
+---
+minutos: 4
+resumen: "Con CQRS (tema 8), las pantallas más leídas se sirven desde vistas de lectura que pueden vivir en otra base, mantenidas por proyecciones. La base de escritura queda libre para los pedidos y cada lado escala por separado."
+preguntas:
+  - pregunta: "¿Qué aporta CQRS a la escalabilidad?"
+    opciones:
+      - texto: "Separar lecturas y escrituras para escalarlas por separado."
+        bien: true
+      - texto: "Nada."
+      - texto: "Más escrituras."
+    explica: "Dos lados."
+  - pregunta: "¿Cómo se mantiene la base de lectura?"
+    opciones:
+      - texto: "Con proyecciones que consumen eventos."
+        bien: true
+      - texto: "A mano."
+      - texto: "Con triggers en el navegador."
+    explica: "Tema 8."
+  - pregunta: "¿Se diferencia de una réplica?"
+    opciones:
+      - texto: "Sí: la réplica es una copia igual; la vista de lectura tiene la forma de la pantalla."
+        bien: true
+      - texto: "No."
+      - texto: "Es lo mismo."
+    explica: "Copia frente a modelo propio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import LadosCqrs from '../../../../components/diagramas/LadosCqrs.astro';
+
+## El problema
+
+Las réplicas ayudan, pero la pantalla de cocina necesita juntar cinco tablas en cada consulta, y la réplica tiene las mismas tablas.
+
+## La idea
+
+En CQRS viste otra opción: un modelo de lectura con la forma exacta de la pantalla.
+
+<LadosCqrs vista="dos" titulo="Una base de lectura con su propia forma" />
+
+## En el código
+
+```ts title="La pantalla de cocina lee de su vista"
+app.get('/cocina/pantalla', async (c) =>
+  c.json(await lectura.select().from(pantallaCocina).where(eq(pantallaCocina.restauranteId, c.get('restauranteId')))));
+```
+
+<Ojo>
+  - **Réplica y vista de lectura se combinan:** la vista puede vivir en una réplica o en otra base.
+  - **Repasa el tema 8** para proyecciones y consistencia eventual.
+</Ojo>
+
+<Resumen>
+  - CQRS separa **lectura** y **escritura**.
+  - Vistas con la **forma de la pantalla**.
+  - Se mantienen con **proyecciones**.
+  - Cada lado escala **por separado**.
+</Resumen>

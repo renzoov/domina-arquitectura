@@ -1,0 +1,70 @@
+---
+minutos: 4
+resumen: "Con aplicación sin estado, caché, réplicas, colas y protección, un monolito modular aguanta muchísimo. Cuando ya no alcanza, el límite suele ser organizativo (equipos que se pisan al desplegar) más que técnico. Ese es el terreno del tema 12, Microservicios."
+preguntas:
+  - pregunta: "¿Cuándo suele dejar de alcanzar un monolito modular bien escalado?"
+    opciones:
+      - texto: "Cuando los equipos se estorban al desplegar, más que por carga."
+        bien: true
+      - texto: "A los 100 pedidos."
+      - texto: "Nunca."
+    explica: "Límite organizativo."
+  - pregunta: "¿Qué tema sigue?"
+    opciones:
+      - texto: "Microservicios."
+        bien: true
+      - texto: "Frontend."
+      - texto: "Ninguno."
+    explica: "Tema 12."
+  - pregunta: "¿Qué ya preparó este curso para ese paso?"
+    opciones:
+      - texto: "Módulos con fronteras, eventos, outbox y operación con métricas."
+        bien: true
+      - texto: "Nada."
+      - texto: "Solo el CSS."
+    explica: "El camino está hecho."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+El sistema aguanta el almuerzo con margen. Pero ahora hay seis equipos, y cada despliegue del monolito necesita coordinar a todos.
+
+## La idea
+
+Repasa el sistema completo con la carga del almuerzo:
+
+<EscalarSistema soloHorizontal={true} carga={8} instancias={4} titulo="Lo que construiste en este tema" />
+
+### Lo que tienes
+
+- **Copias sin estado** detrás de un balanceador.
+- **Caché**, **réplicas** y **vistas de lectura**.
+- **Colas**, límites, tiempos de espera y degradación.
+- **Métricas**, alertas y pruebas de carga.
+
+### El siguiente tema
+
+Si el límite ya no es la carga sino **los equipos**, el tema 12, **Microservicios**, trata cuándo separar, cómo hacerlo poco a poco y qué cuesta.
+
+## En el código
+
+```md title="Señales de que el problema dejó de ser técnico"
+- Los despliegues esperan a que otros equipos terminen.
+- Un cambio en un módulo exige probar todo el sistema.
+- Una parte necesita un ritmo de cambio o una tecnología distinta.
+```
+
+<Ojo>
+  - **Separar no hace desaparecer la base:** cada servicio tendrá la suya, con nuevos problemas.
+  - **Las fronteras de los módulos** son la mejor preparación.
+</Ojo>
+
+<Resumen>
+  - Un monolito escalado aguanta **mucho**.
+  - El límite suele ser **organizativo**.
+  - Los módulos son la **preparación**.
+  - Sigue **Microservicios**.
+</Resumen>

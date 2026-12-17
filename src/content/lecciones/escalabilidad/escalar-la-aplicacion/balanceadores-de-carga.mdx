@@ -1,0 +1,72 @@
+---
+minutos: 5
+resumen: "Un balanceador recibe todas las peticiones y las reparte entre las instancias: por turnos (round robin), a la que tenga menos conexiones o según un hash. Trabaja en la capa de transporte (L4) o en HTTP (L7), donde puede enrutar por ruta o encabezado."
+preguntas:
+  - pregunta: "¿Qué hace round robin?"
+    opciones:
+      - texto: "Reparte las peticiones por turnos entre las instancias."
+        bien: true
+      - texto: "Envía todo a la más rápida."
+      - texto: "Elige al azar sin control."
+    explica: "Uno a cada uno."
+  - pregunta: "¿Cuándo conviene «menos conexiones»?"
+    opciones:
+      - texto: "Cuando las peticiones duran tiempos muy distintos."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Siempre."
+    explica: "Evita amontonar en una."
+  - pregunta: "¿Qué puede hacer un balanceador L7 que uno L4 no?"
+    opciones:
+      - texto: "Enrutar por ruta HTTP o encabezados."
+        bien: true
+      - texto: "Nada."
+      - texto: "Cifrar la base."
+    explica: "Entiende HTTP."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+Tienes tres copias de la aplicación. ¿Cómo llegan los clientes a ellas sin saber que existen tres?
+
+## La idea
+
+Toca el **balanceador**:
+
+<EscalarSistema soloHorizontal={true} carga={4} instancias={3} resaltar="balanceador" titulo="El balanceador reparte" />
+
+### Algoritmos comunes
+
+- **Round robin:** por turnos.
+- **Menos conexiones:** a la menos ocupada.
+- **Hash:** el mismo cliente, a la misma instancia (útil para cachés locales).
+
+## En el código
+
+```nginx title="infra/nginx.conf"
+upstream app {
+  least_conn;
+  server app1:3000 max_fails=3 fail_timeout=10s;
+  server app2:3000 max_fails=3 fail_timeout=10s;
+  server app3:3000 max_fails=3 fail_timeout=10s;
+}
+server {
+  listen 80;
+  location / { proxy_pass http://app; proxy_set_header X-Request-Id $request_id; }
+}
+```
+
+<Ojo>
+  - **El balanceador también puede ser un punto único de falla:** los de la nube son redundantes por diseño.
+  - **Pasa un id de petición** para seguirla en los registros.
+</Ojo>
+
+<Resumen>
+  - Reparte entre **instancias**.
+  - **Round robin**, **menos conexiones**, **hash**.
+  - **L4** (transporte) o **L7** (HTTP).
+  - Que no sea un **punto único** de falla.
+</Resumen>

@@ -1,0 +1,74 @@
+---
+minutos: 6
+resumen: "Tres problemas clásicos: la avalancha (una entrada popular expira y cientos de peticiones van a la base a la vez), los datos viejos (se muestran cambios tarde) y la caché fría (tras un reinicio, todo falla y la base recibe el golpe)."
+preguntas:
+  - pregunta: "¿Qué es una avalancha de peticiones?"
+    opciones:
+      - texto: "Muchas peticiones recalculan la misma entrada a la vez cuando expira."
+        bien: true
+      - texto: "Un ataque."
+      - texto: "Un error del navegador."
+    explica: "Thundering herd."
+  - pregunta: "¿Cómo se evita?"
+    opciones:
+      - texto: "Dejando que solo una petición recalcule (un candado) o renovando antes de expirar."
+        bien: true
+      - texto: "Con más servidores."
+      - texto: "No se puede."
+    explica: "Coalescencia."
+  - pregunta: "¿Qué es una caché fría?"
+    opciones:
+      - texto: "Una caché vacía, por ejemplo tras un reinicio, que no da aciertos."
+        bien: true
+      - texto: "Una caché lenta."
+      - texto: "Una caché en otro país."
+    explica: "Calentar antes del pico."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+A las 12:30 en punto expira el menú del restaurante más popular. 300 peticiones en el mismo segundo fallan en la caché y lanzan la misma consulta pesada. La base se ahoga.
+
+## La idea
+
+Tres problemas. Toca cada uno:
+
+<Pizarra
+  titulo="Problemas de caché"
+  alto={290}
+  pista="Toca cada problema."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Avalancha', lineas: ['expira una clave', 'popular', '300 recálculos'], color: 'mal', info: 'Solución: un candado para que recalcule una sola; o renovar antes de que expire.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Datos viejos', lineas: ['el plato agotado', 'sigue visible'], color: 'amarillo', info: 'Solución: invalidar por evento y TTL razonable.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Caché fría', lineas: ['reinicio', 'a las 12:00'], color: 'azul', info: 'Solución: calentar las claves populares antes del pico; no reiniciar en plena hora punta.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Una sola petición recalcula"
+async function menuSinAvalancha(id: string) {
+  const g = await redis.get(`menu:${id}`);
+  if (g) return JSON.parse(g);
+  const candado = await redis.set(`menu:${id}:recalc`, '1', { NX: true, EX: 10 });
+  if (!candado) { await esperar(50); return menuSinAvalancha(id); }      // otra ya recalcula
+  const menu = await consultarMenu(id);
+  await redis.set(`menu:${id}`, JSON.stringify(menu), { EX: 300 + Math.floor(Math.random() * 60) });   // TTL con variación
+  return menu;
+}
+```
+
+<Ojo>
+  - **Agrega variación al TTL:** si todas las claves expiran a la vez, tendrás una avalancha programada.
+  - **Calienta la caché** con un script antes del mediodía tras un despliegue.
+</Ojo>
+
+<Resumen>
+  - **Avalancha:** una sola recalcula.
+  - **Datos viejos:** evento + TTL.
+  - **Caché fría:** calentar antes del pico.
+  - TTL con **variación**.
+</Resumen>

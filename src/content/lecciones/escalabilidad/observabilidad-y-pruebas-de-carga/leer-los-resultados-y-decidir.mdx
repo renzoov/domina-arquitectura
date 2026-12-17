@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Los resultados se leen junto a las métricas del sistema: en qué carga empezó a subir el p95 y qué componente se saturó primero. Se ataca ese cuello, se repite la prueba y se documenta la capacidad: «aguanta 450 pedidos por minuto con p95 de 600 ms»."
+preguntas:
+  - pregunta: "¿Qué se busca en los resultados?"
+    opciones:
+      - texto: "La carga en la que empieza la degradación y el componente que se satura primero."
+        bien: true
+      - texto: "El promedio."
+      - texto: "Nada."
+    explica: "El codo de la curva."
+  - pregunta: "¿Qué se hace después de corregir?"
+    opciones:
+      - texto: "Repetir la prueba."
+        bien: true
+      - texto: "Nada."
+      - texto: "Borrar los datos."
+    explica: "Medir, corregir, medir."
+  - pregunta: "¿Qué se documenta al final?"
+    opciones:
+      - texto: "La capacidad medida y con qué configuración."
+        bien: true
+      - texto: "Solo el código."
+      - texto: "Nada."
+    explica: "Un número con contexto."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La prueba terminó: «p95: 1,9 s; errores: 4 %». ¿Y ahora qué?
+
+## La idea
+
+Del resultado a la decisión:
+
+<Recorrido
+  titulo="Leer una prueba de carga"
+  cajas={[
+    { id: 'k', nombre: 'k6', color: 'amarillo', sub: 'p95 por minuto' },
+    { id: 'm', nombre: 'Métricas', color: 'lima', sub: 'saturación' },
+    { id: 'd', nombre: 'Decisión', color: 'azul', sub: 'qué cambiar' },
+  ]}
+  pasos={[
+    { en: 'k', marca: '320 VU', texto: 'El p95 empezó a subir con 320 usuarios virtuales.' },
+    { en: 'm', marca: 'pool', texto: 'En ese momento, el pool de conexiones estaba al 100 % y la CPU de la base al 55 %.' },
+    { en: 'd', marca: 'PgBouncer', texto: 'Se agrega PgBouncer y se ajusta el pool.' },
+    { en: 'k', texto: 'Segunda prueba: aguanta 450 pedidos por minuto con p95 de 600 ms. Se documenta.' },
+  ]}
+/>
+
+## En el código
+
+```md title="docs/capacidad.md"
+Fecha: 2026-12-10 · versión 1.42 · 3 instancias (2 vCPU) · PostgreSQL 4 vCPU · PgBouncer 40
+Capacidad: 450 pedidos/min con p95 < 600 ms y errores < 0,5 %
+Cuello siguiente: CPU de la base (78 % a 450/min)
+Pico esperado en diciembre: 380 pedidos/min → margen 18 %
+```
+
+<Ojo>
+  - **Un margen razonable** sobre el pico esperado: no al límite.
+  - **Repite la prueba** con cada cambio grande.
+</Ojo>
+
+<Resumen>
+  - ¿En qué carga **se degrada**?
+  - ¿Qué se **satura** primero?
+  - Corregir y **repetir**.
+  - Documentar la **capacidad**.
+</Resumen>

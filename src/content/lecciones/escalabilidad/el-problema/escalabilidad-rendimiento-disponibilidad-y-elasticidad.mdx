@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "Rendimiento es qué tan rápido responde con poca carga. Escalabilidad es cómo se comporta cuando la carga crece. Disponibilidad es qué fracción del tiempo funciona. Elasticidad es agregar y quitar recursos según la demanda. Son cuatro preguntas distintas."
+preguntas:
+  - pregunta: "Un sistema responde en 50 ms con un usuario y en 9 s con mil. ¿Qué le falta?"
+    opciones:
+      - texto: "Escalabilidad."
+        bien: true
+      - texto: "Rendimiento."
+      - texto: "Nada."
+    explica: "Rápido solo, lento con carga."
+  - pregunta: "¿Qué es la elasticidad?"
+    opciones:
+      - texto: "Agregar y quitar recursos automáticamente según la demanda."
+        bien: true
+      - texto: "Que el código sea flexible."
+      - texto: "Que nunca se caiga."
+    explica: "Crecer y encoger."
+  - pregunta: "¿Disponibilidad es lo mismo que escalabilidad?"
+    opciones:
+      - texto: "No: un sistema puede escalar bien y caerse por un único punto de falla."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo en la nube."
+    explica: "Preguntas distintas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«El sistema es lento». ¿Lento siempre, o solo al mediodía? ¿Lento, o caído? ¿Caro porque tiene servidores encendidos de noche? Cada pregunta tiene una solución distinta.
+
+## La idea
+
+Cuatro conceptos. Toca cada uno:
+
+<Pizarra
+  titulo="Cuatro preguntas distintas"
+  alto={300}
+  pista="Toca cada concepto."
+  cajas={[
+    { id: 'r', x: 20, y: 30, w: 370, h: 110, nombre: 'Rendimiento', sub: '¿qué tan rápido, con poca carga?', color: 'azul', info: 'Una consulta de 800 ms con un solo usuario es un problema de rendimiento.' },
+    { id: 'e', x: 410, y: 30, w: 370, h: 110, nombre: 'Escalabilidad', sub: '¿qué pasa cuando la carga crece?', color: 'lima', info: 'Si al duplicar la carga basta con duplicar recursos, escala bien.' },
+    { id: 'd', x: 20, y: 160, w: 370, h: 110, nombre: 'Disponibilidad', sub: '¿qué fracción del tiempo funciona?', color: 'amarillo', info: 'Un 99,9 % permite unas 8,8 horas de caída al año.' },
+    { id: 'l', x: 410, y: 160, w: 370, h: 110, nombre: 'Elasticidad', sub: '¿crece y encoge solo?', color: 'rosa', info: 'Cuatro instancias al mediodía, una de madrugada.' },
+  ]}
+/>
+
+## En el código
+
+```md title="Traducir la queja a una pregunta"
+«Es lento»              → ¿con cuánta carga? (rendimiento o escalabilidad)
+«Se cayó»               → ¿qué falló? (disponibilidad)
+«Cuesta mucho de noche» → ¿se ajusta a la demanda? (elasticidad)
+```
+
+<Ojo>
+  - **Arregla el rendimiento primero:** escalar algo lento multiplica el costo.
+  - **La elasticidad** exige que la aplicación sea sin estado (siguiente sección).
+</Ojo>
+
+<Resumen>
+  - **Rendimiento:** rápido con poca carga.
+  - **Escalabilidad:** se comporta bien con más carga.
+  - **Disponibilidad:** funciona cuando se la necesita.
+  - **Elasticidad:** crece y encoge según la demanda.
+</Resumen>

@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "Una cola entre quien recibe el trabajo y quien lo hace absorbe los picos: las peticiones se aceptan rápido y los trabajadores las procesan a su ritmo. El cliente recibe «recibido» en vez de esperar. Sirve para lo que puede hacerse unos segundos después."
+preguntas:
+  - pregunta: "¿Qué hace una cola ante un pico?"
+    opciones:
+      - texto: "Acumula el trabajo para procesarlo al ritmo que se pueda."
+        bien: true
+      - texto: "Lo descarta."
+      - texto: "Lo acelera."
+    explica: "Amortigua."
+  - pregunta: "¿Qué recibe el cliente?"
+    opciones:
+      - texto: "Una confirmación de que se recibió, y el resultado después."
+        bien: true
+      - texto: "Nada."
+      - texto: "Un error."
+    explica: "202 Accepted."
+  - pregunta: "¿Qué hay que vigilar?"
+    opciones:
+      - texto: "El largo de la cola: si siempre crece, faltan trabajadores."
+        bien: true
+      - texto: "Nada."
+      - texto: "El color."
+    explica: "Backlog."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Al mediodía llegan 400 pedidos por minuto, pero generar las facturas electrónicas aguanta 150 por minuto. Las peticiones esperan la factura y empiezan a fallar.
+
+## La idea
+
+Una cola **separa** recibir de procesar:
+
+<Recorrido
+  titulo="Facturas en cola"
+  cajas={[
+    { id: 'a', nombre: 'API', color: 'azul', sub: '400/min' },
+    { id: 'q', nombre: 'Cola', color: 'naranja', sub: 'facturas' },
+    { id: 'w', nombre: 'Trabajadores', color: 'lima', sub: '150/min' },
+  ]}
+  pasos={[
+    { en: 'a', marca: '202', texto: 'El pedido se confirma y la factura se encola. El cliente no espera.' },
+    { en: 'q', marca: '+250/min', texto: 'De 12:00 a 14:00 la cola crece.' },
+    { en: 'w', marca: '150/min', texto: 'Los trabajadores procesan a su ritmo, sin saturarse.' },
+    { en: 'q', texto: 'A las 15:30 la cola está vacía. Ninguna factura se perdió.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Encolar en vez de hacer"
+await trabajos.send('generar-factura', { pedidoId }, { retryLimit: 5, retryBackoff: true });   // pg-boss
+return c.json({ pedidoId, factura: 'en preparación' }, 202);
+```
+
+<Ojo>
+  - **Vigila el largo de la cola** y la edad del mensaje más viejo.
+  - **No sirve** para lo que el cliente necesita al instante.
+</Ojo>
+
+<Resumen>
+  - La cola **absorbe** picos.
+  - Recibir rápido, **procesar a ritmo**.
+  - El cliente recibe **«recibido»**.
+  - Vigila el **largo** de la cola.
+</Resumen>

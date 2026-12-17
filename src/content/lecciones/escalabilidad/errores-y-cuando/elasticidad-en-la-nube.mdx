@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "El autoescalado agrega instancias cuando sube la carga y las quita cuando baja: pagas lo que usas. Tarda minutos en reaccionar, necesita límites máximos para no disparar la factura y no ayuda si el cuello es la base. Para un pico predecible, programar el escalado funciona mejor."
+preguntas:
+  - pregunta: "¿Qué hace el autoescalado?"
+    opciones:
+      - texto: "Agrega y quita instancias según una métrica."
+        bien: true
+      - texto: "Optimiza consultas."
+      - texto: "Hace respaldos."
+    explica: "Elasticidad."
+  - pregunta: "¿Por qué poner un máximo?"
+    opciones:
+      - texto: "Para que un error o un ataque no dispare la factura."
+        bien: true
+      - texto: "Por estética."
+      - texto: "No hace falta."
+    explica: "Límite de costo."
+  - pregunta: "¿Qué conviene para el pico predecible del almuerzo?"
+    opciones:
+      - texto: "Escalar de forma programada antes de las 12:00."
+        bien: true
+      - texto: "Esperar a que reaccione."
+      - texto: "Nada."
+    explica: "Adelantarse."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
+
+## El problema
+
+El autoescalado tarda 4 minutos en levantar instancias. El pico del almuerzo sube en 3. Los primeros minutos de cada día son los peores.
+
+## La idea
+
+Mueve la carga y las instancias como lo haría un autoescalado:
+
+<EscalarSistema soloHorizontal={true} carga={7} instancias={2} titulo="Agregar instancias cuando sube la carga" />
+
+### Tres cuidados
+
+- **Reacciona tarde:** minutos, no segundos.
+- **Máximo:** un bucle o un ataque no debe multiplicar la factura.
+- **La base no escala sola:** más instancias pueden agotar sus conexiones.
+
+## En el código
+
+```yaml title="Escalado: por métrica y programado (esquema genérico)"
+autoescalado:
+  minimo: 2
+  maximo: 8
+  objetivo: { cpu: 60 }
+programado:
+  - { cron: "45 11 * * *", minimo: 4 }     # antes del almuerzo
+  - { cron: "30 14 * * *", minimo: 2 }
+```
+
+<Ojo>
+  - **Alerta de presupuesto** en la cuenta de la nube.
+  - **Escalar hacia abajo** con calma: evita subir y bajar cada minuto.
+</Ojo>
+
+<Resumen>
+  - **Autoescalado:** pagar lo que se usa.
+  - Reacciona en **minutos**.
+  - Siempre un **máximo**.
+  - Para picos predecibles, **programado**.
+</Resumen>

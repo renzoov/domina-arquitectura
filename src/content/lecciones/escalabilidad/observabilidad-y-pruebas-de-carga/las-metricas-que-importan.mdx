@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Las cuatro señales doradas del libro de SRE de Google: latencia (cuánto tarda), tráfico (cuánta demanda), errores (cuántas fallan) y saturación (qué tan lleno está). Si solo puedes medir cuatro cosas, mide esas."
+autoria: google-senales
+preguntas:
+  - pregunta: "¿Cuáles son las cuatro señales doradas?"
+    opciones:
+      - texto: "Latencia, tráfico, errores y saturación."
+        bien: true
+      - texto: "CPU, RAM, disco y red."
+      - texto: "Logs, métricas, trazas y alertas."
+    explica: "Libro de SRE de Google."
+  - pregunta: "¿Qué mide la saturación?"
+    opciones:
+      - texto: "Qué tan lleno está un recurso: CPU, conexiones, cola."
+        bien: true
+      - texto: "Los errores."
+      - texto: "El tráfico."
+    explica: "Cerca del límite."
+  - pregunta: "¿Por qué separar la latencia de las peticiones con error?"
+    opciones:
+      - texto: "Porque un error rápido puede bajar la latencia media y esconder el problema."
+        bien: true
+      - texto: "No importa."
+      - texto: "Por estética."
+    explica: "Errores rápidos engañan."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El panel tiene 140 gráficos. Durante un incidente, nadie sabe cuál mirar.
+
+## La idea
+
+Cuatro señales. Toca cada una:
+
+<Pizarra
+  titulo="Las cuatro señales doradas"
+  alto={300}
+  pista="Toca cada señal."
+  cajas={[
+    { id: 'l', x: 20, y: 30, w: 370, h: 110, nombre: 'Latencia', sub: 'p95 de crear pedido', color: 'azul', info: 'Separa la de las peticiones exitosas y la de las fallidas.' },
+    { id: 't', x: 410, y: 30, w: 370, h: 110, nombre: 'Tráfico', sub: 'pedidos por minuto', color: 'lima', info: 'La demanda: para saber si el problema es de carga.' },
+    { id: 'e', x: 20, y: 160, w: 370, h: 110, nombre: 'Errores', sub: '% de 5xx y pagos fallidos', color: 'mal', info: 'Incluye errores «correctos» con contenido equivocado si puedes detectarlos.' },
+    { id: 's', x: 410, y: 160, w: 370, h: 110, nombre: 'Saturación', sub: 'CPU, pool, cola', color: 'amarillo', info: 'Lo que se llena antes de fallar.' },
+  ]}
+/>
+
+El capítulo *Monitoring Distributed Systems* del libro de SRE de Google las llama **las cuatro señales doradas**.
+
+## En el código
+
+```md title="El panel del mediodía (PromQL resumido)"
+Latencia   histogram_quantile(0.95, rate(http_latencia_segundos_bucket{ruta="/pedidos"}[5m]))
+Tráfico    sum(rate(pedidos_creados_total[1m])) * 60
+Errores    sum(rate(http_total{estado=~"5.."}[5m])) / sum(rate(http_total[5m]))
+Saturación pg_pool_en_uso / pg_pool_max   ·   largo de la cola de facturas
+```
+
+<Ojo>
+  - **Un panel por servicio** con estas cuatro, arriba de todo.
+  - **El resto de gráficos** sirve para investigar, no para vigilar.
+</Ojo>
+
+<Resumen>
+  - **Latencia**, **tráfico**, **errores**, **saturación**.
+  - Del libro de **SRE de Google**.
+  - Arriba en cada **panel**.
+  - Lo demás, para **investigar**.
+</Resumen>
