@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La frontera del hexágono se escribe como reglas de dependency-cruiser: la aplicación no importa adaptadores ni librerías técnicas, y los adaptadores no se importan entre sí. Corre en cada cambio."
 preguntas:
   - pregunta: "¿Qué regla protege el centro del hexágono?"
@@ -57,13 +57,34 @@ Escribes la frontera como **reglas automáticas**, igual que en N-capas y en Cle
   ]}
 />
 
-### Las cinco reglas
+### Las cinco reglas, y qué protege cada una
 
-1. **`aplicacion/` no importa `adaptadores/`** ni `arranque/`.
-2. **`aplicacion/` no importa librerías técnicas** (`express`, `hono`, `drizzle-orm`, `pg`, SDKs).
-3. **Un adaptador no importa a otro** (`conductores/` ↔ `conducidos/`, y entre carpetas del mismo lado).
-4. **Nadie importa `arranque/`.**
-5. **Sin ciclos.**
+**1. `aplicacion/` no importa `adaptadores/` ni `arranque/`.** Es la regla central del patrón: todo apunta hacia adentro. Si un caso de uso importa `RepositorioDePedidosPostgres` en lugar del puerto `RepositorioDePedidos`, ya no puedes probarlo con el repositorio en memoria ni cambiar la base sin tocarlo. La flecha que entra al hexágono es la única dirección permitida.
+
+**2. `aplicacion/` no importa librerías técnicas** (`express`, `hono`, `drizzle-orm`, `pg`, SDKs de pagos o de correo). La primera regla no basta: un caso de uso puede no importar ningún adaptador y aun así depender de Hono porque usa su tipo `Context`. La regla 2 cierra esa puerta trasera. Es la que habría detectado el `import` del ejemplo del problema.
+
+**3. Un adaptador no importa a otro.** Si las rutas HTTP importan el repositorio de PostgreSQL «para una consulta rápida», saltan por encima del hexágono: esa consulta no pasa por ninguna regla, y cambiar la base obliga a tocar la web. Cada adaptador habla solo con su puerto. Por eso se pueden cambiar de uno en uno, como hiciste al pasar de Express a Hono.
+
+**4. Nadie importa `arranque/`.** El arranque es el único que conoce todas las piezas, porque las conecta. Si un adaptador lo importa (por ejemplo, para leer la configuración), aparece una dependencia circular escondida y el armado deja de estar en un solo lugar.
+
+**5. Sin ciclos.** Un ciclo entre dos archivos los convierte en uno solo: no se entienden, no se prueban ni se mueven por separado. Dentro del hexágono suele aparecer entre casos de uso que se llaman entre sí; la solución es extraer lo común a la entidad o a un servicio de dominio.
+
+### Cuando una regla falla
+
+dependency-cruiser no solo dice «error»: dice **qué regla**, **qué archivo** y **qué importación**. Por ejemplo:
+
+```text title="Salida de npm run arquitectura"
+  error aplicacion-sin-librerias-tecnicas: src/aplicacion/casos-de-uso/cancelar-pedido.ts → hono
+
+✘ 1 dependency violations (1 errors, 0 warnings). 42 modules, 97 dependencies cruised.
+```
+
+Ante un fallo hay dos caminos, y conviene decidir a propósito:
+
+- **Corregir el código** (lo normal): el caso de uso no necesitaba el tipo de Hono; recibe un objeto propio de la aplicación y el adaptador hace la traducción.
+- **Cambiar la regla** (excepcional): si de verdad la aplicación necesita una librería pura, como una de fechas, la agregas como excepción **con nombre** y lo dejas escrito en un ADR. Así la excepción es una decisión y no un descuido.
+
+Lo que nunca conviene es desactivar la regla «hasta que tengamos tiempo»: la frontera se erosiona justo así, de a una importación.
 
 ## En el código
 
