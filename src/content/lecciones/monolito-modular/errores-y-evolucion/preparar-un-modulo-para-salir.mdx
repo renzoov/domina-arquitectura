@@ -1,0 +1,83 @@
+---
+minutos: 6
+resumen: "Si un módulo respeta las reglas, extraerlo es casi mecánico: su API se vuelve HTTP, su bus en memoria se vuelve un broker, su esquema se vuelve una base y la composición pasa a usar un cliente. Lo verás paso a paso con Notificaciones."
+preguntas:
+  - pregunta: "¿Qué reemplaza al bus en memoria al extraer el módulo?"
+    opciones:
+      - texto: "Un broker de mensajes con los mismos eventos de integración."
+        bien: true
+      - texto: "Llamadas HTTP."
+      - texto: "La base compartida."
+    explica: "Los contratos no cambian."
+  - pregunta: "¿Por qué ayudan los tipos primitivos en la API pública?"
+    opciones:
+      - texto: "Porque se serializan a JSON sin traducciones."
+        bien: true
+      - texto: "Porque son más rápidos."
+      - texto: "No ayudan."
+    explica: "Es una preparación que conviene hacer desde el principio."
+  - pregunta: "¿Qué cambia en el resto del monolito?"
+    opciones:
+      - texto: "Casi nada: la composición usa un cliente o publica al broker en vez de al bus."
+        bien: true
+      - texto: "Todo."
+      - texto: "El dominio de Pedidos."
+    explica: "Si las fronteras eran reales."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Decidiste extraer Notificaciones. Si las fronteras se respetaron, debería ser fácil. ¿Qué pasos concretos hay?
+
+## La idea
+
+Cuatro pasos, cada uno reversible:
+
+<Recorrido
+  titulo="Extraer Notificaciones"
+  cajas={[
+    { id: 'b', nombre: 'Broker', color: 'amarillo', sub: 'eventos' },
+    { id: 'd', nombre: 'Datos', color: 'gris', sub: 'su base' },
+    { id: 's', nombre: 'Servicio', color: 'azul', sub: 'proceso propio' },
+    { id: 'm', nombre: 'Monolito', color: 'naranja', sub: 'sin el módulo' },
+  ]}
+  pasos={[
+    { en: 'b', marca: '1', texto: 'Publica los eventos de integración también a un broker, además del bus en memoria.' },
+    { en: 'd', marca: '2', texto: 'Copia el esquema <code>notificaciones</code> a su propia base; las migraciones ya estaban separadas.' },
+    { en: 's', marca: '3', texto: 'Arranca el módulo en su propio proceso, suscrito al broker, en paralelo con el viejo apagado.' },
+    { en: 'm', marca: '4', texto: 'Quita el módulo del monolito. El resto no cambió.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="api/src/compartido/bus.ts: un bus que también reenvía"
+export class BusConReenvio<E extends EventoDeIntegracion> extends Bus<E> {
+  constructor(private broker: Broker, private reenviar: Set<E['tipo']>) { super(); }
+  override async publicar(e: E) {
+    await super.publicar(e);                                        // en memoria, como siempre
+    if (this.reenviar.has(e.tipo)) await this.broker.enviar(e.tipo, JSON.stringify(e));
+  }
+}
+```
+
+```ts title="servicio-notificaciones/src/principal.ts"
+const broker = await conectarBroker(cfg.BROKER_URL);
+const bus = new BusDesdeBroker(broker);                 // misma interfaz al/publicar
+suscribirNotificaciones(bus, { db: drizzle(cfg.DATABASE_URL), correo });   // el mismo código del módulo
+```
+
+<Ojo>
+  - **Ahora sí hay red:** reintentos, duplicados y orden de los mensajes. Lo verás en las rutas de eventos y microservicios.
+  - **Mantén el camino de vuelta:** durante un tiempo, poder reactivar el módulo dentro del monolito es un seguro barato.
+</Ojo>
+
+<Resumen>
+  - Si las reglas se respetaron, extraer es **casi mecánico**.
+  - **Bus → broker**, **esquema → base**, **API → HTTP**.
+  - El **código del módulo** casi no cambia.
+  - Llega la **red**, con sus problemas.
+</Resumen>

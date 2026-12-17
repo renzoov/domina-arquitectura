@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "El módulo de Menú gestiona restaurantes, platos, precios y horarios. Es de soporte: por dentro es casi un CRUD con alguna regla de horario. Su API pública ofrece a Pedidos lo justo: platos con su precio y una vista del restaurante."
+preguntas:
+  - pregunta: "¿Qué tipo de subdominio es Menú?"
+    opciones:
+      - texto: "De soporte."
+        bien: true
+      - texto: "Núcleo."
+      - texto: "Genérico."
+    explica: "Necesario, pero no diferencia al negocio."
+  - pregunta: "¿Qué ofrece su API a Pedidos?"
+    opciones:
+      - texto: "Platos con su precio y disponibilidad, y una vista del restaurante con horario y mínimo."
+        bien: true
+      - texto: "Sus tablas."
+      - texto: "Sus entidades internas."
+    explica: "Lo justo para realizar un pedido."
+  - pregunta: "¿Menú depende de otro módulo?"
+    opciones:
+      - texto: "No: es el más estable y no depende de nadie."
+        bien: true
+      - texto: "De Pedidos."
+      - texto: "De Pagos."
+    explica: "Las dependencias apuntan hacia él."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Menú es el módulo del que más dependen los demás. Si su API cambia seguido, todos sufren. ¿Qué expone y qué esconde?
+
+## La idea
+
+Menú es **estable** y **de soporte**. Su API pública es pequeña y sus datos, privados:
+
+<Pizarra
+  titulo="El módulo de Menú"
+  alto={300}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'm', x: 20, y: 20, w: 520, h: 260, forma: 'grupo', nombre: 'modulos/menu', color: 'azul' },
+    { id: 'api', x: 40, y: 60, w: 480, h: 50, nombre: 'index.ts: platos() · restaurante() · rutas()', color: 'amarillo', info: 'Lo único visible para otros módulos.' },
+    { id: 'r', x: 40, y: 130, w: 230, h: 60, nombre: 'rutas del panel', sub: 'CRUD', color: 'azul', info: 'El panel del restaurante edita platos y horarios.' },
+    { id: 'h', x: 290, y: 130, w: 230, h: 60, nombre: 'Horario', sub: 'value object', color: 'azul', info: 'La única regla con lógica: franjas que cruzan la medianoche.' },
+    { id: 'db', x: 180, y: 205, w: 200, h: 65, forma: 'cilindro', nombre: 'esquema menu', color: 'azul', info: 'restaurantes, platos, horarios.' },
+    { id: 'p', x: 600, y: 60, w: 180, h: 60, nombre: 'Pedidos', color: 'naranja', info: 'El cliente principal de la API de Menú.' },
+  ]}
+  flechas={[{ de: 'p', a: 'api' }]}
+/>
+
+## En el código
+
+```ts title="modulos/menu/index.ts"
+export const crearMenu = (deps: { db: Db }) => ({
+  async platos(ids: string[]): Promise<PlatoParaPedido[]> {
+    const filas = await deps.db.select().from(platos).where(inArray(platos.id, ids));
+    return filas.map((f) => ({ platoId: f.id, restauranteId: f.restauranteId, nombre: f.nombre, precioCentavos: f.precioCentavos, disponible: f.disponible }));
+  },
+  async restaurante(id: string): Promise<RestauranteParaPedido> {
+    const r = await cargarRestauranteConHorario(deps.db, id);
+    return { id: r.id, minimoCentavos: r.minimoCentavos, abiertoA: (m) => r.horario.abiertoA(m) };
+  },
+  rutas: () => rutasDelPanel(deps),
+});
+```
+
+<Ojo>
+  - **El panel del restaurante** usa las rutas de Menú; los otros módulos, solo las funciones.
+  - **Si Pedidos pide algo nuevo,** se agrega a la API con cuidado: es un contrato.
+</Ojo>
+
+<Resumen>
+  - **Menú:** restaurantes, platos, horarios.
+  - **De soporte**, casi un CRUD.
+  - Una **API pequeña** para Pedidos.
+  - **No depende** de nadie.
+</Resumen>

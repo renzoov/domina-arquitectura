@@ -1,0 +1,84 @@
+---
+minutos: 6
+resumen: "Pagos se construye con un puerto Pasarela y dos adaptadores: uno real y uno simulado que confirma o rechaza según el monto. El simulado permite desarrollar y probar todo el sistema sin una pasarela de verdad."
+preguntas:
+  - pregunta: "¿Para qué sirve la pasarela simulada?"
+    opciones:
+      - texto: "Para desarrollar y probar el flujo completo sin una pasarela real."
+        bien: true
+      - texto: "Para producción."
+      - texto: "Para cobrar más."
+    explica: "Se elige por configuración."
+  - pregunta: "¿Cómo confirma el pago la pasarela simulada?"
+    opciones:
+      - texto: "Llamando al mismo webhook que usaría la real, tras una pequeña espera."
+        bien: true
+      - texto: "Escribiendo en la tabla de Pedidos."
+      - texto: "No confirma."
+    explica: "El resto del sistema no nota la diferencia."
+  - pregunta: "¿Dónde se elige qué adaptador usar?"
+    opciones:
+      - texto: "En la composición, según la configuración del entorno."
+        bien: true
+      - texto: "En el dominio."
+      - texto: "En el frontend."
+    explica: "Composición en un solo lugar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Para probar el recorrido completo de un pedido hace falta cobrar. Pero no quieres una cuenta de pasarela en cada máquina de desarrollo, ni tarjetas de prueba en las pruebas automáticas.
+
+## La idea
+
+Un **puerto** `Pasarela` con dos **adaptadores**. El simulado se comporta como la real: confirma por **webhook**, un poco después:
+
+<Recorrido
+  titulo="Un cobro con la pasarela simulada"
+  cajas={[
+    { id: 'p', nombre: 'Pedidos', color: 'naranja', sub: 'cobrar()' },
+    { id: 'g', nombre: 'Pagos', color: 'lima', sub: 'intento' },
+    { id: 's', nombre: 'Simulada', color: 'gris', sub: 'adaptador' },
+  ]}
+  pasos={[
+    { en: 'p', marca: 'cobra', texto: 'Pedidos llama a <code>pagos.cobrar()</code> con el monto.' },
+    { en: 'g', marca: 'intento', texto: 'Pagos registra un intento pendiente y llama a la pasarela.' },
+    { en: 's', marca: 'webhook', texto: 'La simulada espera 500 ms y llama al webhook: confirma, salvo montos terminados en 13 centavos.' },
+    { en: 'g', texto: 'Pagos confirma el intento y publica <code>PagoConfirmado</code>, igual que con la real.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/pagos/interno/adaptadores/pasarela-simulada.ts"
+export class PasarelaSimulada implements Pasarela {
+  constructor(private webhookUrl: string) {}
+  async iniciarCobro(c: { intentoId: string; montoCentavos: number }) {
+    setTimeout(() => fetch(this.webhookUrl, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ intentoId: c.intentoId, estado: c.montoCentavos % 100 === 13 ? 'rechazado' : 'aprobado' }),
+    }), 500);
+    return { referenciaExterna: `sim_${c.intentoId}` };
+  }
+}
+```
+
+```ts title="api/src/principal.ts"
+const pasarela = cfg.PASARELA === 'simulada' ? new PasarelaSimulada(`${cfg.URL}/pagos/webhook`) : new PasarelaReal(cfg.PASARELA_CLAVE);
+const pagos = crearPagos({ db, bus, pasarela });
+```
+
+<Ojo>
+  - **Una regla fácil para provocar rechazos** (13 centavos) permite probar el camino triste a mano.
+  - **Nunca dejes la simulada en producción:** valida la configuración al arrancar.
+</Ojo>
+
+<Resumen>
+  - Un **puerto** y dos **adaptadores**.
+  - La simulada confirma por **webhook**, como la real.
+  - Permite probar el **flujo completo**.
+  - Se elige en la **composición**.
+</Resumen>

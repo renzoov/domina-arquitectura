@@ -1,0 +1,74 @@
+---
+minutos: 6
+resumen: "La pantalla «mis pedidos» muestra el pedido, el restaurante y el estado de la entrega: datos de tres módulos. Sin joins entre esquemas, hay tres caminos: componer en la API, una vista de lectura alimentada por eventos, o componer en el frontend."
+preguntas:
+  - pregunta: "¿Qué es una vista de lectura alimentada por eventos?"
+    opciones:
+      - texto: "Una tabla propia de un módulo que se actualiza escuchando eventos de otros, lista para consultar."
+        bien: true
+      - texto: "Una vista SQL con joins entre esquemas."
+      - texto: "Un caché del navegador."
+    explica: "Es la idea de CQRS que verás en el próximo tema."
+  - pregunta: "¿Cuándo basta componer en la API?"
+    opciones:
+      - texto: "Cuando son pocas llamadas y pocos datos."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Siempre."
+    explica: "Lo más simple primero."
+  - pregunta: "¿Por qué no un join entre esquemas «solo para leer»?"
+    opciones:
+      - texto: "Porque igual acopla a la estructura interna de otros módulos."
+        bien: true
+      - texto: "Porque es lento."
+      - texto: "Sí se puede."
+    explica: "Leer también es depender."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Mis pedidos» necesita, por cada pedido: total y estado (Pedidos), nombre del restaurante (Menú) y estado de la entrega (Reparto). Un `join` entre los tres esquemas lo resolvería en una consulta, y ataría los tres módulos.
+
+## La idea
+
+Tres caminos sin `join` entre esquemas:
+
+<Pizarra
+  titulo="Tres formas de cruzar módulos al leer"
+  alto={290}
+  pista="Toca cada forma."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Componer en la API', lineas: ['Pedidos llama a Menú', 'y a Reparto', 'y junta'], color: 'amarillo', info: 'Lo más simple. Bien para pocos datos; varias llamadas por página.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Vista de lectura', lineas: ['tabla propia', 'alimentada por', 'eventos'], color: 'lima', info: 'Pedidos guarda nombre del restaurante y estado de entrega al escuchar eventos. Una consulta, sin llamadas.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Componer en el frontend', lineas: ['el navegador pide', 'a cada módulo'], color: 'azul', info: 'Útil cuando cada parte de la pantalla es independiente.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/pedidos/interno/lectura/mis-pedidos.ts (vista de lectura)"
+export const misPedidosVista = esquemaPedidos.table('mis_pedidos_vista', {
+  pedidoId: uuid('pedido_id').primaryKey(), clienteId: uuid('cliente_id').notNull(),
+  totalCentavos: integer('total_centavos').notNull(), estado: text('estado').notNull(),
+  restaurante: text('restaurante').notNull(),            // copiado de Menú al realizar
+  entrega: text('entrega'),                              // actualizado con eventos de Reparto
+});
+
+bus.al('EntregaAsignada', 'pedidos', (e) => db.update(misPedidosVista).set({ entrega: 'en camino' }).where(eq(misPedidosVista.pedidoId, e.pedidoId)));
+bus.al('EntregaCompletada', 'pedidos', (e) => db.update(misPedidosVista).set({ entrega: 'entregado' }).where(eq(misPedidosVista.pedidoId, e.pedidoId)));
+```
+
+<Ojo>
+  - **Empieza componiendo en la API;** pasa a una vista de lectura cuando la pantalla sea frecuente o lenta.
+  - **Las vistas de lectura** son la puerta de entrada a CQRS, el próximo tema.
+</Ojo>
+
+<Resumen>
+  - **Sin joins** entre esquemas, ni para leer.
+  - **Componer en la API** para empezar.
+  - **Vistas de lectura** alimentadas por eventos para pantallas frecuentes.
+  - **Componer en el frontend** cuando las partes son independientes.
+</Resumen>

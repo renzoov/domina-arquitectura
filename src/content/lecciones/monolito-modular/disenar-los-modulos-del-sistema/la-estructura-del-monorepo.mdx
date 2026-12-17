@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "El monorepo del sistema: api/ con un módulo por carpeta, app-cliente/ y panel-restaurante/ en el frontend, y paquetes compartidos mínimos. Cada módulo podría ser un paquete del workspace para que las fronteras las vigile el propio gestor de paquetes."
+preguntas:
+  - pregunta: "¿Por qué convertir cada módulo en un paquete del workspace?"
+    opciones:
+      - texto: "Para que solo se pueda importar lo que el paquete exporta."
+        bien: true
+      - texto: "Por velocidad."
+      - texto: "Es obligatorio."
+    explica: "El campo exports del package.json hace de frontera."
+  - pregunta: "¿Qué va en packages/?"
+    opciones:
+      - texto: "Lo mínimo compartido: tipos de eventos, utilidades puras."
+        bien: true
+      - texto: "Todo el código."
+      - texto: "Las tablas."
+    explica: "Un paquete compartido grande es un acoplamiento escondido."
+  - pregunta: "¿Carpetas o paquetes al empezar?"
+    opciones:
+      - texto: "Carpetas con reglas de lint; paquetes cuando el equipo crezca."
+        bien: true
+      - texto: "Siempre paquetes."
+      - texto: "Da igual."
+    explica: "Empieza simple."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Las fronteras están en la cabeza del equipo. ¿Cómo se reflejan en el repositorio para que un desarrollador nuevo las vea al abrir el proyecto?
+
+## La idea
+
+Dos niveles posibles, de más simple a más estricto:
+
+<Pizarra
+  titulo="Carpetas o paquetes"
+  alto={290}
+  vistas={[
+    { id: 'car', nombre: 'Carpetas', texto: 'Un módulo por carpeta dentro de <code>api/</code>, con reglas de lint.' },
+    { id: 'paq', nombre: 'Paquetes', texto: 'Cada módulo es un paquete del workspace: solo se importa lo que exporta.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 40, y: 40, w: 330, h: 210, forma: 'nota', nombre: 'api/src/modulos/', lineas: ['menu/  pedidos/  pagos/', 'cocina/  reparto/', 'notificaciones/', 'regla de lint'], color: 'amarillo', vistas: ['car'] },
+    { id: 'b', x: 430, y: 40, w: 330, h: 210, forma: 'nota', nombre: 'Ventaja', lineas: ['simple, un solo', 'package.json'], color: 'gris', vistas: ['car'] },
+    { id: 'c', x: 40, y: 40, w: 330, h: 210, forma: 'nota', nombre: 'modulos/*/package.json', lineas: ['@pedidos/menu', '@pedidos/pagos …', '"exports": "./index.ts"'], color: 'lima', vistas: ['paq'] },
+    { id: 'd', x: 430, y: 40, w: 330, h: 210, forma: 'nota', nombre: 'Ventaja', lineas: ['la frontera la vigila', 'el gestor de paquetes'], color: 'gris', vistas: ['paq'] },
+  ]}
+/>
+
+## En el código
+
+```arbol title="El monorepo completo"
+api/
+  src/principal.ts      compone los módulos
+  src/modulos/          menu/ pedidos/ pagos/ cocina/ reparto/ notificaciones/
+  src/compartido/       bus.ts, db.ts, errores HTTP
+app-cliente/            el frontend del cliente
+panel-restaurante/      el frontend del restaurante
+packages/
+  contratos/            tipos de eventos publicados (v1)
+pnpm-workspace.yaml
+```
+
+```json title="modulos/menu/package.json (si eliges paquetes)"
+{ "name": "@pedidos/menu", "private": true, "exports": { ".": "./src/index.ts" } }
+```
+
+<Ojo>
+  - **`compartido/` tiende a crecer:** solo infraestructura transversal, nunca reglas del negocio.
+  - **Los contratos de eventos** en un paquete aparte permiten que el frontend los use también.
+</Ojo>
+
+<Resumen>
+  - **Carpetas** con lint para empezar.
+  - **Paquetes** del workspace para fronteras más duras.
+  - **packages/** solo con lo mínimo compartido.
+  - Las fronteras se **ven** al abrir el repositorio.
+</Resumen>

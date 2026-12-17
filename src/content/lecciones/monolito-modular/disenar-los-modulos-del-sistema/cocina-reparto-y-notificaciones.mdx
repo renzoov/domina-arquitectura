@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "Tres módulos que solo reaccionan: Cocina crea la comanda al confirmarse el pago, Reparto asigna un repartidor cuando la comanda está lista y Notificaciones avisa en cada paso. Ninguno es llamado directamente; todos escuchan el bus."
+preguntas:
+  - pregunta: "¿Cómo se entera Cocina de un pedido nuevo?"
+    opciones:
+      - texto: "Escuchando PagoConfirmado en el bus."
+        bien: true
+      - texto: "Pedidos la llama."
+      - texto: "Leyendo la tabla pedidos."
+    explica: "La comanda nace cuando el pago se confirma."
+  - pregunta: "¿Qué publica Cocina?"
+    opciones:
+      - texto: "ComandaLista, que escucha Reparto."
+        bien: true
+      - texto: "PedidoRealizado."
+      - texto: "Nada."
+    explica: "Cocina también publica."
+  - pregunta: "¿Por qué Notificaciones no tiene API pública para otros módulos?"
+    opciones:
+      - texto: "Porque nadie necesita llamarla: reacciona a eventos."
+        bien: true
+      - texto: "Por seguridad."
+      - texto: "Sí la tiene."
+    explica: "Un módulo puede no exponer funciones."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Cocina, Reparto y Notificaciones necesitan saber qué pasa con los pedidos. Si Pedidos los llama, conoce a todos y cada módulo nuevo obliga a tocar Pedidos.
+
+## La idea
+
+Los tres **solo reaccionan**. La cadena de eventos:
+
+<Recorrido
+  titulo="Tres módulos que escuchan"
+  cajas={[
+    { id: 'pa', nombre: 'Pagos', color: 'lima', sub: 'PagoConfirmado' },
+    { id: 'co', nombre: 'Cocina', color: 'rosa', sub: 'comanda' },
+    { id: 're', nombre: 'Reparto', color: 'amarillo', sub: 'entrega' },
+    { id: 'no', nombre: 'Notificaciones', color: 'azul', sub: 'avisos' },
+  ]}
+  pasos={[
+    { en: 'pa', marca: 'publica', texto: 'Pagos publica <code>PagoConfirmado</code>.' },
+    { en: 'co', marca: 'comanda', texto: 'Cocina crea la comanda. Cuando está lista, publica <code>ComandaLista</code>.' },
+    { en: 're', marca: 'asigna', texto: 'Reparto asigna un repartidor y publica <code>EntregaCompletada</code> al final.' },
+    { en: 'no', marca: 'avisa', texto: 'Notificaciones escucha todo lo anterior y avisa al cliente en cada paso.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/cocina/index.ts"
+export const suscribirCocina = (bus: Bus, deps: DepsCocina) => {
+  bus.al('PagoConfirmado', (e) => crearComanda(deps, { pedidoId: e.pedidoId }));
+};
+export const crearCocina = (deps: DepsCocina) => ({ rutas: () => rutasDeCocina(deps) });   // la tablet de la cocina
+```
+
+```ts title="modulos/notificaciones/index.ts"
+export const suscribirNotificaciones = (bus: Bus, deps: DepsNotif) => {
+  bus.al('PedidoAceptado', (e) => avisar(deps, e.pedidoId, 'Tu pedido fue aceptado'));
+  bus.al('ComandaLista', (e) => avisar(deps, e.pedidoId, 'Tu pedido está listo'));
+  bus.al('EntregaCompletada', (e) => avisar(deps, e.pedidoId, '¡Buen provecho!'));
+};
+```
+
+<Ojo>
+  - **Cocina necesita los platos del pedido:** los recibe en el evento o los pide a la API de Pedidos. Lo decides en la sección 4.
+  - **Un módulo sin funciones públicas** está bien: su API son los eventos que escucha y publica.
+</Ojo>
+
+<Resumen>
+  - **Cocina, Reparto y Notificaciones** solo reaccionan.
+  - Nadie los **llama** directamente.
+  - Cocina y Reparto también **publican**.
+  - Agregar un módulo que escucha **no toca** a los demás.
+</Resumen>

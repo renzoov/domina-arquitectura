@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Una base de PostgreSQL con un esquema por módulo: menu, pedidos, pagos, cocina, reparto, notificaciones. Es barato, permite permisos por esquema y hace visibles las fronteras en la propia base. Separar bases distintas puede esperar."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene un esquema por módulo frente a todas las tablas en public?"
+    opciones:
+      - texto: "Las fronteras se ven en la base y se pueden reforzar con permisos."
+        bien: true
+      - texto: "Es más rápido."
+      - texto: "Ninguna."
+    explica: "menu.platos dice de quién es."
+  - pregunta: "¿Por qué no una base de datos por módulo desde el principio?"
+    opciones:
+      - texto: "Porque cuesta más operar y no se necesita mientras todo corre en un proceso."
+        bien: true
+      - texto: "Porque PostgreSQL no lo permite."
+      - texto: "Sí, siempre."
+    explica: "Se puede pasar después si hace falta."
+  - pregunta: "¿Cómo se refuerza la frontera en la base?"
+    opciones:
+      - texto: "Con un rol por módulo que solo tiene permisos sobre su esquema."
+        bien: true
+      - texto: "Con comentarios."
+      - texto: "No se puede."
+    explica: "Opcional pero eficaz."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+Todas las tablas están en `public`: `pedidos`, `platos`, `pagos`, `comandas`. Mirando la base, nadie sabe qué tabla es de quién, ni quién la puede tocar.
+
+## La idea
+
+**Un esquema por módulo**, en una sola base. Toca los esquemas:
+
+<MonolitoModular resaltar="datos" soloModular={true} titulo="Un esquema por módulo" />
+
+| Opción | Costo | Aislamiento |
+| --- | --- | --- |
+| Todo en `public` | Nulo | Ninguno |
+| **Un esquema por módulo** | **Bajo** | **Visible, con permisos opcionales** |
+| Una base por módulo | Alto | Total (y joins imposibles) |
+
+## En el código
+
+```sql title="migraciones/0000_esquemas.sql"
+create schema menu;
+create schema pedidos;
+create schema pagos;
+create schema cocina;
+create schema reparto;
+create schema notificaciones;
+```
+
+```ts title="api/src/compartido/db.ts: una conexión por módulo, con su rol"
+export const conexionPara = (modulo: string) =>
+  drizzle(new Pool({ connectionString: cfg.DATABASE_URL, user: `modulo_${modulo}`, password: cfg.claveDe(modulo) }));
+```
+
+<Ojo>
+  - **Los roles por módulo son opcionales:** empieza con esquemas y agrégalos si las fronteras se erosionan.
+  - **El outbox de cada módulo** vive en su esquema: `pedidos.outbox`, `pagos.outbox`.
+</Ojo>
+
+<Resumen>
+  - **Un esquema por módulo** en una base.
+  - Las fronteras se **ven** en la base.
+  - **Permisos por esquema** para reforzarlas.
+  - Bases separadas **pueden esperar**.
+</Resumen>

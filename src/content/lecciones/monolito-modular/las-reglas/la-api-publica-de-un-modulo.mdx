@@ -1,0 +1,79 @@
+---
+minutos: 6
+resumen: "Cada módulo expone una API pública pequeña en su index.ts: funciones con tipos propios, sin entidades internas. Todo lo demás es privado. Así cada módulo puede cambiar por dentro sin avisar a nadie, como pedía Parnas al esconder decisiones."
+autoria: parnas-modulos
+preguntas:
+  - pregunta: "¿Qué devuelve una buena API pública?"
+    opciones:
+      - texto: "Tipos propios de la API (DTO), no las entidades internas."
+        bien: true
+      - texto: "Las entidades internas."
+      - texto: "Filas de la base."
+    explica: "Si devuelves la entidad, otros dependen de su forma."
+  - pregunta: "¿Dónde vive la API pública?"
+    opciones:
+      - texto: "En el index.ts del módulo; lo demás está en interno/."
+        bien: true
+      - texto: "En cualquier archivo."
+      - texto: "En la base."
+    explica: "Un único punto de entrada."
+  - pregunta: "¿Qué gana un módulo con una API pequeña?"
+    opciones:
+      - texto: "Libertad para cambiar por dentro sin romper a otros."
+        bien: true
+      - texto: "Velocidad de ejecución."
+      - texto: "Nada."
+    explica: "Es el ocultamiento de información de Parnas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+Pedidos importa `Plato` desde `modulos/menu/interno/dominio/plato.ts`. Menú quiere convertir `precio` en un `Dinero` y rompe Pedidos. Para Menú, nada era privado.
+
+## La idea
+
+Cada módulo expone una **API pública** pequeña. David Parnas lo propuso en 1972: un módulo debe **esconder sus decisiones** detrás de una interfaz. Toca la banda amarilla:
+
+<MonolitoModular resaltar="api" />
+
+### Qué entra en la API
+
+- **Funciones** que los otros módulos necesitan: `platoDisponible`, `restaurante`.
+- **Tipos propios** de la API: `PlatoParaPedido`, no la entidad `Plato`.
+- **Los eventos publicados**, en un archivo aparte.
+
+## En el código
+
+```ts title="modulos/menu/index.ts: lo único que se puede importar"
+export type PlatoParaPedido = { platoId: string; restauranteId: string; nombre: string; precioCentavos: number; disponible: boolean };
+export type RestauranteParaPedido = { id: string; minimoCentavos: number; abiertoA(momento: Date): boolean };
+
+export const crearMenu = (deps: DepsMenu) => ({
+  async platos(ids: string[]): Promise<PlatoParaPedido[]> {
+    return (await consultarPlatos(deps.db, ids)).map(aPlatoParaPedido);   // traduce desde lo interno
+  },
+  async restaurante(id: string): Promise<RestauranteParaPedido> { /* … */ },
+  rutas: () => rutasDeMenu(deps),
+});
+export type Menu = ReturnType<typeof crearMenu>;
+```
+
+```ts title="Desde Pedidos"
+import type { Menu } from '../menu';                   // ✓ el index
+import { Plato } from '../menu/interno/dominio/plato'; // ✗ prohibido (sección 7)
+```
+
+<Ojo>
+  - **Pocas funciones, bien elegidas:** cada una es un compromiso que mantendrás.
+  - **Tipos primitivos en la API** (centavos como número) facilitan extraer el módulo como servicio más adelante.
+</Ojo>
+
+<Resumen>
+  - Cada módulo tiene una **API pública** en su `index.ts`.
+  - Expone **funciones y tipos propios**, no entidades.
+  - Todo lo demás es **interno**.
+  - Es el **ocultamiento** de Parnas.
+</Resumen>

@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "En un monolito modular, los datos se duplican a propósito: Pedidos guarda el nombre del restaurante, Cocina guarda las líneas, Notificaciones guarda el correo del cliente. Cada copia tiene un dueño de origen y se actualiza con eventos."
+preguntas:
+  - pregunta: "¿Por qué duplicar datos entre módulos?"
+    opciones:
+      - texto: "Para que cada módulo trabaje con sus propios datos sin depender de otros en tiempo real."
+        bien: true
+      - texto: "Por descuido."
+      - texto: "Para ocupar espacio."
+    explica: "Es autonomía."
+  - pregunta: "¿Quién es el dueño de un dato duplicado?"
+    opciones:
+      - texto: "El módulo de origen; los demás tienen copias."
+        bien: true
+      - texto: "Todos por igual."
+      - texto: "Nadie."
+    explica: "Solo el dueño lo cambia."
+  - pregunta: "¿Cuándo una copia no debe actualizarse?"
+    opciones:
+      - texto: "Cuando el negocio quiere el valor del momento, como el precio en una línea de pedido."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Siempre."
+    explica: "Copia histórica o copia sincronizada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«¡Pero eso es duplicar datos!». La normalización es una regla aprendida, y ver el nombre del restaurante guardado en tres lugares incomoda.
+
+## La idea
+
+Duplicar es **correcto** entre módulos, si cada copia tiene un **dueño de origen** y un tipo claro:
+
+<Pizarra
+  titulo="Dos tipos de copia"
+  alto={290}
+  pista="Toca cada copia."
+  cajas={[
+    { id: 'h', x: 20, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Copia histórica', lineas: ['precio en la línea', 'nombre del plato', 'nunca se actualiza'], color: 'amarillo', info: 'El negocio quiere el valor del momento: si el precio cambia, el pedido no.' },
+    { id: 's', x: 410, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Copia sincronizada', lineas: ['correo del cliente', 'en Notificaciones', 'se actualiza con eventos'], color: 'lima', info: 'Debe reflejar el valor actual; el dueño publica los cambios.' },
+  ]}
+/>
+
+| Dato | Dueño | Copia en | Tipo |
+| --- | --- | --- | --- |
+| Precio del plato | Menú | Pedidos (línea) | Histórica |
+| Líneas del pedido | Pedidos | Cocina | Histórica |
+| Nombre del restaurante | Menú | Pedidos (vista) | Sincronizada |
+| Correo del cliente | Cuentas | Notificaciones | Sincronizada |
+
+## En el código
+
+```ts title="Copia sincronizada en Notificaciones"
+bus.al('CorreoDelClienteCambiado', 'notificaciones', (e) =>
+  db.insert(destinatarios).values({ clienteId: e.clienteId, correo: e.correo })
+    .onConflictDoUpdate({ target: destinatarios.clienteId, set: { correo: e.correo } }));
+```
+
+<Ojo>
+  - **Documenta el dueño** de cada dato en el README del módulo.
+  - **Una copia sincronizada puede estar atrasada** unos milisegundos: es la consistencia eventual que ya conoces.
+</Ojo>
+
+<Resumen>
+  - Duplicar entre módulos es **correcto**.
+  - Cada dato tiene **un dueño**.
+  - Copias **históricas** (nunca cambian) o **sincronizadas** (por eventos).
+  - **Documenta** al dueño.
+</Resumen>

@@ -1,0 +1,83 @@
+---
+minutos: 6
+resumen: "Un monolito modular es una sola unidad de despliegue dividida en módulos de negocio. Cada módulo tiene una API pública, se organiza por dentro como quiere y es dueño de sus datos. Se comunican por esa API o por eventos en memoria."
+autoria: grzybek-modular
+preguntas:
+  - pregunta: "¿Cómo se dividen los módulos de un monolito modular?"
+    opciones:
+      - texto: "Por temas del negocio (Menú, Pedidos, Pagos), no por capas técnicas."
+        bien: true
+      - texto: "Por capas."
+      - texto: "Por tecnología."
+    explica: "Cada módulo es un pedazo del negocio."
+  - pregunta: "¿Qué puede usar un módulo de otro?"
+    opciones:
+      - texto: "Solo su API pública (y sus eventos publicados)."
+        bien: true
+      - texto: "Cualquier clase."
+      - texto: "Sus tablas."
+    explica: "Lo demás es interno."
+  - pregunta: "¿Cuántas unidades se despliegan?"
+    opciones:
+      - texto: "Una."
+        bien: true
+      - texto: "Una por módulo."
+      - texto: "Ninguna."
+    explica: "Todos los módulos corren en el mismo proceso."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+Viste que el problema era la falta de fronteras. ¿Cómo se ven esas fronteras dentro de un solo despliegue?
+
+## La idea
+
+Este es el dibujo con el que se reconoce un **monolito modular**. Toca cada módulo, la API, el bus y los datos, y cambia de vista para comparar:
+
+<MonolitoModular />
+
+### Las piezas
+
+- **Una caja:** se compila, se prueba y se despliega como una unidad.
+- **Módulos de negocio:** Menú, Pedidos, Pagos, Cocina, Reparto, Notificaciones.
+- **API pública** (la banda amarilla): lo único que otros pueden usar.
+- **Por dentro, cada uno a su manera:** DDD donde vale la pena, CRUD donde no.
+- **Un esquema de datos por módulo.**
+- **Un bus de eventos en memoria** para avisar sin acoplarse.
+
+## En el código
+
+```arbol title="api/src/modulos/"
+menu/
+  index.ts        API pública
+  interno/        lo demás: nadie de afuera lo importa
+pedidos/
+  index.ts
+  eventos.ts      eventos publicados
+  interno/
+pagos/  cocina/  reparto/  notificaciones/
+```
+
+```ts title="api/src/principal.ts: una sola aplicación"
+const app = new Hono();
+app.route('/menu', menu.rutas(deps));
+app.route('/pedidos', pedidos.rutas(deps));
+app.route('/pagos', pagos.rutas(deps));
+cocina.suscribir(deps.bus); reparto.suscribir(deps.bus); notificaciones.suscribir(deps.bus);
+serve({ fetch: app.fetch, port: 3000 });                     // un proceso
+```
+
+<Ojo>
+  - **«Módulo» aquí es un pedazo del negocio,** no un archivo ni un paquete de npm.
+  - **Las reglas que lo hacen funcionar** son la sección siguiente: sin ellas, es solo un monolito con carpetas.
+</Ojo>
+
+<Resumen>
+  - **Un despliegue**, varios **módulos de negocio**.
+  - Cada módulo: **API pública**, **forma propia por dentro**, **sus datos**.
+  - Se comunican por **API** o **eventos en memoria**.
+  - Sin reglas, son solo **carpetas**.
+</Resumen>

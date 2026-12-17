@@ -1,0 +1,74 @@
+---
+minutos: 4
+resumen: "Las fronteras no se rompen de golpe: se erosionan con imports «temporales», joins «solo para un reporte» y tipos internos que se filtran en la API. Sin herramientas que las vigilen, en un año el monolito modular vuelve a ser un monolito enredado."
+preguntas:
+  - pregunta: "¿Cómo se pierden las fronteras?"
+    opciones:
+      - texto: "De a poco: un import temporal, un join para un reporte, un tipo interno en la API."
+        bien: true
+      - texto: "De golpe, en un día."
+      - texto: "No se pierden."
+    explica: "Cada excepción parece razonable."
+  - pregunta: "¿Qué las protege?"
+    opciones:
+      - texto: "Herramientas automáticas que fallan en CI cuando se rompe una regla."
+        bien: true
+      - texto: "La buena voluntad."
+      - texto: "Un documento."
+    explica: "Lo que no se verifica, se erosiona."
+  - pregunta: "¿Qué hacer con una excepción legítima?"
+    opciones:
+      - texto: "Hacerla explícita: cambiar la API pública o registrar la excepción con su motivo."
+        bien: true
+      - texto: "Ignorar la herramienta."
+      - texto: "Borrar la regla."
+    explica: "Las excepciones visibles se pueden revisar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El monolito modular está impecable el primer mes. Al sexto, hay un `import` de `pagos/interno` en Pedidos «hasta que exista la función en la API», y un reporte que hace `join` entre cuatro esquemas.
+
+## La idea
+
+La erosión es **gradual** y cada paso parece razonable. Encuentra el primer síntoma:
+
+<Pizarra
+  titulo="¿Cuál es una erosión de frontera?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos cambios erosiona una frontera entre módulos?', bien: '¡Bien! Importar algo interno de otro módulo salta su API pública.', mal: 'Esto respeta las fronteras.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Pedidos', lineas: ['import { tarifas }', 'from pagos/interno'], color: 'gris', correcta: true },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Cocina', lineas: ['escucha', 'PedidoAceptado'], color: 'gris', correcta: false },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Pedidos', lineas: ['llama a', 'menu.platos()'], color: 'gris', correcta: false },
+  ]}
+/>
+
+### Síntomas comunes
+
+- **Imports a `interno/`** de otros módulos.
+- **Joins entre esquemas** «solo para leer».
+- **Entidades internas** devueltas por la API pública.
+- **`compartido/` creciendo** con reglas del negocio.
+
+## En el código
+
+```ts title="La excepción «temporal»"
+// TODO: quitar cuando Pagos exponga esto en su API (marzo)
+import { calcularComision } from '../../pagos/interno/dominio/comision';
+```
+
+<Ojo>
+  - **El «TODO temporal»** es la forma más común de erosión: sigue ahí un año después.
+  - **La siguiente lección** convierte las reglas en pruebas que fallan.
+</Ojo>
+
+<Resumen>
+  - Las fronteras se **erosionan de a poco**.
+  - Síntomas: **imports internos**, **joins cruzados**, **entidades en la API**.
+  - Lo que no se **verifica**, se pierde.
+  - Las excepciones deben ser **explícitas**.
+</Resumen>

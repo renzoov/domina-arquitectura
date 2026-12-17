@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Un monolito modular no conviene en un sistema pequeño con un solo tema de negocio, en un prototipo que aún no conoce sus fronteras, ni cuando hay razones fuertes para desplegar por separado desde el día uno. Para casi todo lo demás, es un punto de partida excelente."
+preguntas:
+  - pregunta: "¿Cuándo sobra un monolito modular?"
+    opciones:
+      - texto: "En un sistema pequeño con un solo tema de negocio."
+        bien: true
+      - texto: "En un sistema con seis contextos."
+      - texto: "Nunca sobra."
+    explica: "Un solo módulo no es modular."
+  - pregunta: "¿Por qué esperar en un prototipo?"
+    opciones:
+      - texto: "Porque aún no conoces las fronteras; ponerlas mal cuesta más que no ponerlas."
+        bien: true
+      - texto: "Porque es caro."
+      - texto: "No hay que esperar."
+    explica: "Las fronteras se descubren."
+  - pregunta: "¿Qué tema sigue en el curso?"
+    opciones:
+      - texto: "CQRS: separar lecturas y escrituras."
+        bien: true
+      - texto: "Frontend."
+      - texto: "Nada."
+    explica: "Ya viste las vistas de lectura alimentadas por eventos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Después de este tema, el monolito modular parece el punto de partida para todo. Casi, pero no siempre.
+
+## La idea
+
+Tres casos en que no conviene, y uno en que sí:
+
+<Pizarra
+  titulo="¿Monolito modular?"
+  alto={290}
+  pista="Toca cada caso."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 180, h: 210, forma: 'nota', nombre: 'Un solo tema', lineas: ['un CRUD,', 'una herramienta', 'interna'], color: 'gris', info: 'Con un solo contexto no hay módulos que separar.' },
+    { id: 'b', x: 215, y: 30, w: 180, h: 210, forma: 'nota', nombre: 'Prototipo', lineas: ['fronteras', 'aún desconocidas'], color: 'gris', info: 'Primero descubre el dominio; las fronteras mal puestas cuestan más que ninguna.' },
+    { id: 'c', x: 410, y: 30, w: 180, h: 210, forma: 'nota', nombre: 'Separar ya', lineas: ['requisitos fuertes', 'desde el día uno'], color: 'gris', info: 'Escalas o equipos muy distintos desde el inicio pueden justificar servicios.' },
+    { id: 'd', x: 605, y: 30, w: 175, h: 210, forma: 'nota', nombre: 'Casi todo', lineas: ['varios temas,', 'un equipo o pocos'], color: 'ok', info: 'Para un sistema mediano con varios contextos, es un punto de partida excelente.' },
+  ]}
+/>
+
+### El siguiente tema
+
+En este tema ya apareció una idea varias veces: **leer** y **escribir** no siempre quieren el mismo modelo (las vistas de lectura alimentadas por eventos). El tema 8, **CQRS**, la convierte en un patrón.
+
+## En el código
+
+```md title="Antes de modularizar"
+- [ ] ¿El sistema tiene al menos dos o tres contextos claros?
+- [ ] ¿Conocemos esas fronteras lo suficiente (mapa de contextos)?
+- [ ] ¿Hay alguna razón fuerte para desplegar por separado desde ya?
+Dos «sí» y un «no» en la última: monolito modular.
+```
+
+<Ojo>
+  - **Un monolito simple bien organizado** puede volverse modular después, cuando aparezcan las fronteras.
+  - **Revisa la decisión** cuando el equipo o la carga cambien de escala.
+</Ojo>
+
+<Resumen>
+  - No conviene con **un solo tema**, en **prototipos** o si hay que **separar ya**.
+  - Para **sistemas medianos con varios contextos**, es excelente.
+  - Se puede **llegar después**.
+  - Sigue **CQRS**.
+</Resumen>

@@ -1,0 +1,92 @@
+---
+minutos: 6
+resumen: "Las reglas del monolito modular se convierten en pruebas automáticas con dependency-cruiser: ningún módulo importa el interno de otro, no hay ciclos y nada de compartido importa módulos. Corren en CI y fallan el pull request que rompe una frontera."
+preguntas:
+  - pregunta: "¿Qué verifica la regla «solo-api-publica»?"
+    opciones:
+      - texto: "Que ningún módulo importe archivos de interno/ de otro módulo."
+        bien: true
+      - texto: "Que haya pruebas."
+      - texto: "Que compile."
+    explica: "Solo el index es visible."
+  - pregunta: "¿Dónde corren estas pruebas?"
+    opciones:
+      - texto: "En CI, en cada pull request."
+        bien: true
+      - texto: "Una vez al año."
+      - texto: "En producción."
+    explica: "Fallan antes de que el cambio entre."
+  - pregunta: "¿Qué hace la regla de ciclos?"
+    opciones:
+      - texto: "Falla si hay dependencias circulares entre módulos."
+        bien: true
+      - texto: "Cuenta líneas."
+      - texto: "Nada."
+    explica: "Protege el grafo sin ciclos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Las reglas existen en el README. Nadie lo relee antes de cada commit, y las revisiones de código no detectan un import con una ruta larga.
+
+## La idea
+
+Las reglas se vuelven **pruebas**. Si un cambio rompe una frontera, el **CI falla**:
+
+<Recorrido
+  titulo="Un import prohibido llega al pull request"
+  cajas={[
+    { id: 'd', nombre: 'Desarrollador', color: 'azul', sub: 'import interno' },
+    { id: 'ci', nombre: 'CI', color: 'amarillo', sub: 'depcruise' },
+    { id: 'pr', nombre: 'Pull request', color: 'mal', sub: 'bloqueado' },
+  ]}
+  pasos={[
+    { en: 'd', ficha: 'peticion', texto: 'Pedidos importa <code>pagos/interno/dominio/comision</code>.' },
+    { en: 'ci', marca: 'revisa', texto: 'dependency-cruiser recorre los imports y aplica las reglas.' },
+    { en: 'pr', marca: 'falla', texto: 'Regla <code>solo-api-publica</code> violada: el pull request no se puede fusionar.' },
+    { en: 'd', texto: 'Solución: agregar <code>comision()</code> a la API de Pagos, a la vista de todos.' },
+  ]}
+/>
+
+## En el código
+
+```js title="api/.dependency-cruiser.cjs"
+module.exports = {
+  forbidden: [
+    {
+      name: 'solo-api-publica',
+      comment: 'Un módulo solo importa el index.ts de otro módulo',
+      severity: 'error',
+      from: { path: '^src/modulos/([^/]+)/' },
+      to: { path: '^src/modulos/([^/]+)/interno/', pathNot: '^src/modulos/$1/' },
+    },
+    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
+    {
+      name: 'compartido-sin-negocio',
+      severity: 'error',
+      from: { path: '^src/compartido/' },
+      to: { path: '^src/modulos/' },
+    },
+  ],
+  options: { tsConfig: { fileName: 'tsconfig.json' } },
+};
+```
+
+```yaml title=".github/workflows/ci.yml (fragmento)"
+- run: pnpm --filter api exec depcruise src --config .dependency-cruiser.cjs
+```
+
+<Ojo>
+  - **`$1` en `pathNot`** reutiliza el grupo de `from`: permite los imports internos dentro del mismo módulo.
+  - **Para el esquema de datos,** una prueba que busque `pgSchema('otro')` fuera de su módulo cubre los joins cruzados.
+</Ojo>
+
+<Resumen>
+  - Las reglas se vuelven **pruebas**.
+  - **dependency-cruiser** verifica imports y ciclos.
+  - Corren en **CI** y bloquean el pull request.
+  - Romper una frontera exige un **cambio visible** en la API.
+</Resumen>

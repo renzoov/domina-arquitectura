@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Dentro de un módulo, las transacciones normales de la base. Entre módulos, nada de transacciones compartidas: un evento con outbox y, si algo falla después, una compensación. Es la misma regla de un agregado por transacción, a escala de módulo."
+preguntas:
+  - pregunta: "¿Se puede usar una transacción de base dentro de un módulo?"
+    opciones:
+      - texto: "Sí: todo lo de un módulo puede cambiar atómicamente."
+        bien: true
+      - texto: "No."
+      - texto: "Solo con un broker."
+    explica: "Dentro de la frontera, consistencia fuerte."
+  - pregunta: "¿Qué es una compensación?"
+    opciones:
+      - texto: "Una acción que deshace el efecto de un paso anterior cuando uno posterior falla."
+        bien: true
+      - texto: "Un pago extra."
+      - texto: "Un rollback de la base."
+    explica: "Por ejemplo, reembolsar si la cocina rechaza."
+  - pregunta: "¿Por qué no pasar la misma transacción de un módulo a otro?"
+    opciones:
+      - texto: "Porque acopla los módulos y haría imposible separarlos después."
+        bien: true
+      - texto: "Porque Drizzle no deja."
+      - texto: "Sí se debe."
+    explica: "Es tentador en un proceso."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+En un proceso, pasar `tx` de Pedidos a Pagos es una línea de código. Alguien lo hace «para que sea atómico». Desde ese día, Pagos no puede guardar nada sin una transacción que viene de Pedidos.
+
+## La idea
+
+**Adentro, transacciones. Entre módulos, eventos y compensaciones:**
+
+<Recorrido
+  titulo="La cocina rechaza un pedido pagado"
+  cajas={[
+    { id: 'pa', nombre: 'Pagos', color: 'lima', sub: 'tx propia' },
+    { id: 'co', nombre: 'Cocina', color: 'rosa', sub: 'tx propia' },
+    { id: 'pe', nombre: 'Pedidos', color: 'naranja', sub: 'tx propia' },
+  ]}
+  pasos={[
+    { en: 'pa', marca: 'cobra', texto: 'Pagos confirma el cobro en su transacción y publica <code>PagoConfirmado</code>.' },
+    { en: 'co', marca: 'rechaza', texto: 'Cocina se quedó sin un ingrediente y publica <code>ComandaRechazada</code>.' },
+    { en: 'pe', marca: 'cancela', texto: 'Pedidos cancela el pedido y publica <code>PedidoCancelado</code> con reembolso.' },
+    { en: 'pa', texto: 'Pagos compensa: reembolsa. Cada paso fue una transacción local.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="✗ Una transacción que cruza módulos"
+await db.transaction(async (tx) => {
+  await pedidos.marcarPagado(tx, id);
+  await cocina.crearComanda(tx, id);     // Cocina ahora depende de la transacción de otro
+});
+```
+
+```ts title="✓ Compensación por eventos"
+bus.al('ComandaRechazada', 'pedidos', (e) =>
+  conPedido(e.pedidoId, (p) => p.cancelar(`cocina: ${e.motivo}`, reloj.ahora())));   // publica PedidoCancelado con reembolso
+```
+
+<Ojo>
+  - **Este patrón se llama saga** cuando coordina varios pasos con compensaciones. Lo verás a fondo en la ruta de eventos.
+  - **No todo se compensa:** un correo enviado no se «desenvía». Diseña el orden de los pasos pensando en eso.
+</Ojo>
+
+<Resumen>
+  - **Dentro** de un módulo: transacciones normales.
+  - **Entre** módulos: eventos con outbox.
+  - Si algo falla después: **compensación**.
+  - Nunca **pasar la transacción** a otro módulo.
+</Resumen>

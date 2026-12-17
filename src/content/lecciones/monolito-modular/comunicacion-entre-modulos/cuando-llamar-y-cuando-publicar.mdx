@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "Llama cuando necesitas una respuesta para continuar o cuando la operación debe fallar si el otro falla. Publica cuando solo avisas que algo pasó y otros deciden qué hacer. La dirección de la dependencia también decide: publicar evita ciclos."
+preguntas:
+  - pregunta: "Pedidos necesita los precios para calcular el total. ¿Llamar o publicar?"
+    opciones:
+      - texto: "Llamar: necesita la respuesta."
+        bien: true
+      - texto: "Publicar."
+      - texto: "Ninguna."
+    explica: "No puede seguir sin precios."
+  - pregunta: "Pagos confirma un pago y varios módulos deben reaccionar. ¿Llamar o publicar?"
+    opciones:
+      - texto: "Publicar: solo avisa que pasó algo."
+        bien: true
+      - texto: "Llamar a cada uno."
+      - texto: "Ninguna."
+    explica: "Pagos no debe conocer a todos."
+  - pregunta: "¿Qué pregunta ayuda a decidir?"
+    opciones:
+      - texto: "«¿Necesito la respuesta para seguir, o solo aviso que algo pasó?»."
+        bien: true
+      - texto: "«¿Cuál es más moderno?»."
+      - texto: "«¿Cuál tiene menos código?»."
+    explica: "Comando o hecho."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Con dos herramientas, aparece la duda en cada integración: ¿llamada o evento? Si eliges mal, o acoplas de más o complicas lo simple.
+
+## La idea
+
+Practica con cuatro casos del sistema:
+
+<Pizarra
+  titulo="¿Llamar o publicar?"
+  alto={290}
+  encontrar={{ pregunta: '¿En cuál de estos casos conviene publicar un evento?', bien: '¡Bien! Pagos solo avisa que el pago se confirmó; otros deciden qué hacer.', mal: 'Aquí el que llama necesita la respuesta para seguir: es una llamada.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 190, forma: 'nota', nombre: 'Precios', lineas: ['Pedidos necesita', 'precios de Menú', 'para el total'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 190, forma: 'nota', nombre: 'Pago confirmado', lineas: ['Pedidos, Cocina y', 'Notificaciones', 'deben enterarse'], color: 'gris', correcta: true },
+    { id: 'c', x: 410, y: 40, w: 180, h: 190, forma: 'nota', nombre: 'Cobrar', lineas: ['Pedidos inicia', 'un cobro y necesita', 'el id del intento'], color: 'gris', correcta: false },
+    { id: 'd', x: 605, y: 40, w: 175, h: 190, forma: 'nota', nombre: 'Horario', lineas: ['¿está abierto?', 'antes de aceptar', 'el pedido'], color: 'gris', correcta: false },
+  ]}
+/>
+
+| Llamar | Publicar |
+| --- | --- |
+| Necesito la **respuesta** | Solo **aviso** que pasó |
+| Si el otro falla, **yo fallo** | Si el otro falla, **yo sigo** |
+| Conozco al otro | No sé quién escucha |
+| Va hacia lo **estable** | Va en el **sentido contrario** (evita ciclos) |
+
+## En el código
+
+```ts title="Las dos, en el mismo caso de uso"
+const { intentoId } = await deps.pagos.cobrar({ pedidoId, montoCentavos });   // llamo: necesito el id
+await deps.bus.publicar({ tipo: 'PedidoRealizado', version: 1, pedidoId, /* … */ });  // aviso: que reaccione quien quiera
+```
+
+<Ojo>
+  - **Un evento que espera respuesta** es una llamada disfrazada: «PedirPrecio» publicado y «PrecioRespondido» escuchado. Evítalo.
+  - **Ante la duda, llama:** es más simple de seguir. Cambia a evento cuando aparezcan varios interesados o un ciclo.
+</Ojo>
+
+<Resumen>
+  - **Llama** si necesitas la respuesta.
+  - **Publica** si solo avisas.
+  - Publicar **evita ciclos**.
+  - Ante la duda, **llama**.
+</Resumen>

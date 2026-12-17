@@ -1,0 +1,86 @@
+---
+minutos: 5
+resumen: "Se puede medir si las fronteras aguantan: número de dependencias entre módulos, ciclos, tamaño de cada API pública e inestabilidad (dependencias salientes sobre totales). Un tablero simple en CI muestra la tendencia antes de que el enredo vuelva."
+autoria: martin-estabilidad
+preguntas:
+  - pregunta: "¿Qué mide la inestabilidad I = Ce / (Ca + Ce)?"
+    opciones:
+      - texto: "Qué tanto depende un módulo de otros frente a cuánto dependen de él."
+        bien: true
+      - texto: "La cantidad de errores."
+      - texto: "El rendimiento."
+    explica: "Métrica de Robert C. Martin."
+  - pregunta: "¿Qué valor de inestabilidad esperas para Menú?"
+    opciones:
+      - texto: "Cercano a 0: muchos dependen de él y él de nadie."
+        bien: true
+      - texto: "Cercano a 1."
+      - texto: "Exactamente 0,5."
+    explica: "Es el módulo más estable."
+  - pregunta: "¿Qué tendencia es una mala señal?"
+    opciones:
+      - texto: "Que crezcan las dependencias entre módulos o el tamaño de las APIs sin una decisión detrás."
+        bien: true
+      - texto: "Que haya más pruebas."
+      - texto: "Que bajen los ciclos."
+    explica: "La tendencia importa más que el número."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Las pruebas de arquitectura dicen «sí o no». Pero un sistema puede cumplir todas las reglas y aun así ir enredándose: cada vez más llamadas entre módulos, APIs cada vez más grandes.
+
+## La idea
+
+Cuatro números, medidos en cada build:
+
+<Pizarra
+  titulo="Cuatro métricas de modularidad"
+  alto={290}
+  pista="Toca cada métrica."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Dependencias', lineas: ['imports entre', 'módulos'], color: 'amarillo', info: 'Si crecen sin una decisión, las fronteras se ablandan.' },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Ciclos', lineas: ['debe ser 0'], color: 'mal', info: 'Cualquier ciclo es una alarma.' },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Tamaño de API', lineas: ['exports del index'], color: 'lima', info: 'APIs que crecen mucho filtran el interior.' },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Inestabilidad', lineas: ['Ce / (Ca + Ce)'], color: 'azul', info: 'Robert C. Martin: los módulos estables (I cerca de 0) deberían ser de los que dependen los demás.' },
+  ]}
+/>
+
+| Módulo | Ca (lo usan) | Ce (usa) | I |
+| --- | --- | --- | --- |
+| Menú | 1 | 0 | 0,00 |
+| Pagos | 1 | 0 | 0,00 |
+| Pedidos | 0 | 2 | 1,00 |
+
+Solo cuentan las **llamadas**; los eventos no crean dependencia de código entre módulos.
+
+## En el código
+
+```ts title="api/scripts/metricas.ts"
+const { modules } = JSON.parse(execSync('depcruise src --output-type json').toString()).output;
+const moduloDe = (p: string) => p.match(/^src\/modulos\/([^/]+)/)?.[1];
+const ca: Record<string, Set<string>> = {}, ce: Record<string, Set<string>> = {};
+for (const m of modules) for (const d of m.dependencies) {
+  const a = moduloDe(m.source), b = moduloDe(d.resolved);
+  if (a && b && a !== b) { (ce[a] ??= new Set()).add(b); (ca[b] ??= new Set()).add(a); }
+}
+for (const mod of MODULOS) {
+  const I = (ce[mod]?.size ?? 0) / ((ca[mod]?.size ?? 0) + (ce[mod]?.size ?? 0) || 1);
+  console.log(mod.padEnd(16), 'I =', I.toFixed(2));
+}
+```
+
+<Ojo>
+  - **Mira la tendencia,** no el valor absoluto: una dependencia nueva puede ser correcta.
+  - **No conviertas las métricas en objetivos:** se pueden «mejorar» empeorando el diseño.
+</Ojo>
+
+<Resumen>
+  - Mide **dependencias, ciclos, tamaño de API e inestabilidad**.
+  - Los **estables** (Menú) son de los que dependen los demás.
+  - Importa la **tendencia**.
+  - Las métricas **informan**, no mandan.
+</Resumen>

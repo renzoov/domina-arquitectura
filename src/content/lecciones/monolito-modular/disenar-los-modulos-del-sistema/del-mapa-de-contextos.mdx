@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "El mapa de contextos del tema DDD se traduce casi uno a uno: cada contexto propio es un módulo, cada contexto externo se queda afuera detrás de un adaptador, y cada relación del mapa dice cómo se comunican los módulos."
+preguntas:
+  - pregunta: "¿Qué pasa con los contextos externos (pasarela, mapas)?"
+    opciones:
+      - texto: "Se quedan afuera; un módulo propio los usa detrás de un adaptador."
+        bien: true
+      - texto: "Se vuelven módulos."
+      - texto: "Se ignoran."
+    explica: "No controlas su código."
+  - pregunta: "¿Qué indica una relación OHS/PL del mapa?"
+    opciones:
+      - texto: "Que el módulo publica eventos con un formato documentado que otros consumen."
+        bien: true
+      - texto: "Que comparten tablas."
+      - texto: "Nada."
+    explica: "Lenguaje publicado."
+  - pregunta: "¿Qué indica cliente-proveedor entre Menú y Pedidos?"
+    opciones:
+      - texto: "Que Pedidos llama a la API pública de Menú, y Menú la mantiene pensando en Pedidos."
+        bien: true
+      - texto: "Que Menú llama a Pedidos."
+      - texto: "Que comparten código."
+    explica: "La API es el acuerdo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+En DDD dibujaste el mapa de contextos. ¿Cómo se pasa de ese dibujo a carpetas y llamadas?
+
+## La idea
+
+Toca cada contexto y cada relación del mapa, y compáralo con el monolito modular:
+
+<MapaDeContextos titulo="El mapa, antes de convertirlo en módulos" />
+
+| En el mapa | En el monolito modular |
+| --- | --- |
+| Contexto propio | Un módulo |
+| Contexto externo | Fuera; un adaptador dentro de un módulo |
+| Cliente-proveedor (C/S) | Llamada a la API pública |
+| OHS/PL | Eventos publicados en el bus |
+| Capa anticorrupción (ACL) | Adaptador que traduce, dentro de Pagos |
+| Núcleo compartido (SK) | Un paquete pequeño compartido, con dueño claro |
+| Conformista (CF) | Reparto usa los tipos del servicio de mapas tal cual |
+
+<MonolitoModular soloModular={true} titulo="El resultado: seis módulos" />
+
+## En el código
+
+```ts title="Las relaciones del mapa, en la composición"
+const menu = crearMenu(deps);
+const pagos = crearPagos({ ...deps, pasarela: new AdaptadorPasarela(cfg) });   // ACL
+const pedidos = crearPedidos({ ...deps, menu, pagos });                        // C/S y socios
+cocina.suscribir(deps.bus); reparto.suscribir(deps.bus, { mapas });            // OHS/PL y CF
+notificaciones.suscribir(deps.bus);
+```
+
+<Ojo>
+  - **El núcleo compartido** es la relación más delicada en código: mantenlo diminuto.
+  - **Si una relación no tiene un lugar claro** en el código, quizá el mapa necesita revisión.
+</Ojo>
+
+<Resumen>
+  - Cada **contexto propio** es un módulo.
+  - Los **externos** quedan afuera, detrás de adaptadores.
+  - Cada **relación** dice cómo se comunican.
+  - La **composición** muestra el mapa en código.
+</Resumen>

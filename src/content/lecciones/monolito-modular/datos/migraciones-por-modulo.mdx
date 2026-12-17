@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "Cada módulo tiene sus propias migraciones en su carpeta, sobre su esquema. Se ejecutan juntas al desplegar, pero ningún módulo toca el esquema de otro. Si dos módulos cambian a la vez, cada cambio queda en su lugar."
+preguntas:
+  - pregunta: "¿Dónde viven las migraciones de Pagos?"
+    opciones:
+      - texto: "En modulos/pagos/migraciones, y solo tocan el esquema pagos."
+        bien: true
+      - texto: "En una carpeta global mezclada."
+      - texto: "En la base."
+    explica: "Cada módulo, sus migraciones."
+  - pregunta: "¿Puede una migración de Pedidos alterar una tabla de Menú?"
+    opciones:
+      - texto: "No: cada módulo solo migra su esquema."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo en desarrollo."
+    explica: "La frontera vale también aquí."
+  - pregunta: "¿Cómo se ejecutan al desplegar?"
+    opciones:
+      - texto: "Juntas, módulo por módulo, antes de arrancar la aplicación."
+        bien: true
+      - texto: "A mano, cuando alguien se acuerda."
+      - texto: "Nunca."
+    explica: "Sigue siendo un solo despliegue."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Una sola carpeta `migraciones/` con 140 archivos numerados. Dos desarrolladores agregan la migración 141 a la vez, uno para Pagos y otro para Cocina. Conflicto, y nadie sabe qué módulo cambió qué.
+
+## La idea
+
+**Cada módulo, sus migraciones**, sobre su esquema:
+
+<Pizarra
+  titulo="Migraciones por módulo"
+  alto={280}
+  vistas={[
+    { id: 'una', nombre: 'Una carpeta', texto: 'Todas mezcladas: conflictos de numeración y cambios sin dueño.' },
+    { id: 'mod', nombre: 'Por módulo', texto: 'Cada módulo numera las suyas y solo toca su esquema.' },
+  ]}
+  cajas={[
+    { id: 'u', x: 200, y: 40, w: 400, h: 200, forma: 'nota', nombre: 'migraciones/', lineas: ['0139_pagos_moneda.sql', '0140_platos_foto.sql', '0141_??? conflicto'], color: 'mal', vistas: ['una'] },
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'menu/migraciones', lineas: ['0001_inicial', '0002_foto'], color: 'azul', vistas: ['mod'] },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'pagos/migraciones', lineas: ['0001_inicial', '0002_moneda'], color: 'lima', vistas: ['mod'] },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'cocina/migraciones', lineas: ['0001_inicial', '0002_estaciones'], color: 'rosa', vistas: ['mod'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/pagos/drizzle.config.ts"
+export default defineConfig({
+  dialect: 'postgresql',
+  schema: './src/interno/esquema.ts',
+  out: './migraciones',
+  schemaFilter: ['pagos'],                       // solo su esquema
+  migrations: { table: '__migraciones', schema: 'pagos' },   // su propio registro
+});
+```
+
+```ts title="api/scripts/migrar.ts"
+for (const modulo of ['menu', 'pedidos', 'pagos', 'cocina', 'reparto', 'notificaciones']) {
+  await migrate(conexionPara(modulo), { migrationsFolder: `src/modulos/${modulo}/migraciones`, migrationsSchema: modulo });
+}
+```
+
+<Ojo>
+  - **Cambios compatibles hacia atrás:** agrega columnas antes de usarlas y quítalas después, para desplegar sin cortes.
+  - **El registro de migraciones por esquema** facilita extraer el módulo con su historia.
+</Ojo>
+
+<Resumen>
+  - **Cada módulo, sus migraciones**, en su carpeta.
+  - Solo tocan **su esquema**.
+  - Se ejecutan **juntas** al desplegar.
+  - Facilita **extraer** el módulo después.
+</Resumen>

@@ -1,0 +1,75 @@
+---
+minutos: 4
+resumen: "Monolito solo significa una unidad de despliegue. Que esté enredado es otra cosa: depende de cómo se organiza el código por dentro. Un monolito puede estar bien dividido, y un sistema de microservicios puede estar tan enredado como el peor monolito."
+autoria: grzybek-modular
+preguntas:
+  - pregunta: "¿Qué significa «monolito»?"
+    opciones:
+      - texto: "Un sistema que se despliega como una sola unidad."
+        bien: true
+      - texto: "Un sistema mal hecho."
+      - texto: "Un sistema sin pruebas."
+    explica: "Es una propiedad del despliegue."
+  - pregunta: "¿La modularidad depende de cuántas unidades se despliegan?"
+    opciones:
+      - texto: "No: es una propiedad independiente de la organización del código."
+        bien: true
+      - texto: "Sí: solo los microservicios son modulares."
+      - texto: "Solo en Java."
+    explica: "Kamil Grzybek lo explica así en su introducción de 2019."
+  - pregunta: "¿Puede un sistema de microservicios estar enredado?"
+    opciones:
+      - texto: "Sí: si los servicios comparten base o se llaman en cadena para todo."
+        bien: true
+      - texto: "No, nunca."
+      - texto: "Solo si usa Kubernetes."
+    explica: "Se lo llama monolito distribuido."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En las conversaciones, «monolito» se usa como insulto: «esto es un monolito» quiere decir «esto es un desastre». Y la solución que aparece es siempre la misma: partirlo en microservicios.
+
+## La idea
+
+Son **dos propiedades distintas**. Kamil Grzybek lo explica en *Modular Monolith: A Primer* (2019): monolito habla del **despliegue**; modularidad habla de **cómo está organizado el código**.
+
+<Pizarra
+  titulo="Dos ejes independientes"
+  alto={320}
+  pista="Toca cada cuadrante."
+  cajas={[
+    { id: 'a', x: 150, y: 20, w: 305, h: 130, nombre: 'Monolito enredado', lineas: ['un despliegue, sin fronteras'], color: 'mal', info: 'El caso que da mala fama a la palabra «monolito».' },
+    { id: 'b', x: 475, y: 20, w: 305, h: 130, nombre: 'Monolito distribuido', lineas: ['muchos despliegues, sin fronteras'], color: 'mal', info: 'Lo peor de los dos mundos: el enredo, ahora por la red.' },
+    { id: 'c', x: 150, y: 170, w: 305, h: 130, nombre: 'Monolito modular', lineas: ['un despliegue, con fronteras'], color: 'ok', info: 'El tema de esta ruta.' },
+    { id: 'd', x: 475, y: 170, w: 305, h: 130, nombre: 'Microservicios', lineas: ['muchos despliegues, con fronteras'], color: 'azul', info: 'Bien hechos, con un costo operativo alto.' },
+  ]}
+  textos={[
+    { x: 10, y: 90, t: 'sin fronteras', color: 'amarillo', mano: true, tam: 15 },
+    { x: 10, y: 240, t: 'con fronteras', color: 'amarillo', mano: true, tam: 15 },
+  ]}
+/>
+
+En la tabla, **arriba** está lo enredado y **abajo** lo modular. A la **izquierda**, un despliegue; a la **derecha**, muchos.
+
+## En el código
+
+```md title="Dos preguntas distintas"
+¿Cuántas unidades despliego?          → 1: monolito · varias: servicios
+¿Mis módulos tienen fronteras claras? → sí: modular · no: enredado
+```
+
+<Ojo>
+  - **Pasar de arriba a la derecha no arregla nada:** el monolito enredado se vuelve un monolito distribuido.
+  - **El camino sano** es primero bajar (poner fronteras) y después, si hace falta, ir a la derecha.
+</Ojo>
+
+<Resumen>
+  - **Monolito** = una unidad de despliegue.
+  - **Modular** = fronteras claras en el código.
+  - Son **independientes**.
+  - Primero **fronteras**, después decidir el despliegue.
+</Resumen>

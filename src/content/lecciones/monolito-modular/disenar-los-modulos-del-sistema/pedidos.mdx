@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Pedidos es el núcleo: el agregado, los cupones, la cancelación y los eventos del tema DDD viven aquí, organizados en rebanadas. Usa las APIs de Menú y Pagos, y publica PedidoRealizado, PedidoAceptado y PedidoCancelado."
+preguntas:
+  - pregunta: "¿De qué módulos depende Pedidos?"
+    opciones:
+      - texto: "De Menú y de Pagos, por sus APIs públicas."
+        bien: true
+      - texto: "De todos."
+      - texto: "De ninguno."
+    explica: "Cocina, Reparto y Notificaciones no son dependencias: lo escuchan."
+  - pregunta: "¿Qué publica Pedidos?"
+    opciones:
+      - texto: "Eventos como PedidoRealizado, PedidoAceptado y PedidoCancelado."
+        bien: true
+      - texto: "Sus tablas."
+      - texto: "Nada."
+    explica: "Lenguaje publicado."
+  - pregunta: "¿Qué se reutiliza del tema DDD?"
+    opciones:
+      - texto: "El modelo completo: agregado Pedido, value objects, servicios de dominio y eventos."
+        bien: true
+      - texto: "Nada."
+      - texto: "Solo los nombres."
+    explica: "Se muda dentro del módulo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pedidos es el módulo más grande y el más importante. ¿Cómo se encaja el modelo del tema DDD dentro de un módulo con fronteras?
+
+## La idea
+
+El modelo de DDD se **muda** dentro de `modulos/pedidos/interno`. Hacia afuera, solo dos cosas: su API y sus eventos:
+
+<Pizarra
+  titulo="El módulo de Pedidos"
+  alto={320}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'm', x: 160, y: 20, w: 480, h: 280, forma: 'grupo', nombre: 'modulos/pedidos', color: 'naranja' },
+    { id: 'api', x: 180, y: 60, w: 440, h: 44, nombre: 'index.ts: rutas() · resumen(pedidoId)', color: 'amarillo', info: 'Pocas funciones: las rutas HTTP y una consulta de resumen.' },
+    { id: 'rb', x: 180, y: 120, w: 440, h: 50, nombre: 'rebanadas', sub: 'realizar · cupón · cancelar · aceptar', color: 'naranja', info: 'Cada handler orquesta el caso de uso.' },
+    { id: 'dom', x: 180, y: 185, w: 210, h: 50, nombre: 'dominio', sub: 'Pedido, Dinero…', color: 'naranja', info: 'El modelo del tema DDD.' },
+    { id: 'ev', x: 410, y: 185, w: 210, h: 50, nombre: 'eventos.ts', sub: 'publicados', color: 'amarillo', info: 'PedidoRealizado, PedidoAceptado, PedidoCancelado (v1).' },
+    { id: 'db', x: 300, y: 245, w: 200, h: 48, forma: 'cilindro', nombre: 'esquema pedidos', color: 'naranja', info: 'pedidos, lineas, outbox.' },
+    { id: 'menu', x: 10, y: 120, w: 130, h: 50, nombre: 'Menú', color: 'azul', info: 'Pedidos llama a su API.' },
+    { id: 'pagos', x: 10, y: 200, w: 130, h: 50, nombre: 'Pagos', color: 'lima', info: 'Pedidos llama a su API para cobrar.' },
+    { id: 'esc', x: 660, y: 185, w: 130, h: 50, nombre: 'Cocina…', sub: 'escuchan', color: 'rosa', info: 'Cocina, Reparto y Notificaciones escuchan los eventos.' },
+  ]}
+  flechas={[{ de: 'rb', a: 'menu' }, { de: 'rb', a: 'pagos' }, { de: 'ev', a: 'esc', tipo: 'datos' }]}
+/>
+
+## En el código
+
+```arbol title="modulos/pedidos/"
+index.ts                API pública
+eventos.ts              PedidoRealizadoV1, PedidoAceptadoV1, PedidoCanceladoV1
+interno/
+  dominio/              pedido.ts, dinero.ts, cupones… (del tema DDD)
+  funcionalidades/      realizar-pedido/, cancelar-pedido/, …
+  infraestructura/      repositorio, esquema, outbox
+```
+
+<Ojo>
+  - **Pedidos no llama a Cocina** ni a Reparto: publica, y ellos escuchan. Así no hay ciclos.
+  - **Los tipos de `eventos.ts`** son un contrato: cambiarlos exige versión nueva.
+</Ojo>
+
+<Resumen>
+  - **Pedidos** es el núcleo, con el modelo de DDD **adentro**.
+  - Depende de **Menú** y **Pagos**.
+  - **Publica** eventos que otros escuchan.
+  - Su API es **pequeña**.
+</Resumen>

@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Una combinación que funciona muy bien: módulos de negocio por fuera, rebanadas verticales por dentro. Cada funcionalidad es una carpeta dentro de su módulo, y el módulo agrega la frontera de datos y la API pública que Vertical Slice no tiene."
+autoria: bogard-slices
+preguntas:
+  - pregunta: "¿Qué aporta el monolito modular a Vertical Slice?"
+    opciones:
+      - texto: "Fronteras de negocio: datos propios, API pública y reglas entre módulos."
+        bien: true
+      - texto: "Nada."
+      - texto: "Capas técnicas."
+    explica: "Las rebanadas solas no definen fronteras entre temas."
+  - pregunta: "¿Qué aporta Vertical Slice dentro de un módulo?"
+    opciones:
+      - texto: "Que cada funcionalidad viva en una carpeta y se cambie en un solo lugar."
+        bien: true
+      - texto: "Un broker."
+      - texto: "Una base por funcionalidad."
+    explica: "Organización interna simple."
+  - pregunta: "¿Una rebanada de Pedidos puede leer tablas de Pagos?"
+    opciones:
+      - texto: "No: sigue la regla del módulo; usa la API de Pagos."
+        bien: true
+      - texto: "Sí, las rebanadas pueden todo."
+      - texto: "Solo para consultas."
+    explica: "La frontera del módulo manda."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import RebanadasVerticales from '../../../../components/diagramas/RebanadasVerticales.astro';
+
+## El problema
+
+En Vertical Slice, cada rebanada podía leer cualquier tabla. Con cien rebanadas, eso vuelve a ser un enredo. Y en un monolito modular, ¿cómo se organiza cada módulo por dentro?
+
+## La idea
+
+**Módulos por fuera, rebanadas por dentro.** Así se ven las rebanadas de Pedidos dentro de su módulo; toca cada una:
+
+<RebanadasVerticales vista="rebanadas" titulo="Las rebanadas de Pedidos, dentro de su módulo" />
+
+| Aporta | Monolito modular | Vertical Slice |
+| --- | --- | --- |
+| Fronteras entre temas | ✓ | — |
+| Datos propios | ✓ | — |
+| Una funcionalidad, una carpeta | — | ✓ |
+| Poca ceremonia interna | — | ✓ |
+
+## En el código
+
+```arbol title="modulos/pedidos/"
+index.ts                       API pública
+eventos.ts
+interno/
+  funcionalidades/
+    realizar-pedido/           endpoint, handler, prueba
+    aplicar-cupon/
+    cancelar-pedido/
+    mis-pedidos/               consulta con su vista de lectura
+  dominio/                     lo compartido entre rebanadas del módulo
+  infraestructura/
+```
+
+<Ojo>
+  - **Las rebanadas de un módulo** pueden compartir su dominio; las de módulos distintos, nunca.
+  - **El handler de cada rebanada** usa la API de otros módulos, como cualquier código del módulo.
+</Ojo>
+
+<Resumen>
+  - **Módulos por fuera, rebanadas por dentro.**
+  - El módulo aporta **fronteras y datos**.
+  - Las rebanadas aportan **simplicidad interna**.
+  - Las rebanadas respetan la **frontera del módulo**.
+</Resumen>

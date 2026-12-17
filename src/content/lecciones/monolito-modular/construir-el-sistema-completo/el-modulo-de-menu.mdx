@@ -1,0 +1,88 @@
+---
+minutos: 6
+resumen: "Construyes el módulo de Menú: esquema propio con Drizzle, rutas del panel para editar platos y horarios, y una API pública con dos funciones. Es un CRUD con una regla de horario, y está bien que sea así."
+preguntas:
+  - pregunta: "¿Cómo declara Drizzle las tablas de un esquema propio?"
+    opciones:
+      - texto: "Con pgSchema(\"menu\") y sus tablas."
+        bien: true
+      - texto: "Con una tabla por archivo en public."
+      - texto: "No se puede."
+    explica: "Así todas las tablas de Menú viven en su esquema."
+  - pregunta: "¿Qué exporta el index.ts de Menú?"
+    opciones:
+      - texto: "La función crearMenu con platos(), restaurante() y rutas(), y sus tipos."
+        bien: true
+      - texto: "Todas las tablas."
+      - texto: "Nada."
+    explica: "Lo demás es interno."
+  - pregunta: "¿Por qué Menú no necesita agregados ni eventos?"
+    opciones:
+      - texto: "Porque casi no tiene reglas y nadie necesita reaccionar a sus cambios por ahora."
+        bien: true
+      - texto: "Porque es pequeño."
+      - texto: "Sí los necesita."
+    explica: "Lo simple, simple."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Es hora de construir. El primer módulo es el más estable y el más simple: Menú. ¿Cuánta arquitectura merece?
+
+## La idea
+
+Poca. Menú es un **CRUD con una regla**. Sus piezas:
+
+<Recorrido
+  titulo="Construir Menú en cuatro pasos"
+  cajas={[
+    { id: 'e', nombre: 'Esquema', color: 'azul', sub: 'pgSchema menu' },
+    { id: 'r', nombre: 'Rutas', color: 'azul', sub: 'panel' },
+    { id: 'h', nombre: 'Horario', color: 'amarillo', sub: 'la regla' },
+    { id: 'a', nombre: 'API', color: 'amarillo', sub: 'index.ts' },
+  ]}
+  pasos={[
+    { en: 'e', marca: '1', texto: 'Las tablas de Menú en su propio esquema de PostgreSQL.' },
+    { en: 'r', marca: '2', texto: 'Rutas del panel del restaurante: crear y editar platos, cambiar horarios.' },
+    { en: 'h', marca: '3', texto: 'El value object <code>Horario</code> del tema DDD, para decir si está abierto.' },
+    { en: 'a', marca: '4', texto: 'La API pública: <code>platos()</code> y <code>restaurante()</code> para Pedidos.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/menu/interno/esquema.ts"
+export const menu = pgSchema('menu');
+export const restaurantes = menu.table('restaurantes', {
+  id: uuid('id').primaryKey(), nombre: text('nombre').notNull(),
+  minimoCentavos: integer('minimo_centavos').notNull(), franjas: jsonb('franjas').$type<Franja[]>().notNull(),
+});
+export const platos = menu.table('platos', {
+  id: uuid('id').primaryKey(), restauranteId: uuid('restaurante_id').notNull().references(() => restaurantes.id),
+  nombre: text('nombre').notNull(), precioCentavos: integer('precio_centavos').notNull(), disponible: boolean('disponible').notNull().default(true),
+});
+```
+
+```ts title="modulos/menu/interno/rutas.ts"
+export const rutasDelPanel = (deps: DepsMenu) => new Hono()
+  .post('/platos', zValidator('json', esquemaPlato), async (c) => {
+    const [p] = await deps.db.insert(platos).values({ id: crypto.randomUUID(), ...c.req.valid('json') }).returning();
+    return c.json(p, 201);
+  })
+  .patch('/platos/:id', zValidator('json', esquemaPlato.partial()), async (c) => { /* … */ });
+```
+
+<Ojo>
+  - **La clave foránea** `platos → restaurantes` está bien: las dos tablas son de Menú.
+  - **Ninguna tabla de otro módulo** referencia a `menu.platos` con clave foránea (sección 6).
+</Ojo>
+
+<Resumen>
+  - Menú es un **CRUD con una regla**.
+  - **Esquema propio** con `pgSchema`.
+  - **Rutas** para el panel; **API** para Pedidos.
+  - Nada de agregados ni eventos **sin necesidad**.
+</Resumen>

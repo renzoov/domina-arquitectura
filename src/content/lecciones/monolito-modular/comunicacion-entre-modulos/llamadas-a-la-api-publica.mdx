@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "La forma más simple de comunicación: un módulo llama a una función de la API pública de otro. Es síncrona, tipada y fácil de seguir. Se usa cuando el que llama necesita la respuesta para continuar, como Pedidos pidiendo precios a Menú."
+preguntas:
+  - pregunta: "¿Cuándo conviene una llamada a la API?"
+    opciones:
+      - texto: "Cuando necesitas la respuesta para continuar."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Pedidos no puede calcular el total sin precios."
+  - pregunta: "¿Cómo recibe Pedidos la API de Menú?"
+    opciones:
+      - texto: "Por inyección, como una dependencia en su composición."
+        bien: true
+      - texto: "Importando la base de Menú."
+      - texto: "Con una variable global."
+    explica: "Así se puede sustituir en pruebas."
+  - pregunta: "¿Qué ventaja tiene sobre un evento?"
+    opciones:
+      - texto: "Es directa, tipada y fácil de seguir en el depurador."
+        bien: true
+      - texto: "Desacopla más."
+      - texto: "Ninguna."
+    explica: "El costo: acopla en el tiempo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Para realizar un pedido, Pedidos necesita los precios de los platos y el horario del restaurante. No puede esperar un evento: necesita la respuesta **ahora**.
+
+## La idea
+
+Una **llamada a la API pública**: una función, en memoria, tipada.
+
+<Recorrido
+  titulo="Pedidos pregunta a Menú"
+  cajas={[
+    { id: 'h', nombre: 'realizar-pedido', color: 'naranja', sub: 'handler' },
+    { id: 'api', nombre: 'API de Menú', color: 'amarillo', sub: 'index.ts' },
+    { id: 'int', nombre: 'Menú interno', color: 'azul', sub: 'consultas' },
+  ]}
+  pasos={[
+    { en: 'h', ficha: 'peticion', texto: 'Llega un pedido con tres platos.' },
+    { en: 'api', marca: 'platos()', texto: 'El handler llama a <code>menu.platos(ids)</code> y <code>menu.restaurante(id)</code>.' },
+    { en: 'int', marca: 'lee', texto: 'Menú lee su esquema y traduce a los tipos de su API.' },
+    { en: 'h', ficha: 'respuesta', texto: 'Con precios y horario, el agregado Pedido decide.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/pedidos/interno/funcionalidades/realizar-pedido/handler.ts"
+export const realizarPedido = async (cmd: RealizarPedido, deps: { menu: Menu; pedidos: RepositorioDePedidos; bus: Bus; reloj: Reloj }) => {
+  const [platos, restaurante] = await Promise.all([deps.menu.platos(cmd.platoIds), deps.menu.restaurante(cmd.restauranteId)]);
+  const pedido = Pedido.realizar({ restaurante, platos, cantidades: cmd.cantidades, ahora: deps.reloj.ahora() /* … */ });
+  await deps.pedidos.guardar(pedido);
+  return pedido.id;
+};
+```
+
+```ts title="En la prueba, Menú es un doble"
+const menu: Menu = { platos: async () => [unPlato({ precioCentavos: 900 })], restaurante: async () => abiertoSiempre(), rutas: () => new Hono() };
+```
+
+<Ojo>
+  - **Depende del tipo `Menu`,** no de su implementación: sigue siendo inversión de dependencias.
+  - **Si Menú falla, Pedidos falla:** en un proceso es raro, pero en microservicios sería el caso típico.
+</Ojo>
+
+<Resumen>
+  - Una **llamada** es directa, síncrona y tipada.
+  - Úsala cuando **necesitas la respuesta**.
+  - La API llega por **inyección**.
+  - Acopla **en el tiempo**: los dos deben funcionar a la vez.
+</Resumen>

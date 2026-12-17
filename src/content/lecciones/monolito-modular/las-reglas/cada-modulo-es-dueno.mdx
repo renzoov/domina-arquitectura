@@ -1,0 +1,76 @@
+---
+minutos: 6
+resumen: "Cada módulo es dueño de sus tablas: solo él las lee y las escribe. Si Reparto necesita datos de Pedidos, los pide por la API pública o los recibe en un evento. Esta es la regla que más se rompe y la que más protege."
+preguntas:
+  - pregunta: "¿Quién puede leer la tabla pedidos?"
+    opciones:
+      - texto: "Solo el módulo Pedidos."
+        bien: true
+      - texto: "Cualquier módulo."
+      - texto: "Solo Reparto."
+    explica: "Las tablas son privadas, como las clases internas."
+  - pregunta: "¿Cómo obtiene Reparto la dirección de entrega?"
+    opciones:
+      - texto: "Por la API pública de Pedidos o por el evento que la incluye."
+        bien: true
+      - texto: "Leyendo la tabla pedidos."
+      - texto: "Adivinando."
+    explica: "Nunca por SQL directo a datos ajenos."
+  - pregunta: "¿Por qué es la regla que más protege?"
+    opciones:
+      - texto: "Porque compartir tablas acopla a los módulos por su estructura interna, aunque el código parezca separado."
+        bien: true
+      - texto: "Porque es rápida."
+      - texto: "No protege nada."
+    explica: "Cambiar una columna rompería a otros."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+Los módulos están en carpetas separadas, pero Reparto hace `select * from pedidos where ...`. Pedidos renombra una columna y Reparto se rompe. El código parecía modular; los datos no lo eran.
+
+## La idea
+
+Cada módulo es **dueño de sus datos**. Toca los esquemas:
+
+<MonolitoModular resaltar="datos" />
+
+### Cómo se cumple
+
+- **Un esquema de PostgreSQL por módulo** (`menu`, `pedidos`, `pagos`…).
+- **Cada módulo se conecta** solo a su esquema, si quieres llegar a ese nivel.
+- **Nada de `join`** entre esquemas de distintos módulos.
+
+## En el código
+
+```ts title="✗ Reparto leyendo datos ajenos"
+const p = await db.select().from(pedidos).where(eq(pedidos.id, pedidoId));   // tabla de Pedidos
+```
+
+```ts title="✓ Reparto recibe lo que necesita en el evento"
+bus.al('ComandaLista', async (e) => {
+  await deps.entregas.crear({ pedidoId: e.pedidoId, direccion: e.direccion, restauranteId: e.restauranteId });
+});
+```
+
+```sql title="Permisos por esquema (opcional, pero eficaz)"
+create role modulo_reparto login;
+grant usage on schema reparto to modulo_reparto;
+grant all on all tables in schema reparto to modulo_reparto;
+-- sin permisos sobre pedidos: el join directo falla
+```
+
+<Ojo>
+  - **Es la regla que más se rompe** porque saltársela es muy fácil: un `join` y listo.
+  - **Copiar datos** que otro módulo publica (la dirección en el evento) es correcto: lo verás en la sección 6.
+</Ojo>
+
+<Resumen>
+  - Cada módulo es **dueño de sus tablas**.
+  - Los demás piden por la **API** o reciben **eventos**.
+  - **Un esquema por módulo**, sin joins cruzados.
+  - Es la regla que **más protege** y **más se rompe**.
+</Resumen>

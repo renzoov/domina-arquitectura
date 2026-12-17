@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "El frontend también tiene módulos y también se erosiona. Las mismas reglas se aplican con ESLint: cada módulo del panel solo importa el index de otro, y compartido no importa módulos. Con paquetes del workspace, el campo exports hace el resto."
+preguntas:
+  - pregunta: "¿Con qué se vigilan las fronteras en el frontend?"
+    opciones:
+      - texto: "Con reglas de ESLint como no-restricted-imports, o con dependency-cruiser."
+        bien: true
+      - texto: "No se pueden vigilar."
+      - texto: "Con CSS."
+    explica: "Las mismas ideas, otra herramienta."
+  - pregunta: "¿Qué impide el campo exports de un paquete?"
+    opciones:
+      - texto: "Importar archivos que el paquete no exporta."
+        bien: true
+      - texto: "Instalar el paquete."
+      - texto: "Nada."
+    explica: "El gestor de paquetes hace de frontera."
+  - pregunta: "¿Puede compartido/ del frontend importar un módulo?"
+    opciones:
+      - texto: "No: compartido no conoce el negocio."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo componentes."
+    explica: "La misma regla que en el backend."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El panel del restaurante tiene módulos, pero el componente `TarjetaDeComanda` de cocina importa `menu/interno/FotoDelPlato`. Menú renombra su componente y se rompe la cocina.
+
+## La idea
+
+Las **mismas reglas**, aplicadas con las herramientas del frontend:
+
+<Pizarra
+  titulo="Fronteras en el panel"
+  alto={280}
+  pista="Toca cada regla."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Solo el index', lineas: ['cocina importa', 'menu, no menu/interno'], color: 'amarillo', info: 'Cada módulo del panel expone lo que otros pueden usar.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Compartido neutro', lineas: ['botones, cliente HTTP', 'sin negocio'], color: 'lima', info: 'compartido no importa ningún módulo.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Contratos', lineas: ['tipos de eventos', 'de packages/contratos'], color: 'azul', info: 'El frontend no redefine los eventos del backend.' },
+  ]}
+/>
+
+## En el código
+
+```js title="panel-restaurante/eslint.config.js"
+export default [
+  {
+    files: ['src/modulos/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{ group: ['**/modulos/*/interno/**', '../*/interno/**'], message: 'Importa el index del módulo, no su interno.' }],
+      }],
+    },
+  },
+  {
+    files: ['src/compartido/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/modulos/**'], message: 'compartido no conoce los módulos.' }] }] },
+  },
+];
+```
+
+<Ojo>
+  - **Los patrones de `no-restricted-imports`** no distinguen el módulo propio: dentro de un módulo, usa imports relativos que no pasen por `modulos/`.
+  - **Para reglas más finas** (como «cocina no importa pedidos»), dependency-cruiser también sirve en el frontend.
+</Ojo>
+
+<Resumen>
+  - El **frontend** también se erosiona.
+  - **ESLint** con `no-restricted-imports` vigila los imports.
+  - **compartido** no conoce el negocio.
+  - **exports** del paquete como frontera dura.
+</Resumen>

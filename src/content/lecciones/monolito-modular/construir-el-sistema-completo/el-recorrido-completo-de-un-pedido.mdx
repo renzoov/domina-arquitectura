@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "Sigues un pedido de punta a punta por los seis módulos: se realiza, se cobra, se acepta, se cocina, se reparte y se avisa en cada paso. Dos llamadas y siete eventos, todo en un proceso."
+preguntas:
+  - pregunta: "¿Cuántas llamadas directas entre módulos hay en el recorrido?"
+    opciones:
+      - texto: "Dos: Pedidos a Menú y Pedidos a Pagos."
+        bien: true
+      - texto: "Siete."
+      - texto: "Ninguna."
+    explica: "Lo demás son eventos."
+  - pregunta: "¿Qué módulo crea la comanda?"
+    opciones:
+      - texto: "Cocina, al recibir PagoConfirmado."
+        bien: true
+      - texto: "Pedidos."
+      - texto: "Pagos."
+    explica: "Reacciona al pago."
+  - pregunta: "¿Qué pasa si Notificaciones falla?"
+    opciones:
+      - texto: "El pedido sigue su curso; el aviso se reintenta."
+        bien: true
+      - texto: "El pedido se cancela."
+      - texto: "Se cae todo."
+    explica: "Los manejadores están aislados."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+Cada módulo se entiende por separado. Falta ver el sistema **funcionando junto**, para comprobar que las piezas encajan.
+
+## La idea
+
+Avanza paso a paso. Fíjate en qué es **llamada** y qué es **evento**:
+
+<Recorrido
+  titulo="Un pedido, de punta a punta"
+  cajas={[
+    { id: 'me', nombre: 'Menú', color: 'azul', sub: 'precios' },
+    { id: 'pe', nombre: 'Pedidos', color: 'naranja', sub: 'núcleo' },
+    { id: 'pa', nombre: 'Pagos', color: 'lima', sub: 'cobro' },
+    { id: 'co', nombre: 'Cocina', color: 'rosa', sub: 'comanda' },
+    { id: 're', nombre: 'Reparto', color: 'amarillo', sub: 'entrega' },
+    { id: 'no', nombre: 'Avisos', color: 'azul', sub: 'Notificaciones' },
+  ]}
+  pasos={[
+    { en: 'pe', ficha: 'peticion', texto: 'El cliente envía su pedido.' },
+    { en: 'me', marca: 'llamada', texto: 'Pedidos llama a la API de Menú: precios y horario.' },
+    { en: 'pa', marca: 'llamada', texto: 'Pedidos crea el pedido y llama a <code>pagos.cobrar()</code>.' },
+    { en: 'pe', marca: 'evento', texto: 'El restaurante acepta: Pedidos publica <code>PedidoAceptado</code> con las líneas.' },
+    { en: 'co', marca: 'evento', texto: 'Pagos publica <code>PagoConfirmado</code>; Cocina crea la comanda.' },
+    { en: 're', marca: 'evento', texto: 'Cocina publica <code>ComandaLista</code>; Reparto asigna repartidor.' },
+    { en: 'no', marca: 'evento', texto: 'Reparto publica <code>EntregaCompletada</code>. Notificaciones avisó en cada paso.' },
+  ]}
+/>
+
+<MonolitoModular soloModular={true} titulo="Los seis módulos del recorrido" />
+
+## En el código
+
+```ts title="pruebas/recorrido.test.ts (de punta a punta, en un proceso)"
+it('un pedido llega a la puerta del cliente', async () => {
+  const app = await crearAplicacion({ pasarela: 'simulada', db: dbDePrueba() });
+  const { id } = await app.post('/pedidos', unPedidoValido()).json();
+  await app.post(`/pedidos/${id}/aceptar`);
+  await esperarEvento(app.bus, 'ComandaCreada', { pedidoId: id });
+  await app.post(`/cocina/comandas/${id}/lista`);
+  await esperarEvento(app.bus, 'EntregaAsignada', { pedidoId: id });
+  expect(app.correo.enviados(id)).toContain('Tu pedido fue aceptado');
+});
+```
+
+<Ojo>
+  - **Una prueba de recorrido** vale oro: detecta contratos de eventos rotos entre módulos.
+  - **Sigue los eventos en los logs** con el `pedidoId` como identificador de correlación.
+</Ojo>
+
+<Resumen>
+  - **Dos llamadas**, el resto **eventos**.
+  - Cada módulo **reacciona** a lo que le importa.
+  - Una falla en un aviso **no detiene** el pedido.
+  - Una **prueba de recorrido** protege los contratos.
+</Resumen>

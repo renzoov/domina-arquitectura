@@ -1,0 +1,84 @@
+---
+minutos: 6
+resumen: "Aunque todo corre en un proceso, cada módulo guarda en su propia transacción. Si Cocina falla al crear la comanda después de que Pagos confirmó, el sistema queda inconsistente por un rato. El outbox y manejadores reintentables lo arreglan sin transacciones gigantes."
+preguntas:
+  - pregunta: "¿Por qué no usar una transacción que abarque Pagos y Cocina?"
+    opciones:
+      - texto: "Porque acopla los módulos por los datos y se perdería la posibilidad de separarlos."
+        bien: true
+      - texto: "Porque es imposible en un proceso."
+      - texto: "Sí se debe usar."
+    explica: "Técnicamente se puede; arquitectónicamente cuesta caro."
+  - pregunta: "¿Qué resuelve el outbox?"
+    opciones:
+      - texto: "Que el evento se guarde con el cambio y se publique aunque el proceso se caiga."
+        bien: true
+      - texto: "La velocidad."
+      - texto: "Los ciclos."
+    explica: "Guardar y publicar dejan de ser dos pasos frágiles."
+  - pregunta: "¿Qué deben ser los manejadores?"
+    opciones:
+      - texto: "Idempotentes: procesar dos veces el mismo evento no debe duplicar efectos."
+        bien: true
+      - texto: "Muy rápidos."
+      - texto: "Síncronos."
+    explica: "El outbox puede entregar dos veces."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+En un proceso, es tentador abrir una transacción, confirmar el pago, crear la comanda y marcar el pedido, todo junto. Funciona, pero los tres módulos quedan soldados por los datos: no se pueden separar ni razonar por separado.
+
+## La idea
+
+**Una transacción por módulo**, igual que un agregado por transacción. Lo demás se sincroniza con eventos y un **outbox**:
+
+<Recorrido
+  titulo="Pago confirmado, con outbox"
+  cajas={[
+    { id: 'pa', nombre: 'Pagos', color: 'lima', sub: 'tx 1' },
+    { id: 'ob', nombre: 'Outbox', color: 'gris', sub: 'de Pagos' },
+    { id: 'bus', nombre: 'Bus', color: 'amarillo', sub: 'reparte' },
+    { id: 'co', nombre: 'Cocina', color: 'rosa', sub: 'tx 2' },
+  ]}
+  pasos={[
+    { en: 'pa', marca: 'confirma', texto: 'Pagos confirma el pago y, en la misma transacción, guarda el evento en su outbox.' },
+    { en: 'ob', marca: 'lee', texto: 'Un despachador lee el outbox cada segundo (o al confirmar).' },
+    { en: 'bus', marca: 'publica', texto: 'Publica <code>PagoConfirmado</code> en el bus.' },
+    { en: 'co', marca: 'comanda', texto: 'Cocina crea la comanda si no existe. Si falla, el evento se reintenta.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="api/src/compartido/despachador.ts"
+export const despacharOutbox = async (db: Db, bus: Bus<EventoDeIntegracion>, esquemas: string[]) => {
+  for (const esquema of esquemas) {                                   // un outbox por módulo
+    const pendientes = await leerPendientes(db, esquema, 100);
+    for (const f of pendientes) {
+      await bus.publicar(f.evento);
+      await marcarPublicado(db, esquema, f.id);
+    }
+  }
+};
+setInterval(() => despacharOutbox(db, bus, ['pedidos', 'pagos', 'cocina', 'reparto']), 1000);
+```
+
+```ts title="modulos/cocina/interno/crear-comanda.ts (idempotente)"
+await db.insert(comandas).values({ id: crypto.randomUUID(), pedidoId, estado: 'pendiente' }).onConflictDoNothing({ target: comandas.pedidoId });
+```
+
+<Ojo>
+  - **Con el bus en memoria sin outbox,** un fallo entre guardar y publicar pierde el evento para siempre.
+  - **La ventana de inconsistencia** es de milisegundos: el negocio casi siempre la acepta.
+</Ojo>
+
+<Resumen>
+  - **Una transacción por módulo.**
+  - El **outbox** guarda el evento con el cambio.
+  - Un **despachador** publica lo pendiente.
+  - Manejadores **idempotentes**.
+</Resumen>

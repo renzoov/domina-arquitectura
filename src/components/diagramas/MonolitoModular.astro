@@ -1,0 +1,206 @@
+---
+// El dibujo con el que se reconoce un monolito modular: una sola caja de despliegue con módulos de negocio
+// lado a lado, cada uno con su API pública arriba, su forma propia por dentro y su esquema de datos abajo,
+// unidos por llamadas a la API y por un bus de eventos en memoria. Dos vistas más para comparar: el monolito
+// en capas (todo mezclado) y los microservicios (la misma división, desplegada por separado).
+type Mod = 'menu' | 'pedidos' | 'pagos' | 'cocina' | 'reparto' | 'notif';
+type Vista = 'capas' | 'modular' | 'micro';
+interface Props { vista?: Vista; resaltar?: Mod | 'api' | 'bus' | 'datos'; titulo?: string; soloModular?: boolean }
+const { vista = 'modular', resaltar, titulo = 'El monolito modular del sistema de pedidos', soloModular = false } = Astro.props;
+
+const MODS: { id: Mod; n: string; c: string; dentro: string[]; esq: string; pub?: boolean; sub?: boolean; info: string }[] = [
+  { id: 'menu', n: 'Menú', c: 'var(--azul)', dentro: ['CRUD'], esq: 'menu', info: '<strong>Menú:</strong> restaurantes, platos y horarios. Por dentro es casi un CRUD, y está bien.' },
+  { id: 'pedidos', n: 'Pedidos', c: 'var(--naranja)', dentro: ['DDD +', 'rebanadas'], esq: 'pedidos', pub: true, info: '<strong>Pedidos:</strong> el núcleo. Por dentro usa DDD y rebanadas verticales. Llama a la API de Menú y de Pagos, y publica eventos.' },
+  { id: 'pagos', n: 'Pagos', c: 'var(--lima)', dentro: ['hexagonal'], esq: 'pagos', pub: true, info: '<strong>Pagos:</strong> por dentro es hexagonal, porque habla con una pasarela externa. Publica <code>PagoConfirmado</code>.' },
+  { id: 'cocina', n: 'Cocina', c: 'var(--rosa)', dentro: ['rebanadas'], esq: 'cocina', sub: true, info: '<strong>Cocina:</strong> reacciona a <code>PagoConfirmado</code> creando la comanda. Nadie la llama directamente.' },
+  { id: 'reparto', n: 'Reparto', c: 'var(--amarillo)', dentro: ['capas'], esq: 'reparto', sub: true, info: '<strong>Reparto:</strong> reacciona cuando la comanda está lista. Por dentro, unas capas simples.' },
+  { id: 'notif', n: 'Notificaciones', c: 'var(--azul)', dentro: ['scripts'], esq: 'notif', sub: true, info: '<strong>Notificaciones:</strong> escucha casi todos los eventos y avisa. Por dentro, unos pocos scripts.' },
+];
+const W = 112, G = 12, X0 = 34;
+const mx = (i: number) => X0 + i * (W + G);
+const cx = (i: number) => mx(i) + W / 2;
+const cil = (x: number, y: number, w: number, h: number, ry = 7) =>
+  `M${x} ${y + ry} a${w / 2} ${ry} 0 0 0 ${w} 0 v${h - 2 * ry} a${w / 2} ${ry} 0 0 1 ${-w} 0 z`;
+const tapa = (x: number, y: number, w: number, ry = 7) => `M${x} ${y + ry} a${w / 2} ${ry} 0 0 1 ${w} 0 a${w / 2} ${ry} 0 0 1 ${-w} 0`;
+const fondoApagado = resaltar === 'api' || resaltar === 'bus' || resaltar === 'datos';
+const on = (k: string, extra: string[] = []) => !resaltar || resaltar === k || extra.includes(resaltar);
+
+// Monolito en capas: fichas por capa y líneas cruzadas
+const CAPAS = [
+  { n: 'Controladores', y: 70, fichas: ['PedidosCtrl', 'MenuCtrl', 'PagosCtrl', 'CocinaCtrl'] },
+  { n: 'Servicios', y: 160, fichas: ['PedidoService', 'MenuService', 'PagoService', 'RepartoService'] },
+  { n: 'Repositorios', y: 250, fichas: ['PedidoRepo', 'PlatoRepo', 'PagoRepo', 'ComandaRepo'] },
+];
+const fx = (j: number) => 160 + j * 150;
+const CRUCES = [[0, 0, 1, 1], [0, 0, 1, 2], [0, 1, 1, 0], [0, 2, 1, 0], [0, 3, 1, 3], [0, 3, 1, 0], [1, 0, 2, 1], [1, 0, 2, 3], [1, 1, 2, 0], [1, 2, 2, 0], [1, 3, 2, 2], [1, 2, 2, 3], [1, 3, 2, 0]];
+
+// Microservicios: 3 x 2 cajas
+const MP = (i: number) => ({ x: 30 + (i % 3) * 260, y: i < 3 ? 25 : 270 });
+const uid = 'mm' + Math.random().toString(36).slice(2, 7);
+const VISTAS: { id: Vista; n: string; t: string }[] = [
+  { id: 'capas', n: 'Monolito en capas', t: 'Una caja, tres capas técnicas y todo mezclado: cualquier servicio llama a cualquier repositorio y todos comparten las tablas.' },
+  { id: 'modular', n: 'Monolito modular', t: 'Una caja de despliegue con <strong>módulos de negocio</strong>: cada uno con su API pública, su forma por dentro y su esquema de datos.' },
+  { id: 'micro', n: 'Microservicios', t: '<strong>La misma división</strong>, pero cada módulo se despliega por separado y se comunica por la red.' },
+];
+---
+
+<figure class="diagrama mm" data-vista={vista}>
+  {!soloModular && (
+    <div class="vistas" role="group" aria-label="Vistas">
+      {VISTAS.map((v) => <button type="button" data-v={v.id} aria-pressed={v.id === vista ? 'true' : 'false'}>{v.n}</button>)}
+    </div>
+  )}
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <svg viewBox="0 0 800 450" style="min-width:640px" role="img" aria-labelledby={`${uid}-t`}>
+      <defs>
+        <marker id={`${uid}-f`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" /></marker>
+      </defs>
+
+      <!-- Monolito modular -->
+      <g class="v v-modular">
+        <rect class="despliegue" x="20" y="20" width="760" height="380" rx="14" />
+        <g class={`pieza api ${on('api') ? '' : 'apagado'}`} data-info="<strong>API pública:</strong> lo único que otro módulo puede usar. Pedidos llama a Menú para saber precios y a Pagos para cobrar." tabindex="0" role="button" aria-label="Llamadas a la API pública">
+          <path class="llamada" d={`M${cx(1) - 18} 62 C ${cx(1) - 30} 30, ${cx(0) + 30} 30, ${cx(0) + 18} 60`} marker-end={`url(#${uid}-f)`} />
+          <path class="llamada" d={`M${cx(1) + 18} 62 C ${cx(1) + 30} 30, ${cx(2) - 30} 30, ${cx(2) - 18} 60`} marker-end={`url(#${uid}-f)`} />
+          <text class="llamada-t" x={cx(1)} y="34" text-anchor="middle">llama</text>
+        </g>
+        {MODS.map((m, i) => (
+          <g class={`pieza mod ${resaltar && MODS.some((o) => o.id === resaltar) && resaltar !== m.id ? 'apagado' : ''}`} style={`--k:${m.c}`} data-k={m.id} data-info={m.info} tabindex="0" role="button" aria-label={m.n}>
+            <rect class={`caja ${fondoApagado ? 'tenue' : ''}`} x={mx(i)} y="60" width={W} height="240" rx="10" />
+            <g class={resaltar === 'datos' || resaltar === 'bus' ? 'apagado' : ''}>
+              <rect class="banda" x={mx(i)} y="60" width={W} height="26" rx="10" />
+              <text class="banda-t" x={cx(i)} y="78" text-anchor="middle">API pública</text>
+            </g>
+            <g class={fondoApagado ? 'apagado' : ''}>
+            <text class="mod-t" x={cx(i)} y={m.n.length > 9 ? 116 : 118} text-anchor="middle" style={m.n.length > 9 ? 'font-size:13px' : ''}>{m.n}</text>
+            <text class="dentro-e" x={cx(i)} y="146" text-anchor="middle">por dentro</text>
+            {m.dentro.map((d, j) => <text class="dentro" x={cx(i)} y={164 + j * 16} text-anchor="middle">{d}</text>)}
+            </g>
+            <g class={resaltar === 'api' || resaltar === 'bus' ? 'apagado' : ''}>
+              <path class="cil" d={cil(mx(i) + 16, 222, W - 32, 62)} />
+              <path class="cil-tapa" d={tapa(mx(i) + 16, 222, W - 32)} />
+              <text class="cil-t" x={cx(i)} y="262" text-anchor="middle">{m.esq}</text>
+            </g>
+          </g>
+        ))}
+        <g class={`pieza bus ${on('bus') ? '' : 'apagado'}`} data-info="<strong>Bus de eventos en memoria:</strong> Pedidos y Pagos publican; Cocina, Reparto y Notificaciones reaccionan. Todo dentro del mismo proceso." tabindex="0" role="button" aria-label="Bus de eventos en memoria">
+          {MODS.map((m, i) => m.pub
+            ? <line class="ev" x1={cx(i)} y1="302" x2={cx(i)} y2="332" marker-end={`url(#${uid}-f)`} />
+            : m.sub ? <line class="ev" x1={cx(i)} y1="334" x2={cx(i)} y2="304" marker-end={`url(#${uid}-f)`} /> : null)}
+          <rect class="bus-r" x={X0} y="334" width={6 * W + 5 * G} height="34" rx="17" />
+          <text class="bus-t" x="400" y="356" text-anchor="middle">bus de eventos en memoria</text>
+        </g>
+        <text class="pie" x="400" y="390" text-anchor="middle">una unidad de despliegue · un proceso · una base de datos con un esquema por módulo</text>
+      </g>
+
+      <!-- Monolito en capas -->
+      {!soloModular && (
+        <g class="v v-capas">
+          <rect class="despliegue" x="20" y="20" width="760" height="410" rx="14" />
+          {CRUCES.map(([a, i, b, j]) => <line class="cruce" x1={fx(i) + 60} y1={CAPAS[a].y + 46} x2={fx(j) + 60} y2={CAPAS[b].y + 14} />)}
+          {CAPAS.map((c) => (
+            <g class="pieza" data-info={`<strong>${c.n}:</strong> una capa técnica con piezas de todos los temas del negocio mezcladas.`} tabindex="0" role="button" aria-label={c.n}>
+              <rect class="capa" x="34" y={c.y} width="732" height="62" rx="8" />
+              <text class="capa-t" x="46" y={c.y + 36}>{c.n}</text>
+              {c.fichas.map((f, j) => (<g><rect class="ficha" x={fx(j)} y={c.y + 14} width="120" height="32" rx="6" /><text class="ficha-t" x={fx(j) + 60} y={c.y + 35} text-anchor="middle">{f}</text></g>))}
+            </g>
+          ))}
+          <g class="pieza" data-info="<strong>Una base compartida:</strong> todas las tablas juntas. Cualquier repositorio lee cualquier tabla, y nadie sabe quién es dueño de qué." tabindex="0" role="button" aria-label="Base compartida">
+            <path class="cil gris" d={cil(300, 336, 200, 70, 10)} />
+            <path class="cil-tapa" d={tapa(300, 336, 200, 10)} />
+            <text class="cil-t" x="400" y="382" text-anchor="middle">tablas de todos</text>
+          </g>
+        </g>
+      )}
+
+      <!-- Microservicios -->
+      {!soloModular && (
+        <g class="v v-micro">
+          <g class="pieza" data-info="<strong>Broker de mensajes:</strong> los eventos viajan por la red. Hay que operar el broker, reintentar y tolerar mensajes duplicados." tabindex="0" role="button" aria-label="Broker">
+            {MODS.map((_, i) => <line class="red" x1={MP(i).x + 110} y1={i < 3 ? 155 : 270} x2={MP(i).x + 110} y2={i < 3 ? 202 : 238} />)}
+            <rect class="bus-r" x="30" y="202" width="740" height="36" rx="18" />
+            <text class="bus-t" x="400" y="225" text-anchor="middle">broker de mensajes · la red</text>
+          </g>
+          {MODS.map((m, i) => (
+            <g class="pieza" style={`--k:${m.c}`} data-info={`<strong>${m.n}:</strong> el mismo módulo, ahora un servicio con su propio despliegue y su propia base.`} tabindex="0" role="button" aria-label={m.n}>
+              <rect class="caja serv" x={MP(i).x} y={MP(i).y} width="220" height="130" rx="10" />
+              <text class="mod-t" x={MP(i).x + 16} y={MP(i).y + 34}>{m.n}</text>
+              <text class="dentro-e" x={MP(i).x + 16} y={MP(i).y + 56} text-anchor="start">su propio despliegue</text>
+              <path class="cil" d={cil(MP(i).x + 140, MP(i).y + 62, 60, 52, 6)} />
+              <path class="cil-tapa" d={tapa(MP(i).x + 140, MP(i).y + 62, 60, 6)} />
+            </g>
+          ))}
+        </g>
+      )}
+    </svg>
+  </div>
+  <figcaption class="info" aria-live="polite" data-base={VISTAS.find((v) => v.id === vista)!.t} set:html={VISTAS.find((v) => v.id === vista)!.t} />
+  <script type="application/json" class="mm-vistas" set:html={JSON.stringify(Object.fromEntries(VISTAS.map((v) => [v.id, v.t])))} />
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.mm').forEach((fig) => {
+    const info = fig.querySelector<HTMLElement>('.info')!;
+    const textos = JSON.parse(fig.querySelector('.mm-vistas')!.textContent!);
+    let sel: Element | null = null;
+    const limpiar = () => { sel = null; fig.querySelectorAll('.pieza').forEach((p) => p.classList.remove('sel')); fig.classList.remove('con-sel'); };
+    fig.querySelectorAll<HTMLButtonElement>('.vistas button').forEach((b) => b.addEventListener('click', () => {
+      fig.dataset.vista = b.dataset.v!;
+      fig.querySelectorAll('.vistas button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      info.innerHTML = info.dataset.base = textos[b.dataset.v!];
+      limpiar();
+    }));
+    fig.querySelectorAll<SVGGElement>('.pieza').forEach((g) => {
+      const elegir = () => {
+        const ya = sel === g;
+        limpiar();
+        if (!ya) { sel = g; g.classList.add('sel'); fig.classList.add('con-sel'); info.innerHTML = g.dataset.info!; }
+        else info.innerHTML = info.dataset.base!;
+      };
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+    });
+  });
+</script>
+
+<style>
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .v { display: none; }
+  .mm[data-vista='modular'] .v-modular, .mm[data-vista='capas'] .v-capas, .mm[data-vista='micro'] .v-micro { display: inline; }
+  .pieza { cursor: pointer; outline: none; color: var(--texto-2); }
+  .despliegue { fill: none; stroke: var(--texto); stroke-width: 3; }
+  .caja { fill: color-mix(in srgb, var(--k) 12%, var(--superficie)); stroke: var(--k); stroke-width: 2.5; }
+  .serv { stroke-dasharray: 8 5; }
+  .banda { fill: var(--amarillo); }
+  .banda-t { font: 700 11px var(--fuente-texto); fill: #0b0b0c; }
+  .mod-t { font: 700 16px var(--fuente-titulo); fill: var(--k); }
+  .dentro-e { font-size: 10.5px; fill: var(--texto-2); }
+  .dentro { font: 600 12.5px var(--fuente-texto); fill: var(--texto); }
+  .cil { fill: color-mix(in srgb, var(--k, var(--texto-2)) 18%, var(--fondo)); stroke: var(--k, var(--texto-2)); stroke-width: 2; }
+  .cil.gris { --k: var(--texto-2); }
+  .cil-tapa { fill: none; stroke: var(--k, var(--texto-2)); stroke-width: 2; }
+  .cil-t { font: 600 12px var(--fuente-mono); fill: var(--texto); }
+  .llamada { fill: none; stroke: var(--amarillo); stroke-width: 2.5; color: var(--amarillo); }
+  .api { color: var(--amarillo); }
+  .llamada-t { font: 700 12px var(--fuente-texto); fill: var(--amarillo); }
+  .ev { stroke: var(--texto-2); stroke-width: 2.5; }
+  .bus-r { fill: color-mix(in srgb, var(--amarillo) 14%, var(--superficie)); stroke: var(--amarillo); stroke-width: 2; }
+  .bus-t { font: 700 14px var(--fuente-titulo); fill: var(--amarillo); }
+  .pie { font-size: 12.5px; fill: var(--texto-2); }
+  .capa { fill: var(--superficie); stroke: var(--texto-2); stroke-width: 2; }
+  .capa-t { font: 700 13px var(--fuente-titulo); fill: var(--texto-2); }
+  .ficha { fill: color-mix(in srgb, var(--mal) 15%, var(--fondo)); stroke: var(--mal); stroke-width: 1.5; }
+  .ficha-t { font: 600 11px var(--fuente-mono); }
+  .cruce { stroke: var(--mal); stroke-width: 1.5; opacity: .55; }
+  .red { stroke: var(--texto-2); stroke-width: 2; stroke-dasharray: 4 4; }
+  .pieza:focus-visible .caja, .pieza:focus-visible .capa { stroke-width: 4; }
+  .pieza.sel .caja, .pieza.sel .capa, .pieza.sel .bus-r { stroke-width: 4; }
+  .apagado { opacity: .22; }
+  .caja.tenue { stroke-opacity: .35; fill-opacity: .5; }
+  .mm.con-sel .pieza:not(.sel) { opacity: .45; }
+  .info { margin-top: 8px; color: var(--texto-2); font-size: .94rem; min-height: 1.5em; }
+  .vistas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .vistas button { font: 700 .85rem var(--fuente-texto); color: var(--texto-2); background: transparent; border: 1.5px solid var(--borde-fuerte); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  .vistas button[aria-pressed='true'] { background: var(--azul); border-color: var(--azul); color: #0b0b0c; }
+</style>

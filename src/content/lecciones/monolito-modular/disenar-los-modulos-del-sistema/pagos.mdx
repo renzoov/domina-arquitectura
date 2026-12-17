@@ -1,0 +1,77 @@
+---
+minutos: 5
+resumen: "Pagos cobra y reembolsa. Habla con una pasarela externa, así que por dentro es hexagonal: un puerto Pasarela con un adaptador real y uno simulado. Expone cobrar() y reembolsar(), y publica PagoConfirmado y PagoRechazado."
+preguntas:
+  - pregunta: "¿Por qué Pagos es hexagonal por dentro?"
+    opciones:
+      - texto: "Para aislar la pasarela externa detrás de un puerto y poder simularla."
+        bien: true
+      - texto: "Porque es el núcleo."
+      - texto: "Por moda."
+    explica: "También es la capa anticorrupción del mapa."
+  - pregunta: "¿Qué devuelve cobrar()?"
+    opciones:
+      - texto: "Un id de intento de pago; la confirmación llega después como evento."
+        bien: true
+      - texto: "El pedido."
+      - texto: "Nada."
+    explica: "Las pasarelas confirman de forma asíncrona."
+  - pregunta: "¿Qué publica Pagos?"
+    opciones:
+      - texto: "PagoConfirmado y PagoRechazado."
+        bien: true
+      - texto: "PedidoRealizado."
+      - texto: "Nada."
+    explica: "Pedidos y Cocina reaccionan."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pagos depende de una pasarela externa con su propio modelo, sus códigos de error y sus confirmaciones asíncronas. Si eso se filtra, todo el sistema habla «idioma de pasarela».
+
+## La idea
+
+Por dentro, **hexagonal**: un puerto `Pasarela` y adaptadores. Hacia afuera, una API simple y dos eventos:
+
+<Pizarra
+  titulo="El módulo de Pagos"
+  alto={300}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'm', x: 20, y: 20, w: 540, h: 260, forma: 'grupo', nombre: 'modulos/pagos', color: 'lima' },
+    { id: 'api', x: 40, y: 60, w: 500, h: 44, nombre: 'index.ts: cobrar() · reembolsar()', color: 'amarillo', info: 'Pedidos inicia el cobro; la confirmación llega como evento.' },
+    { id: 'app', x: 40, y: 125, w: 240, h: 60, nombre: 'aplicación', sub: 'intentos de pago', color: 'lima', info: 'Registra el intento y lo confirma o rechaza.' },
+    { id: 'pu', x: 300, y: 125, w: 240, h: 60, nombre: 'puerto Pasarela', color: 'lima', info: 'Lo que Pagos necesita de cualquier pasarela.' },
+    { id: 'ad', x: 300, y: 205, w: 240, h: 60, nombre: 'adaptadores', sub: 'real · simulado', color: 'lima', info: 'El simulado sirve en desarrollo y en pruebas.' },
+    { id: 'pas', x: 610, y: 200, w: 170, h: 70, nombre: 'Pasarela', sub: 'externa', color: 'gris', info: 'Un servicio que no controlas.' },
+    { id: 'ev', x: 610, y: 60, w: 170, h: 70, nombre: 'PagoConfirmado', sub: 'PagoRechazado', color: 'amarillo', info: 'Los eventos que publica.' },
+  ]}
+  flechas={[{ de: 'ad', a: 'pas' }, { de: 'app', a: 'pu' }]}
+/>
+
+## En el código
+
+```ts title="modulos/pagos/index.ts"
+export const crearPagos = (deps: DepsPagos) => ({
+  async cobrar(p: { pedidoId: string; montoCentavos: number; metodo: MetodoDePago }): Promise<{ intentoId: string }> {
+    return iniciarCobro(deps, p);           // la confirmación llega después (webhook de la pasarela)
+  },
+  async reembolsar(p: { pedidoId: string; montoCentavos: number }): Promise<void> { /* … */ },
+  rutas: () => rutasDePagos(deps),          // incluye el webhook de la pasarela
+});
+```
+
+<Ojo>
+  - **El webhook de la pasarela** entra por las rutas de Pagos, y solo Pagos lo entiende.
+  - **Los eventos llevan centavos y moneda,** no objetos de la pasarela.
+</Ojo>
+
+<Resumen>
+  - **Pagos:** cobros y reembolsos.
+  - **Hexagonal** por dentro, con una pasarela **simulable**.
+  - API: **cobrar** y **reembolsar**.
+  - Publica **PagoConfirmado** y **PagoRechazado**.
+</Resumen>

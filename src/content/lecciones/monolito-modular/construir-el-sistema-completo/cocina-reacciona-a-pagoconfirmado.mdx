@@ -1,0 +1,89 @@
+---
+minutos: 6
+resumen: "Cocina escucha PagoConfirmado y crea la comanda. Necesita los platos del pedido: los pide a la API de Pedidos o vienen en el evento. Eliges el evento con datos (transferencia de estado) para que Cocina no dependa de Pedidos."
+preguntas:
+  - pregunta: "¿Qué es un evento con transferencia de estado?"
+    opciones:
+      - texto: "Un evento que lleva los datos que los demás necesitan, para que no tengan que preguntar."
+        bien: true
+      - texto: "Un evento vacío."
+      - texto: "Un comando."
+    explica: "PagoConfirmado o PedidoAceptado con las líneas."
+  - pregunta: "¿Qué gana Cocina si los datos vienen en el evento?"
+    opciones:
+      - texto: "No depende de la API de Pedidos para crear la comanda."
+        bien: true
+      - texto: "Nada."
+      - texto: "Velocidad de red."
+    explica: "Menos acoplamiento en el tiempo."
+  - pregunta: "¿Qué evento escucha Cocina para obtener las líneas?"
+    opciones:
+      - texto: "PedidoAceptado (con líneas), guardándolo hasta que llegue PagoConfirmado."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "PedidoCancelado."
+    explica: "Cocina guarda su propia copia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+`PagoConfirmado` solo trae `pedidoId` y el monto. Cocina necesita los platos y las cantidades. ¿Llama a Pedidos para pedirlos o espera que vengan en algún evento?
+
+## La idea
+
+Dos opciones:
+
+<Pizarra
+  titulo="¿Preguntar o recibir?"
+  alto={290}
+  vistas={[
+    { id: 'pre', nombre: 'Preguntar', texto: 'Cocina recibe el aviso y llama a la API de Pedidos: depende de Pedidos.' },
+    { id: 'rec', nombre: 'Recibir', texto: 'Cocina guarda las líneas de <code>PedidoAceptado</code> y crea la comanda con <code>PagoConfirmado</code>.' },
+  ]}
+  cajas={[
+    { id: 'pe', x: 30, y: 40, w: 200, h: 80, nombre: 'Pedidos', color: 'naranja' },
+    { id: 'pa', x: 30, y: 180, w: 200, h: 80, nombre: 'Pagos', color: 'lima' },
+    { id: 'co', x: 540, y: 110, w: 220, h: 90, nombre: 'Cocina', color: 'rosa' },
+    { id: 'cp', x: 530, y: 220, w: 240, h: 56, forma: 'cilindro', nombre: 'por_preparar', color: 'rosa', vistas: ['rec'] },
+  ]}
+  flechas={[
+    { de: 'pa', a: 'co', tipo: 'datos', texto: 'PagoConfirmado' },
+    { de: 'co', a: 'pe', texto: 'detalle()', vistas: ['pre'] },
+    { de: 'pe', a: 'co', tipo: 'datos', texto: 'PedidoAceptado', vistas: ['rec'] },
+  ]}
+/>
+
+Eliges **recibir**: Pedidos ya publica `PedidoAceptado` con las líneas. Cocina guarda su copia y no depende de Pedidos para trabajar.
+
+## En el código
+
+```ts title="modulos/cocina/index.ts"
+export const suscribirCocina = (bus: Bus, deps: DepsCocina) => {
+  bus.al('PedidoAceptado', 'cocina', (e) => guardarPorPreparar(deps, { pedidoId: e.pedidoId, lineas: e.lineas }));
+  bus.al('PagoConfirmado', 'cocina', (e) => crearComandaSiEstaListo(deps, e.pedidoId));
+  bus.al('PedidoCancelado', 'cocina', (e) => descartarSiNoEmpezo(deps, e.pedidoId));
+};
+```
+
+```ts title="modulos/cocina/interno/crear-comanda.ts"
+export const crearComandaSiEstaListo = async (deps: DepsCocina, pedidoId: string) => {
+  const p = await deps.db.query.porPreparar.findFirst({ where: eq(porPreparar.pedidoId, pedidoId) });
+  if (!p) return reintentarMasTarde(pedidoId);          // los eventos pueden llegar en otro orden
+  await deps.db.insert(comandas).values({ pedidoId, lineas: p.lineas, estado: 'pendiente' }).onConflictDoNothing();
+};
+```
+
+<Ojo>
+  - **Los eventos pueden llegar desordenados:** Cocina debe tolerar `PagoConfirmado` antes que `PedidoAceptado`.
+  - **Eventos con datos** engordan el contrato: incluye lo que los consumidores necesitan, no todo.
+</Ojo>
+
+<Resumen>
+  - Cocina **reacciona**, no pregunta.
+  - Guarda su **propia copia** de lo que necesita.
+  - Eventos **con datos** reducen dependencias.
+  - Tolera el **desorden** de los eventos.
+</Resumen>

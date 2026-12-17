@@ -1,0 +1,86 @@
+---
+minutos: 5
+resumen: "Un evento de dominio es interno al módulo y puede cambiar libremente. Un evento de integración cruza la frontera: es un contrato versionado con tipos simples. Pedidos traduce PedidoCancelado (dominio) a PedidoCanceladoV1 (integración)."
+preguntas:
+  - pregunta: "¿Quién puede escuchar un evento de dominio?"
+    opciones:
+      - texto: "Solo el propio módulo."
+        bien: true
+      - texto: "Cualquier módulo."
+      - texto: "El frontend."
+    explica: "Es parte del modelo interno."
+  - pregunta: "¿Qué caracteriza a un evento de integración?"
+    opciones:
+      - texto: "Es un contrato versionado, con tipos simples, que otros módulos consumen."
+        bien: true
+      - texto: "Lleva objetos del dominio."
+      - texto: "No tiene versión."
+    explica: "Lo viste como lenguaje publicado."
+  - pregunta: "¿Por qué no publicar el evento de dominio tal cual?"
+    opciones:
+      - texto: "Porque otros módulos dependerían del modelo interno y no podría cambiar."
+        bien: true
+      - texto: "Por tamaño."
+      - texto: "Se puede sin problema."
+    explica: "La traducción protege la frontera."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pedidos publica su evento de dominio `PedidoCancelado`, con un `Dinero` y un `PedidoId` con marca. Notificaciones lo importa. Pedidos cambia `Dinero` y rompe Notificaciones.
+
+## La idea
+
+Dos tipos de evento con trabajos distintos:
+
+<Pizarra
+  titulo="Dominio e integración"
+  alto={290}
+  pista="Toca cada evento."
+  cajas={[
+    { id: 'fr', x: 20, y: 20, w: 400, h: 250, forma: 'grupo', nombre: 'modulos/pedidos', color: 'naranja' },
+    { id: 'd', x: 40, y: 70, w: 360, h: 80, nombre: 'PedidoCancelado', sub: 'dominio · Dinero, PedidoId', color: 'naranja', info: 'Interno: usa los tipos del modelo y puede cambiar cuando quieras.' },
+    { id: 't', x: 40, y: 180, w: 360, h: 60, nombre: 'traductor', sub: 'aPedidoCanceladoV1()', color: 'gris', info: 'Convierte el evento de dominio en el contrato público.' },
+    { id: 'i', x: 500, y: 165, w: 280, h: 90, nombre: 'PedidoCanceladoV1', sub: 'integración · string, centavos', color: 'amarillo', info: 'Contrato versionado: tipos simples, campos documentados.' },
+  ]}
+  flechas={[{ de: 'd', a: 't' }, { de: 't', a: 'i' }]}
+/>
+
+| | Evento de dominio | Evento de integración |
+| --- | --- | --- |
+| Alcance | Dentro del módulo | Entre módulos |
+| Tipos | Del modelo (`Dinero`) | Simples (centavos, string) |
+| Cambios | Libres | Con versión nueva |
+| Dónde vive | `interno/dominio` | `eventos.ts` o `packages/contratos` |
+
+## En el código
+
+```ts title="packages/contratos/pedidos.ts"
+export const PedidoCanceladoV1 = z.object({
+  tipo: z.literal('PedidoCancelado'), version: z.literal(1),
+  pedidoId: z.string().uuid(), motivo: z.string(), reembolsarCentavos: z.number().int(), ocurrioEn: z.string().datetime(),
+});
+export type PedidoCanceladoV1 = z.infer<typeof PedidoCanceladoV1>;
+```
+
+```ts title="modulos/pedidos/interno/infraestructura/traductor.ts"
+export const aPedidoCanceladoV1 = (e: PedidoCancelado): PedidoCanceladoV1 => ({
+  tipo: 'PedidoCancelado', version: 1, pedidoId: e.pedidoId, motivo: e.motivo,
+  reembolsarCentavos: e.reembolsar.centavos, ocurrioEn: e.ocurrioEn.toISOString(),
+});
+```
+
+<Ojo>
+  - **No todos los eventos de dominio se publican:** solo los que interesan afuera.
+  - **Agregar un campo opcional** no rompe; quitar o renombrar exige `V2`.
+</Ojo>
+
+<Resumen>
+  - **Dominio:** interno, tipos del modelo, cambia libre.
+  - **Integración:** contrato versionado, tipos simples.
+  - Un **traductor** convierte uno en otro.
+  - Solo se publica **lo que interesa afuera**.
+</Resumen>

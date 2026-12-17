@@ -1,0 +1,82 @@
+---
+minutos: 6
+resumen: "Pedidos necesita precios y horario de Menú. Los obtiene por la API pública, nunca por SQL. Guarda una copia del nombre y del precio en cada línea, porque el negocio quiere el valor del momento, y no tiene ninguna clave foránea hacia las tablas de Menú."
+preguntas:
+  - pregunta: "¿Cómo obtiene Pedidos los precios?"
+    opciones:
+      - texto: "Llamando a menu.platos(ids)."
+        bien: true
+      - texto: "Con un join a menu.platos."
+      - texto: "Del frontend."
+    explica: "Nunca SQL hacia datos ajenos."
+  - pregunta: "¿Por qué la línea guarda el precio copiado?"
+    opciones:
+      - texto: "Porque se cobra el precio del momento; si Menú lo cambia, el pedido no cambia."
+        bien: true
+      - texto: "Por velocidad."
+      - texto: "Por error."
+    explica: "Es una regla del negocio."
+  - pregunta: "¿Hay clave foránea de pedidos.lineas a menu.platos?"
+    opciones:
+      - texto: "No: sería un acoplamiento entre esquemas de distintos módulos."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo en producción."
+    explica: "Se guarda el id, sin restricción."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La forma rápida: `select … from pedidos.lineas join menu.platos …`. Funciona hoy y ata los dos esquemas para siempre: Menú ya no puede cambiar su tabla sin romper Pedidos.
+
+## La idea
+
+Pedidos **pide** a Menú por su API y **copia** lo que necesita guardar:
+
+<Pizarra
+  titulo="Pedidos y Menú, sin tocar la base ajena"
+  alto={290}
+  vistas={[
+    { id: 'mal', nombre: 'Con join', texto: 'Pedidos lee las tablas de Menú: los esquemas quedan atados.' },
+    { id: 'bien', nombre: 'Por la API', texto: 'Pedidos llama a la API y copia nombre y precio en la línea.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 40, y: 40, w: 260, h: 90, nombre: 'Pedidos', color: 'naranja' },
+    { id: 'm', x: 500, y: 40, w: 260, h: 90, nombre: 'Menú', color: 'azul' },
+    { id: 'dp', x: 60, y: 180, w: 220, h: 80, forma: 'cilindro', nombre: 'pedidos.lineas', color: 'naranja' },
+    { id: 'dm', x: 520, y: 180, w: 220, h: 80, forma: 'cilindro', nombre: 'menu.platos', color: 'azul' },
+  ]}
+  flechas={[
+    { de: 'p', a: 'dp', tipo: 'datos' }, { de: 'm', a: 'dm', tipo: 'datos' },
+    { de: 'p', a: 'dm', tipo: 'mal', color: 'mal', vistas: ['mal'] },
+    { de: 'p', a: 'm', texto: 'platos()', vistas: ['bien'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/pedidos/interno/infraestructura/esquema.ts"
+export const esquemaPedidos = pgSchema('pedidos');
+export const lineas = esquemaPedidos.table('lineas', {
+  pedidoId: uuid('pedido_id').notNull().references(() => pedidos.id),   // ✓ dentro del módulo
+  platoId: uuid('plato_id').notNull(),                                    // solo el id: sin references a menu
+  nombre: text('nombre').notNull(),                                       // copia del momento
+  precioCentavos: integer('precio_centavos').notNull(),                   // copia del momento
+  cantidad: integer('cantidad').notNull(),
+});
+```
+
+<Ojo>
+  - **Sin clave foránea, nadie impide un `platoId` inexistente:** lo valida la llamada a la API al crear el pedido.
+  - **Si Menú borra un plato,** los pedidos viejos siguen teniendo su nombre y su precio: es lo que el negocio quiere.
+</Ojo>
+
+<Resumen>
+  - Pedidos usa la **API de Menú**, nunca SQL.
+  - **Copia** nombre y precio del momento.
+  - **Sin claves foráneas** entre esquemas de módulos.
+  - La validación ocurre **al llamar**.
+</Resumen>

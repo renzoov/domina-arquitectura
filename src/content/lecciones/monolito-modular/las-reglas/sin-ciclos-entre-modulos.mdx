@@ -1,0 +1,87 @@
+---
+minutos: 5
+resumen: "Las dependencias entre módulos forman un grafo sin ciclos: si Pedidos llama a Menú, Menú no puede llamar a Pedidos. Cuando hace falta ir en sentido contrario, se usa un evento. Así cada módulo se entiende y se prueba sin arrastrar a todos."
+autoria: martin-estabilidad
+preguntas:
+  - pregunta: "¿Qué es un ciclo entre módulos?"
+    opciones:
+      - texto: "Que A depende de B y B depende de A, directa o indirectamente."
+        bien: true
+      - texto: "Un bucle for."
+      - texto: "Un evento."
+    explica: "Los dos ya no se pueden entender por separado."
+  - pregunta: "¿Cómo se rompe un ciclo?"
+    opciones:
+      - texto: "Haciendo que uno de los sentidos sea un evento en vez de una llamada."
+        bien: true
+      - texto: "Uniendo los módulos."
+      - texto: "No se puede."
+    explica: "El que publica no conoce al que escucha."
+  - pregunta: "¿Hacia dónde deberían apuntar las dependencias?"
+    opciones:
+      - texto: "Hacia los módulos más estables (como Menú)."
+        bien: true
+      - texto: "Hacia los más cambiantes."
+      - texto: "Da igual."
+    explica: "Es el principio de dependencias estables."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pedidos llama a Pagos para cobrar. Pagos llama a Pedidos para marcarlo como pagado. Ahora no puedes probar uno sin el otro, ni arrancar uno sin el otro: son un solo módulo con dos carpetas.
+
+## La idea
+
+Las dependencias forman un **grafo sin ciclos**. Cuando hace falta el sentido contrario, se **publica un evento**:
+
+<Pizarra
+  titulo="Romper un ciclo con un evento"
+  alto={270}
+  vistas={[
+    { id: 'ciclo', nombre: 'Con ciclo', texto: 'Pedidos llama a Pagos y Pagos llama a Pedidos: son inseparables.' },
+    { id: 'sin', nombre: 'Sin ciclo', texto: 'Pedidos llama a Pagos; Pagos publica <code>PagoConfirmado</code> y Pedidos reacciona.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 60, y: 90, w: 220, h: 90, nombre: 'Pedidos', color: 'naranja' },
+    { id: 'g', x: 520, y: 90, w: 220, h: 90, nombre: 'Pagos', color: 'lima' },
+    { id: 'e', x: 300, y: 200, w: 200, h: 50, nombre: 'PagoConfirmado', color: 'amarillo', vistas: ['sin'] },
+  ]}
+  flechas={[
+    { de: 'p', a: 'g', texto: 'cobrar()' },
+    { de: 'g', a: 'p', tipo: 'mal', color: 'mal', vistas: ['ciclo'] },
+    { de: 'g', a: 'e', tipo: 'datos', vistas: ['sin'] }, { de: 'e', a: 'p', tipo: 'datos', vistas: ['sin'] },
+  ]}
+/>
+
+### El grafo del sistema
+
+Menú no depende de nadie. Pedidos depende de Menú y Pagos. Cocina, Reparto y Notificaciones solo escuchan eventos. Las flechas apuntan hacia lo **estable**, como pide el principio de dependencias estables de Robert C. Martin.
+
+## En el código
+
+```ts title="modulos/pagos/interno/confirmar-pago.ts"
+// ✗ antes: Pagos conocía a Pedidos
+// await pedidos.marcarPagado(pedidoId);
+
+// ✓ ahora: Pagos solo avisa
+await deps.bus.publicar({ tipo: 'PagoConfirmado', version: 1, pedidoId, montoCentavos, ocurrioEn: ahora });
+```
+
+```ts title="modulos/pedidos/interno/reacciones.ts"
+bus.al('PagoConfirmado', (e) => conPedido(e.pedidoId, (p) => p.marcarPagado(e.montoCentavos)));
+```
+
+<Ojo>
+  - **Los ciclos aparecen de a poco:** un import «temporal». Detéctalos en CI (sección 7).
+  - **Un ciclo persistente** puede indicar que la frontera está mal puesta.
+</Ojo>
+
+<Resumen>
+  - Las dependencias forman un **grafo sin ciclos**.
+  - El sentido contrario se resuelve con **eventos**.
+  - Las flechas apuntan hacia lo **estable**.
+  - Detecta los ciclos **automáticamente**.
+</Resumen>

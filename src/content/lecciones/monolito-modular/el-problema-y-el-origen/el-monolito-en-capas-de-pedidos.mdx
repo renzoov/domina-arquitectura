@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Seis meses después, el sistema de pedidos en capas creció: el servicio de pedidos usa los repositorios de pagos, de platos y de comandas; cualquier tabla se lee desde cualquier lado. Cambiar algo de Pagos rompe Cocina. Las capas separaron lo técnico, pero no el negocio."
+preguntas:
+  - pregunta: "¿Qué separan las capas de un monolito en capas?"
+    opciones:
+      - texto: "Lo técnico (controladores, servicios, repositorios), no los temas del negocio."
+        bien: true
+      - texto: "Los temas del negocio."
+      - texto: "Los equipos."
+    explica: "Todo Pagos está repartido en las tres capas."
+  - pregunta: "¿Qué síntoma muestra que el monolito se enredó?"
+    opciones:
+      - texto: "Un cambio en Pagos rompe algo en Cocina, porque comparten servicios y tablas."
+        bien: true
+      - texto: "Que compila rápido."
+      - texto: "Que tiene pruebas."
+    explica: "No hay fronteras entre temas."
+  - pregunta: "¿Cuál es el problema de fondo?"
+    opciones:
+      - texto: "No hay fronteras de negocio: cualquier pieza puede usar cualquier otra."
+        bien: true
+      - texto: "Que es un monolito."
+      - texto: "Que usa TypeScript."
+    explica: "El problema no es desplegar una sola cosa."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+El proyecto de N-capas funcionó. Seis meses y tres desarrolladores después, `PedidoService` importa `PagoRepo`, `PlatoRepo` y `ComandaRepo`. `RepartoService` lee la tabla `pedidos` directamente. Alguien cambió una columna de `pagos` y se rompió la pantalla de la cocina.
+
+## La idea
+
+Mira el sistema como está hoy. Toca cada capa y la base de datos:
+
+<MonolitoModular vista="capas" />
+
+Las capas separan **lo técnico**: dónde va el HTTP, dónde la lógica, dónde el SQL. Pero cada capa tiene piezas de **todos los temas** del negocio, y nada impide que se usen entre sí.
+
+### Lo que duele
+
+- **Nadie es dueño de nada:** las tablas son de todos.
+- **Los cambios se propagan:** tocar Pagos exige revisar Cocina y Reparto.
+- **Entender un tema** exige leer las tres capas enteras.
+
+## En el código
+
+```ts title="api/src/servicios/pedido-service.ts (seis meses después)"
+import { PedidoRepo } from '../repositorios/pedido-repo';
+import { PagoRepo } from '../repositorios/pago-repo';          // de Pagos
+import { PlatoRepo } from '../repositorios/plato-repo';        // de Menú
+import { ComandaRepo } from '../repositorios/comanda-repo';    // de Cocina
+
+export class PedidoService {
+  async cancelar(id: string) {
+    const pedido = await this.pedidos.porId(id);
+    const comanda = await this.comandas.porPedido(id);         // ¿por qué Pedidos sabe de comandas?
+    if (comanda?.estado === 'en_preparacion') throw new Error('No se puede');
+    await this.pagos.marcarParaReembolso(pedido.pagoId);       // escribe en la tabla de Pagos
+    await this.pedidos.actualizarEstado(id, 'cancelado');
+  }
+}
+```
+
+<Ojo>
+  - **El problema no es tener un solo despliegue:** es no tener fronteras dentro.
+  - **Esto no se arregla partiendo en microservicios:** el enredo viajaría a la red.
+</Ojo>
+
+<Resumen>
+  - Las **capas** separan lo técnico, **no el negocio**.
+  - Sin fronteras, **todo usa todo** y las tablas son de todos.
+  - Los cambios **se propagan** entre temas.
+  - El problema es la **falta de fronteras**, no el monolito.
+</Resumen>

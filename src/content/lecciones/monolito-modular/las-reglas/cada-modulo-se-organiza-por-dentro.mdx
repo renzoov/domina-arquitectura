@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Mientras respete su API y sus datos, cada módulo elige su arquitectura interna: Pedidos con DDD y rebanadas, Pagos hexagonal, Menú como CRUD. Todo lo que aprendiste en las rutas anteriores se aplica módulo a módulo, según lo que cada uno necesita."
+preguntas:
+  - pregunta: "¿Todos los módulos deben tener la misma arquitectura interna?"
+    opciones:
+      - texto: "No: cada uno elige según su complejidad."
+        bien: true
+      - texto: "Sí, la misma siempre."
+      - texto: "Ninguna."
+    explica: "La uniformidad no es un objetivo."
+  - pregunta: "¿Por qué Pagos usaría hexagonal?"
+    opciones:
+      - texto: "Porque habla con una pasarela externa que conviene aislar detrás de un puerto."
+        bien: true
+      - texto: "Por moda."
+      - texto: "Porque es el núcleo."
+    explica: "Cada estilo resuelve un problema."
+  - pregunta: "¿Qué debe ser igual en todos los módulos?"
+    opciones:
+      - texto: "Las reglas de frontera: API pública, datos propios, sin ciclos."
+        bien: true
+      - texto: "Las carpetas internas."
+      - texto: "Los nombres de las clases."
+    explica: "Afuera, reglas comunes; adentro, libertad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+El equipo discute: «¿todos los módulos con Clean?». Menú es un CRUD; con Clean tendría doce archivos por pantalla. Pedidos es el núcleo; como CRUD sería un desastre.
+
+## La idea
+
+**Afuera, reglas comunes. Adentro, libertad.** Toca cada módulo y mira lo que dice «por dentro»:
+
+<MonolitoModular soloModular={true} titulo="Cada módulo, a su manera" />
+
+| Módulo | Por dentro | Por qué |
+| --- | --- | --- |
+| Menú | CRUD | Casi no hay reglas |
+| Pedidos | DDD + rebanadas | El núcleo, con muchas reglas |
+| Pagos | Hexagonal | Aísla la pasarela externa |
+| Cocina | Rebanadas | Varias funcionalidades simples |
+| Reparto | Capas | Pocas reglas, estable |
+| Notificaciones | Scripts | Reacciona y envía |
+
+## En el código
+
+```arbol title="Tres formas, mismas reglas de frontera"
+modulos/menu/
+  index.ts
+  interno/rutas.ts  interno/consultas.ts
+modulos/pedidos/
+  index.ts  eventos.ts
+  interno/dominio/  interno/funcionalidades/  interno/infraestructura/
+modulos/pagos/
+  index.ts  eventos.ts
+  interno/aplicacion/  interno/puertos/  interno/adaptadores/pasarela/
+```
+
+<Ojo>
+  - **Documenta la elección** de cada módulo en un ADR corto: evita la discusión cada seis meses.
+  - **Un módulo puede cambiar de forma** cuando crece: Menú puede pasar de CRUD a un modelo si aparecen reglas.
+</Ojo>
+
+<Resumen>
+  - **Afuera:** API, datos propios, sin ciclos.
+  - **Adentro:** la arquitectura que el módulo necesita.
+  - Todo lo aprendido se aplica **módulo a módulo**.
+  - **Documenta** la elección.
+</Resumen>

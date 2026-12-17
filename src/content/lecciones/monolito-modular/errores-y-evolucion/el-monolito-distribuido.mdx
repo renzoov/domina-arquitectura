@@ -1,0 +1,88 @@
+---
+minutos: 5
+resumen: "Un monolito distribuido es un sistema partido en servicios que no se pueden desplegar por separado: comparten base, se llaman en cadena para todo y cambian juntos. Tiene el costo de los microservicios y el acoplamiento del monolito."
+preguntas:
+  - pregunta: "¿Qué caracteriza a un monolito distribuido?"
+    opciones:
+      - texto: "Servicios separados que comparten base, se llaman en cadena y deben desplegarse juntos."
+        bien: true
+      - texto: "Un monolito con muchos servidores."
+      - texto: "Un monolito modular."
+    explica: "Lo peor de los dos mundos."
+  - pregunta: "¿Cómo se llega a él?"
+    opciones:
+      - texto: "Partiendo en servicios un sistema sin fronteras claras."
+        bien: true
+      - texto: "Usando eventos."
+      - texto: "Escribiendo pruebas."
+    explica: "El enredo viaja a la red."
+  - pregunta: "¿Cómo lo evita el monolito modular?"
+    opciones:
+      - texto: "Poniendo y probando las fronteras antes de separar despliegues."
+        bien: true
+      - texto: "No lo evita."
+      - texto: "Usando Kubernetes."
+    explica: "Primero fronteras."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo partió el monolito enredado en ocho servicios. Ahora, para realizar un pedido, el servicio de pedidos llama a cinco servicios en cadena, todos leen la misma base y cada cambio exige desplegar cuatro a la vez.
+
+## La idea
+
+Eso es un **monolito distribuido**: el acoplamiento del monolito, con el costo de la red:
+
+<Pizarra
+  titulo="Monolito distribuido o modular"
+  alto={300}
+  vistas={[
+    { id: 'dis', nombre: 'Distribuido', texto: 'Servicios que se llaman en cadena y comparten la base: se despliegan juntos.' },
+    { id: 'mod', nombre: 'Modular', texto: 'Módulos con fronteras en un proceso: el mismo diseño sin la red.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 130, h: 60, nombre: 'pedidos', color: 'mal', vistas: ['dis'] },
+    { id: 'b', x: 180, y: 40, w: 130, h: 60, nombre: 'precios', color: 'mal', vistas: ['dis'] },
+    { id: 'c', x: 340, y: 40, w: 130, h: 60, nombre: 'cupones', color: 'mal', vistas: ['dis'] },
+    { id: 'd', x: 500, y: 40, w: 130, h: 60, nombre: 'pagos', color: 'mal', vistas: ['dis'] },
+    { id: 'e', x: 660, y: 40, w: 120, h: 60, nombre: 'cocina', color: 'mal', vistas: ['dis'] },
+    { id: 'db', x: 250, y: 180, w: 300, h: 90, forma: 'cilindro', nombre: 'una base compartida', color: 'mal', vistas: ['dis'] },
+    { id: 'm', x: 150, y: 50, w: 500, h: 200, forma: 'grupo', nombre: 'un despliegue', color: 'ok', vistas: ['mod'] },
+    { id: 'm1', x: 180, y: 110, w: 130, h: 60, nombre: 'Pedidos', color: 'naranja', vistas: ['mod'] },
+    { id: 'm2', x: 335, y: 110, w: 130, h: 60, nombre: 'Pagos', color: 'lima', vistas: ['mod'] },
+    { id: 'm3', x: 490, y: 110, w: 130, h: 60, nombre: 'Cocina', color: 'rosa', vistas: ['mod'] },
+  ]}
+  flechas={[
+    { de: 'a', a: 'b', vistas: ['dis'] }, { de: 'b', a: 'c', vistas: ['dis'] }, { de: 'c', a: 'd', vistas: ['dis'] }, { de: 'd', a: 'e', vistas: ['dis'] },
+    { de: 'a', a: 'db', tipo: 'datos', vistas: ['dis'] }, { de: 'c', a: 'db', tipo: 'datos', vistas: ['dis'] }, { de: 'e', a: 'db', tipo: 'datos', vistas: ['dis'] },
+  ]}
+/>
+
+### Señales
+
+- **Despliegues coordinados:** «hay que subir pedidos, precios y cupones juntos».
+- **Base compartida** entre servicios.
+- **Cadenas de llamadas** síncronas: si uno cae, caen todos.
+- **Cambios que tocan varios servicios** para una sola funcionalidad.
+
+## En el código
+
+```md title="Una pregunta para detectarlo"
+¿Puedo desplegar este servicio solo, un martes a las 11, sin avisar a otro equipo?
+Si la respuesta es «no», es un monolito distribuido.
+```
+
+<Ojo>
+  - **Volver a juntar** es una salida legítima: es lo que hizo Segment en 2018.
+  - **El monolito modular es el paso previo sano:** las fronteras se prueban donde moverlas es barato.
+</Ojo>
+
+<Resumen>
+  - **Monolito distribuido:** servicios que cambian y se despliegan juntos.
+  - Señales: **base compartida**, **cadenas de llamadas**, **despliegues coordinados**.
+  - Nace de **separar sin fronteras**.
+  - Primero **fronteras**, después despliegues.
+</Resumen>

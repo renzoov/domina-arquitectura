@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "El panel del restaurante en el frontend también se organiza por módulos: menú, pedidos entrantes y cocina. Cada parte habla con las rutas de su módulo del backend y los pedidos nuevos llegan en vivo por eventos enviados por el servidor."
+preguntas:
+  - pregunta: "¿Cómo se organiza el frontend del panel?"
+    opciones:
+      - texto: "Por los mismos módulos de negocio: menú, pedidos, cocina."
+        bien: true
+      - texto: "Por tipo de componente."
+      - texto: "En un solo archivo."
+    explica: "Las fronteras se repiten en el frontend."
+  - pregunta: "¿Cómo llegan los pedidos nuevos en vivo?"
+    opciones:
+      - texto: "Con eventos enviados por el servidor (SSE) alimentados por el bus."
+        bien: true
+      - texto: "Recargando la página."
+      - texto: "Por correo."
+    explica: "El bus del backend alimenta la conexión."
+  - pregunta: "¿Puede el módulo de cocina del frontend importar componentes internos del módulo de menú?"
+    opciones:
+      - texto: "No: solo lo que el módulo exporta."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo los martes."
+    explica: "Las mismas reglas que en el backend."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El panel del restaurante creció: editar el menú, aceptar pedidos, ver la cocina. Todo en `components/` y `pages/`. El mismo enredo del backend, ahora en el frontend.
+
+## La idea
+
+El panel repite las **fronteras del backend**:
+
+<Pizarra
+  titulo="El panel, por módulos"
+  alto={300}
+  pista="Toca cada módulo."
+  cajas={[
+    { id: 'pn', x: 20, y: 20, w: 560, h: 260, forma: 'grupo', nombre: 'panel-restaurante/src/modulos', color: 'azul' },
+    { id: 'm', x: 40, y: 70, w: 160, h: 120, nombre: 'menu/', sub: 'editar platos', color: 'azul', info: 'Habla con las rutas de Menú del backend.' },
+    { id: 'p', x: 220, y: 70, w: 160, h: 120, nombre: 'pedidos/', sub: 'entrantes', color: 'naranja', info: 'Lista en vivo y botones aceptar o rechazar.' },
+    { id: 'c', x: 400, y: 70, w: 160, h: 120, nombre: 'cocina/', sub: 'comandas', color: 'rosa', info: 'La pantalla de la cocina.' },
+    { id: 'co', x: 40, y: 210, w: 520, h: 50, nombre: 'compartido/: botones, cliente HTTP', color: 'gris', info: 'Solo piezas de interfaz sin negocio.' },
+    { id: 'sse', x: 620, y: 90, w: 160, h: 80, nombre: 'SSE', sub: '/panel/eventos', color: 'amarillo', info: 'El backend reenvía eventos del bus al panel.' },
+  ]}
+  flechas={[{ de: 'sse', a: 'c', tipo: 'datos' }]}
+/>
+
+## En el código
+
+```ts title="api/src/modulos/pedidos/interno/rutas-panel.ts"
+.get('/panel/eventos', (c) => streamSSE(c, async (s) => {
+  const restauranteId = c.get('usuario').restauranteId;
+  const fuera = deps.bus.alTodos('panel', (e) => e.restauranteId === restauranteId && s.writeSSE({ event: e.tipo, data: JSON.stringify(e) }));
+  s.onAbort(fuera);
+  await s.sleep(Number.MAX_SAFE_INTEGER);
+}))
+```
+
+```tsx title="panel-restaurante/src/modulos/pedidos/PedidosEntrantes.tsx"
+export function PedidosEntrantes() {
+  const [pedidos, setPedidos] = useState<PedidoEntrante[]>([]);
+  useEffect(() => {
+    const es = new EventSource('/api/panel/eventos');
+    es.addEventListener('PedidoRealizado', (m) => setPedidos((p) => [JSON.parse(m.data), ...p]));
+    return () => es.close();
+  }, []);
+  return <ul>{pedidos.map((p) => <TarjetaDePedido key={p.pedidoId} pedido={p} />)}</ul>;
+}
+```
+
+<Ojo>
+  - **Los tipos de los eventos** vienen de `packages/contratos`: el frontend no duplica definiciones.
+  - **Filtra por restaurante en el servidor:** un panel no debe recibir pedidos de otros.
+</Ojo>
+
+<Resumen>
+  - El panel se organiza por **los mismos módulos**.
+  - **SSE** lleva los eventos del bus al navegador.
+  - Los **contratos** se comparten.
+  - Las **reglas de frontera** valen también aquí.
+</Resumen>

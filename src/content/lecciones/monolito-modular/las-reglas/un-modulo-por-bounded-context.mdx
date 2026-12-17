@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "La primera regla: cada módulo corresponde a un bounded context. El mapa de contextos de DDD ya dibujó las fronteras; el monolito modular las convierte en módulos. Si un módulo mezcla dos contextos, o un contexto se reparte en dos módulos, la frontera está mal."
+preguntas:
+  - pregunta: "¿De dónde salen los módulos?"
+    opciones:
+      - texto: "De los bounded contexts del mapa de contextos."
+        bien: true
+      - texto: "De las tablas de la base."
+      - texto: "De las pantallas."
+    explica: "DDD hizo el trabajo de encontrar fronteras."
+  - pregunta: "¿Qué señal indica que un módulo mezcla dos contextos?"
+    opciones:
+      - texto: "Una misma palabra significa dos cosas dentro del módulo."
+        bien: true
+      - texto: "Que tiene muchas líneas."
+      - texto: "Que tiene pruebas."
+    explica: "Lo viste en el lenguaje ubicuo."
+  - pregunta: "¿Un módulo puede tener varios agregados?"
+    opciones:
+      - texto: "Sí: un contexto puede tener varios agregados."
+        bien: true
+      - texto: "No, uno solo."
+      - texto: "Ninguno."
+    explica: "El módulo es el contexto, no el agregado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+¿Cuántos módulos hacer y dónde cortar? Si cortas por tabla, salen treinta módulos diminutos que se llaman entre sí para todo. Si cortas «por intuición», cada desarrollador corta distinto.
+
+## La idea
+
+Cada módulo es un **bounded context**. El mapa de contextos ya marcó dónde cambia el significado de las palabras; esas son las fronteras:
+
+<Pizarra
+  titulo="Del contexto al módulo"
+  alto={290}
+  vistas={[
+    { id: 'bien', nombre: 'Un contexto, un módulo', texto: 'Cada módulo tiene un solo modelo y un solo lenguaje.' },
+    { id: 'mal', nombre: 'Fronteras mal puestas', texto: 'Un módulo con dos significados de «pedido», o un contexto partido en dos.' },
+  ]}
+  cajas={[
+    { id: 'c1', x: 40, y: 50, w: 200, h: 80, nombre: 'Pedidos', sub: 'contexto', color: 'naranja', vistas: ['bien'] },
+    { id: 'm1', x: 40, y: 180, w: 200, h: 80, nombre: 'modulos/pedidos', color: 'naranja', vistas: ['bien'] },
+    { id: 'c2', x: 300, y: 50, w: 200, h: 80, nombre: 'Cocina', sub: 'contexto', color: 'rosa', vistas: ['bien'] },
+    { id: 'm2', x: 300, y: 180, w: 200, h: 80, nombre: 'modulos/cocina', color: 'rosa', vistas: ['bien'] },
+    { id: 'c3', x: 560, y: 50, w: 200, h: 80, nombre: 'Pagos', sub: 'contexto', color: 'lima', vistas: ['bien'] },
+    { id: 'm3', x: 560, y: 180, w: 200, h: 80, nombre: 'modulos/pagos', color: 'lima', vistas: ['bien'] },
+    { id: 'x1', x: 40, y: 60, w: 330, h: 170, forma: 'nota', nombre: 'modulos/pedidos', lineas: ['«pedido» del cliente', '«pedido» de la cocina', 'dos modelos mezclados'], color: 'mal', vistas: ['mal'] },
+    { id: 'x2', x: 430, y: 60, w: 330, h: 170, forma: 'nota', nombre: 'pagos-cobros + pagos-reembolsos', lineas: ['un contexto partido', 'se llaman para todo'], color: 'mal', vistas: ['mal'] },
+  ]}
+  flechas={[{ de: 'c1', a: 'm1', vistas: ['bien'] }, { de: 'c2', a: 'm2', vistas: ['bien'] }, { de: 'c3', a: 'm3', vistas: ['bien'] }]}
+/>
+
+## En el código
+
+```md title="modulos/README.md"
+| Módulo          | Contexto        | Tipo de subdominio |
+| --------------- | --------------- | ------------------ |
+| menu            | Menú            | soporte            |
+| pedidos         | Pedidos         | núcleo             |
+| pagos           | Pagos           | soporte            |
+| cocina          | Cocina          | soporte            |
+| reparto         | Reparto         | soporte            |
+| notificaciones  | Notificaciones  | genérico           |
+```
+
+<Ojo>
+  - **Un módulo no es un agregado:** Pedidos puede tener `Pedido` y `Reserva` como dos agregados.
+  - **Si dos módulos se llaman para casi todo,** quizás son un solo contexto.
+</Ojo>
+
+<Resumen>
+  - **Un módulo por bounded context.**
+  - El **mapa de contextos** ya marcó las fronteras.
+  - Señales de error: **dos significados** en un módulo, o **dos módulos inseparables**.
+  - Un módulo puede tener **varios agregados**.
+</Resumen>

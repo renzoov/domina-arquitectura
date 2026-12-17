@@ -1,0 +1,90 @@
+---
+minutos: 6
+resumen: "Un diagrama C4 de componentes muestra los módulos dentro del contenedor «api», sus llamadas y sus eventos. Un ADR corto por decisión registra por qué se eligió cada frontera. Juntos permiten que alguien nuevo entienda el sistema en una tarde."
+autoria: brown-c4
+preguntas:
+  - pregunta: "¿Qué nivel de C4 muestra los módulos?"
+    opciones:
+      - texto: "El de componentes, dentro del contenedor de la aplicación."
+        bien: true
+      - texto: "El de contexto."
+      - texto: "El de código."
+    explica: "Simon Brown propone cuatro niveles."
+  - pregunta: "¿Qué registra un ADR?"
+    opciones:
+      - texto: "Una decisión de arquitectura, su contexto y sus consecuencias."
+        bien: true
+      - texto: "Los errores de producción."
+      - texto: "El código."
+    explica: "Michael Nygard propuso el formato en 2011."
+  - pregunta: "¿Qué debería tener el README de cada módulo?"
+    opciones:
+      - texto: "Qué hace, su API pública, eventos que publica y escucha, y datos de los que es dueño."
+        bien: true
+      - texto: "Su historia completa."
+      - texto: "Nada."
+    explica: "La ficha del módulo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Llega una desarrolladora nueva. Pregunta qué módulos hay, quién llama a quién y por qué Cocina no puede preguntarle a Pedidos. Las respuestas están en la cabeza de dos personas.
+
+## La idea
+
+Tres documentos, livianos y cerca del código:
+
+<Pizarra
+  titulo="C4 de componentes: el contenedor api"
+  alto={320}
+  pista="Toca cada componente."
+  cajas={[
+    { id: 'api', x: 20, y: 20, w: 760, h: 280, forma: 'grupo', nombre: '[Contenedor] api · Node + Hono', color: 'gris' },
+    { id: 'me', x: 50, y: 70, w: 160, h: 70, nombre: 'Menú', sub: '[Componente]', color: 'azul', info: 'Restaurantes, platos y horarios. Esquema menu.' },
+    { id: 'pe', x: 250, y: 70, w: 160, h: 70, nombre: 'Pedidos', sub: '[Componente]', color: 'naranja', info: 'El núcleo. Llama a Menú y a Pagos; publica eventos.' },
+    { id: 'pa', x: 450, y: 70, w: 160, h: 70, nombre: 'Pagos', sub: '[Componente]', color: 'lima', info: 'Cobros y reembolsos. Habla con la pasarela.' },
+    { id: 'co', x: 50, y: 200, w: 160, h: 70, nombre: 'Cocina', sub: '[Componente]', color: 'rosa', info: 'Escucha PedidoAceptado y PagoConfirmado.' },
+    { id: 're', x: 250, y: 200, w: 160, h: 70, nombre: 'Reparto', sub: '[Componente]', color: 'amarillo', info: 'Escucha ComandaLista.' },
+    { id: 'no', x: 450, y: 200, w: 160, h: 70, nombre: 'Notificaciones', sub: '[Componente]', color: 'azul', info: 'Escucha casi todos los eventos.' },
+    { id: 'bus', x: 640, y: 120, w: 120, h: 100, nombre: 'Bus', sub: 'en memoria', color: 'amarillo', info: 'Reparte los eventos entre componentes.' },
+  ]}
+  flechas={[{ de: 'pe', a: 'me' }, { de: 'pe', a: 'pa' }]}
+/>
+
+### Los tres documentos
+
+1. **El diagrama de componentes** (este), en `docs/`, generado o dibujado.
+2. **Un README por módulo:** qué hace, API, eventos, datos.
+3. **ADR** para cada decisión de frontera: «Cocina recibe las líneas en el evento en vez de preguntar».
+
+## En el código
+
+```md title="docs/adr/0007-cocina-recibe-lineas-en-el-evento.md"
+# 7. Cocina recibe las líneas en PedidoAceptado
+Estado: aceptada · Fecha: 2026-11-02
+
+## Contexto
+Cocina necesita las líneas para crear la comanda. Preguntar a Pedidos la haría depender de su API en tiempo real.
+
+## Decisión
+PedidoAceptadoV1 incluye las líneas. Cocina guarda su copia en cocina.por_preparar.
+
+## Consecuencias
++ Cocina funciona aunque Pedidos esté lento.
+− El contrato del evento crece; cambios en las líneas exigen versión nueva.
+```
+
+<Ojo>
+  - **No documentes lo que el código ya dice:** el README del módulo enumera la API, no la explica línea por línea.
+  - **Un ADR no se edita:** si la decisión cambia, se escribe otro que lo reemplaza.
+</Ojo>
+
+<Resumen>
+  - **C4 de componentes** para ver los módulos.
+  - **README** por módulo con su ficha.
+  - **ADR** para las decisiones de frontera.
+  - Documentos **cerca del código** y livianos.
+</Resumen>

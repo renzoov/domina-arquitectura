@@ -1,0 +1,76 @@
+---
+minutos: 5
+resumen: "Después de años de entusiasmo por los microservicios, varios equipos contaron el costo: Segment volvió a juntar sus servicios en 2018, Shopify eligió un monolito modular en 2019. La idea no es nueva; lo nuevo es que se volvió una alternativa explícita."
+autoria: westeinde-shopify
+preguntas:
+  - pregunta: "¿Qué eligió Shopify según su artículo de 2019?"
+    opciones:
+      - texto: "Convertir su monolito en un monolito modular, en vez de pasar a microservicios."
+        bien: true
+      - texto: "Reescribir todo en microservicios."
+      - texto: "Cambiar de lenguaje."
+    explica: "Lo cuenta Kirsten Westeinde en Deconstructing the Monolith."
+  - pregunta: "¿Qué contó Segment en 2018?"
+    opciones:
+      - texto: "Que juntó de nuevo cientos de microservicios porque la complejidad operativa los superó."
+        bien: true
+      - texto: "Que pasó a microservicios."
+      - texto: "Nada relevante."
+    explica: "Goodbye Microservices, de Alexandra Noonan."
+  - pregunta: "¿La idea de módulos con fronteras es nueva?"
+    opciones:
+      - texto: "No: viene de la modularidad de los años setenta; lo nuevo es el nombre y la comparación con microservicios."
+        bien: true
+      - texto: "Sí, de 2019."
+      - texto: "Es de los microservicios."
+    explica: "Parnas ya hablaba de dividir en módulos en 1972."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Entre 2014 y 2018, los microservicios parecían el destino obligatorio. Muchos equipos pequeños partieron sistemas medianos en decenas de servicios y descubrieron el costo: despliegues coordinados, fallas de red, datos repartidos.
+
+## La idea
+
+Algunos equipos contaron su experiencia en público. Dos casos documentados:
+
+<Recorrido
+  titulo="Dos historias que cambiaron la conversación"
+  cajas={[
+    { id: 'm', nombre: 'Microservicios', color: 'azul', sub: 'el entusiasmo' },
+    { id: 's', nombre: 'Segment', color: 'mal', sub: '2018' },
+    { id: 'sh', nombre: 'Shopify', color: 'ok', sub: '2019' },
+  ]}
+  pasos={[
+    { en: 'm', marca: '2014', texto: 'James Lewis y Martin Fowler describen los microservicios. Muchos equipos los adoptan.' },
+    { en: 's', marca: 'vuelta', texto: 'Segment cuenta en <em>Goodbye Microservices</em> que volvió a juntar cientos de servicios: mantenerlos ocupaba a casi todo el equipo.' },
+    { en: 'sh', marca: 'modular', texto: 'Shopify cuenta en <em>Deconstructing the Monolith</em> que eligió un monolito modular, con fronteras estrictas entre dominios.' },
+    { en: 'sh', texto: 'La idea se vuelve una alternativa explícita: fronteras primero, despliegues separados solo si hacen falta.' },
+  ]}
+/>
+
+### Nada nuevo bajo el sol
+
+Dividir un sistema en módulos que esconden sus decisiones es una idea de David Parnas, de 1972. Lo nuevo es el **nombre** y la **comparación** con los microservicios: la misma división, sin el costo de la red.
+
+## En el código
+
+```md title="Lo que cada caso enseña"
+Segment (2018): separar en servicios no reduce la complejidad si no hacía falta separar.
+Shopify (2019): las fronteras se pueden poner y hacer cumplir dentro de un solo despliegue.
+```
+
+<Ojo>
+  - **Son casos, no leyes:** otras empresas sí necesitaron microservicios. Lo verás en la ruta de microservicios.
+  - **Lee los artículos originales:** cuentan los problemas concretos, no solo las conclusiones.
+</Ojo>
+
+<Resumen>
+  - Tras el auge de los microservicios, varios equipos **contaron el costo**.
+  - **Segment** (2018) volvió a juntar servicios.
+  - **Shopify** (2019) eligió un monolito modular.
+  - La idea viene de la **modularidad clásica**.
+</Resumen>

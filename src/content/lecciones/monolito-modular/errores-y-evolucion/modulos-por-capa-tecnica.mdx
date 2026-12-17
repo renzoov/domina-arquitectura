@@ -1,0 +1,77 @@
+---
+minutos: 4
+resumen: "El error más común al «modularizar»: crear módulos por capa técnica (controllers, services, repositories) o por tecnología (api, db, jobs). Eso es un monolito en capas con otro nombre. Los módulos deben ser pedazos del negocio."
+preguntas:
+  - pregunta: "¿Qué es un módulo por capa técnica?"
+    opciones:
+      - texto: "Un «módulo» como services/ o repositories/ que agrupa por tipo de código."
+        bien: true
+      - texto: "Un módulo de negocio."
+      - texto: "Un microservicio."
+    explica: "Es una capa con otro nombre."
+  - pregunta: "¿Por qué no funciona?"
+    opciones:
+      - texto: "Porque cada cambio de negocio sigue tocando todos los «módulos»."
+        bien: true
+      - texto: "Porque es lento."
+      - texto: "Sí funciona."
+    explica: "No hay frontera de negocio."
+  - pregunta: "¿Qué nombre debería tener un módulo?"
+    opciones:
+      - texto: "Uno del negocio: Pedidos, Pagos, Cocina."
+        bien: true
+      - texto: "Uno técnico: services."
+      - texto: "Uno genérico: core."
+    explica: "Screaming architecture, a nivel de módulos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo anuncia: «ya somos modulares». Los módulos son `modulo-api`, `modulo-servicios`, `modulo-datos` y `modulo-jobs`. Agregar cupones toca los cuatro.
+
+## La idea
+
+Encuentra la estructura que sí es modular:
+
+<Pizarra
+  titulo="¿Cuál es un monolito modular?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas estructuras es de verdad un monolito modular?', bien: '¡Bien! Los módulos son pedazos del negocio, cada uno con todo lo que necesita.', mal: 'Son capas o tecnologías con otro nombre: un cambio de negocio las toca todas.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'modulos/', lineas: ['api/', 'servicios/', 'datos/'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'modulos/', lineas: ['pedidos/', 'pagos/', 'cocina/'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'modulos/', lineas: ['http/', 'jobs/', 'eventos/'], color: 'gris', correcta: false },
+  ]}
+/>
+
+### La prueba del cambio
+
+Piensa una funcionalidad nueva («cupones por restaurante») y cuenta cuántos módulos toca. En un monolito modular, **casi siempre uno**.
+
+## En el código
+
+```arbol title="✗ Capas con otro nombre"
+modulo-api/        controladores de todo
+modulo-servicios/  servicios de todo
+modulo-datos/      repositorios de todo
+```
+
+```arbol title="✓ Módulos de negocio"
+modulos/pedidos/   rutas, dominio, datos de Pedidos
+modulos/pagos/     rutas, dominio, datos de Pagos
+```
+
+<Ojo>
+  - **Las capas pueden existir dentro de un módulo:** el error es usarlas como frontera de módulo.
+  - **Un módulo «core» o «común»** suele ser un cajón de sastre: desconfía.
+</Ojo>
+
+<Resumen>
+  - Módulos **por capa técnica** = monolito en capas.
+  - Los módulos son **pedazos del negocio**.
+  - Prueba: una funcionalidad nueva toca **un módulo**.
+  - Las capas, en todo caso, **dentro** del módulo.
+</Resumen>

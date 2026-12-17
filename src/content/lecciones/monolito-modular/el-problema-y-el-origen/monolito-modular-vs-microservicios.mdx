@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "Un monolito modular y un sistema de microservicios pueden tener exactamente la misma división en módulos. Lo que cambia es el despliegue y la comunicación: llamadas en memoria contra llamadas por la red. Fowler recomienda empezar por el monolito y separar después."
+autoria: fowler-monolith-first
+preguntas:
+  - pregunta: "¿Qué tienen en común un buen monolito modular y unos buenos microservicios?"
+    opciones:
+      - texto: "La división en módulos de negocio con fronteras claras."
+        bien: true
+      - texto: "El número de servidores."
+      - texto: "Nada."
+    explica: "Cambia el despliegue, no la división."
+  - pregunta: "¿Qué agregan los microservicios?"
+    opciones:
+      - texto: "Despliegue y escalado independientes, a cambio de red, fallas parciales y operación más compleja."
+        bien: true
+      - texto: "Solo ventajas."
+      - texto: "Una base de datos compartida."
+    explica: "Fowler lo llama el sobrecosto de los microservicios."
+  - pregunta: "¿Qué propone Fowler en Monolith First (2015)?"
+    opciones:
+      - texto: "Empezar con un monolito bien modularizado y separar servicios cuando las fronteras estén claras."
+        bien: true
+      - texto: "Empezar siempre con microservicios."
+      - texto: "No usar nunca microservicios."
+    explica: "Acertar las fronteras desde el principio es difícil."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+«¿Monolito o microservicios?» suena a una elección entre dos cosas muy distintas. Pero si los dos están bien hechos, se parecen mucho más de lo que parece.
+
+## La idea
+
+Cambia de vista entre **Monolito modular** y **Microservicios**: la división es la misma.
+
+<MonolitoModular />
+
+| | Monolito modular | Microservicios |
+| --- | --- | --- |
+| División | Módulos de negocio | Los mismos módulos |
+| Despliegue | Uno | Uno por servicio |
+| Llamadas | En memoria | Por la red |
+| Eventos | Bus en memoria | Broker de mensajes |
+| Datos | Un esquema por módulo | Una base por servicio |
+| Fallas | Todo o nada | Parciales |
+
+### Empezar por el monolito
+
+Martin Fowler, en *Monolith First* (2015), propone empezar con un monolito **bien modularizado**: acertar las fronteras desde el principio es difícil, y moverlas dentro de un proceso es mucho más barato que moverlas entre servicios.
+
+## En el código
+
+```ts title="La misma llamada, dos despliegues"
+// monolito modular: una función
+const plato = await menu.platoDisponible(platoId);
+
+// microservicios: una petición por la red, que puede fallar o tardar
+const plato = await clienteMenu.get(`/platos/${platoId}`, { timeout: 800, reintentos: 2 });
+```
+
+<Ojo>
+  - **Si tus módulos no tienen fronteras,** los microservicios no te las darán.
+  - **Un buen monolito modular** deja la puerta abierta: extraer un módulo es más fácil (sección 8).
+</Ojo>
+
+<Resumen>
+  - **La misma división**, otro despliegue.
+  - Los microservicios agregan **red, fallas parciales y operación**.
+  - Fowler: **empieza por el monolito** modular.
+  - Las fronteras se **ajustan** más barato en un proceso.
+</Resumen>

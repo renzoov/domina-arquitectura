@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "Reparto escucha ComandaLista, asigna un repartidor con el servicio de mapas y publica EntregaCompletada. Notificaciones escucha casi todo y envía avisos con un proveedor externo. Ninguno de los dos conoce a los otros módulos."
+preguntas:
+  - pregunta: "¿Qué dispara la asignación de repartidor?"
+    opciones:
+      - texto: "El evento ComandaLista de Cocina."
+        bien: true
+      - texto: "Una llamada de Pedidos."
+      - texto: "Un cron."
+    explica: "Reacciona cuando la comida está lista."
+  - pregunta: "¿Qué datos necesita Reparto en ComandaLista?"
+    opciones:
+      - texto: "El pedido, el restaurante y la dirección de entrega."
+        bien: true
+      - texto: "Las líneas del pedido."
+      - texto: "El pago."
+    explica: "Solo lo que el reparto necesita."
+  - pregunta: "¿Notificaciones conoce a Pedidos o a Reparto?"
+    opciones:
+      - texto: "No: solo los eventos que escucha."
+        bien: true
+      - texto: "Sí, a todos."
+      - texto: "Solo a Pagos."
+    explica: "Es el consumidor más desacoplado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Los dos últimos módulos cierran el recorrido. Reparto necesita la dirección; Notificaciones necesita saber a quién avisar. ¿De dónde sacan esos datos sin depender de Pedidos?
+
+## La idea
+
+Los dos **escuchan** y cada evento trae lo justo:
+
+<Pizarra
+  titulo="Reparto y Notificaciones"
+  alto={300}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'cl', x: 20, y: 40, w: 220, h: 70, nombre: 'ComandaLista', sub: 'pedido, restaurante, dirección', color: 'amarillo', info: 'Lo publica Cocina con lo que Reparto necesita.' },
+    { id: 're', x: 300, y: 40, w: 200, h: 70, nombre: 'Reparto', sub: 'capas', color: 'amarillo', info: 'Asigna repartidor con el servicio de mapas (conformista).' },
+    { id: 'ec', x: 560, y: 40, w: 220, h: 70, nombre: 'EntregaCompletada', color: 'amarillo', info: 'Lo publica Reparto al entregar.' },
+    { id: 'no', x: 300, y: 190, w: 200, h: 70, nombre: 'Notificaciones', sub: 'scripts', color: 'azul', info: 'Escucha PedidoAceptado, ComandaLista y EntregaCompletada.' },
+    { id: 'pr', x: 560, y: 190, w: 220, h: 70, nombre: 'Proveedor de correo', sub: 'externo', color: 'gris', info: 'Un servicio externo, detrás de un adaptador.' },
+  ]}
+  flechas={[{ de: 'cl', a: 're', tipo: 'datos' }, { de: 're', a: 'ec', tipo: 'datos' }, { de: 'ec', a: 'no', tipo: 'datos' }, { de: 'cl', a: 'no', tipo: 'datos' }, { de: 'no', a: 'pr' }]}
+/>
+
+## En el código
+
+```ts title="modulos/reparto/index.ts"
+export const suscribirReparto = (bus: Bus, deps: DepsReparto) => {
+  bus.al('ComandaLista', 'reparto', async (e) => {
+    const repartidor = await deps.repartidores.masCercano(e.ubicacionRestaurante);   // usa los tipos del servicio de mapas
+    await crearEntrega(deps, { pedidoId: e.pedidoId, repartidorId: repartidor.id, direccion: e.direccion });
+  });
+};
+```
+
+```ts title="modulos/notificaciones/index.ts"
+export const suscribirNotificaciones = (bus: Bus, deps: DepsNotif) => {
+  const avisar = (pedidoId: string, clienteId: string, texto: string) => deps.correo.enviar({ clienteId, texto, clave: `${pedidoId}:${texto}` });
+  bus.al('PedidoAceptado', 'notificaciones', (e) => avisar(e.pedidoId, e.clienteId, 'Tu pedido fue aceptado'));
+  bus.al('EntregaCompletada', 'notificaciones', (e) => avisar(e.pedidoId, e.clienteId, '¡Buen provecho!'));
+};
+```
+
+<Ojo>
+  - **La `clave` del envío** evita mandar dos veces el mismo aviso si el evento se repite.
+  - **¿Y el correo del cliente?** Notificaciones guarda su propia libreta, alimentada por los eventos de registro.
+</Ojo>
+
+<Resumen>
+  - **Reparto** escucha `ComandaLista` y publica `EntregaCompletada`.
+  - **Notificaciones** escucha casi todo.
+  - Cada evento trae **lo justo**.
+  - Avisos **idempotentes**.
+</Resumen>

@@ -1,0 +1,76 @@
+---
+minutos: 6
+resumen: "Extraer un módulo como servicio tiene sentido por razones concretas: necesita escalar distinto, otro equipo necesita desplegarlo a su ritmo, o tiene requisitos de seguridad o tecnología diferentes. Sin una de esas razones, el sobrecosto de la red no compensa."
+autoria: fowler-premium
+preguntas:
+  - pregunta: "¿Cuál es una buena razón para extraer un módulo?"
+    opciones:
+      - texto: "Necesita escalar de forma muy distinta al resto, como Notificaciones en picos."
+        bien: true
+      - texto: "Que es el más nuevo."
+      - texto: "Que es pequeño."
+    explica: "Razones operativas o de equipo."
+  - pregunta: "¿Qué es el sobrecosto de los microservicios según Fowler?"
+    opciones:
+      - texto: "El costo extra en despliegue, monitoreo, fallas y consistencia que solo se justifica con suficiente complejidad."
+        bien: true
+      - texto: "El precio de la nube."
+      - texto: "Nada."
+    explica: "Microservice Premium, 2015."
+  - pregunta: "¿Qué módulo del sistema es mejor candidato?"
+    opciones:
+      - texto: "Notificaciones: solo escucha eventos y tiene picos propios."
+        bien: true
+      - texto: "Pedidos."
+      - texto: "Menú, porque todos lo llaman."
+    explica: "Pocas dependencias entrantes, comunicación por eventos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+Alguien propone: «ya tenemos módulos, ¡pasemos a microservicios!». ¿Hace falta? ¿Cuáles? ¿Todos?
+
+## La idea
+
+Cambia de vista: **la misma división**, otro despliegue. La pregunta es si vale el costo:
+
+<MonolitoModular vista="micro" titulo="Si extrajeras todos los módulos" />
+
+### Buenas razones
+
+- **Escala distinta:** Notificaciones tiene picos de miles de avisos por minuto en promociones.
+- **Ritmo de equipo:** otro equipo despliega Pagos varias veces al día con su propio proceso.
+- **Requisitos distintos:** Pagos necesita aislamiento por seguridad o cumplimiento normativo.
+- **Tecnología distinta:** un módulo necesita otro lenguaje o tiempo de ejecución.
+
+### Malas razones
+
+- «Es lo moderno». «Así el código queda más limpio». «Para practicar Kubernetes».
+
+Martin Fowler lo llama el **sobrecosto de los microservicios** (*Microservice Premium*, 2015): solo compensa cuando la complejidad del sistema lo exige.
+
+## En el código
+
+```md title="Candidatos del sistema de pedidos"
+| Módulo          | Llamado por | Comunicación | Razón para extraer        | ¿Extraer? |
+| --------------- | ----------- | ------------ | ------------------------- | --------- |
+| Notificaciones  | nadie       | eventos      | picos en promociones      | sí, si duele |
+| Pagos           | Pedidos     | llamada      | aislamiento por seguridad | quizá     |
+| Menú            | Pedidos     | llamada      | ninguna                   | no        |
+| Pedidos         | —           | ambas        | ninguna                   | no        |
+```
+
+<Ojo>
+  - **El mejor candidato** se comunica por eventos y nadie lo llama: extraerlo no rompe llamadas.
+  - **Extrae de a uno,** mide y decide si sigues.
+</Ojo>
+
+<Resumen>
+  - Extrae solo con **razones concretas**: escala, equipo, requisitos, tecnología.
+  - El **sobrecosto** de la red debe compensar.
+  - Mejor candidato: **solo eventos**, sin llamadas entrantes.
+  - **De a uno**, midiendo.
+</Resumen>

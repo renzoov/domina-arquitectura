@@ -338,6 +338,48 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'Publicada en <em>Datamation</em> en abril de 1968: el diseño de un sistema copia la estructura de comunicación de la organización que lo hace',
     fuente: { titulo: "Conway's Law", url: 'https://www.melconway.com/Home/Conways_Law.html' },
   },
+  'fowler-monolith-first': {
+    anio: '2015',
+    verbo: 'Propuesto por',
+    quien: 'Martin Fowler',
+    nota: 'En <em>Monolith First</em> (3 de junio de 2015): empezar con un monolito bien modularizado y separar servicios solo cuando las fronteras estén claras',
+    fuente: { titulo: 'Monolith First', url: 'https://martinfowler.com/bliki/MonolithFirst.html' },
+  },
+  'fowler-premium': {
+    anio: '2015',
+    verbo: 'Descrito por',
+    quien: 'Martin Fowler',
+    nota: 'En <em>Microservice Premium</em> (13 de mayo de 2015): los microservicios cobran un sobrecosto que solo se justifica cuando el sistema es demasiado complejo para un monolito',
+    fuente: { titulo: 'Microservice Premium', url: 'https://martinfowler.com/bliki/MicroservicePremium.html' },
+  },
+  'lewis-fowler-microservicios': {
+    anio: '2014',
+    verbo: 'Definido por',
+    quien: 'James Lewis y Martin Fowler',
+    nota: 'En <em>Microservices</em> (25 de marzo de 2014): servicios pequeños, desplegables por separado y organizados alrededor de capacidades del negocio',
+    fuente: { titulo: 'Microservices', url: 'https://martinfowler.com/articles/microservices.html' },
+  },
+  'westeinde-shopify': {
+    anio: '2019',
+    verbo: 'Contado por',
+    quien: 'Kirsten Westeinde (Shopify)',
+    nota: 'En <em>Deconstructing the Monolith</em> (21 de febrero de 2019): Shopify eligió convertir su monolito en un monolito modular en vez de pasar a microservicios',
+    fuente: { titulo: 'Deconstructing the Monolith', url: 'https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity' },
+  },
+  'grzybek-modular': {
+    anio: '2019',
+    verbo: 'Explicado por',
+    quien: 'Kamil Grzybek',
+    nota: 'En <em>Modular Monolith: A Primer</em> (2 de diciembre de 2019): un monolito es una sola unidad de despliegue; la modularidad es otra propiedad, independiente de esa',
+    fuente: { titulo: 'Modular Monolith: A Primer', url: 'https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer' },
+  },
+  'noonan-segment': {
+    anio: '2018',
+    verbo: 'Contado por',
+    quien: 'Alexandra Noonan (Segment)',
+    nota: 'En <em>Goodbye Microservices</em> (10 de julio de 2018): Segment volvió a juntar en uno sus cientos de microservicios porque la complejidad operativa los superó',
+    fuente: { titulo: 'Goodbye Microservices', url: 'https://www.twilio.com/en-us/blog/developers/best-practices/goodbye-microservices' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

@@ -1,0 +1,76 @@
+---
+minutos: 6
+resumen: "Un bus en memoria reparte eventos dentro del proceso: Pagos publica PagoConfirmado y Cocina, Pedidos y Notificaciones reaccionan sin que Pagos los conozca. Sin broker, sin red, pero con las mismas ideas que un sistema de eventos distribuido."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene publicar un evento?"
+    opciones:
+      - texto: "El que publica no conoce a quienes reaccionan; agregar reacciones no lo toca."
+        bien: true
+      - texto: "Es más rápido."
+      - texto: "Ninguna."
+    explica: "Desacoplamiento."
+  - pregunta: "¿Los manejadores corren en el mismo proceso?"
+    opciones:
+      - texto: "Sí: es un bus en memoria."
+        bien: true
+      - texto: "No, en otro servidor."
+      - texto: "En el navegador."
+    explica: "No hay broker."
+  - pregunta: "¿Qué pasa si un manejador falla?"
+    opciones:
+      - texto: "Depende del diseño: conviene aislarlo para que no tumbe a los demás ni al que publicó."
+        bien: true
+      - texto: "Nada."
+      - texto: "Se cae el servidor siempre."
+    explica: "Lo verás en la consistencia entre módulos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+Cuando se confirma un pago deben pasar tres cosas: el pedido se marca pagado, la cocina crea la comanda y el cliente recibe un aviso. Si Pagos llama a los tres, conoce a todos.
+
+## La idea
+
+Pagos **publica** un evento en un **bus en memoria**. Los interesados se **suscriben**. Toca el bus:
+
+<MonolitoModular resaltar="bus" />
+
+## En el código
+
+```ts title="api/src/compartido/bus.ts"
+type Manejador<E> = (e: E) => Promise<void>;
+
+export class Bus<E extends { tipo: string }> {
+  private subs = new Map<string, { modulo: string; m: Manejador<any> }[]>();
+  al<T extends E['tipo']>(tipo: T, modulo: string, m: Manejador<Extract<E, { tipo: T }>>) {
+    this.subs.set(tipo, [...(this.subs.get(tipo) ?? []), { modulo, m }]);
+  }
+  async publicar(e: E) {
+    for (const { modulo, m } of this.subs.get(e.tipo) ?? []) {
+      try { await m(e); }
+      catch (err) { log.error({ err, evento: e.tipo, modulo }, 'falló un manejador'); }   // uno no tumba a los otros
+    }
+  }
+}
+```
+
+```ts title="Suscripciones, cada módulo en su index"
+bus.al('PagoConfirmado', 'pedidos', (e) => marcarPagado(e.pedidoId));
+bus.al('PagoConfirmado', 'cocina', (e) => crearComanda(e.pedidoId));
+bus.al('PagoConfirmado', 'notificaciones', (e) => avisar(e.pedidoId, 'Recibimos tu pago'));
+```
+
+<Ojo>
+  - **Un bus en memoria pierde eventos si el proceso se cae** entre guardar y publicar. El outbox lo resuelve (lección 5).
+  - **Registra el módulo** de cada suscripción: ayuda a saber quién falló.
+</Ojo>
+
+<Resumen>
+  - Un **bus en memoria** reparte eventos dentro del proceso.
+  - El que publica **no conoce** a quienes reaccionan.
+  - **Aísla** los manejadores para que uno no tumbe a los demás.
+  - Sin outbox, **puede perder** eventos.
+</Resumen>
