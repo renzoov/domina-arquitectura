@@ -1,0 +1,83 @@
+---
+minutos: 6
+resumen: "El seguimiento del cliente es otro modelo de lectura, con otra forma: una fila por pedido con una línea de tiempo de estados, hora estimada y repartidor. Lo alimentan eventos de Pedidos, Cocina y Reparto, y se lee por id de pedido."
+preguntas:
+  - pregunta: "¿Por qué el seguimiento tiene su propio modelo de lectura?"
+    opciones:
+      - texto: "Porque su forma es distinta a la de la cocina: una línea de tiempo por pedido."
+        bien: true
+      - texto: "Por duplicar trabajo."
+      - texto: "No lo tiene."
+    explica: "Un modelo por pantalla, si hace falta."
+  - pregunta: "¿Qué eventos lo alimentan?"
+    opciones:
+      - texto: "De Pedidos, Cocina y Reparto."
+        bien: true
+      - texto: "Solo de Pedidos."
+      - texto: "Ninguno."
+    explica: "Cruza módulos sin joins."
+  - pregunta: "¿En qué módulo vive?"
+    opciones:
+      - texto: "En Pedidos, que es el dueño de la relación con el cliente."
+        bien: true
+      - texto: "En Cocina."
+      - texto: "En el frontend."
+    explica: "Una decisión documentada."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El cliente quiere ver: «Recibido 20:01 · Aceptado 20:02 · En cocina 20:05 · En camino con Ana 20:21». Son datos de tres módulos, y se consulta cada vez que el cliente abre la app.
+
+## La idea
+
+Otro modelo de lectura, **con otra forma**: una línea de tiempo por pedido.
+
+<Pizarra
+  titulo="El seguimiento, alimentado por tres módulos"
+  alto={300}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'pe', x: 20, y: 30, w: 200, h: 60, nombre: 'Pedidos', sub: 'Realizado, Aceptado', color: 'naranja', info: 'Los primeros pasos de la línea de tiempo.' },
+    { id: 'co', x: 20, y: 120, w: 200, h: 60, nombre: 'Cocina', sub: 'Iniciada, Lista', color: 'rosa', info: 'En cocina y listo para retirar.' },
+    { id: 're', x: 20, y: 210, w: 200, h: 60, nombre: 'Reparto', sub: 'Asignado, Entregado', color: 'amarillo', info: 'Repartidor, en camino y entregado.' },
+    { id: 'pr', x: 300, y: 115, w: 180, h: 70, nombre: 'Proyección', sub: 'seguimiento', color: 'lima', info: 'Agrega un paso a la línea de tiempo por cada evento.' },
+    { id: 'fi', x: 560, y: 60, w: 220, h: 180, forma: 'nota', nombre: 'seguimiento', lineas: ['pedido_id', 'pasos jsonb', 'estimado_para', 'repartidor'], color: 'azul', info: 'Una fila por pedido. Se lee por id.' },
+  ]}
+  flechas={[{ de: 'pe', a: 'pr', tipo: 'datos' }, { de: 'co', a: 'pr', tipo: 'datos' }, { de: 're', a: 'pr', tipo: 'datos' }, { de: 'pr', a: 'fi' }]}
+/>
+
+## En el código
+
+```ts title="modulos/pedidos/interno/lectura/proyeccion-seguimiento.ts"
+type Paso = { nombre: 'recibido' | 'aceptado' | 'en_cocina' | 'listo' | 'en_camino' | 'entregado'; en: string };
+
+const agregarPaso = (tx: Tx, pedidoId: string, paso: Paso, extra: Partial<FilaSeguimiento> = {}) =>
+  tx.update(seguimiento)
+    .set({ pasos: sql`(select jsonb_agg(distinct p) from jsonb_array_elements(${seguimiento.pasos} || ${JSON.stringify([paso])}::jsonb) p)`, ...extra })
+    .where(eq(seguimiento.pedidoId, pedidoId));
+
+export const aplicarSeguimiento = async (tx: Tx, e: EventoGuardado) => {
+  switch (e.tipo) {
+    case 'PedidoRealizado': return tx.insert(seguimiento).values({ pedidoId: e.datos.pedidoId, pasos: [{ nombre: 'recibido', en: e.ocurrioEn }] }).onConflictDoNothing();
+    case 'PedidoAceptado': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'aceptado', en: e.ocurrioEn }, { estimadoPara: e.datos.estimadoPara });
+    case 'PreparacionIniciada': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'en_cocina', en: e.ocurrioEn });
+    case 'RepartidorAsignado': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'en_camino', en: e.ocurrioEn }, { repartidor: e.datos.nombre });
+  }
+};
+```
+
+<Ojo>
+  - **`distinct` en los pasos** hace idempotente la proyección: un evento repetido no duplica el paso.
+  - **El cliente solo puede leer su pedido:** la consulta filtra por `clienteId` además del id.
+</Ojo>
+
+<Resumen>
+  - El seguimiento es **otro modelo**, con **otra forma**.
+  - Lo alimentan **tres módulos** por eventos.
+  - **Una fila por pedido**, leída por id.
+  - **Idempotente** y filtrada por cliente.
+</Resumen>

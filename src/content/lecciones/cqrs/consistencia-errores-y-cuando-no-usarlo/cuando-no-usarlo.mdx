@@ -1,0 +1,83 @@
+---
+minutos: 4
+resumen: "No uses CQRS en CRUD, en pantallas que se leen poco, en equipos sin experiencia con consistencia eventual ni como decisión para todo el sistema. Úsalo donde leer y escribir tienen necesidades muy distintas: en este sistema, la cocina y el seguimiento."
+autoria: fowler-cqrs
+preguntas:
+  - pregunta: "¿Dónde usaste CQRS en este sistema?"
+    opciones:
+      - texto: "En la pantalla de la cocina y el seguimiento del cliente."
+        bien: true
+      - texto: "En todo el sistema."
+      - texto: "En el panel de platos."
+    explica: "Dos pantallas, no todo."
+  - pregunta: "¿Por qué no en el panel de platos?"
+    opciones:
+      - texto: "Porque es un CRUD que se lee y escribe con la misma forma."
+        bien: true
+      - texto: "Porque es secreto."
+      - texto: "Sí se usó."
+    explica: "Un modelo alcanza."
+  - pregunta: "¿Qué tema sigue?"
+    opciones:
+      - texto: "Event Sourcing."
+        bien: true
+      - texto: "Frontend."
+      - texto: "Nada."
+    explica: "Guardar eventos como fuente de verdad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Terminado el tema, CQRS parece útil en todas partes. La advertencia de Fowler sigue vigente: para la mayoría del sistema, no.
+
+## La idea
+
+Un mapa del sistema con dónde va CQRS:
+
+<Pizarra
+  titulo="CQRS en el sistema de pedidos"
+  alto={300}
+  pista="Toca cada pantalla."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 240, h: 110, nombre: 'Pantalla de cocina', sub: 'CQRS, una base', color: 'ok', info: 'Se lee cada segundo, junta datos de varios módulos.' },
+    { id: 'b', x: 280, y: 30, w: 240, h: 110, nombre: 'Seguimiento', sub: 'CQRS, una base', color: 'ok', info: 'Se lee mucho, línea de tiempo con datos de tres módulos.' },
+    { id: 'c', x: 540, y: 30, w: 240, h: 110, nombre: 'Búsqueda de platos', sub: 'CQRS, buscador', color: 'azul', info: 'El único caso con base separada: búsqueda de texto completo.' },
+    { id: 'd', x: 20, y: 170, w: 240, h: 110, nombre: 'Panel de platos', sub: 'sin CQRS', color: 'gris', info: 'CRUD: un modelo alcanza.' },
+    { id: 'e', x: 280, y: 170, w: 240, h: 110, nombre: 'Horarios', sub: 'sin CQRS', color: 'gris', info: 'Un formulario y una tabla.' },
+    { id: 'f', x: 540, y: 170, w: 240, h: 110, nombre: 'Cupones (admin)', sub: 'sin CQRS', color: 'gris', info: 'Pocas lecturas, misma forma.' },
+  ]}
+/>
+
+### Cuándo no
+
+- **CRUD** y formularios simples.
+- **Pantallas poco leídas.**
+- **Equipos** que aún no manejan bien la consistencia eventual.
+- **Como norma** para todo el sistema.
+
+### El siguiente tema
+
+En este tema los eventos fueron mensajeros: avisaban y se olvidaban. En el tema 9, **Event Sourcing**, se vuelven la **fuente de verdad**.
+
+## En el código
+
+```md title="docs/adr/0012-cqrs-solo-en-cocina-y-seguimiento.md (resumen)"
+Decisión: CQRS con proyecciones en la misma base para la pantalla de cocina y el seguimiento.
+Búsqueda de platos con un buscador aparte. El resto del sistema, modelo único.
+Revisar si otra pantalla supera las 50 lecturas por segundo o junta datos de varios módulos.
+```
+
+<Ojo>
+  - **Documenta dónde sí y dónde no:** evita que el patrón se extienda por inercia.
+  - **Es fácil de quitar** si se aplicó en pocas pantallas.
+</Ojo>
+
+<Resumen>
+  - No en **CRUD**, pantallas poco leídas ni **como norma**.
+  - Sí donde leer y escribir **difieren mucho**.
+  - Aquí: **cocina, seguimiento y búsqueda**.
+  - Sigue **Event Sourcing**.
+</Resumen>

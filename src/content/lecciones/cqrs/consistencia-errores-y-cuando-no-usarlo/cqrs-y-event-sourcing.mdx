@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "CQRS y Event Sourcing se combinan bien porque los eventos guardados alimentan las proyecciones de forma natural. Pero son independientes: puedes tener CQRS sin Event Sourcing (este tema) y Event Sourcing con un solo modelo. El próximo tema trata Event Sourcing."
+autoria: dahan-cqrs
+preguntas:
+  - pregunta: "¿Por qué se combinan bien?"
+    opciones:
+      - texto: "Porque los eventos guardados son la fuente natural de las proyecciones."
+        bien: true
+      - texto: "Porque son lo mismo."
+      - texto: "No se combinan."
+    explica: "Los eventos ya están ahí."
+  - pregunta: "¿Usaste Event Sourcing en este tema?"
+    opciones:
+      - texto: "No: el estado se guarda en tablas y los eventos van al outbox."
+        bien: true
+      - texto: "Sí."
+      - texto: "A medias."
+    explica: "CQRS sin Event Sourcing."
+  - pregunta: "¿Qué guarda Event Sourcing como fuente de verdad?"
+    opciones:
+      - texto: "La secuencia de eventos, en vez del estado actual."
+        bien: true
+      - texto: "El estado actual."
+      - texto: "Las vistas."
+    explica: "Lo verás en el próximo tema."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Casi todos los ejemplos de CQRS en internet usan Event Sourcing, y viceversa. Parece que uno exige al otro.
+
+## La idea
+
+Son **dos decisiones distintas** que se llevan bien:
+
+<Pizarra
+  titulo="Cuatro combinaciones posibles"
+  alto={300}
+  pista="Toca cada combinación."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 370, h: 115, nombre: 'Ni CQRS ni Event Sourcing', lineas: ['un modelo, estado en tablas'], color: 'gris', info: 'La mayoría de los sistemas. Perfectamente válido.' },
+    { id: 'b', x: 410, y: 30, w: 370, h: 115, nombre: 'CQRS sin Event Sourcing', lineas: ['este tema'], color: 'azul', info: 'Estado en tablas, eventos en el outbox, proyecciones para leer.' },
+    { id: 'c', x: 20, y: 165, w: 370, h: 115, nombre: 'Event Sourcing sin CQRS', lineas: ['eventos como verdad, un modelo'], color: 'lima', info: 'Posible, aunque leer reconstruyendo cada vez es costoso.' },
+    { id: 'd', x: 410, y: 165, w: 370, h: 115, nombre: 'CQRS con Event Sourcing', lineas: ['el próximo tema'], color: 'naranja', info: 'Los eventos guardados alimentan las proyecciones de forma natural.' },
+  ]}
+/>
+
+Udi Dahan lo aclaró en *Clarified CQRS* (2009): Event Sourcing es **una** forma de procesar los comandos, no un requisito.
+
+## En el código
+
+```ts title="Lo que cambia con Event Sourcing (adelanto)"
+// este tema: se guarda el estado y, aparte, el evento
+await tx.update(comandas).set({ estado: 'lista' }).where(eq(comandas.id, id));
+await tx.insert(outbox).values({ tipo: 'ComandaLista', datos });
+
+// con Event Sourcing: solo se guarda el evento; el estado se deriva de ellos
+await almacen.agregar(`comanda-${id}`, [{ tipo: 'ComandaLista', datos }], versionEsperada);
+```
+
+<Ojo>
+  - **No adoptes Event Sourcing para «completar» CQRS:** tiene costos propios que verás en el siguiente tema.
+  - **Las proyecciones que hiciste aquí** funcionan igual con un almacén de eventos.
+</Ojo>
+
+<Resumen>
+  - CQRS y Event Sourcing son **independientes**.
+  - Se **combinan bien**: los eventos alimentan las proyecciones.
+  - Este tema fue **CQRS sin Event Sourcing**.
+  - Sigue **Event Sourcing**.
+</Resumen>

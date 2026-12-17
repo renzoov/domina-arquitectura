@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "Diseñas el modelo de lectura de la cocina pensando en la pantalla, no en las tablas: una fila por comanda con platos ya formateados, notas, estado, hora de llegada y repartidor. La proyección escucha eventos de Cocina y de Reparto."
+preguntas:
+  - pregunta: "¿Desde dónde se diseña un modelo de lectura?"
+    opciones:
+      - texto: "Desde la pantalla: qué columnas muestra y cómo se filtra."
+        bien: true
+      - texto: "Desde las tablas de escritura."
+      - texto: "Desde el agregado."
+    explica: "La forma la decide quien lee."
+  - pregunta: "¿Por qué guardar los platos ya formateados («2× Pizza»)?"
+    opciones:
+      - texto: "Para que la pantalla no tenga que calcular nada al mostrar."
+        bien: true
+      - texto: "Por error."
+      - texto: "Para ahorrar espacio."
+    explica: "Leer debe ser trivial."
+  - pregunta: "¿Por qué no guardar los minutos de espera?"
+    opciones:
+      - texto: "Porque cambian cada minuto: se calculan al mostrar desde la hora de llegada."
+        bien: true
+      - texto: "Porque no importan."
+      - texto: "Sí se guardan."
+    explica: "Guarda datos estables, calcula lo que depende del reloj."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Tienes las piezas: comandos, proyecciones, tablas de lectura. Ahora toca diseñar la tabla concreta para la pantalla de la cocina. ¿Qué columnas lleva?
+
+## La idea
+
+Diseña **desde la pantalla**. Toca cada parte de la tarjeta de una comanda:
+
+<Pizarra
+  titulo="De la tarjeta en pantalla a la fila"
+  alto={320}
+  pista="Toca cada parte de la tarjeta."
+  cajas={[
+    { id: 't', x: 20, y: 20, w: 340, h: 280, forma: 'grupo', nombre: 'tarjeta de comanda', color: 'rosa' },
+    { id: 'n', x: 40, y: 60, w: 300, h: 44, nombre: '#A-27 · hace 12 min', color: 'rosa', info: 'Código corto y hora de llegada. Los minutos se calculan al mostrar.' },
+    { id: 'p', x: 40, y: 115, w: 300, h: 80, forma: 'nota', nombre: 'Platos', lineas: ['2× Pizza napolitana', '1× Limonada'], color: 'amarillo', info: 'Ya formateados: la pantalla no une nada.' },
+    { id: 'o', x: 40, y: 205, w: 300, h: 40, nombre: 'Sin cebolla', color: 'gris', info: 'Notas del cliente.' },
+    { id: 'r', x: 40, y: 252, w: 300, h: 40, nombre: 'Repartidor: Ana', color: 'azul', info: 'Viene de un evento de Reparto.' },
+    { id: 'f', x: 440, y: 40, w: 340, h: 250, forma: 'nota', nombre: 'filas_de_cocina', lineas: ['comanda_id · codigo', 'restaurante_id', 'platos text[]', 'notas · estado', 'recibida_en', 'repartidor'], color: 'lima', info: 'Una fila por comanda abierta, con todo listo para pintar.' },
+  ]}
+  flechas={[{ de: 't', a: 'f', tipo: 'datos' }]}
+/>
+
+## En el código
+
+```ts title="modulos/cocina/interno/lectura/esquema.ts"
+export const filasDeCocina = esquemaCocina.table('filas_de_cocina', {
+  comandaId: uuid('comanda_id').primaryKey(),
+  pedidoId: uuid('pedido_id').notNull(),
+  codigo: text('codigo').notNull(),                        // A-27
+  restauranteId: uuid('restaurante_id').notNull(),
+  platos: text('platos').array().notNull(),                // ['2× Pizza napolitana', '1× Limonada']
+  notas: text('notas'),
+  estado: text('estado', { enum: ['pendiente', 'en_preparacion', 'lista', 'retirada'] }).notNull(),
+  recibidaEn: timestamp('recibida_en', { withTimezone: true }).notNull(),
+  repartidor: text('repartidor'),
+}, (t) => [index('filas_cocina_por_restaurante').on(t.restauranteId, t.estado)]);
+```
+
+<Ojo>
+  - **El índice** sigue la consulta de la pantalla: por restaurante y estado.
+  - **Si la pantalla cambia, la tabla cambia:** reconstrúyela como viste en la sección 3.
+</Ojo>
+
+<Resumen>
+  - Diseña **desde la pantalla**.
+  - Una **fila por comanda**, con datos **listos para pintar**.
+  - Lo que depende del reloj **se calcula** al mostrar.
+  - Un **índice** para la consulta de la pantalla.
+</Resumen>

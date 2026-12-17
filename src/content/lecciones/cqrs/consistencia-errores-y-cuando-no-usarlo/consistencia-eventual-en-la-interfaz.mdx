@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "Entre que el comando se guarda y la proyección actualiza la fila pasan unos milisegundos. La interfaz debe contarlo con honestidad: estados de «enviando», actualizaciones optimistas que se confirman o se revierten, y nunca un dato viejo presentado como nuevo."
+preguntas:
+  - pregunta: "¿Qué es la consistencia eventual en la interfaz?"
+    opciones:
+      - texto: "Que la vista puede tardar un poco en reflejar un cambio ya guardado."
+        bien: true
+      - texto: "Que la interfaz se rompe."
+      - texto: "Que nunca se actualiza."
+    explica: "Eventualmente coincide."
+  - pregunta: "¿Qué es una actualización optimista?"
+    opciones:
+      - texto: "Mostrar el cambio de inmediato y revertirlo si el servidor lo rechaza."
+        bien: true
+      - texto: "Ignorar los errores."
+      - texto: "Recargar la página."
+    explica: "Útil cuando el rechazo es raro."
+  - pregunta: "¿Qué no se debe hacer?"
+    opciones:
+      - texto: "Mostrar el dato viejo como si fuera el nuevo sin indicar nada."
+        bien: true
+      - texto: "Mostrar «enviando»."
+      - texto: "Esperar la confirmación."
+    explica: "Confunde al usuario."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El cocinero toca «lista» y la tarjeta sigue en «en preparación» medio segundo. Vuelve a tocar. El segundo comando falla porque la comanda ya está lista, y aparece un error rojo que lo asusta.
+
+## La idea
+
+Tres estrategias para la ventana entre **escribir** y **ver**:
+
+<Pizarra
+  titulo="Mostrar la consistencia eventual"
+  alto={290}
+  pista="Toca cada estrategia."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Enviando…', lineas: ['botón deshabilitado', 'hasta que llega', 'la fila nueva'], color: 'amarillo', info: 'Lo más simple y honesto. Evita dobles toques.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Optimista', lineas: ['mostrar «lista» ya', 'revertir si falla'], color: 'lima', info: 'Rápido para el usuario; requiere manejar la reversión.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Idempotente', lineas: ['un segundo toque', 'no es un error'], color: 'azul', info: 'Marcar lista algo ya listo responde 204 en vez de 409.' },
+  ]}
+/>
+
+## En el código
+
+```tsx title="Optimista con reversión"
+const marcarLista = async (id: string) => {
+  const anterior = filas.get(id)!;
+  setFilas((m) => new Map(m).set(id, { ...anterior, estado: 'lista', pendiente: true }));   // optimista
+  try { await comandos.marcarLista(id); }
+  catch { setFilas((m) => new Map(m).set(id, anterior)); avisar('No se pudo marcar como lista'); }
+};
+// la fila que llega por SSE reemplaza a la optimista (pendiente: false)
+```
+
+```ts title="Comando idempotente"
+marcarLista(ahora: Date) {
+  if (this.estado === 'lista') return;                 // ya estaba: no es un error
+  this.transicion(['en_preparacion'], 'lista');
+  /* … */
+}
+```
+
+<Ojo>
+  - **Optimista solo si el rechazo es raro:** si falla seguido, la reversión molesta más que esperar.
+  - **Marca visualmente lo pendiente** (opacidad, un reloj) para no mentir.
+</Ojo>
+
+<Resumen>
+  - Hay una **ventana** entre escribir y ver.
+  - **Enviando…**, **optimista** o **idempotente**.
+  - Nunca presentes un dato **viejo como nuevo**.
+  - Marca lo **pendiente**.
+</Resumen>

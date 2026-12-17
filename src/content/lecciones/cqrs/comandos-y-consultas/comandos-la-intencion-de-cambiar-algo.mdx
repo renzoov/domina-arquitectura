@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Un comando expresa la intención de cambiar algo: AceptarPedido, IniciarPreparacion, MarcarComandaLista. Se nombra en imperativo con palabras del negocio, lleva solo los datos necesarios y puede ser rechazado."
+preguntas:
+  - pregunta: "¿Cómo se nombra un comando?"
+    opciones:
+      - texto: "En imperativo, con palabras del negocio: MarcarComandaLista."
+        bien: true
+      - texto: "En pasado: ComandaLista."
+      - texto: "Con el nombre de la tabla."
+    explica: "El pasado es para los eventos."
+  - pregunta: "¿Puede rechazarse un comando?"
+    opciones:
+      - texto: "Sí: es una petición; las reglas pueden decir que no."
+        bien: true
+      - texto: "No, nunca."
+      - texto: "Solo los martes."
+    explica: "Un evento, en cambio, ya pasó."
+  - pregunta: "¿Qué datos lleva?"
+    opciones:
+      - texto: "Solo los necesarios para expresar la intención."
+        bien: true
+      - texto: "El agregado entero."
+      - texto: "Toda la pantalla."
+    explica: "Pequeño y claro."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La API de la cocina tiene `PUT /comandas/:id` con el objeto completo. La tablet manda la comanda entera con `estado: 'lista'`. Nadie sabe si fue «marcar lista», «corregir notas» o un error.
+
+## La idea
+
+Un **comando** dice **qué quieres que pase**, no cómo quieres que quede:
+
+<Pizarra
+  titulo="Comando o evento"
+  alto={280}
+  vistas={[
+    { id: 'c', nombre: 'Comando', texto: 'Una petición en imperativo. Puede fallar.' },
+    { id: 'e', nombre: 'Evento', texto: 'Algo que ya pasó, en pasado. No se discute.' },
+  ]}
+  cajas={[
+    { id: 'c1', x: 40, y: 50, w: 330, h: 80, nombre: 'MarcarComandaLista', sub: 'comandaId', color: 'naranja', vistas: ['c'] },
+    { id: 'c2', x: 430, y: 50, w: 330, h: 80, nombre: 'IniciarPreparacion', sub: 'comandaId, cocineroId', color: 'naranja', vistas: ['c'] },
+    { id: 'cn', x: 200, y: 170, w: 400, h: 70, forma: 'nota', nombre: 'puede responder «no»', lineas: ['si la comanda no está en preparación'], color: 'amarillo', vistas: ['c'] },
+    { id: 'e1', x: 40, y: 50, w: 330, h: 80, nombre: 'ComandaLista', sub: 'comandaId, listaEn', color: 'lima', vistas: ['e'] },
+    { id: 'e2', x: 430, y: 50, w: 330, h: 80, nombre: 'PreparacionIniciada', sub: 'comandaId, cocineroId', color: 'lima', vistas: ['e'] },
+    { id: 'en', x: 200, y: 170, w: 400, h: 70, forma: 'nota', nombre: 'ya pasó', lineas: ['otros reaccionan'], color: 'amarillo', vistas: ['e'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/cocina/interno/comandos.ts"
+export const MarcarComandaLista = z.object({ comandaId: z.string().uuid() });
+export const IniciarPreparacion = z.object({ comandaId: z.string().uuid(), cocineroId: z.string().uuid() });
+export type MarcarComandaLista = z.infer<typeof MarcarComandaLista>;
+```
+
+```ts title="Rutas que expresan intenciones"
+app.post('/comandas/:id/iniciar', …);      // IniciarPreparacion
+app.post('/comandas/:id/lista', …);        // MarcarComandaLista
+```
+
+<Ojo>
+  - **Las rutas con verbos del negocio** (`/lista`) comunican mejor que un `PUT` genérico.
+  - **Un comando, una intención:** «marcar lista y cambiar notas» son dos comandos.
+</Ojo>
+
+<Resumen>
+  - Un **comando** expresa una **intención**.
+  - **Imperativo** y con palabras del negocio.
+  - Lleva **lo justo**.
+  - Puede ser **rechazado**.
+</Resumen>

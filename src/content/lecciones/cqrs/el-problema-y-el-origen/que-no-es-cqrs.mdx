@@ -1,0 +1,78 @@
+---
+minutos: 4
+resumen: "CQRS no es Event Sourcing, no exige dos bases de datos, no exige un broker de mensajes y no es una arquitectura para todo el sistema. Es separar el modelo de escritura del de lectura, donde hace falta."
+autoria: dahan-cqrs
+preguntas:
+  - pregunta: "¿CQRS exige Event Sourcing?"
+    opciones:
+      - texto: "No: son ideas independientes que a veces se combinan."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo en Java."
+    explica: "Lo verás en la sección 5."
+  - pregunta: "¿CQRS exige dos bases de datos?"
+    opciones:
+      - texto: "No: puede usar vistas en la misma base."
+        bien: true
+      - texto: "Sí."
+      - texto: "Exige tres."
+    explica: "La base separada es una opción."
+  - pregunta: "¿Se aplica CQRS a todo el sistema?"
+    opciones:
+      - texto: "No: a las partes donde leer y escribir tienen necesidades muy distintas."
+        bien: true
+      - texto: "Sí, a todo."
+      - texto: "Solo al frontend."
+    explica: "Dahan y Fowler coinciden."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Buscas «CQRS» y aparecen diagramas con brokers, Event Store, dos bases, réplicas y sagas. Parece que adoptar CQRS es adoptar todo eso a la vez.
+
+## La idea
+
+Separa la idea de sus **acompañantes habituales**. Encuentra lo que sí es CQRS:
+
+<Pizarra
+  titulo="¿Qué es CQRS?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas afirmaciones describe CQRS en sí?', bien: '¡Bien! Eso es todo: un modelo para escribir y otro para leer.', mal: 'Eso puede acompañar a CQRS, pero no es CQRS.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Event Sourcing', lineas: ['guardar eventos', 'en vez de estado'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Dos modelos', lineas: ['uno para escribir', 'otro para leer'], color: 'gris', correcta: true },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Dos bases', lineas: ['una de escritura', 'otra de lectura'], color: 'gris', correcta: false },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Un broker', lineas: ['Kafka, RabbitMQ…'], color: 'gris', correcta: false },
+  ]}
+/>
+
+| Mito | Realidad |
+| --- | --- |
+| Es Event Sourcing | Son independientes |
+| Exige dos bases | Puede ser una, con vistas |
+| Exige un broker | Un bus en memoria o una vista SQL alcanzan |
+| Es para todo el sistema | Para partes concretas |
+
+## En el código
+
+```ts title="CQRS mínimo: dos modelos, una base, sin eventos"
+// escritura
+await db.update(comandas).set({ estado: 'lista', listaEn: ahora }).where(eq(comandas.id, id));
+// lectura: una vista SQL con la forma de la pantalla
+const filas = await db.select().from(vistaPantallaDeCocina).where(eq(vistaPantallaDeCocina.restauranteId, rid));
+```
+
+<Ojo>
+  - **Los acompañantes tienen costo propio:** agrégalos solo cuando resuelvan un problema que tienes.
+  - **Udi Dahan lo aclaró en 2009:** Event Sourcing es una forma de procesar comandos, no un requisito.
+</Ojo>
+
+<Resumen>
+  - CQRS **no es** Event Sourcing.
+  - **No exige** dos bases ni un broker.
+  - **No es** para todo el sistema.
+  - Es **dos modelos**, donde hace falta.
+</Resumen>

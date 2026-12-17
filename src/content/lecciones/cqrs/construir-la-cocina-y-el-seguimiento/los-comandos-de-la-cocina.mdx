@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "Los tres comandos de la cocina (aceptar, iniciar preparación y marcar lista) cambian el agregado Comanda con sus transiciones. Cada uno registra un evento que alimenta las dos proyecciones. Ningún comando toca los modelos de lectura directamente."
+preguntas:
+  - pregunta: "¿Quién actualiza la fila de la pantalla después de marcar una comanda como lista?"
+    opciones:
+      - texto: "La proyección, al recibir ComandaLista."
+        bien: true
+      - texto: "El manejador del comando, directamente."
+      - texto: "El navegador."
+    explica: "Los comandos no tocan la lectura."
+  - pregunta: "¿Qué transición permite IniciarPreparacion?"
+    opciones:
+      - texto: "De aceptada a en preparación."
+        bien: true
+      - texto: "De lista a pendiente."
+      - texto: "Cualquiera."
+    explica: "El agregado protege su ciclo de vida."
+  - pregunta: "¿Por qué no actualizar la fila en el comando «para que sea inmediato»?"
+    opciones:
+      - texto: "Porque mezcla los dos lados y la proyección dejaría de ser la única fuente de la fila."
+        bien: true
+      - texto: "Porque es lento."
+      - texto: "Sí se debe."
+    explica: "Un solo camino para cada fila."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La tentación: en el manejador de «marcar lista», actualizar también `filas_de_cocina` para que la pantalla cambie al instante. Ahora hay dos lugares que escriben la misma fila, y a veces se contradicen.
+
+## La idea
+
+Los comandos **solo cambian el agregado**. Las proyecciones **solo actualizan la lectura**:
+
+<Recorrido
+  titulo="El ciclo de una comanda"
+  cajas={[
+    { id: 'ac', nombre: 'Aceptada', color: 'azul', sub: 'aceptar' },
+    { id: 'pr', nombre: 'En preparación', color: 'rosa', sub: 'iniciar' },
+    { id: 'li', nombre: 'Lista', color: 'ok', sub: 'marcar lista' },
+  ]}
+  pasos={[
+    { en: 'ac', marca: 'aceptar', texto: '<code>AceptarComanda</code>: de pendiente a aceptada. Evento <code>ComandaAceptada</code>.' },
+    { en: 'pr', marca: 'iniciar', texto: '<code>IniciarPreparacion</code>: de aceptada a en preparación. Evento <code>PreparacionIniciada</code>.' },
+    { en: 'li', marca: 'lista', texto: '<code>MarcarComandaLista</code>: de en preparación a lista. Evento <code>ComandaLista</code>.' },
+    { en: 'li', texto: 'Cada evento llega a las dos proyecciones: la pantalla de cocina y el seguimiento.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/cocina/interno/dominio/comanda.ts"
+export class Comanda extends RaizDeAgregado<EventoDeCocina> {
+  aceptar(ahora: Date) { this.transicion(['pendiente'], 'aceptada'); this.registrar({ tipo: 'ComandaAceptada', comandaId: this.id, ocurrioEn: ahora }); }
+  iniciar(cocineroId: string, ahora: Date) {
+    this.transicion(['aceptada'], 'en_preparacion');
+    this.registrar({ tipo: 'PreparacionIniciada', comandaId: this.id, pedidoId: this.pedidoId, cocineroId, ocurrioEn: ahora });
+  }
+  marcarLista(ahora: Date) {
+    this.transicion(['en_preparacion'], 'lista');
+    this.registrar({ tipo: 'ComandaLista', comandaId: this.id, pedidoId: this.pedidoId, ocurrioEn: ahora });
+  }
+}
+```
+
+<Ojo>
+  - **«Una sola fuente por fila»:** si la fila tiene dos escritores, tarde o temprano se contradicen.
+  - **El atraso de unos milisegundos** se maneja en la interfaz (sección 5).
+</Ojo>
+
+<Resumen>
+  - **Tres comandos**, tres transiciones.
+  - Cada uno registra **un evento**.
+  - Los comandos **no tocan** la lectura.
+  - **Una sola fuente** para cada fila.
+</Resumen>

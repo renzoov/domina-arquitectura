@@ -1,0 +1,85 @@
+---
+minutos: 5
+resumen: "Los comandos se prueban como el dominio: dado un estado, al ejecutar el comando, se esperan ciertos eventos. Las proyecciones se prueban al revés: dada una secuencia de eventos, se espera cierta fila. Ninguna prueba necesita la otra mitad."
+preguntas:
+  - pregunta: "¿Cómo se prueba un comando?"
+    opciones:
+      - texto: "Dado un estado, al ejecutar el comando, se esperan ciertos eventos o un error."
+        bien: true
+      - texto: "Mirando la pantalla."
+      - texto: "No se prueba."
+    explica: "Dado, cuando, entonces."
+  - pregunta: "¿Cómo se prueba una proyección?"
+    opciones:
+      - texto: "Dada una secuencia de eventos, se espera cierta fila en el modelo de lectura."
+        bien: true
+      - texto: "Ejecutando comandos."
+      - texto: "No se prueba."
+    explica: "Eventos de entrada, fila de salida."
+  - pregunta: "¿Qué prueba también la idempotencia?"
+    opciones:
+      - texto: "Aplicar dos veces el mismo evento y comprobar que la fila es la misma."
+        bien: true
+      - texto: "Nada."
+      - texto: "Borrar la tabla."
+    explica: "Una prueba barata y valiosa."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Una prueba de punta a punta de la pantalla de cocina necesita levantar todo: comandos, bus, proyección, SSE. Es lenta y, cuando falla, no dice qué mitad falló.
+
+## La idea
+
+Cada lado se prueba **por separado**, con los eventos como frontera:
+
+<Pizarra
+  titulo="Dos pruebas, una frontera"
+  alto={280}
+  vistas={[
+    { id: 'c', nombre: 'Comandos', texto: 'Dado un estado, al ejecutar el comando, esperas eventos.' },
+    { id: 'p', nombre: 'Proyecciones', texto: 'Dados unos eventos, esperas una fila.' },
+  ]}
+  cajas={[
+    { id: 'c1', x: 20, y: 80, w: 220, h: 90, nombre: 'Comanda', sub: 'en preparación', color: 'naranja', vistas: ['c'] },
+    { id: 'c2', x: 290, y: 80, w: 220, h: 90, nombre: 'marcarLista()', color: 'naranja', vistas: ['c'] },
+    { id: 'c3', x: 560, y: 80, w: 220, h: 90, nombre: 'ComandaLista', sub: 'evento esperado', color: 'amarillo', vistas: ['c'] },
+    { id: 'p1', x: 20, y: 80, w: 220, h: 90, nombre: 'Creada + Lista', sub: 'eventos', color: 'amarillo', vistas: ['p'] },
+    { id: 'p2', x: 290, y: 80, w: 220, h: 90, nombre: 'proyección', color: 'lima', vistas: ['p'] },
+    { id: 'p3', x: 560, y: 80, w: 220, h: 90, nombre: 'fila', sub: 'estado: lista', color: 'azul', vistas: ['p'] },
+  ]}
+  flechas={[{ de: 'c1', a: 'c2', vistas: ['c'] }, { de: 'c2', a: 'c3', vistas: ['c'] }, { de: 'p1', a: 'p2', vistas: ['p'] }, { de: 'p2', a: 'p3', vistas: ['p'] }]}
+/>
+
+## En el código
+
+```ts title="comanda.test.ts"
+it('marcar lista una comanda en preparación registra ComandaLista', () => {
+  const c = unaComanda().enEstado('en_preparacion').construir();
+  c.marcarLista(ahora);
+  expect(c.extraerEventos()).toEqual([expect.objectContaining({ tipo: 'ComandaLista' })]);
+});
+```
+
+```ts title="proyeccion-pantalla.test.ts (con una base de prueba)"
+it('creada y luego lista deja la fila en estado lista, aunque se repita un evento', async () => {
+  const eventos = [comandaCreada({ comandaId: 'c1' }), comandaLista({ comandaId: 'c1' }), comandaLista({ comandaId: 'c1' })];
+  await db.transaction(async (tx) => { for (const e of eventos) await aplicarPantalla(tx, e); });
+  expect(await db.query.filasDeCocina.findFirst({ where: eq(filasDeCocina.comandaId, 'c1') })).toMatchObject({ estado: 'lista' });
+});
+```
+
+<Ojo>
+  - **Las fábricas de eventos de prueba** (`comandaCreada({...})`) mantienen las pruebas cortas.
+  - **Una sola prueba de recorrido** basta para comprobar que los dos lados están conectados.
+</Ojo>
+
+<Resumen>
+  - **Comandos:** estado → comando → eventos.
+  - **Proyecciones:** eventos → fila.
+  - Los **eventos** son la frontera.
+  - Prueba la **idempotencia** repitiendo un evento.
+</Resumen>

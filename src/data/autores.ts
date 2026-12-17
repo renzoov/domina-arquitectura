@@ -380,6 +380,34 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'En <em>Goodbye Microservices</em> (10 de julio de 2018): Segment volvió a juntar en uno sus cientos de microservicios porque la complejidad operativa los superó',
     fuente: { titulo: 'Goodbye Microservices', url: 'https://www.twilio.com/en-us/blog/developers/best-practices/goodbye-microservices' },
   },
+  'meyer-cqs': {
+    anio: '1988',
+    verbo: 'Principio de',
+    quien: 'Bertrand Meyer',
+    nota: 'En <em>Object-Oriented Software Construction</em>: cada método debe ser un comando que cambia el estado o una consulta que devuelve datos, pero no las dos cosas',
+    fuente: { titulo: 'Command Query Separation (Martin Fowler)', url: 'https://martinfowler.com/bliki/CommandQuerySeparation.html' },
+  },
+  'dahan-cqrs': {
+    anio: '2009',
+    verbo: 'Explicado por',
+    quien: 'Udi Dahan',
+    nota: 'En <em>Clarified CQRS</em> (9 de diciembre de 2009): separar consultas y comandos en sistemas colaborativos; Event Sourcing es solo una forma posible de procesar los comandos',
+    fuente: { titulo: 'Clarified CQRS', url: 'https://udidahan.com/2009/12/09/clarified-cqrs/' },
+  },
+  'young-cqrs': {
+    anio: '2010',
+    verbo: 'Nombrado y descrito por',
+    quien: 'Greg Young',
+    nota: 'En <em>CQRS Documents</em> (noviembre de 2010): parte del principio de Meyer y divide un objeto en dos, uno con los comandos y otro con las consultas',
+    fuente: { titulo: 'CQRS Documents', url: 'https://cqrs.wordpress.com/wp-content/uploads/2010/11/cqrs_documents.pdf' },
+  },
+  'fowler-cqrs': {
+    anio: '2011',
+    verbo: 'Advertencia de',
+    quien: 'Martin Fowler',
+    nota: 'En <em>CQRS</em> (14 de julio de 2011): un modelo para actualizar y otro para consultar; útil en algunos contextos, pero para la mayoría de los sistemas agrega una complejidad riesgosa',
+    fuente: { titulo: 'CQRS', url: 'https://martinfowler.com/bliki/CQRS.html' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

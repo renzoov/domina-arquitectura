@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "En el frontend aparecen ideas parecidas: librerías como TanStack Query separan consultas (useQuery) de mutaciones (useMutation), y los stores con acciones y selectores separan cambiar estado de leerlo. No son CQRS de backend, pero comparten la intuición."
+preguntas:
+  - pregunta: "¿Qué separa TanStack Query?"
+    opciones:
+      - texto: "Consultas (useQuery) de mutaciones (useMutation)."
+        bien: true
+      - texto: "CSS de HTML."
+      - texto: "Nada."
+    explica: "La misma intuición de CQS."
+  - pregunta: "¿Qué hace un selector en un store?"
+    opciones:
+      - texto: "Deriva datos para una vista sin cambiar el estado."
+        bien: true
+      - texto: "Envía comandos."
+      - texto: "Guarda en la base."
+    explica: "Un pequeño modelo de lectura."
+  - pregunta: "¿Qué hace invalidar una consulta tras una mutación?"
+    opciones:
+      - texto: "Pide al servidor los datos actualizados en vez de modificarlos a mano."
+        bien: true
+      - texto: "Borra la base."
+      - texto: "Nada."
+    explica: "Un solo camino para leer."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En el frontend también se mezclan lecturas y escrituras: un `useEffect` que carga, modifica y vuelve a cargar, y estados locales que se desincronizan del servidor.
+
+## La idea
+
+Tres ideas del frontend con la misma intuición:
+
+<Pizarra
+  titulo="La separación en el frontend"
+  alto={290}
+  pista="Toca cada idea."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Consultas y mutaciones', lineas: ['useQuery', 'useMutation'], color: 'azul', info: 'TanStack Query separa leer del servidor de cambiar en el servidor.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Acciones y selectores', lineas: ['acciones cambian', 'selectores derivan'], color: 'lima', info: 'En un store: cambiar el estado y leerlo son funciones distintas.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Invalidar', lineas: ['tras mutar,', 'volver a consultar'], color: 'amarillo', info: 'En vez de modificar la copia local, se pide la verdad al servidor.' },
+  ]}
+/>
+
+## En el código
+
+```tsx title="El seguimiento con TanStack Query"
+const seguimiento = useQuery({ queryKey: ['seguimiento', id], queryFn: () => api.seguimiento(id) });
+
+const cancelar = useMutation({
+  mutationFn: () => api.cancelarPedido(id),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ['seguimiento', id] }),   // volver a leer
+});
+```
+
+<Ojo>
+  - **No es CQRS de backend:** no hay dos modelos de datos, pero sí la disciplina de separar.
+  - **Invalidar después de mutar** se combina con la espera por posición de la lección «leer lo que acabas de escribir».
+</Ojo>
+
+<Resumen>
+  - **useQuery / useMutation** separan leer de cambiar.
+  - **Acciones y selectores** en los stores.
+  - **Invalidar** en vez de modificar a mano.
+  - La misma **intuición**, otra escala.
+</Resumen>

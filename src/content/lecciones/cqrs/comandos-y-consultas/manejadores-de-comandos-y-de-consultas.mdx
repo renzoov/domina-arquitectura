@@ -1,0 +1,68 @@
+---
+minutos: 5
+resumen: "Cada comando tiene un manejador que carga el agregado, le pide el cambio, guarda y publica eventos. Cada consulta tiene un manejador que lee y devuelve, sin dominio. Son funciones pequeñas, una por caso, como las rebanadas de Vertical Slice."
+preguntas:
+  - pregunta: "¿Qué hace un manejador de comandos?"
+    opciones:
+      - texto: "Carga el agregado, le pide el cambio, guarda y publica eventos."
+        bien: true
+      - texto: "Solo lee."
+      - texto: "Dibuja la pantalla."
+    explica: "Orquesta la escritura."
+  - pregunta: "¿Usa el agregado un manejador de consultas?"
+    opciones:
+      - texto: "No: lee directamente el modelo de lectura."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo a veces."
+    explica: "La lectura no necesita reglas."
+  - pregunta: "¿Hace falta una librería de mediador?"
+    opciones:
+      - texto: "No: funciones simples alcanzan."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo en .NET."
+    explica: "Lo viste en Vertical Slice."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import LadosCqrs from '../../../../components/diagramas/LadosCqrs.astro';
+
+## El problema
+
+Hay un `ServicioDeCocina` con veinte métodos: algunos cambian cosas, otros leen, todos comparten dependencias. Cambiar una consulta exige abrir un archivo lleno de reglas.
+
+## La idea
+
+**Un manejador por comando** y **uno por consulta**. Toca cada lado:
+
+<LadosCqrs vista="una" titulo="Los manejadores de cada lado" />
+
+## En el código
+
+```ts title="modulos/cocina/interno/funcionalidades/marcar-lista/handler.ts"
+export const marcarComandaLista = async ({ comandaId }: MarcarComandaLista, deps: DepsCocina) => {
+  const comanda = await deps.comandas.obtener(comandaId);
+  comanda.marcarLista(deps.reloj.ahora());          // reglas en el agregado
+  await deps.comandas.guardar(comanda);             // con outbox
+};
+```
+
+```ts title="modulos/cocina/interno/funcionalidades/pantalla/handler.ts"
+export const pantallaDeCocina = async ({ restauranteId }: { restauranteId: string }, deps: DepsCocina) =>
+  deps.db.select().from(filasDeCocina)
+    .where(and(eq(filasDeCocina.restauranteId, restauranteId), ne(filasDeCocina.estado, 'entregada')))
+    .orderBy(filasDeCocina.recibidaEn);
+```
+
+<Ojo>
+  - **El manejador de consultas no devuelve el agregado:** devuelve filas o DTO con la forma de la pantalla.
+  - **Cada manejador recibe solo lo que usa:** así se prueba con dobles pequeños.
+</Ojo>
+
+<Resumen>
+  - **Un manejador por comando**, **uno por consulta**.
+  - Comandos: **cargar, cambiar, guardar, publicar**.
+  - Consultas: **leer y devolver**, sin dominio.
+  - **Funciones simples**, sin mediador.
+</Resumen>

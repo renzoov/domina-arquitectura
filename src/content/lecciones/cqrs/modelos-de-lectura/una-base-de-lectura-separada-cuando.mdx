@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Una base de lectura separada (réplica, Redis, un buscador) se justifica cuando la carga de lectura ahoga a la de escritura, cuando hace falta otra tecnología (búsqueda de texto) o cuando la lectura debe escalar aparte. Agrega operación y atraso."
+preguntas:
+  - pregunta: "¿Cuál es una buena razón para una base de lectura separada?"
+    opciones:
+      - texto: "Búsqueda de texto completo sobre el menú, que un buscador hace mucho mejor."
+        bien: true
+      - texto: "Que suena profesional."
+      - texto: "Que el equipo es pequeño."
+    explica: "Otra tecnología para otra necesidad."
+  - pregunta: "¿Qué costo agrega?"
+    opciones:
+      - texto: "Operar otro almacén y aceptar más atraso entre escribir y leer."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Menos código."
+    explica: "Siempre hay costo."
+  - pregunta: "¿Necesitan las pantallas de cocina y seguimiento una base separada?"
+    opciones:
+      - texto: "No: una tabla proyectada en PostgreSQL alcanza para su carga."
+        bien: true
+      - texto: "Sí."
+      - texto: "Necesitan tres."
+    explica: "Decenas de lecturas por segundo, no miles."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import LadosCqrs from '../../../../components/diagramas/LadosCqrs.astro';
+
+## El problema
+
+Un artículo muestra CQRS con PostgreSQL para escribir y Elasticsearch, Redis y una réplica para leer. ¿Lo necesita la pantalla de una cocina?
+
+## La idea
+
+Cambia a la vista **Dos bases** y piensa si el costo compensa:
+
+<LadosCqrs vista="dos" />
+
+### Buenas razones
+
+- **Otra tecnología:** búsqueda de platos por texto con tolerancia a errores.
+- **Carga desigual:** miles de lecturas por segundo contra decenas de escrituras.
+- **Escalar aparte:** réplicas de lectura en otras regiones.
+
+### El costo
+
+- Otro almacén que **operar** y vigilar.
+- **Atraso** mayor entre escribir y leer.
+- **Reconstruir** la base de lectura si se corrompe (lección 5).
+
+## En el código
+
+```md title="Decisión para el sistema de pedidos"
+| Pantalla              | Lecturas/s | ¿Base separada? | Por qué                        |
+| --------------------- | ---------- | --------------- | ------------------------------ |
+| Cocina                | ~20        | no              | tabla proyectada en PostgreSQL |
+| Seguimiento           | ~200       | no              | ídem, con índice por pedido    |
+| Búsqueda de platos    | ~500       | sí (buscador)   | texto completo y sinónimos     |
+```
+
+<Ojo>
+  - **PostgreSQL aguanta más de lo que parece:** mide antes de agregar otra base.
+  - **Una réplica de lectura** es la base separada más barata: misma tecnología, sin proyecciones.
+</Ojo>
+
+<Resumen>
+  - Una base de lectura separada es **opcional**.
+  - Razones: **otra tecnología**, **carga desigual**, **escalar aparte**.
+  - Costo: **operación**, **atraso**, **reconstrucción**.
+  - **Mide** antes de decidir.
+</Resumen>

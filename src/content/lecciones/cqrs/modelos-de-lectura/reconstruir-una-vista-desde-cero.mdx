@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Un modelo de lectura es desechable: si tiene un error o hace falta una columna nueva, se borra y se vuelve a llenar desde los eventos o desde el modelo de escritura. Hacerlo sin cortar la pantalla exige reconstruir en una tabla nueva y cambiar al final."
+preguntas:
+  - pregunta: "¿Por qué se puede borrar un modelo de lectura?"
+    opciones:
+      - texto: "Porque se puede volver a generar desde los eventos o el modelo de escritura."
+        bien: true
+      - texto: "Porque no importa."
+      - texto: "No se puede."
+    explica: "La verdad está en el lado de escritura."
+  - pregunta: "¿Cómo se reconstruye sin cortar la pantalla?"
+    opciones:
+      - texto: "Llenando una tabla nueva en paralelo y cambiando al terminar."
+        bien: true
+      - texto: "Borrando y esperando."
+      - texto: "Apagando el sistema."
+    explica: "Como un despliegue azul y verde."
+  - pregunta: "¿Qué pasa si los eventos viejos ya no existen?"
+    opciones:
+      - texto: "Se reconstruye desde el estado actual del modelo de escritura."
+        bien: true
+      - texto: "No se puede reconstruir."
+      - texto: "Se inventan."
+    explica: "Por eso conviene guardar eventos un tiempo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La proyección tenía un error: no contaba las bebidas. Además, la cocina pide una columna nueva con la estación (parrilla, frío). Corregir el código no arregla las filas viejas.
+
+## La idea
+
+Un modelo de lectura es **desechable**. Se reconstruye en paralelo y se cambia al final:
+
+<Recorrido
+  titulo="Reconstruir sin cortar la pantalla"
+  cajas={[
+    { id: 'v1', nombre: 'Tabla v1', color: 'azul', sub: 'en uso' },
+    { id: 'v2', nombre: 'Tabla v2', color: 'lima', sub: 'llenándose' },
+    { id: 'ui', nombre: 'Pantalla', color: 'amarillo', sub: 'lee' },
+  ]}
+  pasos={[
+    { en: 'v1', marca: 'sigue', texto: 'La pantalla sigue leyendo <code>filas_de_cocina_v1</code>.' },
+    { en: 'v2', marca: 'llena', texto: 'La proyección nueva llena <code>filas_de_cocina_v2</code> desde el primer evento.' },
+    { en: 'v2', marca: 'alcanza', texto: 'Cuando alcanza al presente, sigue al día como cualquier proyección.' },
+    { en: 'ui', marca: 'cambia', texto: 'La consulta pasa a leer v2. Después se borra v1.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="scripts/reconstruir-pantalla.ts"
+await db.execute(sql`create table cocina.filas_de_cocina_v2 (like cocina.filas_de_cocina_v1 including all)`);
+await db.execute(sql`alter table cocina.filas_de_cocina_v2 add column estacion text`);
+await db.delete(posiciones).where(eq(posiciones.nombre, 'pantalla-v2'));         // empieza desde 0
+while ((await ejecutarProyeccion(db, 'pantalla-v2', aplicarPantallaV2)) > 0) {}  // hasta alcanzar el presente
+console.log('listo: cambia la consulta a filas_de_cocina_v2');
+```
+
+<Ojo>
+  - **Si no guardas los eventos para siempre,** reconstruye desde el estado actual de las tablas de escritura.
+  - **Versionar el nombre de la tabla** (v1, v2) evita cambios destructivos en caliente.
+</Ojo>
+
+<Resumen>
+  - Los modelos de lectura son **desechables**.
+  - Se **reconstruyen** desde eventos o desde la escritura.
+  - En **paralelo**, y se cambia al terminar.
+  - **Versiona** las tablas de lectura.
+</Resumen>

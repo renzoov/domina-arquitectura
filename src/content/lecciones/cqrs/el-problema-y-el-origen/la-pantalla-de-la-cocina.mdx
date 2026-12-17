@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "La pantalla de la cocina muestra cada comanda con sus platos, notas, minutos de espera y el nombre del repartidor. El cliente quiere seguir su pedido en vivo. Armar esas vistas desde el agregado Pedido exige cargar cientos de objetos y juntar datos de cuatro módulos en cada refresco."
+preguntas:
+  - pregunta: "¿Por qué cuesta armar la pantalla de la cocina desde el agregado Pedido?"
+    opciones:
+      - texto: "Porque el agregado está pensado para decidir, no para mostrar: hay que cargar muchos y juntar datos de otros módulos."
+        bien: true
+      - texto: "Porque el agregado es lento por naturaleza."
+      - texto: "No cuesta nada."
+    explica: "El modelo de escritura y la pantalla quieren formas distintas."
+  - pregunta: "¿Qué tienen en común la cocina y el seguimiento del cliente?"
+    opciones:
+      - texto: "Se leen muchísimo más de lo que se escriben y necesitan datos de varios módulos."
+        bien: true
+      - texto: "Nada."
+      - texto: "Que escriben mucho."
+    explica: "Lecturas frecuentes, con otra forma."
+  - pregunta: "¿Qué pregunta abre CQRS?"
+    opciones:
+      - texto: "¿Y si leer y escribir usaran modelos distintos?"
+        bien: true
+      - texto: "¿Y si borramos la base?"
+      - texto: "¿Y si todo fuera un microservicio?"
+    explica: "Es la idea de este tema."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+La tablet de la cocina refresca cada pocos segundos. Por cada comanda abierta muestra platos, notas del cliente, minutos de espera y, si ya hay, el repartidor asignado. Hoy esa pantalla carga cada `Pedido` completo con sus líneas, llama a Reparto por cada uno y calcula los minutos en el navegador. Con cuarenta pedidos en hora punta, la pantalla tarda y la base sufre.
+
+Y el cliente quiere ver su pedido en vivo: «aceptado», «en cocina», «en camino», con el nombre del repartidor.
+
+## La idea
+
+Mira las dos caras del sistema. Toca cada pieza:
+
+<Pizarra
+  titulo="Escribir poco, leer mucho"
+  alto={300}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'e', x: 20, y: 40, w: 340, h: 220, forma: 'nota', nombre: 'Escribir', lineas: ['realizar, aceptar,', 'preparar, marcar listo', 'pocas veces por pedido', 'muchas reglas'], color: 'naranja', info: 'El agregado decide: horario, mínimo, estados. Necesita un modelo rico.' },
+    { id: 'l', x: 440, y: 40, w: 340, h: 220, forma: 'nota', nombre: 'Leer', lineas: ['cocina y seguimiento', 'cada pocos segundos', 'datos de 4 módulos', 'ninguna regla'], color: 'azul', info: 'La pantalla solo muestra. Necesita datos ya listos, con su forma.' },
+  ]}
+  flechas={[{ de: 'e', a: 'l', tipo: 'datos' }]}
+/>
+
+Escribir y leer tienen **necesidades opuestas**: uno quiere reglas y consistencia, el otro velocidad y una forma cómoda. ¿Y si cada uno tuviera **su propio modelo**?
+
+## En el código
+
+```ts title="La pantalla de cocina hoy (lo que duele)"
+const abiertos = await repositorioDePedidos.abiertosDelRestaurante(restauranteId);   // 40 agregados completos
+const filas = await Promise.all(abiertos.map(async (p) => ({
+  pedido: p.id, platos: p.resumenDeLineas, notas: p.notas,
+  repartidor: await reparto.repartidorDe(p.id),                                     // 40 llamadas más
+  minutos: minutosDesde(p.realizadoEn),
+})));
+```
+
+<Ojo>
+  - **El problema no es el agregado:** es usarlo para algo para lo que no fue diseñado.
+  - **No todas las pantallas duelen:** CQRS es para las que se leen mucho o necesitan otra forma.
+</Ojo>
+
+<Resumen>
+  - La cocina y el seguimiento **leen mucho** y **escriben poco**.
+  - El agregado sirve para **decidir**, no para **mostrar**.
+  - Armar vistas desde él es **lento y enredado**.
+  - Idea: **un modelo para cada cosa**.
+</Resumen>

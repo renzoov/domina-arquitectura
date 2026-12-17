@@ -1,0 +1,81 @@
+---
+minutos: 6
+resumen: "Para que las proyecciones no pierdan eventos, se alimentan desde el outbox, guardan hasta qué evento procesaron y toleran duplicados. Así una caída a mitad de camino solo atrasa la vista; no la deja incompleta para siempre."
+preguntas:
+  - pregunta: "¿Qué guarda una proyección para no perder eventos?"
+    opciones:
+      - texto: "La posición del último evento procesado."
+        bien: true
+      - texto: "Nada."
+      - texto: "Una copia del agregado."
+    explica: "Se llama checkpoint o cursor."
+  - pregunta: "¿Qué pasa si la proyección se cae a mitad de camino?"
+    opciones:
+      - texto: "Al volver, sigue desde la última posición guardada; algunos eventos pueden repetirse."
+        bien: true
+      - texto: "Pierde eventos."
+      - texto: "Borra la vista."
+    explica: "Por eso debe ser idempotente."
+  - pregunta: "¿Conviene actualizar la posición en la misma transacción que la fila?"
+    opciones:
+      - texto: "Sí: así fila y posición nunca quedan desalineadas."
+        bien: true
+      - texto: "No."
+      - texto: "Da igual."
+    explica: "Lo más seguro."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La proyección escucha el bus en memoria. El servidor se reinicia en pleno despliegue y tres eventos se pierden: la cocina nunca ve una comanda que sí existe.
+
+## La idea
+
+La proyección lee del **outbox** y guarda **hasta dónde llegó**:
+
+<Recorrido
+  titulo="Una proyección que no pierde eventos"
+  cajas={[
+    { id: 'ob', nombre: 'Outbox', color: 'gris', sub: 'eventos con número' },
+    { id: 'pr', nombre: 'Proyección', color: 'lima', sub: 'lee desde N' },
+    { id: 'cp', nombre: 'Posición', color: 'amarillo', sub: 'último N' },
+  ]}
+  pasos={[
+    { en: 'ob', marca: 'orden', texto: 'Cada evento del outbox tiene un número creciente.' },
+    { en: 'pr', marca: 'lote', texto: 'La proyección pide los eventos posteriores a su posición, en lotes de 100.' },
+    { en: 'cp', marca: 'guarda', texto: 'Por cada evento, actualiza la fila y la posición en la misma transacción.' },
+    { en: 'pr', texto: 'Si se cae, al volver retoma desde la última posición guardada.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="compartido/proyecciones.ts"
+export const ejecutarProyeccion = async (db: Db, nombre: string, aplicar: (tx: Tx, e: EventoGuardado) => Promise<void>) => {
+  const { posicion } = (await db.query.posiciones.findFirst({ where: eq(posiciones.nombre, nombre) })) ?? { posicion: 0 };
+  const lote = await db.select().from(eventos).where(gt(eventos.numero, posicion)).orderBy(eventos.numero).limit(100);
+  for (const e of lote) {
+    await db.transaction(async (tx) => {
+      await aplicar(tx, e);
+      await tx.insert(posiciones).values({ nombre, posicion: e.numero })
+        .onConflictDoUpdate({ target: posiciones.nombre, set: { posicion: e.numero } });
+    });
+  }
+  return lote.length;
+};
+```
+
+<Ojo>
+  - **Los números del outbox pueden tener huecos** si una transacción se deshace: no asumas que son consecutivos.
+  - **Mide el atraso** (último número del outbox menos la posición): es la salud de la proyección.
+</Ojo>
+
+<Resumen>
+  - Leer del **outbox**, no solo del bus.
+  - Guardar la **posición** procesada.
+  - Fila y posición en **la misma transacción**.
+  - Medir el **atraso**.
+</Resumen>

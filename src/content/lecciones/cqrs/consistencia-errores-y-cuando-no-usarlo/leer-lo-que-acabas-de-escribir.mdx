@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "El caso más molesto de la consistencia eventual: el cliente realiza un pedido, va al seguimiento y no lo encuentra todavía. Se resuelve devolviendo lo necesario en la respuesta del comando, esperando la versión en la consulta, o leyendo del lado de escritura solo en ese momento."
+preguntas:
+  - pregunta: "¿Qué es «leer lo que acabas de escribir»?"
+    opciones:
+      - texto: "Garantizar que un usuario vea su propio cambio inmediatamente después de hacerlo."
+        bien: true
+      - texto: "Leer en voz alta."
+      - texto: "Un tipo de base."
+    explica: "Read your writes."
+  - pregunta: "¿Qué solución usa la posición del evento?"
+    opciones:
+      - texto: "El comando devuelve la posición y la consulta espera a que la proyección la alcance."
+        bien: true
+      - texto: "Recargar hasta que aparezca."
+      - texto: "Ninguna."
+    explica: "Espera acotada."
+  - pregunta: "¿Es aceptable leer del lado de escritura en ese caso?"
+    opciones:
+      - texto: "Sí, para esa pantalla puntual, sabiendo que es una excepción."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Siempre."
+    explica: "Pragmatismo documentado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El cliente toca «Realizar pedido», la app navega al seguimiento y la consulta responde `404`: la proyección todavía no creó la fila. Medio segundo después existe, pero el cliente ya vio un error.
+
+## La idea
+
+Tres soluciones, de más simple a más general:
+
+<Recorrido
+  titulo="Esperar a que la proyección alcance tu cambio"
+  cajas={[
+    { id: 'c', nombre: 'Comando', color: 'naranja', sub: 'devuelve posición' },
+    { id: 'q', nombre: 'Consulta', color: 'azul', sub: 'espera posición' },
+    { id: 'p', nombre: 'Proyección', color: 'lima', sub: 'posición actual' },
+  ]}
+  pasos={[
+    { en: 'c', ficha: 'peticion', marca: '201', texto: 'Realizar pedido responde <code>201</code> con el id y la posición del evento: 1842.' },
+    { en: 'q', marca: 'espera', texto: 'El seguimiento pide <code>GET /seguimiento/p-9?desde=1842</code>.' },
+    { en: 'p', marca: 'alcanza', texto: 'El servidor espera hasta 2 segundos a que la proyección pase de 1842.' },
+    { en: 'q', ficha: 'respuesta', texto: 'Devuelve la fila. Si no llegó a tiempo, responde con el estado mínimo que conoce.' },
+  ]}
+/>
+
+| Solución | Cuándo |
+| --- | --- |
+| Devolver datos en el comando (id, estado inicial) | La pantalla siguiente necesita poco |
+| Esperar la posición en la consulta | Caso general |
+| Leer del lado de escritura | Una pantalla puntual, como excepción |
+
+## En el código
+
+```ts title="Consulta que espera una posición"
+app.get('/seguimiento/:id', async (c) => {
+  const desde = Number(c.req.query('desde') ?? 0);
+  const limite = Date.now() + 2000;
+  while ((await posicionDe(db, 'seguimiento')) < desde && Date.now() < limite) await esperar(50);
+  const fila = await leerSeguimiento(db, c.req.param('id'), c.get('usuario').clienteId);
+  return fila ? c.json(fila) : c.json({ pedidoId: c.req.param('id'), pasos: [{ nombre: 'recibido' }] });
+});
+```
+
+<Ojo>
+  - **Acota la espera:** nunca dejes una consulta colgada indefinidamente.
+  - **El frontend puede mostrar el estado inicial** que ya conoce mientras espera.
+</Ojo>
+
+<Resumen>
+  - El usuario debe **ver su propio cambio**.
+  - **Devolver datos**, **esperar la posición** o **leer la escritura**.
+  - La espera debe ser **acotada**.
+  - Las excepciones se **documentan**.
+</Resumen>

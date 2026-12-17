@@ -1,0 +1,69 @@
+---
+minutos: 4
+resumen: "En Vertical Slice ya separaste comandos (realizar, cancelar) de consultas (ver, listar) que leían directo sin pasar por el dominio. En Monolito modular creaste una vista de lectura alimentada por eventos. Eso ya era CQRS."
+preguntas:
+  - pregunta: "¿Qué hacían las rebanadas de consulta en Vertical Slice?"
+    opciones:
+      - texto: "Leían directo de la base, sin pasar por el agregado."
+        bien: true
+      - texto: "Usaban el agregado completo."
+      - texto: "Llamaban a un broker."
+    explica: "Eso es el lado de lectura."
+  - pregunta: "¿Qué era mis_pedidos_vista en Monolito modular?"
+    opciones:
+      - texto: "Un modelo de lectura alimentado por eventos: una proyección."
+        bien: true
+      - texto: "Una tabla del agregado."
+      - texto: "Un caché del navegador."
+    explica: "Ya era CQRS con proyección."
+  - pregunta: "¿Qué agrega este tema?"
+    opciones:
+      - texto: "Nombres, reglas y criterios para hacerlo a propósito."
+        bien: true
+      - texto: "Nada nuevo."
+      - texto: "Microservicios."
+    explica: "De intuición a patrón."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+CQRS parece un tema nuevo y grande. Pero si seguiste las rutas anteriores, ya lo aplicaste dos veces.
+
+## La idea
+
+Recuerda dos decisiones de temas anteriores:
+
+<Pizarra
+  titulo="CQRS sin saberlo"
+  alto={290}
+  pista="Toca cada decisión."
+  cajas={[
+    { id: 'v', x: 20, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Vertical Slice', lineas: ['comandos: realizar, cancelar', '(con el agregado)', 'consultas: ver, listar', '(SQL directo)'], color: 'lima', info: 'Comandos y consultas en rebanadas distintas, con modelos distintos: CQRS en la misma base.' },
+    { id: 'm', x: 410, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Monolito modular', lineas: ['mis_pedidos_vista', 'alimentada por eventos', 'de Menú y Reparto'], color: 'amarillo', info: 'Un modelo de lectura que se actualiza con eventos: una proyección.' },
+  ]}
+/>
+
+## En el código
+
+```arbol title="Vertical Slice: ya separaba"
+funcionalidades/
+  realizar-pedido/     comando: agregado Pedido
+  cancelar-pedido/     comando: agregado Pedido
+  ver-pedido/          consulta: SQL directo, DTO
+  listar-pedidos/      consulta: SQL directo, DTO
+```
+
+<Ojo>
+  - **Ponerle nombre ayuda:** ahora puedes decidir a propósito cuándo una consulta merece su propio modelo.
+  - **Lo que falta** es aprender a mantener esos modelos al día y a manejar el atraso en la interfaz.
+</Ojo>
+
+<Resumen>
+  - Vertical Slice ya separaba **comandos de consultas**.
+  - Monolito modular ya tenía una **proyección**.
+  - Este tema da **nombres y criterios**.
+  - Falta: **sincronizar** y **mostrar el atraso**.
+</Resumen>

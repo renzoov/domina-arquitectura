@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "Una proyección transforma lo que pasa en el lado de escritura en filas del lado de lectura. Escucha eventos (ComandaCreada, PreparacionIniciada, ComandaLista, RepartidorAsignado) y actualiza la tabla de la pantalla de cocina, una fila por comanda."
+preguntas:
+  - pregunta: "¿Qué hace una proyección?"
+    opciones:
+      - texto: "Escucha eventos y actualiza el modelo de lectura."
+        bien: true
+      - texto: "Proyecta diapositivas."
+      - texto: "Valida comandos."
+    explica: "Traduce hechos en filas."
+  - pregunta: "¿Una proyección tiene reglas del negocio?"
+    opciones:
+      - texto: "No: solo traduce lo que ya pasó a la forma de la pantalla."
+        bien: true
+      - texto: "Sí, muchas."
+      - texto: "Decide si un pedido se acepta."
+    explica: "Las reglas están en el agregado."
+  - pregunta: "¿Qué pasa si una proyección procesa dos veces el mismo evento?"
+    opciones:
+      - texto: "Debe dejar el mismo resultado: tiene que ser idempotente."
+        bien: true
+      - texto: "Duplica la fila, y está bien."
+      - texto: "Se cae."
+    explica: "Los eventos pueden repetirse."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import LadosCqrs from '../../../../components/diagramas/LadosCqrs.astro';
+
+## El problema
+
+La tabla `filas_de_cocina` existe, pero alguien tiene que llenarla y mantenerla al día cada vez que algo cambia en Cocina, en Pedidos o en Reparto.
+
+## La idea
+
+Una **proyección** escucha **eventos** y los convierte en **filas**. Toca la proyección:
+
+<LadosCqrs resaltar="proyeccion" soloDos={true} titulo="La proyección entre los dos lados" />
+
+<Recorrido
+  titulo="La fila de una comanda, evento por evento"
+  cajas={[
+    { id: 'ev', nombre: 'Evento', color: 'amarillo', sub: 'llega' },
+    { id: 'pr', nombre: 'Proyección', color: 'lima', sub: 'traduce' },
+    { id: 'fi', nombre: 'Fila', color: 'azul', sub: 'filas_de_cocina' },
+  ]}
+  pasos={[
+    { en: 'ev', marca: 'creada', texto: '<code>ComandaCreada</code>: platos y notas.' },
+    { en: 'fi', marca: 'insert', texto: 'Se inserta la fila con estado «pendiente».' },
+    { en: 'pr', marca: 'update', texto: '<code>PreparacionIniciada</code> y <code>ComandaLista</code> actualizan el estado.' },
+    { en: 'fi', texto: '<code>RepartidorAsignado</code> (de Reparto) completa el nombre del repartidor.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/cocina/interno/lectura/proyeccion-pantalla.ts"
+export const proyectarPantalla = (bus: Bus, db: Db) => {
+  bus.al('ComandaCreada', 'proy-cocina', (e) => db.insert(filasDeCocina)
+    .values({ comandaId: e.comandaId, restauranteId: e.restauranteId, platos: e.platos, notas: e.notas, estado: 'pendiente', recibidaEn: new Date(e.ocurrioEn) })
+    .onConflictDoNothing());
+  bus.al('PreparacionIniciada', 'proy-cocina', (e) => db.update(filasDeCocina).set({ estado: 'en_preparacion' }).where(eq(filasDeCocina.comandaId, e.comandaId)));
+  bus.al('ComandaLista', 'proy-cocina', (e) => db.update(filasDeCocina).set({ estado: 'lista' }).where(eq(filasDeCocina.comandaId, e.comandaId)));
+  bus.al('RepartidorAsignado', 'proy-cocina', (e) => db.update(filasDeCocina).set({ repartidor: e.nombre }).where(eq(filasDeCocina.pedidoId, e.pedidoId)));
+};
+```
+
+<Ojo>
+  - **`onConflictDoNothing` y los `update` por id** hacen la proyección idempotente.
+  - **Una proyección puede escuchar eventos de varios módulos:** es como arma vistas que cruzan fronteras.
+</Ojo>
+
+<Resumen>
+  - Una **proyección** traduce **eventos** en **filas**.
+  - **Sin reglas** del negocio.
+  - Puede combinar eventos de **varios módulos**.
+  - Debe ser **idempotente**.
+</Resumen>

@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Un comando se valida en dos niveles: la forma (Zod, en la frontera) y las reglas del negocio (en el agregado). Su respuesta es mínima: éxito sin datos (204), el id creado (201) o un error con motivo. Los datos actualizados se piden con una consulta."
+preguntas:
+  - pregunta: "¿Dónde se valida la forma de un comando?"
+    opciones:
+      - texto: "En la frontera, con un esquema como Zod."
+        bien: true
+      - texto: "En el agregado."
+      - texto: "En la base."
+    explica: "Antes de tocar el dominio."
+  - pregunta: "¿Qué devuelve un comando exitoso?"
+    opciones:
+      - texto: "Lo mínimo: nada (204) o el id creado (201)."
+        bien: true
+      - texto: "La pantalla completa actualizada."
+      - texto: "El agregado."
+    explica: "Para leer, una consulta."
+  - pregunta: "¿Qué devuelve si una regla lo rechaza?"
+    opciones:
+      - texto: "Un error con un motivo del negocio, como 409 con comanda_no_en_preparacion."
+        bien: true
+      - texto: "Un 500."
+      - texto: "Un 200 vacío."
+    explica: "Los errores hablan el idioma del negocio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+`POST /comandas/:id/lista` devuelve la pantalla de la cocina entera «para ahorrar una petición». Ahora el comando depende del modelo de lectura y cada cambio de la pantalla toca el comando.
+
+## La idea
+
+Validar en **dos niveles** y responder **lo mínimo**:
+
+<Recorrido
+  titulo="Un comando, de la petición a la respuesta"
+  cajas={[
+    { id: 'f', nombre: 'Frontera', color: 'amarillo', sub: 'Zod' },
+    { id: 'a', nombre: 'Agregado', color: 'naranja', sub: 'reglas' },
+    { id: 'r', nombre: 'Respuesta', color: 'ok', sub: 'mínima' },
+  ]}
+  pasos={[
+    { en: 'f', ficha: 'peticion', marca: 'forma', texto: 'Zod comprueba que <code>comandaId</code> sea un UUID. Si no, <code>400</code>.' },
+    { en: 'a', marca: 'reglas', texto: 'El agregado comprueba que la comanda esté en preparación. Si no, <code>409</code> con el motivo.' },
+    { en: 'r', marca: '204', texto: 'Si todo va bien, <code>204</code> sin cuerpo.' },
+    { en: 'r', ficha: 'respuesta', texto: 'La pantalla se actualiza con una consulta o por SSE, no con la respuesta del comando.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="La ruta del comando"
+app.post('/comandas/:id/lista', zValidator('param', MarcarComandaLista.extend({ id: z.string().uuid() })), async (c) => {
+  try {
+    await marcarComandaLista({ comandaId: c.req.valid('param').id }, c.get('deps'));
+    return c.body(null, 204);
+  } catch (e) {
+    if (e instanceof TransicionInvalida) return c.json({ error: 'comanda_no_en_preparacion' }, 409);
+    throw e;
+  }
+});
+```
+
+<Ojo>
+  - **Devolver el id creado** es aceptable y práctico: el cliente lo necesita para consultar.
+  - **No mezcles la respuesta con el modelo de lectura:** acoplarías los dos lados.
+</Ojo>
+
+<Resumen>
+  - Validar **la forma** en la frontera.
+  - Validar **las reglas** en el agregado.
+  - Responder **lo mínimo**: 204, 201 con id o error con motivo.
+  - Los datos nuevos se **consultan**.
+</Resumen>

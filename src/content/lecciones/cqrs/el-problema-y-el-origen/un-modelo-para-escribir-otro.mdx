@@ -1,0 +1,74 @@
+---
+minutos: 6
+resumen: "CQRS separa el modelo que cambia el sistema (comandos) del modelo que lo consulta (consultas). El lado de escritura conserva el agregado con sus reglas; el lado de lectura usa tablas planas con la forma exacta de cada pantalla."
+autoria: fowler-cqrs
+preguntas:
+  - pregunta: "¿Qué separa CQRS?"
+    opciones:
+      - texto: "El modelo para cambiar (comandos) del modelo para consultar (consultas)."
+        bien: true
+      - texto: "El frontend del backend."
+      - texto: "Los módulos."
+    explica: "Command Query Responsibility Segregation."
+  - pregunta: "¿Cómo es el modelo de lectura?"
+    opciones:
+      - texto: "Plano, con la forma exacta de la pantalla, sin reglas."
+        bien: true
+      - texto: "Igual al agregado."
+      - texto: "Una copia de la base de escritura."
+    explica: "Datos listos para mostrar."
+  - pregunta: "¿Qué advierte Fowler sobre CQRS?"
+    opciones:
+      - texto: "Que para la mayoría de los sistemas agrega una complejidad riesgosa; úsalo solo donde ayude."
+        bien: true
+      - texto: "Que siempre conviene."
+      - texto: "Nada."
+    explica: "Lo escribió en 2011."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import LadosCqrs from '../../../../components/diagramas/LadosCqrs.astro';
+
+## El problema
+
+El mismo modelo intenta servir a dos amos: decidir con reglas y mostrar rápido. Cada pantalla nueva agrega getters y relaciones al agregado, y cada regla nueva hace más pesada la lectura.
+
+## La idea
+
+Este es el dibujo con el que se reconoce **CQRS**: un camino para **escribir** y otro para **leer**. Toca cada pieza y cambia de vista:
+
+<LadosCqrs />
+
+### Los dos lados
+
+- **Escritura:** comando → manejador → agregado → base de escritura. Reglas y consistencia.
+- **Lectura:** consulta → manejador → modelo de lectura → base de lectura. Velocidad y forma cómoda.
+- **Entre los dos:** algo mantiene la lectura al día (una vista, una proyección).
+
+### La advertencia
+
+Martin Fowler, en su artículo *CQRS* (2011), avisa que para la mayoría de los sistemas un modelo único es mejor, y que CQRS solo conviene en partes concretas. Este tema lo aplica a **dos pantallas**, no a todo el sistema.
+
+## En el código
+
+```ts title="Los dos lados, uno al lado del otro"
+// escritura: el agregado decide
+const comanda = await comandas.obtener(id);
+comanda.marcarLista(reloj.ahora());
+await comandas.guardar(comanda);
+
+// lectura: una fila lista para la pantalla
+const filas = await db.select().from(pantallaDeCocina).where(eq(pantallaDeCocina.restauranteId, rid));
+```
+
+<Ojo>
+  - **CQRS no exige dos bases de datos:** la vista «Una base» del dibujo es CQRS también.
+  - **Empieza por la vista más simple** que resuelva el problema.
+</Ojo>
+
+<Resumen>
+  - CQRS separa **escribir** de **leer**.
+  - Escritura: **agregado** con reglas.
+  - Lectura: **datos planos** con la forma de la pantalla.
+  - Úsalo **donde duela**, no en todo (Fowler).
+</Resumen>

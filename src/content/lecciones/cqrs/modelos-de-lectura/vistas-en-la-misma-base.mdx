@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "La forma más simple de un modelo de lectura: una vista SQL sobre las tablas del propio módulo. No hay proyección que mantener; la base calcula la vista al consultarla. Si es lenta, una vista materializada o una tabla proyectada la reemplazan."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene una vista SQL?"
+    opciones:
+      - texto: "No hay que mantenerla sincronizada: siempre está al día."
+        bien: true
+      - texto: "Es más rápida siempre."
+      - texto: "Cruza módulos sin problema."
+    explica: "La base la calcula al consultar."
+  - pregunta: "¿Puede una vista SQL unir tablas de otros módulos?"
+    opciones:
+      - texto: "No: respetaría la regla de datos propios del monolito modular."
+        bien: true
+      - texto: "Sí, sin problema."
+      - texto: "Solo de noche."
+    explica: "Para cruzar módulos, proyección con eventos."
+  - pregunta: "¿Cuándo pasar a una vista materializada o tabla proyectada?"
+    opciones:
+      - texto: "Cuando la vista normal es demasiado lenta para la frecuencia de lectura."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Mide antes."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Proyecciones, eventos, idempotencia… Para una pantalla que solo usa datos del propio módulo, ¿no hay algo más simple?
+
+## La idea
+
+Una **vista SQL** sobre las tablas del módulo. Compara las tres opciones:
+
+<Pizarra
+  titulo="Tres formas de modelo de lectura en la misma base"
+  alto={290}
+  pista="Toca cada forma."
+  cajas={[
+    { id: 'v', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Vista', lineas: ['create view', 'siempre al día', 'se calcula al leer'], color: 'lima', info: 'Lo más simple. Ideal si la consulta es rápida.' },
+    { id: 'm', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Vista materializada', lineas: ['se refresca', 'cada tanto', 'lectura rápida'], color: 'amarillo', info: 'Guarda el resultado. Hay que refrescarla y puede estar atrasada.' },
+    { id: 't', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Tabla proyectada', lineas: ['actualizada', 'por eventos', 'puede cruzar módulos'], color: 'azul', info: 'La lección anterior. Más trabajo, más flexible.' },
+  ]}
+/>
+
+## En el código
+
+```sql title="modulos/cocina/migraciones/0004_vista_pantalla.sql"
+create view cocina.vista_pantalla as
+select c.id as comanda_id, c.restaurante_id, c.estado, c.recibida_en, c.notas,
+       array_agg(l.cantidad || '× ' || l.nombre order by l.orden) as platos
+from cocina.comandas c
+join cocina.lineas_de_comanda l on l.comanda_id = c.id
+where c.estado <> 'entregada'
+group by c.id;
+```
+
+```ts title="Leerla con Drizzle"
+export const vistaPantalla = esquemaCocina.view('vista_pantalla', {
+  comandaId: uuid('comanda_id'), restauranteId: uuid('restaurante_id'), estado: text('estado'),
+  recibidaEn: timestamp('recibida_en'), notas: text('notas'), platos: text('platos').array(),
+}).existing();
+```
+
+<Ojo>
+  - **Sin el repartidor:** ese dato es de Reparto. Para incluirlo, la tabla proyectada de la lección anterior.
+  - **Una vista es CQRS:** el modelo de lectura es distinto del de escritura, aunque viva en la misma base.
+</Ojo>
+
+<Resumen>
+  - Una **vista SQL** es el modelo de lectura más simple.
+  - **Siempre al día**, sin proyección.
+  - Solo con **tablas del propio módulo**.
+  - Si es lenta: **materializada** o **tabla proyectada**.
+</Resumen>

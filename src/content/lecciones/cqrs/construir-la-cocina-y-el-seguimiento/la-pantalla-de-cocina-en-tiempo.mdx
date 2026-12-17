@@ -1,0 +1,85 @@
+---
+minutos: 6
+resumen: "La pantalla de la cocina se actualiza sola con Server-Sent Events: al cargar, consulta el modelo de lectura; después, el servidor envía cada cambio de fila. Es una conexión HTTP de una sola dirección, más simple que WebSocket para este caso."
+preguntas:
+  - pregunta: "¿Qué son los Server-Sent Events?"
+    opciones:
+      - texto: "Una conexión HTTP por la que el servidor envía mensajes al navegador."
+        bien: true
+      - texto: "Un protocolo de dos direcciones."
+      - texto: "Un tipo de base de datos."
+    explica: "EventSource en el navegador."
+  - pregunta: "¿Por qué SSE y no WebSocket aquí?"
+    opciones:
+      - texto: "Porque solo el servidor necesita enviar; los comandos van por POST normales."
+        bien: true
+      - texto: "Porque WebSocket no existe."
+      - texto: "Por moda."
+    explica: "Lo más simple que funciona."
+  - pregunta: "¿Qué envía el servidor?"
+    opciones:
+      - texto: "La fila actualizada del modelo de lectura después de cada proyección."
+        bien: true
+      - texto: "El agregado."
+      - texto: "Toda la tabla cada segundo."
+    explica: "Solo lo que cambió."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La pantalla consulta cada tres segundos. Con veinte restaurantes abiertos son cientos de consultas por minuto, casi todas para descubrir que nada cambió. Y una comanda nueva tarda hasta tres segundos en aparecer.
+
+## La idea
+
+Consultar **una vez** y después recibir **solo los cambios**:
+
+<Recorrido
+  titulo="La pantalla de cocina en vivo"
+  cajas={[
+    { id: 'ui', nombre: 'Tablet', color: 'rosa', sub: 'pantalla' },
+    { id: 'q', nombre: 'Consulta', color: 'azul', sub: 'GET inicial' },
+    { id: 'p', nombre: 'Proyección', color: 'lima', sub: 'actualiza fila' },
+    { id: 's', nombre: 'SSE', color: 'amarillo', sub: 'envía cambio' },
+  ]}
+  pasos={[
+    { en: 'q', marca: 'carga', texto: 'Al abrir, la tablet pide <code>GET /cocina/pantalla</code>: todas las filas abiertas.' },
+    { en: 'ui', marca: 'conecta', texto: 'Abre un <code>EventSource</code> hacia <code>/cocina/pantalla/cambios</code>.' },
+    { en: 'p', marca: 'cambio', texto: 'Llega <code>ComandaCreada</code>; la proyección inserta la fila.' },
+    { en: 's', marca: 'envía', texto: 'El servidor envía la fila nueva por SSE y la tablet la agrega.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="La proyección avisa después de actualizar"
+const cambiosDeCocina = new EventEmitter();
+async function aplicarYAvisar(tx: Tx, e: EventoGuardado) {
+  const fila = await aplicarPantalla(tx, e);                 // devuelve la fila resultante
+  if (fila) tx.afterCommit?.(() => cambiosDeCocina.emit(fila.restauranteId, fila));
+}
+```
+
+```ts title="La ruta SSE"
+app.get('/cocina/pantalla/cambios', (c) => streamSSE(c, async (s) => {
+  const rid = c.get('usuario').restauranteId;
+  const enviar = (fila: FilaDeCocina) => s.writeSSE({ event: 'fila', data: JSON.stringify(fila), id: fila.comandaId });
+  cambiosDeCocina.on(rid, enviar);
+  s.onAbort(() => cambiosDeCocina.off(rid, enviar));
+  while (!s.aborted) { await s.writeSSE({ event: 'latido', data: '' }); await s.sleep(25_000); }
+}));
+```
+
+<Ojo>
+  - **Un latido periódico** evita que proxies cierren la conexión por inactividad.
+  - **Con varias instancias** del servidor, un `EventEmitter` local no alcanza: hace falta un canal compartido (por ejemplo `LISTEN/NOTIFY` de PostgreSQL).
+</Ojo>
+
+<Resumen>
+  - **Una consulta** inicial y después **solo cambios**.
+  - **SSE**: el servidor envía, el navegador escucha.
+  - La proyección **avisa** después de actualizar la fila.
+  - **Latidos** y canal compartido si hay varias instancias.
+</Resumen>

@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Los dos errores más caros: aplicar CQRS a todo el sistema, incluidos los CRUD, y montar dos bases de datos sin un motivo medible. Otros: comandos que devuelven la pantalla, proyecciones con reglas y modelos de lectura que se escriben desde dos lugares."
+autoria: fowler-cqrs
+preguntas:
+  - pregunta: "¿Qué pasa al aplicar CQRS a un CRUD?"
+    opciones:
+      - texto: "Se duplica el trabajo (dos modelos, proyección) sin beneficio."
+        bien: true
+      - texto: "Mejora mucho."
+      - texto: "Nada."
+    explica: "Fowler advierte justamente eso."
+  - pregunta: "¿Cuándo está justificada una segunda base?"
+    opciones:
+      - texto: "Con un motivo medible: carga, tecnología o escala distintas."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Para seguir un diagrama de internet."
+    explica: "Mide primero."
+  - pregunta: "¿Qué error es una proyección con reglas?"
+    opciones:
+      - texto: "Que decida cosas del negocio en vez de solo traducir eventos."
+        bien: true
+      - texto: "Que sea rápida."
+      - texto: "Que sea idempotente."
+    explica: "Las reglas van en el agregado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo descubrió CQRS y lo aplicó a todo: el panel de platos tiene comandos, eventos, proyección y una base de lectura en Redis. Agregar un campo «descripción» toca siete archivos y dos bases.
+
+## La idea
+
+Encuentra el uso justificado:
+
+<Pizarra
+  titulo="¿Dónde tiene sentido CQRS?"
+  alto={290}
+  encontrar={{ pregunta: '¿En cuál de estos casos se justifica CQRS?', bien: '¡Bien! Lectura muy frecuente, con otra forma y datos de varios módulos.', mal: 'Aquí un modelo único alcanza: CQRS solo agregaría trabajo.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Editar platos', lineas: ['formulario', 'leer y guardar', 'pocas veces'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Pantalla de cocina', lineas: ['cada segundo', '4 módulos', 'otra forma'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Configurar horario', lineas: ['un formulario', 'una tabla'], color: 'gris', correcta: false },
+  ]}
+/>
+
+### Lista de errores
+
+- **CQRS en todo el sistema**, incluidos los CRUD.
+- **Dos bases sin motivo medible.**
+- **Comandos que devuelven la pantalla** completa.
+- **Proyecciones con reglas** del negocio.
+- **Filas con dos escritores** (el comando y la proyección).
+
+## En el código
+
+```md title="Antes de aplicar CQRS a una pantalla"
+- [ ] ¿Se lee mucho más de lo que se escribe?
+- [ ] ¿Necesita una forma que el modelo de escritura no da bien?
+- [ ] ¿Junta datos de varios módulos?
+Ningún «sí»: modelo único. Algún «sí»: CQRS con una base. Carga medida enorme: considerar otra base.
+```
+
+<Ojo>
+  - **Fowler lo advierte:** para la mayoría de los sistemas, CQRS agrega complejidad riesgosa.
+  - **Quitar CQRS de donde sobra** también es una mejora.
+</Ojo>
+
+<Resumen>
+  - No apliques CQRS **a todo**.
+  - No agregues una base **sin un motivo medible**.
+  - Comandos **mínimos**, proyecciones **sin reglas**.
+  - **Un escritor** por fila.
+</Resumen>

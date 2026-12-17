@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Bertrand Meyer propuso separar métodos que cambian el estado de métodos que lo consultan (CQS). Greg Young llevó la idea a la arquitectura: en vez de separar métodos, separar objetos y modelos. Así nació CQRS, descrito en sus documentos de 2010."
+autoria: young-cqrs
+preguntas:
+  - pregunta: "¿Qué propone CQS de Meyer?"
+    opciones:
+      - texto: "Que cada método sea un comando que cambia el estado o una consulta que devuelve datos, no ambos."
+        bien: true
+      - texto: "Separar bases de datos."
+      - texto: "Usar eventos."
+    explica: "Un principio a nivel de métodos."
+  - pregunta: "¿Qué cambia CQRS respecto de CQS?"
+    opciones:
+      - texto: "Separa objetos y modelos completos, no solo métodos."
+        bien: true
+      - texto: "Nada."
+      - texto: "Elimina las consultas."
+    explica: "Young lo describe como dividir un objeto en dos."
+  - pregunta: "¿Qué dice Udi Dahan sobre Event Sourcing en 2009?"
+    opciones:
+      - texto: "Que es una forma posible de procesar comandos, no parte obligatoria de CQRS."
+        bien: true
+      - texto: "Que es lo mismo que CQRS."
+      - texto: "Que está prohibido."
+    explica: "En Clarified CQRS."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+«CQRS» suena a invento reciente y complicado. En realidad es la ampliación de un principio muy simple, que quizá ya aplicas sin saberlo.
+
+## La idea
+
+Una historia en tres pasos:
+
+<Recorrido
+  titulo="De un principio de métodos a una arquitectura"
+  cajas={[
+    { id: 'm', nombre: 'Meyer', color: 'azul', sub: 'CQS' },
+    { id: 'd', nombre: 'Dahan', color: 'lima', sub: '2009' },
+    { id: 'y', nombre: 'Young', color: 'naranja', sub: 'CQRS, 2010' },
+  ]}
+  pasos={[
+    { en: 'm', marca: 'métodos', texto: 'Bertrand Meyer, en <em>Object-Oriented Software Construction</em>: un método o cambia el estado o devuelve datos, nunca las dos cosas.' },
+    { en: 'd', marca: 'aclara', texto: 'Udi Dahan publica <em>Clarified CQRS</em>: separar consultas y comandos en sistemas colaborativos. Event Sourcing es opcional.' },
+    { en: 'y', marca: 'objetos', texto: 'Greg Young, en sus <em>CQRS Documents</em>: en vez de separar métodos, dividir el objeto en dos, uno con comandos y otro con consultas.' },
+    { en: 'y', texto: 'Separar objetos lleva a separar modelos, y a veces almacenes. La idea crece desde el principio de Meyer.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="CQS: a nivel de métodos"
+class Comanda {
+  marcarLista(ahora: Date): void { /* cambia el estado, no devuelve nada */ }
+  get estaLista(): boolean { /* devuelve, no cambia nada */ return this.estado === 'lista'; }
+}
+```
+
+```ts title="CQRS: a nivel de objetos y modelos"
+class Comanda { marcarLista(ahora: Date): void { /* … */ } }        // modelo de escritura
+type FilaDeCocina = { comandaId: string; platos: string[]; minutos: number; repartidor: string | null };   // modelo de lectura
+```
+
+<Ojo>
+  - **CQS sigue siendo útil por sí solo:** un método que cambia y devuelve sorprende a quien lo usa.
+  - **Lee los documentos de Young:** explica CQRS desde una arquitectura típica, paso a paso.
+</Ojo>
+
+<Resumen>
+  - **CQS** (Meyer): separar métodos que cambian de métodos que consultan.
+  - **CQRS** (Young, 2010): separar objetos y modelos.
+  - **Dahan** (2009): Event Sourcing es opcional.
+  - La idea **crece** desde un principio simple.
+</Resumen>

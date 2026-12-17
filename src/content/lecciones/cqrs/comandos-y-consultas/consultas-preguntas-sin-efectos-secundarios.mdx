@@ -1,0 +1,68 @@
+---
+minutos: 4
+resumen: "Una consulta pregunta y devuelve datos sin cambiar nada. Se puede repetir, cachear y ejecutar en paralelo sin miedo. Si una «consulta» marca notificaciones como leídas o registra visitas, ya no es una consulta."
+autoria: meyer-cqs
+preguntas:
+  - pregunta: "¿Qué garantiza una consulta?"
+    opciones:
+      - texto: "Que no cambia el estado del sistema."
+        bien: true
+      - texto: "Que es rápida."
+      - texto: "Que usa índices."
+    explica: "Sin efectos secundarios."
+  - pregunta: "¿Qué permite esa garantía?"
+    opciones:
+      - texto: "Repetirla, cachearla y ejecutarla en paralelo sin riesgo."
+        bien: true
+      - texto: "Nada."
+      - texto: "Borrar datos."
+    explica: "Es su gran ventaja."
+  - pregunta: "GET /notificaciones que las marca como leídas, ¿es una consulta?"
+    opciones:
+      - texto: "No: tiene un efecto secundario."
+        bien: true
+      - texto: "Sí."
+      - texto: "Depende del navegador."
+    explica: "Debería separarse en una consulta y un comando."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+`GET /seguimiento/:id` devuelve el estado del pedido y, de paso, marca «el cliente lo vio» para dejar de enviarle avisos. Un navegador que precarga la página o un reintento automático cambian datos sin que nadie lo pida.
+
+## La idea
+
+Una **consulta** solo pregunta. Es el principio de Meyer aplicado a la API:
+
+<Pizarra
+  titulo="¿Es una consulta?"
+  alto={280}
+  encontrar={{ pregunta: '¿Cuál de estas operaciones es una consulta pura?', bien: '¡Bien! Solo lee y devuelve.', mal: 'Esta cambia algo además de leer: no es una consulta pura.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'GET /seguimiento', lineas: ['devuelve el estado', 'y marca «visto»'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'GET /cocina/pantalla', lineas: ['devuelve las', 'comandas abiertas'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'GET /comandas/:id', lineas: ['devuelve la comanda', 'y la inicia si no lo estaba'], color: 'gris', correcta: false },
+  ]}
+/>
+
+## En el código
+
+```ts title="Separar la consulta del comando"
+app.get('/seguimiento/:id', async (c) => c.json(await leerSeguimiento(db, c.req.param('id'))));   // consulta
+app.post('/seguimiento/:id/visto', async (c) => { await marcarVisto(db, c.req.param('id')); return c.body(null, 204); });   // comando
+```
+
+<Ojo>
+  - **Registrar métricas** (cuántas veces se consultó) es un efecto aceptable si no cambia el estado del negocio.
+  - **HTTP ya lo pide:** `GET` debe ser seguro; respétalo y el navegador y los cachés te ayudarán.
+</Ojo>
+
+<Resumen>
+  - Una **consulta** no cambia nada.
+  - Se puede **repetir, cachear y paralelizar**.
+  - Si cambia algo, **sepárala** en consulta y comando.
+  - Es **CQS** aplicado a la API.
+</Resumen>

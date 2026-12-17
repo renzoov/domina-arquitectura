@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "La app de cocina en React separa los dos lados también en el cliente: un hook de consulta que carga y escucha SSE, y funciones de comando que solo hacen POST. Tras un comando, la pantalla no actualiza nada por su cuenta: espera la fila que llega por SSE."
+preguntas:
+  - pregunta: "¿Qué hace el hook de consulta?"
+    opciones:
+      - texto: "Carga las filas y las mantiene al día con SSE."
+        bien: true
+      - texto: "Envía comandos."
+      - texto: "Guarda en la base."
+    explica: "El lado de lectura del cliente."
+  - pregunta: "¿Qué hace la interfaz después de un comando exitoso?"
+    opciones:
+      - texto: "Marca el botón como «enviado» y espera la fila por SSE."
+        bien: true
+      - texto: "Recarga la página."
+      - texto: "Modifica la fila a mano."
+    explica: "O una actualización optimista, si se quiere."
+  - pregunta: "¿Qué ventaja tiene esta separación?"
+    opciones:
+      - texto: "La pantalla siempre muestra lo que dice el servidor, con un solo camino de actualización."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Menos seguridad."
+    explica: "Igual que en el backend."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El componente de la comanda hace POST, recibe la respuesta, modifica su estado local, y a veces el SSE trae otro estado. La tarjeta parpadea entre «lista» y «en preparación».
+
+## La idea
+
+Los **dos lados** también en el cliente:
+
+<Pizarra
+  titulo="CQRS en la app de cocina"
+  alto={300}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'q', x: 20, y: 40, w: 340, h: 100, nombre: 'useFilasDeCocina()', sub: 'GET inicial + EventSource', color: 'azul', info: 'El lado de lectura: una sola fuente de verdad para la pantalla.' },
+    { id: 'c', x: 20, y: 170, w: 340, h: 100, nombre: 'comandos.marcarLista(id)', sub: 'POST y nada más', color: 'naranja', info: 'El lado de escritura: envía la intención y no toca el estado.' },
+    { id: 'ui', x: 460, y: 100, w: 320, h: 120, nombre: 'PantallaDeCocina', sub: 'pinta filas, llama comandos', color: 'rosa', info: 'Lee del hook; los botones llaman comandos.' },
+  ]}
+  flechas={[{ de: 'q', a: 'ui', tipo: 'datos' }, { de: 'ui', a: 'c' }]}
+/>
+
+## En el código
+
+```tsx title="app-cocina/src/lectura/useFilasDeCocina.ts"
+export function useFilasDeCocina() {
+  const [filas, setFilas] = useState<Map<string, FilaDeCocina>>(new Map());
+  useEffect(() => {
+    fetch('/api/cocina/pantalla').then((r) => r.json()).then((fs: FilaDeCocina[]) => setFilas(new Map(fs.map((f) => [f.comandaId, f]))));
+    const es = new EventSource('/api/cocina/pantalla/cambios');
+    es.addEventListener('fila', (m) => { const f = JSON.parse(m.data); setFilas((prev) => new Map(prev).set(f.comandaId, f)); });
+    return () => es.close();
+  }, []);
+  return [...filas.values()].filter((f) => f.estado !== 'retirada').sort((a, b) => a.recibidaEn.localeCompare(b.recibidaEn));
+}
+```
+
+```tsx title="app-cocina/src/PantallaDeCocina.tsx"
+export function PantallaDeCocina() {
+  const filas = useFilasDeCocina();
+  const [enviando, setEnviando] = useState<string | null>(null);
+  const marcarLista = async (id: string) => { setEnviando(id); await comandos.marcarLista(id); setEnviando(null); };
+  return filas.map((f) => (
+    <TarjetaDeComanda key={f.comandaId} fila={f} ocupada={enviando === f.comandaId} onLista={() => marcarLista(f.comandaId)} />
+  ));
+}
+```
+
+<Ojo>
+  - **«Enviando…»** cubre los milisegundos entre el POST y la fila por SSE.
+  - **Si se corta el SSE,** `EventSource` reconecta solo; recarga la consulta al reconectar para no perder cambios.
+</Ojo>
+
+<Resumen>
+  - **Hook de consulta:** carga y escucha.
+  - **Comandos:** POST y nada más.
+  - Un **solo camino** de actualización.
+  - «Enviando…» cubre el **atraso**.
+</Resumen>

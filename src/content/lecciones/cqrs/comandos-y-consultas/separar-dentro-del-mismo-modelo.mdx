@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "Hay grados de separación: métodos separados en el mismo modelo (CQS), modelos separados sobre la misma base, y modelos con almacenes separados. Cada grado cuesta más que el anterior. Sube solo cuando el anterior no alcance."
+preguntas:
+  - pregunta: "¿Cuál es el grado más simple de separación?"
+    opciones:
+      - texto: "Métodos separados en el mismo modelo (CQS)."
+        bien: true
+      - texto: "Dos bases de datos."
+      - texto: "Microservicios."
+    explica: "Empieza por ahí."
+  - pregunta: "¿Cuándo pasar a modelos separados en la misma base?"
+    opciones:
+      - texto: "Cuando las pantallas necesitan formas que el agregado no da bien."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Las rebanadas de consulta de Vertical Slice."
+  - pregunta: "¿Cuándo justificar almacenes separados?"
+    opciones:
+      - texto: "Cuando la carga de lectura o la tecnología de búsqueda lo exigen."
+        bien: true
+      - texto: "Por moda."
+      - texto: "Al empezar."
+    explica: "Lo verás en la sección 3."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import LadosCqrs from '../../../../components/diagramas/LadosCqrs.astro';
+
+## El problema
+
+«Vamos a hacer CQRS» puede significar cosas muy distintas, desde separar dos métodos hasta montar una base de lectura en otro servidor. Sin distinguirlas, se elige la más costosa por defecto.
+
+## La idea
+
+Tres grados. Cambia de vista: **Un modelo**, **Una base**, **Dos bases**.
+
+<LadosCqrs vista="crud" />
+
+| Grado | Qué separas | Costo | Cuándo |
+| --- | --- | --- | --- |
+| 1. CQS | Métodos | Casi nulo | Siempre |
+| 2. Una base | Modelos | Bajo | Pantallas con otra forma |
+| 3. Dos bases | Almacenes | Alto | Carga o tecnología distintas |
+
+## En el código
+
+```ts title="Grado 2: dos modelos, una base"
+// escritura: tablas del agregado (cocina.comandas, cocina.lineas_de_comanda)
+// lectura: una tabla plana en el mismo esquema
+export const filasDeCocina = esquemaCocina.table('filas_de_cocina', {
+  comandaId: uuid('comanda_id').primaryKey(), restauranteId: uuid('restaurante_id').notNull(),
+  platos: jsonb('platos').$type<string[]>().notNull(), notas: text('notas'),
+  estado: text('estado').notNull(), recibidaEn: timestamp('recibida_en').notNull(), repartidor: text('repartidor'),
+});
+```
+
+<Ojo>
+  - **El grado 2 resuelve la mayoría de los casos:** este tema lo usa para la cocina y el seguimiento.
+  - **El grado 3 tiene su propia sección:** casi nunca hace falta al empezar.
+</Ojo>
+
+<Resumen>
+  - **Tres grados:** métodos, modelos, almacenes.
+  - Cada grado **cuesta más**.
+  - El **grado 2** alcanza casi siempre.
+  - Sube **solo cuando haga falta**.
+</Resumen>
