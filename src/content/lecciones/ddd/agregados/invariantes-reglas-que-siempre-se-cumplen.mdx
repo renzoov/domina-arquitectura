@@ -49,6 +49,19 @@ Una **invariante** es una regla que se cumple **siempre**, después de cada camb
   ]}
 />
 
+### Por qué «siempre»
+
+La palabra clave es **siempre**. Una regla que se revisa «al confirmar el pedido» no es una invariante: entre que se agrega una línea y se confirma, el pedido podría estar en un estado inválido, y cualquier código que lo lea en ese momento ve datos incorrectos. Una invariante, en cambio, se comprueba **después de cada cambio**: no existe ningún momento en que el pedido tenga un total negativo o un plato de otro restaurante.
+
+Para lograrlo, hacen falta dos condiciones:
+
+- **Todos los cambios pasan por métodos del pedido** (`agregarLinea`, `aplicarDescuento`), nunca por asignación directa de campos.
+- **Cada método termina comprobando** las invariantes. Si alguna no se cumple, lanza un error y el cambio no ocurre.
+
+### Calcular en vez de guardar
+
+Algunas invariantes desaparecen si cambias el diseño. «El total es subtotal más envío menos descuento» puede romperse si `total` es un campo que alguien tiene que recalcular. Si `total` es un **getter** que siempre lo calcula, no hay nada que olvidar: el total es correcto por construcción. Antes de escribir una comprobación, pregunta si el dato podría calcularse.
+
 ### Invariantes verdaderas
 
 Vaughn Vernon, en *Effective Aggregate Design* (2011), insiste en modelar las **invariantes verdaderas**: las que el negocio exige que se cumplan **en el mismo instante**. «El restaurante tiene stock del plato» no es una invariante del pedido: puede verificarse después y compensarse.

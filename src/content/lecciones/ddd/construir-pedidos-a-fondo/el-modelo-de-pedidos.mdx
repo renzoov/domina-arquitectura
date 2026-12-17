@@ -51,6 +51,21 @@ El modelo completo del contexto Pedidos:
   ]}
 />
 
+### Del taller al modelo
+
+Cada pieza del contexto Pedidos viene de algo que se descubrió con los expertos:
+
+- **El agregado `Pedido`** salió del grupo de eventos que decide el pedido en el Event Storming: realizado, aceptado, rechazado, cancelado. Protege las invariantes que se acordaron: total consistente, al menos una línea, todos los platos del mismo restaurante, descuento que no supera el subtotal.
+- **Los value objects** (`Dinero`, `Direccion`, `Cantidad`, `Horario`, los ids) salieron de los conceptos con reglas propias que aparecieron en las conversaciones: «los montos siempre en dólares», «una dirección sin calle no sirve».
+- **Los servicios de dominio** (`CalculadoraDeEnvio`, `ValidadorDeCupones`) salieron de las reglas que necesitan datos de varios lugares.
+- **Los eventos** (`PedidoRealizado`, `PedidoCancelado`, `CuponAplicado`) son las notas naranjas de la pared, con los mismos nombres.
+
+### Cómo encaja con la arquitectura
+
+El contexto combina lo que viste en temas anteriores. **Por fuera**, es un módulo con frontera: solo `publico.ts` y los eventos publicados se pueden usar desde otros contextos. **Por dentro**, los casos de uso son **rebanadas verticales** (realizar, cancelar, aplicar cupón), y las que tienen reglas usan el **dominio puro**. Las consultas (ver, listar) leen directo de la base, sin cargar agregados.
+
+Esa combinación es la que se anticipó en la lección «DDD no es una arquitectura»: DDD decide qué se modela y dónde están las fronteras; Vertical Slice y la regla de dependencias deciden cómo se organiza el código.
+
 ## En el código
 
 ```arbol title="api/src/contextos/pedidos/"

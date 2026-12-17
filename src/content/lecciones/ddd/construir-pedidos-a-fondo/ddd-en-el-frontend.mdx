@@ -47,6 +47,21 @@ Compartir con el cliente **lo que es puro y no decide**:
   ]}
 />
 
+### Qué se comparte y qué no
+
+La tentación es compartir todo el dominio con el frontend: si el servidor tiene `Pedido` con sus reglas, ¿por qué no usarlo también en el navegador? Porque el navegador **no es confiable**: cualquiera puede modificar el código que corre ahí. Las decisiones que importan (si el pedido se realiza, cuánto se cobra) siempre las toma el servidor.
+
+Lo que sí conviene compartir es lo que **no decide nada**, solo calcula o anticipa:
+
+- **Value objects puros**, como `Dinero`. El carrito suma precios con las mismas operaciones que el servidor, en centavos enteros. Así desaparece el US$ 29.999999.
+- **Reglas de solo lectura**, como `alcanzaElMinimo`. El cliente ve «te faltan US$ 3 para el mínimo» mientras arma el carrito, sin esperar a que el servidor rechace el pedido.
+
+Lo que **no** se comparte: el agregado `Pedido`, los repositorios, los servicios que deciden. Esas piezas solo viven en el servidor.
+
+### El cliente anticipa, el servidor decide
+
+El frontend usa las reglas compartidas para **mejorar la experiencia**: avisar antes, deshabilitar un botón, mostrar cuánto falta. Pero cuando llega el pedido, el servidor vuelve a comprobar todo con su propio modelo. Si el cliente manipuló el carrito, o si el mínimo cambió en el último minuto, el servidor rechaza el pedido con su propio motivo. Compartir el código no reemplaza esa comprobación: solo hace que, en el caso normal, el cliente no se lleve sorpresas.
+
 ## En el código
 
 ```arbol title="Un paquete puro para los dos"

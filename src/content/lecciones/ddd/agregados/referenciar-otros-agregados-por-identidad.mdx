@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Un agregado referencia a otro solo por su identidad: el Pedido guarda restauranteId, no un objeto Restaurante. Así cada agregado se carga solo, no hay navegación accidental entre ellos y es fácil separarlos más tarde."
 autoria: vernon-agregados
 preguntas:
@@ -52,6 +52,16 @@ Vernon lo resume en otra regla: **referencia otros agregados por identidad**.
   ]}
   flechas={[{ de: 'ro', a: 'r', tipo: 'mal', color: 'mal', vistas: ['obj'] }, { de: 'ri', a: 'r', tipo: 'datos', vistas: ['id'] }]}
 />
+
+### Qué problemas trae la referencia por objeto
+
+Si `Pedido` tiene una propiedad `restaurante` con el objeto `Restaurante` completo, aparecen tres problemas:
+
+- **Transacciones que tocan varios agregados.** Desde el pedido se puede modificar el horario del restaurante, y la operación «aceptar pedido» termina guardando dos agregados. La regla de un agregado por transacción (lección 6) se rompe sin que nadie lo decida.
+- **Cargas enormes.** Para mostrar un pedido, el ORM carga el restaurante, que carga su menú, que carga sus platos. Medio sistema en memoria para una pantalla.
+- **Límites borrosos.** Si el pedido puede tocar el restaurante, ¿quién protege las invariantes del restaurante? Cada agregado debería ser el único responsable de sus propias reglas.
+
+Con una referencia por identidad (`restauranteId`), el pedido **sabe a qué restaurante pertenece**, pero no puede tocarlo. Para modificar el restaurante, hay que cargarlo por su cuenta y pedirle el cambio a él.
 
 ### Cuando el agregado necesita datos del otro
 

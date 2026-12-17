@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Aplicar DDD táctico a un CRUD (formularios que leen y escriben tablas) cuesta mucho y no aporta. Si casi no hay reglas, no hay modelo que proteger. La parte estratégica puede ayudar; la táctica, no."
 preguntas:
   - pregunta: "¿Qué aporta un agregado a un formulario que guarda una fila sin reglas?"
@@ -42,6 +42,23 @@ Si no hay **reglas**, no hay **modelo que proteger**:
 | ¿Hay operaciones con nombre del negocio, además de «editar»? | Es un CRUD |
 
 Lo que **sí** sirve: el **lenguaje** (que el campo se llame como lo llama el negocio) y saber en **qué contexto** está.
+
+### Qué cuesta el sobrediseño
+
+En el ejemplo del problema, el panel de restaurantes tiene un agregado, varios value objects, una fábrica, un repositorio y eventos. Ninguna de esas piezas protege nada: cambiar el teléfono de un restaurante no tiene reglas que dependan de otros datos, y nadie reacciona a `TelefonoCambiado`. Pero cada pieza tiene que mantenerse. Agregar el campo «sitio web» obliga a tocar el value object, el agregado, la fábrica, el mapeo del repositorio, el esquema, la ruta, la validación y las pruebas. Ocho archivos para un campo de texto.
+
+Ese tiempo sale de algún lado, y casi siempre sale del núcleo, que es donde el modelo cuidadoso sí rinde. Por eso DDD insiste tanto en clasificar los subdominios: el diseño táctico es caro y hay que reservarlo para donde paga.
+
+### Lo que sí aporta DDD en un CRUD
+
+Que el panel sea un CRUD no significa que DDD no tenga nada que decir. La parte **estratégica** sigue sirviendo:
+
+- **El lenguaje:** los campos y las rutas usan las palabras del negocio. Si en el negocio se dice «carta», el endpoint no se llama `/menu-items`.
+- **El contexto:** el panel pertenece al contexto de Menú, con su frontera. No lee tablas de Pedidos para mostrar cuántos pedidos tiene cada restaurante: se lo pide a Pedidos por su API pública.
+
+### Cómo se reconoce que dejó de ser un CRUD
+
+Un CRUD deja de serlo cuando aparece una regla que **mira más de un dato** o **depende del estado de otra cosa**. «No se puede cambiar la dirección de un restaurante con pedidos en curso» es una regla así: ya no alcanza con validar el formato del campo. Ese es el momento de considerar un modelo para esa parte, y no antes.
 
 ## En el código
 

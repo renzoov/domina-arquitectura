@@ -56,6 +56,20 @@ Un repositorio por **agregado**. Se comporta como una **colección**: lo que ent
   ]}
 />
 
+### Por qué por agregado y no por tabla
+
+Un agregado es una **unidad de consistencia**: el pedido y sus líneas tienen que cumplir las invariantes juntos. Si cada tabla tiene su repositorio, guardar un pedido se convierte en varias operaciones independientes (primero el pedido, después las líneas), y cualquier fallo entre medio deja la base con un pedido sin líneas o con un total que no corresponde. La invariante que el agregado protegía en memoria se rompe al guardar.
+
+Con un repositorio por agregado, `guardar(pedido)` guarda **todo el agregado en una transacción**: el pedido, sus líneas, su versión y sus eventos pendientes. Y `obtener(id)` devuelve **el agregado completo**, listo para aplicar reglas. Quien usa el repositorio no sabe cuántas tablas hay detrás.
+
+### Como una colección
+
+Evans describe el repositorio como algo que se comporta como **una colección en memoria**: guardas un pedido, y después lo obtienes igual que lo dejaste. Esa imagen ayuda a mantener la interfaz pequeña. Una colección tiene «agregar» y «obtener por id», no «buscar pedidos del cliente 5 entre el lunes y el jueves con el nombre del restaurante». Esas búsquedas son **consultas** para mostrar datos, y van por otro camino.
+
+### Reconstruir no es crear
+
+Al cargar un pedido de la base, el repositorio usa `Pedido.reconstruir`, no `Pedido.realizar`. La diferencia importa: `realizar` comprueba que el restaurante esté abierto, porque así nace un pedido nuevo. Un pedido de ayer, cargado hoy a las 23:00, no debe fallar porque el restaurante ya cerró.
+
 ## En el código
 
 ```ts title="contextos/pedidos/dominio/repositorio-de-pedidos.ts (la interfaz)"

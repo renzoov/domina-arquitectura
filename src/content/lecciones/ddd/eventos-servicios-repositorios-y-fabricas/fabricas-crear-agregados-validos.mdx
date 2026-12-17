@@ -51,6 +51,23 @@ Una **fábrica** concentra la creación y garantiza que el agregado **nace váli
   ]}
 />
 
+### Por qué la creación merece su propio lugar
+
+Crear un pedido no es solo asignar campos. Para que nazca válido hay que comprobar que el restaurante esté abierto a esa hora, que todos los platos sean del mismo restaurante y que el subtotal llegue al mínimo. Además hay que generar el id, **copiar los precios** del momento (si el restaurante sube el precio mañana, este pedido no debe cambiar), poner el estado inicial y registrar el evento `PedidoRealizado`.
+
+Si todo eso queda en manos de quien llama al constructor, cada lugar que crea pedidos tiene que acordarse de cada paso. Con una fábrica, la creación está en un solo lugar, y el constructor privado obliga a pasar por ella. **No existe otra forma de obtener un pedido nuevo** que no sea válido.
+
+### Un nombre del negocio
+
+La fábrica más simple es un método estático, y su nombre importa. `Pedido.crear()` dice poco. `Pedido.realizar()` dice exactamente lo que pasa en el negocio: el cliente realiza un pedido. Si mañana hay pedidos programados con reglas distintas, puede aparecer `Pedido.programar()`, con sus propias comprobaciones.
+
+### Dos formas de nacer
+
+Un agregado puede «aparecer» de dos maneras, y conviene separarlas:
+
+- **Nacer:** el pedido se crea por primera vez. Se aplican todas las reglas de creación y se registra el evento. Es `realizar`.
+- **Volver de la base:** el pedido ya existía y se carga para modificarlo. No se vuelven a aplicar las reglas de creación ni se registran eventos. Es `reconstruir`, y lo usa solo el repositorio.
+
 ## En el código
 
 ```ts title="Una fábrica como método estático"

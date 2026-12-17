@@ -53,6 +53,18 @@ El agregado solo **registra que pasó algo**. Otros reaccionan. Eso es un **even
   ]}
 />
 
+### Qué cambia con los eventos
+
+Sin eventos, `cancelar()` tendría que saber todo lo que pasa después de una cancelación: pedir el reembolso, avisar al restaurante, liberar el cupón. El agregado `Pedido` importaría a Pagos, Notificaciones y Cupones. Cada reacción nueva («registrar la cancelación en las métricas») obligaría a tocar el agregado, aunque las reglas de cancelación no hayan cambiado. Y probar `cancelar()` requeriría simular a todos esos contextos.
+
+Con eventos, el agregado tiene una sola responsabilidad: **decidir si la cancelación es válida y registrar que ocurrió**. Lo que pasa después ya no es su problema. Las reacciones se suscriben al evento por su cuenta, y agregar una nueva no toca `Pedido`.
+
+### Un evento es un hecho del negocio
+
+Un evento de dominio no es una notificación técnica («fila actualizada»). Es algo que **a los expertos les importa**: «el pedido se canceló», «el cupón se aplicó», «el restaurante aceptó el pedido». Si en el Event Storming de la sección 2 hubo una nota naranja con ese nombre, es candidato a evento de dominio.
+
+Por eso se nombra **en pasado**: describe algo que ya ocurrió y que nadie puede deshacer. Si el cliente se arrepiente de la cancelación, no se borra `PedidoCancelado`: se registra otro hecho.
+
 ### Características
 
 - **En pasado** y con palabras del negocio.

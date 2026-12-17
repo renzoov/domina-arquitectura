@@ -50,6 +50,22 @@ Cuando una regla **no es de nadie**, va en un **servicio de dominio**: una opera
   flechas={[{ de: 'p', a: 's' }, { de: 'r', a: 's' }, { de: 'd', a: 's' }, { de: 's', a: 'o' }]}
 />
 
+### Cuándo una regla «no es de nadie»
+
+La primera opción para una regla siempre es una entidad o un value object: ahí está más cerca de los datos que usa. Pero hay reglas que necesitan datos de **varios objetos a la vez**, y meterlas en cualquiera de ellos obliga a ese objeto a conocer a los demás.
+
+El costo de envío es el ejemplo típico. Necesita el subtotal (del pedido), la tarifa por km (del restaurante) y la distancia (de un servicio de mapas). Si fuera un método de `Pedido`, el pedido tendría que conocer las tarifas del restaurante. Si fuera de `Restaurante`, el restaurante tendría que conocer los pedidos. Ninguno es el dueño natural de la regla.
+
+Un servicio de dominio es la respuesta: una operación con **nombre del negocio** (`CalculadoraDeEnvio`) que recibe los datos que necesita y devuelve el resultado. Evans lo describe como una operación que no pertenece naturalmente a ninguna entidad.
+
+### Qué lo distingue de un servicio cualquiera
+
+- **No tiene estado:** dos llamadas con los mismos datos dan el mismo resultado.
+- **Habla el lenguaje del negocio:** se llama como el concepto («calculadora de envío»), no como una técnica («helper de cálculos»).
+- **No busca datos:** no tiene repositorios ni llama a la base. Todo lo recibe como parámetro, y por eso se prueba con una línea.
+
+Este último punto lo separa de los servicios de aplicación, que verás en la última lección de esta sección.
+
 ## En el código
 
 ```ts title="contextos/pedidos/dominio/calculadora-de-envio.ts"

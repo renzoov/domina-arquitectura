@@ -52,6 +52,18 @@ Vernon propone **usar consistencia eventual fuera de la frontera**: cada transac
   ]}
 />
 
+### Por qué una transacción grande falla
+
+Cuando una transacción modifica varios agregados, todos quedan bloqueados juntos. En el ejemplo, aplicar un cupón guarda el pedido y el registro de usos del cupón en la misma transacción. Si dos clientes aplican el mismo cupón popular al mismo tiempo, las dos transacciones compiten por el mismo registro de usos: una espera a la otra, y si la base detecta el conflicto, una falla. El pedido que falla era válido; solo tuvo mala suerte con el momento.
+
+Con un cupón de lanzamiento usado por cientos de clientes a la vez, esos conflictos dejan de ser raros. Y el error que ve el cliente («no se pudo aplicar el cupón, intenta de nuevo») no tiene nada que ver con una regla del negocio.
+
+### Consistencia inmediata y eventual
+
+La pregunta que decide es: **¿el negocio necesita que las dos cosas cambien en el mismo instante?** Dentro de un agregado, sí: el total y las líneas del pedido no pueden estar desfasados ni un milisegundo. Entre agregados, casi nunca: que el uso del cupón se registre unos milisegundos después de aplicar el descuento no le importa a nadie, siempre que el resultado final sea correcto.
+
+Esa segunda forma se llama **consistencia eventual**: el sistema queda consistente, pero no en el mismo instante. Cada agregado se guarda en su propia transacción, y un evento conecta los dos pasos.
+
 ### El costo
 
 Durante unos milisegundos, el pedido tiene descuento y el uso no está registrado. El negocio tiene que **aceptar** esa ventana y la **compensación** si algo falla. Pregúntalo: casi siempre la acepta.

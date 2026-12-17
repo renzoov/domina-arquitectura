@@ -52,6 +52,16 @@ La aplicación **guarda** el agregado, **extrae** sus eventos y los **publica**:
   ]}
 />
 
+### Por qué publicar después de guardar
+
+El orden importa. Si se publica el evento **antes** de guardar el pedido y el guardado falla (por ejemplo, por un conflicto de versión), Pagos ya pidió un reembolso por una cancelación que nunca ocurrió. Si se publica **después** de guardar, pero el proceso se cae justo entre los dos pasos, el pedido queda cancelado y nadie se entera: no hay reembolso ni aviso.
+
+El patrón **outbox** resuelve los dos casos. El repositorio guarda el pedido **y sus eventos** en la misma transacción, en una tabla aparte (la «bandeja de salida»). Si la transacción falla, no se guarda ni el pedido ni el evento. Si tiene éxito, los dos quedan guardados. Un proceso aparte lee la bandeja y publica los eventos. Si se cae, al volver sigue donde quedó.
+
+### Por qué tolerar duplicados
+
+El outbox garantiza que ningún evento se pierda, pero a cambio puede entregar uno **dos veces**: si el proceso publica el evento y se cae antes de marcarlo como enviado, al volver lo publica otra vez. Por eso cada manejador debe ser **idempotente**: procesar el mismo evento dos veces tiene que dar el mismo resultado que procesarlo una vez. Pedir el reembolso del pedido p-7 dos veces no debe reembolsar dos veces; basta con revisar si ya existe un reembolso para ese pedido.
+
 ### Dos tipos de manejador
 
 - **Dentro del contexto:** actualizan otro agregado de Pedidos (consistencia eventual).

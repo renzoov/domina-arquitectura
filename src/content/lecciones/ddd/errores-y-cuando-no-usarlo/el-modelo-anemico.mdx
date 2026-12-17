@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Un modelo anémico tiene clases con nombres del dominio pero sin comportamiento: solo datos y getters. Las reglas viven en servicios. Fowler lo describió como antipatrón en 2003: tiene el costo de un modelo de dominio sin sus beneficios."
 autoria: fowler-anemico
 preguntas:
@@ -51,6 +51,21 @@ Martin Fowler llamó **modelo anémico** (*Anemic Domain Model*, 2003) a esta fo
   ]}
   flechas={[{ de: 's', a: 'p', vistas: ['an'] }]}
 />
+
+### Por qué es un problema
+
+A primera vista, un modelo anémico parece ordenado: los datos en un lado (`Pedido`), la lógica en otro (`ServicioDePedidos`). El problema es que **nada obliga a pasar por la lógica**. Si las propiedades del pedido son públicas, cualquier código puede escribir `pedido.estado = 'entregado'` sin pasar por el servicio que revisaba la regla. Las invariantes dependen de que todos se acuerden de llamar al servicio correcto.
+
+Además, la lógica tiende a repetirse. El servicio de cancelación revisa si el pedido está en cocina; el de soporte, que también cancela, escribe su propia versión. Con el tiempo, las dos versiones divergen.
+
+Fowler lo describe con un matiz importante: lo grave no es solo la falta de comportamiento, sino que el equipo **paga todo el costo** de un modelo de dominio (entidades, repositorios, mapeos entre filas y objetos) **sin recibir el beneficio** principal, que es tener las reglas protegidas dentro de los objetos.
+
+### Cómo reconocerlo
+
+- **Entidades con getters y setters para todo** y ningún método con nombre del negocio.
+- **Servicios con verbos sobre una entidad:** `cancelar(pedido)`, `aceptar(pedido)`, `calcularTotal(pedido)`. Esas operaciones deberían ser `pedido.cancelar()`, `pedido.aceptar()` y `pedido.total`.
+- **Reglas que se repiten** en varios servicios con pequeñas diferencias.
+- **Pruebas del dominio que necesitan servicios** para comprobar algo tan simple como «un pedido entregado no se cancela».
 
 ### Anémico a propósito
 

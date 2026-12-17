@@ -52,6 +52,19 @@ El recorrido completo de un evento:
   ]}
 />
 
+### Cada paso, y qué protege
+
+El recorrido tiene cuatro paradas, y cada una existe por una razón:
+
+1. **El agregado registra.** `cancelar()` no sabe quién va a reaccionar; solo deja constancia de lo que pasó. Así el agregado no depende de Pagos ni de Notificaciones.
+2. **El repositorio guarda en el outbox.** El pedido y el evento se guardan en la misma transacción. Si algo falla, no queda un pedido cancelado sin evento, ni un evento de una cancelación que no ocurrió.
+3. **El publicador traduce y reparte.** Lee los eventos pendientes, los convierte del modelo interno (`PedidoCancelado`, con `Dinero` y `PedidoId`) al **contrato publicado** (`PedidoCanceladoV1`, con centavos y texto), y los marca como publicados. La traducción protege a los otros contextos: si Pedidos cambia su modelo interno, el contrato v1 sigue igual.
+4. **Los otros contextos reaccionan.** Cada uno con su propia lógica: Pagos decide si hay algo que reembolsar, Notificaciones arma el mensaje, Cocina descarta la comanda si existía.
+
+### Por qué cada reacción es idempotente
+
+El publicador puede caerse después de publicar un evento y antes de marcarlo. Al volver, lo publica otra vez. Por eso la reacción de Pagos usa `solicitarSiNoExiste`: si ya hay un reembolso para ese pedido, no hace nada. El resultado de procesar el evento una o dos veces es el mismo: un solo reembolso.
+
 ## En el código
 
 ```ts title="contextos/pedidos/infraestructura/outbox.ts"

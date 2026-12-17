@@ -52,6 +52,26 @@ Evans llama **refactorizar hacia un conocimiento más profundo** a este proceso:
   ]}
 />
 
+### Qué es un modelo «más profundo»
+
+Un modelo superficial representa el negocio con lo mínimo: un booleano `esProgramado`, un campo `horaProgramada`. Funciona mientras las reglas son pocas. Un modelo **más profundo** representa los conceptos que los expertos realmente usan, con sus propias reglas: una `Reserva` que tiene anticipo, plazo de cancelación gratuita y su propio ciclo de vida.
+
+La diferencia no es de cantidad de código, sino de **dónde están las reglas**. En el modelo superficial, las reglas de las reservas están repartidas en cuatro `if` por todo el sistema (cobro, cancelación, cocina, notificaciones), cada uno con su versión. En el modelo profundo, están todas dentro de `Reserva`. Quien quiera saber cómo funciona una reserva lee un solo archivo.
+
+### Cómo se descubre
+
+Evans insiste en que estos conceptos no se inventan: **se descubren** en las conversaciones. Las señales en el código ayudan a saber dónde buscar:
+
+- **Un booleano que aparece en muchos `if`**, cada uno con una regla distinta.
+- **Campos que solo tienen sentido juntos** y solo en algunos casos (`horaProgramada` solo vale si `esProgramado`).
+- **Explicaciones largas** para algo que el negocio nombra con una palabra.
+
+Cuando aparezca una señal así, la pregunta para los expertos es concreta: «cuando un pedido es programado, ¿cómo lo llaman ustedes? ¿Qué reglas tiene?». La respuesta suele traer la palabra que faltaba.
+
+### Paso a paso
+
+Como en cualquier refactorización, el cambio se hace con las pruebas en verde: primero se crea `Reserva` con sus reglas y sus pruebas, después se mueve cada `if` uno por uno, y al final se borra el booleano. El glosario y el mapa se actualizan en el mismo cambio.
+
 ## En el código
 
 ```ts title="Antes: el concepto escondido"

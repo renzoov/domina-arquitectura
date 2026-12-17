@@ -48,6 +48,16 @@ Tres condiciones. Toca cada una:
   ]}
 />
 
+### Las tres condiciones, explicadas
+
+- **Acceso a expertos.** DDD se basa en conversaciones continuas con quienes conocen el negocio. Sin ese acceso, el modelo se construye con suposiciones del equipo técnico, y el lenguaje ubicuo termina siendo el lenguaje de los desarrolladores. Si los expertos no tienen tiempo o no están disponibles, el esfuerzo de modelar no se recupera.
+- **Complejidad real en el negocio.** Los patrones tácticos existen para manejar reglas que interactúan. Si el sistema es sobre todo guardar y mostrar datos, no hay nada que proteger y la ceremonia sobra.
+- **Un equipo dispuesto a cambiar el modelo.** El modelo mejora con cada conversación: hay que renombrar, mover reglas, dividir conceptos. Un equipo que trata el modelo como algo fijo, o que no tiene práctica refactorizando, se queda con la primera versión, que casi siempre es la más pobre.
+
+### No es todo o nada
+
+DDD tiene dos mitades, y se pueden usar por separado. La parte **estratégica** (lenguaje ubicuo, subdominios, contextos delimitados) sirve casi siempre: hasta un proyecto pequeño se beneficia de usar las palabras del negocio y de tener fronteras claras. La parte **táctica** (agregados, value objects, eventos de dominio) es la que tiene condiciones, y conviene aplicarla solo en el núcleo o donde haya reglas que lo justifiquen.
+
 ### Cuándo no
 
 - **Prototipos** y productos que todavía buscan su mercado.

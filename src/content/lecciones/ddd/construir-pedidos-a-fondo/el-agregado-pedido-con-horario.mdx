@@ -51,6 +51,21 @@ El **horario** es un value object que sabe decir si el restaurante está abierto
   ]}
 />
 
+### Por qué el horario es más difícil de lo que parece
+
+La primera versión de casi cualquier sistema compara horas: «si la hora actual está entre la de apertura y la de cierre, está abierto». Funciona para un restaurante de 12:00 a 22:00. Falla con los casos que los expertos conocen de memoria:
+
+- **Franjas que cruzan la medianoche.** Abierto de 19:00 a 02:00: a la 01:30, la hora es menor que la de apertura y la comparación dice «cerrado».
+- **El día al que pertenece la franja.** La 01:30 del martes pertenece al turno del **lunes**. Si el lunes el restaurante abre pero el martes no, a la 01:30 del martes igual está abierto.
+- **Varias franjas por día.** Abierto de 12:00 a 15:00 y de 19:00 a 23:00, cerrado en medio.
+- **La zona horaria.** El servidor puede estar en otra zona que el restaurante. El horario es del restaurante, así que el momento se convierte a su zona antes de preguntar.
+
+### Por qué un value object
+
+Si cada lugar que necesita saber si el restaurante está abierto escribe su propia comparación, esos casos se resuelven distinto en cada uno. Un value object `Horario` con un método `abiertoA(momento)` concentra toda esa lógica en un solo lugar, con pruebas para cada caso límite. El pedido solo pregunta «¿está abierto ahora?» y confía en la respuesta.
+
+Además, la hora llega **por parámetro**. El dominio nunca llama a `new Date()`: así las pruebas pueden fijar «martes a la 01:30» y comprobar el caso exacto, sin depender de la hora en que se ejecuten.
+
 ## En el código
 
 ```ts title="contextos/pedidos/dominio/horario.ts"

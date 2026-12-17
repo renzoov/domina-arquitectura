@@ -58,6 +58,23 @@ Una tabla de decisión, acordada con soporte y el jefe de cocina:
   ]}
 />
 
+### Por qué una tabla de decisión
+
+Cuando una regla depende de varias condiciones, escribirla en prosa lleva a ambigüedades: «se puede cancelar mientras no esté en cocina, y se reembolsa si se pagó, y se avisa al restaurante si ya lo había aceptado». ¿Y si está pendiente y no se pagó? ¿Se avisa al restaurante si estaba pendiente? Una tabla obliga a responder **cada combinación**, y los huecos saltan a la vista.
+
+Además, la tabla es algo que los expertos pueden leer y corregir sin saber programar. En una reunión con soporte y el jefe de cocina, alguien señala una fila y dice: «no, si está en cocina, sí se puede cancelar si el plato todavía no se empezó». Esa corrección vale más que cualquier revisión de código.
+
+### Qué decide el agregado y qué no
+
+La tabla tiene cuatro columnas, pero no todas son responsabilidad de `Pedido`:
+
+- **¿Se cancela?** Decide el agregado. Si no se puede, lanza `NoSePuedeCancelar` con el motivo.
+- **Reembolso:** el agregado sabe cuánto se pagó, así que el evento lleva **cuánto reembolsar**. Pero no pide el reembolso: eso lo hace Pagos al recibir el evento.
+- **Aviso al restaurante:** el agregado indica en el evento si hay que avisar (`avisarRestaurante`). El aviso lo envía Notificaciones.
+- **Ofrecer soporte:** no es del dominio. Es cómo la aplicación responde al error `comanda_en_preparacion`, por ejemplo mostrando un botón para hablar con soporte.
+
+El agregado decide y deja registrado lo que pasó; los demás contextos actúan.
+
 ## En el código
 
 ```ts title="Pedido.cancelar()"

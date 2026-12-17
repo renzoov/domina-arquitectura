@@ -51,6 +51,20 @@ Cada agregado lleva un **número de versión**. Al guardar, se exige que la vers
   ]}
 />
 
+### Por qué se pierde un cambio
+
+El problema se llama **actualización perdida**. Cada operación sigue tres pasos: cargar el pedido, aplicar el cambio en memoria y guardar. Si dos operaciones cargan a la vez, las dos parten del mismo estado (pendiente). El restaurante guarda «aceptado». El cliente guarda «cancelado» encima, sin saber que el pedido ya había cambiado. El restaurante cree que tiene un pedido aceptado; el cliente cree que lo canceló. Las reglas del agregado no ayudan, porque cada operación las comprobó contra un estado que ya no era el real.
+
+### Cómo lo resuelve la versión
+
+La versión es un número que sube con cada cambio guardado. Al guardar, el repositorio dice: «actualiza este pedido **solo si sigue en la versión que cargué**». Si alguien guardó antes, la versión ya cambió y la actualización no afecta ninguna fila. El repositorio lo detecta y lanza `ConflictoDeConcurrencia`.
+
+Lo importante es lo que pasa después. La aplicación **vuelve a cargar** el pedido, ahora en su estado real, y **vuelve a aplicar las reglas**. Si el pedido aceptado todavía se puede cancelar, la cancelación sigue adelante. Si ya entró a cocina, el propio pedido rechaza la cancelación con un error del dominio, y el cliente recibe un motivo claro en vez de un cambio perdido.
+
+### Optimista contra pesimista
+
+Se llama **optimista** porque asume que los conflictos son raros y no bloquea nada al cargar: solo comprueba al guardar. La alternativa **pesimista** bloquea el registro al cargarlo, y nadie más puede tocarlo hasta terminar. Es más segura con muchos conflictos, pero hace esperar a todos. En un pedido, donde dos cambios simultáneos son poco frecuentes, el enfoque optimista es el adecuado.
+
 ## En el código
 
 ```ts title="contextos/pedidos/infraestructura/repositorio-de-pedidos.ts"

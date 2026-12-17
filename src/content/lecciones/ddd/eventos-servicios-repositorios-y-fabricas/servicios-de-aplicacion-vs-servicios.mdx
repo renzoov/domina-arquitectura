@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "El servicio de aplicación (o el handler de una rebanada) orquesta: carga agregados, llama al dominio, guarda y publica. El servicio de dominio decide: aplica una regla del negocio. Confundirlos lleva reglas a la aplicación o infraestructura al dominio."
 preguntas:
   - pregunta: "¿Qué hace un servicio de aplicación?"
@@ -56,6 +56,21 @@ Dos tipos de servicio con trabajos distintos:
 | Conoce la base | Sí (por repositorios) | No |
 | Transacciones | Sí | No |
 | Nombre | Caso de uso: `CancelarPedido` | Concepto: `CalculadoraDeEnvio` |
+
+### Cómo se llegó a un servicio de 400 líneas
+
+El `ServicioDePedidos` del problema no se escribió así de una vez. Empezó orquestando: cargar, guardar, avisar. Después alguien necesitó una regla («no se cancela si la comanda está en cocina») y la puso donde ya estaba el código: un `if` en el servicio. Después otra regla, y otra. Mientras tanto, `Pedido` seguía siendo un conjunto de campos con getters y setters. Cada regla nueva fue a parar al servicio, porque ahí estaba todo lo demás.
+
+El resultado es lo que Fowler llama un **modelo anémico**: objetos de dominio sin comportamiento, y las reglas en servicios que los manipulan desde afuera. Lo verás a fondo en la sección 12.
+
+### La prueba para cada línea
+
+Para cada línea de un servicio de aplicación, pregunta: **¿esto es coordinar o es decidir?**
+
+- «Cargar el pedido», «guardarlo», «publicar sus eventos», «abrir una transacción»: **coordinar**. Se queda en el servicio de aplicación.
+- «Si la comanda está en cocina, no se puede cancelar», «el envío es gratis desde US$ 30»: **decidir**. Va al agregado o, si involucra a varios objetos, a un servicio de dominio.
+
+Un servicio de aplicación sano se lee como una receta corta: cargar, pedirle al dominio que haga algo, guardar, avisar. Si tiene `if` sobre datos del negocio, alguna decisión está en el lugar equivocado.
 
 ## En el código
 
