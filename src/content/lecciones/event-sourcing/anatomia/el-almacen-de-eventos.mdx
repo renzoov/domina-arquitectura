@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "Un almacén de eventos ofrece pocas operaciones: agregar eventos a un flujo comprobando la versión, leer un flujo y leer todos los eventos en orden global para las proyecciones. Puede ser una tabla de PostgreSQL o una base especializada."
+preguntas:
+  - pregunta: "¿Qué operaciones básicas tiene un almacén de eventos?"
+    opciones:
+      - texto: "Agregar a un flujo, leer un flujo y leer todo en orden global."
+        bien: true
+      - texto: "Update y delete."
+      - texto: "Solo leer."
+    explica: "Pocas y simples."
+  - pregunta: "¿Para qué sirve el orden global?"
+    opciones:
+      - texto: "Para que las proyecciones procesen todos los eventos en un orden estable."
+        bien: true
+      - texto: "Para nada."
+      - texto: "Para borrar eventos."
+    explica: "Una posición creciente."
+  - pregunta: "¿Necesitas una base especializada para empezar?"
+    opciones:
+      - texto: "No: una tabla de PostgreSQL alcanza."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Necesitas tres."
+    explica: "Lo construirás en la sección 3."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+¿Dónde se guardan los eventos? ¿En una base especial? ¿En Kafka? ¿En archivos?
+
+## La idea
+
+Un **almacén de eventos** es, en esencia, una interfaz con tres operaciones:
+
+<Pizarra
+  titulo="La interfaz de un almacén de eventos"
+  alto={290}
+  pista="Toca cada operación."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'agregar', lineas: ['flujo, eventos,', 'versión esperada'], color: 'naranja', info: 'Agrega al final si la versión coincide; si no, conflicto.' },
+    { id: 'l', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'leer', lineas: ['un flujo', 'en orden de versión'], color: 'azul', info: 'Para cargar un agregado.' },
+    { id: 't', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'leerTodo', lineas: ['desde una posición', 'en orden global'], color: 'lima', info: 'Para las proyecciones: todos los eventos de todos los flujos.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="compartido/almacen-de-eventos.ts"
+export type EventoNuevo = { tipo: string; datos: unknown; metadatos?: Record<string, string> };
+export type EventoGuardado = EventoNuevo & { flujo: string; version: number; posicion: bigint; ocurrioEn: Date };
+
+export interface AlmacenDeEventos {
+  agregar(flujo: string, eventos: EventoNuevo[], versionEsperada: number): Promise<number>;   // devuelve la nueva versión
+  leer(flujo: string, desdeVersion?: number): Promise<EventoGuardado[]>;
+  leerTodo(desdePosicion: bigint, limite: number): Promise<EventoGuardado[]>;
+}
+```
+
+<Ojo>
+  - **Kafka no es un almacén de eventos** para este uso: no permite leer un flujo por agregado ni comprobar la versión esperada de forma natural.
+  - **La interfaz es pequeña** a propósito: así puedes cambiar de implementación.
+</Ojo>
+
+<Resumen>
+  - Tres operaciones: **agregar, leer, leerTodo**.
+  - **Versión esperada** al agregar.
+  - **Orden global** para proyecciones.
+  - Puede ser **PostgreSQL** al empezar.
+</Resumen>

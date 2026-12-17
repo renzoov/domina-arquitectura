@@ -1,0 +1,82 @@
+---
+minutos: 5
+resumen: "Event Sourcing tiene la forma de prueba más clara que existe: dado estos eventos, cuando este comando, entonces estos eventos nuevos (o este error). Sin base de datos, sin dobles: solo listas de eventos."
+preguntas:
+  - pregunta: "¿Qué es el «dado» de una prueba de Event Sourcing?"
+    opciones:
+      - texto: "La lista de eventos previos del flujo."
+        bien: true
+      - texto: "Un estado armado a mano."
+      - texto: "Una base de datos."
+    explica: "La historia."
+  - pregunta: "¿Qué se verifica en el «entonces»?"
+    opciones:
+      - texto: "Los eventos nuevos que devuelve la decisión, o el error."
+        bien: true
+      - texto: "Las filas de la base."
+      - texto: "La pantalla."
+    explica: "Comportamiento puro."
+  - pregunta: "¿Necesitan base de datos?"
+    opciones:
+      - texto: "No: son funciones puras con listas de eventos."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo PostgreSQL."
+    explica: "Corren en milisegundos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Probar un agregado tradicional exige armar su estado con constructores. En Event Sourcing, el estado **es** una lista de eventos.
+
+## La idea
+
+**Dado** eventos, **cuando** un comando, **entonces** eventos o error:
+
+<Pizarra
+  titulo="La forma de una prueba"
+  alto={280}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 'd', x: 20, y: 60, w: 240, h: 170, forma: 'nota', nombre: 'Dado', lineas: ['PagoIniciado', 'PagoAutorizado', 'PagoCapturado 25'], color: 'amarillo', info: 'La historia previa del flujo.' },
+    { id: 'c', x: 280, y: 60, w: 240, h: 170, forma: 'nota', nombre: 'Cuando', lineas: ['solicitarReembolso', '(30)'], color: 'azul', info: 'El comando que se prueba.' },
+    { id: 'e', x: 540, y: 60, w: 240, h: 170, forma: 'nota', nombre: 'Entonces', lineas: ['error:', 'ReembolsoExcede…'], color: 'mal', info: 'Los eventos esperados, o el error.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="pruebas/escenario.ts: un ayudante de tres líneas"
+export const escenario = (dado: EventoDePago[]) => ({
+  cuando: (accion: (p: Pago) => EventoDePago[]) => ({
+    entonces: (esperado: Partial<EventoDePago>[]) => expect(accion(Pago.desde(dado))).toMatchObject(esperado),
+    falla: (error: new (...a: any[]) => Error) => expect(() => accion(Pago.desde(dado))).toThrow(error),
+  }),
+});
+```
+
+```ts title="pago.test.ts"
+const capturado = [iniciado(2500), autorizado(), capturado(2500)];
+
+it('reembolso parcial', () =>
+  escenario(capturado).cuando((p) => p.solicitarReembolso(1000, 'faltó un plato', 'soporte', ahora))
+    .entonces([{ tipo: 'ReembolsoSolicitado', datos: { montoCentavos: 1000 } }]));
+
+it('no se reembolsa más de lo cobrado', () =>
+  escenario(capturado).cuando((p) => p.solicitarReembolso(3000, 'x', 'soporte', ahora)).falla(ReembolsoExcedeLoCobrado));
+```
+
+<Ojo>
+  - **Los escenarios se leen como reglas:** muéstralos a los expertos.
+  - **Prueba también la idempotencia:** dado `PagoAutorizado`, cuando autorizar, entonces `[]`.
+</Ojo>
+
+<Resumen>
+  - **Dado** eventos, **cuando** comando, **entonces** eventos o error.
+  - **Sin base de datos** ni dobles.
+  - Se leen como **reglas**.
+  - Prueba la **idempotencia**.
+</Resumen>

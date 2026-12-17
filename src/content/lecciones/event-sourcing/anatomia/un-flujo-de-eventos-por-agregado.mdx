@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "Cada agregado tiene su propio flujo de eventos, identificado por un nombre como pago-p7. El flujo contiene solo los eventos de ese agregado, numerados desde 1. Cargar el agregado es leer su flujo; guardarlo es agregar eventos al final."
+preguntas:
+  - pregunta: "¿Cuántos flujos hay?"
+    opciones:
+      - texto: "Uno por agregado: pago-p7, pago-p8…"
+        bien: true
+      - texto: "Uno para todo el sistema."
+      - texto: "Uno por tabla."
+    explica: "Cada agregado, su historia."
+  - pregunta: "¿Cómo se numeran los eventos de un flujo?"
+    opciones:
+      - texto: "Con una versión que empieza en 1 y crece de a uno."
+        bien: true
+      - texto: "Al azar."
+      - texto: "Por fecha solamente."
+    explica: "La versión sirve para la concurrencia."
+  - pregunta: "¿Qué significa cargar un agregado?"
+    opciones:
+      - texto: "Leer su flujo y aplicar los eventos en orden."
+        bien: true
+      - texto: "Leer una fila."
+      - texto: "Pedirlo a otro módulo."
+    explica: "Rehidratar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Si todo son eventos, ¿dónde están los eventos de un pago en particular? ¿Mezclados con los de todos los pagos?
+
+## La idea
+
+**Un flujo por agregado**, con su propia numeración:
+
+<Pizarra
+  titulo="Un flujo por agregado"
+  alto={300}
+  pista="Toca cada flujo."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 760, h: 60, nombre: 'pago-p7', sub: 'v1 Iniciado · v2 Autorizado · v3 Capturado · v4 ReembolsoSolicitado · v5 ReembolsoCompletado', color: 'naranja', info: 'El flujo del pago p-7: cinco eventos.' },
+    { id: 'b', x: 20, y: 120, w: 760, h: 60, nombre: 'pago-p8', sub: 'v1 Iniciado · v2 Rechazado', color: 'naranja', info: 'Un pago rechazado por la pasarela: dos eventos.' },
+    { id: 'c', x: 20, y: 200, w: 760, h: 60, nombre: 'pago-p9', sub: 'v1 Iniciado · v2 Autorizado · v3 Capturado', color: 'naranja', info: 'Un pago normal.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Cargar y guardar un agregado"
+const flujo = (id: string) => `pago-${id}`;
+
+async function cargar(id: string): Promise<{ pago: Pago; version: number }> {
+  const eventos = await almacen.leer(flujo(id));          // en orden de versión
+  return { pago: Pago.desde(eventos), version: eventos.length };
+}
+
+async function guardar(id: string, nuevos: EventoDePago[], versionCargada: number) {
+  await almacen.agregar(flujo(id), nuevos, versionCargada);
+}
+```
+
+<Ojo>
+  - **El nombre del flujo** incluye el tipo de agregado: evita choques entre `pago-7` y `pedido-7`.
+  - **Un flujo largo** (miles de eventos) se carga más lento: lo resuelven las instantáneas (sección 4).
+</Ojo>
+
+<Resumen>
+  - **Un flujo por agregado**.
+  - Versiones desde **1**, de a uno.
+  - **Cargar** = leer y aplicar.
+  - **Guardar** = agregar al final.
+</Resumen>

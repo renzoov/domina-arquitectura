@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Con la historia guardada, un error de producción se puede reproducir exactamente: se copian los eventos del flujo afectado a una prueba, se cargan y se observa la decisión que falló. Es como volver atrás en el tiempo con un depurador."
+preguntas:
+  - pregunta: "¿Qué permite reproducir eventos?"
+    opciones:
+      - texto: "Recrear exactamente el estado de un agregado en producción para depurar."
+        bien: true
+      - texto: "Borrar errores."
+      - texto: "Nada."
+    explica: "Viaje en el tiempo."
+  - pregunta: "¿Cómo se convierte un error en una prueba?"
+    opciones:
+      - texto: "Copiando los eventos del flujo como «dado» de una prueba."
+        bien: true
+      - texto: "Con capturas de pantalla."
+      - texto: "No se puede."
+    explica: "Dado estos eventos, cuando este comando, entonces…"
+  - pregunta: "¿Qué cuidado hay que tener al copiar eventos de producción?"
+    opciones:
+      - texto: "Quitar o enmascarar datos personales."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Borrarlos de producción."
+    explica: "Privacidad."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Un reembolso falló en producción con «ReembolsoExcedeLoCobrado», pero el pago parecía tener saldo. Con una tabla de estado, solo verías el estado final y tendrías que adivinar.
+
+## La idea
+
+Copia el flujo, **reprodúcelo** y mira qué pasó en cada paso:
+
+<Recorrido
+  titulo="De un error en producción a una prueba"
+  cajas={[
+    { id: 'p', nombre: 'Producción', color: 'mal', sub: 'error' },
+    { id: 'f', nombre: 'Flujo', color: 'naranja', sub: 'pago-p31' },
+    { id: 't', nombre: 'Prueba', color: 'ok', sub: 'reproduce' },
+  ]}
+  pasos={[
+    { en: 'p', marca: 'falla', texto: 'Soporte reporta el error con el id del pago.' },
+    { en: 'f', marca: 'copia', texto: 'Se exportan los 9 eventos de <code>pago-p31</code>, con datos personales enmascarados.' },
+    { en: 't', marca: 'dado', texto: 'Se usan como «dado» de una prueba y se ejecuta el mismo comando.' },
+    { en: 't', texto: 'La prueba falla igual: un <code>ReembolsoFallido</code> no liberaba el monto reservado. Se corrige y la prueba queda.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="scripts/exportar-flujo.ts"
+const eventos = await almacen.leer(`pago-${process.argv[2]}`);
+const limpios = eventos.map((e) => ({ tipo: e.tipo, datos: enmascarar(e.datos) }));
+await writeFile(`pruebas/casos/pago-${process.argv[2]}.json`, JSON.stringify(limpios, null, 2));
+```
+
+```ts title="pruebas/casos-reales.test.ts"
+it('pago-p31: un reembolso fallido libera el monto reservado', () => {
+  const pago = Pago.desde(require('./casos/pago-p31.json'));
+  expect(() => pago.solicitarReembolso(500, 'reintento', 'soporte', ahora)).not.toThrow();
+});
+```
+
+<Ojo>
+  - **Nunca copies datos personales** a pruebas o a máquinas de desarrollo sin enmascarar.
+  - **Guardar el caso como prueba** evita que el error vuelva.
+</Ojo>
+
+<Resumen>
+  - La historia permite **reproducir** errores exactos.
+  - El flujo se vuelve el **«dado»** de una prueba.
+  - **Enmascara** datos personales.
+  - El caso queda como **prueba de regresión**.
+</Resumen>

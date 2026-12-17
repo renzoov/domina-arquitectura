@@ -1,0 +1,80 @@
+---
+minutos: 5
+resumen: "Una tabla basta: flujo, versión, tipo, datos en jsonb, metadatos, fecha y una posición global autoincremental. La clave única (flujo, versión) da la concurrencia optimista y el índice por posición sirve a las proyecciones."
+preguntas:
+  - pregunta: "¿Qué columna da el orden global?"
+    opciones:
+      - texto: "posicion, un bigserial que crece con cada evento."
+        bien: true
+      - texto: "version."
+      - texto: "ocurrio_en."
+    explica: "La versión es por flujo; la posición, global."
+  - pregunta: "¿Qué impide dos eventos con la misma versión en un flujo?"
+    opciones:
+      - texto: "La restricción unique (flujo, version)."
+        bien: true
+      - texto: "Nada."
+      - texto: "Un trigger que borra."
+    explica: "La concurrencia optimista."
+  - pregunta: "¿Se deben permitir update o delete sobre la tabla?"
+    opciones:
+      - texto: "No: se revocan esos permisos para que sea solo de agregar."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo update."
+    explica: "Inmutable por diseño."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+¿Hace falta una base especial? Para empezar, no. Pero la tabla tiene que garantizar orden, concurrencia e inmutabilidad.
+
+## La idea
+
+Una tabla con siete columnas. Toca cada una:
+
+<Pizarra
+  titulo="pagos.eventos"
+  alto={300}
+  pista="Toca cada columna."
+  cajas={[
+    { id: 'p', x: 20, y: 40, w: 130, h: 80, nombre: 'posicion', sub: 'bigserial', color: 'lima', info: 'Orden global, para las proyecciones.' },
+    { id: 'f', x: 165, y: 40, w: 130, h: 80, nombre: 'flujo', sub: 'text', color: 'naranja', info: 'pago-p7: a qué agregado pertenece.' },
+    { id: 'v', x: 310, y: 40, w: 130, h: 80, nombre: 'version', sub: 'int', color: 'naranja', info: 'Versión dentro del flujo. Única junto con flujo.' },
+    { id: 't', x: 455, y: 40, w: 130, h: 80, nombre: 'tipo', sub: 'text', color: 'amarillo', info: 'PagoCapturado, ReembolsoSolicitado…' },
+    { id: 'd', x: 600, y: 40, w: 180, h: 80, nombre: 'datos', sub: 'jsonb', color: 'amarillo', info: 'El contenido del evento.' },
+    { id: 'm', x: 165, y: 160, w: 275, h: 80, nombre: 'metadatos', sub: 'jsonb · quién, correlación', color: 'gris', info: 'Usuario, id de correlación, versión del esquema del evento.' },
+    { id: 'o', x: 455, y: 160, w: 325, h: 80, nombre: 'ocurrio_en', sub: 'timestamptz', color: 'gris', info: 'Cuándo pasó.' },
+  ]}
+/>
+
+## En el código
+
+```sql title="modulos/pagos/migraciones/0005_eventos.sql"
+create table pagos.eventos (
+  posicion    bigserial primary key,
+  flujo       text not null,
+  version     int  not null,
+  tipo        text not null,
+  datos       jsonb not null,
+  metadatos   jsonb not null default '{}',
+  ocurrio_en  timestamptz not null default now(),
+  unique (flujo, version)
+);
+revoke update, delete, truncate on pagos.eventos from modulo_pagos;   -- solo agregar
+```
+
+<Ojo>
+  - **La posición puede tener huecos** si una transacción se deshace; las proyecciones no deben asumir números consecutivos.
+  - **Con mucho volumen,** particiona por fecha; al empezar no hace falta.
+</Ojo>
+
+<Resumen>
+  - **Una tabla** alcanza para empezar.
+  - **(flujo, versión) único** para la concurrencia.
+  - **Posición global** para las proyecciones.
+  - Sin **update ni delete**.
+</Resumen>

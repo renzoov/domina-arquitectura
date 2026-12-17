@@ -1,0 +1,67 @@
+---
+minutos: 5
+resumen: "Con Event Sourcing, los eventos son la fuente de verdad: si una vista y los eventos no coinciden, ganan los eventos. Todo lo demás (estado actual, reportes, pantallas) es derivado y se puede recalcular."
+preguntas:
+  - pregunta: "¿Qué es la fuente de verdad en Event Sourcing?"
+    opciones:
+      - texto: "El flujo de eventos."
+        bien: true
+      - texto: "La vista de lectura."
+      - texto: "El caché."
+    explica: "Todo lo demás deriva de ahí."
+  - pregunta: "Si una vista de lectura tiene un error, ¿qué se hace?"
+    opciones:
+      - texto: "Se corrige la proyección y se reconstruye la vista desde los eventos."
+        bien: true
+      - texto: "Se editan los eventos."
+      - texto: "Se ignora."
+    explica: "La vista es desechable."
+  - pregunta: "¿Qué permite tener la historia completa?"
+    opciones:
+      - texto: "Responder preguntas nuevas sobre el pasado, que nadie previó."
+        bien: true
+      - texto: "Nada nuevo."
+      - texto: "Borrar datos más rápido."
+    explica: "Proyecciones nuevas desde el primer evento."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
+
+## El problema
+
+En CQRS había un modelo de escritura (tablas) y modelos de lectura derivados. ¿Qué cambia si el modelo de escritura es un flujo de eventos?
+
+## La idea
+
+Los eventos son **la verdad**. Todo lo demás se deriva. Cambia a la vista **Proyecciones**:
+
+<FlujoDeEventos vista="proyecciones" />
+
+### Lo que se gana
+
+- **Preguntas nuevas sobre el pasado:** «motivos de reembolso por mes» se calcula hoy, con datos de hace dos años.
+- **Vistas desechables:** si una está mal, se borra y se reconstruye.
+- **Auditoría gratis:** la historia es el dato principal, no una copia.
+
+## En el código
+
+```ts title="Una vista nueva, con datos de todo el pasado"
+const motivos = new Map<string, number>();
+for await (const e of almacen.todosLosEventos({ tipo: 'ReembolsoSolicitado' })) {
+  motivos.set(e.datos.motivo, (motivos.get(e.datos.motivo) ?? 0) + 1);
+}
+// «faltó un plato»: 412 · «llegó frío»: 287 · «demora»: 198
+```
+
+<Ojo>
+  - **Si los eventos están mal, todo está mal:** su diseño importa mucho (sección 2).
+  - **Nunca escribas en una vista** como si fuera la verdad: se pierde en la próxima reconstrucción.
+</Ojo>
+
+<Resumen>
+  - Los **eventos** son la fuente de verdad.
+  - Estado, reportes y pantallas son **derivados**.
+  - Se pueden responder **preguntas nuevas** sobre el pasado.
+  - Las vistas son **desechables**.
+</Resumen>

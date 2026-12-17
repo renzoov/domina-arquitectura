@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Una proyección en vivo procesa cada evento poco después de guardarse, para pantallas que deben estar al día. Una proyección en lote recorre todos los eventos de una vez, para reportes nuevos o reconstrucciones. El código de aplicar es el mismo; cambia cuándo se ejecuta."
+preguntas:
+  - pregunta: "¿Cuándo conviene una proyección en vivo?"
+    opciones:
+      - texto: "Para pantallas que deben reflejar los cambios en segundos."
+        bien: true
+      - texto: "Para reportes anuales."
+      - texto: "Nunca."
+    explica: "Reembolsos pendientes, caja del día."
+  - pregunta: "¿Cuándo conviene en lote?"
+    opciones:
+      - texto: "Para construir una vista nueva sobre toda la historia o recalcular un reporte."
+        bien: true
+      - texto: "Para la pantalla de cocina."
+      - texto: "Siempre."
+    explica: "Motivos de reembolso de los últimos dos años."
+  - pregunta: "¿Cambia la función que aplica cada evento?"
+    opciones:
+      - texto: "No: es la misma; cambia cuándo y cómo se ejecuta."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Depende."
+    explica: "Un solo código de proyección."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Marketing pide un reporte nuevo: «reembolsos por motivo y por mes, desde el inicio». Una proyección en vivo empezaría desde hoy. ¿Y los dos años anteriores?
+
+## La idea
+
+**La misma función** de proyección, ejecutada de dos maneras:
+
+<Pizarra
+  titulo="En vivo o en lote"
+  alto={280}
+  vistas={[
+    { id: 'vivo', nombre: 'En vivo', texto: 'Un proceso sigue al almacén y aplica cada evento nuevo en segundos.' },
+    { id: 'lote', nombre: 'En lote', texto: 'Un script recorre todos los eventos desde la posición 0 y termina.' },
+  ]}
+  cajas={[
+    { id: 'al', x: 20, y: 90, w: 200, h: 100, forma: 'cilindro', nombre: 'eventos', color: 'naranja' },
+    { id: 'v', x: 300, y: 90, w: 200, h: 100, nombre: 'seguidor', sub: 'cada segundo', color: 'lima', vistas: ['vivo'] },
+    { id: 'l', x: 300, y: 90, w: 200, h: 100, nombre: 'script', sub: 'desde 0 hasta hoy', color: 'amarillo', vistas: ['lote'] },
+    { id: 't', x: 580, y: 90, w: 200, h: 100, forma: 'cilindro', nombre: 'vista', color: 'azul' },
+  ]}
+  flechas={[{ de: 'al', a: 'v', vistas: ['vivo'] }, { de: 'v', a: 't', vistas: ['vivo'] }, { de: 'al', a: 'l', vistas: ['lote'] }, { de: 'l', a: 't', vistas: ['lote'] }]}
+/>
+
+## En el código
+
+```ts title="En vivo: un seguidor que no termina"
+setInterval(() => ejecutarProyeccion(db, 'reembolsos-pendientes', aplicarReembolsosPendientes), 1000);
+```
+
+```ts title="En lote: un script que recorre todo"
+// scripts/motivos-de-reembolso.ts
+await db.delete(posiciones).where(eq(posiciones.nombre, 'motivos-por-mes'));
+while ((await ejecutarProyeccion(db, 'motivos-por-mes', aplicarMotivosPorMes)) > 0) {}
+// cuando termina, si se quiere, se sigue en vivo desde ahí
+```
+
+<Ojo>
+  - **En lote, usa lotes grandes** (1 000 eventos por transacción) para que termine en minutos.
+  - **Una vista nueva sobre toda la historia** es la gran ventaja de guardar eventos: aprovéchala.
+</Ojo>
+
+<Resumen>
+  - **En vivo:** pantallas al día.
+  - **En lote:** vistas nuevas o reconstrucciones.
+  - **La misma función** de aplicar.
+  - Un lote puede **pasar a vivo** al alcanzar el presente.
+</Resumen>

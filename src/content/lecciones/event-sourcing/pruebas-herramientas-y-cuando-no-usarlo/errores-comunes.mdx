@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Los errores más caros: Event Sourcing en todo el sistema, eventos técnicos como PagoActualizado, reglas dentro de aplicar, publicar los eventos internos tal cual, guardar datos personales sin plan y consultar reconstruyendo flujos en vez de usar proyecciones."
+preguntas:
+  - pregunta: "¿Cuál es el error más caro?"
+    opciones:
+      - texto: "Aplicar Event Sourcing a todo el sistema, incluidos los CRUD."
+        bien: true
+      - texto: "Usar PostgreSQL."
+      - texto: "Tener pruebas."
+    explica: "El costo se multiplica sin beneficio."
+  - pregunta: "¿Qué problema tiene consultar listas reconstruyendo flujos?"
+    opciones:
+      - texto: "Es lentísimo: para eso están las proyecciones."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Es más rápido."
+    explica: "Flujos para decidir, proyecciones para leer."
+  - pregunta: "¿Qué pasa si aplicar valida reglas?"
+    opciones:
+      - texto: "Los agregados viejos pueden dejar de cargarse cuando cambian las reglas."
+        bien: true
+      - texto: "Nada."
+      - texto: "Mejora todo."
+    explica: "Aplicar no decide."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un equipo adoptó Event Sourcing con entusiasmo. Un año después: el panel de platos tiene flujos de eventos, los listados tardan segundos y un cambio de reglas impidió cargar pedidos viejos.
+
+## La idea
+
+Encuentra el uso sano:
+
+<Pizarra
+  titulo="¿Cuál es un buen uso?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas decisiones es un buen uso de Event Sourcing?', bien: '¡Bien! Pagos necesita historia completa, y solo Pagos.', mal: 'Esto es un error común: costo sin beneficio, o mal aplicado.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Platos', lineas: ['flujo por plato', 'para un CRUD'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Pagos', lineas: ['historia completa', 'por reclamos'], color: 'gris', correcta: true },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Listados', lineas: ['reconstruir', 'cada flujo'], color: 'gris', correcta: false },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Publicar', lineas: ['eventos internos', 'tal cual'], color: 'gris', correcta: false },
+  ]}
+/>
+
+### La lista
+
+- **Event Sourcing en todo** el sistema.
+- **Eventos técnicos** (`Actualizado`, `Cambiado`).
+- **Reglas en aplicar.**
+- **Publicar eventos internos** sin traducir.
+- **Datos personales** sin plan.
+- **Leer reconstruyendo** en vez de proyectar.
+
+## En el código
+
+```ts title="Una señal de alarma"
+// ✗ listar reconstruyendo cada flujo
+const pendientes = (await Promise.all(ids.map((id) => cargar(id)))).filter((p) => p.reembolsoEnCurso);
+// ✓ una proyección
+const pendientes = await db.select().from(reembolsosPendientes);
+```
+
+<Ojo>
+  - **Cada error tiene su lección** en este tema: vuelve a ella si lo reconoces en tu sistema.
+  - **Salir de Event Sourcing** en una parte es posible: proyecta el estado actual y sigue con tablas.
+</Ojo>
+
+<Resumen>
+  - No lo apliques **a todo**.
+  - Eventos **del negocio**, no técnicos.
+  - **Aplicar sin reglas**; publicar **traduciendo**.
+  - Leer con **proyecciones**.
+</Resumen>

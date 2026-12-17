@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Dos personas solicitan un reembolso del mismo pago a la vez. Las dos cargaron la versión 3 y las dos proponen la versión 4. El almacén acepta la primera y rechaza la segunda porque la versión esperada ya no coincide. La segunda recarga y decide de nuevo."
+preguntas:
+  - pregunta: "¿Qué hace el almacén si la versión esperada no coincide?"
+    opciones:
+      - texto: "Rechaza la escritura con un conflicto."
+        bien: true
+      - texto: "Sobrescribe."
+      - texto: "Mezcla los eventos."
+    explica: "Concurrencia optimista."
+  - pregunta: "¿Qué hace el manejador ante el conflicto?"
+    opciones:
+      - texto: "Recarga el flujo y vuelve a decidir con las reglas."
+        bien: true
+      - texto: "Ignora el error."
+      - texto: "Borra el evento anterior."
+    explica: "La segunda decisión puede ser distinta."
+  - pregunta: "¿Cómo se garantiza en PostgreSQL?"
+    opciones:
+      - texto: "Con una clave única sobre (flujo, versión)."
+        bien: true
+      - texto: "Con un comentario."
+      - texto: "No se puede."
+    explica: "La base rechaza el duplicado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Dos agentes de soporte atienden el mismo reclamo y los dos reembolsan US$ 20 de un pago de US$ 25. Si los dos se guardan, el cliente recibe US$ 40.
+
+## La idea
+
+Es la misma concurrencia optimista que en el tema DDD, pero con la **versión del flujo**:
+
+<Recorrido
+  titulo="Dos reembolsos a la vez"
+  cajas={[
+    { id: 'a', nombre: 'Agente A', color: 'azul', sub: 'carga v3' },
+    { id: 'al', nombre: 'Almacén', color: 'gris', sub: 'flujo pago-p7' },
+    { id: 'b', nombre: 'Agente B', color: 'rosa', sub: 'carga v3' },
+  ]}
+  pasos={[
+    { en: 'al', marca: 'v3', texto: 'Los dos cargan el flujo en v3: capturado, US$ 25.00.' },
+    { en: 'a', marca: 'ok', texto: 'A agrega <code>ReembolsoSolicitado</code> esperando v3. Se acepta: v4.' },
+    { en: 'b', marca: 'conflicto', texto: 'B agrega esperando v3, pero el flujo ya está en v4. Rechazado.' },
+    { en: 'b', texto: 'B recarga v4: ya hay US$ 20 pedidos. Otros 20 superan lo cobrado: la decisión falla con un error claro.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="agregar con versión esperada"
+async agregar(flujo: string, eventos: EventoNuevo[], versionEsperada: number) {
+  try {
+    await this.db.insert(tablaEventos).values(eventos.map((e, i) => ({ flujo, version: versionEsperada + i + 1, tipo: e.tipo, datos: e.datos })));
+  } catch (err) {
+    if (esViolacionDeUnicidad(err)) throw new ConflictoDeVersion(flujo, versionEsperada);
+    throw err;
+  }
+  return versionEsperada + eventos.length;
+}
+```
+
+<Ojo>
+  - **Reintentar recargando** es seguro porque la decisión vuelve a aplicar las reglas.
+  - **Versión esperada 0** significa «el flujo no debe existir»: así se evita crear dos veces el mismo pago.
+</Ojo>
+
+<Resumen>
+  - Cada escritura indica la **versión esperada**.
+  - Si no coincide: **conflicto**.
+  - Se **recarga y se decide de nuevo**.
+  - PostgreSQL lo garantiza con **(flujo, versión) único**.
+</Resumen>

@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Tres cosas que se confunden: una tabla de auditoría (copia secundaria del historial), los eventos de integración (avisos entre módulos) y Event Sourcing (los eventos son la fuente de verdad). Fowler los distingue en su artículo sobre arquitecturas dirigidas por eventos."
+autoria: fowler-event-driven
+preguntas:
+  - pregunta: "¿En qué se diferencia una tabla de auditoría de Event Sourcing?"
+    opciones:
+      - texto: "La auditoría es una copia secundaria; en Event Sourcing los eventos son la verdad."
+        bien: true
+      - texto: "No se diferencian."
+      - texto: "La auditoría es más moderna."
+    explica: "Si no coinciden, ¿quién gana?"
+  - pregunta: "¿Usar eventos de integración es hacer Event Sourcing?"
+    opciones:
+      - texto: "No: avisar con eventos no implica guardar el estado como eventos."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo con Kafka."
+    explica: "Lo hiciste en Monolito modular sin Event Sourcing."
+  - pregunta: "¿Quién distinguió estos patrones en 2017?"
+    opciones:
+      - texto: "Martin Fowler, en What do you mean by Event-Driven?"
+        bien: true
+      - texto: "Nadie."
+      - texto: "Bertrand Meyer."
+    explica: "Notificación, transferencia de estado, Event Sourcing y CQRS."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+«Ya hacemos Event Sourcing: publicamos eventos en el bus y tenemos una tabla de auditoría». Ninguna de las dos cosas lo es.
+
+## La idea
+
+Tres ideas distintas. Toca cada una:
+
+<Pizarra
+  titulo="Tres cosas que se confunden"
+  alto={290}
+  pista="Toca cada idea."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Auditoría', lineas: ['estado en tablas', '+ copia del historial', 'puede no coincidir'], color: 'gris', info: 'El estado es la verdad; el historial es secundario. Si se olvida escribirlo, se pierde.' },
+    { id: 'i', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Eventos de integración', lineas: ['avisos entre módulos', 'el estado sigue', 'en tablas'], color: 'amarillo', info: 'Lo que hiciste en Monolito modular y CQRS: avisar, no guardar.' },
+    { id: 'e', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Event Sourcing', lineas: ['los eventos son', 'la verdad', 'el estado se deriva'], color: 'naranja', info: 'No hay otra fuente: si no está en el flujo, no pasó.' },
+  ]}
+/>
+
+Martin Fowler separa estos patrones en *What do you mean by «Event-Driven»?* (2017): notificar con eventos, transferir estado con eventos, **Event Sourcing** y CQRS son cosas distintas que suelen mezclarse.
+
+## En el código
+
+```ts title="Auditoría: dos escrituras que pueden divergir"
+await tx.update(pagos).set({ estado: 'reembolsado' }).where(eq(pagos.id, id));
+await tx.insert(auditoria).values({ pagoId: id, accion: 'reembolso' });   // si alguien lo olvida, se pierde
+```
+
+```ts title="Event Sourcing: una sola escritura"
+await almacen.agregar(`pago-${id}`, [{ tipo: 'ReembolsoCompletado', datos: { montoCentavos: 1000 } }], version);
+```
+
+<Ojo>
+  - **Un evento interno de Event Sourcing** no tiene por qué publicarse tal cual: se traduce a un evento de integración (sección 4).
+  - **Una tabla de auditoría** está bien si no necesitas más; Event Sourcing tiene costos propios.
+</Ojo>
+
+<Resumen>
+  - **Auditoría:** copia secundaria del historial.
+  - **Eventos de integración:** avisos entre módulos.
+  - **Event Sourcing:** los eventos son **la verdad**.
+  - Fowler los **distingue** (2017).
+</Resumen>

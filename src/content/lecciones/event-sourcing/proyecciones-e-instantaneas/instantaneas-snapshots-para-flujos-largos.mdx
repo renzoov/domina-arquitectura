@@ -1,0 +1,77 @@
+---
+minutos: 5
+resumen: "Un flujo con miles de eventos tarda en cargarse. Una instantánea guarda el estado reconstruido en cierta versión; al cargar, se parte de ella y solo se aplican los eventos posteriores. La mayoría de los flujos son cortos y no la necesitan."
+preguntas:
+  - pregunta: "¿Qué guarda una instantánea?"
+    opciones:
+      - texto: "El estado del agregado en una versión, para no aplicar todos los eventos anteriores."
+        bien: true
+      - texto: "Los eventos."
+      - texto: "Una foto de la pantalla."
+    explica: "Un atajo para cargar."
+  - pregunta: "¿Necesita instantáneas el flujo de un pago?"
+    opciones:
+      - texto: "Casi nunca: tiene pocos eventos."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Solo los lunes."
+    explica: "Úsalas cuando midas un problema."
+  - pregunta: "¿Qué pasa si la instantánea se borra?"
+    opciones:
+      - texto: "Nada grave: se reconstruye desde los eventos."
+        bien: true
+      - texto: "Se pierde la historia."
+      - texto: "El sistema se rompe."
+    explica: "Es derivada, como una proyección."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El flujo de la cuenta de un restaurante (con un evento por cada liquidación diaria) tiene 3 000 eventos. Cargarlo para registrar una liquidación más tarda medio segundo.
+
+## La idea
+
+Una **instantánea** es un atajo: el estado ya calculado en cierta versión.
+
+<Recorrido
+  titulo="Cargar con una instantánea"
+  cajas={[
+    { id: 's', nombre: 'Instantánea', color: 'lima', sub: 'en v3000' },
+    { id: 'e', nombre: 'Eventos', color: 'naranja', sub: 'v3001 a v3004' },
+    { id: 'a', nombre: 'Agregado', color: 'azul', sub: 'al día' },
+  ]}
+  pasos={[
+    { en: 's', marca: 'lee', texto: 'Se lee la última instantánea: estado en la versión 3000.' },
+    { en: 'e', marca: '4', texto: 'Se leen solo los eventos posteriores: 4 en vez de 3004.' },
+    { en: 'a', marca: 'aplica', texto: 'Se aplican sobre el estado de la instantánea.' },
+    { en: 's', texto: 'Cada 500 eventos se guarda una instantánea nueva, en segundo plano.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Cargar desde una instantánea"
+async function cargarCuenta(id: string) {
+  const foto = await db.query.instantaneas.findFirst({ where: eq(instantaneas.flujo, `cuenta-${id}`), orderBy: desc(instantaneas.version) });
+  const desde = foto?.version ?? 0;
+  const eventos = await almacen.leer(`cuenta-${id}`, desde);
+  const cuenta = foto ? Cuenta.desdeEstado(foto.estado) : Cuenta.nueva(id);
+  for (const e of eventos) cuenta.aplicar(e);
+  return { cuenta, version: desde + eventos.length };
+}
+```
+
+<Ojo>
+  - **Si cambia la forma del estado,** las instantáneas viejas ya no sirven: bórralas y se regeneran.
+  - **Mide antes:** un flujo de 200 eventos se carga en milisegundos.
+</Ojo>
+
+<Resumen>
+  - Una **instantánea** es el estado en una versión.
+  - Se cargan solo los **eventos posteriores**.
+  - Es **derivada**: se puede borrar.
+  - Úsala solo para **flujos largos**.
+</Resumen>

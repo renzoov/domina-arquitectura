@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "Un cliente reclama: le cobraron US$ 25 y solo le devolvieron US$ 10. La tabla pagos dice «reembolsado, 10.00». No dice cuándo se autorizó, quién pidió el reembolso ni por qué. El estado actual guarda cómo quedó, no lo que pasó."
+preguntas:
+  - pregunta: "¿Qué guarda una tabla de estado actual?"
+    opciones:
+      - texto: "Cómo quedó cada cosa, no cómo llegó ahí."
+        bien: true
+      - texto: "Toda la historia."
+      - texto: "Los eventos."
+    explica: "Cada update borra el valor anterior."
+  - pregunta: "¿Qué pregunta no puede responder?"
+    opciones:
+      - texto: "¿Qué pasó con este pago y en qué orden?"
+        bien: true
+      - texto: "¿Cuánto se reembolsó?"
+      - texto: "¿Cuál es su id?"
+    explica: "La historia se perdió en los updates."
+  - pregunta: "¿Basta con agregar columnas como reembolsado_en?"
+    opciones:
+      - texto: "Solo para lo que previste; lo que no previste se sigue perdiendo."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "No sirve de nada."
+    explica: "Cada pregunta nueva exige una columna nueva, sin datos del pasado."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
+
+## El problema
+
+Un cliente escribe a soporte: «Me cobraron US$ 25 y solo me devolvieron US$ 10. ¿Qué pasó?». Soporte abre el pago:
+
+```sql title="La tabla de pagos"
+select * from pagos.pagos where id = 'p-7';
+-- id   | estado      | cobrado | reembolsado | actualizado_en
+-- p-7  | reembolsado | 25.00   | 10.00       | 2026-12-03 21:14
+```
+
+¿Cuándo se cobró? ¿Hubo un intento fallido antes? ¿Quién pidió el reembolso y por qué? ¿Fue un reembolso o dos de US$ 5? La tabla no lo sabe: cada `update` borró lo anterior.
+
+## La idea
+
+Compara lo que guarda cada enfoque. Empieza en **Estado actual** y cambia a **Flujo de eventos**:
+
+<FlujoDeEventos vista="estado" />
+
+El estado actual responde **cómo quedó**. La historia responde **qué pasó**. Para dinero, reclamos y auditorías, la segunda pregunta importa tanto como la primera.
+
+## En el código
+
+```ts title="Cada update borra la historia"
+await db.update(pagos).set({ estado: 'capturado', cobrado: 2500 }).where(eq(pagos.id, id));
+// …
+await db.update(pagos).set({ estado: 'reembolsado', reembolsado: 1000 }).where(eq(pagos.id, id));
+// ¿el estado «capturado» existió? ¿cuándo? ya no se sabe
+```
+
+<Ojo>
+  - **Los logs de la aplicación no son la respuesta:** son texto, incompletos y se borran.
+  - **Una tabla de auditoría** ayuda, pero es una copia secundaria que puede no coincidir (lección 5).
+</Ojo>
+
+<Resumen>
+  - El estado actual guarda **cómo quedó**.
+  - Cada **update** borra lo anterior.
+  - Para dinero y reclamos, importa **qué pasó**.
+  - Agregar columnas solo cubre **lo previsto**.
+</Resumen>

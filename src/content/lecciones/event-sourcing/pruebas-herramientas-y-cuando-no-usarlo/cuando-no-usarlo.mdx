@@ -1,0 +1,83 @@
+---
+minutos: 4
+resumen: "No uses Event Sourcing en CRUD, en datos sin valor histórico, en equipos sin experiencia con eventos ni como norma general. Úsalo donde la historia sea un requisito del negocio: dinero, auditoría, reclamos. El siguiente tema trata los eventos como forma de comunicación."
+preguntas:
+  - pregunta: "¿Cuándo no conviene Event Sourcing?"
+    opciones:
+      - texto: "En CRUD y datos sin valor histórico."
+        bien: true
+      - texto: "En pagos."
+      - texto: "Nunca hay que evitarlo."
+    explica: "Costo sin beneficio."
+  - pregunta: "¿Cuándo conviene?"
+    opciones:
+      - texto: "Cuando la historia es un requisito del negocio: dinero, auditoría, reclamos."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Nunca."
+    explica: "Donde la historia vale."
+  - pregunta: "¿Qué tema sigue?"
+    opciones:
+      - texto: "Eventos: comunicación asíncrona entre partes del sistema."
+        bien: true
+      - texto: "Frontend."
+      - texto: "Nada."
+    explica: "Tema 10."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Event Sourcing es fascinante y es fácil querer usarlo en todo. Su costo, también, se multiplica.
+
+## La idea
+
+Una regla corta: **¿la historia es un requisito del negocio?**
+
+<Pizarra
+  titulo="¿Event Sourcing?"
+  alto={290}
+  pista="Toca cada caso."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 240, h: 110, nombre: 'Pagos', sub: 'sí', color: 'ok', info: 'Dinero, reclamos, conciliación: la historia es requisito.' },
+    { id: 'b', x: 280, y: 30, w: 240, h: 110, nombre: 'Cuenta del restaurante', sub: 'probablemente', color: 'ok', info: 'Liquidaciones y ajustes: como un libro contable.' },
+    { id: 'c', x: 540, y: 30, w: 240, h: 110, nombre: 'Seguimiento', sub: 'no hace falta', color: 'gris', info: 'Una proyección basta; la historia está en los eventos de integración.' },
+    { id: 'd', x: 20, y: 170, w: 240, h: 110, nombre: 'Platos', sub: 'no', color: 'gris', info: 'CRUD sin valor histórico.' },
+    { id: 'e', x: 280, y: 170, w: 240, h: 110, nombre: 'Horarios', sub: 'no', color: 'gris', info: 'Un formulario.' },
+    { id: 'f', x: 540, y: 170, w: 240, h: 110, nombre: 'Notificaciones', sub: 'no', color: 'gris', info: 'Un registro de envíos simple alcanza.' },
+  ]}
+/>
+
+### Cuándo no
+
+- **CRUD** y datos sin valor histórico.
+- **Equipos** que no manejan aún eventos ni consistencia eventual.
+- **Como norma** para todo el sistema.
+- Cuando una **tabla de auditoría** alcanza.
+
+### El siguiente tema
+
+Hasta ahora los eventos fueron internos o viajaron por un bus en memoria. El tema 10, **Eventos**, los lleva entre procesos: brokers, entregas, orden, reintentos y sagas.
+
+## En el código
+
+```md title="Tres preguntas antes de usar Event Sourcing"
+- [ ] ¿El negocio pide saber qué pasó, no solo cómo quedó?
+- [ ] ¿Hay reclamos, auditorías o conciliaciones que lo exijan?
+- [ ] ¿El equipo puede mantener proyecciones y versionado de eventos?
+Tres «sí»: adelante, en esa parte. Si no: estado en tablas (y quizá auditoría).
+```
+
+<Ojo>
+  - **Una tabla de auditoría** resuelve muchos casos con mucho menos costo.
+  - **Empieza por un módulo** y aprende antes de extender.
+</Ojo>
+
+<Resumen>
+  - Úsalo donde la **historia es requisito**.
+  - No en **CRUD** ni como **norma**.
+  - A veces alcanza con **auditoría**.
+  - Sigue **Eventos**.
+</Resumen>

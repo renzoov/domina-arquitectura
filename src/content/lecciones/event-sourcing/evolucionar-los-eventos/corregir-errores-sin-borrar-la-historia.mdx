@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Si se guardó un evento equivocado (un cobro duplicado por un error de la pasarela), no se borra: se agrega un evento compensatorio que lo corrige, como hace un contador. La historia muestra el error y su corrección."
+preguntas:
+  - pregunta: "¿Cómo se corrige un evento equivocado?"
+    opciones:
+      - texto: "Agregando un evento compensatorio que lo corrige."
+        bien: true
+      - texto: "Con un update."
+      - texto: "Borrándolo."
+    explica: "Como un asiento contable de corrección."
+  - pregunta: "¿Qué ventaja tiene no borrar?"
+    opciones:
+      - texto: "La historia muestra el error, cuándo se detectó y cómo se corrigió."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Ocupa menos."
+    explica: "Auditoría honesta."
+  - pregunta: "¿Cuándo sí se podría reescribir un flujo?"
+    opciones:
+      - texto: "En casos extremos, con una migración de copiar y reemplazar planificada y documentada."
+        bien: true
+      - texto: "Siempre que se quiera."
+      - texto: "Nunca jamás."
+    explica: "Una herramienta excepcional."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Un error en el manejo del webhook guardó `PagoCapturado` dos veces para el mismo pago. La caja del día muestra el doble. La tentación: borrar el evento sobrante.
+
+## La idea
+
+Como en contabilidad: **un evento que corrige**, nunca un borrado:
+
+<Recorrido
+  titulo="Corregir un cobro duplicado"
+  cajas={[
+    { id: 'c1', nombre: 'Capturado', color: 'ok', sub: 'v3' },
+    { id: 'c2', nombre: 'Capturado', color: 'mal', sub: 'v4 duplicado' },
+    { id: 'co', nombre: 'Corrección', color: 'amarillo', sub: 'v5' },
+  ]}
+  pasos={[
+    { en: 'c1', marca: 'ok', texto: 'v3: el cobro real de US$ 25.00.' },
+    { en: 'c2', marca: 'error', texto: 'v4: el mismo cobro, registrado otra vez por un webhook repetido.' },
+    { en: 'co', marca: 'corrige', texto: 'v5: <code>CapturaDuplicadaAnulada</code>, con referencia a v4 y el motivo.' },
+    { en: 'co', texto: 'Las proyecciones restan la captura anulada. La historia cuenta todo lo que pasó.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="El evento compensatorio"
+anularCapturaDuplicada(versionDuplicada: number, quien: string, ahora: Date): EventoDePago[] {
+  if (!this.capturasDuplicadas.includes(versionDuplicada)) throw new NoEsUnaCapturaDuplicada(this.id, versionDuplicada);
+  return [{ tipo: 'CapturaDuplicadaAnulada', datos: { pagoId: this.id, versionAnulada: versionDuplicada, anuladaPor: quien }, ocurrioEn: ahora }];
+}
+```
+
+```ts title="Y la causa: un webhook idempotente"
+autorizar(ref: string, ahora: Date) { if (this.estado === 'autorizado') return []; /* … */ }
+capturar(ahora: Date) { if (this.estado === 'capturado') return []; /* … */ }
+```
+
+<Ojo>
+  - **Corrige también la causa:** el evento compensatorio arregla los datos, no el error del código.
+  - **Copiar y reemplazar** (reescribir un flujo entero) existe, pero es una operación excepcional y planificada.
+</Ojo>
+
+<Resumen>
+  - Los errores se corrigen con **eventos compensatorios**.
+  - La historia muestra **error y corrección**.
+  - Arregla también la **causa**.
+  - Reescribir flujos es **excepcional**.
+</Resumen>

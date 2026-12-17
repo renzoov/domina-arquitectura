@@ -1,0 +1,86 @@
+---
+minutos: 6
+resumen: "Construyes el agregado Pago del módulo Pagos con Event Sourcing: decisiones para iniciar, autorizar, rechazar, capturar, solicitar y completar reembolsos; una función que aplica cada evento; y un método que crea el pago desde su historia."
+preguntas:
+  - pregunta: "¿Por qué Pagos es un buen candidato para Event Sourcing?"
+    opciones:
+      - texto: "Porque el dinero exige historia completa y reclamos que responder."
+        bien: true
+      - texto: "Porque es el más grande."
+      - texto: "Por moda."
+    explica: "Donde la historia importa."
+  - pregunta: "¿Qué devuelve iniciar() para un pago nuevo?"
+    opciones:
+      - texto: "El evento PagoIniciado."
+        bien: true
+      - texto: "Un objeto Pago guardado."
+      - texto: "Nada."
+    explica: "Las decisiones devuelven eventos."
+  - pregunta: "¿Qué hace capturar() si el pago no está autorizado?"
+    opciones:
+      - texto: "Lanza un error del dominio."
+        bien: true
+      - texto: "Captura igual."
+      - texto: "Devuelve una lista vacía."
+    explica: "Las reglas viven en la decisión."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Pagos es donde más duele perder la historia: reclamos, auditorías, conciliación con la pasarela. Es el lugar justo para Event Sourcing, y solo ahí.
+
+## La idea
+
+El agregado completo, con su ciclo:
+
+<Recorrido
+  titulo="El ciclo de un pago"
+  cajas={[
+    { id: 'i', nombre: 'Iniciado', color: 'amarillo', sub: 'iniciar' },
+    { id: 'a', nombre: 'Autorizado', color: 'azul', sub: 'autorizar' },
+    { id: 'c', nombre: 'Capturado', color: 'ok', sub: 'capturar' },
+    { id: 'r', nombre: 'Reembolsos', color: 'rosa', sub: 'solicitar · completar' },
+  ]}
+  pasos={[
+    { en: 'i', marca: 'nuevo', texto: '<code>Pago.iniciar()</code> devuelve <code>PagoIniciado</code>.' },
+    { en: 'a', marca: 'webhook', texto: 'La pasarela confirma: <code>autorizar()</code> o <code>rechazar()</code>.' },
+    { en: 'c', marca: 'cobro', texto: '<code>capturar()</code> solo desde autorizado.' },
+    { en: 'r', marca: 'parcial', texto: 'Uno o varios reembolsos, nunca más de lo cobrado.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/pagos/interno/dominio/pago.ts (decisiones)"
+export class Pago {
+  static iniciar(d: { pagoId: string; pedidoId: string; montoCentavos: number; metodo: Metodo }, ahora: Date): EventoDePago[] {
+    if (d.montoCentavos <= 0) throw new MontoInvalido(d.montoCentavos);
+    return [{ tipo: 'PagoIniciado', datos: d, ocurrioEn: ahora }];
+  }
+  autorizar(ref: string, ahora: Date): EventoDePago[] {
+    if (this.estado === 'autorizado') return [];                       // webhook repetido: idempotente
+    this.exigir('iniciado');
+    return [{ tipo: 'PagoAutorizado', datos: { pagoId: this.id, referenciaPasarela: ref }, ocurrioEn: ahora }];
+  }
+  capturar(ahora: Date): EventoDePago[] {
+    this.exigir('autorizado');
+    return [{ tipo: 'PagoCapturado', datos: { pagoId: this.id, montoCentavos: this.montoCentavos }, ocurrioEn: ahora }];
+  }
+  private exigir(e: EstadoDelPago) { if (this.estado !== e) throw new TransicionInvalida(this.id, this.estado, e); }
+}
+```
+
+<Ojo>
+  - **Devolver una lista vacía** es la forma elegante de la idempotencia: no pasó nada nuevo.
+  - **El resto del sistema no cambia:** Pagos sigue exponiendo `cobrar()` y publicando `PagoConfirmado`.
+</Ojo>
+
+<Resumen>
+  - Pagos con **Event Sourcing**, el resto igual.
+  - **Decisiones** que devuelven eventos.
+  - **Idempotencia** con listas vacías.
+  - La **API pública** no cambia.
+</Resumen>

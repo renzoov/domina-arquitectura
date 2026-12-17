@@ -1,0 +1,69 @@
+---
+minutos: 4
+resumen: "Los eventos guardados no se modifican: el código de dentro de cinco años tendrá que entender los eventos de hoy. Eso cambia cómo se diseñan y cómo se cambian: cada evento es un contrato con tu yo del futuro."
+preguntas:
+  - pregunta: "¿Por qué los eventos son «para siempre»?"
+    opciones:
+      - texto: "Porque no se modifican y el código futuro debe poder leerlos."
+        bien: true
+      - texto: "Porque ocupan mucho."
+      - texto: "No lo son."
+    explica: "Son la historia."
+  - pregunta: "¿Qué pasa si renombras un campo en el tipo del evento?"
+    opciones:
+      - texto: "Los eventos viejos guardados con el nombre anterior dejan de leerse bien."
+        bien: true
+      - texto: "Nada."
+      - texto: "Se renombran solos."
+    explica: "Por eso hace falta versionar."
+  - pregunta: "¿Con quién es el contrato de un evento?"
+    opciones:
+      - texto: "Con el código futuro que lo leerá."
+        bien: true
+      - texto: "Con nadie."
+      - texto: "Con el navegador."
+    explica: "Tu yo del futuro."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un desarrollador renombra `monto` a `montoCentavos` en `PagoCapturado` y despliega. Al día siguiente, cargar cualquier pago anterior falla: los eventos guardados siguen diciendo `monto`.
+
+## La idea
+
+Con una tabla de estado, migras los datos y listo. Con eventos, **la historia no se migra**: el código debe entender todas las formas que existieron.
+
+<Pizarra
+  titulo="Un evento en el tiempo"
+  alto={280}
+  pista="Toca cada momento."
+  cajas={[
+    { id: 'a', x: 20, y: 60, w: 240, h: 160, forma: 'nota', nombre: '2026', lineas: ['PagoCapturado', '{ monto: 2500 }'], color: 'amarillo', info: 'Así se guardó entonces.' },
+    { id: 'b', x: 280, y: 60, w: 240, h: 160, forma: 'nota', nombre: '2028', lineas: ['PagoCapturado', '{ montoCentavos, moneda }'], color: 'lima', info: 'La forma nueva. Los eventos de 2026 siguen ahí.' },
+    { id: 'c', x: 540, y: 60, w: 240, h: 160, forma: 'nota', nombre: '2031', lineas: ['el código lee', 'las dos formas'], color: 'azul', info: 'Cualquier versión del código debe entender toda la historia.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="La lección, en un comentario"
+// Los eventos guardados son inmutables.
+// Cambiar este tipo NO cambia los eventos que ya existen.
+// Para cambiar la forma: nueva versión del evento + upcaster (siguientes lecciones).
+export type PagoCapturado = { tipo: 'PagoCapturado'; datos: { pagoId: string; montoCentavos: number } };
+```
+
+<Ojo>
+  - **Diseña pensando en años:** nombres claros y datos suficientes desde el principio.
+  - **Agregar campos opcionales** es casi siempre seguro; renombrar o quitar, nunca.
+</Ojo>
+
+<Resumen>
+  - Los eventos **no se migran**.
+  - El código debe leer **todas las formas** que existieron.
+  - Cada evento es un **contrato con el futuro**.
+  - Agregar es seguro; **renombrar no**.
+</Resumen>

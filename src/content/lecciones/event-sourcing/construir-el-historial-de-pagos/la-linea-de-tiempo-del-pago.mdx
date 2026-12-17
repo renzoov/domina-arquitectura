@@ -1,0 +1,76 @@
+---
+minutos: 5
+resumen: "Soporte ve una línea de tiempo del pago construida directamente desde su flujo: cada evento es un paso con fecha, descripción en lenguaje humano y quién lo hizo. Responder al reclamo del cliente toma segundos."
+preguntas:
+  - pregunta: "¿De dónde sale la línea de tiempo?"
+    opciones:
+      - texto: "Del flujo de eventos del pago, traducido a texto humano."
+        bien: true
+      - texto: "De los logs."
+      - texto: "De una tabla de auditoría aparte."
+    explica: "La historia es el dato principal."
+  - pregunta: "¿Dónde se traduce cada evento a texto?"
+    opciones:
+      - texto: "En una función de presentación, fuera del dominio."
+        bien: true
+      - texto: "En el evento."
+      - texto: "En la base."
+    explica: "El evento guarda datos, no frases."
+  - pregunta: "¿Necesita esta pantalla una proyección?"
+    opciones:
+      - texto: "No necesariamente: un solo flujo se lee rápido; basta con leerlo."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Necesita tres."
+    explica: "Para un solo pago, leer el flujo alcanza."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
+
+## El problema
+
+Volvamos al reclamo del principio: «me cobraron US$ 25 y solo me devolvieron US$ 10». Con Event Sourcing, la respuesta está en el flujo. Falta mostrarla.
+
+## La idea
+
+Una pantalla de soporte que pinta **el flujo tal cual**. Reproduce el pago p-7:
+
+<FlujoDeEventos hasta={5} soloFlujo={true} titulo="El pago p-7, evento por evento" />
+
+## En el código
+
+```ts title="modulos/pagos/interno/funcionalidades/linea-de-tiempo/handler.ts"
+const describir = (e: EventoGuardado): string => {
+  const d = e.datos as any, monto = (c: number) => `US$ ${(c / 100).toFixed(2)}`;
+  switch (e.tipo) {
+    case 'PagoIniciado': return `El cliente inició un pago de ${monto(d.montoCentavos)} con ${d.metodo}`;
+    case 'PagoAutorizado': return 'La pasarela autorizó el pago';
+    case 'PagoCapturado': return `Se cobró ${monto(d.montoCentavos)}`;
+    case 'ReembolsoSolicitado': return `${d.solicitadoPor} pidió reembolsar ${monto(d.montoCentavos)}: «${d.motivo}»`;
+    case 'ReembolsoCompletado': return `Se devolvió ${monto(d.montoCentavos)}`;
+    default: return e.tipo;
+  }
+};
+
+export const lineaDeTiempo = async (pagoId: string, deps: DepsPagos) =>
+  (await deps.almacen.leer(`pago-${pagoId}`)).map((e) => ({ en: e.ocurrioEn, texto: describir(e), version: e.version }));
+```
+
+```tsx title="panel-soporte/src/modulos/pagos/LineaDeTiempo.tsx"
+<ol className="linea">
+  {pasos.map((p) => <li key={p.version}><time>{formatear(p.en)}</time> {p.texto}</li>)}
+</ol>
+```
+
+<Ojo>
+  - **Esta pantalla solo la ve soporte:** filtra por permisos, porque incluye quién hizo cada cosa.
+  - **Leer un flujo es rápido;** para listados de muchos pagos usa una proyección (sección 4).
+</Ojo>
+
+<Resumen>
+  - La **línea de tiempo** sale del flujo.
+  - Cada evento se **traduce a texto** fuera del dominio.
+  - El reclamo se responde en **segundos**.
+  - Para **listados**, proyecciones.
+</Resumen>

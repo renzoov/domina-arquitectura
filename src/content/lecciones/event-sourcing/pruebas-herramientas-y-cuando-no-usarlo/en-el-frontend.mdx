@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "Redux se parece a Event Sourcing: las acciones describen lo que pasó y un reducer calcula el estado aplicándolas en orden; las herramientas de desarrollo permiten reproducirlas. La documentación de Redux cita otras influencias (Flux, Elm), pero la forma es la misma idea de plegar eventos."
+preguntas:
+  - pregunta: "¿Qué se parece en Redux a Event Sourcing?"
+    opciones:
+      - texto: "Las acciones aplicadas en orden por un reducer para calcular el estado."
+        bien: true
+      - texto: "El CSS."
+      - texto: "Nada."
+    explica: "state = acciones.reduce(reducer, inicial)."
+  - pregunta: "¿Qué cita la documentación de Redux como influencias?"
+    opciones:
+      - texto: "Flux, Elm y otras; no menciona Event Sourcing."
+        bien: true
+      - texto: "Event Sourcing directamente."
+      - texto: "Ninguna."
+    explica: "Parecido no es lo mismo que influencia declarada."
+  - pregunta: "¿Qué diferencia importante hay?"
+    opciones:
+      - texto: "Redux no guarda las acciones como fuente de verdad permanente."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Redux usa PostgreSQL."
+    explica: "El estado vive en memoria."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Si usaste Redux, quizá Event Sourcing te resulte familiar. ¿Es la misma idea?
+
+## La idea
+
+La **forma** es la misma: aplicar en orden. El **propósito** es otro:
+
+<Pizarra
+  titulo="Redux y Event Sourcing"
+  alto={290}
+  pista="Toca cada lado."
+  cajas={[
+    { id: 'r', x: 20, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Redux', lineas: ['acciones', 'reducer(estado, acción)', 'estado en memoria', 'reproducir al depurar'], color: 'azul', info: 'Las acciones viven mientras dura la sesión. Las herramientas de desarrollo permiten ir atrás y adelante.' },
+    { id: 'e', x: 410, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Event Sourcing', lineas: ['eventos', 'aplicar(estado, evento)', 'eventos guardados', 'para siempre'], color: 'naranja', info: 'Los eventos son la fuente de verdad permanente del negocio.' },
+  ]}
+/>
+
+La documentación de Redux nombra como influencias a **Flux** y **Elm**, entre otras; no menciona Event Sourcing. Aun así, la operación central (`reduce`) es la misma.
+
+## En el código
+
+```ts title="Mismo reduce, dos mundos"
+// Redux
+const estado = acciones.reduce(reducerDelCarrito, carritoVacio);
+// Event Sourcing
+const pago = eventos.reduce(aplicar, pagoNuevo);
+```
+
+<Ojo>
+  - **No guardes acciones de Redux** «por si acaso» pensando que tienes Event Sourcing: no son eventos del negocio.
+  - **La intuición sí sirve:** si entiendes un reducer, entiendes cómo se reconstruye un agregado.
+</Ojo>
+
+<Resumen>
+  - Redux y Event Sourcing comparten la **forma**: `reduce`.
+  - Redux: estado **en memoria**; Event Sourcing: eventos **para siempre**.
+  - Redux cita **Flux y Elm** como influencias.
+  - La **intuición** se transfiere.
+</Resumen>

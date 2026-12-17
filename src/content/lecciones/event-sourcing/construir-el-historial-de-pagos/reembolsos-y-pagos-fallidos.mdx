@@ -1,0 +1,85 @@
+---
+minutos: 6
+resumen: "Los casos difíciles quedan registrados como hechos: pagos rechazados con su motivo, reembolsos parciales, varios reembolsos sobre un mismo pago y reembolsos que la pasarela rechaza. Nada se borra; cada intento es parte de la historia."
+preguntas:
+  - pregunta: "¿Qué pasa con un pago rechazado por la pasarela?"
+    opciones:
+      - texto: "Se registra PagoRechazado con el motivo; el flujo queda como historia."
+        bien: true
+      - texto: "Se borra."
+      - texto: "Se ignora."
+    explica: "Los fallos también son hechos."
+  - pregunta: "¿Se pueden hacer dos reembolsos parciales?"
+    opciones:
+      - texto: "Sí, mientras la suma no supere lo cobrado."
+        bien: true
+      - texto: "No."
+      - texto: "Solo uno."
+    explica: "La regla suma lo ya reembolsado."
+  - pregunta: "¿Qué evento registra un reembolso que la pasarela rechaza?"
+    opciones:
+      - texto: "ReembolsoFallido, y el pago vuelve a admitir un reembolso."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "PagoBorrado."
+    explica: "La historia muestra el intento."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Con la tabla de estado, un reembolso fallido sobrescribía `estado` y se perdía. Soporte no sabía si había que reintentar o si el cliente ya tenía su dinero.
+
+## La idea
+
+Cada caso es un **hecho más** en el flujo. Sigue el pago p-12:
+
+<Recorrido
+  titulo="Un pago con dos reembolsos y un fallo"
+  cajas={[
+    { id: 'c', nombre: 'Capturado', color: 'ok', sub: 'US$ 30' },
+    { id: 'r1', nombre: 'Reembolso 1', color: 'rosa', sub: 'US$ 10' },
+    { id: 'f', nombre: 'Fallido', color: 'mal', sub: 'pasarela' },
+    { id: 'r2', nombre: 'Reembolso 2', color: 'rosa', sub: 'US$ 5' },
+  ]}
+  pasos={[
+    { en: 'c', marca: 'v3', texto: 'El pago se capturó por US$ 30.' },
+    { en: 'r1', marca: 'v5', texto: 'Se solicita y completa un reembolso de US$ 10.' },
+    { en: 'f', marca: 'v7', texto: 'Un segundo reembolso de US$ 5 falla: la tarjeta venció. <code>ReembolsoFallido</code>.' },
+    { en: 'r2', marca: 'v9', texto: 'Se reintenta con otro medio y se completa. Toda la historia queda visible.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Las reglas con varios reembolsos"
+solicitarReembolso(montoCentavos: number, motivo: string, quien: string, ahora: Date): EventoDePago[] {
+  if (!['capturado', 'reembolsado_en_parte'].includes(this.estado)) throw new NoSePuedeReembolsar(this.id, this.estado);
+  if (this.reembolsoEnCurso) throw new ReembolsoEnCurso(this.id);
+  if (this.reembolsadoCentavos + montoCentavos > this.cobradoCentavos) throw new ReembolsoExcedeLoCobrado(this.id);
+  return [{ tipo: 'ReembolsoSolicitado', datos: { pagoId: this.id, montoCentavos, motivo, solicitadoPor: quien }, ocurrioEn: ahora }];
+}
+
+private aplicar(e: EventoDePago) {
+  switch (e.tipo) {
+    case 'ReembolsoSolicitado': this.reembolsoEnCurso = e.datos.montoCentavos; break;
+    case 'ReembolsoCompletado': this.reembolsadoCentavos += e.datos.montoCentavos; this.reembolsoEnCurso = 0; break;
+    case 'ReembolsoFallido': this.reembolsoEnCurso = 0; break;     // se puede volver a intentar
+    /* … */
+  }
+}
+```
+
+<Ojo>
+  - **Un reembolso a la vez** simplifica la conciliación con la pasarela.
+  - **Los fallos con motivo** son oro para soporte: «tarjeta vencida» indica qué hacer.
+</Ojo>
+
+<Resumen>
+  - Los fallos son **hechos**: se registran.
+  - Varios **reembolsos parciales**, sin superar lo cobrado.
+  - Un reembolso **fallido** permite reintentar.
+  - Nada se **borra**.
+</Resumen>

@@ -43,7 +43,7 @@ const EXTRA: Record<string, { corto: string; barrio: number; disponible?: boolea
   ddd: { corto: 'DDD', barrio: 1, disponible: true },
   'monolito-modular': { corto: 'Monolito modular', barrio: 1, disponible: true },
   cqrs: { corto: 'CQRS', barrio: 2, disponible: true },
-  'event-sourcing': { corto: 'Event Sourcing', barrio: 2 },
+  'event-sourcing': { corto: 'Event Sourcing', barrio: 2, disponible: true },
   eventos: { corto: 'Eventos', barrio: 2 },
   escalabilidad: { corto: 'Escalabilidad', barrio: 3 },
   microservicios: { corto: 'Microservicios', barrio: 3 },

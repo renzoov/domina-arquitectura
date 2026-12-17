@@ -1,0 +1,81 @@
+---
+minutos: 5
+resumen: "Reconstruir es aplicar cada evento al estado, en orden. Las funciones que aplican son puras y no validan nada: el evento ya pasó. Las reglas viven en las decisiones, no en la reconstrucción."
+preguntas:
+  - pregunta: "¿Debe una función que aplica un evento validar reglas?"
+    opciones:
+      - texto: "No: el evento ya pasó; solo actualiza el estado."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo a veces."
+    explica: "Si validara, un cambio de reglas impediría cargar agregados viejos."
+  - pregunta: "¿Por qué deben ser puras?"
+    opciones:
+      - texto: "Para que reconstruir dé siempre el mismo resultado."
+        bien: true
+      - texto: "Por estilo."
+      - texto: "No deben serlo."
+    explica: "Sin efectos ni dependencias externas."
+  - pregunta: "¿Qué pasa si aplicar llama a la pasarela?"
+    opciones:
+      - texto: "Cada carga del agregado volvería a llamarla: un desastre."
+        bien: true
+      - texto: "Nada."
+      - texto: "Es correcto."
+    explica: "Nunca efectos al aplicar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
+
+## El problema
+
+Al reconstruir un pago viejo, la función que aplica `PagoCapturado` comprueba «el monto no supera el límite actual». El límite cambió el mes pasado y ahora hay pagos que no se pueden cargar.
+
+## La idea
+
+**Aplicar** no decide nada: solo actualiza el estado. Avanza paso a paso y mira cómo cambia:
+
+<FlujoDeEventos hasta={2} soloFlujo={true} titulo="Aplicar evento por evento" />
+
+## En el código
+
+```ts title="modulos/pagos/interno/dominio/pago.ts"
+export class Pago {
+  private constructor(
+    readonly id: string,
+    private estado: EstadoDelPago = 'nuevo',
+    private montoCentavos = 0,
+    private cobradoCentavos = 0,
+    private reembolsadoCentavos = 0,
+  ) {}
+
+  static desde(eventos: EventoDePago[]): Pago {
+    const p = new Pago(eventos[0]?.datos.pagoId ?? '');
+    for (const e of eventos) p.aplicar(e);
+    return p;
+  }
+
+  private aplicar(e: EventoDePago) {                 // puro: sin reglas, sin efectos
+    switch (e.tipo) {
+      case 'PagoIniciado': this.estado = 'iniciado'; this.montoCentavos = e.datos.montoCentavos; break;
+      case 'PagoAutorizado': this.estado = 'autorizado'; break;
+      case 'PagoCapturado': this.estado = 'capturado'; this.cobradoCentavos = e.datos.montoCentavos; break;
+      case 'ReembolsoSolicitado': this.estado = 'reembolso_pendiente'; break;
+      case 'ReembolsoCompletado': this.reembolsadoCentavos += e.datos.montoCentavos; this.estado = this.reembolsadoCentavos === this.cobradoCentavos ? 'reembolsado' : 'reembolsado_en_parte'; break;
+    }
+  }
+}
+```
+
+<Ojo>
+  - **Un evento desconocido** al aplicar debería ignorarse o fallar de forma explícita; decídelo y sé consistente.
+  - **El estado reconstruido** solo necesita lo que las decisiones usan, no todo lo que pasó.
+</Ojo>
+
+<Resumen>
+  - Reconstruir = **aplicar en orden**.
+  - Aplicar es **puro**: sin reglas ni efectos.
+  - Las **reglas** van en las decisiones.
+  - El estado guarda **lo que las decisiones necesitan**.
+</Resumen>

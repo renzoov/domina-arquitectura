@@ -1,0 +1,62 @@
+---
+minutos: 4
+resumen: "En el sistema de pedidos, Event Sourcing está solo en Pagos: el resto del sistema guarda estado en tablas y se comunica con eventos de integración como siempre. Elegir una parte concreta permite aprovechar sus ventajas sin pagar su costo en todo."
+preguntas:
+  - pregunta: "¿Dónde se usa Event Sourcing en este sistema?"
+    opciones:
+      - texto: "Solo en el módulo de Pagos."
+        bien: true
+      - texto: "En todo."
+      - texto: "En Menú."
+    explica: "Donde la historia vale."
+  - pregunta: "¿Notan los otros módulos que Pagos usa Event Sourcing?"
+    opciones:
+      - texto: "No: siguen recibiendo los mismos eventos de integración."
+        bien: true
+      - texto: "Sí, deben cambiar."
+      - texto: "Dejan de funcionar."
+    explica: "Es un detalle interno."
+  - pregunta: "¿Qué otro módulo podría beneficiarse más adelante?"
+    opciones:
+      - texto: "Uno donde la historia importe, como una cuenta corriente de restaurantes."
+        bien: true
+      - texto: "El panel de platos."
+      - texto: "Ninguno, jamás."
+    explica: "Dinero e historia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
+
+## El problema
+
+Event Sourcing tiene costos reales: versionado, proyecciones, datos personales. ¿Vale la pena para todo el sistema?
+
+## La idea
+
+**Solo donde importa.** Toca cada módulo:
+
+<MonolitoModular soloModular={true} titulo="Event Sourcing solo en Pagos" />
+
+En el sistema de pedidos, solo **Pagos** guarda eventos como fuente de verdad. Los demás módulos siguen con tablas, y nadie lo nota: la API y los eventos publicados de Pagos no cambiaron.
+
+## En el código
+
+```md title="docs/adr/0015-event-sourcing-solo-en-pagos.md (resumen)"
+Decisión: el módulo Pagos usa Event Sourcing (tabla pagos.eventos).
+Motivo: reclamos y conciliación exigen historia completa del dinero.
+Consecuencias: proyecciones para listados; upcasters para versionar; datos personales solo por id.
+El resto de módulos sigue con estado en tablas.
+```
+
+<Ojo>
+  - **Gracias al monolito modular,** la decisión es interna a un módulo.
+  - **Candidatos futuros:** cuentas de restaurantes, liquidaciones, todo lo que sea dinero con historia.
+</Ojo>
+
+<Resumen>
+  - Event Sourcing **solo en Pagos**.
+  - El resto, **tablas** como siempre.
+  - Para los demás módulos es **invisible**.
+  - La decisión se **documenta**.
+</Resumen>

@@ -1,0 +1,95 @@
+---
+minutos: 5
+resumen: "Implementas el almacén sobre la tabla: agregar inserta los eventos con versiones consecutivas y traduce el error de unicidad a un conflicto; leer trae el flujo ordenado; leerTodo pagina por posición. Con eso, el repositorio de pagos carga y guarda."
+preguntas:
+  - pregunta: "¿Cómo se calcula la versión de cada evento nuevo?"
+    opciones:
+      - texto: "versión esperada + 1, + 2… en orden."
+        bien: true
+      - texto: "Al azar."
+      - texto: "La asigna la base sola."
+    explica: "Consecutivas desde la esperada."
+  - pregunta: "¿Qué hace el repositorio de pagos?"
+    opciones:
+      - texto: "Carga el flujo, reconstruye el Pago y agrega los eventos que devuelve la decisión."
+        bien: true
+      - texto: "Hace update de una fila."
+      - texto: "Nada."
+    explica: "Un envoltorio pequeño."
+  - pregunta: "¿Qué devuelve leerTodo?"
+    opciones:
+      - texto: "Un lote de eventos posteriores a una posición, en orden."
+        bien: true
+      - texto: "Todo de una vez."
+      - texto: "Un solo evento."
+    explica: "Paginado para las proyecciones."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Tienes la tabla y la interfaz. Falta la implementación y el repositorio que la usa.
+
+## La idea
+
+Tres funciones sobre la tabla y un repositorio que las combina:
+
+<Recorrido
+  titulo="Guardar los eventos de una decisión"
+  cajas={[
+    { id: 'r', nombre: 'Repositorio', color: 'lima', sub: 'pagos' },
+    { id: 'a', nombre: 'Almacén', color: 'gris', sub: 'agregar' },
+    { id: 't', nombre: 'Tabla', color: 'naranja', sub: 'pagos.eventos' },
+  ]}
+  pasos={[
+    { en: 'r', marca: 'v3', texto: 'El repositorio recibe 1 evento nuevo para <code>pago-p7</code>, cargado en v3.' },
+    { en: 'a', marca: 'v4', texto: 'El almacén le asigna la versión 4 e inserta.' },
+    { en: 't', marca: 'único', texto: 'La restricción (flujo, versión) acepta, o rechaza si alguien llegó antes.' },
+    { en: 'r', texto: 'Devuelve la nueva versión. Las proyecciones lo leerán por posición.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/pagos/interno/infraestructura/almacen-postgres.ts"
+export class AlmacenPostgres implements AlmacenDeEventos {
+  constructor(private db: Db) {}
+  async agregar(flujo: string, eventos: EventoNuevo[], versionEsperada: number) {
+    if (eventos.length === 0) return versionEsperada;
+    try {
+      await this.db.insert(tablaEventos).values(eventos.map((e, i) => ({ flujo, version: versionEsperada + i + 1, tipo: e.tipo, datos: e.datos, metadatos: e.metadatos ?? {} })));
+    } catch (err) { if (esViolacionDeUnicidad(err)) throw new ConflictoDeVersion(flujo, versionEsperada); throw err; }
+    return versionEsperada + eventos.length;
+  }
+  leer(flujo: string, desde = 0) {
+    return this.db.select().from(tablaEventos).where(and(eq(tablaEventos.flujo, flujo), gt(tablaEventos.version, desde))).orderBy(tablaEventos.version);
+  }
+  leerTodo(desde: bigint, limite: number) {
+    return this.db.select().from(tablaEventos).where(gt(tablaEventos.posicion, desde)).orderBy(tablaEventos.posicion).limit(limite);
+  }
+}
+```
+
+```ts title="El repositorio de pagos"
+export const repositorioDePagos = (almacen: AlmacenDeEventos) => ({
+  async ejecutar(pagoId: string, decidir: (p: Pago) => EventoDePago[]) {
+    const eventos = await almacen.leer(`pago-${pagoId}`);
+    const nuevos = decidir(Pago.desde(eventos as EventoDePago[]));
+    return almacen.agregar(`pago-${pagoId}`, nuevos, eventos.length);
+  },
+});
+```
+
+<Ojo>
+  - **`ejecutar`** encapsula cargar, decidir y guardar: los manejadores quedan de tres líneas.
+  - **Envuélvelo con reintento** ante `ConflictoDeVersion`, como en el tema DDD.
+</Ojo>
+
+<Resumen>
+  - **agregar**, **leer** y **leerTodo** sobre una tabla.
+  - Versiones **consecutivas** desde la esperada.
+  - Un repositorio con **cargar, decidir, guardar**.
+  - **Reintento** ante conflicto.
+</Resumen>

@@ -1,0 +1,76 @@
+---
+minutos: 6
+resumen: "Las leyes de protección de datos dan derecho a pedir que se borren los datos personales. Con eventos inmutables, la técnica habitual es no guardar datos personales en los eventos (solo ids) o cifrarlos con una clave por persona y borrar la clave cuando se pide el olvido."
+preguntas:
+  - pregunta: "¿Qué conflicto hay entre Event Sourcing y el derecho al olvido?"
+    opciones:
+      - texto: "Los eventos no se borran, pero la persona puede pedir que se borren sus datos."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Event Sourcing está prohibido."
+    explica: "Hay que diseñarlo desde el principio."
+  - pregunta: "¿Qué es el borrado criptográfico?"
+    opciones:
+      - texto: "Cifrar los datos personales con una clave por persona y borrar la clave cuando se pide el olvido."
+        bien: true
+      - texto: "Borrar la base entera."
+      - texto: "Esconder la tabla."
+    explica: "Sin clave, los datos son ilegibles."
+  - pregunta: "¿Cuál es la técnica más simple?"
+    opciones:
+      - texto: "No guardar datos personales en los eventos: solo ids que apuntan a una tabla que sí se puede borrar."
+        bien: true
+      - texto: "Ignorar la ley."
+      - texto: "Guardar todo en texto."
+    explica: "Menos datos, menos problemas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un cliente pide que se borren sus datos personales. Su nombre, su correo y su tarjeta enmascarada están dentro de eventos guardados que, por diseño, nunca se modifican.
+
+## La idea
+
+Dos técnicas, que se pueden combinar:
+
+<Pizarra
+  titulo="Datos personales en un sistema de eventos"
+  alto={290}
+  vistas={[
+    { id: 'ids', nombre: 'Solo ids', texto: 'El evento guarda <code>clienteId</code>; los datos personales viven en una tabla que sí se borra.' },
+    { id: 'cif', nombre: 'Cifrar y borrar la clave', texto: 'Los datos personales del evento se cifran con una clave por cliente; borrar la clave los vuelve ilegibles.' },
+  ]}
+  cajas={[
+    { id: 'e1', x: 40, y: 60, w: 320, h: 160, forma: 'nota', nombre: 'ReembolsoSolicitado', lineas: ['clienteId: c-81', 'monto, motivo'], color: 'naranja', vistas: ['ids'] },
+    { id: 't1', x: 440, y: 60, w: 320, h: 160, forma: 'nota', nombre: 'clientes (borrable)', lineas: ['c-81: Ana, ana@…'], color: 'gris', vistas: ['ids'] },
+    { id: 'e2', x: 40, y: 60, w: 320, h: 160, forma: 'nota', nombre: 'ReembolsoSolicitado', lineas: ['clienteId: c-81', 'nombre: «x8f2…» (cifrado)'], color: 'naranja', vistas: ['cif'] },
+    { id: 't2', x: 440, y: 60, w: 320, h: 160, forma: 'nota', nombre: 'claves', lineas: ['c-81: k-…  → se borra'], color: 'mal', vistas: ['cif'] },
+  ]}
+  flechas={[{ de: 'e1', a: 't1', tipo: 'datos', vistas: ['ids'] }, { de: 'e2', a: 't2', tipo: 'datos', vistas: ['cif'] }]}
+/>
+
+## En el código
+
+```ts title="Cifrar datos personales con una clave por cliente"
+const clave = await claves.dePara(clienteId);                         // crea una si no existe
+const datos = { pagoId, montoCentavos, motivo, nombreCifrado: cifrar(clave, nombre) };
+
+// al pedir el olvido:
+await claves.borrar(clienteId);                                      // los eventos quedan, ilegibles
+// al leer: si no hay clave, se muestra «[dato eliminado]»
+```
+
+<Ojo>
+  - **Consulta a quien sepa de la ley aplicable** en tu país: este curso no da asesoría legal.
+  - **Diseña esto antes de guardar el primer evento:** después es mucho más difícil.
+</Ojo>
+
+<Resumen>
+  - El derecho al olvido **choca** con eventos inmutables.
+  - Lo más simple: **solo ids** en los eventos.
+  - Si hace falta: **cifrar y borrar la clave**.
+  - Diseñarlo **desde el principio**.
+</Resumen>

@@ -1,0 +1,79 @@
+---
+minutos: 6
+resumen: "Un buen evento se nombra en pasado con palabras del negocio, describe una sola cosa que pasó, lleva los datos necesarios para entenderla sin consultar otras fuentes y nunca se nombra como un cambio técnico (PagoActualizado)."
+preguntas:
+  - pregunta: "¿Qué problema tiene PagoActualizado?"
+    opciones:
+      - texto: "No dice qué pasó: es un cambio técnico, no un hecho del negocio."
+        bien: true
+      - texto: "Es muy largo."
+      - texto: "Ninguno."
+    explica: "¿Se capturó? ¿Se reembolsó?"
+  - pregunta: "¿Qué datos debe llevar un evento?"
+    opciones:
+      - texto: "Los necesarios para entender el hecho sin consultar el estado de ese momento."
+        bien: true
+      - texto: "Todo el agregado."
+      - texto: "Solo el id."
+    explica: "El monto del reembolso, el motivo."
+  - pregunta: "¿Qué tamaño ideal tiene un evento?"
+    opciones:
+      - texto: "Uno por hecho del negocio: ni gigantes ni migajas técnicas."
+        bien: true
+      - texto: "Lo más grande posible."
+      - texto: "Un campo por evento."
+    explica: "Granularidad del negocio."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El primer diseño tenía un solo evento: `PagoActualizado { cambios: {...} }`. Un año después, nadie puede reconstruir qué pasó: cada «actualización» es un diff sin significado.
+
+## La idea
+
+Encuentra el evento bien diseñado:
+
+<Pizarra
+  titulo="¿Cuál es un buen evento?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estos eventos está mejor diseñado?', bien: '¡Bien! En pasado, del negocio, con lo necesario para entenderlo.', mal: 'Este evento describe un cambio técnico o no dice lo suficiente.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'PagoActualizado', lineas: ['{ estado, monto }'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'ReembolsoSolicitado', lineas: ['{ pagoId, monto,', 'motivo, porQuien }'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'EstadoCambiado', lineas: ['{ de: 3, a: 4 }'], color: 'gris', correcta: false },
+  ]}
+/>
+
+### Reglas
+
+- **Pasado y negocio:** `PagoCapturado`, no `SetEstado`.
+- **Un hecho por evento:** no mezclar «capturado y reembolsado».
+- **Datos suficientes:** monto, motivo, quién. Sin ellos, la historia está incompleta.
+- **Sin el agregado entero:** el evento no es una foto.
+
+## En el código
+
+```ts title="modulos/pagos/interno/dominio/eventos.ts"
+export type EventoDePago =
+  | { tipo: 'PagoIniciado'; datos: { pagoId: string; pedidoId: string; montoCentavos: number; metodo: 'tarjeta' | 'billetera' } }
+  | { tipo: 'PagoAutorizado'; datos: { pagoId: string; referenciaPasarela: string } }
+  | { tipo: 'PagoRechazado'; datos: { pagoId: string; motivo: string } }
+  | { tipo: 'PagoCapturado'; datos: { pagoId: string; montoCentavos: number } }
+  | { tipo: 'ReembolsoSolicitado'; datos: { pagoId: string; montoCentavos: number; motivo: string; solicitadoPor: string } }
+  | { tipo: 'ReembolsoCompletado'; datos: { pagoId: string; montoCentavos: number; referenciaPasarela: string } };
+```
+
+<Ojo>
+  - **Diseña los eventos con los expertos:** son el lenguaje ubicuo hecho datos.
+  - **Piensa en el futuro lector:** alguien leerá este evento dentro de cinco años sin contexto.
+</Ojo>
+
+<Resumen>
+  - **Pasado y negocio.**
+  - **Un hecho** por evento.
+  - **Datos suficientes** para entenderlo.
+  - Nada de **cambios técnicos** genéricos.
+</Resumen>

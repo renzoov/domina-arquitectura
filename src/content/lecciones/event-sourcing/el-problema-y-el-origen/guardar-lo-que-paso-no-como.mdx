@@ -1,0 +1,76 @@
+---
+minutos: 5
+resumen: "Event Sourcing guarda cada cambio como un evento inmutable, en orden: PagoIniciado, PagoAutorizado, PagoCapturado, ReembolsoSolicitado, ReembolsoCompletado. El estado actual no se guarda: se calcula aplicando los eventos en orden."
+autoria: fowler-event-sourcing
+preguntas:
+  - pregunta: "¿Qué se guarda con Event Sourcing?"
+    opciones:
+      - texto: "La secuencia de eventos de cada agregado."
+        bien: true
+      - texto: "Solo el estado actual."
+      - texto: "Una foto diaria."
+    explica: "Los eventos son lo que se persiste."
+  - pregunta: "¿Cómo se obtiene el estado actual?"
+    opciones:
+      - texto: "Aplicando los eventos en orden, desde el primero."
+        bien: true
+      - texto: "Leyendo una columna."
+      - texto: "Preguntando al usuario."
+    explica: "Se reconstruye."
+  - pregunta: "¿Se puede modificar un evento guardado?"
+    opciones:
+      - texto: "No: los eventos son inmutables; se corrige con eventos nuevos."
+        bien: true
+      - texto: "Sí, con un update."
+      - texto: "Solo los lunes."
+    explica: "Lo que pasó, pasó."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
+
+## El problema
+
+La tabla de pagos pierde la historia en cada `update`. ¿Y si en vez de guardar cómo quedó, guardaras cada cosa que pasó?
+
+## La idea
+
+Este es el dibujo con el que se reconoce **Event Sourcing**: un flujo de eventos y un estado que se reconstruye aplicándolos. Usa **›** para aplicar uno por uno, o **▶** para reproducir todo:
+
+<FlujoDeEventos hasta={0} />
+
+Martin Fowler lo describió en *Event Sourcing* (2005): guardar cada cambio como un evento para poder **reconstruir** el estado de cualquier momento.
+
+### Tres propiedades
+
+- **Solo se agregan** eventos al final: nunca se modifican ni se borran.
+- **El orden importa:** aplicar en otro orden daría otro estado.
+- **El estado es derivado:** se puede recalcular cuando quieras.
+
+## En el código
+
+```ts title="El estado es una función de los eventos"
+const estado = eventos.reduce(aplicar, estadoInicial);
+
+function aplicar(p: EstadoDelPago, e: EventoDePago): EstadoDelPago {
+  switch (e.tipo) {
+    case 'PagoIniciado': return { ...p, estado: 'iniciado', monto: e.montoCentavos };
+    case 'PagoAutorizado': return { ...p, estado: 'autorizado' };
+    case 'PagoCapturado': return { ...p, estado: 'capturado', cobrado: e.montoCentavos };
+    case 'ReembolsoSolicitado': return { ...p, estado: 'reembolso_pendiente' };
+    case 'ReembolsoCompletado': return { ...p, estado: 'reembolsado_en_parte', reembolsado: p.reembolsado + e.montoCentavos };
+  }
+}
+```
+
+<Ojo>
+  - **`reduce`** es literalmente la operación: plegar una lista de eventos en un estado.
+  - **Leer el estado** así cada vez puede ser costoso; por eso existen las proyecciones (sección 4).
+</Ojo>
+
+<Resumen>
+  - Se guarda **lo que pasó**, como eventos.
+  - Solo se **agregan**, nunca se modifican.
+  - El estado se **reconstruye** aplicando en orden.
+  - Fowler lo describió en **2005**.
+</Resumen>

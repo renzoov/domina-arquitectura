@@ -1,0 +1,85 @@
+---
+minutos: 5
+resumen: "Un upcaster convierte un evento viejo en su forma actual al leerlo, antes de que llegue al dominio. Así el agregado y las proyecciones solo conocen la última versión, y los eventos guardados siguen intactos."
+preguntas:
+  - pregunta: "¿Qué hace un upcaster?"
+    opciones:
+      - texto: "Convierte un evento de una versión vieja a la actual al leerlo."
+        bien: true
+      - texto: "Borra eventos viejos."
+      - texto: "Sube archivos."
+    explica: "Transformación en lectura."
+  - pregunta: "¿Modifica los eventos guardados?"
+    opciones:
+      - texto: "No: solo transforma en memoria al leer."
+        bien: true
+      - texto: "Sí."
+      - texto: "A veces."
+    explica: "La historia sigue intacta."
+  - pregunta: "¿Qué ventaja tiene para el dominio?"
+    opciones:
+      - texto: "El agregado y las proyecciones solo manejan la versión actual."
+        bien: true
+      - texto: "Ninguna."
+      - texto: "Lo hace más lento."
+    explica: "Sin ifs por versión."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Tras tres cambios de forma, `aplicar` tiene `if (v === '1') … else if (v === '2') …` en cada caso, y cada proyección repite lo mismo.
+
+## La idea
+
+Un **upcaster** transforma al leer. El resto del código solo ve la versión actual:
+
+<Recorrido
+  titulo="Un evento v1 llega al dominio como v3"
+  cajas={[
+    { id: 'al', nombre: 'Almacén', color: 'gris', sub: 'v1 guardado' },
+    { id: 'u1', nombre: 'v1 → v2', color: 'amarillo', sub: 'agrega moneda' },
+    { id: 'u2', nombre: 'v2 → v3', color: 'amarillo', sub: 'separa comisión' },
+    { id: 'd', nombre: 'Dominio', color: 'lima', sub: 'solo v3' },
+  ]}
+  pasos={[
+    { en: 'al', marca: 'lee', texto: 'Se lee un <code>PagoCapturado</code> guardado en 2026, versión 1.' },
+    { en: 'u1', marca: 'v2', texto: 'Se le agrega <code>moneda: USD</code>.' },
+    { en: 'u2', marca: 'v3', texto: 'Se le agrega <code>comisionCentavos: 0</code>.' },
+    { en: 'd', marca: 'v3', texto: 'El agregado recibe un v3. No sabe que existieron otras versiones.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="compartido/upcasters.ts"
+type Upcaster = (datos: any) => any;
+const UPCASTERS: Record<string, Record<string, Upcaster>> = {
+  PagoCapturado: {
+    '1': (d) => ({ ...d, moneda: 'USD' }),          // 1 → 2
+    '2': (d) => ({ ...d, comisionCentavos: 0 }),     // 2 → 3
+  },
+};
+export const ACTUAL: Record<string, string> = { PagoCapturado: '3' };
+
+export function subir(e: EventoGuardado): EventoGuardado {
+  let v = e.metadatos.v ?? '1', datos = e.datos;
+  while (v !== (ACTUAL[e.tipo] ?? v)) { datos = UPCASTERS[e.tipo][v](datos); v = String(Number(v) + 1); }
+  return { ...e, datos, metadatos: { ...e.metadatos, v } };
+}
+// el almacén aplica subir() a todo lo que devuelve leer() y leerTodo()
+```
+
+<Ojo>
+  - **Los upcasters deben ser puros y rápidos:** se ejecutan en cada lectura.
+  - **Si un cambio no se puede deducir** (un dato que nunca se guardó), el upcaster debe elegir un valor por defecto explícito y documentado.
+</Ojo>
+
+<Resumen>
+  - Un **upcaster** transforma al **leer**.
+  - Los eventos guardados **no cambian**.
+  - El dominio ve **solo la versión actual**.
+  - Funciones **puras**, encadenadas.
+</Resumen>

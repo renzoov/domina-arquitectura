@@ -1,0 +1,85 @@
+---
+minutos: 6
+resumen: "El ciclo de Event Sourcing: llega un comando, se carga el agregado desde sus eventos, una función de decisión aplica las reglas y devuelve eventos nuevos (o un error), y esos eventos se agregan al flujo. La decisión no cambia nada: solo propone."
+preguntas:
+  - pregunta: "¿Qué devuelve una función de decisión?"
+    opciones:
+      - texto: "Una lista de eventos nuevos, o un error si las reglas no lo permiten."
+        bien: true
+      - texto: "El estado nuevo."
+      - texto: "Nada."
+    explica: "Propone, no guarda."
+  - pregunta: "¿Dónde viven las reglas?"
+    opciones:
+      - texto: "En la decisión."
+        bien: true
+      - texto: "En aplicar."
+      - texto: "En la proyección."
+    explica: "Decidir con reglas; aplicar sin reglas."
+  - pregunta: "¿Por qué separar decidir de aplicar?"
+    opciones:
+      - texto: "Para probar las reglas como funciones puras y reconstruir sin revalidar."
+        bien: true
+      - texto: "Por moda."
+      - texto: "No conviene."
+    explica: "Dos funciones, dos trabajos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Las reglas del pago («no reembolsar más de lo cobrado», «solo capturar si está autorizado») tienen que estar en algún lado. No en `aplicar`, como viste. ¿Dónde?
+
+## La idea
+
+El ciclo completo, en cuatro pasos:
+
+<Recorrido
+  titulo="Solicitar un reembolso"
+  cajas={[
+    { id: 'c', nombre: 'Comando', color: 'azul', sub: 'SolicitarReembolso' },
+    { id: 'r', nombre: 'Cargar', color: 'gris', sub: 'aplicar eventos' },
+    { id: 'd', nombre: 'Decidir', color: 'naranja', sub: 'reglas' },
+    { id: 'a', nombre: 'Agregar', color: 'lima', sub: 'al flujo' },
+  ]}
+  pasos={[
+    { en: 'c', ficha: 'peticion', texto: 'Soporte pide reembolsar US$ 10.00 del pago p-7.' },
+    { en: 'r', marca: 'v3', texto: 'Se leen los 3 eventos del flujo y se reconstruye: capturado, US$ 25.00.' },
+    { en: 'd', marca: 'regla', texto: 'US$ 10.00 no supera lo cobrado: la decisión devuelve <code>ReembolsoSolicitado</code>.' },
+    { en: 'a', marca: 'v4', texto: 'Se agrega el evento con versión esperada 3. El flujo queda en v4.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="La decisión: reglas puras que devuelven eventos"
+export class Pago {
+  solicitarReembolso(montoCentavos: number, motivo: string, ahora: Date): EventoDePago[] {
+    if (this.estado !== 'capturado' && this.estado !== 'reembolsado_en_parte') throw new NoSePuedeReembolsar(this.id, this.estado);
+    if (this.reembolsadoCentavos + montoCentavos > this.cobradoCentavos) throw new ReembolsoExcedeLoCobrado(this.id);
+    return [{ tipo: 'ReembolsoSolicitado', datos: { pagoId: this.id, montoCentavos, motivo }, ocurrioEn: ahora }];
+  }
+}
+```
+
+```ts title="El manejador del comando"
+export const solicitarReembolso = async (cmd: SolicitarReembolso, deps: DepsPagos) => {
+  const { pago, version } = await cargar(deps.almacen, cmd.pagoId);
+  const nuevos = pago.solicitarReembolso(cmd.montoCentavos, cmd.motivo, deps.reloj.ahora());
+  await deps.almacen.agregar(`pago-${cmd.pagoId}`, nuevos, version);
+};
+```
+
+<Ojo>
+  - **La decisión no modifica el estado:** devuelve eventos. Así se prueba sin efectos.
+  - **Algunos equipos** escriben decidir y aplicar como funciones sueltas (`decide`, `evolve`) en vez de métodos; la idea es la misma.
+</Ojo>
+
+<Resumen>
+  - **Comando → cargar → decidir → agregar.**
+  - La **decisión** aplica reglas y devuelve eventos.
+  - **Aplicar** solo actualiza el estado.
+  - Las dos son **puras** y se prueban solas.
+</Resumen>

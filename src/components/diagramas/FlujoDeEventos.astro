@@ -1,0 +1,190 @@
+---
+// El dibujo con el que se reconoce Event Sourcing: el flujo de eventos de un agregado como una fila de notas,
+// y debajo el estado que se reconstruye aplicándolas una a una. Se puede avanzar, retroceder o reproducir.
+// Vistas: «Estado actual» (solo la fila final, sin historia), «Flujo de eventos» (la reproducción) y
+// «Proyecciones» (los mismos eventos alimentando varias vistas de lectura).
+type Vista = 'estado' | 'flujo' | 'proyecciones';
+interface Props { vista?: Vista; hasta?: number; titulo?: string; soloFlujo?: boolean }
+const { vista = 'flujo', hasta = 5, titulo = 'El flujo de eventos del pago p-7', soloFlujo = false } = Astro.props;
+
+const EV = [
+  { n: ['Pago', 'Iniciado'], d: 'US$ 25.00 · tarjeta', info: '<strong>PagoIniciado:</strong> el cliente quiere pagar US$ 25.00 con tarjeta.' },
+  { n: ['Pago', 'Autorizado'], d: 'ref. pasarela', info: '<strong>PagoAutorizado:</strong> la pasarela reservó el monto.' },
+  { n: ['Pago', 'Capturado'], d: 'US$ 25.00', info: '<strong>PagoCapturado:</strong> el dinero se cobró de verdad.' },
+  { n: ['Reembolso', 'Solicitado'], d: 'US$ 10.00 · faltó un plato', info: '<strong>ReembolsoSolicitado:</strong> soporte pide devolver US$ 10.00 porque faltó un plato.' },
+  { n: ['Reembolso', 'Completado'], d: 'US$ 10.00', info: '<strong>ReembolsoCompletado:</strong> la pasarela devolvió US$ 10.00.' },
+];
+const ESTADOS = [
+  { estado: '—', cobrado: '—', reembolsado: '—', neto: '—' },
+  { estado: 'iniciado', cobrado: 'US$ 0.00', reembolsado: 'US$ 0.00', neto: 'US$ 0.00' },
+  { estado: 'autorizado', cobrado: 'US$ 0.00', reembolsado: 'US$ 0.00', neto: 'US$ 0.00' },
+  { estado: 'capturado', cobrado: 'US$ 25.00', reembolsado: 'US$ 0.00', neto: 'US$ 25.00' },
+  { estado: 'reembolso pendiente', cobrado: 'US$ 25.00', reembolsado: 'US$ 0.00', neto: 'US$ 25.00' },
+  { estado: 'reembolsado en parte', cobrado: 'US$ 25.00', reembolsado: 'US$ 10.00', neto: 'US$ 15.00' },
+];
+const n0 = Math.max(0, Math.min(5, hasta));
+const X = (i: number) => 20 + i * 155;
+const uid = 'fe' + Math.random().toString(36).slice(2, 7);
+const VISTAS: { id: Vista; n: string; t: string }[] = [
+  { id: 'estado', n: 'Estado actual', t: 'Sin Event Sourcing: solo queda <strong>cómo quedó</strong> el pago. ¿Por qué tiene US$ 10.00 reembolsados? No se sabe.' },
+  { id: 'flujo', n: 'Flujo de eventos', t: 'Con Event Sourcing se guarda <strong>lo que pasó</strong>. El estado se reconstruye aplicando los eventos en orden: usa los botones.' },
+  { id: 'proyecciones', n: 'Proyecciones', t: 'Los mismos eventos alimentan <strong>varias vistas</strong>, incluso algunas que se te ocurran mañana.' },
+];
+const FILAS = [['estado', 'Estado'], ['cobrado', 'Cobrado'], ['reembolsado', 'Reembolsado'], ['neto', 'Neto']] as const;
+---
+
+<figure class="diagrama flujoev" data-vista={vista} data-n={n0}>
+  {!soloFlujo && (
+    <div class="vistas" role="group" aria-label="Vistas">
+      {VISTAS.map((v) => <button type="button" data-v={v.id} aria-pressed={v.id === vista ? 'true' : 'false'}>{v.n}</button>)}
+    </div>
+  )}
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <svg viewBox="0 0 800 400" style="min-width:640px" role="img" aria-labelledby={`${uid}-t`}>
+      <defs><marker id={`${uid}-f`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--texto-2)" /></marker></defs>
+
+      <!-- Estado actual: una fila -->
+      <g class="v v-estado">
+        <text class="rot" x="160" y="90">tabla pagos</text>
+        <rect class="fila-tabla cab" x="160" y="104" width="480" height="40" />
+        {['id', 'estado', 'cobrado', 'reembolsado'].map((c, i) => <text class="cab-t" x={180 + i * 120} y="130">{c}</text>)}
+        <rect class="fila-tabla" x="160" y="144" width="480" height="46" />
+        {['p-7', 'reembolsado', '25.00', '10.00'].map((c, i) => <text class="cel" x={180 + i * 120} y="173">{c}</text>)}
+        <text class="duda" x="400" y="260" text-anchor="middle">¿Por qué 10.00? ¿Cuándo? ¿Quién lo pidió?</text>
+        <text class="duda-s" x="400" y="290" text-anchor="middle">el estado actual no lo responde</text>
+      </g>
+
+      <!-- Flujo: las notas -->
+      <g class="v v-flujo v-proyecciones">
+        <text class="rot" x="20" y="34">flujo «pago-p7»</text>
+        <line class="tiempo" x1="20" y1="44" x2="780" y2="44" marker-end={`url(#${uid}-f)`} />
+        {EV.map((e, i) => (
+          <g class="ev" data-i={i + 1} data-info={e.info} tabindex="0" role="button" aria-label={e.n.join('')}>
+            <rect class="nota" x={X(i)} y="56" width="140" height="92" rx="4" />
+            <text class="ver" x={X(i) + 128} y="74" text-anchor="end">v{i + 1}</text>
+            <text class="ev-t" x={X(i) + 12} y="92">{e.n[0]}</text>
+            <text class="ev-t" x={X(i) + 12} y="112">{e.n[1]}</text>
+            <text class="ev-d" x={X(i) + 12} y="134">{e.d}</text>
+          </g>
+        ))}
+      </g>
+
+      <!-- Flujo: el estado reconstruido -->
+      <g class="v v-flujo">
+        <line class="aplica" x1="400" y1="158" x2="400" y2="196" marker-end={`url(#${uid}-f)`} />
+        <text class="aplica-t" x="412" y="182">aplicar en orden</text>
+        <rect class="estado-r" x="210" y="204" width="380" height="170" rx="12" />
+        <text class="estado-n" x="230" y="234">Pago p-7 <tspan class="tras">tras v<tspan class="nver">{n0}</tspan></tspan></text>
+        {FILAS.map(([k, l], j) => (
+          <g>
+            <text class="et" x="230" y={266 + j * 28}>{l}</text>
+            <text class="val" data-k={k} x="570" y={266 + j * 28} text-anchor="end">{ESTADOS[n0][k]}</text>
+          </g>
+        ))}
+      </g>
+
+      <!-- Proyecciones -->
+      <g class="v v-proyecciones">
+        {[
+          { x: 40, n: 'Historial del pago', s: 'línea de tiempo', c: 'var(--azul)', info: '<strong>Historial:</strong> cada evento es una fila de la línea de tiempo que ve soporte.' },
+          { x: 300, n: 'Caja del día', s: 'cobrado − reembolsado', c: 'var(--lima)', info: '<strong>Caja del día:</strong> suma capturas y resta reembolsos por fecha.' },
+          { x: 560, n: 'Motivos de reembolso', s: 'nueva, desde v1', c: 'var(--rosa)', info: '<strong>Motivos de reembolso:</strong> una vista que nadie pidió al principio. Se construye hoy recorriendo todos los eventos guardados.' },
+        ].map((p) => (
+          <g class="pieza" style={`--k:${p.c}`} data-info={p.info} tabindex="0" role="button" aria-label={p.n}>
+            <line class="aplica" x1={p.x + 100} y1="160" x2={p.x + 100} y2="262" marker-end={`url(#${uid}-f)`} />
+            <path class="cil" d={`M${p.x} 280 a100 10 0 0 0 200 0 v80 a100 10 0 0 1 -200 0 z`} />
+            <path class="cil-tapa" d={`M${p.x} 280 a100 10 0 0 1 200 0 a100 10 0 0 1 -200 0`} />
+            <text class="p-n" x={p.x + 100} y="318" text-anchor="middle">{p.n}</text>
+            <text class="p-s" x={p.x + 100} y="340" text-anchor="middle">{p.s}</text>
+          </g>
+        ))}
+      </g>
+    </svg>
+  </div>
+  <div class="controles">
+    <button type="button" class="atras" aria-label="Quitar el último evento">‹</button>
+    <button type="button" class="play" aria-label="Reproducir desde el principio">▶</button>
+    <button type="button" class="adelante" aria-label="Aplicar el siguiente evento">›</button>
+    <span class="cuenta" aria-live="polite">{n0} de 5 eventos aplicados</span>
+  </div>
+  <figcaption class="info" aria-live="polite" data-base={VISTAS.find((v) => v.id === vista)!.t} set:html={VISTAS.find((v) => v.id === vista)!.t} />
+  <script type="application/json" class="fe-datos" set:html={JSON.stringify({ estados: ESTADOS, vistas: Object.fromEntries(VISTAS.map((v) => [v.id, v.t])) })} />
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.flujoev').forEach((fig) => {
+    const info = fig.querySelector<HTMLElement>('.info')!;
+    const { estados, vistas } = JSON.parse(fig.querySelector('.fe-datos')!.textContent!);
+    let n = Number(fig.dataset.n);
+    let timer: number | undefined;
+    const pintar = () => {
+      fig.dataset.n = String(n);
+      fig.querySelectorAll<SVGGElement>('.ev').forEach((g) => g.classList.toggle('aplicado', Number(g.dataset.i) <= n));
+      fig.querySelectorAll<SVGTextElement>('.val').forEach((t) => (t.textContent = estados[n][t.dataset.k!]));
+      fig.querySelector('.nver')!.textContent = String(n);
+      fig.querySelector('.cuenta')!.textContent = `${n} de 5 eventos aplicados`;
+    };
+    const parar = () => { if (timer) clearInterval(timer); timer = undefined; };
+    fig.querySelector('.atras')!.addEventListener('click', () => { parar(); n = Math.max(0, n - 1); pintar(); });
+    fig.querySelector('.adelante')!.addEventListener('click', () => { parar(); n = Math.min(5, n + 1); pintar(); });
+    fig.querySelector('.play')!.addEventListener('click', () => {
+      parar(); n = 0; pintar();
+      timer = window.setInterval(() => { n += 1; pintar(); if (n >= 5) parar(); }, 900);
+    });
+    fig.querySelectorAll<HTMLButtonElement>('.vistas button').forEach((b) => b.addEventListener('click', () => {
+      fig.dataset.vista = b.dataset.v!;
+      fig.querySelectorAll('.vistas button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      info.innerHTML = info.dataset.base = vistas[b.dataset.v!];
+    }));
+    fig.querySelectorAll<SVGGElement>('.ev, .pieza').forEach((g) => {
+      const elegir = () => { info.innerHTML = g.dataset.info!; };
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+    });
+    pintar();
+  });
+</script>
+
+<style>
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .v { display: none; }
+  .flujoev[data-vista='estado'] .v-estado, .flujoev[data-vista='flujo'] .v-flujo, .flujoev[data-vista='proyecciones'] .v-proyecciones { display: inline; }
+  .flujoev:not([data-vista='flujo']) .controles { visibility: hidden; }
+  .rot { font: 700 14px var(--fuente-titulo); fill: var(--texto-2); }
+  .tiempo { stroke: var(--borde-fuerte, var(--texto-2)); stroke-width: 1.5; stroke-dasharray: 3 4; }
+  .ev { cursor: pointer; outline: none; }
+  .nota { fill: var(--superficie); stroke: var(--naranja); stroke-width: 2; stroke-dasharray: 5 4; transition: fill .3s; }
+  .ev.aplicado .nota { fill: var(--naranja); stroke-dasharray: none; }
+  .ev-t { font: 700 15px var(--fuente-titulo); fill: var(--naranja); }
+  .ev.aplicado .ev-t, .ev.aplicado .ev-d, .ev.aplicado .ver { fill: #1a0f08; }
+  .ev-d { font-size: 11px; fill: var(--texto-2); }
+  .ver { font: 700 11px var(--fuente-mono); fill: var(--texto-2); }
+  .ev:focus-visible .nota { stroke-width: 4; }
+  .aplica { stroke: var(--texto-2); stroke-width: 2; }
+  .aplica-t { font-size: 12px; fill: var(--texto-2); }
+  .estado-r { fill: color-mix(in srgb, var(--lima) 10%, var(--superficie)); stroke: var(--lima); stroke-width: 2.5; }
+  .estado-n { font: 700 17px var(--fuente-titulo); fill: var(--lima); }
+  .tras { font: 600 12px var(--fuente-texto); fill: var(--texto-2); }
+  .et { font-size: 13px; fill: var(--texto-2); }
+  .val { font: 700 14px var(--fuente-mono); fill: var(--texto); }
+  .fila-tabla { fill: var(--superficie); stroke: var(--texto-2); stroke-width: 1.5; }
+  .fila-tabla.cab { fill: color-mix(in srgb, var(--texto-2) 18%, var(--superficie)); }
+  .cab-t { font: 700 12px var(--fuente-texto); fill: var(--texto-2); }
+  .cel { font: 600 14px var(--fuente-mono); }
+  .duda { font: 700 18px var(--fuente-titulo); fill: var(--amarillo); }
+  .duda-s { font-size: 13px; fill: var(--texto-2); }
+  .pieza { cursor: pointer; outline: none; }
+  .cil { fill: color-mix(in srgb, var(--k) 15%, var(--fondo)); stroke: var(--k); stroke-width: 2.5; }
+  .cil-tapa { fill: none; stroke: var(--k); stroke-width: 2.5; }
+  .p-n { font: 700 15px var(--fuente-titulo); fill: var(--k); }
+  .p-s { font-size: 11.5px; fill: var(--texto-2); }
+  .controles { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .controles button { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--borde-fuerte); background: transparent; color: var(--texto); font-size: 1rem; cursor: pointer; }
+  .controles .play { background: var(--naranja); border-color: var(--naranja); color: #0b0b0c; }
+  .cuenta { font-size: .85rem; color: var(--texto-2); margin-left: 6px; }
+  .info { margin-top: 8px; color: var(--texto-2); font-size: .94rem; min-height: 1.5em; }
+  .vistas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .vistas button { font: 700 .85rem var(--fuente-texto); color: var(--texto-2); background: transparent; border: 1.5px solid var(--borde-fuerte); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  .vistas button[aria-pressed='true'] { background: var(--azul); border-color: var(--azul); color: #0b0b0c; }
+</style>

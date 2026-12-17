@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Los eventos guardados son internos de Pagos. Para avisar a otros módulos, una proyección especial los traduce a eventos de integración (PagoConfirmadoV1) y los publica. Así el modelo interno puede evolucionar sin romper a nadie."
+preguntas:
+  - pregunta: "¿Se publican los eventos guardados tal cual?"
+    opciones:
+      - texto: "No: se traducen a eventos de integración con su propio contrato."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "No se publica nada."
+    explica: "Lo viste en Monolito modular."
+  - pregunta: "¿Quién publica?"
+    opciones:
+      - texto: "Una proyección que lee el almacén y publica en el bus o el broker."
+        bien: true
+      - texto: "El agregado."
+      - texto: "El frontend."
+    explica: "Funciona como un outbox natural."
+  - pregunta: "¿Necesita Pagos un outbox aparte?"
+    opciones:
+      - texto: "No: el propio almacén de eventos cumple esa función."
+        bien: true
+      - texto: "Sí, dos."
+      - texto: "Depende del día."
+    explica: "Los eventos ya están guardados."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cocina espera `PagoConfirmado` para crear la comanda. Pagos ahora guarda `PagoCapturado` en su flujo. ¿Publica el evento interno? ¿Mantiene otro outbox?
+
+## La idea
+
+El almacén **ya es un outbox**: una proyección lo lee y publica la traducción:
+
+<Pizarra
+  titulo="Del flujo interno al evento publicado"
+  alto={280}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'al', x: 20, y: 90, w: 200, h: 100, forma: 'cilindro', nombre: 'pagos.eventos', color: 'naranja', info: 'Eventos internos: PagoCapturado, ReembolsoCompletado…' },
+    { id: 'pu', x: 290, y: 100, w: 220, h: 80, nombre: 'publicador', sub: 'proyección', color: 'lima', info: 'Lee desde su posición, traduce y publica. Guarda la posición al terminar.' },
+    { id: 'ev', x: 580, y: 60, w: 200, h: 70, nombre: 'PagoConfirmadoV1', color: 'amarillo', info: 'El contrato público que Cocina y Pedidos ya conocen.' },
+    { id: 'ev2', x: 580, y: 150, w: 200, h: 70, nombre: 'ReembolsoHechoV1', color: 'amarillo', info: 'Otro evento publicado.' },
+  ]}
+  flechas={[{ de: 'al', a: 'pu' }, { de: 'pu', a: 'ev', tipo: 'datos' }, { de: 'pu', a: 'ev2', tipo: 'datos' }]}
+/>
+
+## En el código
+
+```ts title="modulos/pagos/interno/publicador.ts"
+const traducir = (e: EventoGuardado): EventoDeIntegracion | null => {
+  switch (e.tipo) {
+    case 'PagoCapturado': return { tipo: 'PagoConfirmado', version: 1, pedidoId: e.metadatos.pedidoId, montoCentavos: e.datos.montoCentavos, ocurrioEn: e.ocurrioEn.toISOString() };
+    case 'ReembolsoCompletado': return { tipo: 'ReembolsoHecho', version: 1, pedidoId: e.metadatos.pedidoId, montoCentavos: e.datos.montoCentavos, ocurrioEn: e.ocurrioEn.toISOString() };
+    default: return null;                                  // los demás no salen del módulo
+  }
+};
+
+setInterval(() => ejecutarProyeccion(db, 'publicador-pagos', async (_tx, e) => {
+  const publico = traducir(e);
+  if (publico) await bus.publicar(publico);
+}), 500);
+```
+
+<Ojo>
+  - **Puede publicar dos veces** si se cae entre publicar y guardar la posición: los consumidores deben ser idempotentes.
+  - **No todos los eventos internos se publican:** `PagoAutorizado` no le importa a nadie fuera de Pagos.
+</Ojo>
+
+<Resumen>
+  - Los eventos guardados son **internos**.
+  - Un **publicador** los traduce a eventos de **integración**.
+  - El almacén funciona como **outbox**.
+  - Consumidores **idempotentes**.
+</Resumen>

@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "Cuando un evento debe cambiar de forma, se crea una versión nueva (PagoCapturado v2 con moneda) y el código sigue entendiendo la v1. La versión se guarda en los metadatos del evento. Greg Young dedicó un libro entero a estas estrategias."
+autoria: young-versionado
+preguntas:
+  - pregunta: "¿Dónde se guarda la versión del evento?"
+    opciones:
+      - texto: "En los metadatos, junto al tipo."
+        bien: true
+      - texto: "En el nombre de la tabla."
+      - texto: "No se guarda."
+    explica: "Así se sabe cómo leerlo."
+  - pregunta: "¿Qué pasa con los eventos v1 existentes?"
+    opciones:
+      - texto: "Siguen ahí; el código los lee como v1 o los convierte."
+        bien: true
+      - texto: "Se borran."
+      - texto: "Se reescriben."
+    explica: "Inmutables."
+  - pregunta: "¿Cuándo hace falta una versión nueva?"
+    opciones:
+      - texto: "Cuando el significado o la forma cambian de un modo que el código viejo no entendería."
+        bien: true
+      - texto: "Siempre que cambie algo."
+      - texto: "Nunca."
+    explica: "Un campo opcional nuevo no lo exige."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El sistema empieza a aceptar pagos en dos monedas. `PagoCapturado` necesita `moneda`. Los eventos viejos no la tienen.
+
+## La idea
+
+Una **versión nueva** del evento, y el código entiende las dos:
+
+<Pizarra
+  titulo="Dos versiones del mismo evento"
+  alto={280}
+  vistas={[
+    { id: 'v1', nombre: 'v1', texto: 'Los eventos guardados hasta hoy: sin moneda.' },
+    { id: 'v2', nombre: 'v2', texto: 'Los eventos nuevos: con moneda.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 160, y: 50, w: 480, h: 180, forma: 'nota', nombre: 'PagoCapturado · v1', lineas: ['{ pagoId, montoCentavos }', 'se asume USD'], color: 'amarillo', vistas: ['v1'] },
+    { id: 'b', x: 160, y: 50, w: 480, h: 180, forma: 'nota', nombre: 'PagoCapturado · v2', lineas: ['{ pagoId, montoCentavos, moneda }'], color: 'lima', vistas: ['v2'] },
+  ]}
+/>
+
+Greg Young dedicó un libro a este problema, *Versioning in an Event Sourced System*: versiones por tipo, esquemas débiles, copiar y reemplazar.
+
+## En el código
+
+```ts title="Guardar con versión"
+await almacen.agregar(flujo, [{ tipo: 'PagoCapturado', datos: { pagoId, montoCentavos, moneda: 'USD' }, metadatos: { v: '2' } }], version);
+```
+
+```ts title="Leer las dos"
+case 'PagoCapturado': {
+  const moneda = e.metadatos.v === '2' ? e.datos.moneda : 'USD';   // v1 no la tenía
+  this.cobrado = { centavos: e.datos.montoCentavos, moneda };
+  break;
+}
+```
+
+<Ojo>
+  - **Los `if` por versión se acumulan:** la siguiente lección los saca del dominio.
+  - **Un campo nuevo opcional** con un valor por defecto claro no siempre necesita versión.
+</Ojo>
+
+<Resumen>
+  - Un cambio de forma = **versión nueva**.
+  - La versión va en los **metadatos**.
+  - El código entiende **todas** las versiones.
+  - Greg Young escribió un **libro** sobre esto.
+</Resumen>

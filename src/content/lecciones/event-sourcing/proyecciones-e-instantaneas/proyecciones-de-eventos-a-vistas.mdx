@@ -1,0 +1,66 @@
+---
+minutos: 5
+resumen: "Con Event Sourcing, las proyecciones son la única forma razonable de listar y buscar: «pagos del día», «reembolsos pendientes», «caja por restaurante». Leen todos los eventos en orden global y mantienen tablas de lectura, como en CQRS."
+preguntas:
+  - pregunta: "¿Por qué hacen falta proyecciones con Event Sourcing?"
+    opciones:
+      - texto: "Porque buscar «todos los pagos pendientes» reconstruyendo cada flujo sería lentísimo."
+        bien: true
+      - texto: "No hacen falta."
+      - texto: "Por moda."
+    explica: "Los flujos sirven para un agregado; las listas, para proyecciones."
+  - pregunta: "¿Qué leen las proyecciones?"
+    opciones:
+      - texto: "Todos los eventos en orden global, desde su última posición."
+        bien: true
+      - texto: "Un solo flujo."
+      - texto: "El estado actual."
+    explica: "leerTodo."
+  - pregunta: "¿Es lo mismo que en CQRS?"
+    opciones:
+      - texto: "Sí: la misma idea, con el almacén de eventos como fuente."
+        bien: true
+      - texto: "No, es otra cosa."
+      - texto: "Es más simple."
+    explica: "Ya sabes hacerlo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
+
+## El problema
+
+Soporte pide una lista: «reembolsos pendientes de más de 24 horas». Con la tabla de estado era un `select`. Con Event Sourcing habría que reconstruir cada pago del sistema para saber cuáles están pendientes.
+
+## La idea
+
+Una **proyección** lee los eventos y mantiene una tabla lista para consultar. Cambia a **Proyecciones** y toca cada vista:
+
+<FlujoDeEventos vista="proyecciones" />
+
+## En el código
+
+```ts title="modulos/pagos/interno/lectura/reembolsos-pendientes.ts"
+export const aplicarReembolsosPendientes = async (tx: Tx, e: EventoGuardado) => {
+  switch (e.tipo) {
+    case 'ReembolsoSolicitado':
+      return tx.insert(reembolsosPendientes).values({ pagoId: e.datos.pagoId, montoCentavos: e.datos.montoCentavos, desde: e.ocurrioEn }).onConflictDoNothing();
+    case 'ReembolsoCompletado':
+    case 'ReembolsoFallido':
+      return tx.delete(reembolsosPendientes).where(eq(reembolsosPendientes.pagoId, e.datos.pagoId));
+  }
+};
+// consulta: select * from pagos.reembolsos_pendientes where desde < now() - interval '24 hours'
+```
+
+<Ojo>
+  - **Usa el mismo mecanismo de posición** que en CQRS: proyección y posición en una transacción.
+  - **Las proyecciones son el «estado actual» para leer;** los flujos, el estado para decidir.
+</Ojo>
+
+<Resumen>
+  - Listar y buscar exige **proyecciones**.
+  - Leen **todos los eventos** en orden global.
+  - Mantienen **tablas de lectura**.
+  - Es **CQRS** con el almacén como fuente.
+</Resumen>

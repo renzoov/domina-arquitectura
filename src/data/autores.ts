@@ -408,6 +408,27 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'En <em>CQRS</em> (14 de julio de 2011): un modelo para actualizar y otro para consultar; útil en algunos contextos, pero para la mayoría de los sistemas agrega una complejidad riesgosa',
     fuente: { titulo: 'CQRS', url: 'https://martinfowler.com/bliki/CQRS.html' },
   },
+  'fowler-event-sourcing': {
+    anio: '2005',
+    verbo: 'Descrito por',
+    quien: 'Martin Fowler',
+    nota: 'En <em>Event Sourcing</em> (12 de diciembre de 2005): guardar cada cambio como un evento para poder reconstruir el estado y consultar el pasado; usa la contabilidad y el control de versiones como ejemplos',
+    fuente: { titulo: 'Event Sourcing', url: 'https://martinfowler.com/eaaDev/EventSourcing.html' },
+  },
+  'fowler-event-driven': {
+    anio: '2017',
+    verbo: 'Distinguido por',
+    quien: 'Martin Fowler',
+    nota: 'En <em>What do you mean by “Event-Driven”?</em> (7 de febrero de 2017): notificación de eventos, transferencia de estado por eventos, Event Sourcing y CQRS son patrones distintos que suelen confundirse',
+    fuente: { titulo: 'What do you mean by “Event-Driven”?', url: 'https://martinfowler.com/articles/201701-event-driven.html' },
+  },
+  'young-versionado': {
+    anio: '2017',
+    verbo: 'Explicado por',
+    quien: 'Greg Young',
+    nota: 'En <em>Versioning in an Event Sourced System</em>: cómo evolucionar eventos que se guardan para siempre (versiones por tipo, esquemas débiles, copiar y reemplazar)',
+    fuente: { titulo: 'Versioning in an Event Sourced System', url: 'https://leanpub.com/esversioning' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

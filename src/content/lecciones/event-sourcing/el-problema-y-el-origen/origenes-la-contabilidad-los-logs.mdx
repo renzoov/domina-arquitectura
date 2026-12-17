@@ -1,0 +1,73 @@
+---
+minutos: 5
+resumen: "La idea es antigua: la contabilidad nunca borra un asiento, el control de versiones guarda cada cambio y las bases de datos usan un registro de transacciones para recuperarse. Fowler la describió como patrón de software en 2005, usando la contabilidad y el control de versiones como ejemplos."
+autoria: fowler-event-sourcing
+preguntas:
+  - pregunta: "¿Cómo corrige un contador un asiento equivocado?"
+    opciones:
+      - texto: "Con un asiento nuevo que lo compensa; nunca borra el anterior."
+        bien: true
+      - texto: "Con goma de borrar."
+      - texto: "Rompiendo la hoja."
+    explica: "Exactamente como Event Sourcing."
+  - pregunta: "¿Qué ejemplos usa Fowler en su artículo de 2005?"
+    opciones:
+      - texto: "La contabilidad y el control de versiones."
+        bien: true
+      - texto: "Los videojuegos."
+      - texto: "Las redes sociales."
+    explica: "Los dos guardan cambios en vez de estados."
+  - pregunta: "¿Qué es un registro de transacciones de una base de datos?"
+    opciones:
+      - texto: "Una secuencia de cambios que la base usa para recuperarse tras una caída."
+        bien: true
+      - texto: "Un reporte mensual."
+      - texto: "Una tabla de usuarios."
+    explica: "Event Sourcing a nivel de motor."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Event Sourcing suena a técnica moderna y exótica. En realidad, lo usas cada día sin llamarlo así.
+
+## La idea
+
+Tres sistemas que guardan **lo que pasó**:
+
+<Pizarra
+  titulo="Event Sourcing antes del software"
+  alto={290}
+  pista="Toca cada sistema."
+  cajas={[
+    { id: 'c', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Contabilidad', lineas: ['asientos en un libro', 'nunca se borran', 'el saldo se calcula'], color: 'lima', info: 'Un error se corrige con un asiento que lo compensa. El saldo es la suma de los asientos.' },
+    { id: 'g', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Control de versiones', lineas: ['cada commit es un cambio', 'el árbol se reconstruye', 'se puede ir al pasado'], color: 'amarillo', info: 'Fowler usa el control de versiones como ejemplo: guarda cambios y permite ver cualquier versión anterior.' },
+    { id: 'l', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Registro de la base', lineas: ['write-ahead log', 'reproduce cambios', 'tras una caída'], color: 'azul', info: 'Las bases de datos escriben primero los cambios en un registro; las tablas se pueden reconstruir desde él.' },
+  ]}
+/>
+
+Martin Fowler la describió como patrón en *Event Sourcing* (2005). Su artículo usa justamente la **contabilidad** y el **control de versiones** como ejemplos.
+
+## En el código
+
+```md title="Un libro contable es un flujo de eventos"
+| n | fecha      | concepto                  | debe  | haber |
+| - | ---------- | ------------------------- | ----- | ----- |
+| 1 | 03/12      | Cobro pedido p-7          | 25.00 |       |
+| 2 | 03/12      | Reembolso parcial p-7     |       | 10.00 |
+saldo = suma(debe) − suma(haber) = 15.00
+```
+
+<Ojo>
+  - **Pregunta a un contador** cómo corrige errores: te explicará Event Sourcing sin saberlo.
+  - **El registro de tu base** ya existe; Event Sourcing lo lleva al nivel del negocio.
+</Ojo>
+
+<Resumen>
+  - La **contabilidad** nunca borra asientos.
+  - El **control de versiones** guarda cambios.
+  - Las **bases de datos** usan un registro.
+  - Fowler lo describió como patrón en **2005**.
+</Resumen>
