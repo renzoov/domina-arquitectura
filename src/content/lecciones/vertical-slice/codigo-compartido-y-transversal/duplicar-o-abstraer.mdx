@@ -57,6 +57,18 @@ Contar copias no basta. Pregunta: **¿cambian por la misma razón?**
 | Dos respuestas con `id, estado, total` | No: pantallas distintas | Dejar duplicado |
 | Convertir centavos a texto en 4 lugares | Sí: una sola forma de mostrar dinero | Juntar en `Dinero` |
 
+### Por qué esperar a la tercera vez
+
+Con dos copias, todavía no sabes **qué tienen en común de verdad**. Puede que `cancelar` y `aplicar-cupon` carguen el pedido igual hoy por casualidad, y que mañana una necesite las líneas y la otra no. Si abstraes con dos ejemplos, adivinas la forma de la abstracción. Con tres, la ves: lo que se repite en las tres es lo común, y lo que cambia entre ellas son los parámetros.
+
+El `cargarPedido()` del problema muestra qué pasa cuando se adivina mal. Cada rebanada nueva que no encaja agrega un parámetro (`incluirLineas`, `paraActualizar`, `sinFiltrarCliente`), y la función termina con ramas para cada caso. Ninguna rebanada se atreve a cambiarla, porque no sabe a quién rompe. Esto es lo que Sandi Metz llamó **la abstracción equivocada**: cuesta más que la duplicación que pretendía evitar.
+
+### Duplicar no es descuidar
+
+La segunda copia se escribe **a propósito**, sabiendo que existe la primera. Una buena práctica es dejarlo a la vista con un comentario breve («misma regla que en cancelar-pedido») para que, cuando llegue la tercera, sea fácil encontrar las otras dos.
+
+Y no todo merece esperar a la tercera. Si la duplicación es de una **regla del negocio clara** (el estado «pendiente», el cálculo del total), puede subir al dominio antes: dos copias de una regla que cambia junta ya son un riesgo. La regla de tres es una guía para la duda, no una ley.
+
 ## En el código
 
 ```ts title="Tercer uso: la regla sube al dominio"

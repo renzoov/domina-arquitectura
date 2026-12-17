@@ -53,6 +53,29 @@ Esta rebanada **sí usa el dominio**, porque tiene reglas. El handler orquesta; 
   ]}
 />
 
+### Por qué esta rebanada sí usa el dominio
+
+En Vertical Slice no hay una regla de «siempre dominio» ni de «nunca dominio»: cada rebanada decide. Esta tiene tres razones para usarlo:
+
+- **Hay reglas de verdad:** restaurante abierto a la hora del pedido, subtotal mínimo, costo de envío por distancia, total que no puede ser negativo.
+- **Las reglas se combinan:** el envío depende del subtotal (gratis desde cierto monto), y el total depende del envío. Escritas como `if` sueltos entre consultas, el orden importa y es fácil equivocarse.
+- **Otras rebanadas las necesitan:** «aplicar un cupón» vuelve a calcular el total, y «cancelar» revisa el mismo estado. La entidad `Pedido` ya existía desde las versiones anteriores del sistema.
+
+Compara con «ver el estado», la lección siguiente: no cambia nada, no tiene reglas, y por eso no usa el dominio.
+
+### El reparto dentro de la rebanada
+
+Cada archivo tiene un trabajo distinto, aunque estén en la misma carpeta:
+
+| Archivo | Qué hace | Qué no hace |
+| --- | --- | --- |
+| `endpoint.ts` | Valida la forma y responde `201` | No consulta la base |
+| `handler.ts` | Carga, llama al dominio, guarda | No decide si el restaurante está abierto |
+| `datos.ts` | Las consultas y la transacción | No tiene reglas |
+| Dominio (`Pedido`) | Decide mínimos, envío y total | No sabe que existe la base |
+
+Si una regla aparece en el handler o en `datos.ts`, está en el lugar equivocado: muévela al dominio.
+
 ## En el código
 
 ```ts title="funcionalidades/pedidos/realizar-pedido/handler.ts"

@@ -48,6 +48,24 @@ Las consultas pueden leer **como más convenga**, sin pasar por el dominio:
   flechas={[{ de: 'a', a: 'b' }, { de: 'b', a: 'c' }]}
 />
 
+### Por qué el dominio no sirve para leer
+
+Las entidades del dominio están pensadas para **cambiar** datos protegiendo reglas: un `Pedido` sabe cancelarse, aplicar un descuento, calcular su total. Para eso carga sus líneas, su estado y todo lo que necesita para decidir.
+
+Un panel de ventas no decide nada: **resume**. Si lo armas con entidades, traes cada pedido del día con todas sus líneas, construyes miles de objetos y sumas en JavaScript. La base de datos sabe hacer esa suma mucho mejor, con un `group by` que devuelve las 24 filas que la pantalla muestra.
+
+Por eso en Vertical Slice las rebanadas de lectura **saltan el dominio** sin culpa. No es un atajo: es usar la herramienta adecuada para cada trabajo.
+
+### Cómo elegir entre las tres formas
+
+Empieza siempre por la más simple y sube solo cuando haga falta:
+
+1. **SQL a medida.** Es la opción por defecto. Si la consulta tarda poco con un índice adecuado, no hace falta nada más.
+2. **Vista materializada.** Si la consulta es cara (por ejemplo, ventas del mes con varios `join`) y el panel puede mostrar datos de hace unos minutos, la base la precalcula y se refresca cada cierto tiempo.
+3. **Tabla de lectura.** Si necesitas datos al instante y la consulta sigue siendo lenta, mantienes una tabla aparte que se actualiza con cada pedido. Es más trabajo: hay que mantenerla sincronizada. Lo verás a fondo en el tema de CQRS.
+
+Cada paso agrega velocidad y también complejidad. No subas de nivel por adelantado.
+
 ## En el código
 
 ```ts title="funcionalidades/restaurantes/panel-del-dia/consulta.ts"

@@ -66,6 +66,18 @@ main.ts
 
 Los dos están bien organizados. La diferencia es el **primer nivel**: capas en Clean, funcionalidades en Vertical Slice.
 
+### Qué hay fuera de `funcionalidades/`
+
+No todo vive en una rebanada. El árbol tiene, además, dos o tres carpetas compartidas, y cada una tiene un criterio claro para entrar:
+
+- **`infraestructura/`**: lo técnico que todas las rebanadas usan igual: la conexión a la base, el esquema de tablas, el manejador de errores, el pipeline. Si solo lo usa una rebanada, va en esa rebanada.
+- **`dominio/`** (opcional): entidades con reglas que varias rebanadas necesitan, como `Pedido` con sus transiciones de estado o `Dinero`. Aparece cuando hace falta, no por adelantado. Lo verás en la sección 5.
+- **`app.ts`**: monta las rebanadas. Es la lista de todo lo que el sistema sabe hacer.
+
+### Cómo nombrar las carpetas
+
+El nombre de cada rebanada es **un verbo y un objeto**, como se diría en una conversación con el negocio: `realizar-pedido`, `cancelar-pedido`, `aplicar-cupon`. Evita nombres técnicos (`pedidos-post`, `pedido-handler`) o genéricos (`gestion-de-pedidos`): no dicen qué hace el sistema. Si alguien de soporte lee el árbol, debería reconocer las acciones que ve en la aplicación.
+
 ## En el código
 
 Una forma rápida de ver si el árbol grita: cuenta cuántas carpetas tienes que abrir para leer **toda** una funcionalidad.

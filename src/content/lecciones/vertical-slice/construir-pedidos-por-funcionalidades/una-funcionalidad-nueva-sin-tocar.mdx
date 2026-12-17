@@ -56,6 +56,22 @@ En Vertical Slice, una funcionalidad nueva es **una rebanada nueva**. Mira cómo
   ]}
 />
 
+### Por qué agregar es más seguro que modificar
+
+Cuando una funcionalidad nueva **modifica** archivos existentes, cada cambio es un riesgo para lo que ya funcionaba. En la versión Onion, agregar «aplicar cupón» tocaba el servicio de aplicación, la interfaz del repositorio, su implementación y el archivo de rutas. Cualquier error en esos archivos podía romper «realizar» o «cancelar», que no tenían nada que ver con el cambio.
+
+Cuando una funcionalidad nueva **agrega** archivos, el riesgo queda acotado a lo nuevo. Si `aplicar-cupon/` tiene un error, solo falla aplicar cupones. Las otras rebanadas no cambiaron una línea, así que no hace falta volver a revisarlas. Bertrand Meyer llamó a esta idea el **principio abierto/cerrado**: abierto a la extensión, cerrado a la modificación. Vertical Slice lo aplica al nivel de las carpetas.
+
+### Lo que sí se reutiliza
+
+Agregar sin tocar no significa empezar de cero. La rebanada nueva reutiliza:
+
+- **El dominio:** `ValidadorDeCupones` ya existía desde la versión Onion. La regla del cupón no se reescribe.
+- **La infraestructura:** la conexión a la base, el esquema de tablas y el manejador de errores.
+- **Las convenciones:** la misma forma de endpoint, handler y datos que las otras rebanadas.
+
+Lo que no reutiliza son las **consultas** y la **orquestación**: esas son propias de esta funcionalidad.
+
 ## En el código
 
 ```arbol title="Lo único nuevo"

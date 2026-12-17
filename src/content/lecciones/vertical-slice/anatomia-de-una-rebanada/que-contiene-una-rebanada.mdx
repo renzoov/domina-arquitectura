@@ -53,6 +53,24 @@ Una rebanada tiene **cinco partes**, las mismas responsabilidades de siempre, pe
   ]}
 />
 
+### Las mismas responsabilidades, otro lugar
+
+Si comparas con Clean, cada parte tiene un equivalente conocido:
+
+| Parte de la rebanada | En Clean era… | Qué cambia |
+| --- | --- | --- |
+| Endpoint | El controlador en el archivo de rutas | Cada rebanada registra su propia ruta |
+| Petición y validación | El DTO de entrada | Se escribe para esta funcionalidad, no se comparte |
+| Handler | El caso de uso | Puede ser simple o usar entidades, según el caso |
+| Acceso a datos | El repositorio genérico | Solo las consultas que esta rebanada usa |
+| Respuesta | El presentador o el DTO de salida | Tiene la forma exacta que la pantalla pide |
+
+La diferencia no es qué responsabilidades existen, sino **dónde viven** y **cuánto se comparten**. En Clean, el repositorio de pedidos era uno solo y lo usaban todos los casos de uso. Aquí, cada rebanada tiene sus propias consultas. Si cambias la consulta de «listar pedidos», no hay riesgo de romper «cancelar pedido».
+
+### Las partes siguen separadas por dentro
+
+Juntas no significa mezcladas. Dentro de la carpeta, el endpoint sigue sin saber SQL y el handler sigue sin saber HTTP. Si mañana quieres llamar al handler desde un CLI o desde una prueba, puedes hacerlo sin pasar por Hono. Lo que desaparece es la carpeta `controladores/` con cuarenta archivos, no la separación de responsabilidades.
+
 ### Uno o varios archivos
 
 - **Rebanada corta** (una consulta simple): todo en un archivo.

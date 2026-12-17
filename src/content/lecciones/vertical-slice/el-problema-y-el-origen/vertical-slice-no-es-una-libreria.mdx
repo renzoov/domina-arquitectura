@@ -56,6 +56,17 @@ Vertical Slice es **una forma de organizar el código**, no una librería. El ar
 - **Funciones** de Hono para cada endpoint.
 - **Un pipeline** de funciones para validación, registro y transacciones (sección 4), sin librerías.
 
+### Qué hace MediatR, y por qué en TypeScript no hace falta
+
+MediatR resuelve un problema de .NET: en lugar de que el controlador conozca al handler, envía un objeto de petición (`CancelarPedido`) y la librería busca quién lo atiende. Además, permite envolver todos los handlers con comportamientos comunes, como validar o registrar, sin repetirlos.
+
+En TypeScript, las dos cosas salen casi gratis:
+
+- **Encontrar el handler:** el endpoint importa la función `cancelarPedido` de su misma carpeta. No hay que buscar nada; el `import` es la conexión.
+- **Envolver con comportamientos:** una función que recibe otra función y le agrega validación o registro. Lo construirás en unas veinte líneas en la sección 4.
+
+Un despachador genérico, en cambio, tiene un costo: cuando lees el endpoint, no ves qué código se ejecuta. Tienes que buscar qué handler está registrado para esa petición. En un proyecto pequeño o mediano, el `import` directo es más fácil de seguir.
+
 ### Por qué importa
 
 En 2025, MediatR y AutoMapper pasaron a **licencia comercial**. Muchos equipos descubrieron que usaban la librería por costumbre. Saber que la idea es independiente te deja elegir.

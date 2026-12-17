@@ -51,6 +51,22 @@ Una consulta **no cambia nada**: no necesita el dominio. Lee directo y devuelve 
   ]}
 />
 
+### Por qué una consulta no necesita el dominio
+
+El dominio existe para **proteger reglas cuando algo cambia**: que un pedido entregado no se cancele, que el total no sea negativo. Una consulta no cambia nada. Leer un pedido no puede romper ninguna regla, así que cargar la entidad `Pedido` solo para convertirla en un DTO es trabajo sin beneficio.
+
+En la versión Onion eso costaba tres pasos: el repositorio armaba la entidad completa, un mapeador la convertía en respuesta y otra consulta buscaba el nombre del restaurante. Aquí es **una consulta** que trae justo las columnas que muestra la pantalla. Es más rápido y más fácil de leer: todo lo que hace la funcionalidad está en un archivo.
+
+Esta idea, separar las operaciones que cambian el estado de las que solo leen, es la base de CQRS. La verás a fondo en su propio tema.
+
+### Qué sí sigue importando
+
+Que no haya dominio no significa que no haya cuidado:
+
+- **Seguridad:** la consulta filtra por `clienteId` de la sesión. Sin ese filtro, cualquiera que adivine un id ve el pedido de otra persona.
+- **Columnas explícitas:** se piden con `columns`, no con `select *`. Así una columna nueva en la tabla no aparece sola en la respuesta.
+- **Un cálculo pequeño:** el tiempo estimado se calcula aquí porque solo esta pantalla lo usa. Si otra rebanada lo necesita, ese es el momento de moverlo al dominio.
+
 ## En el código
 
 ```ts title="funcionalidades/pedidos/ver-pedido/ver-pedido.ts"

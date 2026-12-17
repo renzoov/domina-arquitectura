@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 5
 resumen: "Cada rebanada devuelve exactamente la forma que su cliente necesita, con un tipo propio. No hay un PedidoResponse que sirva a todo: ver un pedido y listarlos devuelven cosas distintas."
 preguntas:
   - pregunta: "¿Por qué cada rebanada tiene su propio tipo de respuesta?"
@@ -52,6 +52,21 @@ Cada rebanada devuelve **exactamente** lo que su cliente necesita, con **un tipo
     { id: 'l', x: 420, y: 30, w: 360, h: 200, forma: 'nota', nombre: 'RespuestaListar', lineas: ['pedidos: id, restaurante,', '  totalCentavos, estado', 'siguiente?'], color: 'rosa', info: 'La lista: cuatro campos por pedido y la página siguiente. Sin líneas.' },
   ]}
 />
+
+### El costo de una respuesta compartida
+
+Una respuesta compartida parece inofensiva hasta que la pantalla de lista empieza a ir lenta. Mostrar veinte pedidos con sus líneas significa traer cientos de filas que nadie ve. Y quitar las líneas de `PedidoResponse` no es opción, porque el detalle las necesita. Al final, o todas las pantallas pagan por los datos de la más exigente, o el tipo se llena de campos opcionales que «a veces vienen».
+
+Con una respuesta por rebanada, cada pantalla recibe lo que muestra. La lista es liviana, el detalle es completo, y cambiar uno no toca al otro.
+
+### La respuesta es un contrato con el cliente
+
+La respuesta es lo que la app del cliente **ve** del servidor. Por eso conviene que sea un tipo explícito y no la fila de la base:
+
+- **Si devuelves la fila**, cualquier columna nueva (`comision_interna`, `notas_del_soporte`) se expone sin que nadie lo decida.
+- **Si devuelves un tipo propio**, agregar un campo es una decisión: se escribe en `respuesta.ts` y se revisa.
+
+Los montos se devuelven en **centavos** (`totalCentavos`) y la app los formatea como US$. Así el servidor no decide cómo se muestra el dinero, y no hay redondeos con decimales en el camino.
 
 ## En el código
 

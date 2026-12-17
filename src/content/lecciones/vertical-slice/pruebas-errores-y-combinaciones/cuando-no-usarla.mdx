@@ -49,6 +49,16 @@ Cuatro señales de que no conviene:
   ]}
 />
 
+### El costo que no se ve al principio
+
+Las capas tienen un costo visible desde el primer día: más archivos, más interfaces, más pasos para una consulta simple. Vertical Slice tiene un costo **diferido**: al principio todo es más simple, y el precio aparece más tarde, si nadie refactoriza. Un año después puede haber rebanadas de 400 líneas, la misma regla copiada en cinco lugares con tres versiones distintas, y una carpeta `compartido/` que nadie entiende.
+
+Por eso la primera señal, un equipo sin práctica de refactorizar, es la más importante. Con capas, la estructura fija protege al equipo de sí mismo, aunque cobre en ceremonia. Con rebanadas, la protección es el criterio del equipo: si falta, no hay nada más que lo sostenga.
+
+### Cuando los cambios son transversales
+
+Vertical Slice apuesta a que los cambios llegan por funcionalidad. Hay sistemas donde no es así. Si cada mes cambia la forma de autorizar en todas las pantallas, o el formato de auditoría de todas las operaciones, o el esquema de la base en tablas que usan veinte rebanadas, cada cambio toca muchas carpetas. Parte de eso se resuelve con el pipeline y la infraestructura compartida, pero si es la mayoría del trabajo, la organización por funcionalidad deja de ayudar. El script de abajo te ayuda a medirlo con tu propio historial.
+
 ### Dónde brilla
 
 - Muchas funcionalidades **con poca lógica compartida**: paneles, APIs con muchos endpoints, sistemas internos.

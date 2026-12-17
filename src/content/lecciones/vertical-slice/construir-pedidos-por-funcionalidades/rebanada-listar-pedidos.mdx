@@ -48,6 +48,23 @@ Cada consulta es **de su rebanada**, aunque lean las mismas tablas:
   flechas={[{ de: 'v', a: 't', tipo: 'datos' }, { de: 'l', a: 't', tipo: 'datos' }]}
 />
 
+### Por qué no una función `buscarPedidos(filtros)`
+
+Unir las dos consultas parece ahorrar código. El problema aparece con el tiempo. «Ver» necesita las líneas; «listar» no. «Listar» pagina; «ver» trae uno solo. Soporte pide filtrar por restaurante; la app del cliente, por fecha. Cada pedido nuevo agrega un parámetro opcional, y la función termina con ramas como `if (filtros.conLineas)` y `if (filtros.pagina !== undefined)`.
+
+Cuando alguien quiere optimizar la lista (por ejemplo, quitar un `join`), no sabe si rompe el detalle, porque las dos pantallas pasan por el mismo código. Con una consulta por rebanada, cada una se optimiza sola y sus pruebas dicen si algo se rompió.
+
+### Lo que esta rebanada decide por su cuenta
+
+Como la consulta es suya, «listar» resuelve dentro de su carpeta todo lo que necesita su pantalla:
+
+- **Paginación:** 20 pedidos por página, del más reciente al más antiguo.
+- **Filtros:** desde y hasta, opcionales, validados con Zod.
+- **Forma de la respuesta:** cuatro campos por pedido y un indicador de página siguiente.
+- **Rendimiento:** el índice que la consulta necesita, en la misma migración.
+
+Ninguna de esas decisiones afecta a otra rebanada.
+
 ## En el código
 
 ```ts title="funcionalidades/pedidos/listar-pedidos/listar-pedidos.ts"

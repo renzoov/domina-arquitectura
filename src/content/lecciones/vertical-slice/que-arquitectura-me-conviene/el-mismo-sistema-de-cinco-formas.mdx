@@ -70,6 +70,23 @@ api/src/funcionalidades/pedidos/cancelar-pedido/          ← todo
 api/src/dominio/pedido.ts                                 ← regla (compartida)
 ```
 
+### Qué muestran los cinco árboles
+
+Fíjate en dos cosas al comparar.
+
+**Primero, cuántos lugares tocas.** En N-capas, «cancelar» está repartido en tres archivos, cada uno en una carpeta distinta, y cada archivo tiene además las otras operaciones de pedidos. En Clean, Hexagonal y Onion son cuatro archivos, porque la regla se separó en una entidad. En Vertical Slice es una carpeta, más la entidad compartida si la regla la usan otras rebanadas.
+
+**Segundo, dónde está la regla.** En N-capas, la regla «no se cancela un pedido en cocina» vive en el servicio, mezclada con la coordinación. En las tres arquitecturas centradas está en `Pedido`, protegida y probada sola. En Vertical Slice, también está en `Pedido`, porque tres rebanadas la necesitaban. Las cuatro últimas **protegen la regla igual de bien**; lo que cambia es cómo se ordena todo lo demás.
+
+### Por qué no hay un árbol correcto
+
+Cada árbol optimiza para un tipo de cambio:
+
+- **Por capas** (N-capas, Clean, Hexagonal, Onion): son buenos cuando cambias algo técnico en todo el sistema, como el ORM o el framework web, porque todo lo técnico está junto.
+- **Por funcionalidad** (Vertical Slice): es bueno cuando cambias una funcionalidad, porque todo lo de esa funcionalidad está junto.
+
+La pregunta útil no es cuál árbol es mejor, sino **qué tipo de cambio es más frecuente en tu sistema**.
+
 ## En el código
 
 Lo que **no** cambió en ninguna de las cinco:

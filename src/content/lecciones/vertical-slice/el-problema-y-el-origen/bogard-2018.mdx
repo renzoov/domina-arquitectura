@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 7
 resumen: "En 2018, Jimmy Bogard propuso organizar el código por petición: cada petición es un caso de uso con todo lo que necesita, de punta a punta. Las capas se quitan de en medio y cada rebanada decide cómo resolver su problema."
 autoria: bogard-slices
 preguntas:
@@ -48,6 +48,18 @@ En abril de 2018, Bogard publicó *Vertical Slice Architecture*. La propuesta:
 ### Quitar las barreras
 
 Bogard lo describe así: toma una arquitectura en capas o hexagonal y **quita las barreras entre capas**. No desaparece el código de cada capa; desaparece la obligación de que **todas** las peticiones pasen por **todas** las capas.
+
+### Qué es el «eje del cambio»
+
+Piensa en cómo llegan los pedidos de cambio a un equipo: «agrega un motivo al cancelar», «muestra el tiempo estimado en el detalle del pedido», «permite cupones en los pedidos programados». Casi nunca llegan como «cambia la capa de datos» o «cambia todos los servicios». Llegan **por funcionalidad**.
+
+En una arquitectura por capas, ese cambio cruza el proyecto en horizontal: un poco en el controlador, un poco en el servicio, un poco en el repositorio y quizá en el DTO. Las piezas que cambian juntas viven separadas, y las que viven juntas (todos los repositorios en una carpeta) casi nunca cambian a la vez. Bogard propone **alinear las carpetas con la forma en que llegan los cambios**: si un cambio toca «cancelar pedido», que todo lo que hay que tocar esté en `cancelar-pedido/`.
+
+### Por qué cada rebanada elige
+
+En una arquitectura en capas, la regla es uniforme: toda petición pasa por controlador, servicio y repositorio, aunque sea un `select` de una tabla. Eso tiene un costo que Bogard señala: las abstracciones se crean **por obligación**. Un repositorio genérico termina con métodos que una sola pantalla usa, y un servicio que solo reenvía la llamada al repositorio.
+
+Vertical Slice cambia la pregunta. En lugar de «¿cómo se hace aquí?», cada rebanada se pregunta **«¿qué necesita este caso?»**. Ver el estado de un pedido es una consulta: va directo a la base. Realizar un pedido tiene reglas de mínimos, cupones y envío: puede usar entidades con comportamiento. Las dos conviven en el mismo proyecto sin que una le imponga su forma a la otra.
 
 ### Empezar simple, refactorizar después
 

@@ -58,6 +58,22 @@ Lo comprueba una herramienta, como en Clean y Onion. Tres reglas:
   ]}
 />
 
+### Por qué cada regla
+
+**1. Una rebanada no importa otra.** Es la regla que define a Vertical Slice. Si `cancelar-pedido` importa una función de `aplicar-cupon/datos.ts`, las dos rebanadas quedan atadas: cambiar la consulta del cupón puede romper la cancelación, y ya no puedes borrar o reescribir una sin revisar la otra. La promesa de «cambiar una funcionalidad sin tocar las demás» depende de esta regla.
+
+**2. El dominio es puro.** Es la misma regla de Clean y Onion, y vale aquí por la misma razón: las reglas del negocio se prueban sin base y sin HTTP. Si `Pedido` importa el esquema de Drizzle o una función de una rebanada, deja de poder usarse desde las demás sin arrastrar esa dependencia.
+
+**3. La infraestructura no importa rebanadas.** La infraestructura es lo que todas usan. Si importara una rebanada, todas las demás dependerían indirectamente de ella. Suele pasar con el manejador de errores, cuando alguien importa un error definido dentro de una rebanada para traducirlo a HTTP. La solución es mover ese error al dominio.
+
+### Qué hacer cuando una rebanada necesita algo de otra
+
+La regla falla y la pregunta es legítima: `cancelar-pedido` necesita saber si el pedido tenía un cupón para devolverlo. La respuesta casi nunca es desactivar la regla. Las salidas habituales son:
+
+- **Duplicar la consulta** en la rebanada que la necesita. Es una consulta pequeña y propia.
+- **Subir la regla al dominio**, si lo que se comparte es una regla del negocio.
+- **Usar un evento**, si una rebanada tiene que reaccionar a lo que hizo otra. Lo verás en la lección de rebanadas que se llaman entre sí.
+
 ## En el código
 
 ```js title=".dependency-cruiser.cjs"

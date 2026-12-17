@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Vertical Slice organiza por funcionalidad; Clean y DDD protegen el dominio. Se combinan bien: rebanadas por fuera y un dominio puro por dentro, usado solo por las rebanadas que tienen reglas."
 preguntas:
   - pregunta: "¿Se contradicen Vertical Slice y Clean?"
@@ -55,6 +55,20 @@ Se combinan: **rebanadas por fuera, dominio por dentro**.
   ]}
   flechas={[{ de: 'r1', a: 'd' }, { de: 'r2', a: 'd' }, { de: 'r3', a: 'd' }, { de: 'r4', a: 'db', tipo: 'datos' }]}
 />
+
+### Dos ejes distintos
+
+Hasta ahora, las arquitecturas del curso respondían a la vez a dos preguntas que en realidad son independientes. Clean, por ejemplo, decide cómo se protegen las reglas (dependencias hacia el centro) y, de paso, cómo se ordenan las carpetas (por capa). Vertical Slice separa las dos preguntas y responde solo la primera: **las carpetas se ordenan por funcionalidad**.
+
+La segunda pregunta queda abierta, y cada rebanada la responde según lo que necesita. Las que tienen reglas importantes usan un dominio puro, con todo lo que aprendiste en Clean y Onion. Las que solo leen van directo a la base. No hay contradicción: el dominio sigue siendo el lugar de las reglas; lo que cambia es que no todas las peticiones tienen que pasar por él.
+
+### Cómo se ve en el sistema de pedidos
+
+- **Realizar, cancelar y aplicar cupón** usan `Pedido`, `CalculadoraDeEnvio` y `ValidadorDeCupones`. Las reglas se prueban sin base, igual que en Onion.
+- **Ver y listar** leen con una consulta. No cargan entidades.
+- **El panel del restaurante** hace un `group by`. Tampoco pasa por el dominio.
+
+El dominio es el mismo que construiste en los temas anteriores. Lo que desaparece son las interfaces de repositorio con una sola implementación y la capa de servicios que solo reenviaba llamadas.
 
 ### Lo que ganas frente a Clean puro
 

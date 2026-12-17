@@ -52,6 +52,29 @@ Tres piezas:
   ]}
 />
 
+### Cómo funciona `componer`, paso a paso
+
+`componer` es la única pieza con algo de truco. Recibe una lista de pasos y el handler, y devuelve **una función nueva** con la misma forma que el handler. Lo hace envolviendo desde adentro hacia afuera con `reduceRight`.
+
+Con los pasos `[registrar, validar, enTransaccion]` y el handler `h`, el resultado se arma así:
+
+1. Empieza con `h`.
+2. Lo envuelve `enTransaccion`: una función que abre la transacción y llama a `h`.
+3. Lo envuelve `validar`: una función que valida y llama a la anterior.
+4. Lo envuelve `registrar`: una función que mide y llama a la anterior.
+
+Al ejecutarla, el orden es el inverso: primero `registrar`, después `validar`, después `enTransaccion` y por último `h`. Por eso se usa `reduceRight` y no `reduce`: así la lista se lee **en el orden en que se ejecuta**.
+
+### Cada paso es una función simple
+
+Fíjate en que cada paso es pequeño y hace una sola cosa:
+
+- **`registrar`** mide el tiempo y anota si salió bien o mal. Si hay un error, lo anota y lo **vuelve a lanzar**, para que el manejador de errores lo traduzca a HTTP.
+- **`validar`** pasa la petición por el esquema de Zod. Si no es válida, `parse` lanza el error y la cadena se corta ahí.
+- **`enTransaccion`** abre una transacción y llama al siguiente con una copia de las dependencias donde `db` es la transacción. El handler usa `deps.db` como siempre, sin saber que está dentro de una.
+
+Agregar un paso nuevo, como reintentar ante un error de conexión, es escribir otra función con la misma forma y sumarla a la lista.
+
 ## En el código
 
 ```ts title="infraestructura/pipeline.ts"

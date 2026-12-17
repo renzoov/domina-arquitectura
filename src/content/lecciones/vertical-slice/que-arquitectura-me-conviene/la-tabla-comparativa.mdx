@@ -66,6 +66,19 @@ Y la tabla completa, con N-capas y Vertical Slice:
   ]}
 />
 
+### Cómo leer la tabla
+
+Una tabla con cinco columnas invita a buscar la que tenga más casillas «buenas». No funciona así: cada fila mide algo distinto, y lo que es una ventaja en un proyecto es un costo en otro.
+
+- **«Organiza por» y «dependencias»** son las dos filas que definen a cada arquitectura. Las demás son consecuencias.
+- **«Complejidad» y «curva de aprendizaje»** dicen cuánto cuesta empezar. N-capas y Vertical Slice son baratas al principio; Clean y Onion cobran desde el primer día, pero ese costo compra protección para las reglas.
+- **«Proyecto ideal»** es la fila más útil para decidir. Fíjate en que ninguna dice «cualquier proyecto».
+- **«Costo principal»** es el error típico de cada una. Conviene leerlo antes de elegir, para saber de qué cuidarse.
+
+### Lo que dice el diagrama
+
+El diagrama de puntos de arriba cruza dos de esas filas: cuánto cuesta empezar y cuánto protegen las reglas. N-capas está abajo a la izquierda: barata, protege poco. Clean y Onion están arriba a la derecha: caras, protegen mucho. Vertical Slice queda en un punto intermedio que se mueve: empieza barata y **protege donde agregas dominio**. Por eso no es una arquitectura «menos seria», sino una que reparte el costo según dónde están las reglas.
+
 <Ojo>
   - **La tabla simplifica.** «Media» o «alta» dependen del equipo y del proyecto.
   - **No es una escalera obligatoria.** Puedes empezar en Vertical Slice y agregar dominio donde haga falta.

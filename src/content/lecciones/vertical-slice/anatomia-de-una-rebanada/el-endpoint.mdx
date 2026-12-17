@@ -51,6 +51,24 @@ Cada rebanada **registra su propia ruta**. La aplicación solo **monta** las reb
   ]}
 />
 
+### Qué hace el endpoint, y nada más
+
+El endpoint es la parte de la rebanada que **sabe de HTTP**. Su trabajo tiene tres pasos:
+
+1. **Leer** lo que llega: parámetros de la ruta (`:id`), el cuerpo, y lo que dejó la sesión (`clienteId`).
+2. **Llamar** al handler con datos simples, sin pasarle el objeto `c` de Hono.
+3. **Responder** con el código adecuado: `201` al crear, `204` al cancelar sin contenido, `200` con el cuerpo al consultar.
+
+Que el handler no reciba `c` es importante: así el handler no depende de Hono, se prueba con datos simples y se puede llamar desde otro lugar (un CLI, un trabajo programado).
+
+### Los errores, en un solo lugar
+
+Si cada endpoint tuviera su propio `try/catch` para traducir `PedidoNoEncontrado` a 404 o `NoSePuedeCancelar` a 409, la misma tabla de traducciones se repetiría en cada rebanada. En su lugar, la app tiene un **manejador común** (`app.onError`) que conoce los errores de negocio y los convierte en códigos HTTP. El endpoint solo cubre el camino feliz.
+
+### Por qué cada rebanada registra su ruta
+
+El archivo único de rutas de Clean era un punto de choque: dos personas que agregaban funcionalidades distintas tocaban el mismo archivo. Aquí, cada rebanada define su ruta en su propia carpeta. El único punto compartido es la lista de `.route()` en `app.ts`, que crece **una línea** por funcionalidad. Es fácil de revisar y rara vez da conflictos.
+
 ## En el código
 
 ```ts title="funcionalidades/cancelar-pedido/endpoint.ts"

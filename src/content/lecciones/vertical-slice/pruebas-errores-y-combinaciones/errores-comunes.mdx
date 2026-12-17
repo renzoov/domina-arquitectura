@@ -52,6 +52,18 @@ Cuatro errores. Toca cada uno:
 
 Empieza con una función útil. Luego alguien agrega `ServicioDePedidos` «porque tres rebanadas lo usan». Luego `RepositorioBase`. Un año después, todas las rebanadas dependen de `compartido/` y cambiarla rompe diez a la vez: **volviste a N-capas**, con peor nombre.
 
+### Dos extremos, una causa
+
+Los errores vienen en pares opuestos. Las **rebanadas gigantes** salen de no refactorizar nunca; el **`compartido/` que crece** sale de abstraer demasiado pronto. Las **rebanadas demasiado finas** salen de confundir un paso con una funcionalidad; **copiar MediatR** sale de confundir la herramienta con la idea. En los cuatro casos falta lo mismo: un criterio claro para decidir. Por eso este tema insiste en tres preguntas que sirven para casi todo:
+
+- **¿Esto es una petición completa?** Si no, no es una rebanada: es un paso dentro de una.
+- **¿Cambia por la misma razón que lo otro?** Si no, no lo compartas.
+- **¿Es una regla del negocio o un detalle técnico?** Si es una regla, va al dominio; si es técnico, a infraestructura; si no es ninguna, queda en la rebanada.
+
+### Las rebanadas demasiado finas
+
+Este error es menos obvio que los otros. Alguien divide «realizar pedido» en `validar-pedido/`, `calcular-envio/` y `guardar-pedido/`, pensando que así cada carpeta es más pequeña. El resultado es que leer una funcionalidad vuelve a obligar a abrir tres carpetas, y esas carpetas se importan entre sí, rompiendo la regla de independencia. Una rebanada corresponde a **algo que el usuario pide**: un endpoint, un comando, una consulta. Los pasos internos son archivos o funciones dentro de esa carpeta.
+
 ## En el código
 
 ```arbol title="Señal de alarma"

@@ -60,6 +60,25 @@ Cada rebanada escribe **sus consultas**. Lo que se comparte es la **infraestruct
   ]}
 />
 
+### Qué gana cada rebanada con sus consultas
+
+Con consultas propias, cada rebanada puede pedir **exactamente** lo que necesita:
+
+- **Listar** hace un `join` con restaurantes y trae cuatro columnas, paginadas. No carga las líneas de cada pedido.
+- **Cancelar** trae el pedido con su estado y lo actualiza. No necesita el nombre del restaurante.
+- **Realizar** inserta el pedido y sus líneas en una transacción.
+
+Con un repositorio genérico, lo habitual es que `buscarPorId` devuelva el pedido **completo** con todas sus líneas, porque alguna funcionalidad las necesitaba. Entonces «listar» o termina cargando datos de más o agrega un método nuevo al repositorio. Así nacen los diecisiete métodos del problema.
+
+### Qué se sigue compartiendo
+
+Hay dos cosas que sí son de todos, y está bien que lo sean:
+
+- **La conexión** (`db`): un solo pool para toda la aplicación.
+- **El esquema de tablas** de Drizzle: la tabla `pedidos` es una sola, aunque cada rebanada la consulte a su manera.
+
+Compartir el esquema tiene una consecuencia: si cambias una columna, afecta a varias rebanadas. La diferencia con el repositorio genérico es que ese acoplamiento es **visible**: TypeScript marca cada consulta que usa la columna vieja.
+
 ### ¿Y si dos rebanadas necesitan la misma consulta?
 
 Primero, **duplícala**. Si una tercera rebanada la necesita y las tres cambian juntas, ahí piensa en compartirla (la regla de tres, en la sección 4).

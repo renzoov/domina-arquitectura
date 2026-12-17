@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Cinco señales de que un transaction script ya no alcanza: handlers largos, ifs anidados sobre el estado, la misma regla en varias rebanadas, pruebas difíciles de escribir y cambios que rompen reglas sin querer."
 preguntas:
   - pregunta: "¿Cuál de estas es una señal de que la rebanada creció?"
@@ -48,6 +48,20 @@ Busca estas **cinco señales**. Toca cada una:
     { id: 'e', x: 215, y: 220, w: 370, h: 80, nombre: 'Cambios que rompen otra regla', sub: 'las reglas se pisan', color: 'mal', info: 'Cuando las reglas interactúan, conviene un objeto que las mantenga juntas.' },
   ]}
 />
+
+### Por qué hacen falta señales
+
+Vertical Slice tiene una promesa y una condición. La promesa: cada rebanada empieza tan simple como pueda. La condición, que Bogard advierte: el equipo tiene que **darse cuenta** cuando una rebanada dejó de ser simple. En una arquitectura en capas, la estructura obliga a separar desde el día uno. Aquí no hay nada que obligue; por eso hace falta un criterio compartido para saber cuándo refactorizar.
+
+Las cinco señales son ese criterio. No son números mágicos: «60 líneas» es una referencia, no un límite. Lo que importa es que el equipo las conozca y las mencione en las revisiones de código: «este handler tiene la señal de los ifs sobre el estado».
+
+### Qué hay detrás de cada señal
+
+- **El handler largo** suele mezclar tres cosas: cargar datos, decidir y guardar. Separarlas, aunque sea en funciones dentro del mismo archivo, ya ayuda.
+- **Los ifs sobre el estado** son una máquina de estados sin nombre. Cada transición válida («de pagado a en cocina») está escrita como una condición, y nadie tiene la lista completa.
+- **La regla repetida** es la más peligrosa, porque las copias divergen sin que nadie lo note. El código de abajo muestra un caso real.
+- **La prueba que exige la base** indica que la regla no se puede ejecutar sola: está pegada a las consultas.
+- **Las reglas que se pisan** aparecen cuando una regla nueva cambia el resultado de otra: el cupón afecta al mínimo, el mínimo al envío gratis.
 
 ### No todas pesan igual
 

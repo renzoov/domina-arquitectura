@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Cada rebanada define la forma exacta de lo que recibe y la valida con su propio esquema de Zod. No hay un «DTO de pedido» compartido: cada petición pide solo lo suyo."
 preguntas:
   - pregunta: "¿Por qué cada rebanada tiene su propio esquema?"
@@ -54,6 +54,18 @@ Cada rebanada define **su petición**: solo los campos que necesita, con **su es
 ### Forma, no reglas
 
 El esquema valida la **forma**: tipos, obligatorios, rangos simples (`cantidad` entre 1 y 20). Las **reglas del negocio** (restaurante abierto, mínimo del pedido) van en el handler o en el dominio, porque necesitan datos.
+
+Una forma de distinguirlas: **¿puedo decidirlo mirando solo la petición?** Que haya al menos un plato, que la latitud esté entre −90 y 90 o que la cantidad sea un entero, sí: va en el esquema. Que el restaurante esté abierto a esta hora o que el subtotal llegue al mínimo de US$ 10, no: hay que consultar la base. Eso va en el handler.
+
+### Por qué validar al entrar
+
+Si la petición llega mal formada, conviene rechazarla **antes** de abrir una transacción o consultar la base. Con `zValidator`, Hono responde `400` con el detalle de qué campo falló, y el handler nunca se ejecuta. Dentro del handler, puedes confiar en que `platos` es un arreglo con al menos un elemento y en que cada `cantidad` es un número: no hace falta revisarlo otra vez.
+
+Además, el esquema de Zod **genera el tipo** de TypeScript con `z.infer`. La validación en tiempo de ejecución y el tipo en tiempo de compilación salen de la misma fuente, así que no pueden contradecirse.
+
+### Por qué no compartir el DTO
+
+El `PedidoDto` del problema nació con buena intención: «son los mismos datos, ¿para qué repetir?». Pero cada operación pide cosas distintas. Al compartirlo, todos los campos se vuelven opcionales y la validación se llena de `if (operacion === 'crear')`. Con una petición por rebanada, cada esquema dice **exactamente** qué espera, y cambiar «realizar» no puede romper «listar».
 
 ## En el código
 

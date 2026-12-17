@@ -58,6 +58,20 @@ Los comportamientos que **todas** necesitan van en un **pipeline**: una cadena d
 
 Es el mismo patrón que los **middleware** de Hono. La diferencia: el pipeline envuelve **handlers** (funciones de la rebanada), no rutas HTTP. Así funciona también si el handler se llama desde una prueba, una cola o la CLI.
 
+### Por qué el orden de los pasos importa
+
+Cada paso envuelve a los de adentro, así que el orden cambia el resultado:
+
+- **El registro va afuera de todo** para medir la ejecución completa, incluida una validación que falle. Si estuviera adentro de la transacción, no anotaría las peticiones rechazadas por el esquema.
+- **La validación va antes de la transacción**: no tiene sentido abrir una conexión a la base para una petición que va a ser rechazada.
+- **La transacción va justo antes del handler**, así envuelve todas sus consultas y nada más.
+
+Si un error sale del handler, viaja **de adentro hacia afuera**: la transacción hace `rollback`, y el registro anota el fallo con su duración. Cada paso reacciona al error sin que el handler sepa que existen.
+
+### Comandos y consultas, por separado
+
+No todas las rebanadas necesitan los mismos pasos. Un **comando** (realizar, cancelar, aplicar cupón) cambia datos: necesita transacción para que todo se guarde o nada. Una **consulta** (ver, listar) solo lee: abrir una transacción sería un costo sin beneficio. Por eso hay dos atajos, `comando()` y `consulta()`, cada uno con sus pasos. La rebanada elige uno según lo que hace.
+
 ### Qué va y qué no
 
 | Va en el pipeline | No va |
@@ -70,10 +84,10 @@ Es el mismo patrón que los **middleware** de Hono. La diferencia: el pipeline e
 ## En el código
 
 ```ts title="Cómo se ve al usarlo"
-export const realizarPedido = comando(esquemaRealizar, async (p, deps) => {
+export const realizarPedido = comando('realizar-pedido', esquemaRealizar, async (p, deps) => {
   // solo la lógica de la rebanada: el pipeline ya validó, abrió la transacción y registra
 });
-export const verPedido = consulta(esquemaVer, async (p, deps) => { /* sin transacción */ });
+export const verPedido = consulta('ver-pedido', esquemaVer, async (p, deps) => { /* sin transacción */ });
 ```
 
 En la próxima lección construyes `comando()` y `consulta()`.

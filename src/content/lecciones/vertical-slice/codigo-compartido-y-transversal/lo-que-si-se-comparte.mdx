@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 6
 resumen: "Vertical Slice no significa no compartir nada. Se comparten el dominio (reglas que usan varias rebanadas) y la infraestructura (conexión, esquema, pipeline, clientes externos). Lo que no se comparte son las rebanadas entre sí."
 preguntas:
   - pregunta: "¿Qué dos cosas se comparten entre rebanadas?"
@@ -60,6 +60,21 @@ Se comparten **dos cosas**. Toca cada parte:
 - **Rebanada → infraestructura:** permitido.
 - **Rebanada → otra rebanada:** prohibido (lección 5 de esta sección).
 - **Dominio → cualquier cosa de afuera:** prohibido, como en Clean y Onion.
+
+### Por qué estas dos y no otras
+
+El criterio para compartir es **cuántas razones tiene algo para cambiar**:
+
+- **El dominio** cambia cuando cambia una regla del negocio. Si «el envío es gratis desde US$ 30» pasa a «desde US$ 25», ese cambio debe valer para **todas** las rebanadas que calculan el envío a la vez. Tener la regla en un solo lugar es lo que garantiza que no queden dos versiones distintas.
+- **La infraestructura** cambia por razones técnicas: otra base de datos, otro proveedor de correo, otra forma de registrar. Esos cambios tampoco deberían repetirse en cada rebanada.
+
+Lo que **no** se comparte cambia por razones de una sola funcionalidad: la forma de la respuesta de una pantalla, la consulta que necesita un listado, el orden de pasos de un caso de uso. Si eso se comparte, un cambio en una funcionalidad arrastra a las demás.
+
+### La trampa de la carpeta `compartido/`
+
+Muchos proyectos con rebanadas terminan teniendo una carpeta `compartido/` o `comun/` donde va «lo que no sé dónde poner». Con el tiempo acumula formateadores de una sola pantalla, consultas que usan dos rebanadas y funciones auxiliares sin dueño. Es un acoplamiento escondido: todas las rebanadas dependen de ella, y nadie sabe qué se rompe al cambiarla.
+
+Con solo dos destinos, cada pieza tiene que responder una pregunta: **¿es una regla del negocio o un detalle técnico?** Si es una regla, va al dominio. Si es un detalle técnico, va a infraestructura. Si no es ninguna de las dos, probablemente pertenece a una rebanada.
 
 ## En el código
 

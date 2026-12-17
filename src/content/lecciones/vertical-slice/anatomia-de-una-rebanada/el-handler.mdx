@@ -57,6 +57,20 @@ Y devuelve el **resultado**. No sabe de HTTP.
   ]}
 />
 
+### Por qué una función y no una clase
+
+En Clean, cada caso de uso era una clase con sus dependencias en el constructor. Aquí el handler es una **función** que recibe las dependencias como segundo parámetro. Las dos formas sirven para lo mismo: poder pasar dobles en las pruebas. La función tiene menos ceremonia (no hay `new`, no hay `this`) y encaja bien con rebanadas cortas.
+
+Lo que importa no es la forma, sino tres condiciones:
+
+- **Recibe datos simples**, no el `Context` de Hono. Así se puede llamar desde una prueba, un CLI o un trabajo programado.
+- **Recibe sus dependencias**, no las importa como globales. Así puedes pasarle una base de prueba o un notificador espía.
+- **Declara qué necesita** con un tipo `Deps` propio. Cada rebanada pide solo lo suyo: «cancelar» necesita la base y el notificador, no el cobrador.
+
+### Lo que no conviene: el `BaseHandler`
+
+Es tentador crear una clase base con utilidades para todos los handlers: registrar, validar, abrir transacciones, buscar al usuario. Al principio ahorra líneas. Con el tiempo, cada handler hereda quince métodos que no usa, y cambiar la clase base afecta a todas las rebanadas a la vez. Es justo el acoplamiento entre rebanadas que Vertical Slice quiere evitar. Los comportamientos comunes van en un **pipeline** que envuelve a los handlers desde afuera, como verás en la sección 4.
+
 ## En el código
 
 ```ts title="funcionalidades/cancelar-pedido/handler.ts"
