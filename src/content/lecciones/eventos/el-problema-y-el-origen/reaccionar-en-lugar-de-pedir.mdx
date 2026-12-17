@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "En vez de que Pedidos pida a cada módulo lo que tiene que hacer, Pedidos anuncia «se creó un pedido» y cada módulo reacciona por su cuenta. Pedidos deja de conocer a los demás y agregar un módulo nuevo no lo obliga a cambiar."
+preguntas:
+  - pregunta: "¿Qué cambia al reaccionar en lugar de pedir?"
+    opciones:
+      - texto: "El productor anuncia un hecho y cada interesado decide qué hacer."
+        bien: true
+      - texto: "Nada."
+      - texto: "El productor llama más rápido."
+    explica: "Se invierte la dependencia."
+  - pregunta: "¿Qué pasa al agregar Notificaciones?"
+    opciones:
+      - texto: "Se suscribe al evento; Pedidos no cambia."
+        bien: true
+      - texto: "Hay que editar Pedidos."
+      - texto: "Se rompe todo."
+    explica: "Abierto a extensión."
+  - pregunta: "¿Qué se pierde?"
+    opciones:
+      - texto: "La respuesta inmediata: Pedidos ya no sabe al instante si Cocina pudo."
+        bien: true
+      - texto: "Nada."
+      - texto: "Los datos."
+    explica: "Consistencia eventual."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
+
+## El problema
+
+Cada vez que alguien agrega un paso (enviar un correo, sumar puntos de fidelidad, avisar al restaurante), hay que editar `crearPedido`. Pedidos conoce a todo el sistema.
+
+## La idea
+
+Pedidos **anuncia** lo que pasó; los demás **reaccionan**. Pulsa **Publicar**:
+
+<BrokerDeEventos vista="broker" />
+
+### Pedir frente a anunciar
+
+- **Pedir:** «Cocina, crea una comanda». Pedidos depende de Cocina.
+- **Anunciar:** «Se creó el pedido p-42». Cocina depende del evento; Pedidos no depende de nadie.
+
+## En el código
+
+```ts title="Antes: pedir"
+await cocina.crearComanda(pedido.id);
+```
+
+```ts title="Después: anunciar"
+await eventos.publicar({ tipo: 'PedidoCreado', pedidoId: pedido.id, totalCentavos: pedido.totalCentavos });
+
+// modulos/cocina/suscripciones.ts
+eventos.suscribir('PedidoCreado', (e) => crearComanda(e.pedidoId));
+```
+
+<Ojo>
+  - **Ya lo hiciste** con el bus en memoria en Monolito modular; este tema lo lleva entre procesos.
+  - **Si Pedidos necesita la respuesta** para seguir (por ejemplo, un cobro rechazado), hace falta otra cosa: la saga (sección 4).
+</Ojo>
+
+<Resumen>
+  - **Anunciar** hechos en vez de **pedir** acciones.
+  - El productor **no conoce** a los consumidores.
+  - Agregar un consumidor **no cambia** al productor.
+  - Se pierde la **respuesta inmediata**.
+</Resumen>

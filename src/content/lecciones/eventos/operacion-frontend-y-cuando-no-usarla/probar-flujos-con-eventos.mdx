@@ -1,0 +1,81 @@
+---
+minutos: 6
+resumen: "Se prueba en tres niveles: cada consumidor por separado con eventos de entrada (rápido, sin broker), el flujo completo con el bus en memoria, y unas pocas pruebas con un RabbitMQ real en un contenedor. Las sagas se prueban como máquinas de estado."
+preguntas:
+  - pregunta: "¿Cómo se prueba un consumidor?"
+    opciones:
+      - texto: "Llamando a su manejador con un evento y verificando el efecto."
+        bien: true
+      - texto: "Levantando todo el sistema."
+      - texto: "No se prueba."
+    explica: "Una función más."
+  - pregunta: "¿Para qué el bus en memoria en pruebas?"
+    opciones:
+      - texto: "Para probar el flujo completo de forma rápida y determinista."
+        bien: true
+      - texto: "Para nada."
+      - texto: "Para producción."
+    explica: "Sin esperas."
+  - pregunta: "¿Cómo se prueba una saga?"
+    opciones:
+      - texto: "Como máquina de estado: dado un paso y una respuesta, verificar el siguiente comando."
+        bien: true
+      - texto: "Con capturas."
+      - texto: "A mano."
+    explica: "Sin broker."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Las pruebas de extremo a extremo con RabbitMQ tardan y fallan al azar por tiempos de espera. El equipo dejó de confiar en ellas.
+
+## La idea
+
+Tres niveles, de muchos y rápidos a pocos y lentos:
+
+<Pizarra
+  titulo="Tres niveles de prueba"
+  alto={290}
+  pista="Toca cada nivel."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Consumidor', lineas: ['evento → efecto', 'sin broker', 'cientos'], color: 'lima', info: 'Cada manejador como una función.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Flujo', lineas: ['bus en memoria', 'saga completa', 'decenas'], color: 'amarillo', info: 'El camino del pedido de punta a punta, en un proceso.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Con RabbitMQ', lineas: ['contenedor real', 'adaptador', 'pocas'], color: 'naranja', info: 'Solo para probar el adaptador y la configuración.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="La saga como máquina de estado"
+it('si cocina rechaza, reembolsa', async () => {
+  const enviados: Comando[] = [];
+  const saga = crearSaga({ enviar: async (c) => { enviados.push(c); } });
+  await saga.alCrearse(pedidoCreado('p-1', 2500));
+  await saga.alResponder({ pedidoId: 'p-1', de: 'pagos', ok: true });
+  await saga.alResponder({ pedidoId: 'p-1', de: 'cocina', ok: false });
+  expect(enviados.at(-1)).toMatchObject({ destino: 'pagos', tipo: 'Reembolsar' });
+});
+```
+
+```ts title="El flujo completo con el bus en memoria"
+const bus = busEnMemoria();
+montarModulos(bus, dobles);
+await pedidos.crear({ platos: [pizza], clienteId: 'c-1' });
+await bus.vaciar();                      // procesa todo lo pendiente
+expect(await cocina.comandasDe('p-1')).toHaveLength(1);
+```
+
+<Ojo>
+  - **Nada de `sleep`** en las pruebas: usa `vaciar()` o espera una condición.
+  - **Prueba los duplicados:** entrega el mismo evento dos veces y verifica un solo efecto.
+</Ojo>
+
+<Resumen>
+  - **Consumidores** como funciones.
+  - **Flujos** con bus en memoria.
+  - **Pocas** pruebas con RabbitMQ real.
+  - Sagas como **máquinas de estado**.
+</Resumen>

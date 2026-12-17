@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Crear un pedido toca Pedidos, Pagos (y la pasarela externa), Cocina y Reparto. Cada uno tiene su propia base o su propio esquema, y la pasarela no participa en tus transacciones. No hay una transacción que abarque todo: hace falta otra forma de mantener la consistencia."
+preguntas:
+  - pregunta: "¿Por qué no se puede usar una sola transacción?"
+    opciones:
+      - texto: "Cada parte tiene sus datos, y la pasarela externa no participa en tus transacciones."
+        bien: true
+      - texto: "Porque PostgreSQL no tiene transacciones."
+      - texto: "Sí se puede siempre."
+    explica: "Fronteras de datos y sistemas externos."
+  - pregunta: "¿Qué pasa si el cobro funciona y Cocina falla?"
+    opciones:
+      - texto: "Queda un cobro sin pedido preparado: hay que deshacerlo de otra manera."
+        bien: true
+      - texto: "Nada."
+      - texto: "Se deshace solo."
+    explica: "Compensación."
+  - pregunta: "¿Sirve una transacción distribuida (dos fases)?"
+    opciones:
+      - texto: "Rara vez: bloquea recursos, depende de que todos participen y muchos sistemas no la admiten."
+        bien: true
+      - texto: "Siempre."
+      - texto: "Es la única opción."
+    explica: "La pasarela no la admite."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+En el monolito con una sola base, todo cabía en un `db.transaction`. Ahora el cobro lo hace una pasarela externa: si Cocina falla después, no puedes hacer `rollback` de una tarjeta.
+
+## La idea
+
+Cada paso confirma por su cuenta. Mira qué queda cuando falla el tercero:
+
+<Recorrido
+  titulo="Un pedido sin transacción común"
+  cajas={[
+    { id: 'p', nombre: 'Pedidos', color: 'azul', sub: 'confirmado' },
+    { id: 'g', nombre: 'Pasarela', color: 'amarillo', sub: 'cobró' },
+    { id: 'c', nombre: 'Cocina', color: 'mal', sub: 'falla' },
+  ]}
+  pasos={[
+    { en: 'p', marca: 'ok', texto: 'Pedidos guarda el pedido en su esquema.' },
+    { en: 'g', marca: 'ok', texto: 'La pasarela cobra US$ 25.00. Eso ya pasó en otro sistema.' },
+    { en: 'c', marca: 'error', texto: 'El restaurante cerró hace un minuto: Cocina rechaza la comanda.' },
+    { en: 'g', texto: 'No hay <code>rollback</code> para la tarjeta. Hay que <strong>reembolsar</strong>: una acción nueva que compensa.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Lo que no se puede escribir"
+await transaccionGlobal(async () => {
+  await pedidos.guardar(p);
+  await pasarela.cobrar(p.total);   // otro sistema: no participa
+  await cocina.crearComanda(p);
+});
+```
+
+<Ojo>
+  - **Dentro de un módulo** sí usa transacciones normales: el problema es entre módulos y sistemas.
+  - **La transacción en dos fases** existe, pero casi ningún servicio externo la ofrece.
+</Ojo>
+
+<Resumen>
+  - Cada parte **confirma por su cuenta**.
+  - Los sistemas externos **no hacen rollback**.
+  - Hace falta **compensar**.
+  - Transacciones normales **dentro** de cada módulo.
+</Resumen>

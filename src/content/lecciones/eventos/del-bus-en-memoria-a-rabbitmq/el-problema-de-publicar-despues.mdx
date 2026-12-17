@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "Guardar el pedido y después publicar el evento son dos operaciones separadas. Si el proceso se cae entre una y otra, el pedido existe y nadie se entera. Si publicas antes de guardar y el guardado falla, anunciaste algo que no pasó."
+preguntas:
+  - pregunta: "¿Qué pasa si se cae después de guardar y antes de publicar?"
+    opciones:
+      - texto: "El pedido existe pero el evento nunca sale."
+        bien: true
+      - texto: "Nada."
+      - texto: "Se publica dos veces."
+    explica: "Un pedido fantasma para los demás."
+  - pregunta: "¿Y si se publica antes de guardar?"
+    opciones:
+      - texto: "Si el guardado falla, se anunció algo que no pasó."
+        bien: true
+      - texto: "Es lo correcto."
+      - texto: "Nada."
+    explica: "Un evento falso."
+  - pregunta: "¿Por qué no se resuelve con una transacción?"
+    opciones:
+      - texto: "Porque el broker no participa en la transacción de la base."
+        bien: true
+      - texto: "Sí se resuelve."
+      - texto: "Porque es lento."
+    explica: "Dos sistemas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Un despliegue reinicia el servidor justo después de guardar un pedido. El evento `PedidoCreado` nunca se publicó. Cocina no lo prepara, Pagos no lo cobra y el cliente espera.
+
+## La idea
+
+Dos escrituras en dos sistemas, sin transacción común:
+
+<Recorrido
+  titulo="Guardar y después publicar"
+  cajas={[
+    { id: 'a', nombre: 'Pedidos', color: 'azul', sub: 'manejador' },
+    { id: 'b', nombre: 'PostgreSQL', color: 'gris', sub: 'guardado' },
+    { id: 'c', nombre: 'Broker', color: 'naranja', sub: 'nunca llega' },
+  ]}
+  pasos={[
+    { en: 'a', marca: 'cmd', texto: 'Llega <code>CrearPedido</code>.' },
+    { en: 'b', marca: 'commit', texto: 'El pedido se guarda y se confirma.' },
+    { en: 'a', marca: 'caída', texto: 'El proceso se reinicia en este instante.' },
+    { en: 'c', marca: 'nada', texto: 'El evento nunca se publica. El sistema queda inconsistente.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="El error, en dos líneas"
+await repo.guardar(pedido);                                           // confirmado
+await broker.publicar('pedidos', sobre('PedidoCreado', 1, pedido.id, { … }));   // ¿y si no llega aquí?
+```
+
+<Ojo>
+  - **El bus en memoria tenía el mismo problema,** pero en Monolito modular ya lo resolviste con un outbox.
+  - **Reintentar la publicación** no basta: el proceso que debía reintentar es el que se cayó.
+</Ojo>
+
+<Resumen>
+  - Guardar y publicar son **dos escrituras**.
+  - Una caída entre ellas **pierde el evento**.
+  - Publicar antes anuncia lo que **quizá no pasó**.
+  - La solución: **outbox**.
+</Resumen>

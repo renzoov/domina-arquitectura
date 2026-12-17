@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "Una arquitectura orientada a eventos organiza el sistema alrededor de hechos que se publican y se consumen de forma asíncrona. Fowler advierte que «orientado a eventos» agrupa patrones distintos: notificación, transferencia de estado, Event Sourcing y CQRS."
+autoria: fowler-event-driven
+preguntas:
+  - pregunta: "¿Qué caracteriza a una arquitectura orientada a eventos?"
+    opciones:
+      - texto: "Las partes se comunican publicando y consumiendo hechos, de forma asíncrona."
+        bien: true
+      - texto: "Usa muchas funciones."
+      - texto: "Todo es síncrono."
+    explica: "Productores, canal, consumidores."
+  - pregunta: "¿Qué patrones distingue Fowler bajo esa etiqueta?"
+    opciones:
+      - texto: "Notificación de evento, transferencia de estado por eventos, Event Sourcing y CQRS."
+        bien: true
+      - texto: "MVC y MVP."
+      - texto: "Ninguno."
+    explica: "Febrero de 2017."
+  - pregunta: "¿Por qué importa distinguirlos?"
+    opciones:
+      - texto: "Porque tienen costos y beneficios distintos; mezclarlos causa confusión."
+        bien: true
+      - texto: "No importa."
+      - texto: "Por moda."
+    explica: "Decir «usamos eventos» no dice mucho."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
+
+## El problema
+
+«Vamos a hacer arquitectura orientada a eventos». Uno piensa en Kafka, otro en Event Sourcing, otro en webhooks. Nadie habla de lo mismo.
+
+## La idea
+
+Este es el dibujo con el que se reconoce: **productores, un canal, consumidores**. Toca cada parte:
+
+<BrokerDeEventos soloBroker={true} titulo="Productor, broker y consumidores" />
+
+Martin Fowler, en *What do you mean by «Event-Driven»?* (2017), separa cuatro cosas que se esconden detrás de la etiqueta:
+
+- **Notificación de evento:** «pasó algo», con pocos datos.
+- **Transferencia de estado por eventos:** el evento lleva los datos que el consumidor necesita.
+- **Event Sourcing:** los eventos son la fuente de verdad (tema anterior).
+- **CQRS:** separar escritura y lectura (tema 8).
+
+## En el código
+
+```ts title="Las tres piezas"
+// productor
+await broker.publicar('pedidos', { tipo: 'PedidoCreado', pedidoId: 'p-42' });
+// canal: el broker guarda y entrega
+// consumidor
+broker.suscribir('pedidos', 'cocina', async (e) => { if (e.tipo === 'PedidoCreado') await crearComanda(e.pedidoId); });
+```
+
+<Ojo>
+  - **Este tema trata la comunicación** con eventos; Event Sourcing y CQRS ya tuvieron los suyos.
+  - **Asíncrono** significa que el productor no espera al consumidor, no que sea lento.
+</Ojo>
+
+<Resumen>
+  - **Productores, canal, consumidores.**
+  - Comunicación **asíncrona** por hechos.
+  - Fowler distingue **cuatro patrones** (2017).
+  - Di **cuál** usas, no solo «eventos».
+</Resumen>

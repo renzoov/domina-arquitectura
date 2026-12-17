@@ -1,0 +1,71 @@
+---
+minutos: 6
+resumen: "Una cola entrega cada mensaje a un solo consumidor: sirve para repartir trabajo. Un tema entrega una copia a cada suscripción: sirve para que varios módulos reaccionen. Dentro de una suscripción, varias instancias del mismo módulo se reparten los mensajes."
+preguntas:
+  - pregunta: "¿Cuántos consumidores reciben un mensaje de una cola?"
+    opciones:
+      - texto: "Uno."
+        bien: true
+      - texto: "Todos."
+      - texto: "Ninguno."
+    explica: "Reparto de trabajo."
+  - pregunta: "¿Qué hace un tema?"
+    opciones:
+      - texto: "Entrega una copia a cada suscripción."
+        bien: true
+      - texto: "Borra mensajes."
+      - texto: "Entrega a uno solo."
+    explica: "Publicar y suscribirse."
+  - pregunta: "Si Cocina corre en tres instancias, ¿cuántas veces procesa cada evento?"
+    opciones:
+      - texto: "Una: las tres comparten la misma suscripción y se reparten los mensajes."
+        bien: true
+      - texto: "Tres."
+      - texto: "Ninguna."
+    explica: "Una suscripción por módulo, no por instancia."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cocina se despliega en tres instancias para aguantar el viernes. De pronto, cada pedido genera tres comandas.
+
+## La idea
+
+**Tema** para distribuir entre módulos, **cola** para repartir dentro de un módulo:
+
+<Pizarra
+  titulo="Un tema, dos suscripciones, varias instancias"
+  alto={320}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 't', x: 20, y: 120, w: 170, h: 80, nombre: 'tema pedidos', color: 'naranja', info: 'Cada mensaje publicado aquí se copia a cada suscripción.' },
+    { id: 'qc', x: 270, y: 50, w: 190, h: 70, forma: 'cilindro', nombre: 'cola cocina', color: 'lima', info: 'Una suscripción: una cola para todo el módulo Cocina.' },
+    { id: 'qn', x: 270, y: 200, w: 190, h: 70, forma: 'cilindro', nombre: 'cola notificaciones', color: 'rosa', info: 'Otra suscripción: recibe su propia copia.' },
+    { id: 'c1', x: 560, y: 20, w: 220, h: 50, nombre: 'cocina · instancia 1', color: 'lima', info: 'Las instancias compiten por los mensajes de la cola: cada uno lo procesa una sola.' },
+    { id: 'c2', x: 560, y: 90, w: 220, h: 50, nombre: 'cocina · instancia 2', color: 'lima', info: 'Otra instancia, misma cola.' },
+    { id: 'n1', x: 560, y: 210, w: 220, h: 50, nombre: 'notificaciones', color: 'rosa', info: 'Una sola instancia.' },
+  ]}
+  flechas={[{ de: 't', a: 'qc' }, { de: 't', a: 'qn' }, { de: 'qc', a: 'c1' }, { de: 'qc', a: 'c2' }, { de: 'qn', a: 'n1' }]}
+/>
+
+## En el código
+
+```ts title="El nombre de la suscripción es el del módulo, no el de la instancia"
+broker.suscribir('pedidos', 'cocina', manejar);           // ✓ tres instancias, una cola
+broker.suscribir('pedidos', `cocina-${os.hostname()}`, manejar);  // ✗ una cola por instancia: triple comanda
+```
+
+<Ojo>
+  - **Cada broker usa sus palabras:** RabbitMQ habla de exchanges y colas; Kafka, de temas y grupos de consumidores. La idea es la misma.
+  - **Varias instancias consumiendo** rompen el orden estricto (lección de orden).
+</Ojo>
+
+<Resumen>
+  - **Cola:** un consumidor por mensaje.
+  - **Tema:** una copia por suscripción.
+  - **Una suscripción por módulo**, no por instancia.
+  - Las instancias se **reparten** el trabajo.
+</Resumen>

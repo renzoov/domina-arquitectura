@@ -1,0 +1,78 @@
+---
+minutos: 6
+resumen: "El bus en memoria del monolito modular tenía una interfaz: publicar y suscribir. Cambiarlo por RabbitMQ es escribir otra implementación de esa interfaz. Los módulos no cambian; cambia la configuración. Se puede migrar evento por evento."
+preguntas:
+  - pregunta: "¿Qué cambia en los módulos al mover el bus a RabbitMQ?"
+    opciones:
+      - texto: "Nada: usan la misma interfaz."
+        bien: true
+      - texto: "Todo."
+      - texto: "Su base de datos."
+    explica: "Puerto y adaptador."
+  - pregunta: "¿Cómo se migra con poco riesgo?"
+    opciones:
+      - texto: "Evento por evento, con una configuración que dice cuáles van por RabbitMQ."
+        bien: true
+      - texto: "Todo de una vez un viernes."
+      - texto: "No se migra."
+    explica: "Gradualmente."
+  - pregunta: "¿Qué ganas al pasar a RabbitMQ?"
+    opciones:
+      - texto: "Que los eventos sobreviven a reinicios y que los módulos puedan desplegarse aparte."
+        bien: true
+      - texto: "Nada."
+      - texto: "Menos latencia siempre."
+    explica: "Durabilidad y separación."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
+
+## El problema
+
+El bus en memoria pierde eventos en cada reinicio (si no pasaron por el outbox) y obliga a que todos los módulos corran en el mismo proceso.
+
+## La idea
+
+Misma interfaz, **otra implementación**. Pulsa **Publicar**:
+
+<BrokerDeEventos soloBroker={true} titulo="El mismo bus, ahora en RabbitMQ" />
+
+## En el código
+
+```ts title="compartido/bus.ts (la interfaz no cambió)"
+export interface Bus {
+  publicar(tema: string, s: Sobre<unknown>): Promise<void>;
+  suscribir(tema: string, suscriptor: string, manejar: (s: Sobre<unknown>) => Promise<void>): void;
+}
+```
+
+```ts title="infra/bus-rabbit.ts"
+export const busRabbit = (canal: ConfirmChannel): Bus => ({
+  async publicar(tema, s) {
+    canal.publish(tema, s.tipo, Buffer.from(JSON.stringify(s)), { persistent: true, messageId: s.id });
+    await canal.waitForConfirms();
+  },
+  suscribir(tema, suscriptor, manejar) {
+    const cola = `${suscriptor}.${tema}`;
+    canal.assertQueue(cola, { durable: true, deadLetterExchange: 'muertos' }).then(() => canal.bindQueue(cola, tema, '#'));
+    canal.consume(cola, async (m) => { await manejar(JSON.parse(m!.content.toString())); canal.ack(m!); });
+  },
+});
+```
+
+```ts title="main.ts"
+const bus = cfg.BUS === 'rabbit' ? busRabbit(canal) : busEnMemoria();
+```
+
+<Ojo>
+  - **Primero el outbox, después RabbitMQ:** el relé es quien publica.
+  - **En las pruebas** sigue usando el bus en memoria: es más rápido y determinista.
+</Ojo>
+
+<Resumen>
+  - Misma **interfaz**, otra implementación.
+  - Los módulos **no cambian**.
+  - Migración **gradual**.
+  - Pruebas con el bus **en memoria**.
+</Resumen>

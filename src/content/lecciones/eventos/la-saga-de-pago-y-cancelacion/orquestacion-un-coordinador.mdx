@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "En una saga por orquestación, un coordinador conoce todos los pasos: envía un comando, espera la respuesta y decide el siguiente paso o las compensaciones. Guarda su estado para sobrevivir a reinicios. El proceso se lee en un solo lugar."
+preguntas:
+  - pregunta: "¿Qué hace el coordinador?"
+    opciones:
+      - texto: "Envía comandos, espera respuestas y decide el siguiente paso o las compensaciones."
+        bien: true
+      - texto: "Guarda todos los datos."
+      - texto: "Nada."
+    explica: "Dirige el proceso."
+  - pregunta: "¿Por qué guarda su estado?"
+    opciones:
+      - texto: "Para continuar donde iba si se reinicia."
+        bien: true
+      - texto: "Por estética."
+      - texto: "No lo guarda."
+    explica: "Las sagas duran segundos o días."
+  - pregunta: "¿Qué ventaja tiene frente a la coreografía?"
+    opciones:
+      - texto: "El proceso se lee en un solo lugar."
+        bien: true
+      - texto: "Menos acoplamiento."
+      - texto: "Ninguna."
+    explica: "Más fácil de seguir y cambiar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
+
+## El problema
+
+La saga por coreografía creció a siete pasos. Para saber qué pasa cuando falla el repartidor hay que leer suscripciones en cinco módulos.
+
+## La idea
+
+Un **coordinador** que conoce el proceso entero. Toca cada pieza:
+
+<BrokerDeEventos vista="mediador" titulo="Orquestación: un coordinador" />
+
+## En el código
+
+```ts title="modulos/pedidos/interno/saga-del-pedido.ts"
+type Paso = 'cobrando' | 'preparando' | 'asignando' | 'compensando' | 'terminada' | 'cancelada';
+
+export const sagaDelPedido = {
+  async alCrearse(e: PedidoCreado) {
+    await sagas.crear({ pedidoId: e.pedidoId, paso: 'cobrando' });
+    await comandos.enviar('pagos', { tipo: 'Cobrar', pedidoId: e.pedidoId, montoCentavos: e.totalCentavos });
+  },
+  async alResponder(r: Respuesta) {
+    const s = await sagas.obtener(r.pedidoId);
+    if (s.paso === 'cobrando' && r.ok) return avanzar(s, 'preparando', { destino: 'cocina', tipo: 'Preparar' });
+    if (s.paso === 'preparando' && !r.ok) return compensar(s, [{ destino: 'pagos', tipo: 'Reembolsar' }]);
+    /* … */
+  },
+};
+```
+
+<Ojo>
+  - **El coordinador no hace el trabajo:** solo dirige. Las reglas de cobro siguen en Pagos.
+  - **Que no se vuelva un dios:** un coordinador por proceso, no uno para todo el sistema.
+</Ojo>
+
+<Resumen>
+  - Un **coordinador** dirige con comandos.
+  - Guarda su **estado** para sobrevivir.
+  - El proceso se lee en **un lugar**.
+  - **Uno por proceso**, sin reglas ajenas.
+</Resumen>

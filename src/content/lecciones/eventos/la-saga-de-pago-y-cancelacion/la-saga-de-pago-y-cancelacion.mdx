@@ -1,0 +1,81 @@
+---
+minutos: 6
+resumen: "La saga del sistema: el pedido se crea, Pagos cobra, Cocina acepta y Reparto asigna. Si el cliente cancela o un paso falla, se compensa lo hecho: anular comanda, reembolsar y cancelar el pedido. Se implementa con un coordinador en el módulo Pedidos."
+preguntas:
+  - pregunta: "¿Dónde vive el coordinador en este sistema?"
+    opciones:
+      - texto: "En el módulo Pedidos, que es dueño del proceso del pedido."
+        bien: true
+      - texto: "En el broker."
+      - texto: "En el frontend."
+    explica: "El dueño del proceso."
+  - pregunta: "Si el cliente cancela con la comanda ya iniciada, ¿qué pasa?"
+    opciones:
+      - texto: "Depende de la regla del negocio: puede no compensarse la comanda y cobrar un cargo."
+        bien: true
+      - texto: "Se deshace todo siempre."
+      - texto: "Nada."
+    explica: "Las compensaciones son reglas de negocio."
+  - pregunta: "¿Qué estados tiene la saga?"
+    opciones:
+      - texto: "cobrando, preparando, asignando, compensando, terminada y cancelada."
+        bien: true
+      - texto: "Solo dos."
+      - texto: "Ninguno."
+    explica: "Un estado por paso."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+El cliente pulsa «cancelar» dos minutos después de pagar. Ya se cobró y la comanda está en la pantalla de cocina. ¿Qué se deshace y en qué orden?
+
+## La idea
+
+La saga completa, camino feliz y cancelación:
+
+<Recorrido
+  titulo="Cancelación con pago y comanda hechos"
+  cajas={[
+    { id: 's', nombre: 'Saga', color: 'naranja', sub: 'Pedidos' },
+    { id: 'c', nombre: 'Cocina', color: 'lima', sub: 'anular' },
+    { id: 'g', nombre: 'Pagos', color: 'amarillo', sub: 'reembolsar' },
+    { id: 'p', nombre: 'Pedido', color: 'azul', sub: 'cancelado' },
+  ]}
+  pasos={[
+    { en: 's', marca: 'cancelar', texto: 'Llega <code>CancelarPedido</code>. La saga está en «asignando».' },
+    { en: 'c', marca: 'anula', texto: 'Comando <code>AnularComanda</code>: aún no se empezó a cocinar, se anula.' },
+    { en: 'g', marca: 'US$ 25', texto: 'Comando <code>Reembolsar</code>: se devuelve el total.' },
+    { en: 'p', marca: 'fin', texto: 'El pedido queda cancelado y se publica <code>PedidoCancelado</code>.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Las compensaciones según el paso alcanzado"
+const COMPENSACIONES: Record<Paso, Comando[]> = {
+  cobrando: [],
+  preparando: [{ destino: 'pagos', tipo: 'Reembolsar' }],
+  asignando: [{ destino: 'cocina', tipo: 'AnularComanda' }, { destino: 'pagos', tipo: 'Reembolsar' }],
+  compensando: [], terminada: [], cancelada: [],
+};
+
+async function cancelar(s: Saga, motivo: string) {
+  await sagas.actualizar(s.pedidoId, { paso: 'compensando', pendientes: COMPENSACIONES[s.paso], motivo });
+  await enviarSiguienteCompensacion(s.pedidoId);
+}
+```
+
+<Ojo>
+  - **Si la cocina ya empezó,** `AnularComanda` responde «no se puede»: la regla de negocio decide si se reembolsa parcial.
+  - **Las compensaciones también fallan:** se reintentan y, si no, van a revisión humana.
+</Ojo>
+
+<Resumen>
+  - El coordinador vive en **Pedidos**.
+  - Las compensaciones dependen del **paso alcanzado**.
+  - Orden **inverso**: comanda, pago, pedido.
+  - Las compensaciones **también se reintentan**.
+</Resumen>

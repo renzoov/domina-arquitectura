@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "Coreografía para flujos cortos donde cada reacción es independiente; orquestación para procesos largos, con orden estricto o muchas compensaciones. Un mismo sistema suele usar las dos. Chris Richardson describe ambas variantes en su catálogo de patrones de microservicios."
+preguntas:
+  - pregunta: "¿Cuándo conviene la coreografía?"
+    opciones:
+      - texto: "En flujos cortos con reacciones independientes."
+        bien: true
+      - texto: "En procesos de diez pasos."
+      - texto: "Nunca."
+    explica: "Correo, puntos, reporte."
+  - pregunta: "¿Cuándo conviene la orquestación?"
+    opciones:
+      - texto: "En procesos largos, con orden o muchas compensaciones."
+        bien: true
+      - texto: "Para un solo consumidor."
+      - texto: "Nunca."
+    explica: "La saga del pedido."
+  - pregunta: "¿Se pueden mezclar?"
+    opciones:
+      - texto: "Sí: es lo habitual."
+        bien: true
+      - texto: "No."
+      - texto: "Solo en microservicios."
+    explica: "Orquestar el pedido, coreografiar las notificaciones."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo discute si «hacer todo con coreografía» o «todo con orquestación». Es la pregunta equivocada.
+
+## La idea
+
+Elige **por proceso**. Toca cada caso:
+
+<Pizarra
+  titulo="¿Coreografía u orquestación?"
+  alto={290}
+  pista="Toca cada proceso."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Pedido entregado', lineas: ['correo, puntos,', 'encuesta', '→ coreografía'], color: 'lima', info: 'Reacciones independientes, sin orden ni compensación.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Crear pedido', lineas: ['cobrar, preparar,', 'asignar, compensar', '→ orquestación'], color: 'naranja', info: 'Orden y compensaciones: un coordinador lo hace legible.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Alta de restaurante', lineas: ['revisión, contrato,', 'menú, días', '→ orquestación'], color: 'naranja', info: 'Proceso largo con esperas humanas.' },
+  ]}
+/>
+
+El catálogo de microservices.io de Chris Richardson describe la saga con estas dos formas de coordinación: **coreografía** y **orquestación**.
+
+## En el código
+
+```md title="Una regla práctica"
+- ¿Más de 3 pasos con orden? → orquestación
+- ¿Compensaciones? → orquestación
+- ¿Reacciones independientes a un hecho? → coreografía
+```
+
+<Ojo>
+  - **Empieza con coreografía** si el flujo es corto; pasa a un coordinador cuando cueste seguirlo.
+  - **Los dos usan eventos:** la diferencia es quién decide el siguiente paso.
+</Ojo>
+
+<Resumen>
+  - **Coreografía:** corto e independiente.
+  - **Orquestación:** largo, con orden y compensaciones.
+  - Se elige **por proceso**.
+  - Lo normal es **mezclar**.
+</Resumen>

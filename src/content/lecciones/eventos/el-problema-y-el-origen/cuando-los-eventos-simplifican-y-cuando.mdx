@@ -1,0 +1,81 @@
+---
+minutos: 5
+resumen: "Los eventos simplifican cuando hay varios interesados en un hecho, cuando el trabajo puede hacerse después y cuando conviene aislar fallos. Complican cuando el usuario necesita la respuesta al instante, cuando el flujo es secuencial y estricto, o cuando nadie puede seguir la cadena."
+preguntas:
+  - pregunta: "¿Cuándo simplifican los eventos?"
+    opciones:
+      - texto: "Cuando varios módulos reaccionan a un mismo hecho y pueden hacerlo después."
+        bien: true
+      - texto: "Cuando el usuario espera una respuesta inmediata."
+      - texto: "Siempre."
+    explica: "Correos, puntos, reportes."
+  - pregunta: "¿Cuándo complican?"
+    opciones:
+      - texto: "Cuando el resultado se necesita en la misma petición."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Cuando hay pocos módulos."
+    explica: "Validar stock antes de aceptar un pedido."
+  - pregunta: "¿Qué riesgo hay con muchas cadenas de eventos?"
+    opciones:
+      - texto: "Nadie puede seguir el flujo completo."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Todo es más rápido."
+    explica: "Lo verás en errores comunes."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Tras descubrir los eventos, un equipo los usa para todo, incluso para «¿hay stock de este plato?». La respuesta llega por otro evento, segundos después, y la app no sabe qué mostrar mientras tanto.
+
+## La idea
+
+Encuentra el caso donde un evento encaja mejor:
+
+<Pizarra
+  titulo="¿Evento o llamada?"
+  alto={290}
+  encontrar={{ pregunta: '¿En cuál de estos casos un evento es la mejor opción?', bien: '¡Bien! Varios interesados, y ninguno necesita responder al instante.', mal: 'Aquí el usuario necesita la respuesta ya: mejor una llamada.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: '¿Hay stock?', lineas: ['antes de aceptar', 'el pedido'], color: 'gris', correcta: false },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Pedido entregado', lineas: ['correo, puntos,', 'reporte, encuesta'], color: 'gris', correcta: true },
+    { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Iniciar sesión', lineas: ['validar la', 'contraseña'], color: 'gris', correcta: false },
+  ]}
+/>
+
+### Señales a favor
+
+- **Varios interesados** en el mismo hecho.
+- El trabajo **puede esperar** unos segundos.
+- Conviene que un fallo **no tumbe** al resto.
+
+### Señales en contra
+
+- El usuario **necesita la respuesta** en la misma pantalla.
+- El flujo es **estrictamente secuencial** y corto.
+- El equipo **no puede observar** lo que pasa entre procesos.
+
+## En el código
+
+```ts title="Llamada donde hace falta, evento donde sirve"
+const disponible = await menu.hayStock(cmd.platos);       // llamada: la respuesta se necesita ya
+if (!disponible) throw new SinStock();
+const pedido = await repo.guardar(Pedido.nuevo(cmd));
+await eventos.publicar({ tipo: 'PedidoCreado', pedidoId: pedido.id });   // evento: los demás, después
+```
+
+<Ojo>
+  - **Mezclar llamadas y eventos** es lo normal en un sistema sano.
+  - **Un evento no es más moderno** que una llamada: es otra herramienta.
+</Ojo>
+
+<Resumen>
+  - Eventos: **varios interesados**, trabajo **diferible**.
+  - Llamadas: respuesta **inmediata**.
+  - Ojo con cadenas **imposibles de seguir**.
+  - Lo normal es **mezclar**.
+</Resumen>

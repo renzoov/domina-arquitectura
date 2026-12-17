@@ -429,6 +429,20 @@ export const ATRIBUCIONES: Record<string, Atribucion> = {
     nota: 'En <em>Versioning in an Event Sourced System</em>: cómo evolucionar eventos que se guardan para siempre (versiones por tipo, esquemas débiles, copiar y reemplazar)',
     fuente: { titulo: 'Versioning in an Event Sourced System', url: 'https://leanpub.com/esversioning' },
   },
+  'garcia-molina-sagas': {
+    anio: '1987',
+    verbo: 'Propuesto por',
+    quien: 'Hector Garcia-Molina y Kenneth Salem',
+    nota: 'En <em>Sagas</em> (SIGMOD 1987, Universidad de Princeton): partir una transacción larga en transacciones locales que se confirman por separado, deshaciendo con transacciones compensatorias si el proceso no puede terminar',
+    fuente: { titulo: 'Princeton, informe técnico TR-070-87: Sagas', url: 'https://www.cs.princeton.edu/research/techreps/598' },
+  },
+  'richards-topologias': {
+    anio: '2015',
+    verbo: 'Descrito por',
+    quien: 'Mark Richards',
+    nota: 'En <em>Software Architecture Patterns</em> (O’Reilly, 2015) describe dos topologías de la arquitectura orientada a eventos: con mediador, para orquestar varios pasos, y con broker, para encadenar eventos sin coordinador central',
+    fuente: { titulo: 'Software Architecture Patterns, capítulo 2', url: 'https://www.oreilly.com/library/view/software-architecture-patterns/9781491971437/ch02.html' },
+  },
 };
 
 /** Un momento clave de la línea de tiempo de la portada («Nadie la inventó sola»). */

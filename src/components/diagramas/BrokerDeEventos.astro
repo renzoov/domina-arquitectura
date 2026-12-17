@@ -1,0 +1,184 @@
+---
+// El dibujo con el que se reconoce una arquitectura orientada a eventos: un productor publica un evento
+// en un broker y varios consumidores lo reciben sin que el productor sepa quiénes son.
+// Vistas: «Llamadas en cadena» (el acoplamiento temporal de partida), «Con broker» (publicar y suscribirse,
+// coreografía) y «Con mediador» (un coordinador que envía comandos y espera respuestas, orquestación).
+type Vista = 'llamadas' | 'broker' | 'mediador';
+interface Props { vista?: Vista; titulo?: string; soloBroker?: boolean; resaltar?: 'productor' | 'broker' | 'consumidores' }
+const { vista = 'broker', titulo = 'Un evento, varios consumidores', soloBroker = false, resaltar } = Astro.props;
+const uid = 'be' + Math.random().toString(36).slice(2, 7);
+const VISTAS: { id: Vista; n: string; t: string }[] = [
+  { id: 'llamadas', n: 'Llamadas en cadena', t: 'Pedidos llama a Pagos, que llama a Cocina, que llama a Reparto. Si uno <strong>tarda o se cae</strong>, todos esperan o fallan.' },
+  { id: 'broker', n: 'Con broker', t: 'Pedidos <strong>publica</strong> un evento y sigue. El broker lo entrega a cada suscriptor. Pedidos no sabe quiénes son.' },
+  { id: 'mediador', n: 'Con mediador', t: 'Un <strong>coordinador</strong> recibe el evento y envía comandos a cada paso, en orden, esperando sus respuestas.' },
+];
+const CONS = [
+  { y: 40, n: 'Pagos', s: 'cobra', c: 'var(--amarillo)', info: '<strong>Pagos</strong> se suscribe a PedidoCreado y cobra.' },
+  { y: 150, n: 'Cocina', s: 'prepara la comanda', c: 'var(--lima)', info: '<strong>Cocina</strong> se suscribe y prepara la comanda.' },
+  { y: 260, n: 'Notificaciones', s: 'avisa al cliente', c: 'var(--rosa)', info: '<strong>Notificaciones</strong> se suscribe y manda un correo. Agregarla no tocó Pedidos.' },
+];
+const CADENA = [
+  { x: 20, n: 'Pedidos', c: 'var(--azul)' },
+  { x: 220, n: 'Pagos', c: 'var(--amarillo)' },
+  { x: 420, n: 'Cocina', c: 'var(--lima)', caida: true },
+  { x: 620, n: 'Reparto', c: 'var(--naranja)' },
+];
+const PASOS = [
+  { y: 40, n: 'Pagos', c: 'var(--amarillo)', cmd: 'Cobrar' },
+  { y: 150, n: 'Cocina', c: 'var(--lima)', cmd: 'Preparar' },
+  { y: 260, n: 'Reparto', c: 'var(--naranja)', cmd: 'Asignar' },
+];
+const v0 = VISTAS.find((v) => v.id === vista)!;
+---
+
+<figure class="diagrama brokerev" data-vista={vista} data-resaltar={resaltar}>
+  {!soloBroker && (
+    <div class="vistas" role="group" aria-label="Vistas">
+      {VISTAS.map((v) => <button type="button" data-v={v.id} aria-pressed={v.id === vista ? 'true' : 'false'}>{v.n}</button>)}
+    </div>
+  )}
+  <div class="desliza">
+    <span class="solo-lector" id={`${uid}-t`}>{titulo}</span>
+    <svg viewBox="0 0 800 360" style="min-width:640px" role="img" aria-labelledby={`${uid}-t`}>
+      <defs>
+        <marker id={`${uid}-g`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--texto-2)" /></marker>
+        <marker id={`${uid}-n`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--naranja)" /></marker>
+        <marker id={`${uid}-m`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--mal, #ff6b6b)" /></marker>
+      </defs>
+
+      <!-- Llamadas en cadena -->
+      <g class="v v-llamadas">
+        {CADENA.map((b, i) => (
+          <g class="pieza" style={`--k:${b.c}`} data-info={b.caida ? '<strong>Cocina</strong> está caída: la llamada de Pagos falla, y con ella el pedido completo.' : `<strong>${b.n}</strong> espera la respuesta de la siguiente llamada antes de contestar.`} tabindex="0" role="button" aria-label={b.n}>
+            <rect class={b.caida ? 'caja caida' : 'caja'} x={b.x} y="130" width="160" height="80" rx="10" />
+            <text class="n" x={b.x + 80} y="176" text-anchor="middle">{b.n}</text>
+            {b.caida && <text class="caida-t" x={b.x + 80} y="232" text-anchor="middle">caída</text>}
+          </g>
+        ))}
+        {[0, 1, 2].map((i) => <line class={i === 1 ? 'f mal' : 'f'} x1={CADENA[i].x + 162} y1="170" x2={CADENA[i + 1].x - 4} y2="170" marker-end={`url(#${uid}-${i === 1 ? 'm' : 'g'})`} />)}
+        <text class="nota-t" x="400" y="290" text-anchor="middle">cada flecha espera una respuesta</text>
+        <text class="nota-s" x="400" y="314" text-anchor="middle">el pedido tarda lo que suman todos, y falla si falla uno</text>
+      </g>
+
+      <!-- Con broker -->
+      <g class="v v-broker">
+        <g class="pieza grupo-productor" style="--k:var(--azul)" data-info="<strong>Pedidos</strong> guarda el pedido y publica <code>PedidoCreado</code>. No llama a nadie." tabindex="0" role="button" aria-label="Pedidos">
+          <rect class="caja" x="20" y="140" width="150" height="80" rx="10" />
+          <text class="n" x="95" y="178" text-anchor="middle">Pedidos</text>
+          <text class="s" x="95" y="200" text-anchor="middle">publica</text>
+        </g>
+        <g class="pieza grupo-broker" style="--k:var(--naranja)" data-info="<strong>El broker</strong> recibe el evento y guarda una copia en la cola de cada suscriptor hasta que la procese." tabindex="0" role="button" aria-label="Broker">
+          <rect class="caja broker" x="285" y="110" width="210" height="140" rx="16" />
+          <text class="n" x="390" y="150" text-anchor="middle">broker</text>
+          <text class="s" x="390" y="172" text-anchor="middle">tema «pedidos»</text>
+          {[0, 1, 2].map((i) => <rect class="cola" x={305 + i * 60} y="192" width="50" height="34" rx="4" />)}
+          <text class="s" x="390" y="242" text-anchor="middle">una cola por suscriptor</text>
+        </g>
+        <line class="f ev" x1="172" y1="180" x2="281" y2="180" marker-end={`url(#${uid}-n)`} />
+        {CONS.map((c) => (
+          <g>
+            <line class="f" x1="497" y1="180" x2="596" y2={c.y + 40} marker-end={`url(#${uid}-g)`} />
+            <g class="pieza grupo-consumidores" style={`--k:${c.c}`} data-info={c.info} tabindex="0" role="button" aria-label={c.n}>
+              <rect class="caja" x="600" y={c.y} width="180" height="80" rx="10" />
+              <text class="n" x="690" y={c.y + 38} text-anchor="middle">{c.n}</text>
+              <text class="s" x="690" y={c.y + 60} text-anchor="middle">{c.s}</text>
+            </g>
+          </g>
+        ))}
+        <g class="chip">
+          <circle r="9" class="punto" cx="0" cy="0"><animateMotion class="am" dur="0.7s" begin="indefinite" fill="freeze" path="M172 180 L283 180" /></circle>
+          {CONS.map((c) => <circle r="7" class="punto p2" cx="0" cy="0"><animateMotion class="am2" dur="0.8s" begin="indefinite" fill="freeze" path={`M495 180 L600 ${c.y + 40}`} /></circle>)}
+        </g>
+        <text class="ev-t" x="227" y="166" text-anchor="middle">PedidoCreado</text>
+      </g>
+
+      <!-- Con mediador -->
+      <g class="v v-mediador">
+        <g class="pieza" style="--k:var(--azul)" data-info="<strong>Pedidos</strong> publica <code>PedidoCreado</code>; el coordinador lo toma." tabindex="0" role="button" aria-label="Pedidos">
+          <rect class="caja" x="20" y="140" width="150" height="80" rx="10" />
+          <text class="n" x="95" y="186" text-anchor="middle">Pedidos</text>
+        </g>
+        <g class="pieza" style="--k:var(--naranja)" data-info="<strong>El coordinador</strong> conoce el proceso entero: envía un comando, espera la respuesta y decide el siguiente paso o la compensación." tabindex="0" role="button" aria-label="Coordinador">
+          <rect class="caja broker" x="285" y="110" width="210" height="140" rx="16" />
+          <text class="n" x="390" y="160" text-anchor="middle">coordinador</text>
+          <text class="s" x="390" y="184" text-anchor="middle">saga del pedido</text>
+          <text class="s" x="390" y="206" text-anchor="middle">1 cobrar · 2 preparar · 3 asignar</text>
+        </g>
+        <line class="f ev" x1="172" y1="180" x2="281" y2="180" marker-end={`url(#${uid}-n)`} />
+        {PASOS.map((p) => (
+          <g>
+            <line class="f" x1="497" y1="172" x2="596" y2={p.y + 32} marker-end={`url(#${uid}-g)`} />
+            <g class="pieza" style={`--k:${p.c}`} data-info={`<strong>${p.n}</strong> recibe el comando <code>${p.cmd}</code> y responde si pudo o no.`} tabindex="0" role="button" aria-label={p.n}>
+              <rect class="caja" x="600" y={p.y} width="180" height="80" rx="10" />
+              <text class="n" x="690" y={p.y + 38} text-anchor="middle">{p.n}</text>
+              <text class="s" x="690" y={p.y + 60} text-anchor="middle">{p.cmd} · responde</text>
+            </g>
+          </g>
+        ))}
+      </g>
+    </svg>
+  </div>
+  <div class="controles">
+    <button type="button" class="publicar">▶ Publicar <code>PedidoCreado</code></button>
+  </div>
+  <figcaption class="info" aria-live="polite" set:html={v0.t} />
+  <script type="application/json" class="be-datos" set:html={JSON.stringify(Object.fromEntries(VISTAS.map((v) => [v.id, v.t])))} />
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.brokerev').forEach((fig) => {
+    const info = fig.querySelector<HTMLElement>('.info')!;
+    const vistas = JSON.parse(fig.querySelector('.be-datos')!.textContent!);
+    fig.querySelectorAll<HTMLButtonElement>('.vistas button').forEach((b) => b.addEventListener('click', () => {
+      fig.dataset.vista = b.dataset.v!;
+      fig.querySelectorAll('.vistas button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      info.innerHTML = vistas[b.dataset.v!];
+    }));
+    fig.querySelector('.publicar')!.addEventListener('click', () => {
+      fig.classList.add('anim');
+      (fig.querySelector('.am') as any).beginElement();
+      setTimeout(() => { fig.classList.add('anim2'); fig.querySelectorAll('.am2').forEach((a: any) => a.beginElement()); }, 750);
+      info.innerHTML = 'Pedidos publicó y siguió con lo suyo. El broker entregó <strong>una copia a cada suscriptor</strong>.';
+    });
+    fig.querySelectorAll<SVGGElement>('.pieza').forEach((g) => {
+      const elegir = () => { info.innerHTML = g.dataset.info!; };
+      g.addEventListener('click', elegir);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+    });
+  });
+</script>
+
+<style>
+  text { font-family: var(--fuente-texto); fill: var(--texto); }
+  .v { display: none; }
+  .brokerev[data-vista='llamadas'] .v-llamadas, .brokerev[data-vista='broker'] .v-broker, .brokerev[data-vista='mediador'] .v-mediador { display: inline; }
+  .brokerev:not([data-vista='broker']) .controles { visibility: hidden; }
+  .pieza { cursor: pointer; outline: none; transition: opacity .2s; }
+  .caja { fill: color-mix(in srgb, var(--k) 14%, var(--superficie)); stroke: var(--k); stroke-width: 2.5; }
+  .caja.broker { stroke-width: 3; }
+  .caja.caida { stroke: var(--mal, #ff6b6b); stroke-dasharray: 6 5; fill: color-mix(in srgb, var(--mal, #ff6b6b) 10%, var(--superficie)); }
+  .pieza:focus-visible .caja { stroke-width: 4.5; }
+  .n { font: 700 17px var(--fuente-titulo); fill: var(--k); }
+  .s { font-size: 12px; fill: var(--texto-2); }
+  .cola { fill: color-mix(in srgb, var(--naranja) 30%, var(--fondo)); stroke: var(--naranja); stroke-width: 1.5; }
+  .caida-t { font: 700 13px var(--fuente-titulo); fill: var(--mal, #ff6b6b); }
+  .f { stroke: var(--texto-2); stroke-width: 2; }
+  .f.mal { stroke: var(--mal, #ff6b6b); stroke-dasharray: 6 5; }
+  .f.ev { stroke: var(--naranja); stroke-width: 2.5; }
+  .f.vuelta { stroke-dasharray: 4 4; opacity: .7; }
+  .ev-t { font: 700 12px var(--fuente-mono); fill: var(--naranja); }
+  .nota-t { font: 700 17px var(--fuente-titulo); fill: var(--amarillo); }
+  .nota-s { font-size: 13px; fill: var(--texto-2); }
+  .punto { fill: var(--naranja); opacity: 0; }
+  .brokerev.anim .punto:not(.p2), .brokerev.anim2 .punto.p2 { opacity: 1; }
+  .brokerev[data-resaltar='productor'] .pieza:not(.grupo-productor),
+  .brokerev[data-resaltar='broker'] .pieza:not(.grupo-broker),
+  .brokerev[data-resaltar='consumidores'] .pieza:not(.grupo-consumidores) { opacity: .3; }
+  .controles { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .publicar { font: 700 .85rem var(--fuente-texto); border: 1.5px solid var(--naranja); background: var(--naranja); color: #0b0b0c; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .publicar code { font-family: var(--fuente-mono); color: inherit; background: none; }
+  .info { margin-top: 8px; color: var(--texto-2); font-size: .94rem; min-height: 1.5em; }
+  .vistas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .vistas button { font: 700 .85rem var(--fuente-texto); color: var(--texto-2); background: transparent; border: 1.5px solid var(--borde-fuerte); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  .vistas button[aria-pressed='true'] { background: var(--azul); border-color: var(--azul); color: #0b0b0c; }
+</style>

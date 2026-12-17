@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "Un error pasajero (base caída) se reintenta con espera creciente. Un error permanente (mensaje mal formado) no se arregla reintentando: tras varios intentos, el mensaje va a una cola de mensajes muertos para revisarlo a mano, sin bloquear al resto."
+preguntas:
+  - pregunta: "¿Qué se hace con un error pasajero?"
+    opciones:
+      - texto: "Reintentar con espera creciente."
+        bien: true
+      - texto: "Descartar el mensaje."
+      - texto: "Reiniciar el servidor."
+    explica: "Backoff exponencial."
+  - pregunta: "¿Qué es una cola de mensajes muertos?"
+    opciones:
+      - texto: "Donde van los mensajes que no se pudieron procesar tras varios intentos."
+        bien: true
+      - texto: "Una cola vacía."
+      - texto: "Una cola borrada."
+    explica: "Dead letter queue."
+  - pregunta: "¿Por qué no reintentar para siempre?"
+    opciones:
+      - texto: "Un mensaje imposible bloquearía o gastaría recursos sin fin."
+        bien: true
+      - texto: "Porque es caro el broker."
+      - texto: "No hay razón."
+    explica: "El mensaje venenoso."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Un evento con un plato inexistente hace fallar al consumidor de Cocina. El broker lo reentrega, falla otra vez, y otra. La cola se atasca y nadie recibe comandas.
+
+## La idea
+
+Reintentar lo pasajero, **apartar** lo imposible:
+
+<Recorrido
+  titulo="Un mensaje que no se puede procesar"
+  cajas={[
+    { id: 'q', nombre: 'Cola', color: 'naranja', sub: 'cocina' },
+    { id: 'c', nombre: 'Consumidor', color: 'lima', sub: 'falla' },
+    { id: 'r', nombre: 'Reintentos', color: 'amarillo', sub: '1 s · 5 s · 30 s' },
+    { id: 'd', nombre: 'Mensajes muertos', color: 'mal', sub: 'revisión' },
+  ]}
+  pasos={[
+    { en: 'q', marca: 'e-77', texto: 'Llega un <code>PedidoCreado</code> con un plato que no existe.' },
+    { en: 'c', marca: 'error', texto: 'El consumidor falla.' },
+    { en: 'r', marca: '3 veces', texto: 'Se reintenta con espera creciente. Sigue fallando.' },
+    { en: 'd', marca: 'aparte', texto: 'Va a la cola de mensajes muertos con el motivo. La cola principal sigue.' },
+  ]}
+/>
+
+El catálogo *Enterprise Integration Patterns* lo llama *Dead Letter Channel*; RabbitMQ lo implementa con un *dead letter exchange*.
+
+## En el código
+
+```ts title="Clasificar el error"
+try {
+  await procesar(msg);
+  canal.ack(msg);
+} catch (err) {
+  const intentos = Number(msg.properties.headers?.['x-intentos'] ?? 0);
+  if (err instanceof ErrorPermanente || intentos >= 3) canal.nack(msg, false, false);   // a mensajes muertos
+  else await reintentarEn(msg, [1_000, 5_000, 30_000][intentos]);
+}
+```
+
+<Ojo>
+  - **Alguien tiene que mirar** la cola de mensajes muertos: con una alarma, no con buena voluntad.
+  - **Después de corregir,** los mensajes muertos se pueden reenviar a la cola original.
+</Ojo>
+
+<Resumen>
+  - Error **pasajero:** reintentar con espera.
+  - Error **permanente:** apartar.
+  - **Cola de mensajes muertos** con alarma.
+  - Se pueden **reenviar** tras corregir.
+</Resumen>

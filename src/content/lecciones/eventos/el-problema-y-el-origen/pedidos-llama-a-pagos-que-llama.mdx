@@ -1,0 +1,66 @@
+---
+minutos: 5
+resumen: "Pedidos llama a Pagos, que llama a Cocina, que llama a Reparto. Cada llamada espera la siguiente: el pedido tarda lo que suman todas y falla si falla una. Eso es acoplamiento temporal: todos deben estar disponibles al mismo tiempo."
+preguntas:
+  - pregunta: "¿Qué es el acoplamiento temporal?"
+    opciones:
+      - texto: "Que todas las partes deben estar disponibles y responder en el mismo momento."
+        bien: true
+      - texto: "Que el código está en el mismo archivo."
+      - texto: "Que se usan fechas."
+    explica: "Si una no está, la operación falla."
+  - pregunta: "Si Cocina tarda 2 s, ¿cuánto tarda el pedido?"
+    opciones:
+      - texto: "Al menos esos 2 s más el resto de la cadena."
+        bien: true
+      - texto: "Nada."
+      - texto: "Exactamente 2 s menos."
+    explica: "Las esperas se suman."
+  - pregunta: "¿Qué pasa si Reparto está caído?"
+    opciones:
+      - texto: "El pedido entero falla, aunque el cobro ya se hizo."
+        bien: true
+      - texto: "Nada."
+      - texto: "Se reparte solo."
+    explica: "Y queda un cobro sin pedido."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
+
+## El problema
+
+Viernes a las 21:00. Reparto tarda 4 segundos en responder porque está calculando rutas. Cada pedido nuevo espera esos 4 segundos, y la app muestra «procesando…» hasta que el cliente se rinde.
+
+## La idea
+
+Mira la cadena y toca la caja caída:
+
+<BrokerDeEventos vista="llamadas" />
+
+Cada flecha es una llamada que **espera**. El tiempo se suma y los fallos se propagan. Las partes están **acopladas en el tiempo**: todas tienen que funcionar a la vez.
+
+## En el código
+
+```ts title="modulos/pedidos/interno/crear-pedido.ts"
+export const crearPedido = async (cmd: CrearPedido) => {
+  const pedido = await repo.guardar(Pedido.nuevo(cmd));
+  await pagos.cobrar(pedido.id, pedido.totalCentavos);   // espera
+  await cocina.crearComanda(pedido.id);                // espera
+  await reparto.asignar(pedido.id);                    // espera… 4 s
+  await notificaciones.confirmar(pedido.clienteId);    // espera
+  return pedido;
+};
+```
+
+<Ojo>
+  - **No todas las llamadas son malas:** consultar el precio de un plato al crear el pedido tiene sentido.
+  - **El problema son las cadenas** de pasos que no necesitan pasar en el mismo instante.
+</Ojo>
+
+<Resumen>
+  - Cada llamada **espera** a la siguiente.
+  - El tiempo **se suma**; los fallos **se propagan**.
+  - Eso es **acoplamiento temporal**.
+  - No todo necesita pasar **ahora mismo**.
+</Resumen>

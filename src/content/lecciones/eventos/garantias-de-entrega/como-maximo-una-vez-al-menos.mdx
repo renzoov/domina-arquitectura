@@ -1,0 +1,69 @@
+---
+minutos: 6
+resumen: "Como máximo una vez: el mensaje puede perderse, pero nunca llega dos veces. Al menos una vez: nunca se pierde, pero puede llegar repetido. Exactamente una vez, entre sistemas distintos, se consigue en la práctica combinando «al menos una vez» con un consumidor idempotente."
+preguntas:
+  - pregunta: "¿Qué garantiza «al menos una vez»?"
+    opciones:
+      - texto: "Que el mensaje no se pierde, aunque puede llegar repetido."
+        bien: true
+      - texto: "Que llega una sola vez."
+      - texto: "Nada."
+    explica: "La opción habitual."
+  - pregunta: "¿Cuándo aceptarías «como máximo una vez»?"
+    opciones:
+      - texto: "Cuando perder un mensaje no importa, como una métrica."
+        bien: true
+      - texto: "Para pagos."
+      - texto: "Siempre."
+    explica: "Barato y con pérdidas."
+  - pregunta: "¿Cómo se logra el efecto de «exactamente una vez»?"
+    opciones:
+      - texto: "Entrega al menos una vez más un consumidor idempotente."
+        bien: true
+      - texto: "Con suerte."
+      - texto: "Con un broker más caro."
+    explica: "El efecto ocurre una vez aunque el mensaje llegue dos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El consumidor de Cocina procesa `PedidoCreado`, crea la comanda y se cae antes de confirmar al broker. El broker, al no recibir confirmación, lo vuelve a entregar. ¿Se pierde o se duplica?
+
+## La idea
+
+Tres garantías. Toca cada una:
+
+<Pizarra
+  titulo="Garantías de entrega"
+  alto={290}
+  pista="Toca cada garantía."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Como máximo una vez', lineas: ['se confirma antes', 'de procesar', 'puede perderse'], color: 'gris', info: 'Si el consumidor se cae a mitad, el mensaje se pierde. Útil para métricas.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Al menos una vez', lineas: ['se confirma después', 'de procesar', 'puede repetirse'], color: 'lima', info: 'La opción habitual. Obliga a que el consumidor tolere duplicados.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Exactamente una vez', lineas: ['al menos una vez', '+ idempotencia', '= efecto único'], color: 'amarillo', info: 'Entre sistemas distintos no hay magia: se logra con consumidores idempotentes.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="La diferencia es cuándo se confirma"
+// como máximo una vez
+canal.ack(msg); await procesar(msg);
+// al menos una vez
+await procesar(msg); canal.ack(msg);
+```
+
+<Ojo>
+  - **Algunos productos anuncian «exactamente una vez»** dentro de su propio sistema; en cuanto escribes en otra base, vuelves a necesitar idempotencia.
+  - **Elige al menos una vez** por defecto para todo lo que importe.
+</Ojo>
+
+<Resumen>
+  - **Como máximo:** puede perderse.
+  - **Al menos:** puede repetirse.
+  - **Exactamente:** al menos una vez + **idempotencia**.
+  - Por defecto, **al menos una vez**.
+</Resumen>

@@ -1,0 +1,77 @@
+---
+minutos: 5
+resumen: "El relé lee los eventos pendientes de la tabla outbox, los publica en el broker, espera la confirmación y los marca como publicados. Si se cae entre publicar y marcar, el evento sale dos veces: por eso los consumidores deben ser idempotentes."
+preguntas:
+  - pregunta: "¿Qué hace el relé?"
+    opciones:
+      - texto: "Lee pendientes, publica, espera confirmación y marca como publicado."
+        bien: true
+      - texto: "Borra la tabla."
+      - texto: "Crea pedidos."
+    explica: "Un bucle simple."
+  - pregunta: "¿Por qué puede duplicar?"
+    opciones:
+      - texto: "Si se cae tras publicar y antes de marcar."
+        bien: true
+      - texto: "Nunca duplica."
+      - texto: "Por el idioma."
+    explica: "Al menos una vez."
+  - pregunta: "¿Cómo evitar que dos relés publiquen lo mismo a la vez?"
+    opciones:
+      - texto: "Con for update skip locked al leer las filas."
+        bien: true
+      - texto: "No se puede."
+      - texto: "Con un sleep."
+    explica: "Cada relé toma filas distintas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Los eventos están en la tabla. Alguien tiene que llevarlos al broker, en orden, sin perder ninguno.
+
+## La idea
+
+Un bucle pequeño y robusto:
+
+<Recorrido
+  titulo="Una vuelta del relé"
+  cajas={[
+    { id: 'o', nombre: 'outbox', color: 'naranja', sub: 'pendientes' },
+    { id: 'r', nombre: 'Relé', color: 'lima', sub: 'bucle' },
+    { id: 'b', nombre: 'RabbitMQ', color: 'amarillo', sub: 'confirma' },
+  ]}
+  pasos={[
+    { en: 'o', marca: '50', texto: 'Toma hasta 50 filas sin publicar, con <code>for update skip locked</code>.' },
+    { en: 'b', marca: 'publica', texto: 'Las publica y espera la confirmación del broker.' },
+    { en: 'o', marca: 'marca', texto: 'Marca <code>publicado_en</code> y confirma la transacción.' },
+    { en: 'r', texto: 'Si nada pendiente, duerme 200 ms y vuelve a mirar.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="compartido/rele.ts"
+export async function vuelta(db: Db, broker: Broker) {
+  return db.transaction(async (tx) => {
+    const filas = await tx.execute(sql`select * from pedidos.outbox where publicado_en is null order by creado_en limit 50 for update skip locked`);
+    for (const f of filas) await broker.publicarConfirmado(f.tema, f.sobre);   // espera la confirmación
+    if (filas.length) await tx.update(outbox).set({ publicado_en: new Date() }).where(inArray(outbox.id, filas.map((f) => f.id)));
+    return filas.length;
+  });
+}
+```
+
+<Ojo>
+  - **Limpia la tabla:** borra las filas publicadas de hace más de unos días.
+  - **Alternativa:** leer el registro de cambios de PostgreSQL (CDC) en vez de consultar la tabla; más complejo de operar.
+</Ojo>
+
+<Resumen>
+  - El relé **lee, publica, confirma, marca**.
+  - **skip locked** para varios relés.
+  - Puede **duplicar**: consumidores idempotentes.
+  - **Limpia** lo publicado.
+</Resumen>

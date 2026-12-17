@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "Un consumidor idempotente produce el mismo efecto aunque reciba el mismo mensaje varias veces. Se logra registrando los ids ya procesados en la misma transacción que el efecto, o diseñando operaciones que no cambian al repetirse."
+preguntas:
+  - pregunta: "¿Qué significa idempotente?"
+    opciones:
+      - texto: "Repetir la operación no cambia el resultado."
+        bien: true
+      - texto: "Que es rápido."
+      - texto: "Que no falla."
+    explica: "Una vez o diez, el mismo efecto."
+  - pregunta: "¿Por qué guardar el id procesado en la misma transacción que el efecto?"
+    opciones:
+      - texto: "Para que no quede uno sin el otro si algo falla a mitad."
+        bien: true
+      - texto: "Por estilo."
+      - texto: "No hace falta."
+    explica: "Atomicidad."
+  - pregunta: "¿Es idempotente «sumar 10 puntos»?"
+    opciones:
+      - texto: "No: repetirlo suma 20. «Fijar en 110» sí lo es."
+        bien: true
+      - texto: "Sí."
+      - texto: "Depende del día."
+    explica: "Operaciones absolutas frente a relativas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Por un reintento del broker, un cliente recibe 20 puntos de fidelidad en vez de 10, y cocina prepara dos veces la misma pizza.
+
+## La idea
+
+El mismo mensaje llega dos veces. Sigue lo que hace un consumidor idempotente:
+
+<Recorrido
+  titulo="El mismo PedidoCreado, dos veces"
+  cajas={[
+    { id: 'b', nombre: 'Broker', color: 'naranja', sub: 'entrega' },
+    { id: 'c', nombre: 'Cocina', color: 'lima', sub: 'consumidor' },
+    { id: 'p', nombre: 'procesados', color: 'gris', sub: 'ids vistos' },
+  ]}
+  pasos={[
+    { en: 'b', marca: 'e-91', texto: 'Llega el evento con id <code>e-91</code>.' },
+    { en: 'p', marca: 'nuevo', texto: 'No está en la tabla: se crea la comanda y se guarda <code>e-91</code> en la misma transacción.' },
+    { en: 'b', marca: 'otra vez', texto: 'El broker no recibió la confirmación y lo entrega de nuevo.' },
+    { en: 'p', marca: 'visto', texto: '<code>e-91</code> ya está: se confirma sin hacer nada. Una sola comanda.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/cocina/consumidor.ts"
+export const alRecibir = async (e: Sobre<PedidoCreado>) => {
+  await db.transaction(async (tx) => {
+    const nuevo = await tx.insert(procesados).values({ id: e.id, consumidor: 'cocina' }).onConflictDoNothing().returning();
+    if (nuevo.length === 0) return;                // ya procesado
+    await tx.insert(comandas).values({ pedidoId: e.contenido.pedidoId, platos: e.contenido.platos });
+  });
+};
+```
+
+```ts title="O una operación idempotente por naturaleza"
+await tx.insert(comandas).values({ pedidoId }).onConflictDoNothing();   // una comanda por pedido, como clave
+```
+
+<Ojo>
+  - **El catálogo *Enterprise Integration Patterns*** llama a esto *Idempotent Receiver*.
+  - **Limpia la tabla de procesados** con el tiempo: un duplicado rara vez llega días después.
+</Ojo>
+
+<Resumen>
+  - **Idempotente:** mismo efecto al repetir.
+  - Guarda el **id procesado** con el efecto.
+  - Prefiere operaciones **absolutas**.
+  - Limpia los ids **viejos**.
+</Resumen>

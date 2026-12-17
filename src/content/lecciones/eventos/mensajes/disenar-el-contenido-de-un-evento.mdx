@@ -1,0 +1,78 @@
+---
+minutos: 6
+resumen: "Un evento de integración tiene un sobre (id único, tipo, versión, fecha, id de correlación) y un contenido con los datos del hecho. Se describe con un esquema (JSON Schema, por ejemplo) que productor y consumidores comparten y validan."
+preguntas:
+  - pregunta: "¿Para qué sirve el id único del evento?"
+    opciones:
+      - texto: "Para detectar duplicados en el consumidor."
+        bien: true
+      - texto: "Para ordenar alfabéticamente."
+      - texto: "Para nada."
+    explica: "Idempotencia."
+  - pregunta: "¿Qué es el id de correlación?"
+    opciones:
+      - texto: "Un id que une todos los mensajes de un mismo proceso, como un pedido."
+        bien: true
+      - texto: "La clave de la base."
+      - texto: "El nombre del broker."
+    explica: "Para seguir el flujo."
+  - pregunta: "¿Para qué un esquema?"
+    opciones:
+      - texto: "Para que productor y consumidores validen la misma forma del evento."
+        bien: true
+      - texto: "Para decorar."
+      - texto: "No sirve."
+    explica: "Un contrato escrito."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cada equipo arma sus eventos a su manera: unos con `fecha`, otros con `timestamp`, algunos sin id. Nadie puede detectar duplicados ni seguir un pedido de punta a punta.
+
+## La idea
+
+Un **sobre** común y un **contenido** propio de cada evento. Toca cada campo:
+
+<Pizarra
+  titulo="Sobre y contenido"
+  alto={300}
+  pista="Toca cada parte."
+  cajas={[
+    { id: 's', x: 20, y: 30, w: 360, h: 240, forma: 'grupo', nombre: 'sobre (igual para todos)', color: 'gris' },
+    { id: 'id', x: 40, y: 80, w: 150, h: 50, nombre: 'id', color: 'gris', info: 'Único por evento: permite descartar duplicados.' },
+    { id: 'ti', x: 210, y: 80, w: 150, h: 50, nombre: 'tipo · versión', color: 'gris', info: 'PedidoCreado, v1: cómo leer el contenido.' },
+    { id: 'oc', x: 40, y: 150, w: 150, h: 50, nombre: 'ocurrioEn', color: 'gris', info: 'Cuándo pasó, en UTC.' },
+    { id: 'co', x: 210, y: 150, w: 150, h: 50, nombre: 'correlacion', color: 'gris', info: 'El id del proceso: normalmente el pedido.' },
+    { id: 'c', x: 420, y: 30, w: 360, h: 240, forma: 'nota', nombre: 'contenido', lineas: ['pedidoId, clienteId,', 'platos, totalCentavos'], color: 'naranja', info: 'Los datos propios de este hecho.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="compartido/sobre.ts"
+export type Sobre<T> = { id: string; tipo: string; version: number; ocurrioEn: string; correlacion: string; contenido: T };
+
+export const sobre = <T>(tipo: string, version: number, correlacion: string, contenido: T): Sobre<T> =>
+  ({ id: crypto.randomUUID(), tipo, version, ocurrioEn: new Date().toISOString(), correlacion, contenido });
+```
+
+```json title="contratos/pedido-creado.v1.schema.json"
+{ "type": "object", "required": ["pedidoId", "platos", "totalCentavos"],
+  "properties": { "pedidoId": { "type": "string" }, "totalCentavos": { "type": "integer", "minimum": 0 },
+    "platos": { "type": "array", "items": { "type": "object", "required": ["platoId", "cantidad"] } } } }
+```
+
+<Ojo>
+  - **El dinero en centavos enteros,** nunca en decimales flotantes.
+  - **Valida al publicar:** un evento mal formado es más barato de detener en el origen.
+</Ojo>
+
+<Resumen>
+  - **Sobre:** id, tipo, versión, fecha, correlación.
+  - **Contenido:** los datos del hecho.
+  - Un **esquema** compartido y validado.
+  - Dinero en **centavos**.
+</Resumen>

@@ -1,0 +1,83 @@
+---
+minutos: 4
+resumen: "No uses eventos entre procesos cuando el sistema es pequeño, cuando el usuario necesita la respuesta en la misma pantalla, cuando no puedes operar un broker ni observar los flujos, o cuando un proceso corto se entiende mejor con llamadas. El siguiente tema trata la escalabilidad."
+preguntas:
+  - pregunta: "¿Cuándo no conviene un broker?"
+    opciones:
+      - texto: "En un sistema pequeño que corre en un solo proceso."
+        bien: true
+      - texto: "Con muchos módulos y equipos."
+      - texto: "Nunca hay que evitarlo."
+    explica: "El bus en memoria basta."
+  - pregunta: "¿Qué exige operar eventos entre procesos?"
+    opciones:
+      - texto: "Observabilidad, colas de mensajes muertos y consumidores idempotentes."
+        bien: true
+      - texto: "Nada."
+      - texto: "Solo un broker."
+    explica: "Costo real."
+  - pregunta: "¿Qué tema sigue?"
+    opciones:
+      - texto: "Escalabilidad."
+        bien: true
+      - texto: "Frontend."
+      - texto: "Ninguno."
+    explica: "Tema 11."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un equipo de dos personas montó RabbitMQ, outbox, inbox y sagas para un sistema con 50 pedidos al día. Pasan más tiempo operando el broker que haciendo el producto.
+
+## La idea
+
+¿Te hacen falta **eventos entre procesos**? Toca cada caso:
+
+<Pizarra
+  titulo="¿Broker o no?"
+  alto={290}
+  pista="Toca cada caso."
+  cajas={[
+    { id: 'a', x: 20, y: 30, w: 240, h: 110, nombre: 'Monolito pequeño', sub: 'bus en memoria + outbox', color: 'gris', info: 'Un proceso: los eventos en memoria ya desacoplan.' },
+    { id: 'b', x: 280, y: 30, w: 240, h: 110, nombre: 'Varios procesos', sub: 'broker', color: 'ok', info: 'Módulos desplegados aparte: el broker tiene sentido.' },
+    { id: 'c', x: 540, y: 30, w: 240, h: 110, nombre: 'Picos fuertes', sub: 'broker', color: 'ok', info: 'Absorber picos con colas: un buen motivo.' },
+    { id: 'd', x: 20, y: 170, w: 240, h: 110, nombre: '¿Hay stock?', sub: 'llamada', color: 'gris', info: 'Respuesta inmediata: una llamada.' },
+    { id: 'e', x: 280, y: 170, w: 240, h: 110, nombre: 'Sin observabilidad', sub: 'todavía no', color: 'mal', info: 'Primero trazas y alarmas.' },
+    { id: 'f', x: 540, y: 170, w: 240, h: 110, nombre: 'Flujo de 2 pasos', sub: 'llamadas', color: 'gris', info: 'Más simple con llamadas directas.' },
+  ]}
+/>
+
+### Cuándo no
+
+- Sistemas **pequeños** en un proceso.
+- Cuando hace falta la **respuesta ya**.
+- Sin capacidad para **operar y observar** un broker.
+- Flujos **cortos** que se entienden con llamadas.
+
+### El siguiente tema
+
+Con módulos que se comunican por eventos, ya puedes separar el trabajo y absorber picos. El tema 11, **Escalabilidad**, trata cómo crecer: réplicas, caché, colas, bases de lectura y límites.
+
+## En el código
+
+```md title="Antes de agregar un broker"
+- [ ] ¿Hay más de un proceso que necesite los eventos?
+- [ ] ¿Tenemos trazas con correlación y alarmas sobre colas de mensajes muertos?
+- [ ] ¿Los consumidores son idempotentes?
+Si alguna es «no»: bus en memoria con outbox, por ahora.
+```
+
+<Ojo>
+  - **El bus en memoria con outbox** es un gran punto de partida: migrar después es cambiar un adaptador.
+  - **Un broker es infraestructura que operar:** cuenta ese costo.
+</Ojo>
+
+<Resumen>
+  - No para sistemas **pequeños**.
+  - No donde hace falta **respuesta inmediata**.
+  - Primero **observabilidad**.
+  - Sigue **Escalabilidad**.
+</Resumen>

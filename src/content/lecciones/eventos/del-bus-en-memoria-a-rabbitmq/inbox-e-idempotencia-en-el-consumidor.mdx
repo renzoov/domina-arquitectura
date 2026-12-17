@@ -1,0 +1,75 @@
+---
+minutos: 5
+resumen: "El inbox es el espejo del outbox: el consumidor guarda el id de cada mensaje recibido en la misma transacción que su efecto. Si el mensaje llega otra vez, el id ya está y se descarta. Así «al menos una vez» se convierte en «efecto una sola vez»."
+preguntas:
+  - pregunta: "¿Qué guarda la tabla inbox?"
+    opciones:
+      - texto: "Los ids de los mensajes ya procesados por ese consumidor."
+        bien: true
+      - texto: "Los mensajes por enviar."
+      - texto: "Los pedidos."
+    explica: "El espejo del outbox."
+  - pregunta: "¿Por qué en la misma transacción que el efecto?"
+    opciones:
+      - texto: "Para que no quede registrado sin efecto, ni efecto sin registro."
+        bien: true
+      - texto: "Por costumbre."
+      - texto: "No hace falta."
+    explica: "Atomicidad local."
+  - pregunta: "¿Cuándo se confirma (ack) el mensaje?"
+    opciones:
+      - texto: "Después de confirmar la transacción local."
+        bien: true
+      - texto: "Antes de procesar."
+      - texto: "Nunca."
+    explica: "Al menos una vez."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El relé puede publicar duplicados, el broker puede reentregar. Cocina tiene que tolerarlo sin crear dos comandas.
+
+## La idea
+
+Outbox en el emisor, **inbox** en el receptor:
+
+<Pizarra
+  titulo="Outbox e inbox"
+  alto={280}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'o', x: 20, y: 90, w: 180, h: 100, forma: 'cilindro', nombre: 'outbox', sub: 'Pedidos', color: 'azul', info: 'Garantiza que el evento sale (al menos una vez).' },
+    { id: 'b', x: 290, y: 100, w: 200, h: 80, nombre: 'RabbitMQ', color: 'naranja', info: 'Puede entregar el mismo mensaje más de una vez.' },
+    { id: 'i', x: 580, y: 90, w: 200, h: 100, forma: 'cilindro', nombre: 'inbox', sub: 'Cocina', color: 'lima', info: 'Garantiza que el efecto ocurre una sola vez.' },
+  ]}
+  flechas={[{ de: 'o', a: 'b' }, { de: 'b', a: 'i' }]}
+/>
+
+## En el código
+
+```ts title="compartido/inbox.ts"
+export const conInbox = (db: Db, consumidor: string, manejar: (tx: Tx, s: Sobre<any>) => Promise<void>) =>
+  async (s: Sobre<any>) => {
+    await db.transaction(async (tx) => {
+      const nuevo = await tx.insert(inbox).values({ id: s.id, consumidor }).onConflictDoNothing().returning();
+      if (nuevo.length) await manejar(tx, s);
+    });
+  };   // el adaptador hace ack al volver
+
+bus.suscribir('pedidos', 'cocina', conInbox(db, 'cocina', (tx, s) => tx.insert(comandas).values({ pedidoId: s.contenido.pedidoId })));
+```
+
+<Ojo>
+  - **La clave del inbox** es (id del mensaje, consumidor): dos módulos pueden procesar el mismo evento.
+  - **Efectos externos** (llamar a la pasarela) no entran en la transacción: necesitan su propia clave de idempotencia.
+</Ojo>
+
+<Resumen>
+  - El **inbox** guarda ids procesados.
+  - En la **misma transacción** que el efecto.
+  - **Ack** después de confirmar.
+  - Efectos externos con **su propia clave**.
+</Resumen>

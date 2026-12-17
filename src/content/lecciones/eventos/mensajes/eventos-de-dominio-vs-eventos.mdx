@@ -1,0 +1,69 @@
+---
+minutos: 5
+resumen: "Un evento de dominio es interno a un módulo y usa su lenguaje y su modelo. Un evento de integración es público, estable y versionado, pensado para otros módulos o servicios. Se traduce uno en otro en el borde del módulo."
+preguntas:
+  - pregunta: "¿Quién usa un evento de dominio?"
+    opciones:
+      - texto: "El propio módulo, dentro de su modelo."
+        bien: true
+      - texto: "Todos los servicios."
+      - texto: "El navegador."
+    explica: "Puede cambiar con el modelo."
+  - pregunta: "¿Qué exige un evento de integración?"
+    opciones:
+      - texto: "Estabilidad y versionado, porque otros dependen de él."
+        bien: true
+      - texto: "Nada."
+      - texto: "Ser lo más grande posible."
+    explica: "Es un contrato público."
+  - pregunta: "¿Dónde se traducen?"
+    opciones:
+      - texto: "En el borde del módulo, al publicar."
+        bien: true
+      - texto: "En el broker."
+      - texto: "En la base."
+    explica: "Como el publicador de Event Sourcing."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pagos renombra un campo de su evento interno `PagoCapturado`. Cocina, que lo escuchaba directamente, deja de crear comandas.
+
+## La idea
+
+Dos capas de eventos, con una traducción entre ellas:
+
+<Pizarra
+  titulo="De dominio a integración"
+  alto={280}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'g', x: 20, y: 30, w: 300, h: 220, forma: 'grupo', nombre: 'Pagos (por dentro)', color: 'amarillo' },
+    { id: 'd', x: 45, y: 90, w: 250, h: 70, nombre: 'PagoCapturado', sub: 'evento de dominio', color: 'amarillo', info: 'Interno: puede cambiar cuando cambie el modelo de Pagos.' },
+    { id: 't', x: 380, y: 100, w: 150, h: 70, nombre: 'traductor', color: 'gris', info: 'Convierte el evento interno al contrato público.' },
+    { id: 'i', x: 590, y: 90, w: 190, h: 90, nombre: 'PagoConfirmadoV1', sub: 'integración', color: 'naranja', info: 'Público, estable y versionado: Cocina y Pedidos dependen de él.' },
+  ]}
+  flechas={[{ de: 'd', a: 't' }, { de: 't', a: 'i', tipo: 'datos' }]}
+/>
+
+## En el código
+
+```ts title="modulos/pagos/publicacion.ts"
+eventosInternos.suscribir('PagoCapturado', (e) =>
+  broker.publicar('pagos', { tipo: 'PagoConfirmado', version: 1, pedidoId: e.pedidoId, montoCentavos: e.montoCentavos, ocurrioEn: e.ocurrioEn }));
+```
+
+<Ojo>
+  - **No todos los eventos de dominio salen:** solo los que a otros les importan.
+  - **El nombre puede cambiar** al traducir: lo interno usa el lenguaje de Pagos; lo público, uno que entiendan todos.
+</Ojo>
+
+<Resumen>
+  - **Dominio:** interno, cambia con el modelo.
+  - **Integración:** público, estable, versionado.
+  - Se **traduce** en el borde.
+  - Solo sale **lo que interesa** fuera.
+</Resumen>

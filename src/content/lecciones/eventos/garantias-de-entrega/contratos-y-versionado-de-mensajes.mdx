@@ -1,0 +1,71 @@
+---
+minutos: 5
+resumen: "Un evento de integración es un contrato. Agregar un campo opcional es compatible; quitar o renombrar no. Para un cambio incompatible se publica una versión nueva en paralelo hasta que todos los consumidores migren."
+preguntas:
+  - pregunta: "¿Qué cambio es compatible?"
+    opciones:
+      - texto: "Agregar un campo opcional."
+        bien: true
+      - texto: "Renombrar un campo."
+      - texto: "Quitar un campo."
+    explica: "Los consumidores viejos lo ignoran."
+  - pregunta: "¿Cómo se hace un cambio incompatible?"
+    opciones:
+      - texto: "Publicando la versión nueva en paralelo hasta que todos migren."
+        bien: true
+      - texto: "Cambiando y avisando después."
+      - texto: "No se puede."
+    explica: "V1 y V2 conviven."
+  - pregunta: "¿Qué deben hacer los consumidores con campos desconocidos?"
+    opciones:
+      - texto: "Ignorarlos."
+        bien: true
+      - texto: "Fallar."
+      - texto: "Borrarlos."
+    explica: "Lectores tolerantes."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Pagos cambia `monto` (en dólares, con decimales) por `montoCentavos` (entero) en `PagoConfirmado`. Pedidos se actualiza, Reportes no, y empieza a sumar `undefined`.
+
+## La idea
+
+Cambios compatibles directo; incompatibles, **en paralelo**:
+
+<Pizarra
+  titulo="Cambiar un contrato"
+  alto={280}
+  vistas={[
+    { id: 'c', nombre: 'Compatible', texto: 'Agregar un campo opcional: los consumidores viejos lo ignoran.' },
+    { id: 'i', nombre: 'Incompatible', texto: 'Publicar V1 y V2 a la vez hasta que todos se muden a V2.' },
+  ]}
+  cajas={[
+    { id: 'a', x: 160, y: 60, w: 480, h: 160, forma: 'nota', nombre: 'PagoConfirmadoV1', lineas: ['{ pedidoId, montoCentavos,', '  metodo? }   ← nuevo, opcional'], color: 'lima', vistas: ['c'] },
+    { id: 'b', x: 40, y: 60, w: 320, h: 160, forma: 'nota', nombre: 'PagoConfirmadoV1', lineas: ['se sigue publicando', 'hasta que nadie lo use'], color: 'amarillo', vistas: ['i'] },
+    { id: 'd', x: 440, y: 60, w: 320, h: 160, forma: 'nota', nombre: 'PagoConfirmadoV2', lineas: ['{ pedidoId,', '  monto: { centavos, moneda } }'], color: 'lima', vistas: ['i'] },
+  ]}
+/>
+
+## En el código
+
+```ts title="Publicar las dos versiones durante la migración"
+await broker.publicar('pagos', sobre('PagoConfirmado', 1, pedidoId, { pedidoId, montoCentavos }));
+await broker.publicar('pagos', sobre('PagoConfirmado', 2, pedidoId, { pedidoId, monto: { centavos: montoCentavos, moneda: 'USD' } }));
+// cuando ningún consumidor lea la V1, se deja de publicar
+```
+
+<Ojo>
+  - **Sabe quién consume qué:** un registro de suscripciones evita romper a alguien olvidado.
+  - **Es la misma idea** que versionar una API HTTP, con la diferencia de que no ves las peticiones.
+</Ojo>
+
+<Resumen>
+  - Agregar **opcional**: compatible.
+  - Quitar o renombrar: **versión nueva**.
+  - V1 y V2 **en paralelo** durante la migración.
+  - Consumidores **tolerantes** a campos nuevos.
+</Resumen>

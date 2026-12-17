@@ -1,0 +1,70 @@
+---
+minutos: 5
+resumen: "Por un broker viajan tres clases de mensajes: eventos (algo pasó, en pasado, para quien le interese), comandos (haz esto, en imperativo, para un destinatario) y consultas (dime esto, esperando respuesta). Distinguirlos aclara quién depende de quién."
+preguntas:
+  - pregunta: "¿Cómo se nombra un evento?"
+    opciones:
+      - texto: "En pasado: PedidoCreado."
+        bien: true
+      - texto: "En imperativo: CrearPedido."
+      - texto: "Como pregunta."
+    explica: "Un hecho."
+  - pregunta: "¿Cuántos destinatarios tiene un comando?"
+    opciones:
+      - texto: "Uno: quien debe ejecutarlo."
+        bien: true
+      - texto: "Todos."
+      - texto: "Ninguno."
+    explica: "Un comando tiene dueño."
+  - pregunta: "¿Puede un consumidor rechazar un evento?"
+    opciones:
+      - texto: "No: el hecho ya pasó; solo decide cómo reaccionar."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo los martes."
+    explica: "Un comando sí se puede rechazar."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+El equipo publica `EnviarCorreo` como «evento» en un tema que escuchan tres servicios. Dos de ellos mandan el correo. El cliente recibe dos.
+
+## La idea
+
+Tres clases de mensajes. Toca cada una:
+
+<Pizarra
+  titulo="Tres clases de mensajes"
+  alto={290}
+  pista="Toca cada clase."
+  cajas={[
+    { id: 'e', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Evento', lineas: ['PedidoCreado', 'pasado', 'para quien quiera'], color: 'naranja', info: 'Un hecho. El productor no sabe quién lo escucha. No se puede rechazar.' },
+    { id: 'c', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Comando', lineas: ['CobrarPedido', 'imperativo', 'un destinatario'], color: 'azul', info: 'Una orden para un módulo concreto. Puede fallar o rechazarse.' },
+    { id: 'q', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Consulta', lineas: ['EstadoDelPedido', 'pregunta', 'espera respuesta'], color: 'lima', info: 'Rara vez va por un broker: casi siempre es una llamada directa.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="compartido/mensajes.ts"
+type Evento = { clase: 'evento'; tipo: `${string}${'Creado' | 'Confirmado' | 'Rechazado' | 'Entregado'}`; [k: string]: unknown };
+type Comando = { clase: 'comando'; destino: 'pagos' | 'cocina' | 'reparto'; tipo: string; [k: string]: unknown };
+
+await broker.publicar('pedidos', { clase: 'evento', tipo: 'PedidoCreado', pedidoId: 'p-42' });     // a un tema
+await broker.enviar('pagos.comandos', { clase: 'comando', destino: 'pagos', tipo: 'CobrarPedido', pedidoId: 'p-42' }); // a una cola
+```
+
+<Ojo>
+  - **Un comando disfrazado de evento** (`CorreoEnviar`) es una señal de diseño confuso.
+  - **Los comandos acoplan** al emisor con el receptor; está bien, pero que sea a propósito.
+</Ojo>
+
+<Resumen>
+  - **Evento:** pasado, muchos oyentes.
+  - **Comando:** imperativo, un destinatario.
+  - **Consulta:** pregunta, casi siempre directa.
+  - El nombre dice **quién depende de quién**.
+</Resumen>

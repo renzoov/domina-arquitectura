@@ -1,0 +1,79 @@
+---
+minutos: 5
+resumen: "En una saga por coreografía no hay coordinador: cada módulo escucha eventos, hace su paso y publica el resultado. Si algo falla, publica un evento de fallo y los anteriores compensan al escucharlo."
+preguntas:
+  - pregunta: "¿Quién conoce el proceso completo en una coreografía?"
+    opciones:
+      - texto: "Nadie en particular: está repartido entre los módulos."
+        bien: true
+      - texto: "El coordinador."
+      - texto: "El broker."
+    explica: "Cada uno conoce su parte."
+  - pregunta: "¿Cómo se entera Pagos de que debe reembolsar?"
+    opciones:
+      - texto: "Escuchando un evento de fallo, como ComandaRechazada."
+        bien: true
+      - texto: "Por una llamada."
+      - texto: "No se entera."
+    explica: "Reacciona."
+  - pregunta: "¿Qué ventaja tiene?"
+    opciones:
+      - texto: "Bajo acoplamiento y sin un punto central."
+        bien: true
+      - texto: "Es más fácil de seguir."
+      - texto: "Ninguna."
+    explica: "Pero cuesta seguir el flujo."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
+
+## El problema
+
+Quieres implementar la saga del pedido sin agregar un componente central. ¿Cómo sabe cada módulo cuándo actuar?
+
+## La idea
+
+Cada módulo **reacciona** a eventos. Pulsa **Publicar** y sigue el flujo:
+
+<BrokerDeEventos vista="broker" titulo="Coreografía: cada módulo reacciona" />
+
+<Recorrido
+  titulo="La saga por coreografía, con un fallo"
+  cajas={[
+    { id: 'p', nombre: 'Pedidos', color: 'azul', sub: 'PedidoCreado' },
+    { id: 'g', nombre: 'Pagos', color: 'amarillo', sub: 'PagoConfirmado' },
+    { id: 'c', nombre: 'Cocina', color: 'lima', sub: 'ComandaRechazada' },
+  ]}
+  pasos={[
+    { en: 'p', marca: 'publica', texto: 'Pedidos publica <code>PedidoCreado</code>.' },
+    { en: 'g', marca: 'cobra', texto: 'Pagos cobra y publica <code>PagoConfirmado</code>.' },
+    { en: 'c', marca: 'rechaza', texto: 'Cocina no puede: publica <code>ComandaRechazada</code>.' },
+    { en: 'g', marca: 'reembolsa', texto: 'Pagos escucha el rechazo y reembolsa. Pedidos lo escucha y cancela.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Cada módulo, sus suscripciones"
+// pagos
+eventos.suscribir('PedidoCreado', (e) => cobrar(e.pedidoId, e.totalCentavos));
+eventos.suscribir('ComandaRechazada', (e) => reembolsar(e.pedidoId));
+// cocina
+eventos.suscribir('PagoConfirmado', (e) => crearComanda(e.pedidoId));
+// pedidos
+eventos.suscribir('ComandaRechazada', (e) => cancelar(e.pedidoId, 'restaurante cerrado'));
+```
+
+<Ojo>
+  - **El proceso no está escrito en ningún lugar:** hay que reconstruirlo leyendo suscripciones.
+  - **Con tres o cuatro pasos** funciona bien; con diez, se vuelve un laberinto.
+</Ojo>
+
+<Resumen>
+  - **Sin coordinador**: cada uno reacciona.
+  - Los fallos son **eventos** que disparan compensaciones.
+  - **Bajo acoplamiento.**
+  - El flujo es **difícil de ver** completo.
+</Resumen>

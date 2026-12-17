@@ -1,0 +1,74 @@
+---
+minutos: 6
+resumen: "Cada mensaje de una saga lleva el id de correlación (el pedido) para encontrar su instancia. Los procesos largos guardan su estado y programan tiempos de espera: si la pasarela no responde en 10 minutos, la saga decide qué hacer en vez de esperar para siempre."
+preguntas:
+  - pregunta: "¿Para qué sirve el id de correlación en una saga?"
+    opciones:
+      - texto: "Para saber a qué instancia de la saga pertenece cada respuesta."
+        bien: true
+      - texto: "Para ordenar."
+      - texto: "Para nada."
+    explica: "Normalmente el id del pedido."
+  - pregunta: "¿Qué pasa si una respuesta no llega nunca?"
+    opciones:
+      - texto: "Un tiempo de espera programado despierta a la saga para que decida."
+        bien: true
+      - texto: "Se espera para siempre."
+      - texto: "Se borra la saga."
+    explica: "Timeouts explícitos."
+  - pregunta: "¿Dónde se guarda el estado de una saga larga?"
+    opciones:
+      - texto: "En una tabla, para sobrevivir a reinicios."
+        bien: true
+      - texto: "En memoria."
+      - texto: "En el navegador."
+    explica: "Puede durar días."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La pasarela a veces no envía el webhook de confirmación. La saga se queda en «cobrando» para siempre, con el pedido colgado y el cliente esperando.
+
+## La idea
+
+Correlación para encontrar la saga; **tiempos de espera** para no colgarse:
+
+<Recorrido
+  titulo="Un webhook que no llega"
+  cajas={[
+    { id: 's', nombre: 'Saga p-42', color: 'naranja', sub: 'cobrando' },
+    { id: 't', nombre: 'Temporizador', color: 'amarillo', sub: '10 min' },
+    { id: 'g', nombre: 'Pasarela', color: 'gris', sub: 'consulta' },
+  ]}
+  pasos={[
+    { en: 's', marca: 'espera', texto: 'La saga envía <code>Cobrar</code> y programa un aviso en 10 minutos.' },
+    { en: 't', marca: '10 min', texto: 'No llegó respuesta: el temporizador entrega <code>TiempoAgotado</code> con la correlación p-42.' },
+    { en: 'g', marca: 'consulta', texto: 'La saga pregunta a la pasarela el estado del cobro.' },
+    { en: 's', texto: 'Si no hay cobro, cancela el pedido; si lo hay, sigue. Nunca se queda colgada.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Programar un tiempo de espera"
+await sagas.actualizar(pedidoId, { paso: 'cobrando', venceEn: addMinutes(new Date(), 10) });
+
+// cada minuto
+const vencidas = await db.select().from(sagasTabla).where(and(lt(sagasTabla.venceEn, new Date()), notInArray(sagasTabla.paso, ['terminada', 'cancelada'])));
+for (const s of vencidas) await sagaDelPedido.alAgotarse(s);
+```
+
+<Ojo>
+  - **Toda espera necesita un límite** y una decisión de qué hacer al cumplirse.
+  - **Las respuestas tardías** (llegan después del tiempo) deben tolerarse: la saga ya pasó de paso.
+</Ojo>
+
+<Resumen>
+  - **Correlación** para encontrar la saga.
+  - Estado **guardado** para procesos largos.
+  - **Tiempos de espera** explícitos.
+  - Tolerar respuestas **tardías**.
+</Resumen>

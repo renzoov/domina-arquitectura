@@ -1,0 +1,80 @@
+---
+minutos: 6
+resumen: "Con eventos, una operación cruza varios procesos y colas. Para seguirla, cada mensaje lleva un id de correlación y el contexto de traza (traceparent de W3C Trace Context); los registros y las trazas de OpenTelemetry muestran el recorrido completo."
+preguntas:
+  - pregunta: "¿Qué permite seguir un pedido por todos los procesos?"
+    opciones:
+      - texto: "Un id de correlación y el contexto de traza propagados en cada mensaje."
+        bien: true
+      - texto: "Los logs sin más."
+      - texto: "Nada."
+    explica: "Propagar el contexto."
+  - pregunta: "¿Dónde viaja el contexto de traza en un mensaje?"
+    opciones:
+      - texto: "En los encabezados, por ejemplo traceparent."
+        bien: true
+      - texto: "En el nombre de la cola."
+      - texto: "En la base."
+    explica: "W3C Trace Context."
+  - pregunta: "¿Qué muestra una traza?"
+    opciones:
+      - texto: "El recorrido de una operación por cada proceso, con tiempos."
+        bien: true
+      - texto: "Solo errores."
+      - texto: "El código fuente."
+    explica: "Spans encadenados."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Un cliente dice que su pedido p-42 nunca llegó a cocina. Los registros de cinco procesos están mezclados. Buscar a mano toma una hora.
+
+## La idea
+
+Cada mensaje lleva su **contexto**. Sigue la traza:
+
+<Recorrido
+  titulo="La traza del pedido p-42"
+  cajas={[
+    { id: 'a', nombre: 'API', color: 'azul', sub: 'traza t-9f' },
+    { id: 'p', nombre: 'Pedidos', color: 'azul', sub: 'outbox' },
+    { id: 'r', nombre: 'Relé', color: 'naranja', sub: 'publica' },
+    { id: 'c', nombre: 'Cocina', color: 'lima', sub: 'consume' },
+  ]}
+  pasos={[
+    { en: 'a', marca: 't-9f', texto: 'La petición abre la traza <code>t-9f</code>.' },
+    { en: 'p', marca: 'guarda', texto: 'El sobre guarda la correlación p-42 y el <code>traceparent</code>.' },
+    { en: 'r', marca: 'encabezado', texto: 'El relé publica con el <code>traceparent</code> en los encabezados.' },
+    { en: 'c', marca: 'continúa', texto: 'Cocina continúa la misma traza. Una búsqueda por p-42 lo muestra todo.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Propagar el contexto con OpenTelemetry"
+import { context, propagation } from '@opentelemetry/api';
+
+// al guardar en el outbox
+const encabezados: Record<string, string> = {};
+propagation.inject(context.active(), encabezados);
+await tx.insert(outbox).values({ id: s.id, tema, sobre: s, encabezados });
+
+// al consumir
+const ctx = propagation.extract(context.active(), msg.properties.headers);
+await context.with(ctx, () => tracer.startActiveSpan(`consumir ${s.tipo}`, async (span) => { await manejar(s); span.end(); }));
+```
+
+<Ojo>
+  - **Registra siempre la correlación** en cada línea de log: `{ correlacion: 'p-42' }`.
+  - **Sin observabilidad,** una arquitectura de eventos es una caja negra.
+</Ojo>
+
+<Resumen>
+  - **Correlación** en cada mensaje y log.
+  - **Contexto de traza** en los encabezados.
+  - Una **traza** muestra el recorrido completo.
+  - Sin esto, es una **caja negra**.
+</Resumen>

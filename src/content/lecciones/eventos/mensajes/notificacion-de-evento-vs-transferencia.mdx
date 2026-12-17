@@ -1,0 +1,81 @@
+---
+minutos: 5
+resumen: "Una notificación dice «pasó algo» con lo mínimo (un id) y el consumidor pregunta si necesita más. Una transferencia de estado lleva los datos que el consumidor necesita y lo libera de llamar de vuelta. Cada una tiene su costo."
+autoria: fowler-event-driven
+preguntas:
+  - pregunta: "¿Qué lleva una notificación de evento?"
+    opciones:
+      - texto: "Lo mínimo: el tipo y un id."
+        bien: true
+      - texto: "Todos los datos."
+      - texto: "Nada."
+    explica: "El consumidor pide el resto."
+  - pregunta: "¿Qué ventaja tiene la transferencia de estado?"
+    opciones:
+      - texto: "El consumidor no necesita llamar de vuelta al productor."
+        bien: true
+      - texto: "Mensajes más pequeños."
+      - texto: "Ninguna."
+    explica: "Menos acoplamiento en tiempo de ejecución."
+  - pregunta: "¿Qué costo tiene la transferencia de estado?"
+    opciones:
+      - texto: "Mensajes más grandes y un contrato más amplio que mantener."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Más llamadas."
+    explica: "Cada campo es una promesa."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Cocina recibe `PedidoCreado { pedidoId }` y en seguida llama a Pedidos para saber qué platos preparar. Si Pedidos está caído, Cocina tampoco puede trabajar: el acoplamiento volvió por la puerta de atrás.
+
+## La idea
+
+Compara las dos formas:
+
+<Pizarra
+  titulo="¿Cuánto lleva el evento?"
+  alto={280}
+  vistas={[
+    { id: 'n', nombre: 'Notificación', texto: 'Lleva el id. Cocina llama a Pedidos para saber los platos.' },
+    { id: 't', nombre: 'Transferencia de estado', texto: 'Lleva los platos. Cocina no necesita a Pedidos.' },
+  ]}
+  cajas={[
+    { id: 'p', x: 20, y: 90, w: 200, h: 100, nombre: 'Pedidos', color: 'azul' },
+    { id: 'e1', x: 300, y: 100, w: 200, h: 80, forma: 'nota', nombre: 'PedidoCreado', lineas: ['{ pedidoId }'], color: 'naranja', vistas: ['n'] },
+    { id: 'e2', x: 300, y: 80, w: 200, h: 120, forma: 'nota', nombre: 'PedidoCreado', lineas: ['{ pedidoId,', 'platos, notas }'], color: 'naranja', vistas: ['t'] },
+    { id: 'c', x: 580, y: 90, w: 200, h: 100, nombre: 'Cocina', color: 'lima' },
+  ]}
+  flechas={[{ de: 'p', a: 'e1', vistas: ['n'] }, { de: 'e1', a: 'c', vistas: ['n'] }, { de: 'p', a: 'e2', vistas: ['t'] }, { de: 'e2', a: 'c', vistas: ['t'] }]}
+/>
+
+Fowler llama a estas dos variantes **Event Notification** y **Event-Carried State Transfer** (2017).
+
+## En el código
+
+```ts title="Notificación: el consumidor vuelve a preguntar"
+eventos.suscribir('PedidoCreado', async (e) => {
+  const pedido = await pedidos.obtener(e.pedidoId);    // acoplamiento en tiempo de ejecución
+  await crearComanda(pedido.platos);
+});
+```
+
+```ts title="Transferencia de estado: el evento basta"
+eventos.suscribir('PedidoCreado', (e) => crearComanda(e.platos));
+```
+
+<Ojo>
+  - **Incluye lo que el consumidor necesita,** no el agregado entero.
+  - **Los datos del evento son una foto** del momento: si después cambian, llegará otro evento.
+</Ojo>
+
+<Resumen>
+  - **Notificación:** id y poco más.
+  - **Transferencia de estado:** los datos necesarios.
+  - La segunda evita **llamar de vuelta**.
+  - Cada campo es parte del **contrato**.
+</Resumen>

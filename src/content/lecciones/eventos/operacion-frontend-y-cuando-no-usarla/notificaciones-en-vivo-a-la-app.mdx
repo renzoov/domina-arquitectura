@@ -1,0 +1,87 @@
+---
+minutos: 6
+resumen: "El cliente quiere ver su pedido avanzar sin recargar. Un consumidor del broker traduce los eventos del pedido a mensajes para el navegador y los envía por Server-Sent Events. El navegador se reconecta solo y pide lo que se perdió con Last-Event-ID."
+preguntas:
+  - pregunta: "¿Qué tecnología envía eventos del servidor al navegador de forma simple?"
+    opciones:
+      - texto: "Server-Sent Events (EventSource)."
+        bien: true
+      - texto: "FTP."
+      - texto: "Correo."
+    explica: "Unidireccional y sobre HTTP."
+  - pregunta: "¿Cómo recupera el navegador lo perdido tras reconectarse?"
+    opciones:
+      - texto: "Enviando Last-Event-ID; el servidor manda lo posterior."
+        bien: true
+      - texto: "No puede."
+      - texto: "Recargando la página."
+    explica: "Incluido en SSE."
+  - pregunta: "¿Se reenvían los eventos internos tal cual al navegador?"
+    opciones:
+      - texto: "No: se traducen a mensajes pensados para la pantalla, filtrados por cliente."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo los de pagos."
+    explica: "Privacidad y contrato."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+La app del cliente consulta el estado del pedido cada 3 segundos. Con 5 000 clientes el viernes, son 1 600 peticiones por segundo para decir «sigue igual».
+
+## La idea
+
+Del broker al navegador, sin consultas repetidas:
+
+<Recorrido
+  titulo="Del evento a la pantalla del cliente"
+  cajas={[
+    { id: 'b', nombre: 'RabbitMQ', color: 'naranja', sub: 'PedidoEnCamino' },
+    { id: 's', nombre: 'Seguimiento', color: 'lima', sub: 'traduce' },
+    { id: 'h', nombre: 'SSE', color: 'azul', sub: '/pedidos/p-42/vivo' },
+    { id: 'n', nombre: 'Navegador', color: 'rosa', sub: 'EventSource' },
+  ]}
+  pasos={[
+    { en: 'b', marca: 'evento', texto: 'Llega <code>PedidoEnCamino</code> para p-42.' },
+    { en: 's', marca: 'traduce', texto: 'Seguimiento lo convierte en <code>{ estado: en camino, eta: 12 min }</code>.' },
+    { en: 'h', marca: 'envía', texto: 'Lo envía solo a las conexiones abiertas de ese pedido.' },
+    { en: 'n', texto: 'La pantalla se actualiza. Si se corta la conexión, se reconecta con <code>Last-Event-ID</code>.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="modulos/seguimiento/http.ts (Hono)"
+app.get('/pedidos/:id/vivo', autenticado, (c) => streamSSE(c, async (s) => {
+  const id = c.req.param('id');
+  if (!(await esDelCliente(id, c.get('clienteId')))) return;
+  const desde = Number(c.req.header('Last-Event-ID') ?? 0);
+  for (const m of await historial(id, desde)) await s.writeSSE({ id: String(m.version), data: JSON.stringify(m) });
+  const quitar = canalVivo.suscribir(id, (m) => s.writeSSE({ id: String(m.version), data: JSON.stringify(m) }));
+  s.onAbort(quitar);
+  while (!s.aborted) await s.sleep(15_000).then(() => s.writeSSE({ event: 'ping', data: '' }));
+}));
+```
+
+```ts title="app-cliente/src/pedido/usarPedidoEnVivo.ts"
+useEffect(() => {
+  const es = new EventSource(`/pedidos/${id}/vivo`, { withCredentials: true });
+  es.onmessage = (e) => setEstado(JSON.parse(e.data));
+  return () => es.close();
+}, [id]);
+```
+
+<Ojo>
+  - **Filtra por cliente:** cada uno ve solo sus pedidos.
+  - **WebSocket** hace falta solo si el navegador también envía mensajes frecuentes; para avisos, SSE alcanza.
+</Ojo>
+
+<Resumen>
+  - **SSE** del servidor al navegador.
+  - Un consumidor **traduce** eventos a mensajes de pantalla.
+  - Reconexión con **Last-Event-ID**.
+  - **Filtrar** por cliente.
+</Resumen>

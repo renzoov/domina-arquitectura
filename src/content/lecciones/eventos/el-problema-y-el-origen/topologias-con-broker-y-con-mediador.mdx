@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Hay dos formas de organizar el flujo. Con broker, cada parte reacciona a eventos y publica los suyos, sin coordinador. Con mediador, un componente central conoce el proceso y envía cada paso en orden. Mark Richards describió las dos en 2015."
+autoria: richards-topologias
+preguntas:
+  - pregunta: "¿Qué caracteriza la topología con broker?"
+    opciones:
+      - texto: "No hay coordinador: cada parte reacciona y publica sus propios eventos."
+        bien: true
+      - texto: "Un componente central dirige todo."
+      - texto: "No usa eventos."
+    explica: "Encadenar eventos."
+  - pregunta: "¿Cuándo conviene un mediador?"
+    opciones:
+      - texto: "Cuando un proceso de varios pasos necesita orden y control central."
+        bien: true
+      - texto: "Nunca."
+      - texto: "Para un solo consumidor."
+    explica: "Orquestar."
+  - pregunta: "¿Quién describió estas dos topologías en 2015?"
+    opciones:
+      - texto: "Mark Richards, en Software Architecture Patterns."
+        bien: true
+      - texto: "Eric Evans."
+      - texto: "Bertrand Meyer."
+    explica: "O’Reilly, 2015."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
+
+## El problema
+
+Pagar, preparar y asignar repartidor tienen un orden. ¿Lo decide cada módulo por su cuenta, reaccionando a lo que pasa, o lo decide alguien en el centro?
+
+## La idea
+
+Compara las dos vistas:
+
+<BrokerDeEventos vista="mediador" />
+
+Mark Richards describió estas dos topologías en *Software Architecture Patterns* (2015):
+
+- **Con broker:** los eventos se encadenan; nadie ve el proceso completo.
+- **Con mediador:** un coordinador orquesta los pasos y sabe en qué punto va cada pedido.
+
+En la sección 4 verás la misma tensión con otros nombres: **coreografía** y **orquestación**.
+
+## En el código
+
+```ts title="Con broker: cada uno reacciona"
+eventos.suscribir('PedidoCreado', (e) => pagos.cobrar(e.pedidoId));
+eventos.suscribir('PagoConfirmado', (e) => cocina.crearComanda(e.pedidoId));
+eventos.suscribir('ComandaLista', (e) => reparto.asignar(e.pedidoId));
+```
+
+```ts title="Con mediador: uno dirige"
+eventos.suscribir('PedidoCreado', async (e) => {
+  await comandos.enviar('pagos', { tipo: 'Cobrar', pedidoId: e.pedidoId });
+  // espera PagoConfirmado o PagoRechazado y decide el siguiente paso
+});
+```
+
+<Ojo>
+  - **No es una elección para todo el sistema:** cada proceso puede usar la topología que le convenga.
+  - **El mediador no es un ESB gigante:** coordina un proceso concreto, no todo el tráfico.
+</Ojo>
+
+<Resumen>
+  - **Broker:** eventos encadenados, sin centro.
+  - **Mediador:** un coordinador con el proceso completo.
+  - Descritas por **Mark Richards** (2015).
+  - Se elige **por proceso**.
+</Resumen>

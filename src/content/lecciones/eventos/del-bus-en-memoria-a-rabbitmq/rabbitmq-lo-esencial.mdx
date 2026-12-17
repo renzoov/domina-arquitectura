@@ -1,0 +1,79 @@
+---
+minutos: 6
+resumen: "En RabbitMQ, los productores publican en un exchange; el exchange enruta copias a colas según bindings; los consumidores leen de las colas y confirman. Los tipos de exchange son direct, fanout, topic y headers. Una cola por módulo suscriptor reproduce el modelo de temas."
+preguntas:
+  - pregunta: "¿Dónde publica un productor en RabbitMQ?"
+    opciones:
+      - texto: "En un exchange."
+        bien: true
+      - texto: "Directamente en una cola siempre."
+      - texto: "En una tabla."
+    explica: "El exchange enruta."
+  - pregunta: "¿Qué es un binding?"
+    opciones:
+      - texto: "La regla que une un exchange con una cola, con una clave opcional."
+        bien: true
+      - texto: "Un consumidor."
+      - texto: "Un mensaje."
+    explica: "Enrutamiento."
+  - pregunta: "¿Qué exchange copia a todas sus colas sin mirar la clave?"
+    opciones:
+      - texto: "fanout."
+        bien: true
+      - texto: "direct."
+      - texto: "headers."
+    explica: "Difusión."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Vas a usar RabbitMQ. Tiene su propio vocabulario: exchanges, colas, bindings, acks. ¿Cómo encaja con temas y suscripciones?
+
+## La idea
+
+Toca cada pieza:
+
+<Pizarra
+  titulo="Exchange, bindings y colas"
+  alto={320}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'p', x: 20, y: 120, w: 150, h: 80, nombre: 'Pedidos', sub: 'publica', color: 'azul', info: 'Publica en el exchange «pedidos» con la clave pedido.creado.' },
+    { id: 'x', x: 240, y: 110, w: 180, h: 100, nombre: 'exchange pedidos', sub: 'tipo topic', color: 'naranja', info: 'No guarda mensajes: los enruta a las colas según los bindings.' },
+    { id: 'q1', x: 500, y: 30, w: 280, h: 70, forma: 'cilindro', nombre: 'cocina.pedidos', color: 'lima', info: 'Binding «pedido.*»: recibe todos los eventos de pedidos.' },
+    { id: 'q2', x: 500, y: 130, w: 280, h: 70, forma: 'cilindro', nombre: 'pagos.pedidos', color: 'amarillo', info: 'Binding «pedido.creado»: solo los creados.' },
+    { id: 'q3', x: 500, y: 230, w: 280, h: 70, forma: 'cilindro', nombre: 'notificaciones.pedidos', color: 'rosa', info: 'Binding «pedido.#»: todo.' },
+  ]}
+  flechas={[{ de: 'p', a: 'x' }, { de: 'x', a: 'q1' }, { de: 'x', a: 'q2' }, { de: 'x', a: 'q3' }]}
+/>
+
+### Lo esencial
+
+- **Exchange:** recibe y enruta. Tipos: *direct*, *fanout*, *topic* y *headers*.
+- **Cola:** guarda hasta que un consumidor confirma.
+- **Binding:** la regla exchange → cola, con una clave opcional.
+- **Ack:** el consumidor confirma después de procesar (al menos una vez).
+
+## En el código
+
+```ts title="infra/rabbit.ts (amqplib)"
+const canal = await (await amqp.connect(cfg.RABBIT_URL)).createConfirmChannel();
+await canal.assertExchange('pedidos', 'topic', { durable: true });
+await canal.assertQueue('cocina.pedidos', { durable: true, deadLetterExchange: 'muertos' });
+await canal.bindQueue('cocina.pedidos', 'pedidos', 'pedido.*');
+```
+
+<Ojo>
+  - **Colas y exchanges durables** para que sobrevivan a un reinicio del broker.
+  - **La documentación de RabbitMQ** recomienda AMQP 1.0 para aplicaciones nuevas; aquí usamos AMQP 0-9-1 por su biblioteca más difundida en Node.
+</Ojo>
+
+<Resumen>
+  - **Exchange** enruta; **cola** guarda.
+  - **Binding** une, con clave opcional.
+  - Una **cola por módulo** suscriptor.
+  - **Ack** después de procesar.
+</Resumen>

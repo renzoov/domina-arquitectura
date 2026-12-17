@@ -1,0 +1,74 @@
+---
+minutos: 5
+resumen: "Una saga es una secuencia de transacciones locales, cada una con una compensación que deshace su efecto en términos del negocio. Si un paso falla, se ejecutan las compensaciones de los pasos ya hechos, en orden inverso. Garcia-Molina y Salem propusieron la idea en 1987."
+autoria: garcia-molina-sagas
+preguntas:
+  - pregunta: "¿Qué es una compensación?"
+    opciones:
+      - texto: "Una acción que deshace el efecto de un paso, en términos del negocio."
+        bien: true
+      - texto: "Un rollback de la base."
+      - texto: "Un pago extra."
+    explica: "Reembolsar deshace cobrar."
+  - pregunta: "¿En qué orden se compensan los pasos?"
+    opciones:
+      - texto: "En orden inverso a como se hicieron."
+        bien: true
+      - texto: "En el mismo orden."
+      - texto: "Al azar."
+    explica: "Como deshacer en un editor."
+  - pregunta: "¿Quiénes propusieron las sagas en 1987?"
+    opciones:
+      - texto: "Hector Garcia-Molina y Kenneth Salem."
+        bien: true
+      - texto: "Martin Fowler."
+      - texto: "Eric Evans."
+    explica: "Para transacciones largas en bases de datos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Sin transacción común, ¿cómo se garantiza que el pedido termine bien o, si no, que todo quede como si no hubiera pasado?
+
+## La idea
+
+Una **saga**: pasos con su compensación. Toca cada paso:
+
+<Pizarra
+  titulo="Pasos y compensaciones"
+  alto={300}
+  pista="Toca cada paso."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 90, nombre: 'Confirmar pedido', sub: '↺ cancelar pedido', color: 'azul', info: 'Compensación: marcar el pedido como cancelado y avisar al cliente.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 90, nombre: 'Cobrar', sub: '↺ reembolsar', color: 'amarillo', info: 'Compensación: reembolsar el monto cobrado.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 90, nombre: 'Crear comanda', sub: '↺ anular comanda', color: 'lima', info: 'Compensación: anular la comanda si aún no se empezó.' },
+    { id: 'd', x: 160, y: 180, w: 480, h: 80, forma: 'nota', nombre: 'Si falla «crear comanda»', lineas: ['reembolsar → cancelar pedido (orden inverso)'], color: 'mal', info: 'Se compensan los pasos ya hechos, del último al primero.' },
+  ]}
+/>
+
+Hector Garcia-Molina y Kenneth Salem propusieron las **sagas** en 1987 para transacciones largas en bases de datos. La idea se adaptó después a sistemas distribuidos.
+
+## En el código
+
+```ts title="Una saga como lista de pasos"
+const pasos = [
+  { hacer: confirmarPedido, compensar: cancelarPedido },
+  { hacer: cobrar, compensar: reembolsar },
+  { hacer: crearComanda, compensar: anularComanda },
+];
+```
+
+<Ojo>
+  - **Compensar no es borrar:** el reembolso queda registrado; el cobro también.
+  - **Algunas acciones no se compensan** (un correo enviado): ponlas al final.
+</Ojo>
+
+<Resumen>
+  - Una **saga** es una serie de pasos locales.
+  - Cada paso tiene su **compensación**.
+  - Si algo falla, se compensa en **orden inverso**.
+  - **Garcia-Molina y Salem**, 1987.
+</Resumen>

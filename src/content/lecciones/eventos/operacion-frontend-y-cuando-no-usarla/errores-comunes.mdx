@@ -1,0 +1,78 @@
+---
+minutos: 5
+resumen: "Los errores típicos: cadenas de eventos que nadie puede seguir, comandos disfrazados de eventos, consumidores no idempotentes, publicar sin outbox, eventos gigantes con el agregado entero y usar eventos donde hacía falta una respuesta inmediata."
+preguntas:
+  - pregunta: "¿Qué es una cadena de eventos imposible de seguir?"
+    opciones:
+      - texto: "Eventos que disparan eventos que disparan eventos, sin que nadie vea el flujo completo."
+        bien: true
+      - texto: "Un evento muy largo."
+      - texto: "Un log."
+    explica: "El laberinto."
+  - pregunta: "¿Qué problema tiene publicar sin outbox?"
+    opciones:
+      - texto: "Se pierden eventos si el proceso se cae entre guardar y publicar."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Duplica siempre."
+    explica: "Lección del relé."
+  - pregunta: "¿Qué hacer cuando una cadena crece demasiado?"
+    opciones:
+      - texto: "Pasar ese proceso a orquestación con un coordinador."
+        bien: true
+      - texto: "Agregar más eventos."
+      - texto: "Nada."
+    explica: "Hacer visible el proceso."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+Un evento `PedidoActualizado` dispara `StockRecalculado`, que dispara `MenuActualizado`, que dispara `PedidoActualizado`… El sistema entra en un bucle y nadie sabe por dónde empezó.
+
+## La idea
+
+Encuentra el diseño sano:
+
+<Pizarra
+  titulo="¿Cuál es un buen diseño?"
+  alto={290}
+  encontrar={{ pregunta: '¿Cuál de estas decisiones es sana?', bien: '¡Bien! Outbox, inbox y correlación: lo básico bien hecho.', mal: 'Este es un error común con eventos.' }}
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Cadena', lineas: ['A → B → C → A'], color: 'gris', correcta: false },
+    { id: 'b', x: 215, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'EnviarCorreo', lineas: ['como evento', 'en un tema'], color: 'gris', correcta: false },
+    { id: 'c', x: 410, y: 40, w: 180, h: 200, forma: 'nota', nombre: 'Outbox + inbox', lineas: ['+ correlación'], color: 'gris', correcta: true },
+    { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: '¿Hay stock?', lineas: ['por evento'], color: 'gris', correcta: false },
+  ]}
+/>
+
+### La lista
+
+- **Cadenas** de eventos que nadie ve completas.
+- **Comandos disfrazados** de eventos.
+- Consumidores **no idempotentes**.
+- Publicar **sin outbox**.
+- Eventos **gigantes** con el agregado entero.
+- Eventos donde hacía falta **una respuesta inmediata**.
+
+## En el código
+
+```ts title="Detectar ciclos: profundidad de la causa"
+const profundidad = Number(sobreEntrante.causas ?? 0) + 1;
+if (profundidad > 10) throw new CadenaDemasiadoLarga(sobreEntrante.correlacion);
+await bus.publicar(tema, { ...nuevo, causas: profundidad });
+```
+
+<Ojo>
+  - **Dibuja el flujo** de cada proceso importante; si no puedes, es una señal.
+  - **Un catálogo de eventos** (quién publica, quién consume) evita sorpresas.
+</Ojo>
+
+<Resumen>
+  - Evita **cadenas** invisibles.
+  - **Eventos** para hechos, **comandos** para órdenes.
+  - **Outbox** e **inbox** siempre.
+  - Llamadas donde hace falta **respuesta**.
+</Resumen>

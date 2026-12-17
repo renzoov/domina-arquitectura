@@ -1,0 +1,72 @@
+---
+minutos: 5
+resumen: "En el navegador también hay eventos: los del DOM, un bus de eventos entre componentes o las acciones de un estado global. Sirven para desacoplar partes de la interfaz, pero un bus global abusado se vuelve tan difícil de seguir como una cadena de eventos en el servidor."
+preguntas:
+  - pregunta: "¿Qué es un bus de eventos en el frontend?"
+    opciones:
+      - texto: "Un objeto donde componentes publican y otros se suscriben sin conocerse."
+        bien: true
+      - texto: "Una API REST."
+      - texto: "Un CSS."
+    explica: "El mismo patrón en pequeño."
+  - pregunta: "¿Qué riesgo tiene un bus global?"
+    opciones:
+      - texto: "Que nadie sepa quién reacciona a qué."
+        bien: true
+      - texto: "Ninguno."
+      - texto: "Que es lento."
+    explica: "Igual que en el servidor."
+  - pregunta: "¿Qué suele preferirse para el estado compartido?"
+    opciones:
+      - texto: "Un estado explícito (props, contexto, una store) antes que eventos sueltos."
+        bien: true
+      - texto: "Eventos para todo."
+      - texto: "Variables globales."
+    explica: "Flujo de datos visible."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+En la app del cliente, el carrito publica `carrito:cambiado` en un bus global. Cinco componentes lo escuchan. Uno de ellos vuelve a publicar. Nadie sabe por qué el total parpadea.
+
+## La idea
+
+El mismo patrón, en pequeño. Toca cada opción:
+
+<Pizarra
+  titulo="Comunicación entre componentes"
+  alto={290}
+  pista="Toca cada opción."
+  cajas={[
+    { id: 'a', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Props y callbacks', lineas: ['explícito', 'de padre a hijo'], color: 'lima', info: 'Lo más claro cuando los componentes están cerca.' },
+    { id: 'b', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Estado compartido', lineas: ['contexto o store', 'una fuente'], color: 'azul', info: 'Para datos que leen muchos componentes, como el carrito.' },
+    { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Bus de eventos', lineas: ['desacoplado', 'difícil de seguir'], color: 'amarillo', info: 'Útil para avisos puntuales (un toast). Peligroso como mecanismo general.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Un bus pequeño, para avisos puntuales"
+const bus = new EventTarget();
+export const avisar = (texto: string) => bus.dispatchEvent(new CustomEvent('aviso', { detail: texto }));
+export const alAviso = (fn: (t: string) => void) => {
+  const h = (e: Event) => fn((e as CustomEvent<string>).detail);
+  bus.addEventListener('aviso', h);
+  return () => bus.removeEventListener('aviso', h);
+};
+```
+
+<Ojo>
+  - **Quita las suscripciones** al desmontar un componente, o tendrás fugas y avisos duplicados.
+  - **El carrito no es un aviso:** es estado; va en una store o en un contexto.
+</Ojo>
+
+<Resumen>
+  - El frontend también usa **eventos**.
+  - **Props** y **estado compartido** primero.
+  - El bus, para **avisos puntuales**.
+  - **Desuscribirse** al desmontar.
+</Resumen>

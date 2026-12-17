@@ -1,0 +1,76 @@
+---
+minutos: 6
+resumen: "Con varios consumidores, reintentos o varias particiones, los mensajes pueden procesarse en otro orden. Si el orden importa, se agrupan por una clave (el id del pedido) para que los de un mismo pedido vayan en secuencia, o el consumidor tolera el desorden con versiones."
+preguntas:
+  - pregunta: "¿Por qué se desordenan los mensajes?"
+    opciones:
+      - texto: "Por varios consumidores en paralelo, reintentos o particiones."
+        bien: true
+      - texto: "Por el idioma."
+      - texto: "Nunca se desordenan."
+    explica: "El paralelismo cuesta orden."
+  - pregunta: "¿Cómo se mantiene el orden por pedido?"
+    opciones:
+      - texto: "Enviando todos los mensajes de un pedido por la misma partición o clave."
+        bien: true
+      - texto: "Con un solo consumidor para todo el sistema."
+      - texto: "Con suerte."
+    explica: "Orden por clave, no global."
+  - pregunta: "¿Cómo tolera el desorden un consumidor?"
+    opciones:
+      - texto: "Comparando versiones y descartando lo que es más viejo que lo ya aplicado."
+        bien: true
+      - texto: "Ignorando todo."
+      - texto: "Fallando."
+    explica: "Último en versión gana."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Recorrido from '../../../../components/diagramas/Recorrido.astro';
+
+## El problema
+
+Seguimiento recibe `PedidoEntregado` antes que `PedidoEnCamino` porque el primero se procesó en otra instancia más rápida. La app del cliente pasa de «entregado» a «en camino».
+
+## La idea
+
+Dos estrategias. Sigue el desorden y cómo se resuelve:
+
+<Recorrido
+  titulo="Dos eventos del pedido p-42 fuera de orden"
+  cajas={[
+    { id: 'a', nombre: 'Instancia A', color: 'azul', sub: 'lenta' },
+    { id: 'b', nombre: 'Instancia B', color: 'azul', sub: 'rápida' },
+    { id: 's', nombre: 'Seguimiento', color: 'lima', sub: 'estado' },
+  ]}
+  pasos={[
+    { en: 'a', marca: 'v3', texto: 'A toma <code>PedidoEnCamino</code> (versión 3).' },
+    { en: 'b', marca: 'v4', texto: 'B toma <code>PedidoEntregado</code> (versión 4) y termina antes.' },
+    { en: 's', marca: 'v4', texto: 'Seguimiento guarda «entregado», versión 4.' },
+    { en: 's', marca: 'descarta', texto: 'Llega la versión 3: es más vieja que la guardada. Se descarta.' },
+  ]}
+/>
+
+## En el código
+
+```ts title="Tolerar el desorden con la versión"
+await tx.update(seguimiento)
+  .set({ estado: e.contenido.estado, version: e.contenido.version })
+  .where(and(eq(seguimiento.pedidoId, e.contenido.pedidoId), lt(seguimiento.version, e.contenido.version)));
+```
+
+```ts title="O mantener el orden por clave"
+await broker.publicar('pedidos', evento, { clave: evento.contenido.pedidoId });   // mismo pedido, misma partición
+```
+
+<Ojo>
+  - **El orden global** de todo el sistema casi nunca hace falta y cuesta todo el paralelismo.
+  - **Un reintento** también desordena: el mensaje fallido vuelve detrás de otros.
+</Ojo>
+
+<Resumen>
+  - El paralelismo **desordena**.
+  - Orden **por clave**, no global.
+  - O tolerar con **versiones**.
+  - Los **reintentos** también desordenan.
+</Resumen>

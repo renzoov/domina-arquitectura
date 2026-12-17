@@ -1,0 +1,85 @@
+---
+minutos: 5
+resumen: "El patrón outbox guarda el evento en una tabla de la misma base, en la misma transacción que el cambio de negocio. O se guardan los dos o ninguno. Publicarlo en el broker es trabajo de otro proceso. Chris Richardson lo describe como Transactional Outbox."
+preguntas:
+  - pregunta: "¿Qué garantiza el outbox?"
+    opciones:
+      - texto: "Que el cambio y el evento se guardan juntos o no se guarda ninguno."
+        bien: true
+      - texto: "Que el evento llega una sola vez."
+      - texto: "Nada."
+    explica: "Una transacción local."
+  - pregunta: "¿Quién publica en el broker?"
+    opciones:
+      - texto: "Un proceso aparte que lee la tabla."
+        bien: true
+      - texto: "El manejador del comando."
+      - texto: "El broker solo."
+    explica: "El relé."
+  - pregunta: "¿Qué garantía de entrega da?"
+    opciones:
+      - texto: "Al menos una vez: puede publicar duplicados."
+        bien: true
+      - texto: "Exactamente una vez."
+      - texto: "Como máximo una vez."
+    explica: "Consumidores idempotentes."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Resumen from '../../../../components/leccion/Resumen.astro';
+import Pizarra from '../../../../components/diagramas/Pizarra.astro';
+
+## El problema
+
+No puedes meter el broker en la transacción de PostgreSQL. Pero sí puedes meter **una tabla**.
+
+## La idea
+
+El evento se guarda como una fila más, **en la misma transacción**:
+
+<Pizarra
+  titulo="Una transacción, dos tablas"
+  alto={280}
+  pista="Toca cada pieza."
+  cajas={[
+    { id: 'tx', x: 20, y: 30, w: 460, h: 220, forma: 'grupo', nombre: 'una transacción', color: 'azul' },
+    { id: 'p', x: 45, y: 90, w: 190, h: 100, forma: 'cilindro', nombre: 'pedidos', color: 'azul', info: 'El cambio de negocio.' },
+    { id: 'o', x: 265, y: 90, w: 190, h: 100, forma: 'cilindro', nombre: 'outbox', color: 'naranja', info: 'El evento pendiente de publicar.' },
+    { id: 'r', x: 560, y: 100, w: 220, h: 80, nombre: 'relé', sub: 'proceso aparte', color: 'lima', info: 'Lee la bandeja y publica en el broker (siguiente lección).' },
+  ]}
+  flechas={[{ de: 'o', a: 'r', tipo: 'datos' }]}
+/>
+
+El catálogo de Chris Richardson lo llama *Transactional Outbox*: actualizar la base y enviar el mensaje de forma atómica.
+
+## En el código
+
+```sql title="modulos/pedidos/migraciones/0007_outbox.sql"
+create table pedidos.outbox (
+  id           uuid primary key,
+  tema         text not null,
+  sobre        jsonb not null,
+  creado_en    timestamptz not null default now(),
+  publicado_en timestamptz
+);
+create index on pedidos.outbox (creado_en) where publicado_en is null;
+```
+
+```ts title="Guardar el pedido y su evento juntos"
+await db.transaction(async (tx) => {
+  await tx.insert(pedidos).values(fila);
+  const s = sobre('PedidoCreado', 1, fila.id, { pedidoId: fila.id, platos, totalCentavos });
+  await tx.insert(outbox).values({ id: s.id, tema: 'pedidos', sobre: s });
+});
+```
+
+<Ojo>
+  - **Una tabla outbox por módulo,** en su propio esquema.
+  - **Con Event Sourcing,** la tabla de eventos ya cumple esta función.
+</Ojo>
+
+<Resumen>
+  - El evento se guarda **en la misma transacción**.
+  - **Todo o nada.**
+  - Otro proceso **publica**.
+  - Entrega **al menos una vez**.
+</Resumen>
