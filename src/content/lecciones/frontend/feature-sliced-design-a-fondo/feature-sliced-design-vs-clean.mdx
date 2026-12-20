@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Clean en el frontend pone el dominio al centro con puertos y adaptadores; Feature-Sliced Design ordena por capas de reúso y por negocio. No se excluyen: las reglas puras de precios pueden vivir en entities/*/model sin depender de React, cumpliendo la regla de dependencias de Clean dentro de FSD."
 preguntas:
   - pregunta: "¿Se excluyen FSD y Clean?"
@@ -52,6 +52,32 @@ Compara las dos miradas:
     { id: 'h', x: 410, y: 100, w: 200, h: 100, nombre: 'model/store', sub: 'Zustand', color: 'lima', vistas: ['f'] },
   ]}
 />
+
+### Responden preguntas distintas
+
+Clean pregunta **qué es negocio y qué es detalle técnico**. Quiere que las reglas sobrevivan si cambias React por otra cosa.
+
+Feature-Sliced Design pregunta **dónde pongo cada cosa para encontrarla**, y quién puede usarla. Acepta que el proyecto está hecho con React, y ordena a partir de ahí.
+
+Por eso no compiten. Una organiza las carpetas. La otra te dice cómo escribir la parte más delicada de algunas de ellas.
+
+### Cuánto dominio hay de verdad
+
+Antes de crear casos de uso y puertos, haz una lista de las reglas que el frontend decide por su cuenta. En la app del cliente serían pocas: cómo se suman las líneas, qué descuento se muestra, si se llega al pedido mínimo. Aprobar el pago, asignar repartidor o permitir una cancelación **lo decide el servidor**.
+
+Con una lista tan corta, tres carpetas por funcionalidad son puro trámite. Una función pura basta.
+
+### Cuándo Clean sí compensa
+
+Hay frontends con mucho negocio propio: un editor gráfico, una hoja de cálculo, un punto de venta que funciona **sin conexión** y sincroniza después. Ahí las reglas son complejas, viven en el cliente y deben probarse a fondo. Separar dominio, aplicación e infraestructura se paga solo.
+
+### Cómo combinarlas
+
+Deja las capas de FSD por fuera. Dentro de la entidad que lo necesite, separa `reglas.ts`, que no importa React ni el store, de `store.ts`, que las usa. Puedes vigilarlo con una regla del linter, igual que el dominio puro del backend.
+
+### La regla repetida
+
+El total se calcula en el frontend para mostrarlo al instante, y otra vez en el backend para cobrar. Es una duplicación aceptable **si está claro quién manda**: el servidor. Si al confirmar no coinciden, se muestra el del servidor y se le pide al cliente que lo revise. Nunca se cobra el que calculó el navegador.
 
 ## En el código
 

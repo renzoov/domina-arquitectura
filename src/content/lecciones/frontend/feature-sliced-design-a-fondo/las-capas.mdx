@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Las seis capas, de arriba abajo: app (arranque y proveedores), pages (una por ruta), widgets (bloques grandes y autónomos), features (acciones del usuario), entities (conceptos del negocio) y shared (lo genérico). Una capa solo importa de las que están debajo. La antigua capa processes está obsoleta."
 autoria: feature-sliced-design
 preguntas:
@@ -50,6 +50,32 @@ Toca cada capa para ver qué contiene en la app del cliente:
     { id: 'shared', x: 120, y: 300, w: 560, h: 52, nombre: 'shared', sub: 'genérico, sin negocio', color: 'gris', info: '<strong>shared:</strong> design system, cliente de API, utilidades. No sabe qué es un pedido.' },
   ]}
 />
+
+### Leerlas de abajo hacia arriba
+
+Cada capa sabe un poco más del negocio que la anterior. `shared` no sabe nada. `entities` conoce los sustantivos: plato, pedido. `features` conoce los verbos: agregar, pagar. `widgets` junta varios en un bloque, `pages` arma la pantalla completa y `app` lo pone todo en marcha.
+
+También cambia **cuánto cuesta modificarlas**. Tocar `shared` puede afectar a cualquier pantalla. Tocar una página solo afecta a esa página.
+
+### ¿Feature o entity?
+
+Prueba a decirlo en voz alta. «El cliente quiere **agregar un plato al carrito**» es una acción con valor: feature. «Un **plato** tiene nombre y precio» es un concepto: entity.
+
+La tarjeta del plato es una entidad, aunque muchas veces lleve un botón. El botón llega desde fuera, por un hueco, porque agregar es asunto de la feature.
+
+No todo lo que se pulsa es una feature. Abrir un menú desplegable no le da valor a nadie por sí solo. Queda dentro del componente.
+
+### ¿Feature o widget?
+
+El widget es un bloque que **se entiende solo** en la pantalla y suele combinar varias piezas: la cabecera con logo, búsqueda y carrito. Si solo se usa en una página y no es muy grande, puede quedarse en ella. No hace falta crear el widget por si acaso.
+
+### Cuando siguen las dudas
+
+Deja el código en la capa **más alta** posible, que normalmente es la página. Ahí estorba menos, porque nadie más depende de él. Bajarlo después, cuando otra pantalla lo necesite, es fácil. Subirlo cuando ya lo usan ocho, no.
+
+### El acuerdo vale más que el acierto
+
+Habrá casos discutibles, y dos personas razonables elegirán distinto. Escriban los dudosos en una tabla corta como la de abajo y sigan adelante. Un proyecto con criterios **imperfectos y constantes** se recorre mejor que uno donde cada archivo ganó su propio debate.
 
 ## En el código
 

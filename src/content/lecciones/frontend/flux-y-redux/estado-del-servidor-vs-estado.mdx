@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El menú y los pedidos son estado del servidor: viven allí, pueden cambiar sin que la app lo sepa y necesitan caché, reintentos y revalidación. El carrito sin enviar o un modal abierto son estado del cliente. Mezclarlos en un store global obliga a reinventar la caché."
 preguntas:
   - pregunta: "¿El menú del restaurante es estado del…?"
@@ -47,6 +47,38 @@ Encuentra el estado que es **del cliente**:
     { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Zonas', lineas: ['de reparto'], color: 'gris', correcta: false },
   ]}
 />
+
+### Qué los hace tan distintos
+
+**El estado del servidor** no te pertenece. Tienes una fotografía del menú, tomada hace un momento, y el restaurante puede haber cambiado un precio desde entonces. Las preguntas son de caché: ¿qué tan vieja es?, ¿cuándo la vuelvo a pedir?, ¿qué muestro mientras tanto?
+
+**El estado del cliente** nace y muere en la pantalla. Si el modal está abierto, es verdad porque tú lo dices. No hay copia ni espera.
+
+Meter los dos en el mismo cajón obliga a resolver a mano, para cada dato, lo que una librería ya sabe hacer.
+
+### Lo que te ahorras
+
+Contado una por una, la caché casera del problema incluye:
+
+- Evitar dos peticiones iguales cuando dos componentes piden lo mismo.
+- Mostrar lo anterior mientras llega lo nuevo.
+- Reintentar si falla.
+- Volver a pedir al recuperar la conexión o la pestaña.
+- Descartar una respuesta que llegó tarde.
+
+Pocas veces se programan todas, y la que falta aparece **como un error raro** meses después.
+
+### La clave lo es todo
+
+`['menu', restauranteId]` identifica la copia. Si olvidas el `restauranteId`, al cambiar de restaurante verás el menú del anterior. Todo lo que cambie el resultado debe estar en la clave: filtros, página, idioma.
+
+### Después de escribir
+
+Al cancelar un pedido, la lista guardada quedó vieja. Hay que decirlo: «invalida `['pedidos']`», y se vuelve a pedir. También se puede mostrar el cambio antes de que el servidor responda. Da sensación de rapidez y obliga a **deshacerlo si falla**. Úsalo para marcar un favorito, y evítalo para un cobro.
+
+### No lo copies al store
+
+El error clásico es recibir los datos y guardarlos además en Redux. Vuelves a tener dos copias, y una se quedará vieja. Léelos siempre desde la consulta, en todos los componentes que los necesiten: la librería comparte **la misma**.
 
 ## En el código
 

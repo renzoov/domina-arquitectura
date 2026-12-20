@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Componer es armar componentes grandes juntando pequeños, pasando contenido por children o por props con nombre (slots) en lugar de agregar banderas. Una tarjeta que recibe su pie como children sirve para mil casos; una con diez props booleanas, para ninguno bien."
 preguntas:
   - pregunta: "¿Qué es componer?"
@@ -50,6 +50,30 @@ Compara banderas y composición:
     { id: 'y', x: 410, y: 100, w: 200, h: 100, nombre: 'pie', sub: 'slot', color: 'amarillo', vistas: ['c'] },
   ]}
 />
+
+### Cómo se multiplican las banderas
+
+Cada bandera es inocente. Pero con cinco opciones de sí o no hay **32 combinaciones**, y nadie las ha visto todas. ¿Cómo queda compacto, con calorías y sin botón? Algunas no tienen sentido, y el componente las permite igual.
+
+Además, la tarjeta termina conociendo todas las pantallas. Para cambiar el panel del restaurante editas un archivo del que depende la app del cliente.
+
+### Invertir quién decide
+
+Con composición, la tarjeta ofrece **huecos**: un marco, un cuerpo, un pie. Qué poner lo decide quien la usa. La pantalla del menú pone un botón de agregar. El panel, uno de editar. La tarjeta no se entera, y cuando aparezca una tercera pantalla no habrá que tocarla.
+
+### Evitar el paso de props
+
+Tiene otra ventaja menos conocida. Si `BotonAgregar` se crea en la pantalla y se entrega ya listo, los componentes intermedios no necesitan recibir `alAgregar` para pasarlo hacia abajo. Muchos contextos y stores existen solo para resolver eso, y **no harían falta**.
+
+### Cuándo una prop es mejor
+
+No todo debe ser un hueco. Si hay una lista corta y cerrada de variantes, una prop es más clara: `variante="peligro"` en un botón. Comunica la intención y garantiza que todos los botones de peligro se vean igual.
+
+La pregunta es **quién debe decidir**. Si es el diseño, una prop con valores limitados. Si es cada pantalla, un hueco.
+
+### El equilibrio
+
+Una tarjeta con ocho huecos es tan difícil de usar como una con ocho banderas. Y repetir la misma combinación en cinco lugares también cansa. Cuando ocurra, ponle nombre: crea `TarjetaPlatoDelMenu`, que arma la genérica con lo que el menú necesita. Tienes una pieza flexible abajo y **otra cómoda arriba**, y cada pantalla elige cuál usar.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Dos reglas principales: una capa solo importa de capas inferiores, y los slices de una misma capa no se importan entre sí. Steiger, el linter de Feature-Sliced Design, las comprueba junto a otras (API pública, nombres de segmentos). Es la función de aptitud del frontend."
 autoria: feature-sliced-design
 preguntas:
@@ -48,6 +48,34 @@ Encuentra el import **prohibido**:
     { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'entities → shared', lineas: ['usa Boton'], color: 'gris', correcta: false },
   ]}
 />
+
+### Por qué solo hacia abajo
+
+Si todas las flechas van en la misma dirección, **no puede haber ciclos** entre capas. Y al cambiar algo sabes dónde mirar: lo afectado está siempre más arriba. Modificas `entities/plato`, revisas las features, widgets y páginas que lo usan, y nada de `shared`.
+
+Se puede saltar capas. Una página puede usar `shared` directamente. Lo prohibido es subir, y moverse de lado.
+
+### Por qué tampoco de lado
+
+Dos features que se importan quedan unidas. Para borrar «aplicar cupón» hay que entender «agregar al carrito». Cuando además la segunda importa a la primera, como en el problema, ya son **una sola** con dos nombres.
+
+### Qué hacer cuando se necesitan
+
+Casi siempre hay una salida mejor que el import:
+
+1. **Componerlas más arriba.** El widget del carrito muestra las dos, una junto a la otra, y ninguna conoce a la otra.
+2. **Bajar lo compartido.** Ambas necesitan las líneas del carrito, así que eso va a `entities/carrito`.
+3. **Unirlas.** Si siempre cambian juntas, quizá eran la misma feature.
+
+La segunda es la más frecuente. Un import lateral suele indicar que hay **un concepto sin nombre** esperando en la capa de abajo.
+
+### Las entidades, un caso aparte
+
+Un pedido contiene platos, y es natural que sus tipos se mencionen. Por eso existe una notación para exponer algo solo a otra entidad concreta. Deja el cruce a la vista. Si empieza a aparecer en todos lados, revisa si esas entidades están bien separadas.
+
+### Introducirla en un proyecto existente
+
+Al activar el linter por primera vez saldrán muchos errores. No intentes resolverlos en una semana. Empieza por la regla que más protege, que es **no importar hacia arriba**, y aplícala a lo nuevo. Después ordena una funcionalidad cada vez, aprovechando que ya hay que tocarla. Es la línea base que viste en Pruebas y evolución.
 
 ## En el código
 

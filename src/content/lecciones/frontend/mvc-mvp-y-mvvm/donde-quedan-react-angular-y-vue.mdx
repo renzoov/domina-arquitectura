@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los frameworks actuales no aplican un patrón puro. React dibuja la vista como una función del estado y deja libre dónde vive ese estado; Angular combina componentes con servicios inyectados; Vue usa estado reactivo enlazado a plantillas. Las ideas de MVC, MVP y MVVM aparecen mezcladas."
 preguntas:
   - pregunta: "¿Cómo dibuja React la vista?"
@@ -46,6 +46,30 @@ Toca cada framework:
     { id: 'v', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Vue', lineas: ['estado reactivo', 'enlazado a plantillas'], color: 'lima', info: 'Muy cercano a MVVM.' },
   ]}
 />
+
+### Por qué la pregunta no tiene una respuesta
+
+Los patrones se definieron para aplicaciones de escritorio, con pantallas que se modificaban pieza a pieza. Los frameworks actuales parten de otra idea: **tú describes cómo se ve la pantalla para un estado**, y ellos la actualizan. Parte del trabajo que se repartían controladores y presentadores ya no lo escribe nadie.
+
+Por eso es mejor preguntar lo de la primera lección: ¿dónde vive el estado?, ¿quién lo cambia?, ¿cómo se entera la pantalla?
+
+### Las tres respuestas
+
+**React** vuelve a ejecutar el componente cuando cambia su estado y compara el resultado con lo anterior. Dónde guardar lo compartido lo decides tú. Esa libertad explica que dos proyectos de React puedan parecerse muy poco.
+
+**Angular** trae más decisiones tomadas. Los componentes reciben servicios por inyección, y ahí suelen vivir los datos y las reglas. Equipos distintos llegan a estructuras parecidas.
+
+**Vue** detecta qué datos usa cada parte y actualiza solo lo que depende de ellos. Se parece mucho al enlace de MVVM, y deja bastante libertad en lo demás.
+
+### Lo que ninguno hace por ti
+
+Los tres permiten escribir un botón con cuatrocientas líneas que calcula precios, llama a la API y valida cupones. El framework se ocupa de **actualizar la pantalla**. Separar las reglas del dibujo sigue siendo tu trabajo.
+
+Una prueba rápida: ¿podrías llevarte el cálculo del total a otro framework copiando un solo archivo? Si la respuesta es sí, está bien ubicado.
+
+### Qué contestar en la entrevista
+
+Algo como: «React se ocupa de la vista. El estado y las reglas los organizamos aparte, y en mi proyecto lo hacemos así». Muestra que entiendes **qué problema resolvía el patrón**, que es lo que de verdad interesa saber. Una etiqueta sola, acertada o no, dice bastante menos.
 
 ## En el código
 

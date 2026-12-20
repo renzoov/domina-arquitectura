@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Errores comunes: meter reglas del negocio en el BFF, compartir un BFF entre interfaces muy distintas hasta que se vuelve genérico, o crear uno por dispositivo sin necesidad. No hace falta un BFF si hay una sola interfaz y la API de los servicios ya le sirve."
 preguntas:
   - pregunta: "¿Qué error es común?"
@@ -46,6 +46,35 @@ Encuentra lo que **no** debería estar en el BFF:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Juntar', lineas: ['pedido + entrega'], color: 'gris', correcta: false },
   ]}
 />
+
+### Cómo se llena de reglas
+
+Nadie mueve el negocio al BFF a propósito. El equipo del frontend necesita saber si mostrar el botón de cancelar. Pedir el cambio a Pedidos tarda una semana. Calcularlo en el BFF, diez minutos. Es un atajo **comprensible**, y dos meses después hay doce.
+
+El problema aparece cuando Pedidos cambia el plazo de cinco a tres minutos. El BFF sigue mostrando el botón, el cliente lo pulsa y recibe un error.
+
+### Preguntar, no deducir
+
+Que el servicio devuelva `puedeCancelar` resuelve el caso: la regla está en un lugar, y las interfaces solo la muestran. Cuando hay varias acciones posibles, el servicio puede devolver la lista: `acciones: ['cancelar', 'ayuda']`.
+
+Y aunque el botón no aparezca, Pedidos **vuelve a comprobarlo** al recibir la cancelación. Lo que ve el usuario es una ayuda, nunca una garantía.
+
+### Otros tropiezos
+
+- **Un BFF para todos.** Si lo usan la app, el panel y los socios, es una API general con otro nombre.
+- **Uno que llama a otro.** Agrega saltos y mezcla responsables. Lo común va en los servicios.
+- **Su propia base de datos.** Una caché está bien. Si guarda datos que no están en ningún otro lado, se convirtió en un servicio de dominio.
+- **Rutas que solo reenvían.** Si son casi todas, el BFF sobra.
+
+### Cuándo no hace falta
+
+Con una sola interfaz y un backend del mismo equipo, ese backend ya puede dar respuestas a medida. Tampoco lo necesitas si la pantalla usa uno o dos servicios que responden bien.
+
+Hay una alternativa intermedia. Muchos frameworks de frontend ejecutan código **en el servidor** y pueden juntar datos antes de enviar la página. Cumple el mismo papel sin un despliegue aparte, y le valen las mismas reglas.
+
+### Mirar atrás
+
+Este tema empezó con un total que no coincidía en tres lugares, y termina con una regla que no coincide en dos servicios. Es el mismo problema en otra escala. La respuesta también es la misma: **cada dato y cada regla, con un solo dueño**.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La app del cliente del sistema de pedidos en Feature-Sliced Design: entities plato, restaurante y pedido; features agregar-al-carrito, aplicar-cupon y pagar; widgets cabecera y lista-de-platos; pages menu, carrito y seguimiento. El carrito vive en entities/carrito porque varias features lo usan."
 autoria: feature-sliced-design
 preguntas:
@@ -49,6 +49,32 @@ La app del cliente, capa por capa:
     { id: 's', x: 20, y: 270, w: 760, h: 50, nombre: 'shared', sub: 'ui · api · lib · config', color: 'gris', info: 'Design system, cliente HTTP, formateo de dinero en US$.' },
   ]}
 />
+
+### Empezar por las pantallas
+
+No intentes definir las entidades en una pizarra. Toma las pantallas que ya existen, que son menú, carrito y seguimiento, y crea una página para cada una. Pon dentro **todo lo suyo**, sin ordenar demasiado.
+
+Después mira qué se repite. El plato aparece en el menú y en el carrito: baja a `entities`. El botón de agregar está en el menú y en las recomendaciones: es una feature. Así cada pieza llega a su capa por una razón que puedes explicar.
+
+### Por qué el carrito es una entidad
+
+Parece una acción, porque el cliente «agrega» y «quita». Pero agregar, aplicar un cupón y pagar son tres features que necesitan **las mismas líneas**. Si el carrito viviera en una de ellas, las otras dos tendrían que importarla de lado.
+
+Al bajarlo, las tres lo usan sin conocerse. Los verbos quedan arriba y el sustantivo, abajo.
+
+### Dónde se juntan
+
+`TarjetaPlato` no puede importar `BotonAgregar`, porque está en una capa inferior. La solución es el hueco `accion`. El widget conoce a ambos y los une. En el panel del restaurante, otro widget pondrá ahí un botón de editar, y la tarjeta será **la misma**.
+
+Ese es el papel de los widgets: unir lo que no debe conocerse.
+
+### Qué le queda a la página
+
+Muy poco. Lee el `id` de la ruta, coloca los widgets y define el título. Si una página tiene trescientas líneas, hay algo esperando a bajar, aunque solo si alguien más lo necesita o si ya cuesta leerla.
+
+### Lo que no conviene mover
+
+El formateo de dinero va en `shared/lib`, porque cualquiera lo usa y no sabe de pedidos. En cambio, el cálculo del total del carrito **sí sabe del negocio**: va en `entities/carrito`. `shared` tiende a convertirse en el cajón donde cae todo. Cuando dudes, pregunta si ese archivo serviría en una aplicación que no vende comida.
 
 ## En el código
 

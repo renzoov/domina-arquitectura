@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Antes de un store global: estado local en el componente, subirlo al padre común, Context para datos que cambian poco (tema, sesión) y librerías ligeras como Zustand o Jotai para estado compartido sencillo. Cada escalón suma alcance y algo de complejidad."
 preguntas:
   - pregunta: "¿Qué probar primero?"
@@ -47,6 +47,30 @@ Una escalera: sube solo cuando haga falta. Toca cada escalón:
     { id: 'd', x: 605, y: 40, w: 175, h: 60, nombre: 'librería', sub: 'Zustand, Redux', color: 'rosa', info: 'Compartido, cambia seguido y tiene lógica.' },
   ]}
 />
+
+### Por qué una escalera
+
+Cada escalón hace el estado accesible desde más lugares, y por eso mismo **más difícil de cambiar**. Con `useState` sabes que nadie de fuera depende de él. Con un store global, antes de renombrar un campo hay que buscar en toda la aplicación.
+
+Empezar abajo no cierra puertas. Subir un escalón cuesta un rato. Bajarlo cuesta mucho más, porque ya hay gente usándolo.
+
+### Subir al padre
+
+Cuando el filtro y la lista de platos necesitan el mismo dato, el estado va al componente que contiene a ambos. Es la solución más olvidada y la que más veces alcanza.
+
+Se vuelve incómoda cuando el dato atraviesa cinco componentes que no lo usan. Antes de saltar a Context, prueba **composición**: si el padre recibe el hijo ya armado, los intermedios no tienen que pasar nada. Lo verás en la sección siguiente.
+
+### Context
+
+Sirve para poner un valor a disposición de toda una rama. La sesión, el idioma y el tema son ideales: muchos los leen y casi nunca cambian.
+
+El carrito no encaja tan bien. Al cambiar, se redibujan **todos** los que consumen ese contexto, aunque solo les interese el total. Se puede dividir en varios, hasta que un día es más sencillo usar una librería.
+
+### Librería
+
+Zustand, Redux Toolkit y otras permiten suscribirse **a una parte**. La cabecera solo se redibuja si cambia el total. Zustand es pequeña y tiene poca ceremonia. Redux ofrece más estructura, historial y convenciones, que se agradecen con equipos grandes.
+
+El ejemplo de abajo está simplificado: agregar dos veces la misma pizza crea dos líneas. El de Redux de la lección anterior suma la cantidad. Esa regla debería estar en una función pura, para que el resultado **no dependa de la librería** elegida.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El API Gateway es la puerta única y genérica: autentica, limita y enruta, sin saber de pantallas. El BFF es específico de una interfaz: compone y da forma a los datos. Suelen convivir: el gateway delante, un BFF por interfaz detrás."
 preguntas:
   - pregunta: "¿Qué hace el API Gateway?"
@@ -51,6 +51,32 @@ Sigue una petición por los dos:
     { en: 'a', texto: 'La app recibe exactamente lo que dibuja.' },
   ]}
 />
+
+### La prueba del nombre
+
+Para saber dónde va algo, pregunta si conoce una pantalla. «Rechazar peticiones sin sesión» vale para cualquier interfaz: **gateway**. «Juntar el estado del pedido con el nombre del repartidor» solo le sirve al seguimiento: **BFF**.
+
+Si la respuesta es «sirve para todas, y es una regla», como «no se puede cancelar un pedido en camino», no va en ninguno. Es de un servicio.
+
+### Por qué no componer en el gateway
+
+Es tentador, porque ya está ahí y todo pasa por él. Pero es compartido. Cuando la app quiere un campo nuevo, el cambio entra en la misma pieza que usan el panel y los socios. Cada equipo empieza a esperar al que administra el gateway, y un error en una pantalla puede **dejar fuera a todas**.
+
+Aburrido y estable: así conviene que sea.
+
+### Por qué no poner todo en el BFF
+
+Al revés también falla. Si cada BFF resuelve por su cuenta los límites, los certificados y la validación del token, hay tres versiones de algo delicado. Un día se corrige un fallo de seguridad en dos, y el tercero queda olvidado.
+
+Hay una excepción razonable: **no confiar a ciegas**. El gateway valida la sesión, y el BFF comprueba igualmente qué usuario viene. Los servicios deciden si ese usuario puede ver ese pedido.
+
+### El costo del salto
+
+Son dos piezas entre la app y los servicios, y cada una agrega unos milisegundos y algo que puede fallar. Se compensa con los viajes que evita el BFF, siempre que haya **algo que componer**. Si una ruta solo reenvía la petición tal cual, quizá el gateway podría enviarla directamente al servicio.
+
+### Con un solo producto
+
+Si tienes una interfaz y un monolito, no necesitas ninguno de los dos como pieza aparte. El propio monolito puede ofrecer rutas pensadas para cada pantalla y validar la sesión. Las ideas valen igual, **sin desplegar nada nuevo**.
 
 ## En el código
 

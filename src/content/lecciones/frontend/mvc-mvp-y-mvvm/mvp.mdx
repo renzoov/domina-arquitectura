@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En MVP la vista es pasiva: reenvía cada evento al Presentador, que habla con el modelo y le dice a la vista exactamente qué mostrar. Como la vista es una interfaz delgada, el presentador se prueba sin interfaz real. Mike Potel lo describió en 1996 en Taligent."
 autoria: potel-mvp
 preguntas:
@@ -40,6 +40,32 @@ La línea de MVP. Pulsa **▶ Tocar «Agregar»**:
 <PatronesFrontend vista="mvp" solo={true} titulo="MVP" />
 
 Mike Potel lo describió en 1996 como el modelo de programación de Taligent para C++ y Java.
+
+### Qué cambia respecto a MVC
+
+En MVC, la vista mira el modelo y decide cómo mostrarlo. Eso deja lógica dentro de ella: si hay que poner el total en rojo, formatear el monto o esconder un botón, lo decide la pantalla.
+
+MVP le quita esas decisiones. La vista se vuelve **pasiva**: sabe mostrar un texto y avisar de un clic, nada más. Todo lo que tenga un «si» pasa al presentador.
+
+### Por qué hay una interfaz en medio
+
+El presentador no conoce el DOM. Conoce `VistaCarrito`, una lista de cosas que se le pueden pedir a una pantalla. Detrás puede haber HTML, una aplicación de escritorio o un objeto falso con dos funciones.
+
+Es la misma inversión de dependencias que viste con los repositorios. La lógica define **lo que necesita**, y el detalle técnico lo cumple.
+
+### Lo que se prueba y lo que no
+
+Con una vista falsa compruebas en milisegundos que un plato agotado muestra un error y no toca el carrito. Queda sin probar la parte pasiva: que `mostrarTotal` escriba en el lugar correcto. Como es tan simple, basta con una mirada o con unas pocas pruebas de pantalla.
+
+Esa es la apuesta: **concentrar las decisiones** donde es barato probarlas.
+
+### El costo
+
+Cada dato nuevo en pantalla necesita un método en la interfaz, una llamada en el presentador y una implementación en la vista. Con veinte datos, el presentador se llena de órdenes mecánicas. Y como la pantalla solo sabe lo último que le dijeron, olvidar una llamada la deja desactualizada.
+
+### Dónde lo vas a encontrar
+
+Fue muy usado en aplicaciones Android y de escritorio, donde probar la interfaz era lento. En React casi nadie escribe presentadores, pero la idea sigue ahí: cuando sacas una decisión del componente y la llevas a una función que devuelve qué mostrar, estás haciendo lo mismo con **menos ceremonia**.
 
 ## En el código
 

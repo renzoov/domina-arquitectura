@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Las mismas fronteras del backend valen en la interfaz: una funcionalidad expone una API pública (un index.ts) y oculta sus piezas internas; los componentes genéricos no importan los de negocio; y una regla de lint impide los atajos. Feature-Sliced Design formaliza estas reglas."
 preguntas:
   - pregunta: "¿Qué expone una funcionalidad?"
@@ -46,6 +46,36 @@ Encuentra el import que **rompe** una frontera:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'features → shared', lineas: ['usa Boton'], color: 'gris', correcta: false },
   ]}
 />
+
+### Cómo empieza
+
+Nadie decide que el design system dependa del carrito. Alguien necesita un contador en un botón, el botón está en `shared` y el hook a mano. Es una línea, y funciona.
+
+La factura llega después. El panel del restaurante quiere usar ese botón, y al importarlo arrastra el carrito, los platos y el cliente de la API del consumidor. **Lo genérico dejó de serlo** por un solo import.
+
+### La dirección correcta
+
+La regla es la de siempre: lo que cambia mucho puede depender de lo que cambia poco. Una funcionalidad cambia cada semana. Un botón, un par de veces al año. Por eso la flecha va de la funcionalidad **hacia** el botón.
+
+Para el contador, la solución es darle la vuelta. El botón acepta un contenido cualquiera, o una prop `insignia`, y quien conoce el carrito le pasa el número. El botón sabe mostrar un número. No sabe **de qué**.
+
+### La puerta de entrada
+
+`index.ts` separa lo que se puede usar de lo que es interno. `Contador.tsx` puede cambiar o desaparecer mañana, porque nadie de fuera lo conoce. Sin esa puerta, cualquier archivo es público, y mover uno rompe pantallas lejanas.
+
+Recuerda que el archivo, por sí solo, no impide nada. Hace falta que el linter rechace los imports que se lo saltan.
+
+### Cómo notar que falta una frontera
+
+- Cambias un filtro del menú y falla una prueba de pagos.
+- Para mostrar un componente en el catálogo hay que simular la sesión y el carrito.
+- Borrar una funcionalidad obliga a tocar diez carpetas.
+
+La última es una prueba excelente. Imagina que eliminas «aplicar cupón». Si basta con **borrar una carpeta** y una o dos líneas donde se usaba, la frontera está bien puesta.
+
+### Y no hace falta una por componente
+
+Las fronteras se ponen alrededor de **funcionalidades**, no de cada pieza. Dentro de una, los componentes pueden conocerse con libertad.
 
 ## En el código
 

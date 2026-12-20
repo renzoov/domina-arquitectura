@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Redux simplifica Flux: un único store, y el estado nuevo lo calcula un reductor, una función pura (estado, acción) → estado. Como el estado no se muta, se puede inspeccionar cada cambio y «viajar en el tiempo». Redux Toolkit es hoy la forma recomendada de escribirlo."
 autoria: abramov-redux
 preguntas:
@@ -53,6 +53,30 @@ Sigue una acción por Redux:
 />
 
 Dan Abramov empezó Redux en 2015, con Andrew Clark como colaborador.
+
+### Por qué una función pura
+
+El reductor recibe el estado y la acción, y devuelve el siguiente estado. No llama a la API, no lee el reloj, no genera identificadores. Con las mismas entradas da **siempre lo mismo**.
+
+De ahí salen sus ventajas. Probarlo es comparar dos objetos. Y si guardas la lista de acciones, puedes repetirla y llegar al mismo estado. Las herramientas de Redux permiten avanzar y retroceder en esa historia, como en un video.
+
+Si te suena a Event Sourcing, es por algo: el estado se obtiene aplicando hechos en orden. La diferencia es que aquí las acciones **no se guardan** al cerrar la página.
+
+### Por qué no modificar
+
+Redux detecta los cambios comparando referencias: ¿es el mismo objeto de antes? Si modificas el carrito por dentro, el objeto sigue siendo el mismo y la pantalla **no se actualiza**.
+
+Crear copias a mano es pesado. Redux Toolkit usa Immer: escribes como si modificaras, y por debajo se produce una copia. Ojo, solo vale **dentro** del reductor. Hacer lo mismo en un componente es un error.
+
+### Dónde van las llamadas a la API
+
+Fuera del reductor. Una función aparte pide los datos y despacha el resultado. Para lo que viene del servidor, hoy suele convenir una librería específica, como verás en la siguiente lección.
+
+### Guardar poco, calcular el resto
+
+El total no está en el estado. Lo calcula `selectTotal`. Guardarlo obligaría a actualizarlo en cada acción, y alguna se olvidaría. La regla sirve para cualquier herramienta: si un dato **se puede deducir** de otro, no lo guardes.
+
+Un detalle con los selectores: si devuelven un arreglo o un objeto nuevo en cada llamada, el componente se redibuja siempre. Devuelve valores simples, como aquí, o usa uno con memoria, por ejemplo `createSelector`.
 
 ## En el código
 

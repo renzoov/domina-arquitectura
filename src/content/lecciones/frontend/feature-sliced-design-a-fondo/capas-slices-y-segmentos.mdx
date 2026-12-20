@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Feature-Sliced Design organiza el frontend en tres niveles: capas (app, pages, widgets, features, entities, shared), slices dentro de cada capa por área del negocio (carrito, plato) y segmentos dentro de cada slice por propósito técnico (ui, model, api, lib, config)."
 autoria: feature-sliced-design
 preguntas:
@@ -56,6 +56,38 @@ Este es el dibujo con el que se reconoce **Feature-Sliced Design**. Toca cada ca
 - **Capas:** el nivel de responsabilidad (de app a shared).
 - **Slices:** dentro de una capa, por área del negocio: `features/agregar-al-carrito`.
 - **Segmentos:** dentro de un slice, por propósito: `ui`, `model`, `api`, `lib`, `config`.
+
+### Qué tenía de malo `components/`
+
+Ordenar por tipo técnico junta cosas que no se relacionan. El botón de pagar vive al lado del mapa de reparto, solo porque ambos son componentes. Mientras tanto, el carrito está repartido entre `components`, `hooks`, `utils` y `types`.
+
+Con veinte archivos no molesta. Con 180, cada cambio empieza con **una búsqueda**.
+
+### Dos ejes a la vez
+
+Feature-Sliced Design combina dos ideas que ya conoces. Los slices agrupan por negocio, como Vertical Slice. Las capas ordenan quién puede depender de quién, como en Clean.
+
+Hacen falta las dos. Solo con slices, no queda claro si «plato» puede usar «carrito» o al revés. Solo con capas, vuelves a separar lo que cambia junto.
+
+### Leer una ruta
+
+`features/agregar-al-carrito/model/reglas.ts` cuenta bastante antes de abrir el archivo:
+
+1. Es una **acción del usuario**, así que pueden usarla las páginas y los widgets, y ella puede usar entidades.
+2. Trata de **agregar al carrito**.
+3. Contiene **lógica**, y no dibujo.
+
+Los nombres de los segmentos dicen para qué sirve el contenido. Por eso no se llaman `hooks` ni `types`, que solo describirían la forma del código.
+
+### Las dos capas distintas
+
+`app` y `shared` **no tienen slices**. Van directamente a los segmentos, porque ninguna habla de un área del negocio. Si aparece `shared/carrito`, algo está fuera de lugar.
+
+### No es obligatorio tenerlo todo
+
+Un proyecto pequeño puede empezar con `app`, `pages` y `shared`. Todo lo de una pantalla vive en su página. Cuando una pieza se necesita en una segunda, se baja a la capa que le corresponda.
+
+Es lo contrario de crear seis carpetas el primer día y pasar la tarde pensando dónde va cada cosa. **La estructura aparece cuando la reutilización es real.**
 
 ## En el código
 

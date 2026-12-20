@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Flux tiene cuatro piezas: acciones (lo que pasó), un despachador único que entrega cada acción, stores que guardan el estado y deciden cómo cambia, y vistas que se dibujan a partir de los stores. Facebook lo presentó en 2014."
 autoria: facebook-flux
 preguntas:
@@ -40,6 +40,36 @@ El ciclo de Flux. Toca cada pieza y pulsa **▶ Tocar «Agregar»**:
 <PatronesFrontend vista="flux" solo={true} titulo="Flux" />
 
 Jing Chen lo presentó en F8 2014; Bill Fisher y Jing Chen lo describieron en el blog de React.
+
+### Qué aporta cada pieza
+
+**La acción** es un dato, no una función. `{ tipo, plato }` se puede guardar, imprimir o comparar en una prueba.
+
+**El despachador** es la única entrada. Reparte cada acción a todos los stores, y no decide nada.
+
+**El store** guarda el estado y contiene las reglas para cambiarlo. Desde fuera solo se puede leer.
+
+**La vista** lee los stores y lanza acciones. Nunca les pide directamente que cambien.
+
+### Un store no es un modelo de MVC
+
+Ambos guardan datos y avisan. La diferencia está en quién da la orden. A un modelo, cualquiera le llama `agregar()`. Un store **no tiene ese método**: escucha las acciones y decide si le interesan.
+
+Parece un detalle, y cambia cómo crece el sistema. Cuando se confirma el pedido, el carrito se vacía, el historial se actualiza y las notificaciones muestran un aviso. Los tres escuchan `pedido/confirmado`, y la vista no tiene que saber que existen.
+
+### Una acción a la vez
+
+El despachador original no permitía lanzar una acción mientras se procesaba otra. Parece una molestia, y es lo que **corta las cascadas**: un store no puede reaccionar disparando cambios nuevos en medio del reparto. La versión mínima de abajo no tiene esa protección.
+
+### Cuando un store necesita a otro
+
+El store de promociones calcula el descuento con las líneas del carrito. ¿Y si recibe la acción **antes** de que el carrito se actualice? `waitFor` permite decir «espera a que aquel termine». Funciona, pero con muchos stores esas dependencias se vuelven difíciles de seguir.
+
+Ese dolor concreto explica el siguiente paso, que es juntar todo el estado en un solo store.
+
+### Por qué estudiarlo si está archivado
+
+Porque casi todas las herramientas actuales parten de aquí. Cuando entiendes acción, store y vista, Redux, Pinia o Zustand se leen como **variaciones**: unas quitan el despachador, otras unen la acción con el cambio, y todas conservan el sentido único.
 
 ## En el código
 

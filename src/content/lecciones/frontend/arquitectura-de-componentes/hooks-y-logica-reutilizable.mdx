@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los hooks de React (desde la versión 16.8, en 2019) permiten sacar lógica con estado a funciones reutilizables: useCarrito, useMenu, useSeguimiento. El componente queda para dibujar y el hook se prueba por separado. Es el lugar natural para la lógica de la interfaz."
 preguntas:
   - pregunta: "¿Desde qué versión existen los hooks?"
@@ -50,6 +50,36 @@ Sigue cómo un hook ordena la lógica:
     { en: 'c', texto: 'La pantalla recibe <code>{ estado, etaMin }</code> y dibuja.' },
   ]}
 />
+
+### Qué merece un hook
+
+Un hook guarda lógica que **necesita a React**: estado, efectos, suscripciones. El seguimiento en vivo es un buen ejemplo, porque abre una conexión al aparecer y la cierra al irse.
+
+Si la lógica no necesita nada de eso, una función corriente es mejor. `etaPara(estado)` se prueba en una línea, se usa en cualquier lado y no tiene reglas especiales. Ponerle `use` delante solo le quita libertad.
+
+### Comparte la lógica, no el estado
+
+Es la confusión más frecuente. Si la cabecera y la pantalla llaman a `useSeguimiento('p-42')`, cada una tiene **su propio estado y su propia conexión**. El hook reutiliza el cómo. Para compartir el dato hay que subirlo a un padre común o usar un store.
+
+### La limpieza
+
+Todo efecto que abre algo debe cerrarlo. Sin `es.close()`, cada visita a la pantalla deja una conexión abierta, y después de un rato la app va lenta sin motivo aparente. Escribe la limpieza **en el mismo momento** que la apertura.
+
+Las dependencias importan igual. Con `[pedidoId]`, al cambiar de pedido se cierra la conexión anterior y se abre la nueva. Si lo olvidas, seguirás viendo el estado del pedido viejo.
+
+### Qué le falta a este
+
+El ejemplo es corto a propósito. Uno real necesita más:
+
+- **El estado inicial** debe venir de la API. Aquí empieza en «confirmado», aunque el pedido ya esté en camino.
+- **Los errores de conexión** deben mostrarse. `EventSource` reintenta solo en la mayoría de los cortes, y conviene avisar mientras tanto.
+- **Los eventos viejos** deben ignorarse, comparando su versión.
+
+La ventaja es que todo eso se agrega **en un solo archivo**, y las tres pantallas mejoran a la vez.
+
+### No esconder demasiado
+
+Un hook que pide datos, navega, muestra avisos y guarda en el carrito se vuelve una caja negra. Si cuesta ponerle un nombre, divídelo.
 
 ## En el código
 

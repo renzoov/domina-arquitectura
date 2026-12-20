@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En MVVM la vista se enlaza (data binding) a las propiedades y comandos de un VistaModelo. Cuando una propiedad cambia, el enlace actualiza la vista sin código manual. John Gossman lo presentó en 2005 para WPF; Vue y Angular usan ideas parecidas."
 autoria: gossman-mvvm
 preguntas:
@@ -40,6 +40,28 @@ El enlace de MVVM. Pulsa **▶ Tocar «Agregar»**:
 <PatronesFrontend vista="mvvm" solo={true} titulo="MVVM" />
 
 John Gossman lo presentó en 2005 en su blog de Microsoft, para las aplicaciones WPF.
+
+### De dar órdenes a declarar
+
+En MVP, alguien dice «muestra este total». En MVVM la vista declara **qué quiere ver**, y un mecanismo del framework se ocupa de mantenerlo al día. Desaparecen los métodos `mostrar...` y, con ellos, la posibilidad de olvidarse de llamar a uno.
+
+Ese mecanismo es el **enlace**. Sin él, MVVM no tiene mucho sentido, y por eso nació junto a una tecnología que lo ofrecía.
+
+### Qué es el VistaModelo
+
+Es la pantalla descrita **sin dibujarla**: el total ya formateado, si el botón está habilitado, el mensaje de error. Y los comandos que el usuario puede ejecutar.
+
+No es el modelo. El carrito guarda centavos y reglas. El VistaModelo tiene «US$ 12.50», que solo le interesa a esta pantalla. Mezclarlos ensucia el negocio con detalles de presentación.
+
+### Cómo se entera el framework
+
+En el ejemplo, `computed` recuerda qué datos leyó para calcular el total. Cuando uno cambia, vuelve a calcular y actualiza solo esa parte. Tiene una condición: los datos deben ser **reactivos**. Si el carrito fuera un objeto corriente, cambiaría por dentro y la pantalla no se enteraría. Es de los errores más comunes al empezar con Vue.
+
+### El enlace en dos sentidos
+
+En un formulario, escribir cambia el dato, y cambiar el dato actualiza el campo. Es muy cómodo para editar una dirección. Se complica si varios campos dependen unos de otros: cambia la zona, que cambia el costo, que limpia el cupón, y cuesta saber **quién empezó**.
+
+Una regla práctica: úsalo entre un campo y el estado de su propio formulario. Para lo que comparte toda la aplicación, como el carrito, es mejor que los cambios pasen por un comando con nombre. `carrito.agregar(p)` se puede buscar en el código. Una asignación escondida en una plantilla, no tanto.
 
 ## En el código
 

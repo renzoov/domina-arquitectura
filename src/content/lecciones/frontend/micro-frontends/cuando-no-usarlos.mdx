@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "No uses micro-frontends con un solo equipo, con una interfaz pequeña o cuando la consistencia visual y el rendimiento de carga son críticos y no hay una plataforma que los cuide. Un monolito de frontend bien ordenado (con Feature-Sliced Design) resuelve la mayoría de los casos."
 preguntas:
   - pregunta: "¿Cuándo no conviene?"
@@ -48,6 +48,37 @@ Toca cada caso:
     { id: 'e', x: 410, y: 170, w: 240, h: 110, nombre: 'Migrar de a poco', sub: 'sí, temporal', color: 'ok', info: 'Strangler Fig en la interfaz: convivir mientras se reemplaza.' },
   ]}
 />
+
+### Resolver un problema que no tienes
+
+Tres personas que se sientan juntas no se bloquean entre ellas. Se hablan. Dividir su app en cinco no les da independencia, porque **ya la tenían**. Les da cinco configuraciones, cinco despliegues y cinco lugares donde actualizar una librería.
+
+Es el mismo error que con los microservicios: adoptar la solución de una empresa con doscientas personas sin tener sus dolores.
+
+### Lo que paga el usuario
+
+En el backend, la complejidad queda escondida. Aquí se nota. Cada parte puede traer sus descargas, y en un teléfono sencillo con mala señal, eso son segundos mirando una pantalla vacía. En la app del cliente, donde alguien con hambre decide en un momento si se queda, es **un costo del negocio**.
+
+El panel del restaurante es distinto. Se abre por la mañana en una computadora y queda abierto todo el día. Una carga inicial más lenta importa poco.
+
+### Señales de que sí
+
+- Varios equipos, con **esperas que puedes medir**.
+- Secciones muy diferentes, que los usuarios casi no mezclan.
+- Un design system que ya funciona.
+- Alguien que se ocupe del contenedor, con tiempo asignado.
+
+Si falta una, trabaja primero en ella. El design system ayuda **aunque nunca dividas**.
+
+### Como puente
+
+El uso temporal es de los más convincentes. Un panel viejo, hecho con otra tecnología, se reemplaza pantalla por pantalla mientras sigue funcionando. Cada semana hay un poco menos del viejo.
+
+Pero ponle final. Cuando termine la migración, vuelve a mirar si la división sigue teniendo sentido. Es muy fácil que el andamio se quede para siempre.
+
+### Volver atrás
+
+Si ya dividiste y te arrepientes, junta las partes en un solo repositorio y compílalas como módulos del mismo proyecto. Conservas las carpetas y las fronteras, y te quitas de encima los despliegues. Reconocer que no compensaba **es una decisión madura**, y cabe en un ADR.
 
 ## En el código
 

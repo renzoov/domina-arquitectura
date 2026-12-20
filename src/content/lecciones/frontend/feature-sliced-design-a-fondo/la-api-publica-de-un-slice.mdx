@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cada slice expone una API pública (un index.ts) con lo que los demás pueden usar, y todo lo demás es interno. Así un slice puede reorganizarse por dentro sin romper a nadie. Es la misma regla que la API pública de los módulos en el monolito modular."
 autoria: feature-sliced-design
 preguntas:
@@ -51,6 +51,32 @@ Sigue un import por la puerta correcta:
     { en: 'p', texto: 'La página no se entera: su import sigue igual.' },
   ]}
 />
+
+### Qué promete un `index.ts`
+
+Todo lo que exportas es algo que otros pueden usar, y por lo tanto algo que ya no puedes cambiar con tranquilidad. Lo demás es tuyo. Puedes partir un archivo en tres, cambiar un hook por otro o renombrarlo todo una tarde, **sin avisar a nadie**.
+
+Es la misma idea del monolito modular, en una escala más pequeña.
+
+### Exportar lo mínimo
+
+Empieza por el componente y nada más. Si después una página necesita el hook, se agrega, y la revisión puede preguntar por qué. Al revés es casi imposible: quitar un export obliga a buscar quién lo usaba.
+
+Por eso conviene escribir los nombres uno por uno. `export * from './model'` publica también lo que alguien agregue mañana, **sin que nadie lo decida**.
+
+### Dentro del slice, imports directos
+
+Los archivos internos deben importarse entre ellos por su ruta relativa, como `../model/reglas`. Si `BotonAgregar` importa desde el `index.ts` de su propio slice, se forma un ciclo: el índice carga el botón, y el botón carga el índice. A veces funciona, y a veces aparece un `undefined` **imposible de entender**.
+
+### El problema de los índices enormes
+
+En `shared/ui`, un único índice con sesenta componentes hace que importar un botón obligue a procesarlos todos. El servidor de desarrollo se vuelve lento, y según cómo esté escrito el código, la página final puede llevar piezas que no usa.
+
+La solución es un índice por componente: `@/shared/ui/boton`. En `shared` no hay slices, así que tiene sentido que la puerta sea más pequeña.
+
+### Comprobar que funciona
+
+Haz esta prueba de vez en cuando: elige un slice, cambia el nombre de un archivo interno y compila. Si **nada fuera se rompe**, la frontera es real. Si falla una página, encontraste un import que se coló. Corrígelo y agrega la regla al linter, para no tener que repetir la prueba a mano.
 
 ## En el código
 

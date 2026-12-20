@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Un estado global se justifica cuando muchas pantallas lejanas leen y cambian el mismo dato del cliente, con lógica no trivial (el carrito, la sesión, preferencias). Si el dato viene del servidor, una librería de datos remotos suele bastar; si lo usa una pantalla, que sea local."
 preguntas:
   - pregunta: "¿Cuándo se justifica?"
@@ -46,6 +46,34 @@ Encuentra la clave que **sí** pertenece al estado global:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'pedidos', lineas: ['vienen de', 'la API'], color: 'gris', correcta: false },
   ]}
 />
+
+### Tres preguntas
+
+Una clave merece ser global si contestas que sí a las tres:
+
+1. **¿La usan partes lejanas?** La cabecera y la pantalla de pago no tienen un padre cercano.
+2. **¿Es del cliente?** Si viene de la API, ya tiene su lugar.
+3. **¿Debe sobrevivir al cambiar de pantalla?** El carrito, sí. El filtro abierto, no.
+
+De las 40 claves del problema, es normal que queden tres o cuatro.
+
+### Un candidato olvidado: la URL
+
+La búsqueda, los filtros y la página suelen terminar en el store, y encajan mejor en la dirección: `/r/7?categoria=pizzas`. Se puede **compartir, guardar y recargar** sin perder nada, y el botón «atrás» funciona como la gente espera.
+
+Pregunta: si alguien envía este enlace a un amigo, ¿debería ver lo mismo? Si la respuesta es sí, va en la URL.
+
+### Lo que cuesta que todo sea global
+
+El estado global es una variable que cualquiera puede leer y, a menudo, cambiar. Cada componente que lo usa deja de poder entenderse solo. Para probarlo hay que preparar el store. Para reutilizarlo en el panel del restaurante, llevárselo.
+
+Hay otro costo menos evidente: **no se limpia solo**. El estado local desaparece con su pantalla. El global conserva el cupón del pedido anterior hasta que alguien se acuerda de borrarlo. Al cerrar sesión, esto deja de ser una molestia y se vuelve un problema de privacidad.
+
+### El carrito y la recarga
+
+El cliente recarga la página y espera encontrar su carrito. Guardarlo en el navegador es sencillo. Pero al volver dos días después, los precios pueden ser otros. Guarda **qué eligió y cuánto**, y pide los precios de nuevo.
+
+Recuerda que el total que muestra la app es informativo. El que vale lo calcula **el servidor** al confirmar, porque cualquiera puede modificar lo que hay en su navegador.
 
 ## En el código
 

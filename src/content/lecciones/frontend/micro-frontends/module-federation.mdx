@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Module Federation, que llegó con webpack 5, permite que una aplicación cargue módulos de otra en tiempo de ejecución y comparta dependencias como React entre ellas. Hoy existe también fuera de webpack (Rspack, Vite mediante plugins)."
 preguntas:
   - pregunta: "¿Qué permite Module Federation?"
@@ -50,6 +50,32 @@ Sigue cómo el contenedor carga una parte remota:
     { en: 'h', texto: 'El editor se dibuja dentro del panel. Menú puede desplegar sin tocar el contenedor.' },
   ]}
 />
+
+### El problema de las copias
+
+Cada parte se compila por su lado, así que cada una incluye lo que necesita. Cuatro copias de React son descargas de más, y además pueden fallar: los hooks necesitan que el componente y la librería usen **la misma instancia**. Con dos, aparece un error sobre llamadas inválidas a hooks que confunde a cualquiera.
+
+### Qué hace `shared`
+
+Cada parte declara qué librerías puede compartir y con qué versiones. Al cargar, se ponen de acuerdo: si el contenedor ya tiene un React compatible, Menú usa ese.
+
+`singleton: true` añade que solo puede existir **uno**. Es imprescindible para React y para cualquier librería que guarde estado global. No hace falta para las de utilidades, donde dos copias solo ocupan espacio.
+
+### Cuando las versiones no coinciden
+
+Si Menú pide React 19 y el contenedor tiene el 18, con `singleton` se usa uno de los dos y se muestra una advertencia. Puede funcionar o romperse en un rincón. Se puede pedir que falle de inmediato, y es preferible **en las pruebas**.
+
+De aquí sale el límite de la independencia: subir de versión mayor en una librería compartida vuelve a ser una decisión **de todos**.
+
+### El arranque diferido
+
+Un tropiezo muy común es un error de consumo anticipado, *eager consumption*, al iniciar. La negociación de versiones necesita un momento antes de ejecutar tu código. Se resuelve moviendo el arranque a otro archivo e importándolo con `import('./arranque')`.
+
+### Tipos y fallos
+
+TypeScript no sabe qué hay detrás de `menu/Editor`, porque está en otra compilación. Hay que publicar los tipos, o declararlos a mano y mantenerlos. Y el import puede fallar, porque va por la red: envuélvelo en un límite de error con un mensaje y un botón para **reintentar**.
+
+Por último, recuerda que el código remoto se ejecuta con los mismos permisos que el resto de la página. Carga solo desde direcciones **que controles**.
 
 ## En el código
 

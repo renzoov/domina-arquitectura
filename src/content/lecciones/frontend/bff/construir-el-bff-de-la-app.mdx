@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El BFF de la app del cliente con Hono: una ruta por pantalla, llamadas en paralelo a los servicios con tiempo de espera, degradación si uno falla, y tipos compartidos con el frontend para que el contrato no se desincronice."
 preguntas:
   - pregunta: "¿Cuántas llamadas hace la app por pantalla con el BFF?"
@@ -50,6 +50,34 @@ Sigue la ruta de la pantalla de seguimiento:
     { en: 'r', texto: 'Arma la respuesta. Si Reparto no respondió, <code>etaMin</code> va como <code>null</code> y la app muestra «calculando…».' },
   ]}
 />
+
+### Diseñar desde la pantalla
+
+No empieces mirando qué ofrecen los servicios. Empieza con el dibujo de la pantalla y anota qué muestra: estado, minutos, repartidor, total. Ese es el tipo `PantallaSeguimiento`. Después busca **de dónde sale** cada dato.
+
+Al hacerlo así, la respuesta queda corta y con nombres que el frontend entiende.
+
+### Decidir qué es imprescindible
+
+En esta pantalla, el pedido es esencial. Sin él no hay nada que mostrar, y se responde 503. El repartidor es un extra: si falla, la pantalla sigue siendo útil.
+
+Esa clasificación es una **decisión de producto**, y conviene hacerla con quien diseña la pantalla. ¿Qué ve el cliente si no sabemos la hora? El código solo la aplica: `allSettled` permite mirar cada resultado por separado, mientras que `Promise.all` fallaría entero por el menos importante.
+
+### El tiempo de espera manda
+
+Como las llamadas van en paralelo, la ruta tarda lo que la más lenta, con un máximo cercano a 800 ms. Sin ese límite, un Reparto colgado dejaría al cliente mirando un círculo, y acumularía peticiones en el BFF hasta **afectar a las demás pantallas**.
+
+Para un dato opcional puedes ser más estricto. 400 ms para el repartidor es razonable.
+
+### Lo que falta en el ejemplo
+
+- **Distinguir los fallos.** Si el pedido no existe, o es de otra persona, la respuesta debe ser 404 y no 503. El código de abajo trata igual todos los rechazos.
+- **Pasar la identidad.** Pedidos necesita saber quién pregunta, para comprobar que el pedido es suyo.
+- **Propagar el identificador de la traza,** para poder seguir una petición lenta de punta a punta.
+
+### Compartir los tipos
+
+Si el BFF y la app viven en el mismo repositorio, ambos importan `PantallaSeguimiento`, y un campo renombrado **no compila**. Recuerda que las apps ya instaladas no se actualizan ese día. Agrega campos nuevos y retira los viejos más adelante.
 
 ## En el código
 

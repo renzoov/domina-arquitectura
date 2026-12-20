@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Componer al compilar (cada parte es un paquete npm que el contenedor instala) es simple, pero exige recompilar el contenedor en cada cambio. Componer al ejecutar (el navegador carga cada parte desde su URL) permite despliegues independientes, a cambio de más complejidad y riesgo de versiones distintas."
 preguntas:
   - pregunta: "¿Qué problema tiene componer al compilar?"
@@ -54,6 +54,34 @@ Compara las dos formas:
     { de: 'a', a: 'k', tipo: 'datos', vistas: ['e'] }, { de: 'b', a: 'k', tipo: 'datos', vistas: ['e'] }, { de: 'c', a: 'k', tipo: 'datos', vistas: ['e'] },
   ]}
 />
+
+### La pregunta que decide
+
+¿Puede Menú publicar un cambio **sin que nadie más haga nada**? Al compilar, no: alguien debe actualizar la versión en el contenedor y desplegarlo. Al ejecutar, sí: la próxima persona que abra el panel recibe el editor nuevo.
+
+Si la independencia era la razón para dividir, la primera opción no la entrega. Tienes los costos de los paquetes y sigues haciendo fila.
+
+### Para qué sirve compilar
+
+No es una mala opción, solo resuelve otra cosa. Los paquetes son perfectos para **compartir**: el design system o las utilidades comunes. Hay un solo artefacto, los tipos se comprueban de punta a punta y, si algo no encaja, falla antes de publicar.
+
+También es una buena primera etapa. Las fronteras ya existen, y pasar a cargar en ejecución más adelante será un cambio de mecanismo y no de diseño.
+
+### Lo que traslada al navegador
+
+Al ejecutar, las partes se encuentran por primera vez en la pantalla del usuario. El compilador ya no ve el conjunto. Por eso hacen falta tres cosas:
+
+1. **Un contrato de montaje estable.** Qué recibe cada parte y qué promete. Si cambia, hay que mantener el anterior un tiempo, como con una API.
+2. **Aislamiento de errores.** Si Menú no carga, se muestra un aviso en su lugar, y Pedidos sigue funcionando.
+3. **Pruebas del conjunto.** Pocas, sobre los caminos principales.
+
+### Cuidado con la caché
+
+Si `entrada.js` siempre se llama igual y el navegador lo guarda un día, el equipo publica y **nadie ve el cambio**. El archivo de entrada debe revisarse en cada visita. Los que él carga llevan un código en el nombre y pueden guardarse por mucho tiempo.
+
+### Otras formas
+
+También se pueden unir en el servidor, o simplemente con enlaces: cada sección es una aplicación y la navegación lleva de una a otra. Esta última es la más sencilla y **se olvida a menudo**. Si los usuarios pasan el día en una sola sección, puede ser suficiente.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un design system reúne decisiones de diseño (colores, tipografía, espaciado como tokens) y componentes base accesibles (botón, campo, diálogo) que todas las pantallas reutilizan. Da consistencia visual y evita reimplementar lo mismo; tiene un dueño y versiones como cualquier librería."
 preguntas:
   - pregunta: "¿Qué son los tokens de diseño?"
@@ -46,6 +46,32 @@ Las capas de un design system. Toca cada una:
     { id: 'p', x: 200, y: 30, w: 400, h: 60, nombre: 'patrones', sub: 'formulario, lista vacía', color: 'lima', info: 'Combinaciones documentadas.' },
   ]}
 />
+
+### Más que un conjunto de botones
+
+Un design system es un acuerdo entre diseño y desarrollo. Los componentes son la parte visible. Debajo hay decisiones: cuántos tamaños de texto existen, qué color significa peligro, cómo se comporta un diálogo al pulsar Escape.
+
+Sin ese acuerdo, cada persona decide otra vez, y de ahí salen los siete botones. Nadie quería siete. Cada uno se creó porque era **más rápido que buscar** el que ya existía.
+
+### Los tokens primero
+
+`--color-peligro` tiene una ventaja sobre `#ff6b6b`: dice **para qué sirve**. Si la marca cambia, se edita una línea. Si llega el modo oscuro, se redefinen los valores y los componentes no se enteran.
+
+Nómbralos por su función. `--rojo` deja de tener sentido el día en que el peligro se muestra en naranja.
+
+### La accesibilidad, resuelta una vez
+
+Un diálogo correcto lleva el foco adentro, lo mantiene ahí, se cierra con Escape y lo devuelve al botón que lo abrió. Es delicado, y casi nadie lo hace bien en cada pantalla. Hacerlo una vez en la base lo da **gratis** a todas las demás.
+
+Por eso suele convenir apoyarse en una librería de componentes sin estilos, ya probada, y ponerle encima tu apariencia.
+
+### No construirlo todo de golpe
+
+Un equipo que se encierra seis meses a crear el sistema perfecto suele volver con piezas que nadie pidió. Funciona mejor **extraer** lo que ya se repite: primero los tokens, luego el botón y el campo. Cuando aparezca la tercera lista vacía, crea el patrón.
+
+### Que la gente lo use
+
+Se abandona si es más difícil que hacerlo a mano. Necesita un catálogo donde buscar, alguien que responda y una forma sencilla de proponer cambios. Y debe aceptar excepciones: una pantalla especial puede salirse de la norma, siempre que sea **una decisión** y no un descuido.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "MVC separa el Modelo (datos y reglas), la Vista (lo que se dibuja) y el Controlador (lo que traduce las acciones del usuario). La vista observa al modelo y se redibuja cuando este cambia. Trygve Reenskaug lo definió en 1979 en Xerox PARC."
 autoria: reenskaug-mvc
 preguntas:
@@ -40,6 +40,30 @@ El triángulo de MVC. Pulsa **▶ Tocar «Agregar»**:
 <PatronesFrontend vista="mvc" solo={true} titulo="MVC" />
 
 Trygve Reenskaug lo definió en dos notas técnicas de 1979, en Xerox PARC. El término «MVC» se usó después para muchas variantes, sobre todo en frameworks web del lado del servidor.
+
+### Qué gana cada parte
+
+**El modelo** contiene los platos y las reglas del total. No sabe que existe una pantalla, así que puedes probarlo con dos líneas y usarlo en otra interfaz.
+
+**La vista** lo dibuja. Puede haber varias sobre el mismo modelo, y ahí está lo mejor del patrón: la cabecera, el panel y el botón de pagar observan **un único carrito**. El problema de la lección anterior desaparece, porque no hay copias.
+
+**El controlador** traduce. Un clic, una tecla o un gesto se convierten en una operación del modelo.
+
+### Avisar sin conocer
+
+El modelo necesita decir «cambié» sin saber a quién. Para eso guarda una lista de funciones y las llama. Es el patrón **Observador**, y respeta la dirección de las dependencias: la vista conoce al modelo, nunca al revés.
+
+La consecuencia práctica es que agregar una cuarta vista no obliga a tocar el carrito. Se suscribe y listo.
+
+### Lo que aparece al crecer
+
+Con tres modelos y ocho vistas, un cambio puede provocar una cadena: el carrito avisa, una vista cambia la zona, la zona avisa, otra vista recalcula. Cada pieza es razonable por separado, y **el conjunto es difícil de seguir**. Es el problema que Flux intentará resolver más adelante.
+
+Hay además un descuido frecuente. Si una vista desaparece de la pantalla y nadie la quita de la lista de oyentes, el modelo la sigue llamando. El código de abajo no tiene forma de desuscribirse. En una aplicación real, `observar` debería devolver una función para hacerlo.
+
+### El otro MVC
+
+En los frameworks web del servidor, el controlador recibe una petición, pide datos y elige una plantilla. La vista no observa nada, porque la página se genera y se envía. Comparten el nombre y la intención de separar, pero **la mecánica es otra**. Aclarar de cuál se habla ahorra muchas discusiones.
 
 ## En el código
 

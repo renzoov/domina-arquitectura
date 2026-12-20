@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una interfaz tiene problemas propios: estado que cambia con cada clic, varias partes de la pantalla que muestran el mismo dato, eventos asíncronos y datos que llegan del servidor. Por eso tiene patrones propios, que ordenan quién guarda el estado, quién lo cambia y quién lo dibuja."
 preguntas:
   - pregunta: "¿Qué problema es propio de una interfaz?"
@@ -43,6 +43,28 @@ Este es el dibujo del tema: el mismo clic, ordenado de cuatro formas. Cambia de 
 - **¿Dónde vive el estado?** (el carrito)
 - **¿Quién lo cambia?** (ante el clic)
 - **¿Cómo se entera la pantalla?** (para redibujarse)
+
+### Una pantalla vive mucho tiempo
+
+Una petición al backend empieza, hace su trabajo y termina. La pantalla del menú, en cambio, puede estar abierta media hora. En ese rato el cliente toca, se arrepiente, pierde la señal y vuelve. La interfaz **recuerda** todo eso, y lo que muestra debe coincidir siempre con lo que recuerda.
+
+Ahí está la dificultad propia del frontend. No es dibujar, sino mantener de acuerdo el estado y la pantalla **a lo largo del tiempo**.
+
+### Por qué tres copias fallan
+
+Con tres variables para el total, agregar un plato obliga a actualizar las tres. Quien escribió la función de agregar se acordó. Quien agregó el botón de quitar, dos meses después, solo vio dos.
+
+La salida no es tener más cuidado. Es guardar **las líneas del carrito una sola vez** y calcular el total a partir de ellas donde haga falta. Lo que se calcula no puede quedarse viejo.
+
+### Los eventos llegan desordenados
+
+El cliente pulsa «Agregar» dos veces seguidas. La primera petición tarda 900 ms y la segunda 200 ms. Si la pantalla muestra la última respuesta que llegó, se queda con **la más antigua**. En el backend, una transacción ordena estas cosas. En la interfaz hay que pensarlo.
+
+### Cuatro respuestas a lo mismo
+
+Los patrones del dibujo aparecieron en décadas distintas, con tecnologías distintas, y todos contestan las tres preguntas. MVC hace que la vista observe. MVP pone a alguien que le da órdenes. MVVM las enlaza. Flux obliga a pasar por un solo camino.
+
+No los estudies para elegir uno y aplicarlo al pie de la letra. Sirven para reconocer qué hace ya tu framework, y para notar **qué pregunta quedó sin respuesta** en tu código. Casi siempre es la segunda: nadie sabe quién puede cambiar el estado.
 
 ## En el código
 

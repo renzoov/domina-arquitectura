@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Separar componentes de presentación (reciben datos por props y solo dibujan) de contenedores (obtienen datos y manejan acciones) hace la interfaz más fácil de probar y reutilizar. Dan Abramov lo difundió en 2015; desde los hooks, la lógica suele ir en hooks propios en vez de en contenedores."
 autoria: abramov-contenedores
 preguntas:
@@ -53,6 +53,37 @@ Compara las dos formas:
 />
 
 Dan Abramov difundió la separación en 2015; en 2019 agregó al artículo que, con hooks, ya no la recomienda como regla.
+
+### Dos razones para cambiar
+
+La tarjeta de plato cambia cuando diseño pide otra imagen. También cambia cuando la API renombra un campo. Son personas distintas, con motivos distintos, tocando **el mismo archivo**. Es el principio de responsabilidad única aplicado a la pantalla.
+
+Separarlas deja un componente que solo depende de sus props. Le das un plato, dibuja un plato.
+
+### Lo que se vuelve fácil
+
+Con la presentación aislada puedes ver todos sus estados sin preparar nada: un plato agotado, uno con un nombre larguísimo, uno sin foto. En la aplicación real, encontrar un plato agotado para mirar cómo queda puede llevar un rato.
+
+También puedes usarla en el panel del restaurante, que obtiene los platos **de otro lugar**.
+
+### Por qué se matizó la regla
+
+La forma original pedía un componente contenedor por cada uno de presentación. Muchos equipos la aplicaron sin pensar y llenaron el proyecto de archivos que solo pasaban props. Un hook obtiene lo mismo **sin una capa extra** en el árbol: la lógica queda aparte y el componente la usa.
+
+Lo que se abandonó es la obligación de dividir. La distinción entre obtener y dibujar sigue siendo útil.
+
+### Dónde trazar la línea
+
+Una guía sencilla según el lugar:
+
+- **Las piezas reutilizables**, como tarjetas, botones y listas, solo reciben props.
+- **Las pantallas** y los bloques grandes se conectan a los datos.
+
+Así, si quieres saber qué pide una pantalla, miras arriba. Si un botón perdido en el fondo hace una petición por su cuenta, nadie se lo espera.
+
+### Una señal de alerta
+
+Si la presentación recibe quince props, quizá está dibujando varias cosas. Antes de meterle una llamada a la API para «simplificar», mira si conviene **dividirla** o componerla, que es el tema de la próxima lección.
 
 ## En el código
 

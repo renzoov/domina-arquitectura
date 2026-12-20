@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Con enlaces en dos sentidos, un cambio puede disparar otro, y ese otro más: cuesta saber quién cambió qué. El flujo en un solo sentido hace que el estado solo cambie por un camino (acción → estado → vista), y la vista nunca lo modifique directamente."
 preguntas:
   - pregunta: "¿Qué problema tiene el enlace en dos sentidos a gran escala?"
@@ -37,6 +37,30 @@ Cambiar la dirección de entrega actualiza la zona, que recalcula el costo de en
 El ciclo en **un solo sentido**. Pulsa **▶ Tocar «Agregar»**:
 
 <PatronesFrontend vista="flux" solo={true} titulo="Datos en un solo sentido" />
+
+### Anatomía de una cascada
+
+En el problema, cada reacción es razonable. La zona depende de la dirección. El envío, de la zona. La promoción, del total. Lo que falla es que cada una **modifica el estado por su cuenta** y despierta a la siguiente.
+
+Para entender un total equivocado hay que reconstruir esa cadena, que no está escrita en ningún lado. Y si la promoción cambia el total, que vuelve a activar la promoción, puede que no termine nunca.
+
+### Un solo sentido no significa menos pasos
+
+La dirección, el envío y la promoción siguen existiendo. Lo que cambia es dónde se resuelven. La vista dice «el cliente cambió la dirección», y **un único lugar** calcula de una vez la zona, el envío, la promoción y el total. Después se dibuja el resultado.
+
+La pantalla nunca ve un estado a medias, con el envío nuevo y el total viejo.
+
+### Describir en lugar de ordenar
+
+Fíjate en el nombre de la acción. `direccion/cambiada` cuenta qué pasó. `setTotal` ordena un resultado, y obliga a quien llama a saber calcularlo. La primera forma deja la decisión en un solo sitio, y cualquiera puede lanzarla sin conocer las reglas.
+
+### Lo que ganas al buscar errores
+
+Cuando todo pasa por un punto, puedes **registrarlo**. Al ver el total mal, miras la lista: se agregó un plato, se aplicó un cupón, cambió la dirección. El error está en una de esas tres, y puedes repetirlas en el mismo orden.
+
+### Ya lo estás usando
+
+En React, los datos bajan por props y los avisos suben por funciones. Es el mismo principio a escala de componente. Por eso, en una pantalla sencilla, `useState` en el padre ya te da flujo en un sentido, **sin ninguna librería**. Las herramientas de las próximas lecciones llevan esa idea a un estado que comparte toda la aplicación.
 
 ## En el código
 

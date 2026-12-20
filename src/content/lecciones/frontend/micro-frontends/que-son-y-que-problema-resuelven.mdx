@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los micro-frontends dividen una aplicación web en partes que equipos distintos construyen, prueban y despliegan por separado, cada una de punta a punta. Resuelven un problema organizativo: muchos equipos bloqueándose en una sola interfaz."
 autoria: jackson-micro-frontends
 preguntas:
@@ -51,6 +51,35 @@ Cada equipo, dueño de su parte. Toca cada una:
 />
 
 Cam Jackson los describió en *Micro Frontends* (2019), en martinfowler.com.
+
+### Primero, el problema
+
+Cuatro equipos en un mismo proyecto no es un problema por sí solo. Lo es cuando **se esperan**. Menú terminó el lunes, Liquidaciones tiene un error sin resolver, y como todo sale junto, el editor de menú se publica el jueves.
+
+Los micro-frontends atacan exactamente esa espera. No hacen la aplicación más rápida ni más sencilla. La hacen **divisible entre equipos**.
+
+### Cortar por negocio
+
+Igual que en los servicios, la división funciona si sigue las áreas del negocio. Una pantalla completa, o una sección grande, de punta a punta. Liquidaciones es una buena parte: tiene sus usuarios, sus reglas y su equipo.
+
+Cortar por piezas técnicas sale mal. Un micro-frontend para la cabecera, otro para las tablas y otro para los formularios obliga a coordinar **cada pantalla** entre tres equipos.
+
+### El contenedor
+
+Alguien tiene que mostrar el menú de navegación, saber quién inició sesión y decidir qué parte va en cada ruta. Eso hace el contenedor, y debería hacer poco más. Si empieza a contener lógica de pedidos, todos volverán a depender de él para publicar.
+
+### Lo que se paga
+
+- **Más descargas,** si cada parte trae sus librerías.
+- **Más infraestructura:** cuatro pipelines, cuatro despliegues.
+- **Más riesgo de incoherencia** en la apariencia.
+- **Errores que solo aparecen juntos,** cuando cada parte funcionaba bien sola.
+
+Son los mismos costos de los microservicios, con un agravante: aquí los nota **directamente el usuario**.
+
+### Antes de llegar aquí
+
+Un proyecto bien modularizado, con Feature-Sliced Design y responsables por carpeta, permite que cuatro equipos trabajen sin chocar demasiado. Si además el pipeline tarda diez minutos y las funciones a medias se esconden detrás de una bandera, la espera casi desaparece. Prueba eso primero. Es mucho **más barato**, y deja las fronteras listas por si algún día hay que separar.
 
 ## En el código
 

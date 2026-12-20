@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un BFF (Backend for Frontend) es un backend dedicado a una interfaz: la app del cliente tiene el suyo, el panel del restaurante otro. Cada BFF compone servicios y da forma a los datos como esa interfaz los necesita, y lo mantiene el equipo de esa interfaz."
 autoria: newman-bff
 preguntas:
@@ -52,6 +52,34 @@ Un backend por interfaz:
 />
 
 Sam Newman describió el patrón en 2015 a partir de casos en REA y SoundCloud; cuenta que Phil Calçado le dio el nombre.
+
+### Por qué una API general no alcanza
+
+Una API pensada para todos no le queda bien a nadie. El panel quiere tablas con veinte columnas. La app quiere tres datos, y rápido. Si la API crece para contentar a ambos, los objetos engordan, y cada cambio para uno **asusta al otro**.
+
+Un BFF acepta que son necesidades distintas, y le da a cada una su lugar.
+
+### De cuatro viajes a uno
+
+En una red móvil, cada ida y vuelta puede costar 100 ms o más. Si además unas peticiones dependen de otras, los tiempos se suman. El BFF hace esas mismas llamadas **desde dentro**, donde cada viaje toma unos pocos milisegundos, y el teléfono hace solo uno.
+
+También ahorra datos. Cuatro objetos completos pueden sumar 60 KB, cuando la pantalla usa cuatro campos.
+
+### Quién lo mantiene
+
+Esta es la parte que más se pasa por alto. El BFF es del **equipo de la interfaz**, no del equipo de backend. Si cada campo nuevo requiere un pedido a otro equipo, no ganaste velocidad: solo agregaste un servicio en medio.
+
+Significa que quienes hacen frontend se encargan de algo que corre en un servidor, con sus registros, sus alertas y sus despliegues. Conviene hablarlo antes.
+
+### Un buen lugar para la sesión
+
+En la web, el BFF puede guardar los tokens en el servidor y darle al navegador solo una cookie segura. Así, un script malicioso no puede **llevarse el token**. Para muchas aplicaciones, ya es motivo suficiente para tener uno.
+
+### Cuántos hacen falta
+
+Uno por experiencia. La app de iOS y la de Android suelen mostrar lo mismo, y pueden compartirlo. El panel del restaurante es otra cosa.
+
+Si terminas con cinco BFF que hacen casi las mismas llamadas, no te apresures a crear una librería común. Pregunta si no falta un dato en **los servicios**, que es donde todos lo aprovecharían.
 
 ## En el código
 

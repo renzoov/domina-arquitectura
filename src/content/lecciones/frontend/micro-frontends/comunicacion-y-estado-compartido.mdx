@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los micro-frontends deben depender poco entre sí: se comunican con eventos del navegador (CustomEvent) o a través de la URL, y comparten solo lo mínimo (sesión, idioma) que pasa el contenedor. Un store global compartido entre todos los vuelve a acoplar."
 preguntas:
   - pregunta: "¿Cómo se comunican?"
@@ -46,6 +46,35 @@ Encuentra la forma de comunicarse **con menos acoplamiento**:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Import directo', lineas: ['de la función', 'del otro equipo'], color: 'gris', correcta: false },
   ]}
 />
+
+### Por qué un store compartido anula todo
+
+Cuatro equipos escriben en el mismo objeto. Menú renombra un campo y Liquidaciones se rompe. Para cambiar cualquier cosa hay que avisar a los otros tres y publicar a la vez. Es la **base de datos compartida** de los microservicios, ahora en el navegador.
+
+### Las opciones, de menos a más acoplada
+
+1. **El backend.** Pedidos marca el pedido como listo, y Reparto se entera por su propio canal. Muchas veces no hace falta nada más.
+2. **La URL.** `/repartidores?pedido=p-42` dice qué mostrar, funciona al recargar y se puede compartir.
+3. **Un evento del navegador.** Para avisar de algo que acaba de ocurrir en la pantalla.
+4. **Datos del contenedor** al montar: sesión, idioma, restaurante.
+
+Empieza siempre por la primera. Si el dato importa de verdad, **debe estar en el servidor**. Un evento del navegador se pierde si la otra parte aún no había cargado, o si está abierta en otra pestaña.
+
+### Enviar poco
+
+`{ pedidoId }` es suficiente. Quien lo recibe pide los datos que necesita a su propio backend, y los obtiene frescos. Si envías el pedido completo, su forma pasa a ser **un contrato** entre equipos.
+
+Nombra los eventos en pasado, `pedido:listo`, y no como una orden. Quien avisa no debería saber qué hará el otro.
+
+### Detalles prácticos
+
+- **Quita los oyentes** cuando la parte se desmonta. El ejemplo de abajo no lo hace, por brevedad.
+- **Valida lo que llega.** La conversión a `CustomEvent` le promete a TypeScript algo que nadie comprobó.
+- **Publica los tipos** de los eventos en un paquete pequeño y compartido, sin lógica dentro.
+
+### Escuchar la señal
+
+Si dos partes intercambian quince eventos, la frontera está en el lugar equivocado. Probablemente son **una sola** pantalla, y deberían ser de un mismo equipo.
 
 ## En el código
 
