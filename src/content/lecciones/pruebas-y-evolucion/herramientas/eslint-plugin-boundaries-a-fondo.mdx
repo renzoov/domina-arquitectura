@@ -63,9 +63,9 @@ dependency-cruiser habla de rutas. Este plugin te hace definir primero **qué cl
 
 `default: 'disallow'` es la decisión más importante del ejemplo. Todo está prohibido salvo lo que permites. Si un día aparece una carpeta nueva, la herramienta te obligará a **decidir** qué puede usar, en lugar de dejarla pasar en silencio.
 
-### Lo que le falta al ejemplo
+### Dentro del mismo módulo
 
-Las reglas dicen que aplicación puede importar dominio, y no dicen **de qué módulo**. Tal como están, la aplicación de Pedidos podría importar el dominio de Pagos. Para eso se captura `modulo` en cada elemento: permite escribir que el de destino debe ser el mismo que el de origen. Es el primer refinamiento que conviene agregar.
+No basta con decir que aplicación puede importar dominio: falta decir **de qué módulo**. Con `allow: ['dominio']`, la aplicación de Pedidos podría importar el dominio de Pagos. Para eso se captura `modulo` en cada elemento. La condición `{ modulo: '${from.modulo}' }` exige que el destino sea del mismo módulo que el origen.
 
 ### Cuál de las dos usar
 
@@ -93,8 +93,8 @@ export default [{
     'boundaries/element-types': [2, {
       default: 'disallow',
       rules: [
-        { from: 'aplicacion', allow: ['dominio'] },
-        { from: 'infraestructura', allow: ['aplicacion', 'dominio'] },
+        { from: 'aplicacion', allow: [['dominio', { modulo: '${from.modulo}' }]] },
+        { from: 'infraestructura', allow: [[['aplicacion', 'dominio'], { modulo: '${from.modulo}' }]] },
       ],
     }],
   },
