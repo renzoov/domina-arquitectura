@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Hay dos formas de organizar el flujo. Con broker, cada parte reacciona a eventos y publica los suyos, sin coordinador. Con mediador, un componente central conoce el proceso y envía cada paso en orden. Mark Richards describió las dos en 2015."
 autoria: richards-topologias
 preguntas:
@@ -45,6 +45,30 @@ Mark Richards describió estas dos topologías en *Software Architecture Pattern
 - **Con mediador:** un coordinador orquesta los pasos y sabe en qué punto va cada pedido.
 
 En la sección 4 verás la misma tensión con otros nombres: **coreografía** y **orquestación**.
+
+### Un baile o una orquesta
+
+Con **broker**, el proceso se parece a un baile entre personas que se conocen: cada una mira a las demás y sabe cuándo le toca. No hay nadie marcando el paso. Si alguien se suma, aprende a qué reaccionar.
+
+Con **mediador**, se parece a una orquesta. Hay una persona al frente que sabe en qué compás van y a quién le toca entrar. Los músicos no necesitan conocerse.
+
+Las dos producen música. Lo que cambia es dónde está el **conocimiento del conjunto**: repartido entre todos, o en un lugar.
+
+### Qué ganas con cada una
+
+**Con broker** las partes son muy independientes. Agregar un consumidor no afecta a nadie y no hay una pieza central que pueda saturarse. A cambio, la pregunta «¿en qué va el pedido p-42?» no tiene un lugar donde hacerse, y un fallo a mitad de camino exige que cada parte sepa cómo deshacer lo suyo.
+
+**Con mediador** el proceso se lee de corrido, su estado se consulta y los errores se tratan en un solo sitio. A cambio, el coordinador conoce a todos los participantes, y cada paso nuevo pasa por él.
+
+### Cómo reconocer cuál necesitas
+
+Escribe el proceso en una frase. Si suena a «cuando pasa esto, varios se enteran», es un broker: pedido entregado, entonces correo, puntos y encuesta. Ninguno depende de otro.
+
+Si suena a «primero esto, después aquello, y si falla hay que volver atrás», es un mediador: cobrar, preparar, asignar, y si no hay repartidor, anular y devolver.
+
+### No confundir el mediador con un cerebro central
+
+Hace unos años, muchas empresas pusieron una pieza en el centro por la que pasaba **todo**, con reglas del negocio incluidas. Terminó siendo lo más difícil de cambiar de la empresa. Un mediador sano es pequeño: coordina **un proceso**, pertenece a un módulo y solo decide el siguiente paso. Cómo se cobra lo sigue sabiendo Pagos.
 
 ## En el código
 

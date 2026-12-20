@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El patrón outbox guarda el evento en una tabla de la misma base, en la misma transacción que el cambio de negocio. O se guardan los dos o ninguno. Publicarlo en el broker es trabajo de otro proceso. Chris Richardson lo describe como Transactional Outbox."
 preguntas:
   - pregunta: "¿Qué garantiza el outbox?"
@@ -50,6 +50,30 @@ El evento se guarda como una fila más, **en la misma transacción**:
 />
 
 El catálogo de Chris Richardson lo llama *Transactional Outbox*: actualizar la base y enviar el mensaje de forma atómica.
+
+### De dos escrituras a una
+
+La idea es casi un juego de manos. No puedes guardar en PostgreSQL y en RabbitMQ a la vez, pero sí puedes guardar dos filas en PostgreSQL a la vez. Entonces guardas el pedido y, al lado, una nota que dice «falta avisar de esto». Las dos en la misma transacción.
+
+Publicar deja de ser algo que ocurre **en ese momento** y pasa a ser una tarea pendiente, escrita donde no se puede perder. Si el servidor se reinicia, la nota sigue ahí. Si el broker está caído una hora, se acumulan notas y salen después.
+
+El nombre viene de la bandeja de salida de una oficina: dejas la carta ahí y sigues trabajando. Alguien pasará a recogerla.
+
+### Lo que garantiza y lo que no
+
+- **Garantiza** que si el pedido existe, su aviso saldrá. Y que si el pedido no se guardó, no habrá aviso.
+- **No garantiza** que salga una sola vez. Eso queda para quien lo recibe.
+- **No garantiza** cuándo. Normalmente serán milisegundos, pero depende del relé.
+
+### Detalles de la tabla
+
+El `id` se genera al crear el sobre y se guarda con él, así que todos los intentos de envío llevan el mismo. El índice parcial, con `where publicado_en is null`, contiene solo lo pendiente: aunque la tabla tenga un millón de filas publicadas, buscar lo que falta es inmediato.
+
+El sobre se guarda **completo**, ya traducido al contrato público. Si guardaras solo el identificador del pedido y armaras el evento al publicar, usarías los datos de ese momento posterior y no los del hecho.
+
+### Cómo evitar que alguien lo olvide
+
+El riesgo que queda es humano: guardar un pedido y no insertar el evento. Ningún mecanismo avisa. Por eso conviene que no dependa de cada manejador. Si el **repositorio** recoge los eventos que registró el agregado y los inserta al guardar, no hay forma de hacer una cosa sin la otra. Es lo que preparaste en DDD con `extraerEventos()`.
 
 ## En el código
 

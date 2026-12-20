@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En vez de que Pedidos pida a cada módulo lo que tiene que hacer, Pedidos anuncia «se creó un pedido» y cada módulo reacciona por su cuenta. Pedidos deja de conocer a los demás y agregar un módulo nuevo no lo obliga a cambiar."
 preguntas:
   - pregunta: "¿Qué cambia al reaccionar en lugar de pedir?"
@@ -42,6 +42,32 @@ Pedidos **anuncia** lo que pasó; los demás **reaccionan**. Pulsa **Publicar**:
 
 - **Pedir:** «Cocina, crea una comanda». Pedidos depende de Cocina.
 - **Anunciar:** «Se creó el pedido p-42». Cocina depende del evento; Pedidos no depende de nadie.
+
+### La flecha se da vuelta
+
+Con llamadas, Pedidos debe conocer a Cocina, a Reparto y a Notificaciones: sus nombres, sus funciones y qué hacer si fallan. Con eventos, son ellos quienes conocen a Pedidos, o mejor dicho, conocen **un hecho** que Pedidos anuncia.
+
+Puede parecer que solo cambió de lugar el mismo conocimiento. La diferencia está en quién tiene que cambiar cuando el sistema crece. Para agregar puntos de fidelidad, el equipo de Puntos escribe su suscripción y la despliega. Pedidos no se toca, no se vuelve a probar y ni siquiera se entera.
+
+### Qué decide cada uno
+
+Al pedir, quien llama decide qué debe ocurrir: «crea una comanda». Al anunciar, solo dice qué pasó, y **cada interesado decide** qué significa para él. Para Cocina, un pedido creado es trabajo. Para Reportes, un número más. Para Notificaciones, un correo.
+
+Así, la regla «todo pedido nuevo genera una comanda» vive en Cocina, que es quien sabe de comandas. Si mañana algunos platos no pasan por la cocina, como las bebidas embotelladas, esa excepción se escribe ahí.
+
+### Lo que se pierde
+
+Conviene mirarlo de frente, porque es un intercambio:
+
+- **La respuesta.** `publicar` no te dice si la comanda se creó. Te dice que el aviso salió.
+- **La lectura de corrido.** Antes, `crearPedido` contaba el proceso entero en seis líneas. Ahora hay que buscar quién escucha.
+- **La simultaneidad.** Durante un momento, el pedido existe y la comanda todavía no.
+
+Las tres tienen respuesta: las sagas, la observabilidad y una interfaz que muestre estados intermedios. Pero ninguna viene gratis.
+
+### Qué anuncia un buen evento
+
+Un hecho del negocio, en pasado, que tenga sentido aunque **nadie** lo escuche. `PedidoCreado` lo cumple. `CrearComanda` publicado en un tema no lo cumple: es una orden disfrazada, y Pedidos vuelve a decidir por Cocina, ahora de una forma más difícil de seguir.
 
 ## En el código
 

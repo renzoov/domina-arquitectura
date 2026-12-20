@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El cliente quiere ver su pedido avanzar sin recargar. Un consumidor del broker traduce los eventos del pedido a mensajes para el navegador y los envía por Server-Sent Events. El navegador se reconecta solo y pide lo que se perdió con Last-Event-ID."
 preguntas:
   - pregunta: "¿Qué tecnología envía eventos del servidor al navegador de forma simple?"
@@ -51,6 +51,30 @@ Del broker al navegador, sin consultas repetidas:
     { en: 'n', texto: 'La pantalla se actualiza. Si se corta la conexión, se reconecta con <code>Last-Event-ID</code>.' },
   ]}
 />
+
+### Por qué no conectar el navegador al broker
+
+Sería el camino más corto, y hay buenas razones para no hacerlo. El navegador recibiría los mensajes **internos**, con datos que el cliente no debe ver. Necesitaría credenciales del broker, que cualquiera podría copiar. Y cada cambio en un evento rompería aplicaciones instaladas que no controlas.
+
+En medio hace falta alguien que **traduzca**: escucha los hechos internos, comprueba a quién le interesan y envía un mensaje pensado para la pantalla. Ese mensaje es un contrato distinto, con palabras del cliente.
+
+### Conexiones abiertas y varias instancias
+
+Cada cliente que mira su pedido mantiene una conexión con **una** de las instancias del servidor. El evento, en cambio, lo recibe una sola instancia, la que lo tomó de la cola. ¿Y si no es la misma?
+
+Aquí se necesita lo contrario de lo habitual: que **todas** reciban una copia, y que cada una envíe a las conexiones que tenga. Se resuelve con una cola temporal por instancia, o con un canal de avisos de PostgreSQL o Redis. Es el caso poco común que se mencionó al hablar de suscripciones.
+
+### Volver después de un corte
+
+En un teléfono, la conexión se corta a cada rato: un túnel, un ascensor, la pantalla apagada. El navegador se reconecta solo y envía `Last-Event-ID`, el último que recibió. El servidor responde con lo que falta.
+
+En el código hay un hueco pequeño: entre leer el historial y suscribirse podría llegar un mensaje que no aparece en ninguno de los dos. Es más seguro suscribirse **primero**, y después enviar el historial, descartando versiones repetidas en el cliente.
+
+### Cuando el cliente no está mirando
+
+SSE funciona con la pantalla abierta. Si la app está cerrada, hace falta una **notificación push**, que pasa por los servicios de Apple o de Google. Son complementarios: uno da detalle en vivo, el otro llama la atención.
+
+Elige bien qué merece un push. «Tu pedido va en camino» ayuda. Siete avisos por pedido consiguen que la persona los desactive todos.
 
 ## En el código
 

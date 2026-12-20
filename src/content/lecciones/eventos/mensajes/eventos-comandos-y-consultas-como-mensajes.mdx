@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Por un broker viajan tres clases de mensajes: eventos (algo pasó, en pasado, para quien le interese), comandos (haz esto, en imperativo, para un destinatario) y consultas (dime esto, esperando respuesta). Distinguirlos aclara quién depende de quién."
 preguntas:
   - pregunta: "¿Cómo se nombra un evento?"
@@ -46,6 +46,35 @@ Tres clases de mensajes. Toca cada una:
     { id: 'q', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Consulta', lineas: ['EstadoDelPedido', 'pregunta', 'espera respuesta'], color: 'lima', info: 'Rara vez va por un broker: casi siempre es una llamada directa.' },
   ]}
 />
+
+### La gramática ayuda
+
+El tiempo verbal dice qué clase de mensaje es y qué puedes esperar de él:
+
+- **`PedidoCreado`**, en pasado. Ya ocurrió. Quien lo recibe puede ignorarlo, pero no discutirlo.
+- **`CobrarPedido`**, en infinitivo. Alguien quiere que ocurra. Puede salir mal, y quien lo envió querrá saberlo.
+- **`EstadoDelPedido`**, una pregunta. No cambia nada, y sin respuesta no sirve.
+
+Si te cuesta elegir el tiempo verbal, probablemente todavía no está claro **quién decide**. Resuelve eso antes de escribir el nombre.
+
+### Por qué el correo salió dos veces
+
+`EnviarCorreo` era una orden, y una orden tiene **un** destinatario. Al publicarla en un tema, le llegó a todos los suscritos, y los dos que sabían enviar correos obedecieron. Nadie hizo nada mal: el error estaba en usar el canal equivocado.
+
+Hay dos arreglos posibles. Si de verdad es una orden, va a la **cola** de Notificaciones, donde solo una instancia la toma. Si lo importante es el hecho, se publica `PedidoCreado` y Notificaciones decide que eso merece un correo. Casi siempre es mejor el segundo.
+
+### Quién es dueño del mensaje
+
+Esta diferencia es útil al organizar los contratos:
+
+- El formato de un **evento** lo define quien lo **publica**. Los demás se adaptan.
+- El formato de un **comando** lo define quien lo **recibe**. Quien quiera pedirle algo a Pagos debe hablar como Pagos.
+
+Por eso los eventos de Pedidos viven con Pedidos, y la lista de comandos que acepta Pagos vive con Pagos.
+
+### Cuando una consulta viaja por mensajes
+
+Es posible: envías la pregunta con un identificador, escuchas en una cola de respuestas y las relacionas. Se llama *petición-respuesta* y tiene usos legítimos, como hablar con un sistema antiguo que solo entiende colas. Pero si los dos lados pueden hablar por HTTP, una llamada directa hace lo mismo con mucho menos trabajo, y te avisa enseguida cuando algo falla.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un error pasajero (base caída) se reintenta con espera creciente. Un error permanente (mensaje mal formado) no se arregla reintentando: tras varios intentos, el mensaje va a una cola de mensajes muertos para revisarlo a mano, sin bloquear al resto."
 preguntas:
   - pregunta: "¿Qué se hace con un error pasajero?"
@@ -53,6 +53,37 @@ Reintentar lo pasajero, **apartar** lo imposible:
 />
 
 El catálogo *Enterprise Integration Patterns* lo llama *Dead Letter Channel*; RabbitMQ lo implementa con un *dead letter exchange*.
+
+### Dos clases de error
+
+Antes de decidir qué hacer con un fallo, pregunta si **repetir** serviría de algo:
+
+- **Pasajero.** La base está reiniciándose, la red falló, la pasarela respondió que está ocupada. En un momento podría funcionar.
+- **Permanente.** El plato no existe, al mensaje le falta un campo, el código tiene un error. Puede repetirse mil veces con el mismo resultado.
+
+Tratar un error permanente como pasajero bloquea la cola: es el famoso **mensaje envenenado**. Tratar uno pasajero como permanente aparta trabajo que se habría resuelto solo. Cuando no puedas distinguirlos, reintenta pocas veces y después aparta.
+
+### Por qué esperar cada vez más
+
+Si la base está saturada y cien consumidores reintentan cada segundo, son ellos quienes no la dejan recuperarse. Con esperas crecientes (1, 5, 30 segundos) le das aire.
+
+Conviene sumar un poco de **azar** a cada espera. Si cien mensajes fallaron al mismo tiempo y todos esperan exactamente cinco segundos, los cien volverán juntos. Con un margen aleatorio llegan repartidos.
+
+Cuida también **dónde** esperan. Si el consumidor se duerme treinta segundos con el mensaje en la mano, en ese rato no atiende a nadie. Por eso los reintentos van a otra cola, con un temporizador que los devuelve.
+
+### La cola de mensajes muertos no es un basurero
+
+Es una lista de **trabajo pendiente para una persona**. Cada mensaje que hay ahí puede ser un cliente sin su pedido. Para que sirva, hacen falta tres cosas:
+
+1. **Una alarma** en cuanto aparece el primero.
+2. **El motivo** guardado con el mensaje: qué error, cuándo, cuántos intentos.
+3. **Una forma sencilla de reenviarlo** cuando la causa esté corregida.
+
+Sin la tercera, el equipo evita mirarla, porque no sabe qué hacer con lo que encuentra.
+
+### Reenviar con cuidado
+
+Un mensaje que vuelve tres días después llega a un mundo diferente. ¿Tiene sentido crear la comanda de una cena del martes? El consumidor debería comprobar si el hecho todavía importa. Por esta razón el sobre lleva `ocurrioEn`, y por esta razón la idempotencia sigue siendo necesaria: quizá el primer intento sí llegó a hacer una parte.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los eventos simplifican cuando hay varios interesados en un hecho, cuando el trabajo puede hacerse después y cuando conviene aislar fallos. Complican cuando el usuario necesita la respuesta al instante, cuando el flujo es secuencial y estricto, o cuando nadie puede seguir la cadena."
 preguntas:
   - pregunta: "¿Cuándo simplifican los eventos?"
@@ -58,6 +58,32 @@ Encuentra el caso donde un evento encaja mejor:
 - El usuario **necesita la respuesta** en la misma pantalla.
 - El flujo es **estrictamente secuencial** y corto.
 - El equipo **no puede observar** lo que pasa entre procesos.
+
+### El costo que se mueve
+
+Los eventos no eliminan la complejidad: la **cambian de lugar**. Con llamadas, la complejidad está a la vista, en una función larga que espera a todos. Con eventos, cada pieza queda simple, y lo difícil pasa a estar **entre** ellas: mensajes repetidos, en otro orden, flujos que nadie ve completos.
+
+Es un buen cambio cuando las piezas son muchas e independientes. Es uno malo cuando son dos y siempre van juntas.
+
+### Por qué «¿hay stock?» no encaja
+
+El cliente está mirando la pantalla y necesita un sí o un no. Para hacerlo con eventos, tendrías que publicar la pregunta, guardar en algún lado que estás esperando, escuchar la respuesta, relacionarla con la pregunta original y decidir qué hacer si nunca llega. Son cinco piezas para reemplazar una llamada de una línea, y además la persona **espera igual**.
+
+Cada vez que veas un par de eventos como `StockConsultado` y `StockRespondido`, hay una llamada intentando salir.
+
+### Por qué «pedido entregado» sí
+
+Hay cuatro interesados y ninguno tiene que responder. Si el servicio de encuestas está caído, la entrega sigue siendo una entrega. Y es muy probable que el mes que viene aparezca un quinto interesado. Las tres señales a favor se cumplen a la vez.
+
+### Los picos, un motivo aparte
+
+Hay una ventaja que no tiene que ver con cuántos escuchan. Un viernes llegan 300 pedidos en un minuto y Notificaciones puede enviar 100 correos por minuto. Con llamadas, dos de cada tres pedidos tendrían que esperar o fallar. Con una cola, los pedidos entran a su ritmo y los correos salen al suyo, con unos minutos de retraso. La cola **absorbe** el pico.
+
+Eso funciona solo si después baja la carga. Si llegan siempre más de los que puedes procesar, la cola crece sin parar, y lo que hace falta es más capacidad.
+
+### Decidir caso por caso
+
+El código de abajo muestra la mezcla habitual: una llamada para lo que se necesita saber ahora y un evento para lo que otros harán después. No hay contradicción en usar las dos en la misma función. Es más bien una señal de que alguien pensó en cada paso.
 
 ## En el código
 

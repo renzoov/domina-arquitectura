@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Como máximo una vez: el mensaje puede perderse, pero nunca llega dos veces. Al menos una vez: nunca se pierde, pero puede llegar repetido. Exactamente una vez, entre sistemas distintos, se consigue en la práctica combinando «al menos una vez» con un consumidor idempotente."
 preguntas:
   - pregunta: "¿Qué garantiza «al menos una vez»?"
@@ -46,6 +46,36 @@ Tres garantías. Toca cada una:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Exactamente una vez', lineas: ['al menos una vez', '+ idempotencia', '= efecto único'], color: 'amarillo', info: 'Entre sistemas distintos no hay magia: se logra con consumidores idempotentes.' },
   ]}
 />
+
+### De dónde sale el problema
+
+El broker entrega un mensaje y espera una confirmación. Si no llega, no puede saber cuál de estas dos cosas pasó:
+
+- El consumidor se cayó **antes** de hacer el trabajo.
+- El consumidor hizo el trabajo y se cayó **antes de avisar**.
+
+Desde fuera se ven idénticas. Con cualquiera que elija, se equivocará alguna vez. Si supone lo primero y vuelve a entregar, a veces repetirá. Si supone lo segundo y no entrega, a veces perderá. No es una limitación de un producto: es lo que ocurre cuando dos máquinas se hablan por una red que puede fallar.
+
+### Elegir el error que prefieres
+
+Como no se puede evitar, se **elige**:
+
+- **Perder** es aceptable con datos que se repiten solos. Si falta una medición de la temperatura del horno, en diez segundos llega otra.
+- **Repetir** es aceptable si quien recibe sabe reconocer la repetición.
+
+Para un pedido, perder significa un cliente sin cena y nadie que lo sepa. Repetir significa trabajo que se puede descartar. Por eso «al menos una vez» es la opción normal en los negocios.
+
+### La diferencia está en una línea
+
+En el código, las dos garantías usan las mismas instrucciones en distinto orden. Confirmar primero dice: «ya me hago cargo», y si después algo falla, nadie lo volverá a intentar. Confirmar después dice: «ya lo hice».
+
+Es un error fácil de introducir sin darse cuenta. Algunas bibliotecas confirman **automáticamente** al entregar, y eso es «como máximo una vez» aunque nadie lo haya decidido. Revisa esa opción antes de ir a producción.
+
+### Qué quiere decir «exactamente una vez»
+
+No es que el mensaje llegue una vez, porque ya viste que eso no se puede asegurar. Es que el **efecto** ocurra una vez. Llegan dos copias, se crea una comanda. La garantía no la da el broker: la construyes tú, con el consumidor idempotente de la próxima lección.
+
+Cuando un producto la anuncia, lee hasta dónde llega. Suele valer mientras todo ocurre dentro de ese producto. En cuanto tu consumidor escribe en PostgreSQL o llama a una pasarela, vuelve a depender de ti.
 
 ## En el código
 

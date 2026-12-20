@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Con eventos, una operación cruza varios procesos y colas. Para seguirla, cada mensaje lleva un id de correlación y el contexto de traza (traceparent de W3C Trace Context); los registros y las trazas de OpenTelemetry muestran el recorrido completo."
 preguntas:
   - pregunta: "¿Qué permite seguir un pedido por todos los procesos?"
@@ -51,6 +51,35 @@ Cada mensaje lleva su **contexto**. Sigue la traza:
     { en: 'c', marca: 'continúa', texto: 'Cocina continúa la misma traza. Una búsqueda por p-42 lo muestra todo.' },
   ]}
 />
+
+### Por qué aquí es más difícil
+
+En una llamada normal, un error trae una traza que muestra el camino entero, desde la ruta hasta la consulta. Con eventos, esa cadena **se corta** en cada mensaje. Cuando Cocina falla, su traza empieza en «llegó un mensaje» y no dice nada de quién lo provocó.
+
+Hay que volver a unirla a propósito. La manera es que cada mensaje lleve consigo de dónde viene.
+
+### Dos niveles de seguimiento
+
+**La correlación** es lo mínimo. Cada línea de registro incluye `p-42`, y al buscar ese valor aparece la historia ordenada por hora. Se logra en una tarde y resuelve la mayoría de las consultas de soporte.
+
+**La traza distribuida** va más allá. Cada operación mide cuánto tardó y sabe cuál la originó. Con eso puedes ver un gráfico del pedido completo: 40 ms en Pedidos, 180 ms esperando en el outbox, 3 segundos en la cola de Cocina, 20 ms procesando. Muchas veces descubres que el tiempo no se va trabajando, sino **esperando**.
+
+Empieza por la primera. La segunda vale la pena cuando hay varios procesos y las preguntas son sobre lentitud.
+
+### El tramo que se suele perder
+
+Entre guardar en el outbox y publicar interviene **otro proceso**, el relé, quizá segundos después. Si no guardas el contexto en la fila, la traza termina ahí, y en Cocina comienza otra sin relación. Por eso la tabla del ejemplo tiene una columna `encabezados`.
+
+### Las preguntas que debes poder responder
+
+Antes de poner un flujo en producción, comprueba que puedes contestar sin ayuda de nadie:
+
+1. ¿Qué le pasó al pedido p-42?
+2. ¿Cuántos mensajes están esperando, y desde cuándo el más antiguo?
+3. ¿Qué mensajes fallaron hoy, y por qué?
+4. ¿Cuánto tarda normalmente un pedido en llegar a la cocina?
+
+Si alguna exige entrar a un servidor a buscar archivos, ese es el siguiente trabajo. Descubrirlo durante un incidente, un viernes por la noche, es bastante peor.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un evento de dominio es interno a un módulo y usa su lenguaje y su modelo. Un evento de integración es público, estable y versionado, pensado para otros módulos o servicios. Se traduce uno en otro en el borde del módulo."
 preguntas:
   - pregunta: "¿Quién usa un evento de dominio?"
@@ -48,6 +48,32 @@ Dos capas de eventos, con una traducción entre ellas:
   ]}
   flechas={[{ de: 'd', a: 't' }, { de: 't', a: 'i', tipo: 'datos' }]}
 />
+
+### Lo que cambia al salir del proceso
+
+Ya hiciste esta separación en el monolito modular. Allí, si Pagos cambiaba un evento público, el compilador señalaba a todos los afectados y se corregían en el mismo despliegue. Con un broker en medio pierdes esa red:
+
+- **El compilador no ve al otro lado.** Pagos y Cocina se compilan por separado.
+- **No se despliegan juntos.** Durante un tiempo conviven versiones distintas.
+- **Hay mensajes en camino.** En la cola esperan eventos que se publicaron ayer, con la forma de ayer.
+
+Lo que antes era una buena costumbre se vuelve **imprescindible**. Un error aquí no aparece al compilar, sino en producción y en otro equipo.
+
+### El traductor es una frontera
+
+Puede parecer una función sin mérito: copia unos campos. Pero es el único lugar donde alguien tiene que **pensar** en los demás. Cuando Pagos renombra un campo interno, el compilador lo lleva hasta el traductor, y ahí la persona ve con claridad que el contrato público debe quedar igual.
+
+Sin traductor, el mismo cambio se siente inofensivo. Y el aviso llega después, desde Cocina.
+
+### Elegir palabras que otros entiendan
+
+`PagoCapturado` usa un término del mundo de las pasarelas. Cocina no sabe qué significa «capturar» ni debería aprenderlo. `PagoConfirmado` dice lo que a todos les importa: ya se puede contar con ese dinero.
+
+Una buena prueba es enseñar el nombre y los campos a alguien de otro equipo, sin explicar nada. Si pregunta «¿y esto cuándo pasa?», el nombre todavía habla hacia adentro.
+
+### Menos es mejor
+
+Cada evento que publicas es una promesa que tendrás que mantener. Publica los que alguien **ya necesita**, no los que podrían servir algún día. Agregar uno es fácil. Retirarlo exige averiguar quién lo usa, y en un sistema con broker eso puede no ser evidente.
 
 ## En el código
 

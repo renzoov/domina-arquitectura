@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Cada mensaje de una saga lleva el id de correlación (el pedido) para encontrar su instancia. Los procesos largos guardan su estado y programan tiempos de espera: si la pasarela no responde en 10 minutos, la saga decide qué hacer en vez de esperar para siempre."
 preguntas:
   - pregunta: "¿Para qué sirve el id de correlación en una saga?"
@@ -50,6 +50,30 @@ Correlación para encontrar la saga; **tiempos de espera** para no colgarse:
     { en: 's', texto: 'Si no hay cobro, cancela el pedido; si lo hay, sigue. Nunca se queda colgada.' },
   ]}
 />
+
+### Encontrar la conversación correcta
+
+En cualquier momento hay cientos de sagas abiertas. Llega un mensaje que dice «cobro aprobado». ¿De cuál? La **correlación** es el dato que lo responde, normalmente el identificador del pedido. Viaja en cada comando, y quien contesta lo devuelve **tal como lo recibió**.
+
+Con sistemas externos hay que prepararlo. La pasarela no sabe qué es `p-42`, así que se le envía como referencia propia al iniciar el cobro, o se guarda qué número le asignó ella a ese pedido. Si lo olvidas, el webhook llegará y no habrá forma de saber a quién pertenece.
+
+### El silencio no es una respuesta
+
+Un error es información: sabes que algo salió mal. El silencio es peor, porque no distingue entre «falló», «funcionó y se perdió el aviso» y «todavía está en eso». Sin un límite, el proceso espera para siempre y nadie se entera.
+
+Por eso cada espera tiene dos partes: **cuánto** esperar y **qué hacer** al cumplirse. La segunda es la que suele faltar.
+
+### Agotar el tiempo no es fallar
+
+Mira el tercer paso del recorrido. Al cumplirse los diez minutos, la saga no cancela: **pregunta**. Suponer que el cobro falló y cancelar podría dejar a alguien cobrado y sin cena. La pasarela conoce la verdad, y conviene consultarla antes de tomar una decisión que cuesta dinero.
+
+Solo cuando tampoco ella responde hay que elegir, y entonces lo prudente suele ser avisar a una persona.
+
+### Cuánto esperar
+
+El número sale del proceso real. ¿Cuánto tarda normalmente un cobro? Si el 99 % llega en menos de veinte segundos, diez minutos es holgado. Un límite muy corto genera falsas alarmas; uno muy largo deja al cliente esperando sin necesidad. Empieza con algo generoso y ajústalo con lo que midas.
+
+Para el restaurante que debe aceptar el pedido, el límite es del **negocio**: después de cinco minutos sin respuesta, quizá se cancela solo y se avisa al cliente. Estos plazos se deciden con las personas que atienden el problema, no solo entre desarrolladores.
 
 ## En el código
 

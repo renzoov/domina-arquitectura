@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Guardar el pedido y después publicar el evento son dos operaciones separadas. Si el proceso se cae entre una y otra, el pedido existe y nadie se entera. Si publicas antes de guardar y el guardado falla, anunciaste algo que no pasó."
 preguntas:
   - pregunta: "¿Qué pasa si se cae después de guardar y antes de publicar?"
@@ -50,6 +50,30 @@ Dos escrituras en dos sistemas, sin transacción común:
     { en: 'c', marca: 'nada', texto: 'El evento nunca se publica. El sistema queda inconsistente.' },
   ]}
 />
+
+### El hueco entre dos líneas
+
+Son dos líneas seguidas, y entre ellas hay un espacio donde el proceso puede morir. Parece tan pequeño que cuesta tomarlo en serio. Pero piensa en la cantidad: con diez mil pedidos al día y varios despliegues por semana, ese espacio se cruza con un reinicio **tarde o temprano**.
+
+Y no hace falta que el proceso muera. Alcanza con que el broker esté reiniciándose, con un corte de red o con que se agote el tiempo de la petición. El pedido ya quedó guardado.
+
+### Por qué es difícil de descubrir
+
+No hay ningún error que investigar. En la base, el pedido está perfecto. En el broker no hay nada, y nada es justamente lo que se ve cuando todo va bien. Lo descubre el **cliente**, al llamar para preguntar por su cena.
+
+Los equipos que lo sufren suelen describirlo así: «de vez en cuando, un pedido se pierde y no sabemos por qué».
+
+### Cambiar el orden no lo arregla
+
+Si publicas primero y después guardas, el hueco sigue ahí, al revés. Cocina prepara un pedido que no existe porque el guardado falló. Es peor, porque anunciaste algo que **nunca pasó**.
+
+Tampoco sirve capturar el error y volver a intentar. Eso cubre el corte de red, pero no el reinicio: el código que iba a reintentar desapareció con el proceso. Y meter la publicación **dentro** de la transacción no la hace parte de ella. Si el broker acepta el mensaje y luego la transacción se deshace, el mensaje ya se fue.
+
+### La forma general
+
+Se conoce como el problema de la **doble escritura**: dos sistemas deben cambiar juntos y no comparten una transacción. Una vez que lo reconoces, lo ves en otros lugares: guardar un pedido y actualizar el buscador, guardar un cliente y crearlo en el servicio de correo, borrar una fila y su archivo en la nube.
+
+La salida es la misma en todos: escribir en **un solo** sistema y dejar que el otro se actualice a partir de él. Es lo que hace el outbox en la siguiente lección.
 
 ## En el código
 

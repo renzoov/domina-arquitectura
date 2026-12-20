@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Pedidos llama a Pagos, que llama a Cocina, que llama a Reparto. Cada llamada espera la siguiente: el pedido tarda lo que suman todas y falla si falla una. Eso es acoplamiento temporal: todos deben estar disponibles al mismo tiempo."
 preguntas:
   - pregunta: "¿Qué es el acoplamiento temporal?"
@@ -39,6 +39,34 @@ Mira la cadena y toca la caja caída:
 <BrokerDeEventos vista="llamadas" />
 
 Cada flecha es una llamada que **espera**. El tiempo se suma y los fallos se propagan. Las partes están **acopladas en el tiempo**: todas tienen que funcionar a la vez.
+
+### El tiempo se suma
+
+Cada paso parece rápido por separado: cobrar toma 800 ms; crear la comanda, 100; asignar reparto, 300; enviar el correo, 600. Sumados son casi dos segundos, en un día bueno. El cliente espera la **suma** de todos, aunque solo le importa saber una cosa: si su pedido fue aceptado.
+
+Mira la última línea del código. El pedido está guardado, cobrado y en la cocina, y aun así la pantalla sigue «procesando…» porque el servidor de correo está lento.
+
+### Los fallos también se suman
+
+Si cada uno de los cuatro servicios responde bien el 99 % de las veces, los cuatro a la vez responden bien alrededor del **96 %**. De cada cien clientes, cuatro ven un error, y con frecuencia por algo que no necesitaban en ese momento.
+
+Hay algo peor que el error: la **duda**. Si Reparto falla, el cobro ya se hizo. ¿Qué debe hacer la app? Si muestra «hubo un problema», el cliente lo intentará otra vez y pagará dos veces.
+
+### Qué es el acoplamiento temporal
+
+Dos partes están acopladas en el tiempo cuando una solo puede trabajar si la otra está disponible **en ese mismo instante**. Es como una llamada telefónica: si la otra persona no contesta, no hay conversación. Un mensaje escrito funciona de otra manera. Lo dejas, sigues con lo tuyo, y la otra persona lo lee cuando puede.
+
+Este acoplamiento no se ve en los diagramas de módulos. Las fronteras pueden estar perfectas, cada módulo con su API y sus datos, y aun así todo se detiene cuando uno se detiene.
+
+### Una pregunta para cada paso
+
+Recorre la función y pregunta en cada línea: «¿el cliente necesita que esto **termine** para irse tranquilo?».
+
+- **Guardar el pedido:** sí.
+- **Cobrar:** necesita saber que empezó. El resultado puede llegar segundos después.
+- **Crear la comanda, asignar reparto, enviar el correo:** no. Deben ocurrir, pero no ahora.
+
+Los pasos con un «no» son los candidatos a salir de la cadena. El resto del tema trata de cómo sacarlos **sin perderlos**, que es la parte difícil.
 
 ## En el código
 

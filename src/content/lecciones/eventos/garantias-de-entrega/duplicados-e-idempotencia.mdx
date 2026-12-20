@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un consumidor idempotente produce el mismo efecto aunque reciba el mismo mensaje varias veces. Se logra registrando los ids ya procesados en la misma transacción que el efecto, o diseñando operaciones que no cambian al repetirse."
 preguntas:
   - pregunta: "¿Qué significa idempotente?"
@@ -50,6 +50,32 @@ El mismo mensaje llega dos veces. Sigue lo que hace un consumidor idempotente:
     { en: 'p', marca: 'visto', texto: '<code>e-91</code> ya está: se confirma sin hacer nada. Una sola comanda.' },
   ]}
 />
+
+### Qué significa idempotente
+
+Una operación es idempotente si hacerla varias veces deja el mismo resultado que hacerla una. El botón de llamar al ascensor lo es: pulsarlo cinco veces no trae cinco ascensores. Un botón que suma un punto no lo es.
+
+La palabra suena técnica, pero la pregunta es sencilla: **si esto se ejecuta dos veces, ¿alguien lo nota?**
+
+### Tres maneras de lograrlo
+
+1. **Que la operación ya lo sea.** «El estado es *entregado*» se puede repetir. «Avanza un estado» no. Siempre que puedas, escribe el valor final y no el cambio.
+2. **Una clave natural.** Si solo puede haber una comanda por pedido, una restricción única sobre `pedido_id` impide la segunda. No necesitas tablas extra.
+3. **Recordar lo procesado.** Para lo demás, como sumar puntos, se guarda el identificador de cada evento y se descarta si ya está.
+
+Prueba en ese orden. Las dos primeras no necesitan mantenimiento. La tercera es la más general, y por eso se vuelve la herramienta por defecto cuando no hay una clave clara.
+
+### Por qué en la misma transacción
+
+Si guardas el identificador **antes** y el proceso cae, el evento queda como procesado sin haberse hecho nada. Si lo guardas **después** y cae en medio, se hará dos veces. Solo juntos, en una transacción, se cumplen los dos o ninguno.
+
+Fíjate también en que el `insert` es el que decide, no una consulta previa. Con un «¿ya existe?» seguido de un «entonces inserto», dos instancias podrían preguntar a la vez y recibir ambas un no.
+
+### Cuando el efecto está fuera
+
+Enviar un correo o cobrar una tarjeta no entra en tu transacción. Muchas pasarelas aceptan una **clave de idempotencia**: si reciben dos peticiones con la misma, ejecutan una y devuelven la misma respuesta a las dos. Usa el identificador del evento, que no cambia entre intentos.
+
+Para un correo no suele haber esa opción. Puedes registrar el envío y aceptar que, en un caso muy raro, llegue repetido. Un correo doble es molesto; un cobro doble es grave. Dedica el esfuerzo según lo que cuesta equivocarse.
 
 ## En el código
 

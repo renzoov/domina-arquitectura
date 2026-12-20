@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Crear un pedido toca Pedidos, Pagos (y la pasarela externa), Cocina y Reparto. Cada uno tiene su propia base o su propio esquema, y la pasarela no participa en tus transacciones. No hay una transacción que abarque todo: hace falta otra forma de mantener la consistencia."
 preguntas:
   - pregunta: "¿Por qué no se puede usar una sola transacción?"
@@ -50,6 +50,33 @@ Cada paso confirma por su cuenta. Mira qué queda cuando falla el tercero:
     { en: 'g', texto: 'No hay <code>rollback</code> para la tarjeta. Hay que <strong>reembolsar</strong>: una acción nueva que compensa.' },
   ]}
 />
+
+### Qué te daba la transacción
+
+Con una sola base, `db.transaction` ofrecía tres comodidades que se dan por sentadas: si algo falla, **todo se deshace**; nadie ve los pasos **intermedios**; y al terminar, el resultado es **definitivo**.
+
+Al repartir el trabajo entre sistemas, las tres se pierden. El cobro se confirma antes de saber si la cocina puede. Durante unos segundos existe un pedido pagado sin comanda. Y lo que ya se hizo, hecho está.
+
+### Por qué no se puede ampliar
+
+Existe un protocolo para confirmar en varios sistemas a la vez, la **transacción en dos fases**. Un coordinador pregunta a todos si están listos, y si todos responden que sí, les ordena confirmar. Tiene dos inconvenientes serios:
+
+- **Bloquea.** Entre la pregunta y la orden, todos mantienen sus datos retenidos. Si el coordinador se cae, se quedan así.
+- **Todos deben participar.** Una pasarela de pagos no va a dejar bloqueada la cuenta de alguien mientras tú decides.
+
+Entre dos bases propias es posible. Con servicios de otras empresas, sencillamente no existe.
+
+### Ya vivimos así
+
+El mundo real funciona sin transacciones globales. Compras un pasaje, reservas un hotel y después se cancela el vuelo. Nadie puede hacer que la reserva del hotel nunca haya existido: llamas, la cancelas y quizá pagas una penalidad. Cada paso tiene su propia forma de deshacerse, con sus reglas.
+
+Las empresas resuelven esto con **procedimientos**, no con magia. Una saga es ese procedimiento escrito en código.
+
+### Aceptar los estados intermedios
+
+Lo más importante es dejar de tratarlos como un error. «Pagado, esperando a la cocina» es una situación normal que puede durar segundos. Debe tener **nombre** en el modelo, verse en la pantalla del cliente y en la de soporte.
+
+Cuando esos estados no se nombran, aparecen igual, pero como misterios: un pedido «raro» que nadie sabe si está bien o mal.
 
 ## En el código
 

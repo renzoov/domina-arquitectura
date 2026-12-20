@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Coreografía para flujos cortos donde cada reacción es independiente; orquestación para procesos largos, con orden estricto o muchas compensaciones. Un mismo sistema suele usar las dos. Chris Richardson describe ambas variantes en su catálogo de patrones de microservicios."
 preguntas:
   - pregunta: "¿Cuándo conviene la coreografía?"
@@ -48,6 +48,35 @@ Elige **por proceso**. Toca cada caso:
 />
 
 El catálogo de microservices.io de Chris Richardson describe la saga con estas dos formas de coordinación: **coreografía** y **orquestación**.
+
+### Las preguntas que deciden
+
+En lugar de discutir preferencias, mira el proceso concreto:
+
+- **¿Importa el orden?** Correo, puntos y encuesta pueden ocurrir en cualquier orden. Cobrar y cocinar, no.
+- **¿Hay que deshacer algo?** Si nada se compensa, no hace falta quien lo dirija.
+- **¿Alguien preguntará en qué va?** Si soporte necesita verlo, el estado debe vivir en algún lado.
+- **¿Cada cuánto cambia?** Un proceso que el negocio ajusta cada mes agradece estar en un solo archivo.
+
+Con uno o más «sí», la orquestación empieza a compensar su costo.
+
+### El costo de cada una, dicho con honestidad
+
+La **coreografía** parece gratis porque no agrega piezas. El precio se paga al leer, al depurar y al explicar el sistema a alguien nuevo. Crece con cada paso.
+
+La **orquestación** cuesta desde el primer día: una tabla, una máquina de estados y temporizadores. Después, cada paso adicional cuesta poco más.
+
+Por eso con tres pasos suele ganar la primera y con siete, la segunda. No hay un número exacto, pero sí un momento reconocible: cuando alguien dibuja el flujo en una pizarra para entenderlo, **ese dibujo quiere ser código**.
+
+### Combinarlas en un mismo pedido
+
+En nuestro sistema conviven sin problema. Crear un pedido es una saga con coordinador, porque hay dinero y compensaciones. Cuando termina, publica `PedidoEntregado`, y a partir de ahí todo es coreografía: cada interesado hace lo suyo, sin que nadie lo supervise.
+
+Visto así, un proceso dirigido termina con un hecho que otros aprovechan libremente.
+
+### Cambiar de opinión
+
+Pasar de coreografía a orquestación no es empezar de nuevo. Los módulos siguen haciendo el mismo trabajo, y lo que cambia es **quién les avisa**. Puedes hacerlo por partes: el coordinador empieza solo **observando** los eventos y guardando en qué paso va cada pedido. Eso ya da visibilidad. Después, uno por uno, toma la dirección de los pasos.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Una cola entrega cada mensaje a un solo consumidor: sirve para repartir trabajo. Un tema entrega una copia a cada suscripción: sirve para que varios módulos reaccionen. Dentro de una suscripción, varias instancias del mismo módulo se reparten los mensajes."
 preguntas:
   - pregunta: "¿Cuántos consumidores reciben un mensaje de una cola?"
@@ -50,6 +50,34 @@ Cocina se despliega en tres instancias para aguantar el viernes. De pronto, cada
   ]}
   flechas={[{ de: 't', a: 'qc' }, { de: 't', a: 'qn' }, { de: 'qc', a: 'c1' }, { de: 'qc', a: 'c2' }, { de: 'qn', a: 'n1' }]}
 />
+
+### Dos maneras de repartir
+
+Imagina una pizarra de avisos y una fila de trabajo.
+
+El **tema** es la pizarra: se escribe una vez, y cada departamento interesado se lleva su copia. Que Cocina la lea no impide que Notificaciones la lea también.
+
+La **cola** es la fila de trabajo: hay un montón de tareas y varias personas. Cada tarea la hace **una sola**. Si sumas otra persona, el montón baja más rápido.
+
+Un sistema real usa las dos juntas: un tema para llegar a varios módulos y, dentro de cada módulo, una cola para repartir el trabajo entre sus instancias.
+
+### Por qué salieron tres comandas
+
+Cada instancia de Cocina creó su propia suscripción, con un nombre distinto. Para el broker eran tres departamentos diferentes, y a cada uno le dio su copia. Cada instancia hizo su trabajo correctamente, y el resultado fue el triple.
+
+La regla es fácil de recordar: el nombre de la suscripción responde a «¿**qué módulo** quiere enterarse?», nunca a «¿qué servidor?». Con un solo nombre, las tres instancias comparten la cola y se reparten los pedidos.
+
+Hay un caso en que sí se quiere una copia por instancia. Si cada servidor guarda una caché en su memoria, todos deben enterarse de que un precio cambió. Es poco común, y conviene que el nombre lo deje claro.
+
+### La cola como amortiguador
+
+Cuando llegan más mensajes de los que se procesan, la cola crece. No es un error: es su trabajo. Lo que tienes que vigilar es si **vuelve a bajar**. Una cola que crece durante la cena y se vacía a medianoche está sana. Una que cada noche termina un poco más larga avisa de que falta capacidad.
+
+La medida más útil no es cuántos mensajes hay, sino **cuánto lleva esperando el más antiguo**. Mil mensajes que salen en diez segundos no preocupan a nadie. Veinte mensajes con media hora de espera son veinte clientes enojados.
+
+### Qué pasa si nadie está suscrito
+
+En muchos brokers, un mensaje publicado en un tema sin suscripciones **desaparece**. Si despliegas Cocina por primera vez después de publicar, lo anterior no existe para ella. Por eso las colas se crean antes de empezar a publicar, y no cuando el consumidor arranca.
 
 ## En el código
 

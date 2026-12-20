@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El inbox es el espejo del outbox: el consumidor guarda el id de cada mensaje recibido en la misma transacción que su efecto. Si el mensaje llega otra vez, el id ya está y se descarta. Así «al menos una vez» se convierte en «efecto una sola vez»."
 preguntas:
   - pregunta: "¿Qué guarda la tabla inbox?"
@@ -47,6 +47,33 @@ Outbox en el emisor, **inbox** en el receptor:
   ]}
   flechas={[{ de: 'o', a: 'b' }, { de: 'b', a: 'i' }]}
 />
+
+### Las dos mitades
+
+El outbox promete que el mensaje **saldrá**, quizá varias veces. El inbox promete que su efecto ocurrirá **una vez**. Juntos producen lo que todos quieren: cada hecho se procesa una vez, aunque en el camino haya reinicios, cortes y repeticiones.
+
+Fíjate en la simetría. Los dos usan el mismo truco, que es aprovechar una transacción **local**. En el emisor se guardan juntos el cambio y el aviso. En el receptor, el efecto y la constancia de haberlo hecho.
+
+### Qué pasa en cada caída
+
+Conviene recorrerlo una vez para confiar en él:
+
+- **Cae antes de confirmar la transacción.** No quedó nada guardado. El broker entrega de nuevo y todo empieza desde cero.
+- **Cae después de confirmar y antes del ack.** El trabajo está hecho. El broker entrega otra vez, el `insert` encuentra el identificador y no hace nada. Esta vez sí se confirma.
+
+No hay ningún instante en el que se pierda o se repita el efecto.
+
+### ¿Siempre hace falta la tabla?
+
+No. Si Cocina solo crea una comanda, una restricción única en `pedido_id` cumple lo mismo. El inbox gana cuando el efecto **no tiene una clave natural**, como sumar puntos, o cuando quieres una regla uniforme para todos los consumidores. Al envolver cada manejador con `conInbox`, nadie tiene que acordarse.
+
+### Lo que no cubre
+
+Si el manejador llama a la pasarela, esa llamada no forma parte de la transacción. Puede cobrarse, caer el proceso, deshacerse la transacción y, al reintentar, cobrarse otra vez. El remedio es partir el trabajo. Primero se guarda la intención, junto con la constancia en el inbox. Después, un paso aparte llama a la pasarela con una clave de idempotencia fija.
+
+### Mantenerlo pequeño
+
+La tabla crece con cada mensaje. Un proceso diario puede borrar lo que tenga más de un par de semanas. Elige el plazo pensando en el duplicado más tardío que podrías recibir, e incluye los que alguien **reenvíe a mano** desde la cola de mensajes muertos. Si esos pueden esperar diez días, guarda al menos quince.
 
 ## En el código
 

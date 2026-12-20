@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los errores típicos: cadenas de eventos que nadie puede seguir, comandos disfrazados de eventos, consumidores no idempotentes, publicar sin outbox, eventos gigantes con el agregado entero y usar eventos donde hacía falta una respuesta inmediata."
 preguntas:
   - pregunta: "¿Qué es una cadena de eventos imposible de seguir?"
@@ -56,6 +56,30 @@ Encuentra el diseño sano:
 - Publicar **sin outbox**.
 - Eventos **gigantes** con el agregado entero.
 - Eventos donde hacía falta **una respuesta inmediata**.
+
+### Cómo nace un ciclo
+
+Nadie diseña un ciclo. Alguien agrega una suscripción razonable: cuando cambia el menú, recalcular los pedidos abiertos. Meses antes, otra persona había agregado la contraria. Cada una tiene sentido por separado, y solo **juntas** forman el bucle.
+
+Los nombres vagos lo facilitan. `PedidoActualizado` se publica por cualquier motivo, así que cualquier cosa lo dispara. Con hechos concretos, como `PrecioDelPlatoCambiado`, el ciclo se corta solo: recalcular un pedido no cambia el precio de ningún plato.
+
+### El evento que todos necesitan
+
+Otro error crece despacio. `PedidoCreado` empezó con cinco campos. Reportes pidió uno, Marketing otros dos, y hoy lleva cuarenta, con la dirección y el teléfono del cliente. Nadie se atreve a quitar ninguno, porque nadie sabe quién usa cuál.
+
+Cuando un consumidor pida un campo, pregunta si de verdad **describe el hecho**. Si no, quizá necesita otro evento, o consultar a otro módulo.
+
+### Confiar en que no se repetirá
+
+«En las pruebas nunca llegó dos veces». Es verdad, y no significa nada. Los duplicados aparecen con los reinicios, los cortes y la carga, que son situaciones que tu computadora no tiene. Un consumidor que no los soporta funciona durante meses y falla el peor día.
+
+### Esconder una llamada
+
+Publicar una pregunta y escuchar la respuesta agrega piezas sin ganar independencia. Si la operación no puede continuar sin la respuesta, **están acoplados** de todas formas, y es mejor que se vea.
+
+### Una revisión rápida
+
+Para cada evento del sistema, intenta completar esta línea sin mirar el código: «lo publica ___, lo escuchan ___, y si se pierde pasa ___». Las que no puedas completar señalan por dónde empezar. Ese ejercicio, hecho con todo el equipo en una pizarra, suele descubrir más problemas que una semana de registros.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En una saga por coreografía no hay coordinador: cada módulo escucha eventos, hace su paso y publica el resultado. Si algo falla, publica un evento de fallo y los anteriores compensan al escucharlo."
 preguntas:
   - pregunta: "¿Quién conoce el proceso completo en una coreografía?"
@@ -53,6 +53,31 @@ Cada módulo **reacciona** a eventos. Pulsa **Publicar** y sigue el flujo:
     { en: 'g', marca: 'reembolsa', texto: 'Pagos escucha el rechazo y reembolsa. Pedidos lo escucha y cancela.' },
   ]}
 />
+
+### Cómo leer el flujo
+
+No hay un archivo que diga «primero cobrar, después cocinar». El orden surge de las suscripciones: Pagos reacciona al pedido, Cocina reacciona al pago, Reparto reacciona a la comanda. Cada módulo conoce **solo el paso anterior** al suyo.
+
+Por eso es tan cómodo al principio. Para agregar Reparto no se toca nada de lo que ya funciona, y no hay ninguna pieza nueva que diseñar ni vigilar.
+
+### El camino de vuelta
+
+Los fallos viajan del mismo modo. `ComandaRechazada` es un hecho como cualquier otro, y cada módulo sabe qué hacer con él: Pagos devuelve el dinero, Pedidos cancela, Notificaciones se disculpa.
+
+Aquí aparece la primera dificultad. Con un camino de ida de cuatro pasos hay al menos tres lugares donde puede fallar, y cada fallo interesa a un grupo distinto de módulos. El camino feliz tiene tres suscripciones; los caminos tristes pueden sumar ocho. Suelen ser además los que nadie dibujó.
+
+### Un detalle del ejemplo
+
+Cuando Cocina rechaza, Pagos reembolsa y Pedidos cancela, **al mismo tiempo y sin hablarse**. ¿Qué pasa si el reembolso falla? Pedidos ya dijo «cancelado», y el cliente cree que su dinero va en camino. Si al negocio le importa ese orden, Pedidos debería esperar a `ReembolsoHecho`, y en ese momento empieza a seguir el estado del proceso. Es decir, empieza a parecerse a un coordinador.
+
+### Señales de que ya no alcanza
+
+- Para responder «¿qué pasa si…?» hay que abrir cuatro módulos.
+- Un cambio en el orden obliga a tocar varios a la vez.
+- Dos módulos se escuchan mutuamente, y el flujo da vueltas.
+- Soporte pregunta en qué va un pedido, y nadie puede contestar con una sola consulta.
+
+Ninguna es un fracaso. Indican que el proceso creció y merece estar escrito en un lugar. Mientras no aparezcan, la coreografía es la opción con menos piezas.
 
 ## En el código
 

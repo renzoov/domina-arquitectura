@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un evento de integración es un contrato. Agregar un campo opcional es compatible; quitar o renombrar no. Para un cambio incompatible se publica una versión nueva en paralelo hasta que todos los consumidores migren."
 preguntas:
   - pregunta: "¿Qué cambio es compatible?"
@@ -49,6 +49,37 @@ Cambios compatibles directo; incompatibles, **en paralelo**:
     { id: 'd', x: 440, y: 60, w: 320, h: 160, forma: 'nota', nombre: 'PagoConfirmadoV2', lineas: ['{ pedidoId,', '  monto: { centavos, moneda } }'], color: 'lima', vistas: ['i'] },
   ]}
 />
+
+### Un contrato con desconocidos
+
+Cuando cambias una función, el compilador te lleva a cada lugar donde se usa. Cuando cambias un evento, no sabes quién lo lee. Reportes lo lleva usando ocho meses, escrito por alguien que ya no está, y la única señal será un número raro en un informe.
+
+Por eso el fallo del ejemplo es tan dañino: **no hubo ningún error**. `undefined` se sumó a un total, dio `NaN` y alguien lo descubrió a fin de mes.
+
+### Qué cambios rompen
+
+- **Agregar un campo opcional:** no rompe, si los consumidores ignoran lo que no conocen.
+- **Quitar o renombrar:** rompe a quien lo usaba.
+- **Cambiar el tipo o la unidad:** rompe, y a veces en silencio.
+- **Agregar un valor nuevo a una lista cerrada:** engaña, porque parece inofensivo. Si `metodo` podía ser tarjeta o billetera y ahora aparece «efectivo», un consumidor con dos casos no sabrá qué hacer.
+
+Para el último, los consumidores deberían tener siempre una salida para lo desconocido.
+
+### Migrar sin reunir a todos
+
+Publicar las dos versiones a la vez permite que cada equipo cambie a su ritmo:
+
+1. Pagos publica V1 **y** V2.
+2. Cada consumidor pasa a leer V2 y deja de leer V1. Nunca los dos, o procesará el hecho dos veces.
+3. Cuando nadie lee V1, Pagos deja de publicarlo.
+
+El paso 3 es el que se suele olvidar, y los sistemas acumulan versiones que nadie usa. Ponle una fecha desde el principio y comprueba con métricas que de verdad ya no se lee.
+
+### Saber quién escucha
+
+Mantén una lista sencilla: cada evento, quién lo publica, quién lo consume y con quién hablar. Puede ser un archivo en el repositorio. Con RabbitMQ, además, las colas llevan el nombre del módulo, así que el propio broker muestra quién está suscrito.
+
+Otra defensa son las **pruebas de contrato**. Cada consumidor escribe un ejemplo con los campos que necesita, y Pagos comprueba en su propia compilación que sigue cumpliéndolos. Así el cambio se detiene antes de salir, y quien se entera es quien puede corregirlo.
 
 ## En el código
 

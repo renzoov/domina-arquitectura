@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En el navegador también hay eventos: los del DOM, un bus de eventos entre componentes o las acciones de un estado global. Sirven para desacoplar partes de la interfaz, pero un bus global abusado se vuelve tan difícil de seguir como una cadena de eventos en el servidor."
 preguntas:
   - pregunta: "¿Qué es un bus de eventos en el frontend?"
@@ -46,6 +46,32 @@ El mismo patrón, en pequeño. Toca cada opción:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Bus de eventos', lineas: ['desacoplado', 'difícil de seguir'], color: 'amarillo', info: 'Útil para avisos puntuales (un toast). Peligroso como mecanismo general.' },
   ]}
 />
+
+### El mismo patrón, otra escala
+
+Un navegador está lleno de eventos: un clic, una tecla, una respuesta que llega. Los componentes ya reaccionan a hechos, y por eso extender la idea a «que los componentes se avisen entre ellos» resulta natural.
+
+El problema es que los beneficios que tenía en el servidor aquí casi **no existen**. No hay módulos desplegados por separado ni servicios que puedan estar caídos. Todo corre en el mismo hilo de la misma pestaña. Lo que sí se conserva es el costo: nadie sabe quién escucha ni en qué orden.
+
+### Qué pasó con el total
+
+El carrito publica un cambio. El componente de cupones lo escucha, recalcula y publica otro cambio. El total escucha los dos. Durante un instante muestra un valor intermedio, y de ahí viene el parpadeo.
+
+El fondo del asunto es que el total **no es un hecho**, sino un dato que se calcula a partir del carrito y el cupón. Si los dos están en un estado compartido, el total se deriva al mostrar. No hay nada que avisar ni nada que pueda quedar desfasado.
+
+### Cómo elegir
+
+Pregunta qué estás comunicando:
+
+- **Un dato que cambia con el tiempo** (el carrito, la persona que inició sesión): **estado**. Quien lo necesite lo lee, y siempre ve el último.
+- **Algo que le pasó a un hijo y le interesa a su padre:** una función que el padre pasa como propiedad.
+- **Algo que ocurre una vez y se olvida** (mostrar «plato agregado»): ahí sí un **evento**.
+
+Una prueba rápida: si un componente que aparece **después** necesitaría enterarse, no era un evento. Los eventos no esperan a quien llega tarde.
+
+### Si usas un bus, ponle límites
+
+Mantén una lista corta y tipada de los eventos que existen, en un solo archivo. Evita que quien recibe uno publique otro. Y devuelve siempre la función para dejar de escuchar, como en el ejemplo, para que `useEffect` la llame al desmontar. Sin eso, cada visita a la pantalla agrega un oyente más, y al quinto regreso el aviso aparece cinco veces.
 
 ## En el código
 

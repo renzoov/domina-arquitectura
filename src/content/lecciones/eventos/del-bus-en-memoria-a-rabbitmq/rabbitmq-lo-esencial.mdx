@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "En RabbitMQ, los productores publican en un exchange; el exchange enruta copias a colas según bindings; los consumidores leen de las colas y confirman. Los tipos de exchange son direct, fanout, topic y headers. Una cola por módulo suscriptor reproduce el modelo de temas."
 preguntas:
   - pregunta: "¿Dónde publica un productor en RabbitMQ?"
@@ -56,6 +56,35 @@ Toca cada pieza:
 - **Cola:** guarda hasta que un consumidor confirma.
 - **Binding:** la regla exchange → cola, con una clave opcional.
 - **Ack:** el consumidor confirma después de procesar (al menos una vez).
+
+### Cómo viaja un mensaje
+
+Lo primero que sorprende es que en RabbitMQ **no publicas en una cola**. Publicas en un *exchange*, que es como la oficina que clasifica el correo: lee la dirección y decide a qué buzones va. Si ningún buzón coincide, el mensaje se descarta.
+
+La dirección es la clave de enrutamiento, como `pedido.creado`. Las reglas son los *bindings*: «en el buzón de Pagos, deja solo los `pedido.creado`». Esa indirección es la que permite agregar un consumidor sin tocar al productor. Alguien crea una cola nueva, la conecta, y empieza a recibir.
+
+### Los tipos de exchange
+
+- **direct:** la clave debe coincidir exactamente.
+- **fanout:** copia a todas las colas conectadas, sin mirar la clave.
+- **topic:** acepta comodines. `*` reemplaza una palabra y `#` reemplaza cero o más.
+- **headers:** decide por los encabezados. Se usa poco.
+
+Con `topic` cubres casi todo lo que necesitarás. `pedido.*` recibe `pedido.creado` y `pedido.cancelado`, pero no `pedido.pago.confirmado`, que tiene tres palabras. Para ese haría falta `pedido.#`.
+
+### Qué hace falta para no perder mensajes
+
+Son tres opciones distintas, y faltando una hay un hueco:
+
+1. La **cola** debe ser durable, para que exista después de reiniciar el broker.
+2. El **mensaje** debe ser persistente, para que se escriba en disco.
+3. El **productor** debe esperar la confirmación del broker, para saber que lo recibió.
+
+Es común configurar la primera y creer que alcanza. Una cola durable con mensajes no persistentes vuelve tras el reinicio, pero vacía.
+
+### Cuántos mensajes a la vez
+
+Por defecto, RabbitMQ puede entregar a un consumidor muchos mensajes de golpe. Si una instancia recibe mil y las demás ninguno, agregar instancias no ayuda. Con `channel.prefetch(10)` le dices que no entregue más de diez sin confirmar, y el trabajo se reparte de verdad. Es un ajuste de una línea que casi todo consumidor necesita.
 
 ## En el código
 

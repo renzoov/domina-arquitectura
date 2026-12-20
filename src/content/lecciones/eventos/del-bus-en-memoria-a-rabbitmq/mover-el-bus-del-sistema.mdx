@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El bus en memoria del monolito modular tenía una interfaz: publicar y suscribir. Cambiarlo por RabbitMQ es escribir otra implementación de esa interfaz. Los módulos no cambian; cambia la configuración. Se puede migrar evento por evento."
 preguntas:
   - pregunta: "¿Qué cambia en los módulos al mover el bus a RabbitMQ?"
@@ -37,6 +37,37 @@ El bus en memoria pierde eventos en cada reinicio (si no pasaron por el outbox) 
 Misma interfaz, **otra implementación**. Pulsa **Publicar**:
 
 <BrokerDeEventos soloBroker={true} titulo="El mismo bus, ahora en RabbitMQ" />
+
+### La recompensa de la interfaz
+
+Los módulos dependen de `Bus`, con dos métodos. Ninguno sabe que adentro había un diccionario en memoria. Cambiar a RabbitMQ significa escribir otra clase con esos dos métodos y elegirla al arrancar. Pedidos, Cocina y Pagos no se enteran.
+
+Eso es cierto para el **código**. Para el comportamiento, hay diferencias que la interfaz no muestra:
+
+- **`publicar` ya no espera a los consumidores.** Antes, al volver, la comanda existía. Ahora solo se sabe que el mensaje llegó al broker.
+- **Los objetos se convierten en texto.** Una fecha llega como cadena, y un método desaparece.
+- **Los manejadores pueden correr a la vez,** en varias instancias.
+
+Si algún módulo dependía sin querer de lo anterior, ahora fallará. Por eso los contratos con tipos simples del monolito modular valían la pena.
+
+### Migrar por partes
+
+No hace falta cambiar todo en una noche:
+
+1. Mantén el bus en memoria y publica **también** en RabbitMQ, sin consumidores importantes. Comprueba que todo llega.
+2. Mueve **un** módulo que se pueda equivocar sin drama, como Notificaciones.
+3. Vigila unos días: mensajes atrasados, errores, duplicados.
+4. Sigue con los demás, dejando el dinero para el final.
+
+Durante el cambio, asegúrate de que cada módulo escuche **un solo** bus. Con los dos activos, recibirá todo por duplicado.
+
+### Lo que el ejemplo simplifica
+
+El adaptador muestra la idea, y le faltan detalles para producción. Si `manejar` lanza un error, nadie lo captura y el mensaje se queda sin confirmar: ahí va la clasificación de errores de la sección anterior. Tampoco reconecta si se corta la conexión, y no fija el `prefetch`. Son unas decenas de líneas más, y conviene escribirlas **una vez**, en este archivo, y no en cada módulo.
+
+### El bus en memoria sigue siendo útil
+
+No lo borres. En las pruebas es inmediato, no necesita un contenedor y permite comprobar el resultado en la línea siguiente. También sirve para levantar el sistema en una computadora sin instalar nada.
 
 ## En el código
 

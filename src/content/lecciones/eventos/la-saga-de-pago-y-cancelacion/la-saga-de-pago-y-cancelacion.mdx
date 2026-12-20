@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La saga del sistema: el pedido se crea, Pagos cobra, Cocina acepta y Reparto asigna. Si el cliente cancela o un paso falla, se compensa lo hecho: anular comanda, reembolsar y cancelar el pedido. Se implementa con un coordinador en el módulo Pedidos."
 preguntas:
   - pregunta: "¿Dónde vive el coordinador en este sistema?"
@@ -51,6 +51,30 @@ La saga completa, camino feliz y cancelación:
     { en: 'p', marca: 'fin', texto: 'El pedido queda cancelado y se publica <code>PedidoCancelado</code>.' },
   ]}
 />
+
+### Cancelar depende de cuándo
+
+«Cancelar un pedido» parece una operación y son varias. A los cinco segundos, quizá ni se cobró. A los dos minutos, hay que devolver el dinero. A los quince, la pizza está en el horno. La saga sabe en qué punto va, y de ahí deduce **qué hay que deshacer**.
+
+Esa es la tabla `COMPENSACIONES`: para cada paso alcanzado, la lista de lo que ya se hizo y hay que revertir. Está escrita como datos y no como una cadena de condiciones, así que se puede revisar de un vistazo con alguien del negocio.
+
+### Por qué primero la comanda
+
+Podrías reembolsar primero, que es lo que más le importa al cliente. Pero la comanda es lo que puede **decir que no**. Si la cocina ya empezó, quizá no corresponde una devolución completa. Preguntando antes, tomas la decisión del dinero sabiendo la respuesta.
+
+Además, cada minuto que la comanda sigue activa alguien puede empezar a cocinarla. Detener el trabajo es más urgente que devolver el dinero, que de todos modos tardará en llegar.
+
+### Cancelar mientras se cobra
+
+Es el caso más delicado. La saga está en «cobrando»: se pidió el cobro y no hay respuesta. La tabla dice que no hay nada que compensar, y no es del todo cierto: el cobro **podría confirmarse** dentro de un segundo.
+
+No se puede ignorar esa respuesta cuando llegue. La saga queda marcada como cancelada, y si después aparece un pago confirmado, lo reconoce como tardío y pide el reembolso. Olvidar este caso produce el peor de los reclamos: pedido cancelado y dinero cobrado.
+
+### Cuando compensar también falla
+
+La pasarela puede estar caída justo al reembolsar. Se reintenta con esperas cada vez mayores, porque una compensación **tiene que terminar**. Si pasan horas y no se logra, el caso aparece en una lista para que lo resuelva una persona.
+
+Mientras tanto, el cliente debe ver la verdad: «cancelado, reembolso en proceso». Decirle que ya está hecho solo adelanta el reclamo.
 
 ## En el código
 

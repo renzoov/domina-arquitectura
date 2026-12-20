@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una saga es una secuencia de transacciones locales, cada una con una compensación que deshace su efecto en términos del negocio. Si un paso falla, se ejecutan las compensaciones de los pasos ya hechos, en orden inverso. Garcia-Molina y Salem propusieron la idea en 1987."
 autoria: garcia-molina-sagas
 preguntas:
@@ -50,6 +50,35 @@ Una **saga**: pasos con su compensación. Toca cada paso:
 />
 
 Hector Garcia-Molina y Kenneth Salem propusieron las **sagas** en 1987 para transacciones largas en bases de datos. La idea se adaptó después a sistemas distribuidos.
+
+### Avanzar o retroceder
+
+Una saga parte el trabajo en pasos pequeños, y cada uno termina de verdad antes de seguir. Si todos salen bien, el proceso acabó. Si uno falla, quedan dos caminos:
+
+- **Hacia atrás:** se compensan los pasos ya hechos, del último al primero. Es lo que muestra el dibujo.
+- **Hacia adelante:** se insiste hasta que salga. Si falla el correo de confirmación, no tiene sentido devolver el dinero: se reintenta.
+
+Saber cuál corresponde en cada paso es **una decisión del negocio**. Muchas sagas tienen un punto a partir del cual ya no se vuelve atrás. En nuestro caso es cuando la cocina empieza a preparar.
+
+### Tres clases de pasos
+
+Ordenarlos bien ahorra muchas compensaciones:
+
+1. **Los que se pueden compensar,** como cobrar o crear la comanda.
+2. **El punto de no retorno,** que decide si el proceso sigue hasta el final.
+3. **Los que solo se reintentan,** como avisar al cliente. Van después, porque ya no hay marcha atrás.
+
+Si pones el correo «tu pedido va en camino» antes de saber si hay repartidor, no podrás retirarlo.
+
+### Compensar es otra acción
+
+El reembolso no borra el cobro. El cliente verá los dos movimientos, quizá con días de diferencia. La comanda anulada sigue en la historia de la cocina. El resultado es **equivalente** para el negocio, pero no idéntico a que nada hubiera pasado.
+
+Por eso cada compensación se diseña con quien conoce el proceso. ¿Se devuelve todo o se descuenta algo? ¿Y si el plato ya estaba hecho? El código no puede responder esas preguntas.
+
+### Lo que otros alcanzan a ver
+
+Mientras la saga avanza, los pasos intermedios son visibles. Un reporte que se ejecute en ese momento contará un cobro que se devolverá en un minuto. En una transacción eso no ocurría. Normalmente basta con marcar el pedido como «en proceso», para que los demás sepan que todavía puede cambiar.
 
 ## En el código
 

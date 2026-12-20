@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una notificación dice «pasó algo» con lo mínimo (un id) y el consumidor pregunta si necesita más. Una transferencia de estado lleva los datos que el consumidor necesita y lo libera de llamar de vuelta. Cada una tiene su costo."
 autoria: fowler-event-driven
 preguntas:
@@ -54,6 +54,32 @@ Compara las dos formas:
 />
 
 Fowler llama a estas dos variantes **Event Notification** y **Event-Carried State Transfer** (2017).
+
+### El acoplamiento que vuelve
+
+Con una notificación mínima, Cocina hace dos cosas: recibe el aviso y llama a Pedidos. El evento evitó que Pedidos esperara a Cocina, pero ahora **Cocina espera a Pedidos**. Si Pedidos está caído, los avisos llegan y no se puede trabajar.
+
+Hay además un efecto menos evidente. Cuando se publica `PedidoCreado`, los cinco consumidores reciben el aviso casi a la vez y los cinco llaman a Pedidos. Cada pedido nuevo genera cinco consultas, justo en la hora de más carga.
+
+### Y un problema de tiempos
+
+Supón que el cliente cambia su pedido un segundo después de crearlo. Cocina recibe el aviso, pregunta y obtiene la versión **nueva**. Luego llega el aviso del cambio y vuelve a preguntar. En ese caso no pasa nada. Pero si el pedido se canceló entre tanto, al preguntar recibe «cancelado» mientras procesa el evento de creación. El hecho y los datos ya no corresponden al mismo momento.
+
+Con los datos dentro del evento, eso no puede ocurrir: describen el pedido **tal como era** cuando pasó.
+
+### El costo de llevar más
+
+La transferencia de estado también tiene su precio:
+
+- **El contrato crece.** Cada campo es algo que alguien puede estar usando.
+- **Hay copias** en varios módulos, que se actualizan un instante después.
+- **Datos sensibles.** Si el evento lleva la dirección y el teléfono, los reciben todos los suscritos, incluido Reportes, que no los necesita.
+
+### Un punto de partida
+
+Pregunta a cada consumidor qué necesita para hacer su trabajo **sin llamar a nadie**. Cocina necesita los platos y las notas. Pagos, el total. Reúne eso y deja fuera lo demás. No incluyas el pedido completo «por si acaso».
+
+La notificación mínima sigue siendo la mejor opción en algunos casos: cuando los datos son muy grandes, muy confidenciales o cuando el consumidor necesita **el valor más reciente** y no el de aquel momento.
 
 ## En el código
 

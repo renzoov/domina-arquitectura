@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un evento de integración tiene un sobre (id único, tipo, versión, fecha, id de correlación) y un contenido con los datos del hecho. Se describe con un esquema (JSON Schema, por ejemplo) que productor y consumidores comparten y validan."
 preguntas:
   - pregunta: "¿Para qué sirve el id único del evento?"
@@ -49,6 +49,34 @@ Un **sobre** común y un **contenido** propio de cada evento. Toca cada campo:
     { id: 'c', x: 420, y: 30, w: 360, h: 240, forma: 'nota', nombre: 'contenido', lineas: ['pedidoId, clienteId,', 'platos, totalCentavos'], color: 'naranja', info: 'Los datos propios de este hecho.' },
   ]}
 />
+
+### Para qué sirve cada campo del sobre
+
+El sobre es como el de una carta: los datos que permiten manejarla sin abrirla.
+
+- **`id`** identifica este aviso. Si llega dos veces, es el mismo, y así se descartan los duplicados.
+- **`tipo` y `version`** dicen cómo leer el contenido.
+- **`ocurrioEn`** es cuándo pasó, no cuándo llegó. Pueden diferir en horas si hubo un corte.
+- **`correlacion`** une todo lo que pertenece al mismo proceso. Al buscar `p-42`, aparecen el pedido, el cobro, la comanda y la entrega.
+
+Como es igual para todos, el código que registra, descarta repetidos o mide tiempos se escribe **una vez** y sirve para cualquier evento.
+
+### Identificador y correlación no son lo mismo
+
+Se confunden con frecuencia. El pedido p-42 produce quizá doce eventos. Los doce tienen la **misma** correlación y cada uno su **propio** identificador. Si usaras el número de pedido para descartar repetidos, el segundo evento del pedido se ignoraría.
+
+Conviene que el `id` se genere **una sola vez**, al crear el evento, y se guarde con él. Si se genera al enviarlo, cada reintento tendría uno diferente y nadie reconocería la repetición.
+
+### Detalles que evitan discusiones
+
+- **Dinero** en centavos enteros, con la unidad en el nombre. Con decimales flotantes, 0,1 + 0,2 no da exactamente 0,3.
+- **Fechas** en UTC y formato ISO. La zona horaria se decide al mostrar.
+- **Identificadores como texto,** aunque hoy sean números. Algunos lenguajes pierden precisión con números muy grandes.
+- **Nombres completos:** `totalCentavos` y no `tot`. Lo leerá alguien que no estaba cuando se escribió.
+
+### Validar en las dos puntas
+
+Al **publicar**, el esquema evita que salga un evento mal formado. Es el mejor lugar, porque quien cometió el error recibe el aviso. Al **recibir**, conviene comprobar otra vez, pero solo los campos que usas. Si Cocina rechazara un evento porque trae un campo que no conoce, cada mejora de Pedidos la rompería. La regla que funciona es ser estricto con lo que envías y tolerante con lo que recibes.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El relé lee los eventos pendientes de la tabla outbox, los publica en el broker, espera la confirmación y los marca como publicados. Si se cae entre publicar y marcar, el evento sale dos veces: por eso los consumidores deben ser idempotentes."
 preguntas:
   - pregunta: "¿Qué hace el relé?"
@@ -50,6 +50,30 @@ Un bucle pequeño y robusto:
     { en: 'r', texto: 'Si nada pendiente, duerme 200 ms y vuelve a mirar.' },
   ]}
 />
+
+### Por qué en ese orden
+
+El relé publica, espera la confirmación y **después** marca. Si lo hiciera al revés y se cayera en medio, la fila quedaría como enviada sin estarlo, y habríamos vuelto al problema del principio.
+
+Con el orden correcto, el peor caso es publicar y caerse antes de marcar. Al volver, publicará otra vez. Elegimos **repetir antes que perder**, como en la lección de garantías.
+
+### Qué hace `skip locked`
+
+Si hay dos copias del relé, las dos buscan filas pendientes. Sin cuidado, tomarían las mismas. `for update` bloquea las filas elegidas; con `skip locked`, la segunda copia **pasa por alto** las bloqueadas y toma las siguientes, sin esperar.
+
+Es una función de PostgreSQL muy cómoda para repartir trabajo. Pero tiene una consecuencia: con dos relés, el lote que empieza después puede terminar antes, y los eventos de un mismo pedido podrían salir **desordenados**. Si el orden te importa, usa un solo relé activo y deja el otro de reserva.
+
+### Cuánto tarda en salir
+
+Preguntar cada 200 ms agrega en promedio una décima de segundo, algo que casi nunca importa. Si quieres que sea inmediato, PostgreSQL puede **avisar** con `LISTEN/NOTIFY` cuando se inserta una fila. Conserva igualmente la pregunta periódica, porque un aviso puede perderse si el relé no estaba conectado.
+
+### Cuidar la transacción
+
+En el ejemplo, la transacción queda abierta mientras se publica en el broker. Con lotes de cincuenta y un broker sano, dura unos milisegundos. Si el broker se vuelve lento, se alarga y retiene conexiones. Conviene poner un **límite de tiempo** a la publicación y mantener pequeños los lotes.
+
+### Qué vigilar
+
+Una sola medida resume su salud: la **antigüedad de la fila pendiente más vieja**. Si pasa de un minuto, algo se detuvo. El relé es una pieza silenciosa. Cuando se para, nada falla en la aplicación, y los pedidos se siguen guardando. Solo que nadie se entera.
 
 ## En el código
 

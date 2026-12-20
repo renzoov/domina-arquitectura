@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Se prueba en tres niveles: cada consumidor por separado con eventos de entrada (rápido, sin broker), el flujo completo con el bus en memoria, y unas pocas pruebas con un RabbitMQ real en un contenedor. Las sagas se prueban como máquinas de estado."
 preguntas:
   - pregunta: "¿Cómo se prueba un consumidor?"
@@ -46,6 +46,37 @@ Tres niveles, de muchos y rápidos a pocos y lentos:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Con RabbitMQ', lineas: ['contenedor real', 'adaptador', 'pocas'], color: 'naranja', info: 'Solo para probar el adaptador y la configuración.' },
   ]}
 />
+
+### Por qué fallan al azar
+
+Una prueba con un broker real publica un mensaje y espera un resultado. ¿Cuánto espera? Si pones dos segundos, algún día el servidor de integración estará lento y fallará sin que haya ningún error. Si pones treinta, cada prueba rota cuesta medio minuto. El equipo aprende a volver a ejecutarlas hasta que pasen, y desde ahí ya no **informan** de nada.
+
+El problema no es probar con mensajes, sino probar **la lógica** a través de ellos.
+
+### Separar lo que quieres comprobar
+
+Cada nivel contesta una pregunta distinta:
+
+- **Consumidor:** cuando llega este evento, ¿hago lo correcto? Es una función que recibe un objeto. No necesita ningún bus.
+- **Flujo:** ¿las piezas encajan? Con el bus en memoria, publicar ejecuta todo en orden y sin esperas.
+- **Adaptador:** ¿hablo bien con RabbitMQ? Aquí sí hace falta el real, en un contenedor. Pero solo para comprobar que se publica, se recibe, se confirma y se aparta lo que falla.
+
+Si una regla del negocio solo se comprueba en el tercer nivel, conviene bajarla.
+
+### Los casos que distinguen a un sistema de eventos
+
+Además del camino normal, prueba lo que **sabes que va a pasar**:
+
+1. **El mismo evento dos veces.** Un solo efecto.
+2. **Dos eventos al revés.** El estado final debe ser correcto.
+3. **Una respuesta que nunca llega.** Adelanta el reloj y comprueba que la saga reacciona.
+4. **Un evento con un campo desconocido.** Debe ignorarlo.
+
+Para el tercero, el reloj tiene que ser una dependencia. Nadie quiere una prueba que tarde diez minutos.
+
+### Esperar una condición
+
+En los pocos casos con broker real, no uses un tiempo fijo. Pregunta varias veces si ya ocurrió, con un máximo amplio: «cada 50 ms, hasta 10 segundos, ¿existe la comanda?». Cuando todo va bien, termina en 100 ms. Cuando la máquina está lenta, espera lo necesario. Solo falla si de verdad no pasó.
 
 ## En el código
 

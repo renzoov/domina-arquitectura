@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una arquitectura orientada a eventos organiza el sistema alrededor de hechos que se publican y se consumen de forma asíncrona. Fowler advierte que «orientado a eventos» agrupa patrones distintos: notificación, transferencia de estado, Event Sourcing y CQRS."
 autoria: fowler-event-driven
 preguntas:
@@ -45,6 +45,35 @@ Martin Fowler, en *What do you mean by «Event-Driven»?* (2017), separa cuatro 
 - **Transferencia de estado por eventos:** el evento lleva los datos que el consumidor necesita.
 - **Event Sourcing:** los eventos son la fuente de verdad (tema anterior).
 - **CQRS:** separar escritura y lectura (tema 8).
+
+### Las tres piezas
+
+- **El productor** anuncia algo que ocurrió en su terreno. No sabe quién lo leerá.
+- **El canal** recibe el aviso, lo guarda y lo entrega. Puede ser un bus en memoria o un *broker*, que es un servidor dedicado a mover mensajes.
+- **El consumidor** recibe el aviso y hace su trabajo. No le responde al productor.
+
+El canal es la pieza nueva y la que cambia las reglas. Como **guarda** los mensajes, productor y consumidor no necesitan estar encendidos a la vez. Si Cocina se reinicia durante dos minutos, los avisos la esperan.
+
+### Cuatro ideas con el mismo nombre
+
+La distinción de Fowler ahorra muchas reuniones. Aplicada a nuestro sistema:
+
+- **Notificación.** Pagos avisa: «el pago del p-42 se confirmó». Quien quiera más detalles, los pide.
+- **Transferencia de estado.** Pedidos avisa con los platos incluidos, y Cocina ya no tiene que preguntar nada.
+- **Event Sourcing.** Pagos **guarda** sus datos como eventos. Ocurre puertas adentro, y los demás no lo saben.
+- **CQRS.** Cocina tiene una tabla para decidir y otra para mostrar. Los eventos la mantienen al día.
+
+Puedes usar cualquiera sin las demás. Cuando alguien diga «orientado a eventos», pregunta de cuál habla: las dos primeras son formas de **comunicarse**, la tercera de **guardar** y la cuarta de **leer**.
+
+### Asíncrono no quiere decir lento
+
+Es un malentendido frecuente. «Asíncrono» significa que quien envía **no se queda esperando**. El mensaje suele llegar en milisegundos. Lo que cambia es la garantía: ya no puedes decir «cuando esta línea termina, la comanda existe», sino «la comanda existirá pronto».
+
+Ese «pronto» hay que medirlo. Con el sistema tranquilo son milisegundos. Un viernes por la noche, con una cola larga, pueden ser minutos. Nadie recibe un error, así que sin una medición no te enteras.
+
+### Qué partes del sistema
+
+No hace falta convertir todo el sistema. Pedidos puede llamar a Menú para pedir precios y publicar un evento en la línea siguiente. La orientación a eventos describe **una forma de comunicar algunas partes**, no una identidad que haya que respetar en todas.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En una saga por orquestación, un coordinador conoce todos los pasos: envía un comando, espera la respuesta y decide el siguiente paso o las compensaciones. Guarda su estado para sobrevivir a reinicios. El proceso se lee en un solo lugar."
 preguntas:
   - pregunta: "¿Qué hace el coordinador?"
@@ -37,6 +37,28 @@ La saga por coreografía creció a siete pasos. Para saber qué pasa cuando fall
 Un **coordinador** que conoce el proceso entero. Toca cada pieza:
 
 <BrokerDeEventos vista="mediador" titulo="Orquestación: un coordinador" />
+
+### Quién sabe qué
+
+El coordinador conoce el **orden** de los pasos y qué hacer cuando uno falla. No sabe cómo se cobra ni cómo se arma una comanda. Le dice a Pagos «cobra US$ 25.00 del pedido p-42» y espera. Que se use una pasarela u otra no es asunto suyo.
+
+Mantener esa línea es lo que separa a un buen coordinador de un problema. Si empieza a decidir comisiones o a revisar el stock, las reglas de los demás módulos se van mudando adentro, y en un año será la pieza que todos temen tocar.
+
+### Comandos hacia afuera, eventos de vuelta
+
+Observa la diferencia con la coreografía. Aquí el coordinador envía **comandos**, que tienen destinatario y esperan un resultado. Los módulos contestan con lo que pasó. El coordinador mira en qué paso estaba, mira la respuesta y elige el siguiente.
+
+Escrito así, es una **máquina de estados**: estado actual más respuesta igual a próximo paso. Se puede dibujar, se puede revisar con alguien del negocio y se puede probar sin ningún broker.
+
+### Por qué guardar el estado
+
+Un pedido tarda cuarenta minutos, y el servidor puede reiniciarse en cualquier momento. Si el coordinador tuviera el estado en memoria, cada despliegue dejaría pedidos huérfanos. Guardado en una tabla, cualquier instancia puede continuar donde quedó.
+
+El cambio de estado y el comando siguiente deben guardarse **en la misma transacción**, con el outbox de la próxima sección. En el ejemplo, si el proceso cae entre `sagas.crear` y `comandos.enviar`, la saga dirá «cobrando» y nadie habrá pedido el cobro.
+
+### La ventaja cotidiana
+
+La tabla de sagas responde preguntas que antes exigían una investigación: cuántos pedidos esperan pago, cuáles llevan más de diez minutos en el mismo paso, dónde se atascan con más frecuencia. Soporte abre una pantalla y ve: «p-42, asignando repartidor, desde hace 3 minutos». Muchos equipos se pasan a un coordinador solo por eso.
 
 ## En el código
 

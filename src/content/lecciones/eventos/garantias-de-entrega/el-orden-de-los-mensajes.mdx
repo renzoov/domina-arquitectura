@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Con varios consumidores, reintentos o varias particiones, los mensajes pueden procesarse en otro orden. Si el orden importa, se agrupan por una clave (el id del pedido) para que los de un mismo pedido vayan en secuencia, o el consumidor tolera el desorden con versiones."
 preguntas:
   - pregunta: "¿Por qué se desordenan los mensajes?"
@@ -50,6 +50,30 @@ Dos estrategias. Sigue el desorden y cómo se resuelve:
     { en: 's', marca: 'descarta', texto: 'Llega la versión 3: es más vieja que la guardada. Se descarta.' },
   ]}
 />
+
+### Por qué se desordenan
+
+Una cola entrega los mensajes en orden. El desorden aparece **después**, cuando hay varias manos trabajando. A toma el mensaje 3, B toma el 4, y B termina antes. Nadie falló: es la consecuencia directa de trabajar en paralelo.
+
+Otras dos causas son frecuentes. Un mensaje que falló y se reintenta vuelve a aparecer detrás de los que venían después. Y los eventos de **módulos distintos** viajan por colas distintas, así que entre Cocina y Reparto nunca hubo un orden garantizado.
+
+### El orden que de verdad necesitas
+
+Piensa en qué mensajes tienen que respetarse entre sí. «En camino» y «entregado» del pedido p-42, sí. El p-42 y el p-43, no: a nadie le importa cuál se procesa primero.
+
+Esa observación vale mucho. El orden total obligaría a usar un solo consumidor para todo el sistema. El orden **por pedido** permite procesar cien pedidos a la vez, siempre que los mensajes de cada uno vayan al mismo consumidor. Es lo que hacen las particiones de Kafka, y en RabbitMQ se consigue repartiendo entre varias colas según una clave.
+
+### Ignorar lo viejo
+
+La segunda estrategia es más simple: aceptar que llegarán desordenados y comparar versiones. Si la pantalla ya muestra la versión 4 y llega la 3, se descarta. Funciona muy bien cuando solo importa el **último estado**, como en el seguimiento.
+
+No sirve si cada mensaje **aporta** algo. En un saldo, un movimiento viejo que llega tarde sigue siendo dinero y hay que sumarlo. Para esos casos, guarda cada movimiento y calcula el total, porque la suma no depende del orden.
+
+### Cuando falta uno
+
+Comparar versiones revela otra cosa: si tienes la 4 y llega la 6, **falta la 5**. Puede que venga en camino. Según el caso, puedes esperar un poco, aplicar la 6 de todos modos si contiene el estado completo, o pedir al dueño la situación actual. Lo que no conviene es ignorar el hueco sin dejar constancia.
+
+Antes de elegir una solución sofisticada, pregunta qué pasaría si dos mensajes se procesan al revés. Muchas veces la respuesta es «nada», y no hay nada que resolver.
 
 ## En el código
 
