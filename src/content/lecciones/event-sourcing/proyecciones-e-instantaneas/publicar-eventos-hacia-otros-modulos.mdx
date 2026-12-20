@@ -71,23 +71,23 @@ Traducir es más que cambiar nombres:
 
 ### La entrega repetida
 
-El publicador envía el mensaje y después guarda su posición. Si cae justo en el medio, al volver lo enviará otra vez. No se puede evitar: el bus y la base son dos sistemas, y no comparten transacción. Lo que sí puedes hacer es **ayudar a quien recibe**, poniendo en cada mensaje un identificador estable, como el flujo y la versión del evento original. Con eso, Cocina sabe si ya lo procesó.
+El publicador envía el mensaje y después guarda su posición. Si cae justo entre los dos pasos, al volver lo enviará otra vez. No se puede evitar: el bus y la base son dos sistemas, y no comparten transacción. Lo que sí puedes hacer es **ayudar a quien recibe**, poniendo en cada mensaje un identificador estable, como el flujo y la versión del evento original. Con eso, Cocina sabe si ya lo procesó.
 
 ## En el código
 
 ```ts title="modulos/pagos/interno/publicador.ts"
 const traducir = (e: EventoGuardado): EventoDeIntegracion | null => {
   switch (e.tipo) {
-    case 'PagoCapturado': return { tipo: 'PagoConfirmado', version: 1, pedidoId: e.metadatos.pedidoId, montoCentavos: e.datos.montoCentavos, ocurrioEn: e.ocurrioEn.toISOString() };
-    case 'ReembolsoCompletado': return { tipo: 'ReembolsoHecho', version: 1, pedidoId: e.metadatos.pedidoId, montoCentavos: e.datos.montoCentavos, ocurrioEn: e.ocurrioEn.toISOString() };
+    case 'PagoCapturado': return { id: `${e.flujo}:${e.version}`, tipo: 'PagoConfirmado', version: 1, pedidoId: e.metadatos.pedidoId, montoCentavos: e.datos.montoCentavos, ocurrioEn: e.ocurrioEn.toISOString() };
+    case 'ReembolsoCompletado': return { id: `${e.flujo}:${e.version}`, tipo: 'ReembolsoHecho', version: 1, pedidoId: e.metadatos.pedidoId, montoCentavos: e.datos.montoCentavos, ocurrioEn: e.ocurrioEn.toISOString() };
     default: return null;                                  // los demás no salen del módulo
   }
 };
 
-setInterval(() => ejecutarProyeccion(db, 'publicador-pagos', async (_tx, e) => {
+void seguir(db, 'publicador-pagos', async (_tx, e) => {
   const publico = traducir(e);
   if (publico) await bus.publicar(publico);
-}), 500);
+}, 500);
 ```
 
 <Ojo>

@@ -1,6 +1,6 @@
 ---
 minutos: 7
-resumen: "Redux se parece a Event Sourcing: las acciones describen lo que pasó y un reducer calcula el estado aplicándolas en orden; las herramientas de desarrollo permiten reproducirlas. La documentación de Redux cita otras influencias (Flux, Elm), pero la forma es la misma idea de plegar eventos."
+resumen: "Redux se parece a Event Sourcing: las acciones describen lo que pasó y un reducer calcula el estado aplicándolas en orden; las herramientas de desarrollo permiten reproducirlas. La documentación de Redux lo reconoce: dice seguir los pasos de Flux, CQRS y Event Sourcing."
 preguntas:
   - pregunta: "¿Qué se parece en Redux a Event Sourcing?"
     opciones:
@@ -11,11 +11,11 @@ preguntas:
     explica: "state = acciones.reduce(reducer, inicial)."
   - pregunta: "¿Qué cita la documentación de Redux como influencias?"
     opciones:
-      - texto: "Flux, Elm y otras; no menciona Event Sourcing."
+      - texto: "Flux, CQRS y Event Sourcing, además de Elm y otras."
         bien: true
-      - texto: "Event Sourcing directamente."
+      - texto: "Solo jQuery."
       - texto: "Ninguna."
-    explica: "Parecido no es lo mismo que influencia declarada."
+    explica: "Lo dice en la página de motivación y en la de influencias."
   - pregunta: "¿Qué diferencia importante hay?"
     opciones:
       - texto: "Redux no guarda las acciones como fuente de verdad permanente."
@@ -46,7 +46,7 @@ La **forma** es la misma: aplicar en orden. El **propósito** es otro:
   ]}
 />
 
-La documentación de Redux nombra como influencias a **Flux** y **Elm**, entre otras; no menciona Event Sourcing. Aun así, la operación central (`reduce`) es la misma.
+El parecido no es casual. La documentación de Redux dice que sigue los pasos de **Flux**, **CQRS** y **Event Sourcing**, y en otra página suma a **Elm** entre sus influencias. La operación central (`reduce`) es la misma.
 
 ### En qué se parecen
 
@@ -92,6 +92,6 @@ const pago = eventos.reduce(aplicar, pagoNuevo);
 <Resumen>
   - Redux y Event Sourcing comparten la **forma**: `reduce`.
   - Redux: estado **en memoria**; Event Sourcing: eventos **para siempre**.
-  - Redux cita **Flux y Elm** como influencias.
+  - Redux cita **Flux, CQRS, Event Sourcing y Elm** como influencias.
   - La **intuición** se transfiere.
 </Resumen>

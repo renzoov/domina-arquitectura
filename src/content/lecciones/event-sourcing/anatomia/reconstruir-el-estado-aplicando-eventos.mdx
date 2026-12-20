@@ -82,6 +82,7 @@ export class Pago {
     switch (e.tipo) {
       case 'PagoIniciado': this.estado = 'iniciado'; this.montoCentavos = e.datos.montoCentavos; break;
       case 'PagoAutorizado': this.estado = 'autorizado'; break;
+      case 'PagoRechazado': this.estado = 'rechazado'; break;
       case 'PagoCapturado': this.estado = 'capturado'; this.cobradoCentavos = e.datos.montoCentavos; break;
       case 'ReembolsoSolicitado': this.estado = 'reembolso_pendiente'; break;
       case 'ReembolsoCompletado': this.reembolsadoCentavos += e.datos.montoCentavos; this.estado = this.reembolsadoCentavos === this.cobradoCentavos ? 'reembolsado' : 'reembolsado_en_parte'; break;

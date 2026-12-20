@@ -82,10 +82,10 @@ La hora llega como argumento, igual que el motivo y la persona. La decisión no 
 
 ```ts title="La decisión: reglas puras que devuelven eventos"
 export class Pago {
-  solicitarReembolso(montoCentavos: number, motivo: string, ahora: Date): EventoDePago[] {
+  solicitarReembolso(montoCentavos: number, motivo: string, quien: string, ahora: Date): EventoDePago[] {
     if (this.estado !== 'capturado' && this.estado !== 'reembolsado_en_parte') throw new NoSePuedeReembolsar(this.id, this.estado);
     if (this.reembolsadoCentavos + montoCentavos > this.cobradoCentavos) throw new ReembolsoExcedeLoCobrado(this.id);
-    return [{ tipo: 'ReembolsoSolicitado', datos: { pagoId: this.id, montoCentavos, motivo }, ocurrioEn: ahora }];
+    return [{ tipo: 'ReembolsoSolicitado', datos: { pagoId: this.id, montoCentavos, motivo, solicitadoPor: quien }, ocurrioEn: ahora }];
   }
 }
 ```
@@ -93,7 +93,7 @@ export class Pago {
 ```ts title="El manejador del comando"
 export const solicitarReembolso = async (cmd: SolicitarReembolso, deps: DepsPagos) => {
   const { pago, version } = await cargar(deps.almacen, cmd.pagoId);
-  const nuevos = pago.solicitarReembolso(cmd.montoCentavos, cmd.motivo, deps.reloj.ahora());
+  const nuevos = pago.solicitarReembolso(cmd.montoCentavos, cmd.motivo, cmd.solicitadoPor, deps.reloj.ahora());
   await deps.almacen.agregar(`pago-${cmd.pagoId}`, nuevos, version);
 };
 ```

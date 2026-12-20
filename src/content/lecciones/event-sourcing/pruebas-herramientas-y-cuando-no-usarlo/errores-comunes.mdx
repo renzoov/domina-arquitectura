@@ -83,7 +83,7 @@ Se guarda un nombre, un correo o un texto libre sin pensarlo, y meses después l
 
 ```ts title="Una señal de alarma"
 // ✗ listar reconstruyendo cada flujo
-const pendientes = (await Promise.all(ids.map((id) => cargar(id)))).filter((p) => p.reembolsoEnCurso);
+const pendientes = (await Promise.all(ids.map((id) => cargar(id)))).filter(({ pago }) => pago.reembolsoEnCurso);
 // ✓ una proyección
 const pendientes = await db.select().from(reembolsosPendientes);
 ```

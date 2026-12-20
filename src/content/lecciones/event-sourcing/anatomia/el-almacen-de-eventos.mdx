@@ -18,7 +18,7 @@ preguntas:
     explica: "Una posición creciente."
   - pregunta: "¿Necesitas una base especializada para empezar?"
     opciones:
-      - texto: "No: una tabla de PostgreSQL alcanza."
+      - texto: "No: basta una tabla de PostgreSQL."
         bien: true
       - texto: "Sí, siempre."
       - texto: "Necesitas tres."
@@ -62,7 +62,7 @@ La última es la que más se olvida al improvisar uno propio, y sin ella no pued
 
 `leer` y `leerTodo` parecen variantes de lo mismo, y responden a necesidades opuestas.
 
-`leer` trae **un flujo**: los seis eventos del pago p-7. Se usa para decidir. Debe ser exacto y muy rápido, porque ocurre en cada comando.
+`leer` trae **un flujo**: los cinco eventos del pago p-7. Se usa para decidir. Debe ser exacto y muy rápido, porque ocurre en cada comando.
 
 `leerTodo` recorre **todos los flujos**, en el orden en que se guardaron, desde una posición. Se usa para las proyecciones. Puede ir un poco atrasado, y recorre millones de filas cuando hay que reconstruir una vista.
 
@@ -81,7 +81,7 @@ Además de los datos del negocio, cada evento guarda información sobre su orige
 ## En el código
 
 ```ts title="compartido/almacen-de-eventos.ts"
-export type EventoNuevo = { tipo: string; datos: unknown; metadatos?: Record<string, string> };
+export type EventoNuevo = { tipo: string; datos: unknown; ocurrioEn?: Date; metadatos?: Record<string, string> };
 export type EventoGuardado = EventoNuevo & { flujo: string; version: number; posicion: bigint; ocurrioEn: Date };
 
 export interface AlmacenDeEventos {

@@ -90,8 +90,10 @@ solicitarReembolso(montoCentavos: number, motivo: string, quien: string, ahora: 
 
 private aplicar(e: EventoDePago) {
   switch (e.tipo) {
-    case 'ReembolsoSolicitado': this.reembolsoEnCurso = e.datos.montoCentavos; break;
-    case 'ReembolsoCompletado': this.reembolsadoCentavos += e.datos.montoCentavos; this.reembolsoEnCurso = 0; break;
+    case 'ReembolsoSolicitado': this.reembolsoEnCurso = e.datos.montoCentavos; break;   // reemplaza al estado «reembolso_pendiente»
+    case 'ReembolsoCompletado':
+      this.reembolsadoCentavos += e.datos.montoCentavos; this.reembolsoEnCurso = 0;
+      this.estado = this.reembolsadoCentavos === this.cobradoCentavos ? 'reembolsado' : 'reembolsado_en_parte'; break;
     case 'ReembolsoFallido': this.reembolsoEnCurso = 0; break;     // se puede volver a intentar
     /* … */
   }

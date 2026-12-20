@@ -83,7 +83,14 @@ Un script que lee todo lo rápido que puede compite con los clientes que están 
 ## En el código
 
 ```ts title="En vivo: un seguidor que no termina"
-setInterval(() => ejecutarProyeccion(db, 'reembolsos-pendientes', aplicarReembolsosPendientes), 1000);
+export const seguir = async (db: Db, nombre: string, aplicar: Aplicar, cadaMs: number) => {
+  for (;;) {
+    try { await ejecutarProyeccion(db, nombre, aplicar); }
+    catch (err) { log.error({ err, nombre }, 'falló la proyección'); }   // se reintenta en la siguiente vuelta
+    await esperar(cadaMs);                                             // empieza a contar al terminar: nunca hay dos a la vez
+  }
+};
+void seguir(db, 'reembolsos-pendientes', aplicarReembolsosPendientes, 1000);
 ```
 
 ```ts title="En lote: un script que recorre todo"

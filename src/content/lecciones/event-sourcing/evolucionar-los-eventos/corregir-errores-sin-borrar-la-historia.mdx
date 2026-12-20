@@ -87,7 +87,7 @@ anularCapturaDuplicada(versionDuplicada: number, quien: string, ahora: Date): Ev
 ```
 
 ```ts title="Y la causa: un webhook idempotente"
-autorizar(ref: string, ahora: Date) { if (this.estado === 'autorizado') return []; /* … */ }
+autorizar(ref: string, ahora: Date) { if (['autorizado', 'capturado'].includes(this.estado)) return []; /* … */ }
 capturar(ahora: Date) { if (this.estado === 'capturado') return []; /* … */ }
 ```
 

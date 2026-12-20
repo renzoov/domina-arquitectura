@@ -47,7 +47,7 @@ Es la misma concurrencia optimista que en el tema DDD, pero con la **versión de
     { en: 'al', marca: 'v3', texto: 'Los dos cargan el flujo en v3: capturado, US$ 25.00.' },
     { en: 'a', marca: 'ok', texto: 'A agrega <code>ReembolsoSolicitado</code> esperando v3. Se acepta: v4.' },
     { en: 'b', marca: 'conflicto', texto: 'B agrega esperando v3, pero el flujo ya está en v4. Rechazado.' },
-    { en: 'b', texto: 'B recarga v4: ya hay US$ 20 pedidos. Otros 20 superan lo cobrado: la decisión falla con un error claro.' },
+    { en: 'b', texto: 'B recarga v4: ya hay un reembolso de US$ 20 en curso. La decisión vuelve a comprobar las reglas y falla con un error claro.' },
   ]}
 />
 
@@ -77,7 +77,7 @@ En el ejemplo, el reintento termina en un error claro, porque la regla lo detien
 ```ts title="agregar con versión esperada"
 async agregar(flujo: string, eventos: EventoNuevo[], versionEsperada: number) {
   try {
-    await this.db.insert(tablaEventos).values(eventos.map((e, i) => ({ flujo, version: versionEsperada + i + 1, tipo: e.tipo, datos: e.datos })));
+    await this.db.insert(tablaEventos).values(eventos.map((e, i) => ({ flujo, version: versionEsperada + i + 1, tipo: e.tipo, datos: e.datos, ocurrioEn: e.ocurrioEn })));
   } catch (err) {
     if (esViolacionDeUnicidad(err)) throw new ConflictoDeVersion(flujo, versionEsperada);
     throw err;

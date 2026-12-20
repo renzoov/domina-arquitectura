@@ -84,7 +84,7 @@ export class AlmacenPostgres implements AlmacenDeEventos {
   async agregar(flujo: string, eventos: EventoNuevo[], versionEsperada: number) {
     if (eventos.length === 0) return versionEsperada;
     try {
-      await this.db.insert(tablaEventos).values(eventos.map((e, i) => ({ flujo, version: versionEsperada + i + 1, tipo: e.tipo, datos: e.datos, metadatos: e.metadatos ?? {} })));
+      await this.db.insert(tablaEventos).values(eventos.map((e, i) => ({ flujo, version: versionEsperada + i + 1, tipo: e.tipo, datos: e.datos, ocurrioEn: e.ocurrioEn, metadatos: e.metadatos ?? {} })));
     } catch (err) { if (esViolacionDeUnicidad(err)) throw new ConflictoDeVersion(flujo, versionEsperada); throw err; }
     return versionEsperada + eventos.length;
   }

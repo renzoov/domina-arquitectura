@@ -86,14 +86,14 @@ export const escenario = (dado: EventoDePago[]) => ({
 ```
 
 ```ts title="pago.test.ts"
-const capturado = [iniciado(2500), autorizado(), capturado(2500)];
+const pagoCapturado = [iniciado(2500), autorizado(), capturado(2500)];
 
 it('reembolso parcial', () =>
-  escenario(capturado).cuando((p) => p.solicitarReembolso(1000, 'faltó un plato', 'soporte', ahora))
+  escenario(pagoCapturado).cuando((p) => p.solicitarReembolso(1000, 'faltó un plato', 'soporte', ahora))
     .entonces([{ tipo: 'ReembolsoSolicitado', datos: { montoCentavos: 1000 } }]));
 
 it('no se reembolsa más de lo cobrado', () =>
-  escenario(capturado).cuando((p) => p.solicitarReembolso(3000, 'x', 'soporte', ahora)).falla(ReembolsoExcedeLoCobrado));
+  escenario(pagoCapturado).cuando((p) => p.solicitarReembolso(3000, 'x', 'soporte', ahora)).falla(ReembolsoExcedeLoCobrado));
 ```
 
 <Ojo>

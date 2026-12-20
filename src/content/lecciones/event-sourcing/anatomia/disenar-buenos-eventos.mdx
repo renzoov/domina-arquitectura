@@ -83,13 +83,15 @@ Fíjate en que `PagoRechazado` y `ReembolsoFallido` podrían terminar los dos en
 ## En el código
 
 ```ts title="modulos/pagos/interno/dominio/eventos.ts"
-export type EventoDePago =
+export type EventoDePago = { ocurrioEn: Date } & (
   | { tipo: 'PagoIniciado'; datos: { pagoId: string; pedidoId: string; montoCentavos: number; metodo: 'tarjeta' | 'billetera' } }
   | { tipo: 'PagoAutorizado'; datos: { pagoId: string; referenciaPasarela: string } }
   | { tipo: 'PagoRechazado'; datos: { pagoId: string; motivo: string } }
   | { tipo: 'PagoCapturado'; datos: { pagoId: string; montoCentavos: number } }
   | { tipo: 'ReembolsoSolicitado'; datos: { pagoId: string; montoCentavos: number; motivo: string; solicitadoPor: string } }
-  | { tipo: 'ReembolsoCompletado'; datos: { pagoId: string; montoCentavos: number; referenciaPasarela: string } };
+  | { tipo: 'ReembolsoCompletado'; datos: { pagoId: string; montoCentavos: number; referenciaPasarela: string } }
+  | { tipo: 'ReembolsoFallido'; datos: { pagoId: string; montoCentavos: number; motivo: string } }
+);
 ```
 
 <Ojo>

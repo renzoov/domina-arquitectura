@@ -20,7 +20,7 @@ preguntas:
     opciones:
       - texto: "Lanza un error del dominio."
         bien: true
-      - texto: "Captura igual."
+      - texto: "Captura de todos modos."
       - texto: "Devuelve una lista vacía."
     explica: "Las reglas viven en la decisión."
 ---
@@ -70,7 +70,7 @@ El método `exigir` resume esas comprobaciones y hace que todas fallen del mismo
 
 ### Repetido no es lo mismo que inválido
 
-Mira la primera línea de `autorizar`. Si ya está autorizado, devuelve una lista vacía. No es un descuido: la pasarela reenvía su aviso cuando no recibe respuesta a tiempo, y esa repetición es **normal**. Responder con un error haría que siguiera insistiendo.
+Mira la primera línea de `autorizar`. Si ya está autorizado (o incluso capturado), devuelve una lista vacía. No es un descuido: la pasarela reenvía su aviso cuando no recibe respuesta a tiempo, y esa repetición es **normal**. Responder con un error haría que siguiera insistiendo.
 
 En cambio, autorizar un pago ya **rechazado** es una contradicción de verdad, y ahí sí conviene fallar. La pregunta es siempre la misma: ¿lo que me piden ya es cierto, o contradice lo que sé?
 
@@ -87,7 +87,7 @@ export class Pago {
     return [{ tipo: 'PagoIniciado', datos: d, ocurrioEn: ahora }];
   }
   autorizar(ref: string, ahora: Date): EventoDePago[] {
-    if (this.estado === 'autorizado') return [];                       // webhook repetido: idempotente
+    if (['autorizado', 'capturado'].includes(this.estado)) return [];   // webhook repetido: idempotente
     this.exigir('iniciado');
     return [{ tipo: 'PagoAutorizado', datos: { pagoId: this.id, referenciaPasarela: ref }, ocurrioEn: ahora }];
   }

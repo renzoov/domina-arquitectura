@@ -74,11 +74,11 @@ const estado = eventos.reduce(aplicar, estadoInicial);
 
 function aplicar(p: EstadoDelPago, e: EventoDePago): EstadoDelPago {
   switch (e.tipo) {
-    case 'PagoIniciado': return { ...p, estado: 'iniciado', monto: e.montoCentavos };
+    case 'PagoIniciado': return { ...p, estado: 'iniciado', monto: e.datos.montoCentavos };
     case 'PagoAutorizado': return { ...p, estado: 'autorizado' };
-    case 'PagoCapturado': return { ...p, estado: 'capturado', cobrado: e.montoCentavos };
+    case 'PagoCapturado': return { ...p, estado: 'capturado', cobrado: e.datos.montoCentavos };
     case 'ReembolsoSolicitado': return { ...p, estado: 'reembolso_pendiente' };
-    case 'ReembolsoCompletado': return { ...p, estado: 'reembolsado_en_parte', reembolsado: p.reembolsado + e.montoCentavos };
+    case 'ReembolsoCompletado': return { ...p, estado: 'reembolsado_en_parte', reembolsado: p.reembolsado + e.datos.montoCentavos };
   }
 }
 ```
