@@ -25,6 +25,7 @@ preguntas:
     explica: Una regla sin porqué se siente como un capricho. Con su porqué, es una decisión que se puede discutir o respetar.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -75,37 +76,9 @@ Cada regla lleva un comentario con su razón. Cuando alguien la rompa, el mensaj
 
 ## En el código
 
-El archivo de reglas:
+Las reglas, dentro de `forbidden`:
 
-```js title="api/.dependency-cruiser.cjs"
-module.exports = {
-  forbidden: [
-    {
-      name: 'presentacion-no-toca-datos',
-      comment: 'Capas cerradas: los endpoints pasan por el negocio, que es donde viven las reglas.',
-      severity: 'error',
-      from: { path: '^src/presentacion' },
-      to: { path: '^src/datos' },
-    },
-    {
-      name: 'nada-apunta-hacia-arriba',
-      comment: 'Los datos y el negocio no saben que existe HTTP.',
-      severity: 'error',
-      from: { path: '^src/(datos|negocio)' },
-      to: { path: '^src/presentacion' },
-    },
-    {
-      name: 'negocio-sin-express',
-      comment: 'Las reglas no dependen del framework web.',
-      severity: 'error',
-      from: { path: '^src/negocio' },
-      to: { path: 'node_modules/express' },
-    },
-    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
-  ],
-  options: { tsConfig: { fileName: 'tsconfig.json' }, doNotFollow: { path: 'node_modules' } },
-};
-```
+<CodigoProyecto archivo="api/.dependency-cruiser.cjs" region="reglas-de-capas" />
 
 El script y lo que se ve cuando alguien rompe la regla:
 

@@ -25,6 +25,7 @@ preguntas:
     explica: Si cada endpoint traduce a su manera, el mismo error termina respondiendo 400 en un lado y 422 en otro.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -40,7 +41,7 @@ La presentación de la API tiene tres piezas:
 
 1. **Rutas (*endpoints*):** una por operación. Cada una lee la petición, la traduce a datos simples, llama al negocio y responde.
 2. **Manejador de errores:** un solo lugar que convierte los errores del negocio en respuestas HTTP.
-3. **El arranque (`servidor.ts`):** crea la app de Express, registra las rutas y el manejador, y escucha en un puerto.
+3. **El armado (`app.ts`):** crea la app de Express y registra las rutas y el manejador. `servidor.ts` solo la pone a escuchar en un puerto; así las pruebas pueden usar la app sin abrir ninguno.
 
 <Pizarra
   titulo="Hasta dónde llega cada petición y qué responde"
@@ -76,7 +77,7 @@ La presentación de la API tiene tres piezas:
 
 ### Validar la forma, no las reglas
 
-La presentación comprueba que lo que llega **tiene la forma correcta**: que hay un `restauranteId`, que `lineas` es una lista, que las cantidades son números positivos. Para eso usa un esquema de validación (aquí, **Zod**). Si la forma está mal, responde `400` sin molestar al negocio.
+La presentación comprueba que lo que llega **tiene la forma correcta**: que hay un `restauranteId`, que `platos` es una lista, que las cantidades son números positivos. Para eso usa un esquema de validación (aquí, **Zod**). Si la forma está mal, responde `400` sin molestar al negocio.
 
 Lo que **no** comprueba son las reglas: si el restaurante está abierto lo decide el negocio.
 
@@ -93,50 +94,17 @@ Lo que **no** comprueba son las reglas: si el restaurante está abierto lo decid
 
 La ruta para hacer un pedido:
 
-```ts title="api/src/presentacion/pedidos.rutas.ts"
-import { Router } from 'express';
-import { z } from 'zod';
-import { realizarPedido } from '../negocio/pedidos.servicio';
-import { aPedidoDto } from './pedidos.dto';
+<CodigoProyecto archivo="api/src/presentacion/pedidos.rutas.ts" region={['esquema-pedido', 'ruta-realizar']} />
 
-const EsquemaPedido = z.object({
-  restauranteId: z.string().uuid(),
-  lineas: z.array(z.object({
-    plato: z.string().min(1), precio: z.number().int().positive(), cantidad: z.number().int().positive(),
-  })).min(1),
-});
-
-export const rutasDePedidos = Router();
-
-rutasDePedidos.post('/pedidos', async (req, res) => {
-  const cuerpo = EsquemaPedido.parse(req.body);                 // forma, no reglas
-  const pedido = await realizarPedido({ ...cuerpo, clienteId: req.clienteId });
-  res.status(201).json(aPedidoDto(pedido));
-});
-```
+El esquema pide qué platos y cuántos, y **no acepta el precio**: ese lo pone el negocio a partir del menú.
 
 El manejador de errores:
 
-```ts title="api/src/presentacion/errores.ts"
-export const manejarErrores: ErrorRequestHandler = (error, _req, res, _next) => {
-  if (error instanceof ZodError) return res.status(400).json({ mensaje: 'Datos inválidos', detalles: error.issues });
-  if (error instanceof NoEncontrado) return res.status(404).json({ mensaje: error.message });
-  if (error instanceof ErrorDeNegocio) return res.status(422).json({ mensaje: error.message });
-  registro.error(error);
-  res.status(500).json({ mensaje: 'Algo salió mal. Inténtalo de nuevo.' });
-};
-```
+<CodigoProyecto archivo="api/src/presentacion/errores.ts" region="manejar-errores" />
 
-Y el arranque:
+Y el armado de la app:
 
-```ts title="api/src/servidor.ts"
-const app = express();
-app.use(express.json());
-app.use(identificarCliente);   // pone req.clienteId (la autenticación queda fuera de este tema)
-app.use(rutasDePedidos);
-app.use(manejarErrores);       // siempre al final
-app.listen(3000);
-```
+<CodigoProyecto archivo="api/src/app.ts" region="crear-app" />
 
 Express 5 pasa al manejador los errores de las funciones `async` sin necesidad de `try/catch`.
 

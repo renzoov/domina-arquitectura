@@ -25,6 +25,7 @@ preguntas:
     explica: Es la prueba más completa y la más lenta. Conviene tener pocas, para los caminos principales.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -77,40 +78,15 @@ Una petición HTTP real contra la API, con PostgreSQL de verdad. Comprueban que 
 
 Una regla, probada en todos sus bordes:
 
-```ts title="api/pruebas/reglas.test.ts"
-const laEsquina = { abre: 12 * 60, cierra: 23 * 60, minimoDeCompra: 10_000 } as Restaurante;
-
-describe('estaAbierto', () => {
-  it('abre justo a las 12:00', () => expect(estaAbierto(laEsquina, hora('12:00'))).toBe(true));
-  it('a las 23:00 ya cerró', () => expect(estaAbierto(laEsquina, hora('23:00'))).toBe(false));
-  it('a las 11:59 todavía no abrió', () => expect(estaAbierto(laEsquina, hora('11:59'))).toBe(false));
-});
-```
+<CodigoProyecto archivo="api/pruebas/reglas.test.ts" region="prueba-reglas" />
 
 Un servicio, simulando la capa de datos:
 
-```ts title="api/pruebas/pedidos.servicio.test.ts"
-vi.mock('../src/datos/restaurantes.repositorio');   // atada a la ruta del archivo
-vi.mock('../src/datos/pedidos.repositorio');
-vi.mock('../src/compartido/reloj');
-
-it('rechaza un pedido si el restaurante está cerrado', async () => {
-  vi.mocked(restaurantes.buscarPorId).mockResolvedValue(laEsquina);
-  vi.mocked(reloj.ahora).mockReturnValue(hora('03:00'));
-  await expect(realizarPedido(datosDePrueba)).rejects.toBeInstanceOf(RestauranteCerrado);
-  expect(pedidos.guardar).not.toHaveBeenCalled();
-});
-```
+<CodigoProyecto archivo="api/pruebas/pedidos.servicio.test.ts" region={['simular-modulos', 'prueba-servicio']} />
 
 Y una prueba de integración, con Supertest:
 
-```ts title="api/pruebas/api.test.ts"
-it('POST /pedidos crea el pedido y responde 201', async () => {
-  const r = await request(app).post('/pedidos').send({ restauranteId: laEsquinaId, lineas: [pizza(2)] });
-  expect(r.status).toBe(201);
-  expect(r.body.estado).toBe('pendiente');
-});
-```
+<CodigoProyecto archivo="api/pruebas/integracion/api.test.ts" region="prueba-integracion" />
 
 <EnElFrontend>
   En la app pasa lo mismo: los servicios puros (`calcularTotal` del carrito) se prueban solos; las pantallas se prueban con Testing Library simulando el módulo de la API. Las pantallas que hacen `fetch` directamente son las más difíciles de probar.
@@ -119,7 +95,7 @@ it('POST /pedidos crea el pedido y responde 201', async () => {
 <Ojo>
   - **Si una prueba necesita muchas simulaciones, el diseño te está hablando.** En N-capas, es el negocio atado a los datos.
   - **No pruebes solo el camino feliz.** Los bordes (12:00 exactas, el mínimo exacto) son donde viven los errores.
-  - **Las pruebas de integración necesitan una base limpia** en cada ejecución; si no, fallan según el orden.
+  - **Las pruebas de integración no deben pisarse.** En el proyecto, cada una usa un cliente nuevo, así que no hace falta vaciar las tablas. Si comparten datos, fallan según el orden.
 </Ojo>
 
 <Resumen>

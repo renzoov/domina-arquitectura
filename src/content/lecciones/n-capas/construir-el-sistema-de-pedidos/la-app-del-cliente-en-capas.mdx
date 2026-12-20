@@ -25,6 +25,7 @@ preguntas:
     explica: Consultar cada tanto es simple y suficiente por ahora. El seguimiento en vivo llega con el tema de eventos.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -40,13 +41,15 @@ La app en `web/` sigue las tres capas de la sección 6:
 ```arbol title="web/src"
 api/            el único lugar con fetch
   pedidos.ts      crearPedido, cancelarPedido, verPedido, listarPedidos
+  restaurantes.ts listarRestaurantes, verRestaurante
   http.ts         la base: URL, encabezados, traducción de errores
 servicios/      la lógica de la app, sin dibujar nada
   carrito.ts      agregar, quitar, total, puedePedir, hacerPedido
   useCarrito.ts   el carrito como hook de React
   usePedido.ts    ver un pedido y refrescar su estado
+  useConsulta.ts  cargar restaurantes, un menú o mis pedidos
 pantallas/      componentes que muestran
-  Menu.tsx  Carrito.tsx  Pedido.tsx  MisPedidos.tsx
+  Restaurantes.tsx  Menu.tsx  Carrito.tsx  Pedido.tsx  MisPedidos.tsx
 ```
 
 <Recorrido
@@ -83,70 +86,21 @@ El estado de un pedido cambia en la cocina. En N-capas no hay avisos en tiempo r
 
 ### Los errores, para personas
 
-Los errores llegan de la API como `422` con un mensaje pensado para el cliente. El acceso a la API los convierte en `ErrorDeNegocio`, y la pantalla los muestra tal cual. Los errores de red, en cambio, se muestran con un mensaje genérico y la opción de reintentar.
+Los errores llegan de la API como `422` con un mensaje pensado para el cliente. El acceso a la API los convierte en `ErrorDeNegocio`, y la pantalla los muestra tal cual. Los errores de red, en cambio, se muestran con un mensaje genérico. La pantalla del pedido, además, sigue reintentando sola.
 
 ## En el código
 
 La base del acceso a la API:
 
-```ts title="web/src/api/http.ts"
-export async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
-  let r: Response;
-  try {
-    r = await fetch(`${import.meta.env.VITE_API_URL}${ruta}`, {
-      ...opciones, headers: { 'Content-Type': 'application/json', ...opciones.headers },
-    });
-  } catch {
-    throw new ErrorDeRed();                              // sin conexión
-  }
-  if (r.status === 404) throw new NoEncontrado();
-  if (r.status === 422) throw new ErrorDeNegocio((await r.json()).mensaje);
-  if (!r.ok) throw new Error('Algo salió mal en la plataforma');
-  return r.json();
-}
-```
+<CodigoProyecto archivo="web/src/api/http.ts" region="pedir" />
 
 Un servicio con su *hook*:
 
-```ts title="web/src/servicios/usePedido.ts"
-const TERMINADOS = ['entregado', 'cancelado'];
-
-export function usePedido(id: string) {
-  const [pedido, setPedido] = useState<Pedido>();
-  useEffect(() => {
-    let activo = true;
-    const cargar = async () => {
-      const p = await api.verPedido(id);
-      if (!activo) return;
-      setPedido(p);
-      if (!TERMINADOS.includes(p.estado)) temporizador = setTimeout(cargar, 10_000);
-    };
-    let temporizador = setTimeout(cargar, 0);
-    return () => { activo = false; clearTimeout(temporizador); };
-  }, [id]);
-
-  const cancelar = async () => setPedido(await api.cancelarPedido(id));
-  return { pedido, cancelar, puedeCancelar: pedido ? puedeCancelarse(pedido) : false };
-}
-```
+<CodigoProyecto archivo="web/src/servicios/usePedido.ts" region="use-pedido" />
 
 Y la pantalla, que solo muestra:
 
-```tsx title="web/src/pantallas/Pedido.tsx"
-export function Pedido({ id }: { id: string }) {
-  const { pedido, cancelar, puedeCancelar } = usePedido(id);
-  const [error, setError] = useState<string>();
-  if (!pedido) return <p>Cargando tu pedido…</p>;
-  return (
-    <section>
-      <h1>Pedido {pedido.numero}</h1>
-      <EstadoDelPedido estado={pedido.estado} />
-      {puedeCancelar && <button onClick={() => cancelar().catch((e) => setError(e.message))}>Cancelar pedido</button>}
-      {error && <p role="alert">{error}</p>}
-    </section>
-  );
-}
-```
+<CodigoProyecto archivo="web/src/pantallas/Pedido.tsx" region="pantalla-pedido" />
 
 <Ojo>
   - **Un `useEffect` con `fetch` dentro de una pantalla** es la UI inteligente de React. Muévelo a un servicio.

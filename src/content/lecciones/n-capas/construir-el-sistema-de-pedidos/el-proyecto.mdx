@@ -44,14 +44,14 @@ api/                    la API de Pedidos (Node + Express)
     presentacion/       endpoints
     negocio/            reglas y servicios
     datos/              esquema y repositorios (Drizzle)
-    compartido/         errores, configuración, reloj
+    compartido/         configuración, registro, reloj
     servidor.ts         arranca Express y conecta las capas
   pruebas/
 web/                    la app del cliente (React + Vite)
   src/
     pantallas/  servicios/  api/
 packages/
-  compartido/           tipos que usan la API y la app (DTOs)
+  compartido/           tipos (DTOs) y reglas puras que usan la API y la app
 docker-compose.yml      PostgreSQL para desarrollar
 pnpm-workspace.yaml
 ```
@@ -83,7 +83,7 @@ pnpm-workspace.yaml
 ### Las decisiones de esta estructura
 
 - **Un repositorio, dos programas.** La API y la app se despliegan por separado (son dos contenedores de C4), pero viven juntas para cambiar los contratos en un mismo commit.
-- **Un paquete compartido solo con tipos.** La app no importa nada de `api/` ni la API nada de `web/`. Las dos dependen de `packages/compartido`.
+- **Un paquete compartido pequeño:** tipos y unas pocas reglas puras. La app no importa nada de `api/` ni la API nada de `web/`. Las dos dependen de `packages/compartido`.
 - **Las capas, en carpetas.** El particionado técnico de N-capas se ve a primera vista.
 - **PostgreSQL en Docker.** Nadie tiene que instalarlo; la versión es la misma para todos.
 
@@ -91,7 +91,7 @@ pnpm-workspace.yaml
 
 Como todos los temas, este tiene **dos proyectos descargables**:
 
-- **Inicio:** la estructura, las herramientas y PostgreSQL configurados, con las carpetas de las capas vacías.
+- **Inicio:** todo configurado, con los restaurantes y la app funcionando. La capa de pedidos de la API está por escribir, y sus pruebas ya están escritas: van pasando a medida que avanzas.
 - **Final:** las cuatro operaciones, la app y todas las pruebas.
 
 Las próximas lecciones van del inicio al final, capa por capa.
@@ -127,6 +127,7 @@ Y los comandos para arrancar:
 pnpm install              # instala todo el monorepo
 docker compose up -d      # levanta PostgreSQL
 pnpm --filter api db:migrar
+pnpm --filter api db:sembrar   # restaurantes y platos de ejemplo
 pnpm dev                  # API en :3000 y app en :5173
 ```
 
@@ -136,7 +137,7 @@ pnpm dev                  # API en :3000 y app en :5173
 
 <Ojo>
   - **Monorepo no es monolito.** Un repositorio puede tener varios programas que se despliegan por separado.
-  - **No pongas lógica en el paquete compartido.** Solo tipos y contratos; si no, la app y la API terminan acopladas por reglas.
+  - **Cuida lo que entra en el paquete compartido.** Contratos y reglas puras que de verdad valen igual en los dos lados. Si crece sin control, la app y la API terminan acopladas.
   - **No subas contraseñas reales al repositorio.** Las del `docker-compose.yml` son solo para desarrollar.
 </Ojo>
 

@@ -25,6 +25,7 @@ preguntas:
     explica: En N-capas el negocio depende de la capa de datos. Funciona, pero ata el negocio a esa capa; en Clean esa flecha se invierte.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -79,65 +80,26 @@ Un servicio por operación, que **coordina**: pide datos a la capa de datos, apl
 
 ## En el código
 
-Las reglas:
+Las reglas. Las dos últimas están en el paquete compartido, porque la app también las usa:
 
-```ts title="api/src/negocio/reglas.ts"
-export function estaAbierto(r: Restaurante, ahora: Date): boolean {
-  const minutos = ahora.getHours() * 60 + ahora.getMinutes();
-  // abre y cierra, en minutos desde medianoche. Si cierra es menor que abre, cierra al día siguiente.
-  return r.abre < r.cierra
-    ? minutos >= r.abre && minutos < r.cierra
-    : minutos >= r.abre || minutos < r.cierra;
-}
+<CodigoProyecto archivo="api/src/negocio/reglas.ts" region="esta-abierto" />
 
-export function calcularTotal(lineas: LineaDePedido[]): number {
-  return lineas.reduce((suma, l) => suma + l.precio * l.cantidad, 0);
-}
-
-export function llegaAlMinimo(total: number, minimo: number): boolean {
-  return total >= minimo;
-}
-```
+<CodigoProyecto archivo="packages/compartido/src/reglas.ts" region="total-y-minimo" />
 
 Los errores:
 
-```ts title="api/src/negocio/errores.ts"
-export class ErrorDeNegocio extends Error {}
-
-export class RestauranteCerrado extends ErrorDeNegocio {
-  constructor(readonly abre: number) { super(`El restaurante está cerrado. Abre a las ${aHora(abre)}.`); }
-}
-
-export class NoLlegaAlMinimo extends ErrorDeNegocio {
-  constructor(readonly falta: number) { super(`Faltan ${aDolares(falta)} para llegar al mínimo de compra.`); }
-}
-```
+<CodigoProyecto archivo="api/src/negocio/errores.ts" region="errores" />
 
 El servicio que lo coordina:
 
-```ts title="api/src/negocio/pedidos.servicio.ts"
-import * as restaurantes from '../datos/restaurantes.repositorio';
-import * as pedidos from '../datos/pedidos.repositorio';
-import { reloj } from '../compartido/reloj';
+<CodigoProyecto archivo="api/src/negocio/pedidos.servicio.ts" region="realizar-pedido" />
 
-export async function realizarPedido(datos: DatosPedido): Promise<Pedido> {
-  const restaurante = await restaurantes.buscarPorId(datos.restauranteId);
-  if (!restaurante) throw new RestauranteNoEncontrado(datos.restauranteId);
-  if (!estaAbierto(restaurante, reloj.ahora())) throw new RestauranteCerrado(restaurante.abre);
-
-  const total = calcularTotal(datos.lineas);
-  if (!llegaAlMinimo(total, restaurante.minimoDeCompra)) {
-    throw new NoLlegaAlMinimo(restaurante.minimoDeCompra - total);
-  }
-
-  return pedidos.guardar({ ...datos, total, estado: 'pendiente' });
-}
-```
+Fíjate en de dónde sale el precio: del **menú guardado en la base**, no de la petición. Si la app pudiera enviarlo, cualquiera pediría una pizza a un centavo.
 
 Las reglas no saben nada de nadie. El servicio sí: **importa la capa de datos**. Así es N-capas, y es la flecha que Clean va a invertir.
 
 <EnElFrontend>
-  La app reusa las reglas para ayudar al cliente: con `calcularTotal` y `llegaAlMinimo` muestra «te faltan US$ 3.00 para el mínimo» antes de enviar. Como son funciones puras, se pueden poner en `packages/compartido` y usar en los dos lados, sabiendo que la API las vuelve a comprobar.
+  La app reusa las reglas para ayudar al cliente: con `calcularTotal` y `llegaAlMinimo` muestra «te faltan US$ 3.00 para el mínimo» antes de enviar. Como son funciones puras, viven en `packages/compartido` y se usan en los dos lados, sabiendo que la API las vuelve a comprobar.
 </EnElFrontend>
 
 <Ojo>

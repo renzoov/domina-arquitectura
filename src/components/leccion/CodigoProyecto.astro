@@ -1,0 +1,31 @@
+---
+// Muestra código que vive de verdad en un proyecto descargable: lo lee al compilar, por regiones
+// marcadas con comentarios (// #region nombre … // #endregion nombre). Si el archivo o la región
+// no existen, la compilación falla: así la lección nunca muestra algo que ya no está.
+import { readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { Code } from 'astro-expressive-code/components';
+
+interface Props {
+  archivo: string;
+  region: string | string[];
+  proyecto?: string;
+}
+const { archivo, region, proyecto = '01-fundamentos-n-capas/final' } = Astro.props;
+
+const texto = readFileSync(join(process.cwd(), 'proyectos', proyecto, archivo), 'utf8').replaceAll('\r\n', '\n');
+
+function extraer(nombre: string): string {
+  const lineas = texto.split('\n');
+  const inicio = lineas.findIndex((l) => l.trim() === `// #region ${nombre}`);
+  const fin = lineas.findIndex((l) => l.trim() === `// #endregion ${nombre}`);
+  if (inicio < 0 || fin < inicio) throw new Error(`No existe la región «${nombre}» en ${proyecto}/${archivo}`);
+  const dentro = lineas.slice(inicio + 1, fin).filter((l) => !/^\s*\/\/ #(end)?region /.test(l));
+  const margen = Math.min(...dentro.filter((l) => l.trim()).map((l) => l.length - l.trimStart().length));
+  return dentro.map((l) => l.slice(margen)).join('\n').trim();
+}
+
+const codigo = [region].flat().map(extraer).join('\n\n');
+const lang = extname(archivo).slice(1).replace('cjs', 'js');
+---
+<Code code={codigo} lang={lang} title={archivo} />

@@ -25,6 +25,7 @@ preguntas:
     explica: Una regla en la capa de datos queda escondida y no se puede probar sin base de datos.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -72,73 +73,15 @@ Drizzle escribe consultas en TypeScript que se parecen mucho al SQL, con los tip
 
 ## En el código
 
-El esquema de las tres tablas del núcleo:
+El esquema de las cuatro tablas. La línea del pedido **copia** el nombre y el precio del plato: si el restaurante sube el precio mañana, los pedidos de hoy no cambian.
 
-```ts title="api/src/datos/esquema.ts"
-import { pgTable, uuid, text, integer, timestamp } from 'drizzle-orm/pg-core';
-
-export const restaurantes = pgTable('restaurantes', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  nombre: text('nombre').notNull(),
-  abre: integer('abre').notNull(),       // minutos desde medianoche: 720 = 12:00
-  cierra: integer('cierra').notNull(),
-  minimoDeCompra: integer('minimo_de_compra').notNull(),   // en centavos
-});
-
-export const pedidos = pgTable('pedidos', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  clienteId: uuid('cliente_id').notNull(),
-  restauranteId: uuid('restaurante_id').notNull().references(() => restaurantes.id),
-  estado: text('estado').notNull(),
-  total: integer('total').notNull(),
-  creadoEn: timestamp('creado_en').defaultNow().notNull(),
-});
-
-export const lineasDePedido = pgTable('lineas_de_pedido', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  pedidoId: uuid('pedido_id').notNull().references(() => pedidos.id),
-  plato: text('plato').notNull(),
-  precio: integer('precio').notNull(),
-  cantidad: integer('cantidad').notNull(),
-});
-```
+<CodigoProyecto archivo="api/src/datos/esquema.ts" region="esquema" />
 
 El repositorio, con su traducción de filas a entidades:
 
-```ts title="api/src/datos/pedidos.repositorio.ts"
-import { eq, desc } from 'drizzle-orm';
-import { db } from './conexion';
-import { pedidos, lineasDePedido } from './esquema';
-import type { Pedido, NuevoPedido } from '../negocio/tipos';
+<CodigoProyecto archivo="api/src/datos/pedidos.repositorio.ts" region={['traducir-fila', 'repositorio-de-pedidos']} />
 
-export async function guardar(nuevo: NuevoPedido): Promise<Pedido> {
-  return db.transaction(async (tx) => {
-    const [fila] = await tx.insert(pedidos).values({
-      clienteId: nuevo.clienteId, restauranteId: nuevo.restauranteId, estado: nuevo.estado, total: nuevo.total,
-    }).returning();
-    await tx.insert(lineasDePedido).values(nuevo.lineas.map((l) => ({ ...l, pedidoId: fila.id })));
-    return { ...fila, estado: fila.estado as Pedido['estado'], lineas: nuevo.lineas };
-  });
-}
-
-export async function buscarPorId(id: string): Promise<Pedido | null> {
-  const fila = await db.query.pedidos.findFirst({ where: eq(pedidos.id, id), with: { lineas: true } });
-  return fila ? aPedido(fila) : null;
-}
-
-export async function cambiarEstado(id: string, estado: Pedido['estado']): Promise<void> {
-  await db.update(pedidos).set({ estado }).where(eq(pedidos.id, id));
-}
-
-export async function listarPorCliente(clienteId: string): Promise<Pedido[]> {
-  const filas = await db.query.pedidos.findMany({
-    where: eq(pedidos.clienteId, clienteId), with: { lineas: true }, orderBy: desc(pedidos.creadoEn),
-  });
-  return filas.map(aPedido);
-}
-```
-
-Fíjate en el `import type` de `../negocio/tipos`: la capa de datos devuelve entidades del negocio. En N-capas el negocio también importa esta capa (para llamarla), así que los dos se conocen. En la sección 8 verás por qué eso termina doliendo.
+El archivo importa los tipos `Pedido` y `NuevoPedido` de `../negocio/tipos`: la capa de datos devuelve entidades del negocio. En N-capas el negocio también importa esta capa (para llamarla), así que los dos se conocen. En la sección 8 verás por qué eso termina doliendo.
 
 <EnElFrontend>
   La app del cliente no tiene base de datos, pero su capa de acceso a la API cumple el mismo papel: traduce lo que llega de afuera (JSON) a tipos propios, y el resto de la app no sabe si los datos vienen de `fetch`, de una caché o de una prueba.

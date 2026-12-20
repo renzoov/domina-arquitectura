@@ -25,6 +25,7 @@ preguntas:
     explica: Es el precio de las capas cerradas. Si mañana hay que ocultar los pedidos de más de un año, ya existe el lugar.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -58,7 +59,7 @@ Las tres operaciones siguen el mismo camino por las capas que `realizarPedido`. 
 
 ### Cancelar
 
-- **Regla:** solo se cancela un pedido en estado `pendiente`. Si está `en_cocina`, `listo` o `entregado`, el negocio lanza `NoSePuedeCancelar`.
+- **Regla:** solo se cancela un pedido en estado `pendiente`. Si está `en_cocina`, `en_camino` o `entregado`, el negocio lanza `NoSePuedeCancelar`.
 - **Pertenencia:** si el pedido es de otro cliente, se trata **como si no existiera**: `PedidoNoEncontrado`, que termina en un 404.
 
 ### Ver el estado
@@ -81,50 +82,17 @@ Las tres operaciones siguen el mismo camino por las capas que `realizarPedido`. 
 
 ## En el código
 
-La regla de cancelación, pura:
+La regla de cancelación, pura. Vive en el paquete compartido porque la app también la usa:
 
-```ts title="api/src/negocio/reglas.ts"
-export function puedeCancelarse(pedido: Pedido): boolean {
-  return pedido.estado === 'pendiente';
-}
-```
+<CodigoProyecto archivo="packages/compartido/src/reglas.ts" region="puede-cancelarse" />
 
 Los tres servicios:
 
-```ts title="api/src/negocio/pedidos.servicio.ts"
-async function buscarDelCliente(id: string, clienteId: string): Promise<Pedido> {
-  const pedido = await pedidos.buscarPorId(id);
-  if (!pedido || pedido.clienteId !== clienteId) throw new PedidoNoEncontrado(id);  // ajeno = no existe
-  return pedido;
-}
-
-export async function cancelarPedido(id: string, clienteId: string): Promise<Pedido> {
-  const pedido = await buscarDelCliente(id, clienteId);
-  if (!puedeCancelarse(pedido)) throw new NoSePuedeCancelar(pedido.estado);
-  await pedidos.cambiarEstado(id, 'cancelado');
-  return { ...pedido, estado: 'cancelado' };
-}
-
-export const verPedido = buscarDelCliente;
-
-export function listarPedidos(clienteId: string): Promise<Pedido[]> {
-  return pedidos.listarPorCliente(clienteId);
-}
-```
+<CodigoProyecto archivo="api/src/negocio/pedidos.servicio.ts" region="cancelar-ver-listar" />
 
 Y sus rutas, delgadas como la primera:
 
-```ts title="api/src/presentacion/pedidos.rutas.ts"
-rutasDePedidos.post('/pedidos/:id/cancelar', async (req, res) => {
-  res.json(aPedidoDto(await cancelarPedido(req.params.id, req.clienteId)));
-});
-rutasDePedidos.get('/pedidos/:id', async (req, res) => {
-  res.json(aPedidoDto(await verPedido(req.params.id, req.clienteId)));
-});
-rutasDePedidos.get('/pedidos', async (req, res) => {
-  res.json((await listarPedidos(req.clienteId)).map(aPedidoDto));
-});
-```
+<CodigoProyecto archivo="api/src/presentacion/pedidos.rutas.ts" region="rutas-cancelar-ver-listar" />
 
 <EnElFrontend>
   En la app, el botón «Cancelar» solo se muestra si el pedido está pendiente, con la misma regla `puedeCancelarse` del paquete compartido. Pero si la cocina lo empezó un segundo antes, la API responderá 422 y la app tiene que mostrar ese mensaje.
