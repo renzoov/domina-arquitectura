@@ -7,6 +7,9 @@ export { calcularTotal, llegaAlMinimo, puedeCancelarse } from '@pedidos/comparti
 // #region esta-abierto
 export function estaAbierto(r: Pick<Restaurante, 'abre' | 'cierra'>, ahora: Date): boolean {
   const minutos = ahora.getHours() * 60 + ahora.getMinutes();
-  return minutos >= r.abre && minutos < r.cierra;   // abre y cierra, en minutos desde medianoche
+  // abre y cierra, en minutos desde medianoche. Si cierra es menor que abre, cierra al día siguiente.
+  return r.abre < r.cierra
+    ? minutos >= r.abre && minutos < r.cierra
+    : minutos >= r.abre || minutos < r.cierra;
 }
 // #endregion esta-abierto

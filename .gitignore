@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# .zip de los proyectos (se generan al compilar)
+public/descargas/
