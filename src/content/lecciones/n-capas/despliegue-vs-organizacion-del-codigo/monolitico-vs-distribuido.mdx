@@ -100,7 +100,7 @@ async function confirmarPago(pedidoId: string, intentos = 3): Promise<boolean> {
     try {
       const r = await fetch(`${PAGOS_URL}/pagos`, {
         method: 'POST',
-        headers: { 'Idempotency-Key': `pedido-${pedidoId}` },  // reintentar no cobra dos veces
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `pedido-${pedidoId}` },  // reintentar no cobra dos veces
         body: JSON.stringify({ pedidoId }),
         signal: AbortSignal.timeout(2000),                     // no esperar para siempre
       });

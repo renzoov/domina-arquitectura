@@ -115,7 +115,7 @@ export interface Pedido {
   id: string;
   clienteId: string;
   restauranteId: string;
-  estado: 'pendiente' | 'en_cocina' | 'listo' | 'entregado' | 'cancelado';
+  estado: 'pendiente' | 'en_cocina' | 'en_camino' | 'entregado' | 'cancelado';
   lineas: LineaDePedido[];
   total: number;
   creadoEn: Date;

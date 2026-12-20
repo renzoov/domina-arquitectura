@@ -112,7 +112,7 @@ if (pedido.estado === 3) throw new Error('No se puede cancelar');
 Se convierte en una dependencia por nombre, mucho más débil:
 
 ```ts title="Después: el significado está escrito"
-export const EstadoPedido = { Pendiente: 'pendiente', EnCocina: 'en_cocina', Listo: 'listo' } as const;
+export const EstadoPedido = { Pendiente: 'pendiente', EnCocina: 'en_cocina', EnCamino: 'en_camino' } as const;
 
 if (pedido.estado === EstadoPedido.EnCocina) throw new Error('No se puede cancelar');
 ```

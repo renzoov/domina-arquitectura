@@ -103,7 +103,7 @@ Una misma función puede cumplir el requisito y fallar en calidad. Esta versión
 
 ```ts title="Cumple la función, falla la calidad"
 app.post('/pedidos', async (req, res) => {
-  const pedido = await db.insert(pedidos).values(req.body).returning();
+  const [pedido] = await db.insert(pedidos).values(req.body).returning();
   await cobrarConTarjeta(pedido.total);   // si el banco tarda 15 s, el cliente espera 15 s
   await enviarCorreo(pedido.clienteId);   // si el correo falla, el pedido "falla" aunque ya se cobró
   res.json(pedido);

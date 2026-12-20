@@ -84,7 +84,10 @@ Las reglas:
 ```ts title="api/src/negocio/reglas.ts"
 export function estaAbierto(r: Restaurante, ahora: Date): boolean {
   const minutos = ahora.getHours() * 60 + ahora.getMinutes();
-  return minutos >= r.abre && minutos < r.cierra;   // abre y cierra, en minutos desde medianoche
+  // abre y cierra, en minutos desde medianoche. Si cierra es menor que abre, cierra al día siguiente.
+  return r.abre < r.cierra
+    ? minutos >= r.abre && minutos < r.cierra
+    : minutos >= r.abre || minutos < r.cierra;
 }
 
 export function calcularTotal(lineas: LineaDePedido[]): number {
