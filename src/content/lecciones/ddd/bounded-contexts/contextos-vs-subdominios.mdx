@@ -73,7 +73,7 @@ Lo ideal es que **coincidan**. En la práctica, no siempre:
 
 ### Por qué no siempre coinciden
 
-Los subdominios son **hechos del negocio**: el negocio cobra, cocina y reparte, haya o no software. Los contextos son **decisiones de diseño**: dónde decide el equipo trazar las fronteras del modelo. Como una cosa la descubres y la otra la decides, pueden no calzar. Las tres vistas del diagrama muestran los casos:
+Los subdominios son **hechos del negocio**: el negocio cobra, cocina y reparte, haya o no software. Los contextos son **decisiones de diseño**: dónde decide el equipo trazar las fronteras del modelo. Como una cosa la descubres y la otra la decides, pueden no coincidir. Las tres vistas del diagrama muestran los casos:
 
 - **Uno a uno** (lo ideal): cada subdominio tiene su contexto. El modelo de Pagos solo habla de cobros; el de Cocina, solo de comandas.
 - **Un contexto para varios subdominios:** pasa mucho en sistemas heredados. Un módulo `restaurante/` maneja el menú y la cocina a la vez, porque al principio parecía lo mismo. Funciona, pero los dos modelos se pisan: un cambio en cómo se muestran los platos puede afectar a las comandas.

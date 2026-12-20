@@ -78,7 +78,7 @@ El libro usa Java, pero las ideas no dependen del lenguaje. En este tema las ver
 
 ```ts title="Un adelanto: el modelo habla el idioma del negocio"
 const pedido = Pedido.realizar({ cliente, restaurante, lineas, ahora });
-pedido.aplicarCupon(cupon, validadorDeCupones);
+pedido.aplicarCupon(codigo, descuento, ahora);
 pedido.cancelar(motivo);                        // falla si la comanda ya está en cocina
 ```
 

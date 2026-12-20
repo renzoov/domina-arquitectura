@@ -68,7 +68,7 @@ Un detalle del código merece atención. En vez de leer la comanda, revisar su e
 
 Esto tiene una ventaja importante: si dos personas de la cocina tocan «lista» al mismo tiempo, solo una actualización encuentra la fila en `en_preparacion`. La otra no actualiza nada y recibe el error. Con «leer, revisar, guardar» en tres pasos, las dos podrían leer el estado viejo y las dos guardarían.
 
-### Cuándo deja de alcanzar
+### Cuándo deja de ser suficiente
 
 El transaction script empieza a doler cuando las reglas **se repiten** en varios scripts o **se combinan**. Si mañana Cocina tiene reglas como «una comanda con platos fríos y calientes se marca lista solo cuando ambos están listos, salvo que el cliente pidió entrega escalonada», un modelo empieza a valer la pena. La sección 12 muestra cómo hacer ese paso.
 
@@ -85,7 +85,7 @@ export async function marcarLista({ comandaId }: Entrada, { db, eventos, reloj }
 }
 ```
 
-Las reglas viven en la condición del `update`, que además protege contra dos peticiones simultáneas.
+Las reglas viven en la condición del `update`, que además protege contra dos peticiones simultáneas. Queda un detalle por resolver: si el proceso se cae entre el `update` y `publicar`, el evento se pierde. En la sección 10 verás cómo guardarlo en la misma transacción (*outbox*).
 
 <Ojo>
   - **Transaction script no significa sin pruebas:** cada script tiene su prueba contra una base real.

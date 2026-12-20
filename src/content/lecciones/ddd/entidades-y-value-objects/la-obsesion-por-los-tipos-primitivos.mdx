@@ -70,7 +70,7 @@ Con tipos propios, esos errores pasan de ser **errores en ejecución** (que desc
 Convertir todos los primitivos de golpe es mucho trabajo y poco valor. Conviene ir por orden de rentabilidad:
 
 1. **Los ids.** Son el caso más común de confusión y el más barato de arreglar: un tipo de marca por entidad (`PedidoId`, `ClienteId`, `RestauranteId`) y una función de creación. No cambia nada en la base ni en las respuestas JSON.
-2. **El dinero.** Es donde las confusiones cuestan plata de verdad: centavos contra dólares, redondeos con decimales. Un `Dinero` con sus operaciones elimina toda esa familia de errores.
+2. **El dinero.** Es donde las confusiones cuestan dinero de verdad: centavos contra dólares, redondeos con decimales. Un `Dinero` con sus operaciones elimina toda esa familia de errores.
 3. **Los valores con reglas de formato:** códigos de cupón, correos, teléfonos. Cada uno con su validación en un solo lugar.
 
 El resto, como las notas del cliente o el nombre de un plato, puede quedar como `string` sin problema. La meta no es eliminar los primitivos, sino que **los conceptos con reglas** tengan un tipo que las haga cumplir.

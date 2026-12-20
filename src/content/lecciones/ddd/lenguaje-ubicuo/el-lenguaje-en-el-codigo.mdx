@@ -77,15 +77,15 @@ export class NoSePuedeCancelar extends ErrorDeDominio {
   }
 }
 
-export class FueraDeHorario extends ErrorDeDominio { /* … */ }
-export class NoAlcanzaElMinimo extends ErrorDeDominio { /* … */ }
+export class RestauranteCerrado extends ErrorDeDominio { /* … */ }
+export class NoLlegaAlMinimo extends ErrorDeDominio { /* … */ }
 ```
 
 ```ts title="Pruebas como especificaciones"
 describe('Realizar un pedido', () => {
   it('fuera del horario del restaurante, no se realiza', () => { /* … */ });
   it('por debajo del mínimo de compra, no se realiza', () => { /* … */ });
-  it('con un cupón vencido, se realiza sin descuento y avisa el motivo', () => { /* … */ });
+  it('con un plato de otro restaurante, no se realiza', () => { /* … */ });
 });
 ```
 

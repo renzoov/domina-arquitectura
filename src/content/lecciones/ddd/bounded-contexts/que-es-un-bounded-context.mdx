@@ -76,7 +76,7 @@ contextos/pedidos/
 ```js title=".dependency-cruiser.cjs (la frontera, comprobada)"
 { name: 'frontera-de-contexto', severity: 'error',
   from: { path: '^api/src/contextos/([^/]+)/' },
-  to: { path: '^api/src/contextos/', pathNot: ['^api/src/contextos/$1/', '^api/src/contextos/[^/]+/(publico|eventos)\\.ts$'] } }
+  to: { path: '^api/src/contextos/', pathNot: ['^api/src/contextos/($1|compartido)/', '^api/src/contextos/[^/]+/(publico|eventos)\\.ts$'] } }
 ```
 
 <Ojo>

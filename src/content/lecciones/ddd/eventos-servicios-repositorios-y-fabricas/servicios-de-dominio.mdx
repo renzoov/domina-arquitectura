@@ -82,8 +82,10 @@ export class CalculadoraDeEnvio {
 ```
 
 ```ts title="La aplicación junta las piezas"
-const km = await deps.distancias.entre(restaurante.ubicacion, p.direccion);
-pedido.fijarEnvio(new CalculadoraDeEnvio().costo(pedido.subtotal, restaurante.tarifaPorKm, km));
+const km = await deps.distancias.entre(restaurante.ubicacion, p.direccion);   // buscar: aplicación
+const pedido = Pedido.realizar({ /* … */ km });
+// y dentro de realizar, el dominio decide:
+// this.envio = new CalculadoraDeEnvio().costo(subtotal, restaurante.tarifaPorKm, km)
 ```
 
 <Ojo>

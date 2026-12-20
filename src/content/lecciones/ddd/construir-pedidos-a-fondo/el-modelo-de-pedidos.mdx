@@ -42,7 +42,7 @@ El modelo completo del contexto Pedidos:
   pista="Toca cada pieza."
   cajas={[
     { id: 'ctx', x: 10, y: 10, w: 780, h: 320, forma: 'grupo', nombre: 'contexto Pedidos', color: 'naranja' },
-    { id: 'rb', x: 30, y: 50, w: 740, h: 50, nombre: 'Rebanadas', sub: 'realizar · aplicar cupón · cancelar · aceptar · rechazar', color: 'azul', info: 'Cada handler orquesta: carga, llama al dominio, guarda y publica.' },
+    { id: 'rb', x: 30, y: 50, w: 740, h: 50, nombre: 'Rebanadas', sub: 'realizar · aplicar cupón · cancelar · aceptar · rechazar', color: 'azul', info: 'Cada handler orquesta: carga, llama al dominio y guarda, con los eventos en el outbox.' },
     { id: 'ag', x: 30, y: 125, w: 220, h: 90, nombre: 'Pedido', sub: 'agregado', color: 'naranja', grueso: true, info: 'Raíz con líneas, invariantes, transiciones y eventos.' },
     { id: 'vo', x: 270, y: 125, w: 220, h: 90, nombre: 'Value objects', sub: 'Dinero, Dirección, Cantidad, ids', color: 'lima', info: 'Inmutables, validados al crearse.' },
     { id: 'sd', x: 510, y: 125, w: 260, h: 90, nombre: 'Servicios de dominio', sub: 'CalculadoraDeEnvio, ValidadorDeCupones', color: 'amarillo', info: 'Reglas que no son de una entidad.' },
@@ -79,14 +79,14 @@ funcionalidades/
   ver-pedido/  listar-pedidos/         consultas, sin dominio
 infraestructura/
   repositorio-de-pedidos-drizzle.ts  esquema.ts  outbox.ts
-publico.ts   eventos-publicados.ts   GLOSARIO.md
+publico.ts   eventos.ts (publicados)   GLOSARIO.md
 ```
 
 Las lecciones siguientes construyen las partes más interesantes: el agregado con horario y mínimo, los cupones, la cancelación según el estado, los eventos y las pruebas.
 
 <Ojo>
   - **Las consultas no usan el dominio:** ver y listar siguen leyendo directo.
-  - **`publico.ts` y `eventos-publicados.ts`** son lo único que otros contextos pueden importar.
+  - **`publico.ts` y el `eventos.ts` de la raíz** son lo único que otros contextos pueden importar.
 </Ojo>
 
 <Resumen>

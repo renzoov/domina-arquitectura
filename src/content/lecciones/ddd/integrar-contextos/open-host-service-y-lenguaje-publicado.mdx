@@ -69,7 +69,7 @@ export const PedidoAceptadoV1 = z.object({
   pedidoId: z.string(),
   restauranteId: z.string(),
   platos: z.array(z.object({ platoId: z.string(), cantidad: z.number().int() })),
-  direccionDeEntrega: z.object({ lat: z.number(), lng: z.number(), texto: z.string() }),
+  direccionDeEntrega: z.object({ latitud: z.number(), longitud: z.number(), texto: z.string() }),
   ocurrioEn: z.string().datetime(),
 });
 export type PedidoAceptadoV1 = z.infer<typeof PedidoAceptadoV1>;

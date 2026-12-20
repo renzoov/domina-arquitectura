@@ -39,7 +39,7 @@ Los patrones tácticos tienen **costo**. Antes de usarlos, pregunta si el contex
 <Pizarra
   titulo="¿Este contexto merece un modelo de dominio?"
   alto={300}
-  encontrar={{ pregunta: 'Menú: crear, editar y borrar platos, con validación de precio positivo y nombre único por restaurante. ¿Qué conviene?', bien: '¡Bien! Pocas reglas, simples: un CRUD con validaciones o active record alcanza.', mal: 'Es demasiado para tres validaciones: el costo no se recupera.' }}
+  encontrar={{ pregunta: 'Menú: crear, editar y borrar platos, con validación de precio positivo y nombre único por restaurante. ¿Qué conviene?', bien: '¡Bien! Pocas reglas, simples: basta un CRUD con validaciones o un active record.', mal: 'Es demasiado para tres validaciones: el costo no se recupera.' }}
   cajas={[
     { id: 'a', x: 20, y: 60, w: 240, h: 170, nombre: 'Agregados y eventos', lineas: ['Plato como agregado', 'PlatoCreado, PrecioCambiado'], color: 'naranja', correcta: false },
     { id: 'b', x: 280, y: 60, w: 240, h: 170, nombre: 'Active record o CRUD', lineas: ['fila + validaciones', 'en un solo lugar'], color: 'lima', correcta: true },

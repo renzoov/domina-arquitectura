@@ -74,9 +74,9 @@ El núcleo se reconoce por la densidad de reglas:
 
 ```ts title="contextos/pedidos/dominio/pedido.ts (núcleo)"
 static realizar(d: DatosParaRealizar): Pedido {
-  if (!d.restaurante.abiertoA(d.ahora)) throw new FueraDeHorario(d.restaurante.id);
+  if (!d.restaurante.abiertoA(d.ahora)) throw new RestauranteCerrado(d.restaurante.id);
   const pedido = new Pedido(/* … */);
-  if (pedido.subtotal.esMenorQue(d.restaurante.minimo)) throw new NoAlcanzaElMinimo(d.restaurante.minimo);
+  if (pedido.subtotal.esMenorQue(d.restaurante.minimo)) throw new NoLlegaAlMinimo(d.restaurante.minimo);
   pedido.registrar({ tipo: 'PedidoRealizado', /* … */ });
   return pedido;
 }

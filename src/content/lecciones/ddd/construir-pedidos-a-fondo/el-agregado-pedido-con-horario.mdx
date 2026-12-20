@@ -56,7 +56,7 @@ El **horario** es un value object que sabe decir si el restaurante está abierto
 La primera versión de casi cualquier sistema compara horas: «si la hora actual está entre la de apertura y la de cierre, está abierto». Funciona para un restaurante de 12:00 a 22:00. Falla con los casos que los expertos conocen de memoria:
 
 - **Franjas que cruzan la medianoche.** Abierto de 19:00 a 02:00: a la 01:30, la hora es menor que la de apertura y la comparación dice «cerrado».
-- **El día al que pertenece la franja.** La 01:30 del martes pertenece al turno del **lunes**. Si el lunes el restaurante abre pero el martes no, a la 01:30 del martes igual está abierto.
+- **El día al que pertenece la franja.** La 01:30 del martes pertenece al turno del **lunes**. Si el lunes el restaurante abre pero el martes no, a la 01:30 del martes todavía está abierto.
 - **Varias franjas por día.** Abierto de 12:00 a 15:00 y de 19:00 a 23:00, cerrado en medio.
 - **La zona horaria.** El servidor puede estar en otra zona que el restaurante. El horario es del restaurante, así que el momento se convierte a su zona antes de preguntar.
 
@@ -75,7 +75,7 @@ export class Horario {
   private constructor(private franjas: readonly Franja[]) {}
   static de(franjas: Franja[]) { return new Horario(Object.freeze([...franjas])); }
 
-  abiertoA(momento: Date): boolean {
+  abiertoA(momento: Date): boolean {   // momento: ya en la hora local del restaurante
     const dia = momento.getDay(), min = momento.getHours() * 60 + momento.getMinutes();
     return this.franjas.some((f) =>
       f.abre < f.cierra
@@ -92,10 +92,10 @@ it('a la 01:30 del martes sigue abierto', () => {
   expect(lunes19a02.abiertoA(new Date('2026-12-15T01:30'))).toBe(true);     // martes
 });
 it('fuera de horario no se realiza', () => {
-  expect(() => Pedido.realizar(datos({ horario: lunes19a02, ahora: new Date('2026-12-15T03:00') }))).toThrow(FueraDeHorario);
+  expect(() => Pedido.realizar(datos({ horario: lunes19a02, ahora: new Date('2026-12-15T03:00') }))).toThrow(RestauranteCerrado);
 });
 it('por debajo del mínimo no se realiza', () => {
-  expect(() => Pedido.realizar(datos({ minimo: Dinero.dolares(12), subtotal: Dinero.dolares(9) }))).toThrow(NoAlcanzaElMinimo);
+  expect(() => Pedido.realizar(datos({ minimo: Dinero.dolares(12), subtotal: Dinero.dolares(9) }))).toThrow(NoLlegaAlMinimo);
 });
 ```
 

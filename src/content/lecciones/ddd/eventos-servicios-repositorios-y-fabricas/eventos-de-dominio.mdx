@@ -76,6 +76,7 @@ Por eso se nombra **en pasado**: describe algo que ya ocurrió y que nadie puede
 ```ts title="contextos/pedidos/dominio/eventos.ts"
 export type EventoDePedido =
   | { tipo: 'PedidoRealizado'; pedidoId: PedidoId; restauranteId: RestauranteId; total: Dinero; ocurrioEn: Date }
+  | { tipo: 'PedidoAceptado'; pedidoId: PedidoId; restauranteId: RestauranteId; ocurrioEn: Date }
   | { tipo: 'PedidoCancelado'; pedidoId: PedidoId; motivo: string; reembolsar: Dinero; ocurrioEn: Date }
   | { tipo: 'CuponAplicado'; pedidoId: PedidoId; codigo: CodigoDeCupon; clienteId: ClienteId; ocurrioEn: Date };
 ```

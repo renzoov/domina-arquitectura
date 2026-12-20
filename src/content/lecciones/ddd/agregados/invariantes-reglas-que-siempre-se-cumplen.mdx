@@ -56,7 +56,7 @@ La palabra clave es **siempre**. Una regla que se revisa «al confirmar el pedid
 Para lograrlo, hacen falta dos condiciones:
 
 - **Todos los cambios pasan por métodos del pedido** (`agregarLinea`, `aplicarDescuento`), nunca por asignación directa de campos.
-- **Cada método termina comprobando** las invariantes. Si alguna no se cumple, lanza un error y el cambio no ocurre.
+- **Cada método termina comprobando** las invariantes. Si alguna no se cumple, lanza un error: la operación se corta y ese pedido nunca llega a guardarse.
 
 ### Calcular en vez de guardar
 

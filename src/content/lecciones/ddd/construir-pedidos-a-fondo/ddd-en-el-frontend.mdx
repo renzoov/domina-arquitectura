@@ -1,6 +1,6 @@
 ---
 minutos: 5
-resumen: "Algunas piezas del modelo sirven también en el cliente: value objects como Dinero para mostrar y sumar sin errores, y reglas de solo lectura (¿alcanza el mínimo?) para dar respuesta inmediata. El servidor sigue siendo quien decide."
+resumen: "Algunas piezas del modelo sirven también en el cliente: value objects como Dinero para mostrar y sumar sin errores, y reglas de solo lectura (¿llega al mínimo?) para dar respuesta inmediata. El servidor sigue siendo quien decide."
 preguntas:
   - pregunta: "¿Qué conviene compartir con el frontend?"
     opciones:
@@ -30,7 +30,7 @@ import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
-El carrito del frontend suma precios con decimales y muestra US$ 29.999999. Además, el cliente solo descubre que no alcanza el mínimo al enviar el pedido. Las reglas existen en el servidor, pero el cliente no las aprovecha.
+El carrito del frontend suma precios con decimales y muestra US$ 29.999999. Además, el cliente solo descubre que no llega al mínimo al enviar el pedido. Las reglas existen en el servidor, pero el cliente no las aprovecha.
 
 ## La idea
 
@@ -42,7 +42,7 @@ Compartir con el cliente **lo que es puro y no decide**:
   pista="Toca cada pieza."
   cajas={[
     { id: 'd', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Dinero', lineas: ['sumar y mostrar', 'sin decimales rotos'], color: 'lima', info: 'Un value object puro: sirve igual en el navegador.' },
-    { id: 'm', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: '¿Alcanza el mínimo?', lineas: ['respuesta inmediata', 'en el carrito'], color: 'amarillo', info: 'Una regla de solo lectura para la experiencia. El servidor vuelve a comprobarla.' },
+    { id: 'm', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: '¿Llega al mínimo?', lineas: ['respuesta inmediata', 'en el carrito'], color: 'amarillo', info: 'Una regla de solo lectura para la experiencia. El servidor vuelve a comprobarla.' },
     { id: 'n', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'No compartir', lineas: ['agregado completo', 'repositorios, eventos'], color: 'mal', info: 'El cliente no decide: no necesita el agregado ni la persistencia.' },
   ]}
 />
@@ -54,7 +54,7 @@ La tentación es compartir todo el dominio con el frontend: si el servidor tiene
 Lo que sí conviene compartir es lo que **no decide nada**, solo calcula o anticipa:
 
 - **Value objects puros**, como `Dinero`. El carrito suma precios con las mismas operaciones que el servidor, en centavos enteros. Así desaparece el US$ 29.999999.
-- **Reglas de solo lectura**, como `alcanzaElMinimo`. El cliente ve «te faltan US$ 3 para el mínimo» mientras arma el carrito, sin esperar a que el servidor rechace el pedido.
+- **Reglas de solo lectura**, como `llegaAlMinimo`. El cliente ve «te faltan US$ 3 para el mínimo» mientras arma el carrito, sin esperar a que el servidor rechace el pedido.
 
 Lo que **no** se comparte: el agregado `Pedido`, los repositorios, los servicios que deciden. Esas piezas solo viven en el servidor.
 
@@ -67,14 +67,14 @@ El frontend usa las reglas compartidas para **mejorar la experiencia**: avisar a
 ```arbol title="Un paquete puro para los dos"
 packages/pedidos-compartido/
   src/dinero.ts           sin dependencias
-  src/reglas-de-lectura.ts   alcanzaElMinimo(subtotal, minimo)
+  src/reglas-de-lectura.ts   llegaAlMinimo(subtotal, minimo)
 api/                      importa @pedidos/compartido
 app-cliente/              importa @pedidos/compartido
 ```
 
 ```tsx title="app-cliente/src/funcionalidades/carrito/ResumenDelCarrito.tsx"
 const subtotal = lineas.reduce((s, l) => s.mas(Dinero.centavos(l.precioCentavos).por(l.cantidad)), Dinero.cero());
-const falta = alcanzaElMinimo(subtotal, minimo) ? null : minimo.menos(subtotal);
+const falta = llegaAlMinimo(subtotal, minimo) ? null : minimo.menos(subtotal);
 
 return (
   <footer>

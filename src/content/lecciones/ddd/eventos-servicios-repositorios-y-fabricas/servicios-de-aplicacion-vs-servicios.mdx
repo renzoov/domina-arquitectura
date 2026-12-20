@@ -44,7 +44,7 @@ Dos tipos de servicio con trabajos distintos:
     { id: 'dom', nombre: 'Dominio', texto: 'Decide: aplica reglas del negocio. <strong>No conoce la base.</strong>' },
   ]}
   cajas={[
-    { id: 'a', x: 20, y: 40, w: 330, h: 220, forma: 'nota', nombre: 'Servicio de aplicación', lineas: ['1. cargar el pedido', '2. cargar el restaurante', '3. pedido.cancelar()', '4. guardar', '5. publicar eventos'], color: 'azul' },
+    { id: 'a', x: 20, y: 40, w: 330, h: 220, forma: 'nota', nombre: 'Servicio de aplicación', lineas: ['1. cargar el pedido', '2. cargar el restaurante', '3. pedido.cancelar()', '4. guardar, con sus eventos'], color: 'azul' },
     { id: 'd', x: 450, y: 40, w: 330, h: 220, forma: 'nota', nombre: 'Dominio', lineas: ['Pedido.cancelar(): reglas', 'CalculadoraDeEnvio', 'ValidadorDeCupones'], color: 'naranja' },
   ]}
   flechas={[{ de: 'a', a: 'd' }]}
@@ -78,10 +78,11 @@ Un servicio de aplicación sano se lee como una receta corta: cargar, pedirle al
 export const cancelarPedido = comando('cancelar-pedido', esquema, async ({ pedidoId, motivo }, deps) => {
   const pedido = await deps.pedidos.obtener(pedidoId);   // orquesta
   pedido.cancelar(motivo, deps.reloj.ahora());           // el dominio decide
-  await deps.pedidos.guardar(pedido);                    // orquesta
-  await deps.bus.publicar(pedido.extraerEventos());      // orquesta
+  await deps.pedidos.guardar(pedido);                    // orquesta: pedido y eventos (outbox)
 });
 ```
+
+No hace falta publicar aquí: `guardar` ya dejó los eventos en el outbox, y el publicador los reparte después del commit.
 
 <Ojo>
   - **Un `if` con una regla del negocio en el handler** es una señal: probablemente va en el dominio.

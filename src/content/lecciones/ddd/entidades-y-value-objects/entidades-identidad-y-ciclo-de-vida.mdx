@@ -79,7 +79,7 @@ type Estado = 'pendiente' | 'aceptado' | 'en_cocina' | 'entregado' | 'cancelado'
 
 export class Pedido {
   private constructor(readonly id: PedidoId, private estado: Estado /* … */) {}
-
+  private motivo?: string;
   static realizar(d: DatosParaRealizar): Pedido {
     return new Pedido(PedidoId.nuevo(), 'pendiente' /* … */);
   }
@@ -87,14 +87,14 @@ export class Pedido {
   aceptar() { this.transicion(['pendiente'], 'aceptado'); }
   rechazar(motivo: MotivoDeRechazo) { this.transicion(['pendiente'], 'rechazado'); this.motivo = motivo; }
   entrarACocina() { this.transicion(['aceptado'], 'en_cocina'); }
-  cancelar(motivo: string) { this.transicion(['pendiente', 'aceptado'], 'cancelado'); }
+  cancelar(motivo: string) { this.transicion(['pendiente', 'aceptado'], 'cancelado'); this.motivo = motivo; }
   marcarEntregado() { this.transicion(['en_cocina'], 'entregado'); }
 
   private transicion(desde: Estado[], hacia: Estado) {
     if (!desde.includes(this.estado)) throw new TransicionInvalida(this.id, this.estado, hacia);
     this.estado = hacia;
   }
-  esElMismoQue(otro: Pedido) { return this.id.esIgualA(otro.id); }
+  esElMismoQue(otro: Pedido) { return this.id === otro.id; }
 }
 ```
 

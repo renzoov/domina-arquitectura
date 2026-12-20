@@ -21,7 +21,7 @@ preguntas:
       - texto: "Recarga el agregado y reintenta, o devuelve 409 si la operación ya no tiene sentido."
         bien: true
       - texto: "Ignora el error."
-      - texto: "Guarda igual."
+      - texto: "Guarda de todos modos."
     explica: "Depende de la operación."
 ---
 import Ojo from '../../../../components/leccion/Ojo.astro';
@@ -78,7 +78,7 @@ async guardar(p: Pedido) {
           .returning({ id: pedidos.id });
     if (r.length === 0) throw new ConflictoDeConcurrencia('Pedido', p.id);
     await reemplazarLineas(tx, p);
-    await guardarEventosPendientes(tx, p.extraerEventos());
+    await guardarEventos(tx, p.extraerEventos());
   });
 }
 ```

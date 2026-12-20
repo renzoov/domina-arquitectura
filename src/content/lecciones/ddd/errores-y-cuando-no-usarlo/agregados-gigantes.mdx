@@ -93,7 +93,7 @@ Lo difícil no es técnico. Es contarle al negocio que, por un instante, dos cos
 ## En el código
 
 ```ts title="La regla, con una restricción en vez de un agregado gigante"
-export const usosDeCupones = pgTable('usos_de_cupones', {
+export const usosDeCupon = pgTable('usos_de_cupon', {
   codigo: text('codigo').notNull(),
   clienteId: text('cliente_id').notNull(),
   pedidoId: text('pedido_id').notNull(),

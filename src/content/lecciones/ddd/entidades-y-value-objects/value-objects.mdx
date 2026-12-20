@@ -43,7 +43,7 @@ Tres **value objects** para el sistema de pedidos. Cada uno se **valida al crear
   pista="Toca cada uno."
   cajas={[
     { id: 'd', x: 20, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Dinero', lineas: ['centavos: entero', 'moneda: USD', 'mas() menos() por()', 'esMenorQue()'], color: 'lima', info: 'Centavos enteros para evitar redondeos. Sumar monedas distintas es un error.' },
-    { id: 'di', x: 280, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Dirección', lineas: ['texto no vacío', 'lat / lng válidas', 'referencia opcional'], color: 'amarillo', info: 'Siempre completa. Si el cliente la corrige, se crea otra.' },
+    { id: 'di', x: 280, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Dirección', lineas: ['texto no vacío', 'latitud y longitud válidas', 'referencia opcional'], color: 'amarillo', info: 'Siempre completa. Si el cliente la corrige, se crea otra.' },
     { id: 'c', x: 540, y: 40, w: 240, h: 220, forma: 'nota', nombre: 'Cantidad', lineas: ['entero', 'entre 1 y 20', 'mas()'], color: 'rosa', info: 'El negocio no acepta más de 20 unidades de un plato por pedido.' },
   ]}
 />

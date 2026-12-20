@@ -73,7 +73,7 @@ Por eso cada value object define su propia comparación, `esIgualA`, que compara
 
 ### Inmutable en TypeScript
 
-TypeScript ofrece dos niveles de protección. `readonly` impide la asignación en tiempo de compilación, pero un cast (`as any`) lo saltea. `Object.freeze` impide la modificación también en ejecución. Para value objects del dominio, usar los dos es barato y cierra la puerta por completo.
+TypeScript ofrece dos niveles de protección. `readonly` impide la asignación en tiempo de compilación, pero un cast (`as any`) se lo salta. `Object.freeze` impide la modificación también en ejecución. Para value objects del dominio, usar los dos es barato y cierra la puerta por completo.
 
 ## En el código
 

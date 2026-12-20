@@ -82,7 +82,7 @@ En Hexagonal viste los adaptadores: cambian la **tecnología**. Una ACL además 
 ```ts title="contextos/pagos/anticorrupcion/traductor.ts"
 const MOTIVOS: Record<string, MotivoDeRechazo> = {
   insufficient_funds: 'fondos_insuficientes',
-  card_declined: 'tarjeta_rechazada',
+  generic_decline: 'tarjeta_rechazada',
   expired_card: 'tarjeta_vencida',
 };
 
