@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 9
 resumen: "La mayoría de las pruebas entra por los puertos de entrada y observa los de salida. Describen comportamiento («cancelar avisa al restaurante»), no clases, y sobreviven a cualquier reorganización interna."
 autoria: cockburn-pruebas
 preguntas:
@@ -60,6 +60,28 @@ Pruebas la aplicación **por sus bordes**: entras por un **puerto de entrada** y
 ### ¿Y las pruebas de la entidad?
 
 Siguen siendo útiles para reglas con muchos casos (cálculos de dinero, transiciones de estado). La proporción cambia: **la mayoría por los puertos**, unas cuantas de la entidad donde la lógica es densa.
+
+### La prueba que frena y la que ayuda
+
+Imagina que divides `RealizarPedido` en dos clases. Con una prueba por clase, se rompen las que conocían la antigua y hay que escribir otras. Durante ese rato no tienes nada que te proteja, justo cuando **más falta hace**.
+
+Con pruebas por el puerto, no cambias ni una línea. Si al terminar siguen en verde, la reorganización salió bien. Esa es su utilidad principal: no solo encuentran errores, te dan permiso para mejorar.
+
+### Estado antes que llamadas
+
+Hay dos maneras de comprobar un aviso. «Se llamó a `avisarNuevoPedido` una vez, con estos argumentos» describe **cómo**. «En la lista de avisos está este pedido» describe **qué pasó**. La segunda sobrevive si mañana se avisa en lote o con otro método.
+
+Por eso el espía del ejemplo guarda una lista, y la prueba la lee como si fuera un buzón.
+
+### Lo que no debe ocurrir
+
+La segunda prueba comprueba que **no** se cobró. Son las más valiosas y las más olvidadas. Casi todos prueban que el restaurante cerrado da un error. Pocos comprueban que, además, no se tocó la tarjeta, no se guardó nada y no se avisó a nadie.
+
+Para cada rechazo, pregunta qué habría sido grave que pasara igualmente.
+
+### Cuando falla y no sabes dónde
+
+Es el costo de probar desde fuera. La prueba dice «el total está mal» y no señala la línea. Si el cálculo tiene muchas variantes, agrega pruebas de la entidad para ellas. Las dos se complementan: una avisa de que algo se rompió, y la otra **señala el lugar**.
 
 ## En el código
 

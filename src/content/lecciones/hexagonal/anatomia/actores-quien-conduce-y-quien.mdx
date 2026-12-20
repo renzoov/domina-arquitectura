@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los actores son lo que está más allá de los adaptadores: personas, programas, pruebas, bases de datos. Los primarios manejan la aplicación; los secundarios son manejados por ella."
 autoria: cockburn-actores
 preguntas:
@@ -72,6 +72,30 @@ Del borde hacia adentro:
 ### Las pruebas son actores
 
 El artículo de Cockburn nombra los arneses de pruebas automáticas entre los adaptadores primarios naturales. Para la aplicación, **una prueba es un actor primario más**: llama al mismo puerto que el controlador. Por eso se puede probar todo el comportamiento sin levantar un servidor (lo harás en la sección 4).
+
+### La pregunta que los separa
+
+¿Quién empieza? Si el actor puede despertar a la aplicación cuando quiera, es primario. Si solo actúa cuando ella se lo pide, es secundario. No importa quién envía más datos ni quién es más grande. PostgreSQL es enorme, y **espera callado**.
+
+### El que hace los dos papeles
+
+El proveedor de pagos aparece a la derecha, porque la aplicación le pide cobrar. Pero minutos después llama él: «ese cobro se confirmó». En ese momento **conduce**. Es un actor primario, con su propio adaptador, que recibe el aviso y llama a un puerto de entrada.
+
+El mismo proveedor tiene entonces dos adaptadores, uno en cada lado. Si los juntas en una sola clase, se mezclan dos conversaciones con ritmos y errores distintos.
+
+### Hacer la lista antes de diseñar
+
+Escribe todos los actores primarios que se te ocurran, aunque parezcan obvios. Suelen olvidarse tres:
+
+- **El tiempo.** «A medianoche se cierran los pedidos pendientes». Alguien tiene que empezar eso.
+- **El equipo de soporte**, que hoy lo resuelve entrando a la base.
+- **Otro sistema**, que enviará pedidos dentro de unos meses.
+
+Con la lista delante, un puerto llamado `manejarFormularioWeb` se ve raro enseguida. Ni el reloj ni soporte tienen un formulario.
+
+### Los mismos verbos, distintos permisos
+
+Que varios actores usen el mismo puerto no significa que puedan lo mismo. El cliente cancela sus pedidos. Soporte, los de cualquiera. Esa diferencia **es una regla** y vive en la aplicación, que necesita saber quién pide. El adaptador le cuenta quién es, y no decide por ella.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 9
 resumen: "El puerto RepositorioDePedidos tiene dos adaptadores: uno con PostgreSQL para producción y uno en memoria para pruebas y desarrollo. Los dos cumplen el mismo contrato, y una misma batería de pruebas lo comprueba."
 preguntas:
   - pregunta: "¿Para qué sirve el repositorio en memoria?"
@@ -58,6 +58,36 @@ Un puerto, **dos adaptadores**, y **una sola batería de pruebas de contrato** q
 ### Las pruebas de contrato
 
 Una función que recibe una **fábrica de repositorios** y define las pruebas. Se llama dos veces: una con el de memoria y otra con PostgreSQL (en un contenedor de pruebas).
+
+### El olvido que el doble esconde
+
+Con referencias, esta prueba pasa y no debería:
+
+1. El caso de uso busca el pedido y lo cancela.
+2. Alguien olvidó `guardar`.
+3. La prueba lo busca otra vez y está cancelado, porque es **el mismo objeto**.
+
+En producción, PostgreSQL devuelve el pedido pendiente. La copia reproduce ese comportamiento, y la prueba falla donde tiene que fallar.
+
+### Lo que ningún doble imitará
+
+Por muy fiel que sea, hay cosas que solo hace la base:
+
+- Rechazar dos filas con la misma clave.
+- Bloquear y resolver dos escrituras a la vez.
+- Redondear, ordenar textos o comparar fechas **a su manera**.
+
+No intentes programarlas en el `Map`. Acabarías escribiendo una base de datos pequeña, con errores propios. Esos casos se prueban contra PostgreSQL, y basta.
+
+### Qué va en el contrato
+
+Lo que **los casos de uso suponen** del repositorio. Si alguno confía en que la lista viene del más reciente al más antiguo, ese orden es parte del contrato y necesita su prueba. Si nadie lo necesita, no lo prometas.
+
+Cuando encuentres en producción una diferencia entre los dos, agrega el caso aquí antes de corregirla. Así el contrato crece con lo que la realidad te enseña.
+
+### ¿Y solo con PostgreSQL?
+
+Es una opción razonable. Un contenedor arranca en segundos, y te ahorras mantener el doble. El de memoria compensa cuando tienes **cientos de pruebas** de la aplicación y quieres respuesta inmediata al guardar un archivo. Con veinte, quizá no lo necesites.
 
 ## En el código
 

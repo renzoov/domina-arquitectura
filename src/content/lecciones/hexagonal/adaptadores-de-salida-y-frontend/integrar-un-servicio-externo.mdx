@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 9
 resumen: "Para estimar el tiempo de entrega usas un servicio de mapas externo. El adaptador traduce su API, maneja tiempos de espera y fallos, y protege a la aplicación de sus cambios: es una capa anticorrupción."
 preguntas:
   - pregunta: "¿Qué protege el adaptador de un servicio externo?"
@@ -66,6 +66,28 @@ Un **puerto de salida** en el idioma de la aplicación (`EstimadorDeEntrega`) y 
 ### Una capa anticorrupción
 
 En DDD, esta traducción se llama **capa anticorrupción**: evita que el modelo del proveedor «corrompa» el tuyo. En Hexagonal sale sola: es lo que hace cualquier adaptador secundario bien escrito.
+
+### Sumar los tiempos
+
+Cada decisión del adaptador la paga alguien que está esperando. Dos segundos de límite, por dos intentos, son **cuatro segundos** en el peor caso. Para una estimación en una pantalla es mucho. Quizá convenga un solo intento de 800 ms y pasar al respaldo.
+
+Empieza por la pregunta contraria: ¿cuánto puede esperar el cliente? Con esa respuesta reparte los intentos.
+
+### No todo se reintenta
+
+Un 503 o un corte de red pueden resolverse solos. Un 400 no: la petición está mal y lo seguirá estando. Y si la clave venció, recibirás 401 cada vez. El código de abajo trata igual todos los fallos, lo que es aceptable con un solo reintento, siempre que **quede registrado** cuál fue.
+
+Sin ese registro, la estimación de respaldo esconde el problema. La aplicación muestra «30 a 45 min» durante semanas y nadie sabe que el servicio dejó de responder.
+
+### Una regla que se coló
+
+Mira el `+ 15` de la preparación. ¿Es del proveedor de mapas? No. Es una regla del negocio, y quedó **dentro del adaptador**. Si cambias de proveedor, hay que acordarse de copiarla. Y si una cocina tarda 25 minutos, hay que tocar el código de los mapas.
+
+Su lugar está adentro: el puerto devuelve solo el tiempo de viaje, y la aplicación suma la preparación del restaurante. Es fácil que pase, porque el adaptador tenía el número a mano.
+
+### Guardar lo que ya preguntaste
+
+La distancia entre un restaurante y una dirección casi no cambia. Una caché en el adaptador evita la mitad de las llamadas, reduce la factura y resiste mejor las caídas. La aplicación, otra vez, **no se entera**.
 
 ## En el código
 

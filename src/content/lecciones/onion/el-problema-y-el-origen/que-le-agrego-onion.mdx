@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Onion tomó la idea de Hexagonal (infraestructura afuera, adaptadores) y le agregó algo que Hexagonal no decía: cómo organizar el interior en anillos, con el modelo de dominio en el centro y los servicios alrededor."
 preguntas:
   - pregunta: "¿Qué aportó Onion que Hexagonal no decía?"
@@ -67,6 +67,32 @@ Palermo dijo que su arquitectura está **sesgada a favor de la programación ori
 - A distinguir **servicios de dominio** de **servicios de aplicación**: la diferencia que más confunde.
 - A construir dos reglas que no son de una sola entidad: **costo de envío** y **cupones**.
 - A escribir las reglas de dependencia **por anillo**.
+
+### El hueco que llenó
+
+Con Hexagonal sabes que las reglas van dentro. Pero dentro caben muchas cosas, y con el tiempo se forma un desorden nuevo: un caso de uso calcula el envío, otro repite la validación del cupón, una entidad llama a un servicio que llama a otra entidad.
+
+Todo está **en el lado correcto de la frontera**, y aun así cuesta encontrar una regla. Los anillos ordenan ese interior.
+
+### Qué dice cada anillo
+
+Responden, de dentro hacia fuera, a tres preguntas:
+
+1. **¿Qué es?** Un pedido, un cupón, una cantidad de dinero.
+2. **¿Qué reglas cruzan varias cosas?** Cuánto cuesta el envío, si el cupón vale.
+3. **¿Qué se puede hacer?** Realizar un pedido, cancelarlo.
+
+La dirección es la de siempre. El segundo conoce al primero, y nunca al revés: `Pedido` no sabe que existe una calculadora.
+
+### Por qué esa división resulta útil
+
+Los tres cambian a **ritmos distintos**. Lo que es un pedido casi no varía. La fórmula del envío, un par de veces al año. Los pasos de «realizar un pedido» cambian cuando se agrega un aviso o una integración, y eso es frecuente. Al separarlos, los cambios más comunes tocan la parte de fuera, de la que depende menos gente.
+
+### El riesgo de la simetría
+
+Al ver tres anillos, apetece que cada operación pase por los tres. No hace falta. Cancelar un pedido no necesita ningún servicio de dominio: la regla es del propio pedido. En este sistema, el anillo del medio tiene **solo dos piezas**, y es una cantidad sana.
+
+Si el tuyo está vacío, quítalo. Puedes agregarlo el día en que aparezca la primera regla que no sepas dónde poner.
 
 ## En el código
 

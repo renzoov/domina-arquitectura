@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El puerto Notificador tiene tres adaptadores: correo para producción, push para la app y consola para desarrollo. También puedes combinarlos con un adaptador que reparte el aviso entre varios."
 preguntas:
   - pregunta: "¿Para qué sirve el notificador por consola?"
@@ -66,6 +66,30 @@ Para avisar por varios canales a la vez no cambias la aplicación: escribes un a
 ### Los fallos técnicos, afuera
 
 Si el servidor de correo no responde, ¿qué hace la aplicación? Normalmente **nada**: el pedido ya se creó. El adaptador registra el fallo o lo reintenta. Si el negocio sí necesita saberlo, el adaptador lanza un error **de la aplicación** (`AvisoNoEnviado`), nunca uno de SMTP.
+
+### El aviso no es el pedido
+
+Imagina que el servidor de correo tarda diez segundos. Si la aplicación espera el aviso antes de responder, el cliente mira un círculo girando por algo que **no le afecta**. Y si el correo falla y eso anula la respuesta, creerá que su pedido no se hizo y lo repetirá.
+
+Primero se guarda. Después se avisa. Lo segundo no debe poder estropear lo primero.
+
+### Lo que `allSettled` calla
+
+Con `Promise.allSettled`, un canal que falla no detiene a los demás. Pero tampoco se queja. Tal como está el ejemplo, si el *push* lleva una semana roto, **nadie lo sabrá**. Recorre los resultados y registra los rechazados, con el pedido y el canal.
+
+### Cuando perder un aviso es grave
+
+Si el restaurante no se entera, no cocina. Para ese aviso, «lo intenté» no es suficiente. Puedes guardarlo en una tabla, en la misma transacción que el pedido, y dejar que un proceso lo envíe y reintente hasta conseguirlo. Es la bandeja de salida, que verás en el tema de Eventos.
+
+Encaja bien aquí: es **otro adaptador** de `Notificador`, que en lugar de enviar, anota.
+
+### Qué recibe el puerto
+
+Pasar el `Pedido` completo es cómodo, y tiene un precio: cada adaptador decide qué datos usa, y alguno puede terminar enviando por correo más de lo que debería. Cuando los avisos crezcan, conviene un tipo propio con **lo justo**: número de pedido, restaurante y total.
+
+### Quién escribe el mensaje
+
+El texto y el diseño del correo pertenecen al adaptador. Que haya que avisar al cancelar, a la aplicación. Si dudas, pregunta si la decisión cambiaría **al cambiar de canal**.
 
 ## En el código
 

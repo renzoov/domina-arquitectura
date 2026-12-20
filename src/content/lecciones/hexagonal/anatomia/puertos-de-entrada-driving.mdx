@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Los puertos de entrada (driving) son lo que la aplicación ofrece y alguien de afuera usa. Los de salida (driven) son lo que la aplicación necesita y alguien de afuera implementa."
 autoria: cockburn-actores
 preguntas:
@@ -82,6 +82,28 @@ Lo que cambia es el **sentido de la llamada**: a la izquierda, de afuera hacia a
 | `RepositorioDePedidos` | Salida | Casos de uso | PostgreSQL, en memoria |
 | `Cobrador` | Salida | `RealizarPedido` | Pasarela real, simulada |
 | `Notificador` | Salida | Casos de uso | Correo, consola |
+
+### Una forma de no confundirse
+
+Fíjate en el verbo. Con un puerto de entrada, el mundo le dice a la aplicación: «**cancela** este pedido». Con uno de salida, la aplicación le dice al mundo: «**guarda** este pedido». Si al leer la operación la imaginas dicha por un cliente, es de entrada. Si la dice el caso de uso, de salida.
+
+### ¿Hace falta la interfaz de entrada?
+
+La de salida es imprescindible. Sin ella, el caso de uso tendría que importar PostgreSQL.
+
+La de entrada es distinta. El controlador ya está fuera y puede importar el caso de uso directamente sin romper ninguna regla. La interfaz aporta otras cosas: **documenta en un solo archivo** lo que la aplicación ofrece, y permite probar el controlador con una doble.
+
+Con un solo actor y tres casos de uso, muchos equipos la omiten, y está bien. Con la web, la línea de comandos y un socio que se integra, se agradece.
+
+### Qué cruza la puerta
+
+Por el puerto de entrada pasan datos simples: textos, números, identificadores. La respuesta también. Si devolviera la entidad `Pedido`, el controlador podría llamar a `pedido.cancelar()` por su cuenta y **saltarse el caso de uso**, sin guardar ni avisar.
+
+En la salida sí viajan entidades, porque el repositorio las necesita completas para guardarlas.
+
+### Lo que se gana al separarlos
+
+Con dos carpetas, el proyecto se explica solo. `entrada/` dice qué sabe hacer el sistema. `salida/` dice qué necesita para funcionar. Quien llega nuevo lee esos archivos en diez minutos, y ya tiene **el mapa completo**, sin haber visto una ruta ni una consulta.
 
 ## En el código
 

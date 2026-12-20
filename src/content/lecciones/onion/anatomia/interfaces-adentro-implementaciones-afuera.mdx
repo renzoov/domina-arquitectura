@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La regla que hace funcionar a Onion: el núcleo declara las interfaces que necesita (repositorios, distancias) y el borde las implementa. Así la flecha de dependencia apunta al centro aunque la llamada vaya hacia afuera."
 autoria: palermo-reglas
 preguntas:
@@ -61,6 +61,26 @@ El núcleo **declara** la interfaz que necesita (`Distancias`); el borde la **im
 ### Quién define la forma
 
 La interfaz se escribe **desde la necesidad del núcleo**: `entre(origen, destino): Promise<number>` en kilómetros. No copia la API del proveedor (metros, segundos, rutas alternativas). El borde traduce.
+
+### Dos flechas que suelen confundirse
+
+Cuando el programa corre, el control va del núcleo hacia el mapa. Cuando lees los `import`, la flecha va del mapa hacia el núcleo. Son cosas distintas, y la arquitectura solo habla de **la segunda**.
+
+Importa porque es la que transmite los cambios. Si el proveedor renombra un campo, cambia el archivo que lo conoce. Como el núcleo no lo importa, el cambio se detiene ahí.
+
+### Quién los une
+
+Si el núcleo no conoce `DistanciasPorMapas`, ¿cómo llega a usarla? Alguien de fuera la crea y se la entrega al servicio en el constructor. Ocurre una sola vez, al arrancar. Ese archivo conoce a todos, y **nadie lo conoce a él**.
+
+### Una interfaz que promete de más
+
+`entre()` devuelve kilómetros, y parece que siempre tiene respuesta. ¿Qué pasa si el servicio está caído? Con el código de abajo, se lanza un error de red, y el núcleo se encuentra con un problema que su interfaz nunca mencionó. Tampoco comprueba si la respuesta fue correcta, ni si llegó alguna ruta.
+
+Decide qué quiere el negocio: ¿rechazar el pedido?, ¿cobrar una tarifa fija? Cuando lo sepas, **ponlo en la interfaz**, por ejemplo devolviendo `null` si no se pudo calcular. Así, quien la use tiene que pensar en ese caso.
+
+### La prueba de que está bien
+
+Escribe una segunda implementación de mentira, con distancias fijas, y úsala en las pruebas. Si sale en tres líneas, la interfaz es buena. Si necesitas inventar metros, segundos y rutas alternativas, se te coló **el idioma del proveedor**.
 
 ## En el código
 

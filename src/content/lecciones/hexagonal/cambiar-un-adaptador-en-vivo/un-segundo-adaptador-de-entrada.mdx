@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 9
 resumen: "Agregas una línea de comandos para que el equipo de soporte cancele pedidos desde la terminal. Es otro adaptador primario para el mismo puerto: las reglas, los avisos y los errores son los mismos que en la web."
 preguntas:
   - pregunta: "¿Qué hace falta para agregar una línea de comandos?"
@@ -68,6 +68,26 @@ arranque/
   servidor.ts             armar + Hono
   cli.ts                  armar + comandos
 ```
+
+### Lo que se rompe con un `update` directo
+
+El script de soporte cambia una columna y parece que terminó. Pero la cocina sigue preparando, el restaurante no recibe el aviso, el cobro no se devuelve y nadie sabe **quién lo hizo**. Cada una de esas cosas la hacía la aplicación. Al entrar por la base, se saltan todas a la vez.
+
+Y sucede en el peor momento: con un cliente molesto al teléfono.
+
+### Quién está cancelando
+
+La CLI de abajo recibe `--cliente c-1` y cancela como si fuera el cliente. Funciona, y deja una duda. Si alguien pregunta dentro de un mes, el registro dirá que canceló el cliente, cuando fue soporte.
+
+Lo mejor es que la aplicación lo sepa. Una operación propia, `cancelarPorSoporte(pedidoId, agente, motivo)`, puede exigir un motivo, guardar quién fue y permitir casos que al cliente se le niegan. Son **reglas distintas**, y por eso merecen su lugar en el puerto.
+
+### Una puerta con mucho poder
+
+Quien ejecuta la CLI tiene las credenciales de producción. Conviene limitarlo: que se ejecute solo desde un servidor concreto, que pida confirmación en operaciones delicadas y que todo quede registrado. El adaptador es sencillo. El **acceso** no lo es.
+
+### Otros que vendrán
+
+Una vez que existe el segundo, el tercero se entiende solo. Una tarea nocturna que cierra pedidos olvidados, un consumidor que recibe mensajes de una cola, un panel interno. Todos hacen lo mismo: traducen su mundo a una llamada y la respuesta a **su forma de contestar**. Si escribir uno te obliga a copiar una regla, esa regla estaba en el lugar equivocado.
 
 ## En el código
 

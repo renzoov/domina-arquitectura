@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Los adaptadores se prueban aparte, con la herramienta real: el repositorio contra PostgreSQL en un contenedor y el adaptador HTTP con peticiones de verdad. Las pruebas de contrato confirman que cumplen el puerto."
 preguntas:
   - pregunta: "¿Cómo se prueba el adaptador de PostgreSQL?"
@@ -71,6 +71,29 @@ Un *mock* de Drizzle o del SDK de pagos repite **lo que crees** que hacen, no lo
 | Por los puertos (aplicación) | Muchas | Milisegundos |
 | De contrato y de adaptadores | Algunas por adaptador | Segundos |
 | De extremo a extremo | Pocas, los caminos críticos | Lentas |
+
+### Qué puede fallar en una traducción
+
+Parece código sin misterio, y acumula una cantidad notable de errores:
+
+- El total se guarda en centavos y se lee como si fueran dólares.
+- Una fecha vuelve con otra zona horaria.
+- Un pedido sin líneas desaparece, porque la consulta usaba un `join` que las exigía.
+- Un campo opcional llega como `null` y la entidad esperaba `undefined`.
+
+Ninguno lo detecta un doble. La prueba más útil es también la más simple: **guardar, leer y comparar**.
+
+### Los errores que solo da la herramienta
+
+El adaptador también traduce los fallos. Si dos pedidos llegan con la misma clave, PostgreSQL responde con un código propio, y la aplicación debe recibir un error suyo. Provócalo en la prueba: inserta dos veces y comprueba qué sale. Si sale el error crudo de la base, la herramienta **se está asomando** por el puerto.
+
+### Datos limpios en cada prueba
+
+Compartir el contenedor ahorra tiempo, pero también comparte las filas. Una prueba deja tres pedidos, y la siguiente, que esperaba una lista vacía, falla **según el orden**. Vacía las tablas antes de cada una, o usa identificadores distintos. Y cierra las conexiones: el ejemplo crea una por prueba, y con muchas se agotan.
+
+### ¿Y la pasarela de pago?
+
+No puedes levantarla en un contenedor. Usa su entorno de pruebas, con unas pocas comprobaciones que corran **aparte**, por ejemplo cada noche. Si fallan, quizá cambió algo en su lado, y es mejor enterarse así que por un cliente. No deben bloquear los despliegues de tu equipo.
 
 ## En el código
 

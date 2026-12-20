@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El negocio dice «comanda», «pedido programado» y «reembolso parcial»; el código dice Order, status = 3 y refund(). Cada traducción entre los dos es un lugar donde se pierden reglas. DDD empieza por ese problema."
 preguntas:
   - pregunta: "¿Cuál es el problema de fondo que ataca DDD?"
@@ -62,6 +62,34 @@ Cada vez que alguien **traduce** entre el idioma del negocio y el del código, s
 ### Lo que las arquitecturas anteriores no dicen
 
 Clean, Hexagonal y Onion dicen **dónde** va el dominio: en el centro. Vertical Slice dice cómo **organizar** las peticiones. Ninguna dice **cómo descubrir** el dominio, **con quién hablar** ni **cómo dividir** un sistema grande. De eso trata DDD.
+
+### Cómo se llega a `flag2`
+
+Nadie escribe algo así a propósito. Hubo un `flag`, que alguien necesitó para un caso especial. Meses después surgió otro, con prisa. Quien lo hizo sabía perfectamente qué significaba, y **se fue de la empresa** en marzo.
+
+El conocimiento no estaba en el código. Estaba en una cabeza, y el código solo guardó su sombra.
+
+### Lo que cuesta, en concreto
+
+Llega una petición: «el reembolso por cancelación tardía pasa a ser del 30 %». Alguien busca `0.5` y encuentra cuatro lugares. ¿Todos son ese reembolso? Uno resulta ser un descuento de aniversario. Cambiar un número lleva un minuto. **Averiguar cuál**, dos días.
+
+Y después nadie se atreve a asegurar que está bien, porque la persona del negocio no puede leerlo para confirmarlo.
+
+### Las preguntas que aparecen
+
+Al escribir `porCancelacionTardia`, alguien pregunta: ¿tardía respecto a qué? ¿La mitad del total o sin contar el envío? ¿Y si el restaurante tuvo la culpa? Esas preguntas siempre existieron. El código antiguo las contestaba **en silencio**, con la opinión de quien lo escribió.
+
+Por eso cambiar los nombres no es cosmética. Obliga a entender.
+
+### Empezar mañana
+
+No hace falta renombrar el proyecto entero. La próxima vez que toques una regla:
+
+1. Pide a alguien del negocio que te la explique con sus palabras.
+2. Escribe esas palabras en el código que estás cambiando.
+3. Si algo no encaja, **pregunta otra vez** antes de seguir.
+
+En unos meses, las partes que más se tocan hablarán el idioma correcto. Las que nadie toca pueden esperar.
 
 ## En el código
 

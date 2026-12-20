@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La regla de Vertical Slice: lo que cambia junto, vive junto. Dentro de una rebanada, todo está muy acoplado a propósito; entre rebanadas, casi nada. Es la cohesión de componentes aplicada a cada funcionalidad."
 autoria: bogard-slices
 preguntas:
@@ -70,6 +70,28 @@ En el tema de Clean viste el **principio de cierre común**: agrupa lo que cambi
 
 - **¿Cambia junto?** Entonces va en la misma rebanada.
 - **¿Lo necesitan varias rebanadas?** Entonces quizá es dominio o infraestructura compartida (sección 4), no una rebanada que otra importa.
+
+### Acoplar no es un defecto
+
+Dos piezas están acopladas cuando cambiar una obliga a mirar la otra. Entre el formulario de cancelación y la regla de cancelación, eso es **inevitable**: hablan de lo mismo. Ninguna arquitectura lo elimina. Solo puede decidir si esas piezas están a un clic o a cuatro carpetas de distancia.
+
+Las capas no desacoplaron la cancelación. Repartieron un acoplamiento que seguía existiendo, y lo hicieron más difícil de ver.
+
+### El que sí duele
+
+Es el que une cosas **sin relación**. Cancelar y listar usan el mismo `PedidoService`. Alguien cambia un método pensando en la lista, y la cancelación empieza a fallar. Nadie lo esperaba, porque en el negocio no tienen nada que ver.
+
+Ese acoplamiento es accidental. Nació al reutilizar código, y no de una regla.
+
+### Comprobarlo con un cambio
+
+Toma una petición real: «al cancelar, pedir un motivo». Haz la lista de archivos que tocarías. Si todos están en `cancelar-pedido/`, la rebanada está bien cortada. Si aparece uno en otra rebanada, hay una unión que no debería estar. Si aparece el dominio, quizá es correcto: el motivo **es parte** de lo que significa cancelar.
+
+### El precio: cosas parecidas
+
+Al no compartir, habrá dos consultas similares en dos carpetas. Incomoda, porque nos enseñaron a no repetir. Pero son parecidas **hoy**. La lista pedirá un filtro y la cancelación no. Si las hubieras unido, ahora tendrías una función con un parámetro que solo le sirve a una.
+
+Duplicar unas líneas es barato y se ve. Una unión equivocada es cara y está escondida. Cuando la repetición sea de una **regla**, y no de una forma, entonces sí: súbela al dominio.
 
 ## En el código
 

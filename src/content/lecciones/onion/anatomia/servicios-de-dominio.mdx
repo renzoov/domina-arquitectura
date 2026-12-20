@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 9
 resumen: "Algunas reglas del negocio no son de una sola entidad: el costo de envío depende del pedido, del restaurante y de la distancia. Esas reglas viven en servicios de dominio, el segundo anillo."
 preguntas:
   - pregunta: "¿Cuándo una regla va en un servicio de dominio?"
@@ -57,6 +57,28 @@ Las reglas del negocio que **cruzan varias entidades** o que **no son de ninguna
 ### Sin persistencia
 
 Un servicio de dominio **no guarda ni busca**. Si necesita datos (los usos previos de un cupón), el servicio de aplicación los consigue y se los **pasa**. Así sigue siendo puro y se prueba con datos en memoria.
+
+### Por qué no en el caso de uso
+
+La regla del envío cabría en `RealizarPedido`. El problema aparece cuando la pantalla del carrito quiere mostrar el envío **antes** de confirmar. Ese es otro caso de uso, y necesita el mismo cálculo. Si la regla vive dentro del primero, se copia.
+
+Separada, la usan los dos. Y las reglas del negocio dejan de estar mezcladas con guardar y avisar, que cambian por otros motivos.
+
+### Primero intenta la entidad
+
+Un servicio de dominio es la segunda opción. Antes pregunta si algún objeto tiene ya los datos. «¿El pedido llega al mínimo?» parece cruzar dos entidades, pero si el pedido recibe el mínimo como dato, **puede contestar solo**.
+
+Cuando los servicios se multiplican, suele ser porque las entidades se quedaron sin reglas. Si `Pedido` solo tiene campos y hay ocho servicios que los modifican, volviste al procedimiento de siempre, repartido en más archivos.
+
+### Dos detalles de la calculadora
+
+**El redondeo.** La distancia puede ser 3,37 km, y la tarifa está en centavos. Multiplicar da fracciones de centavo. Hay que decidir si se redondea hacia arriba o al más cercano, y hacerlo en un solo lugar: dentro de `Dinero`.
+
+**El salto.** Con US$ 29.90 se paga envío. Con US$ 30.00, no. Alguien va a notar que agregar una bebida le sale **más barato**. Para el negocio quizá sea justo lo que busca, porque anima a comprar más. Conviene que sea una decisión y no una sorpresa.
+
+### Sin estado, sin sorpresas
+
+`CalculadoraDeEnvio` no recuerda nada entre una llamada y otra. Podría ser una función suelta, y en TypeScript es igual de válido. Elige la forma que use el resto del proyecto. Lo que importa es que sea **pura** y que su nombre lo entienda alguien del negocio.
 
 ## En el código
 

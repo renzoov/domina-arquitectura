@@ -1,5 +1,5 @@
 ---
-minutos: 8
+minutos: 10
 resumen: "Escribes un adaptador nuevo con Hono para el mismo puerto, cambias una línea del arranque y todas las pruebas de la aplicación siguen en verde. Ni un archivo de aplicacion/ se modifica."
 preguntas:
   - pregunta: "¿Qué archivos cambian al pasar de Express a Hono?"
@@ -77,6 +77,30 @@ Escribes un **adaptador nuevo** para el **mismo puerto** y cambias **una línea*
 | `adaptadores/conducidos` | 0 |
 | `adaptadores/conductores/http` | 1 nuevo (y 1 borrado) |
 | `main.ts` | 1 línea |
+
+### Por qué sale tan barato
+
+El trabajo se hizo antes. Cada vez que alguien escribió una ruta traduciendo y llamando al puerto, sin reglas dentro, estaba pagando una parte de este cambio. El día que llega solo queda **reescribir la traducción**.
+
+Al revés también funciona: si el cambio sale caro, el precio te dice cuánto del negocio vivía en las rutas.
+
+### Lo que no se ve en una ruta
+
+La cancelación es corta y se traduce en un minuto. Lo que suele dar trabajo está alrededor:
+
+- El *middleware* de sesión, que debe dejar `clienteId` donde Hono lo espera.
+- Los límites de tamaño del cuerpo, las cabeceras de CORS y los registros.
+- Cómo se responde a una ruta que no existe.
+
+Haz una lista con lo que Express hacía **sin que nadie lo pensara**. Esos detalles no aparecen en las reglas, y el cliente sí los nota.
+
+### Convivir unos días
+
+No hace falta cambiarlo todo a la vez. Puedes mover ruta por ruta y tener los dos servidores un tiempo, detrás del mismo proxy. Si una falla, devuelves solo esa. Con diez rutas es exagerado. Con doscientas, es la única forma tranquila.
+
+### ¿Y para qué cambiar?
+
+Que sea fácil no lo hace necesario. «Es más moderno» no es un motivo. Quizá sí lo sean una versión sin soporte, un entorno donde Express no corre o un problema de rendimiento **que mediste**. La arquitectura te da la opción, no la obligación. Su mayor valor es que la decisión deja de dar miedo, y puedes tomarla por buenas razones.
 
 ## En el código
 

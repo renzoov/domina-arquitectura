@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 9
 resumen: "Una prueba automática maneja la aplicación por el mismo puerto que la web y la CLI. Con adaptadores secundarios en memoria, prueba todo el comportamiento en milisegundos, sin servidor ni base."
 autoria: cockburn-pruebas
 preguntas:
@@ -77,6 +77,27 @@ Para la aplicación, **una prueba es un actor primario más**. Llama al **mismo 
 | `Cobrador` | Simulado, configurable | Aprobar o rechazar a voluntad |
 | `Notificador` | Espía | Comprobar que se avisó |
 | `Reloj` | Fijo | Probar «a las 23:00» sin esperar |
+
+### Por qué esto mejora el diseño
+
+La prueba es el primer cliente que tiene la aplicación, y llega antes que la pantalla. Si para cancelar un pedido necesita construir un objeto de sesión, una petición falsa y tres configuraciones, te está diciendo que el puerto **pide demasiado**. Cuando una prueba resulta cómoda de escribir, el puerto suele ser cómodo para todos.
+
+### Preparar sin repetir
+
+`prepararAplicacion()` es una función corta y muy valiosa. Arma la aplicación con dobles y devuelve lo que la prueba necesita tocar. Dos consejos:
+
+- Que **cree todo nuevo** en cada prueba. Si comparten el repositorio, el orden en que se ejecutan empieza a importar.
+- Que acepte solo lo relevante: `prepararAplicacion({ hora: '23:30' })`. Así se lee de inmediato qué hace especial a ese caso.
+
+### El atajo de `marcarEnCocina`
+
+La segunda prueba usa un método que el repositorio real no tiene. Sirve para llegar rápido al estado deseado, y tiene un riesgo: puede crear un pedido **que nunca existiría** siguiendo las reglas.
+
+Si existe una operación de la aplicación que lleve el pedido a cocina, úsala. La prueba será algo más larga, y demostrará que ese camino es posible.
+
+### Para quién se escriben
+
+Lee los nombres en voz alta: «avisa al restaurante cuando el pedido está pendiente», «no deja cancelar un pedido en cocina». Alguien del negocio los entiende y puede decirte si falta uno. Con el tiempo, esa lista es la **documentación más confiable** del sistema, porque si deja de ser cierta, falla.
 
 ## En el código
 

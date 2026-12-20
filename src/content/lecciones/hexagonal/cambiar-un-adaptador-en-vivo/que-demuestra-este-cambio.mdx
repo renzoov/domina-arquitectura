@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cambiaste el framework web, agregaste una CLI y probaste todo sin servidor, sin tocar la aplicación. Eso demuestra que la frontera es real, y también muestra lo que costó conseguirlo."
 preguntas:
   - pregunta: "¿Qué demuestran los cambios de esta sección?"
@@ -70,6 +70,24 @@ La independencia no fue gratis:
 | El sistema vivirá años | Es un prototipo de una semana |
 
 En la última sección de este tema verás con más detalle cuándo **no** usar Hexagonal.
+
+### Lo que no demuestra
+
+Es fácil exagerar la conclusión. Cambiamos adaptadores de **entrada**, con operaciones que ya existían. No probamos que cambiar de base de datos sea igual de sencillo, y no lo es: están los datos, las migraciones y el comportamiento de las transacciones. El puerto evita tocar las reglas. El resto del trabajo sigue ahí.
+
+Tampoco demuestra que agregar funciones salga barato. Si el negocio pide pedidos programados, cambiarán la entidad, el caso de uso, el puerto y los adaptadores. Hexagonal protege de los cambios **de tecnología**, y no de los del negocio.
+
+### El beneficio que se usa a diario
+
+¿Cuántas veces cambia un equipo de framework? Quizá una en cinco años. Si ese fuera todo el premio, sería difícil justificar el costo.
+
+El beneficio frecuente es el tercero de la lista. Las pruebas por el puerto se ejecutan **cientos de veces por semana**, y cada vez ahorran minutos. El cambio de framework es la demostración más vistosa. Las pruebas son las que pagan la factura.
+
+### Calcularlo para tu proyecto
+
+Haz una cuenta honesta. De un lado, cuántas interfaces y traducciones mantienes. Del otro, cuántas veces en el último año cambiaste o agregaste un adaptador, y cuánto tardan tus pruebas.
+
+Si la segunda columna está vacía, no significa que te equivocaste. Quizá el sistema todavía es joven. Pero es una buena razón para **no agregar más puertos** hasta que alguno de los que tienes haya servido de algo.
 
 ## En el código
 

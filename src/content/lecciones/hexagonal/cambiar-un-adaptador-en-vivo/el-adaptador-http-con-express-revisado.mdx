@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Antes de cambiar Express, revisas su adaptador: traduce la petición, llama al puerto, traduce el resultado y los errores. Todo lo que sea de Express tiene que estar ahí y en ningún otro lugar."
 preguntas:
   - pregunta: "¿Qué cuatro cosas hace el adaptador HTTP?"
@@ -70,6 +70,30 @@ Y una comprobación fuera del adaptador: **`express` no se importa en `aplicacio
 | `NoSePuedeCancelar` | 409 |
 | `RestauranteCerrado`, `NoLlegaAlMinimo` | 422 |
 | Cualquier otro | 500 |
+
+### Las fugas más comunes
+
+Buscar `from 'express'` es un buen comienzo, y no lo encuentra todo. Hay dependencias sin import:
+
+- Un caso de uso que recibe `req.body` completo. No menciona Express, y **depende de su forma**.
+- Un error con `statusCode: 409` lanzado desde la entidad. El dominio está hablando HTTP.
+- Textos como «Recurso no encontrado» escritos en la aplicación. «Recurso» es vocabulario de la web.
+
+Pregunta en cada caso si tendría sentido en una línea de comandos.
+
+### Validar en dos sitios
+
+El adaptador comprueba la **forma**: que el cuerpo sea JSON, que la cantidad sea un número. La aplicación comprueba el **sentido**: que el restaurante esté abierto, que se llegue al mínimo. No es repetir. Si otro adaptador envía una cantidad negativa, la aplicación debe rechazarla igual, porque no puede confiar en que alguien la revisó.
+
+### De quién es la sesión
+
+Leer la cookie y averiguar quién es el cliente corresponde al adaptador. Decidir si ese cliente puede cancelar **ese** pedido, a la aplicación. Por eso se pasa `clienteId` y no el token.
+
+Y debe salir de la sesión, nunca del cuerpo de la petición. Si viniera en el JSON, cualquiera cancelaría pedidos ajenos cambiando un valor.
+
+### Los errores desconocidos
+
+La última fila de la tabla merece cuidado. A un error que no conoces se responde 500 con un mensaje genérico. El detalle va al registro, **no al cliente**: una traza puede mostrar nombres de tablas o rutas del servidor. Incluye un identificador en ambos lados, para poder encontrarlo cuando alguien escriba a soporte.
 
 ## En el código
 

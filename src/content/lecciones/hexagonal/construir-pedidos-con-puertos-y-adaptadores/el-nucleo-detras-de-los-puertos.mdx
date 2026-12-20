@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Detrás de los puertos, el núcleo es el mismo de Clean: entidades con sus reglas y casos de uso que coordinan. Hexagonal no te pide cambiarlo, solo que no conozca nada de afuera."
 preguntas:
   - pregunta: "¿Qué cambia en el núcleo al pasar de Clean a Hexagonal?"
@@ -66,6 +66,28 @@ Detrás de los puertos está **el núcleo de siempre**: el que construiste en Cl
 ### La prueba del hexágono vacío
 
 Abre la carpeta `aplicacion/` y cuenta: ¿cuántos `if` del negocio hay ahí y cuántos en `adaptadores/`? Si la mayoría está afuera, el hexágono es solo una fachada.
+
+### Pedir, no preguntar
+
+Hay dos formas de cancelar. En la primera, el caso de uso mira el estado, decide y lo cambia. En la segunda le pide al pedido que se cancele, y **él decide**. El código de abajo usa la segunda: `pedido.cancelar()`.
+
+Parece un detalle, hasta que aparece otro caso de uso que también cancela. Con la primera forma hay que repetir la comprobación. Con la segunda, es imposible saltársela.
+
+### Cómo leer un caso de uso
+
+Uno bueno se lee como una receta: buscar, comprobar el dueño, cancelar, guardar, avisar. Cinco pasos, casi sin condiciones. Si encuentras cálculos, varios `if` sobre estados o bucles con reglas, hay algo que **debería bajar** a la entidad.
+
+La comprobación del cliente es una excepción interesante. No es una regla del pedido sobre sí mismo, sino un permiso, y por eso está en el caso de uso. Responde «no encontrado», para no confirmarle a nadie que ese pedido existe.
+
+### El orden de los dos últimos pasos
+
+Se guarda y luego se avisa. Al revés, un fallo al guardar dejaría al restaurante enterado de una cancelación **que no ocurrió**.
+
+Queda un hueco: si el aviso falla después de guardar, el pedido está cancelado y quien llamó recibe un error. Según la importancia del aviso, el adaptador puede registrarlo y seguir, o anotarlo para reintentar.
+
+### Cuando el núcleo es delgado
+
+Puede que hagas la prueba del hexágono vacío y encuentres pocas reglas en ambos lados. No siempre es un fallo. Quizá tu aplicación **tiene poco negocio**, y entonces la pregunta es si necesita tantos puertos. La última sección del tema trata justo de eso.
 
 ## En el código
 

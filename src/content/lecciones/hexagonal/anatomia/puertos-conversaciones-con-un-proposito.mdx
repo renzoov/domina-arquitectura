@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un puerto no es una tecnología ni una clase: es una conversación con propósito entre la aplicación y el exterior, como «hacer pedidos» o «cobrar». Se escribe como una interfaz en el idioma de la aplicación."
 autoria: cockburn-hexagonal
 preguntas:
@@ -74,6 +74,26 @@ Los métodos del puerto usan los tipos de la aplicación: `cobrar(pedidoId, mont
 ### Pocos y con sentido
 
 Un puerto agrupa operaciones **del mismo tema**. No hace falta un puerto por método ni uno por clase. Cockburn veía entre dos y cuatro puertos en una aplicación.
+
+### Cómo saber cuántos hay
+
+Escribe en una frase cada cosa que la aplicación habla con el mundo. «Cobrar un pedido». «Devolver un cobro». «Consultar si un cobro se hizo». Las tres son del mismo tema, con la misma contraparte. Son **un** puerto con tres operaciones.
+
+«Avisar al restaurante» es otro tema. Aunque hoy las dos cosas las haga el mismo proveedor, la conversación es distinta, y mañana pueden separarse.
+
+### Cuando un puerto engorda
+
+Si `RepositorioDePedidos` tiene veinticinco métodos, ya no es una conversación. Mira quién usa cada uno. Es frecuente que los casos de uso necesiten dos, y los otros veintitrés sirvan a listados y reportes. Ahí hay **dos puertos**: uno para cambiar pedidos y otro para consultarlos. Verás esa división en la sección siguiente.
+
+### La prueba del segundo adaptador
+
+Antes de dar por buena una interfaz, imagina otro proveedor que la cumpla. ¿Otra pasarela podría implementar `cobrar(pedidoId, monto)`? Sí. ¿Podría implementar `crearPaymentIntent(customerId, captureMethod)`? Solo **fingiendo ser la primera**.
+
+No hace falta escribir ese segundo adaptador. Con imaginarlo un minuto ya se ven los detalles que se colaron.
+
+### Los errores también son conversación
+
+Un puerto no termina en los tipos de ida. ¿Qué puede salir mal? «Fondos insuficientes» es una respuesta esperada, y está en `ResultadoDelCobro`. «La pasarela no contesta» es otra cosa, y se trata como error. Si esa diferencia no está en la interfaz, cada caso de uso la **adivinará** a su manera.
 
 ## En el código
 

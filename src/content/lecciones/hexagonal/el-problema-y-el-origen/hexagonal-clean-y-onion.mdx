@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Hexagonal (2005), Onion (2008) y Clean (2012) son tres dibujos de una misma idea: el negocio en el centro y la tecnología afuera, dependiendo de él. Qué aporta cada uno."
 preguntas:
   - pregunta: "¿En qué orden aparecieron las tres?"
@@ -72,6 +72,32 @@ Muchos sistemas usan el vocabulario de Hexagonal para las **fronteras** (puertos
 - Ya viste [Clean](/clean): su comparación con estas dos está en la última sección.
 - En este tema, Hexagonal.
 - Después viene [Onion](/onion), que mira el interior de la aplicación en anillos.
+
+### Por qué aparecieron tres veces
+
+El dolor era el mismo en todas partes. Las aplicaciones se organizaban alrededor de la base de datos o de la pantalla, y cambiar cualquiera de las dos obligaba a tocar el negocio. Personas distintas, en años distintos, llegaron a la misma salida: **darle la vuelta a la dependencia**.
+
+Que varias coincidan sin ponerse de acuerdo es una buena señal. La idea no es una moda de un autor.
+
+### Las preguntas que contesta cada una
+
+Puedes pensarlas como tres conversaciones sobre el mismo edificio:
+
+- **Hexagonal:** ¿por qué puertas se entra y se sale?
+- **Onion:** ¿cómo están ordenadas las habitaciones?
+- **Clean:** ¿cuál es la norma que nadie puede incumplir?
+
+Un plano útil contesta las tres. Por eso combinarlas es tan natural.
+
+### Los nombres que chocan
+
+Al leer sobre las tres, verás la misma pieza con nombres distintos, y a veces lo contrario: **el mismo nombre con significados diferentes**. «Servicio» es el ejemplo más molesto. En Onion hay de dominio y de aplicación. En muchos proyectos, un «servicio» es cualquier clase.
+
+Cuando una conversación se enrede, pregunta qué hace la pieza: ¿decide reglas, coordina pasos o habla con el exterior? Con eso la ubicas en cualquiera de los tres dibujos.
+
+### Qué llevarte
+
+Si entendiste una a fondo, ya tienes el ochenta por ciento de las otras. Lo que sigue en este tema no te pide olvidar Clean. Te da palabras más precisas para **los bordes**, que es donde ocurren los cambios de tecnología y buena parte de los problemas.
 
 ## En el código
 

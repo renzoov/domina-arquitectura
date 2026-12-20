@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Las consultas también pasan por puertos: uno de entrada para pedir los datos y uno de salida, de solo lectura, que devuelve modelos planos pensados para la pantalla, sin cargar entidades."
 preguntas:
   - pregunta: "¿Por qué una consulta puede tener su propio puerto de salida, distinto del repositorio?"
@@ -75,6 +75,26 @@ Es la misma idea que viste en Clean con `ConsultaDePedidos` y que el tema de CQR
 ### La frontera sigue en pie
 
 El adaptador puede usar un `join`, seleccionar columnas o incluso una vista de la base. Todo eso queda **afuera**. La aplicación solo conoce la interfaz y el tipo que devuelve.
+
+### Por qué no agregar un método al repositorio
+
+Parece más simple escribir `listarResumenes()` en `RepositorioDePedidos`. El problema llega con el tiempo. Después pedirán los de hoy, los de un restaurante, los cancelados del mes. En un año hay dos métodos que protegen las reglas y quince que alimentan pantallas, y cada doble de prueba tiene que **implementarlos todos**.
+
+Separados, cada uno cambia por su motivo: el repositorio, cuando cambian las reglas. La lectura, cuando cambia una pantalla.
+
+### El permiso también se consulta
+
+`delCliente(clienteId, limite)` lleva el cliente como primer dato, y no es casual. Si existiera `todos(filtro)`, alguien podría olvidar el filtro y mostrar pedidos ajenos. Al ponerlo en la firma, **olvidarlo no compila**.
+
+### Cincuenta, ¿y después?
+
+El límite evita que un cliente con mil pedidos descargue mil filas. Para ver más hace falta paginar. Pedir «los siguientes cincuenta antes de esta fecha» funciona mejor que «la página 3», porque no se descuadra cuando entran pedidos nuevos mientras la persona lee.
+
+### ¿Y si la consulta no tiene nada que decidir?
+
+Aquí, `ConsultaDePedidosApp.listar` solo reenvía. Es una capa delgada, y cabe preguntarse si sobra. Algunos equipos dejan que el controlador use directamente el puerto de lectura, y es una simplificación válida.
+
+Se conserva por **uniformidad**: todo lo que la aplicación ofrece está en los puertos de entrada. Elige una de las dos formas para todo el proyecto, y anótala. Lo que confunde es encontrar las dos sin saber por qué.
 
 ## En el código
 

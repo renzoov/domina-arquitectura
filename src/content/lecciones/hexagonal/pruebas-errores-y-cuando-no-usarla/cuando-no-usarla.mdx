@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Hexagonal cuesta interfaces, traducciones y dobles. Si la aplicación tiene un solo actor, casi no tiene reglas o vivirá poco, ese costo no se recupera. Señales para decidir y alternativas más simples."
 preguntas:
   - pregunta: "¿En cuál de estos casos Hexagonal probablemente sobra?"
@@ -68,6 +68,29 @@ No es todo o nada. Lo más común es poner **puertos solo donde hay variación**
 | Aplicación pequeña con un actor | N-capas bien hecho |
 | Muchas funcionalidades independientes | Vertical Slice (el tema que viene después de Onion) |
 | Prototipo | Lo más simple que funcione, sabiendo que se va a reescribir |
+
+### La variación que nunca llega
+
+El argumento más usado es «por si cambiamos de base de datos». Pregunta cuántas veces ha pasado en los proyectos que conoces. Para la mayoría, ninguna. Pagar cada semana por algo que quizá ocurra en ocho años es **un mal seguro**.
+
+En cambio, hay variaciones que ya están ocurriendo. En las pruebas no quieres cobrar de verdad, y en desarrollo no quieres enviar correos. Eso pasa **hoy**, y justifica esos dos puertos sin necesidad de imaginar nada.
+
+### Señales de que te pasaste
+
+- Agregar un campo obliga a editar siete archivos, y ninguno decide nada.
+- Hay interfaces con una sola implementación, y sus dobles no se usan en ninguna prueba.
+- La gente nueva tarda semanas en hacer su primer cambio.
+- Nadie recuerda por qué existe un puerto, y todos tienen miedo de quitarlo.
+
+Quitarlo también es una refactorización. Si el puerto no protege nada, llamar directamente a la pieza deja el código **más claro**.
+
+### Simple no significa descuidado
+
+El ejemplo de abajo es corto y está bien para un panel interno, pero tiene un agujero: guarda **todo lo que llegue** en el cuerpo. Alguien podría cambiar columnas que no debería. Incluso en lo más sencillo, valida la entrada y exige una sesión con permiso. Lo que sobra aquí es la indirección, no el cuidado.
+
+### El momento de cambiar
+
+No lo decide el tamaño del código, sino la aparición de reglas. La primera cabe en la ruta. Con la tercera, y sobre todo cuando **otra ruta necesita la misma**, es hora de sacarlas. Escribe antes las pruebas de la ruta tal como funciona, y mueve después.
 
 ## En el código
 

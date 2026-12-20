@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Partes del proyecto de Clean y lo reorganizas en tres movimientos: separar los puertos en entrada y salida, agrupar los adaptadores por lado y dejar el arranque afuera. El dominio no cambia."
 preguntas:
   - pregunta: "¿Qué parte del proyecto de Clean cambia menos al pasar a Hexagonal?"
@@ -83,6 +83,30 @@ api/src/
 ### Por qué el dominio entra en «aplicacion/»
 
 En Hexagonal, todo lo de adentro es **la aplicación**. Poner el dominio dentro de `aplicacion/` hace visible la frontera: todo lo que está ahí compila sin dependencias técnicas; todo lo que está en `adaptadores/` puede importar librerías.
+
+### ¿Vale la pena si ya estaba bien?
+
+Es una buena pregunta. El proyecto en Clean cumplía la regla de dependencias, y funcionaba. La reorganización no arregla un defecto. Hace **visible** algo que ya existía: qué ofrece la aplicación y qué necesita.
+
+Si tu equipo ya se entiende con los nombres de Clean, puedes quedarte como estás y usar el hexágono solo para conversar. Aquí la hacemos para que veas, sobre el mismo código, qué cambia y qué no.
+
+### El primer movimiento es el que enseña
+
+Al dividir `puertos.ts` aparecen las preguntas. `RepositorioDePedidos` va a la salida, sin duda. Pero para la entrada quizá no había nada escrito: el controlador llamaba a las clases. Al crear `GestionarPedidos` descubres **qué operaciones ofrece de verdad** tu sistema. Es frecuente encontrar un caso de uso que ya nadie llama.
+
+Los otros dos movimientos son casi solo carpetas.
+
+### Cómo mover sin sufrir
+
+- Mueve los archivos **con el editor**, para que actualice los imports.
+- No cambies su contenido en el mismo commit. Git reconocerá el traslado y conservará la historia.
+- Avisa al equipo. Las ramas abiertas tendrán conflictos, así que elige un día con pocas.
+
+Todo el trabajo cabe en una mañana. Si se alarga, probablemente alguien empezó a «mejorar de paso».
+
+### Cerrar la puerta
+
+Al terminar, agrega la regla en dependency-cruiser: nada dentro de `aplicacion/` importa de `adaptadores/`. Sin ella, la estructura nueva depende de que todos la recuerden. Con ella, el próximo import equivocado **se detiene solo**.
 
 ## En el código
 

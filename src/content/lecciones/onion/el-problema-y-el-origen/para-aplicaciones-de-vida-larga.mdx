@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Palermo fue claro: Onion no es para sitios web pequeños. Es para aplicaciones de negocio de vida larga y con comportamiento complejo, donde el costo de los anillos se recupera con los años."
 autoria: palermo-onion
 preguntas:
@@ -61,6 +61,28 @@ Si contestas que sí a dos o más, Onion (o Clean, o Hexagonal) probablemente pa
 ### Por qué el sistema de pedidos encaja
 
 En este tema el sistema crece: el **costo de envío** según la distancia y los **cupones** de descuento. Son reglas que cruzan varias entidades y que van a cambiar. Es el terreno de Onion.
+
+### Cuándo se recupera lo invertido
+
+Al principio, Onion va más lenta. Guardar el primer pedido necesita una entidad, una interfaz, un repositorio y un servicio, cuando una ruta con una consulta haría lo mismo. Si el proyecto terminara ahí, habrías perdido tiempo.
+
+La diferencia aparece después. El cambio número cincuenta, en un sistema enredado, obliga a releerlo entero. En uno ordenado cuesta **casi lo mismo que el quinto**. El cruce de las dos líneas depende de cuántos cambios habrá, y no de cuántas líneas tiene el código.
+
+### Vida larga, en la práctica
+
+Piensa en lo que pasa en siete años. Cambian las versiones de todo. Se van las personas que lo empezaron. El proveedor de pagos sube los precios y hay que buscar otro. La interfaz se rehace por completo, quizá dos veces.
+
+Las reglas, en cambio, **evolucionan despacio**. Un cupón sigue siendo un cupón. Tiene sentido guardar aparte lo que dura.
+
+### El prototipo que se queda
+
+Muchos sistemas importantes empezaron como una prueba de dos semanas. Entonces, ¿habría que usar Onion por si acaso? No. La mayoría de los prototipos desaparece, y cuanto antes se prueben, mejor.
+
+Lo útil es reconocer el momento en que **deja de serlo**: hay clientes que pagan, alguien habla del año próximo y las reglas empiezan a repetirse. Entonces, pon pruebas alrededor de lo que existe y saca el modelo poco a poco.
+
+### No toda la aplicación vive igual
+
+Los pedidos tienen reglas y durarán años. La página de preguntas frecuentes, no. En el mismo proyecto puedes proteger lo primero y resolver lo segundo con una consulta y una plantilla. La respuesta a «¿necesito Onion?» suele ser **«en esta parte, sí»**.
 
 ## En el código
 

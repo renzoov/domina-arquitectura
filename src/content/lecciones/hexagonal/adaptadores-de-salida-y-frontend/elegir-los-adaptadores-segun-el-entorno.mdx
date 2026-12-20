@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El arranque lee la configuración y decide qué adaptador conectar a cada puerto: reales en producción, simulados en desarrollo, en memoria en las pruebas. Un solo archivo concentra todas esas decisiones."
 preguntas:
   - pregunta: "¿Dónde se decide qué adaptador usar en cada entorno?"
@@ -69,6 +69,26 @@ Ya tienes varios adaptadores por puerto: PostgreSQL y memoria, pasarela real y s
 2. **Elige cada adaptador** con una función pequeña por puerto.
 3. **Falla rápido** si producción no tiene lo que necesita. Nunca caigas en silencio a un simulado.
 4. **Nada de entornos dentro de `aplicacion/`.**
+
+### Por qué el simulado en producción es tan peligroso
+
+Un fallo normal se nota: la aplicación no arranca, o aparece un error. Un cobrador simulado en producción hace lo contrario. Todo funciona, los pedidos salen y los clientes están felices. Nadie paga. Puede pasar un día entero hasta que alguien mira **la cuenta del banco**.
+
+Por eso la regla 3 es la más importante de las cuatro. Ante la duda, es mejor no arrancar.
+
+### Elegir por capacidad, no por entorno
+
+Compara `PAGOS=real` con «si es producción». La primera dice qué quieres, y te deja combinar: en un entorno de pruebas compartido puedes usar la base real, la pasarela en modo de prueba y los avisos por consola.
+
+Si todo depende de una sola variable de entorno, el día que necesites una mezcla distinta terminarás **inventando un entorno nuevo**. `elegirNotificador` todavía funciona así, y es un buen candidato a mejorar.
+
+### Que desarrollo se parezca a producción
+
+Cuantos más adaptadores cambian entre tu computadora y producción, más sorpresas guardas para el despliegue. Conserva la base real en un contenedor, porque ahí aparecen los errores de verdad. Simula solo lo que **cuesta dinero, molesta a personas** o no puedes controlar.
+
+### Una prueba para el arranque
+
+Es código sin lógica de negocio y casi nadie lo prueba, aunque un error ahí lo rompe todo. Con dos pruebas pequeñas alcanza: producción sin clave **lanza un error**, y desarrollo arma la aplicación completa. Se ejecutan en milisegundos.
 
 ## En el código
 

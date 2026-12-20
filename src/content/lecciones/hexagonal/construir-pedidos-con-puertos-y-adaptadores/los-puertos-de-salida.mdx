@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 9
 resumen: "Los puertos de salida son lo que la aplicación necesita del mundo: guardar pedidos, consultar restaurantes, cobrar, avisar y saber la hora. Cada uno es una interfaz chica en el idioma del negocio."
 preguntas:
   - pregunta: "¿Cuál de estos es un puerto de salida del sistema de pedidos?"
@@ -74,6 +74,30 @@ Cada puerto expone **lo que el negocio necesita**, no lo que la herramienta ofre
 ### Lo que parece interno pero es externo
 
 Hay dependencias que no parecen «externas» y lo son: **la hora** y **los identificadores** al azar. Si la aplicación llama a `new Date()` o a `crypto.randomUUID()`, sus resultados cambian en cada ejecución y las pruebas se vuelven inestables. Con un puerto (`Reloj`, `GeneradorDeIds`), la prueba fija el valor.
+
+### Escribirlos en el orden correcto
+
+Lo natural es abrir la documentación de la pasarela y crear una interfaz que se le parezca. Haz lo contrario. Escribe primero el caso de uso, como si el puerto ya existiera:
+
+`const cobro = await this.cobrador.cobrar(pedido.id, pedido.total)`
+
+Esa línea ya define la interfaz. Es lo que **necesitas**, sin nada de más. El adaptador se las arreglará para cumplirlo.
+
+### Tres llamadas en una
+
+A veces la herramienta necesita varios pasos. Cobrar puede exigir crear un cliente, registrar la tarjeta y confirmar. El puerto sigue teniendo una sola operación. Si expusiera las tres, la aplicación tendría que conocer **el orden y los fallos** de esa pasarela en particular.
+
+### El reloj, de cerca
+
+`RestauranteCerrado` depende de la hora. Sin el puerto, la prueba «no acepta pedidos a las 23:30» solo pasaría de noche. Y habría otras que fallan una vez al mes, el día que cambia la fecha mientras se ejecutan. Esas son las peores, porque **nadie consigue repetirlas**.
+
+Un `RelojFijo` son tres líneas. Es el puerto más pequeño del sistema, y uno de los que más tranquilidad da.
+
+### Lo que no necesita puerto
+
+No todo lo importado es externo. Sumar dinero, ordenar una lista o dar formato a un texto son cálculos: dan siempre lo mismo y no salen de la memoria. Envolverlos en interfaces solo agrega saltos.
+
+La pregunta es si la pieza **sale del proceso o cambia sola**. La base, la red, el disco, la hora y el azar, sí. Una función pura, aunque venga de una librería, no.
 
 ## En el código
 
