@@ -1,6 +1,6 @@
 ---
 minutos: 7
-resumen: "Hay grados de separación: métodos separados en el mismo modelo (CQS), modelos separados sobre la misma base, y modelos con almacenes separados. Cada grado cuesta más que el anterior. Sube solo cuando el anterior no alcance."
+resumen: "Hay grados de separación: métodos separados en el mismo modelo (CQS), modelos separados sobre la misma base, y modelos con almacenes separados. Cada grado cuesta más que el anterior. Sube solo cuando el anterior no baste."
 preguntas:
   - pregunta: "¿Cuál es el grado más simple de separación?"
     opciones:
@@ -55,7 +55,7 @@ La escritura usa el agregado; la lectura usa otra forma. Dentro de este grado ha
 - **Solo consultas propias.** La lectura hace su SQL sobre las mismas tablas, quizá con una vista. No hay nada que sincronizar.
 - **Tabla de lectura propia.** Los datos se guardan otra vez, ya listos. Aparecen los eventos, la proyección y el atraso.
 
-El salto entre ambos es mayor de lo que parece, porque el segundo agrega **partes que pueden fallar**. Pasa al segundo solo cuando el primero no alcance: la consulta es lenta aun con índices, o necesitas datos de otro módulo.
+El salto entre ambos es mayor de lo que parece, porque el segundo agrega **partes que pueden fallar**. Pasa al segundo solo cuando el primero no baste: la consulta es lenta aun con índices, o necesitas datos de otro módulo.
 
 ### Grado 3: separar almacenes
 
@@ -73,8 +73,8 @@ Por eso no hace falta decidir el grado final el primer día. Empieza en el más 
 // escritura: tablas del agregado (cocina.comandas, cocina.lineas_de_comanda)
 // lectura: una tabla plana en el mismo esquema
 export const filasDeCocina = esquemaCocina.table('filas_de_cocina', {
-  comandaId: uuid('comanda_id').primaryKey(), restauranteId: uuid('restaurante_id').notNull(),
-  platos: jsonb('platos').$type<string[]>().notNull(), notas: text('notas'),
+  comandaId: uuid('comanda_id').primaryKey(), pedidoId: uuid('pedido_id').notNull(), restauranteId: uuid('restaurante_id').notNull(),
+  platos: text('platos').array().notNull(), notas: text('notas'),
   estado: text('estado').notNull(), recibidaEn: timestamp('recibida_en').notNull(), repartidor: text('repartidor'),
 });
 ```
@@ -87,6 +87,6 @@ export const filasDeCocina = esquemaCocina.table('filas_de_cocina', {
 <Resumen>
   - **Tres grados:** métodos, modelos, almacenes.
   - Cada grado **cuesta más**.
-  - El **grado 2** alcanza casi siempre.
+  - El **grado 2** basta casi siempre.
   - Sube **solo cuando haga falta**.
 </Resumen>

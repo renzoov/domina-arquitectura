@@ -1,6 +1,6 @@
 ---
 minutos: 8
-resumen: "Una proyección transforma lo que pasa en el lado de escritura en filas del lado de lectura. Escucha eventos (ComandaCreada, PreparacionIniciada, ComandaLista, RepartidorAsignado) y actualiza la tabla de la pantalla de cocina, una fila por comanda."
+resumen: "Una proyección transforma lo que pasa en el lado de escritura en filas del lado de lectura. Escucha eventos (ComandaCreada, ComandaAceptada, PreparacionIniciada, ComandaLista, RepartidorAsignado) y actualiza la tabla de la pantalla de cocina, una fila por comanda."
 preguntas:
   - pregunta: "¿Qué hace una proyección?"
     opciones:
@@ -80,8 +80,9 @@ Se repiten algunos datos, y está bien. Ninguna de las dos es la verdad: la verd
 ```ts title="modulos/cocina/interno/lectura/proyeccion-pantalla.ts"
 export const proyectarPantalla = (bus: Bus, db: Db) => {
   bus.al('ComandaCreada', 'proy-cocina', (e) => db.insert(filasDeCocina)
-    .values({ comandaId: e.comandaId, restauranteId: e.restauranteId, platos: e.platos, notas: e.notas, estado: 'pendiente', recibidaEn: new Date(e.ocurrioEn) })
+    .values({ comandaId: e.comandaId, pedidoId: e.pedidoId, restauranteId: e.restauranteId, platos: e.platos, notas: e.notas, estado: 'pendiente', recibidaEn: new Date(e.ocurrioEn) })
     .onConflictDoNothing());
+  bus.al('ComandaAceptada', 'proy-cocina', (e) => db.update(filasDeCocina).set({ estado: 'aceptada' }).where(eq(filasDeCocina.comandaId, e.comandaId)));
   bus.al('PreparacionIniciada', 'proy-cocina', (e) => db.update(filasDeCocina).set({ estado: 'en_preparacion' }).where(eq(filasDeCocina.comandaId, e.comandaId)));
   bus.al('ComandaLista', 'proy-cocina', (e) => db.update(filasDeCocina).set({ estado: 'lista' }).where(eq(filasDeCocina.comandaId, e.comandaId)));
   bus.al('RepartidorAsignado', 'proy-cocina', (e) => db.update(filasDeCocina).set({ repartidor: e.nombre }).where(eq(filasDeCocina.pedidoId, e.pedidoId)));

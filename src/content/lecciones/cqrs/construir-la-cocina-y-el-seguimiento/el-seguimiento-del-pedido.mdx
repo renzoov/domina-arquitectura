@@ -45,7 +45,7 @@ Otro modelo de lectura, **con otra forma**: una línea de tiempo por pedido.
     { id: 'co', x: 20, y: 120, w: 200, h: 60, nombre: 'Cocina', sub: 'Iniciada, Lista', color: 'rosa', info: 'En cocina y listo para retirar.' },
     { id: 're', x: 20, y: 210, w: 200, h: 60, nombre: 'Reparto', sub: 'Asignado, Entregado', color: 'amarillo', info: 'Repartidor, en camino y entregado.' },
     { id: 'pr', x: 300, y: 115, w: 180, h: 70, nombre: 'Proyección', sub: 'seguimiento', color: 'lima', info: 'Agrega un paso a la línea de tiempo por cada evento.' },
-    { id: 'fi', x: 560, y: 60, w: 220, h: 180, forma: 'nota', nombre: 'seguimiento', lineas: ['pedido_id', 'pasos jsonb', 'estimado_para', 'repartidor'], color: 'azul', info: 'Una fila por pedido. Se lee por id.' },
+    { id: 'fi', x: 560, y: 60, w: 220, h: 180, forma: 'nota', nombre: 'seguimiento', lineas: ['pedido_id', 'pasos jsonb', 'estimado_para', 'repartidor'], color: 'azul', info: 'Una fila por pedido, con el cliente al que pertenece. Se lee por id.' },
   ]}
   flechas={[{ de: 'pe', a: 'pr', tipo: 'datos' }, { de: 'co', a: 'pr', tipo: 'datos' }, { de: 're', a: 'pr', tipo: 'datos' }, { de: 'pr', a: 'fi' }]}
 />
@@ -88,10 +88,12 @@ const agregarPaso = (tx: Tx, pedidoId: string, paso: Paso, extra: Partial<FilaSe
 
 export const aplicarSeguimiento = async (tx: Tx, e: EventoGuardado) => {
   switch (e.tipo) {
-    case 'PedidoRealizado': return tx.insert(seguimiento).values({ pedidoId: e.datos.pedidoId, pasos: [{ nombre: 'recibido', en: e.ocurrioEn }] }).onConflictDoNothing();
+    case 'PedidoRealizado': return tx.insert(seguimiento).values({ pedidoId: e.datos.pedidoId, clienteId: e.datos.clienteId, pasos: [{ nombre: 'recibido', en: e.ocurrioEn }] }).onConflictDoNothing();
     case 'PedidoAceptado': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'aceptado', en: e.ocurrioEn }, { estimadoPara: e.datos.estimadoPara });
     case 'PreparacionIniciada': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'en_cocina', en: e.ocurrioEn });
+    case 'ComandaLista': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'listo', en: e.ocurrioEn });
     case 'RepartidorAsignado': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'en_camino', en: e.ocurrioEn }, { repartidor: e.datos.nombre });
+    case 'EntregaCompletada': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'entregado', en: e.ocurrioEn });
   }
 };
 ```

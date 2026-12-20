@@ -96,7 +96,7 @@ await deps.bus.publicar({ tipo: 'PagoConfirmado', version: 1, pedidoId, montoCen
 ```
 
 ```ts title="modulos/pedidos/interno/reacciones.ts"
-bus.al('PagoConfirmado', (e) => conPedido(e.pedidoId, (p) => p.marcarPagado(e.montoCentavos)));
+bus.al('PagoConfirmado', 'pedidos', (e) => conPedido(e.pedidoId, (p) => p.marcarPagado(e.montoCentavos)));
 ```
 
 <Ojo>

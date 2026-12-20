@@ -1,6 +1,6 @@
 ---
 minutos: 7
-resumen: "La pantalla de la cocina muestra cada comanda con sus platos, notas, minutos de espera y el nombre del repartidor. El cliente quiere seguir su pedido en vivo. Armar esas vistas desde el agregado Pedido exige cargar cientos de objetos y juntar datos de cuatro módulos en cada refresco."
+resumen: "La pantalla de la cocina muestra cada comanda con sus platos, notas, minutos de espera y el nombre del repartidor. El cliente quiere seguir su pedido en vivo. Armar esas vistas desde el agregado Pedido exige cargar cientos de objetos y juntar datos de tres módulos en cada refresco."
 preguntas:
   - pregunta: "¿Por qué cuesta armar la pantalla de la cocina desde el agregado Pedido?"
     opciones:
@@ -44,7 +44,7 @@ Mira las dos caras del sistema. Toca cada pieza:
   pista="Toca cada pieza."
   cajas={[
     { id: 'e', x: 20, y: 40, w: 340, h: 220, forma: 'nota', nombre: 'Escribir', lineas: ['realizar, aceptar,', 'preparar, marcar listo', 'pocas veces por pedido', 'muchas reglas'], color: 'naranja', info: 'El agregado decide: horario, mínimo, estados. Necesita un modelo rico.' },
-    { id: 'l', x: 440, y: 40, w: 340, h: 220, forma: 'nota', nombre: 'Leer', lineas: ['cocina y seguimiento', 'cada pocos segundos', 'datos de 4 módulos', 'ninguna regla'], color: 'azul', info: 'La pantalla solo muestra. Necesita datos ya listos, con su forma.' },
+    { id: 'l', x: 440, y: 40, w: 340, h: 220, forma: 'nota', nombre: 'Leer', lineas: ['cocina y seguimiento', 'cada pocos segundos', 'datos de 3 módulos', 'ninguna regla'], color: 'azul', info: 'La pantalla solo muestra. Necesita datos ya listos, con su forma.' },
   ]}
   flechas={[{ de: 'e', a: 'l', tipo: 'datos' }]}
 />

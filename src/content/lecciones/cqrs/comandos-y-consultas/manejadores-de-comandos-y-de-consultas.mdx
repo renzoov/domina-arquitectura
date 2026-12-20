@@ -18,7 +18,7 @@ preguntas:
     explica: "La lectura no necesita reglas."
   - pregunta: "¿Hace falta una librería de mediador?"
     opciones:
-      - texto: "No: funciones simples alcanzan."
+      - texto: "No: bastan funciones simples."
         bien: true
       - texto: "Sí, siempre."
       - texto: "Solo en .NET."
@@ -78,7 +78,7 @@ export const marcarComandaLista = async ({ comandaId }: MarcarComandaLista, deps
 ```ts title="modulos/cocina/interno/funcionalidades/pantalla/handler.ts"
 export const pantallaDeCocina = async ({ restauranteId }: { restauranteId: string }, deps: DepsCocina) =>
   deps.db.select().from(filasDeCocina)
-    .where(and(eq(filasDeCocina.restauranteId, restauranteId), ne(filasDeCocina.estado, 'entregada')))
+    .where(and(eq(filasDeCocina.restauranteId, restauranteId), ne(filasDeCocina.estado, 'retirada')))
     .orderBy(filasDeCocina.recibidaEn);
 ```
 

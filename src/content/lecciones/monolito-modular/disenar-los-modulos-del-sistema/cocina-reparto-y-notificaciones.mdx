@@ -81,16 +81,16 @@ Si Notificaciones no logra enviar un correo, el pedido sigue su camino: un aviso
 
 ```ts title="modulos/cocina/index.ts"
 export const suscribirCocina = (bus: Bus, deps: DepsCocina) => {
-  bus.al('PagoConfirmado', (e) => crearComanda(deps, { pedidoId: e.pedidoId }));
+  bus.al('PagoConfirmado', 'cocina', (e) => crearComanda(deps, { pedidoId: e.pedidoId }));
 };
 export const crearCocina = (deps: DepsCocina) => ({ rutas: () => rutasDeCocina(deps) });   // la tablet de la cocina
 ```
 
 ```ts title="modulos/notificaciones/index.ts"
 export const suscribirNotificaciones = (bus: Bus, deps: DepsNotif) => {
-  bus.al('PedidoAceptado', (e) => avisar(deps, e.pedidoId, 'Tu pedido fue aceptado'));
-  bus.al('ComandaLista', (e) => avisar(deps, e.pedidoId, 'Tu pedido está listo'));
-  bus.al('EntregaCompletada', (e) => avisar(deps, e.pedidoId, '¡Buen provecho!'));
+  bus.al('PedidoAceptado', 'notificaciones', (e) => avisar(deps, e.pedidoId, 'Tu pedido fue aceptado'));
+  bus.al('ComandaLista', 'notificaciones', (e) => avisar(deps, e.pedidoId, 'Tu pedido está listo'));
+  bus.al('EntregaCompletada', 'notificaciones', (e) => avisar(deps, e.pedidoId, '¡Buen provecho!'));
 };
 ```
 

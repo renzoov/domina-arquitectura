@@ -73,7 +73,7 @@ const p = await db.select().from(pedidos).where(eq(pedidos.id, pedidoId));   // 
 ```
 
 ```ts title="✓ Reparto recibe lo que necesita en el evento"
-bus.al('ComandaLista', async (e) => {
+bus.al('ComandaLista', 'reparto', async (e) => {
   await deps.entregas.crear({ pedidoId: e.pedidoId, direccion: e.direccion, restauranteId: e.restauranteId });
 });
 ```

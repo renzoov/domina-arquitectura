@@ -80,7 +80,7 @@ Responder el identificador creado, o la versión nueva, no rompe el principio: s
 ## En el código
 
 ```ts title="La ruta del comando"
-app.post('/comandas/:id/lista', zValidator('param', MarcarComandaLista.extend({ id: z.uuid() })), async (c) => {
+app.post('/comandas/:id/lista', zValidator('param', z.object({ id: z.uuid() })), async (c) => {
   try {
     await marcarComandaLista({ comandaId: c.req.valid('param').id }, c.get('deps'));
     return c.body(null, 204);

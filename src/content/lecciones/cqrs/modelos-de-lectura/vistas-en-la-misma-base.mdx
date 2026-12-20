@@ -79,7 +79,7 @@ select c.id as comanda_id, c.restaurante_id, c.estado, c.recibida_en, c.notas,
        array_agg(l.cantidad || '× ' || l.nombre order by l.orden) as platos
 from cocina.comandas c
 join cocina.lineas_de_comanda l on l.comanda_id = c.id
-where c.estado <> 'entregada'
+where c.estado <> 'retirada'
 group by c.id;
 ```
 

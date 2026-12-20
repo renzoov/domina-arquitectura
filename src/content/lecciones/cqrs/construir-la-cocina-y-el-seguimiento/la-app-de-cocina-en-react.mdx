@@ -62,11 +62,12 @@ El orden y el filtro se calculan al mostrar. No hace falta guardar una lista ord
 
 ### Qué falta en el ejemplo
 
-El código muestra lo esencial. Para usarlo en una cocina real conviene agregar tres cosas:
+El código muestra lo esencial. Para usarlo en una cocina real conviene agregar dos cosas:
 
 - **El error del comando.** Si `marcarLista` falla, `enviando` nunca vuelve a `null` y el botón queda bloqueado. Hace falta un `try/finally` y un mensaje.
 - **La conexión perdida.** Una tablet con datos viejos es peligrosa porque parece funcionar. Muestra un aviso visible cuando SSE se desconecta.
-- **La carga al reconectar,** para recuperar lo que pasó durante el corte, como viste en la lección de tiempo real.
+
+La carga al reconectar ya está resuelta: `onopen` se ejecuta al abrir la conexión y también cada vez que vuelve, así que la lista se pide siempre **después** de empezar a escuchar, como viste en la lección de tiempo real.
 
 ### Hasta cuándo dura «Enviando…»
 
@@ -78,9 +79,18 @@ El ejemplo lo quita al terminar el `POST`. Pero la fila nueva puede tardar un po
 export function useFilasDeCocina() {
   const [filas, setFilas] = useState<Map<string, FilaDeCocina>>(new Map());
   useEffect(() => {
-    fetch('/api/cocina/pantalla').then((r) => r.json()).then((fs: FilaDeCocina[]) => setFilas(new Map(fs.map((f) => [f.comandaId, f]))));
+    const recibidas = new Map<string, FilaDeCocina>();                 // lo que llega mientras se carga la lista
     const es = new EventSource('/api/cocina/pantalla/cambios');
-    es.addEventListener('fila', (m) => { const f = JSON.parse(m.data); setFilas((prev) => new Map(prev).set(f.comandaId, f)); });
+    es.addEventListener('fila', (m) => {
+      const f: FilaDeCocina = JSON.parse(m.data);
+      recibidas.set(f.comandaId, f);
+      setFilas((prev) => new Map(prev).set(f.comandaId, f));
+    });
+    es.onopen = async () => {                                          // al abrir y en cada reconexión
+      recibidas.clear();
+      const lista: FilaDeCocina[] = await fetch('/api/cocina/pantalla').then((r) => r.json());
+      setFilas(new Map([...lista.map((f) => [f.comandaId, f] as const), ...recibidas]));   // lo recibido gana
+    };
     return () => es.close();
   }, []);
   return [...filas.values()].filter((f) => f.estado !== 'retirada').sort((a, b) => a.recibidaEn.localeCompare(b.recibidaEn));
@@ -100,7 +110,7 @@ export function PantallaDeCocina() {
 
 <Ojo>
   - **«Enviando…»** cubre los milisegundos entre el POST y la fila por SSE.
-  - **Si se corta el SSE,** `EventSource` reconecta solo; recarga la consulta al reconectar para no perder cambios.
+  - **Si se corta el SSE,** `EventSource` reconecta solo, y `onopen` vuelve a pedir la lista para no perder cambios.
 </Ojo>
 
 <Resumen>

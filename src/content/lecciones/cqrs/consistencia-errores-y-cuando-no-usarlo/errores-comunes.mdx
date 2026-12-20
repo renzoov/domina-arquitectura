@@ -40,10 +40,10 @@ Encuentra el uso justificado:
 <Pizarra
   titulo="¿Dónde tiene sentido CQRS?"
   alto={290}
-  encontrar={{ pregunta: '¿En cuál de estos casos se justifica CQRS?', bien: '¡Bien! Lectura muy frecuente, con otra forma y datos de varios módulos.', mal: 'Aquí un modelo único alcanza: CQRS solo agregaría trabajo.' }}
+  encontrar={{ pregunta: '¿En cuál de estos casos se justifica CQRS?', bien: '¡Bien! Lectura muy frecuente, con otra forma y datos de varios módulos.', mal: 'Aquí basta un modelo único: CQRS solo agregaría trabajo.' }}
   cajas={[
     { id: 'a', x: 20, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Editar platos', lineas: ['formulario', 'leer y guardar', 'pocas veces'], color: 'gris', correcta: false },
-    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Pantalla de cocina', lineas: ['cada segundo', '4 módulos', 'otra forma'], color: 'gris', correcta: true },
+    { id: 'b', x: 280, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Pantalla de cocina', lineas: ['cada segundo', 'varios módulos', 'otra forma'], color: 'gris', correcta: true },
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Configurar horario', lineas: ['un formulario', 'una tabla'], color: 'gris', correcta: false },
   ]}
 />

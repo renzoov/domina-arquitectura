@@ -96,7 +96,7 @@ it('un pedido llega a la puerta del cliente', async () => {
   await app.post(`/pedidos/${id}/aceptar`);
   await esperarEvento(app.bus, 'ComandaCreada', { pedidoId: id });
   await app.post(`/cocina/comandas/${id}/lista`);
-  await esperarEvento(app.bus, 'EntregaAsignada', { pedidoId: id });
+  await esperarEvento(app.bus, 'RepartidorAsignado', { pedidoId: id });
   await app.post(`/reparto/entregas/${id}/completar`);
   await esperarEvento(app.bus, 'EntregaCompletada', { pedidoId: id });
   expect(app.correo.enviados(id)).toEqual(['Tu pedido fue aceptado', '¡Buen provecho!']);

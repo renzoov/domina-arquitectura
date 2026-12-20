@@ -85,7 +85,7 @@ export const filasDeCocina = esquemaCocina.table('filas_de_cocina', {
   restauranteId: uuid('restaurante_id').notNull(),
   platos: text('platos').array().notNull(),                // ['2× Pizza napolitana', '1× Limonada']
   notas: text('notas'),
-  estado: text('estado', { enum: ['pendiente', 'en_preparacion', 'lista', 'retirada'] }).notNull(),
+  estado: text('estado', { enum: ['pendiente', 'aceptada', 'en_preparacion', 'lista', 'retirada'] }).notNull(),
   recibidaEn: timestamp('recibida_en', { withTimezone: true }).notNull(),
   repartidor: text('repartidor'),
 }, (t) => [index('filas_cocina_por_restaurante').on(t.restauranteId, t.estado)]);

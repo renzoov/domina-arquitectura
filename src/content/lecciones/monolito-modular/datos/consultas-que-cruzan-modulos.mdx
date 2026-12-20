@@ -83,7 +83,7 @@ export const misPedidosVista = esquemaPedidos.table('mis_pedidos_vista', {
   entrega: text('entrega'),                              // actualizado con eventos de Reparto
 });
 
-bus.al('EntregaAsignada', 'pedidos', (e) => db.update(misPedidosVista).set({ entrega: 'en camino' }).where(eq(misPedidosVista.pedidoId, e.pedidoId)));
+bus.al('RepartidorAsignado', 'pedidos', (e) => db.update(misPedidosVista).set({ entrega: 'en camino' }).where(eq(misPedidosVista.pedidoId, e.pedidoId)));
 bus.al('EntregaCompletada', 'pedidos', (e) => db.update(misPedidosVista).set({ entrega: 'entregado' }).where(eq(misPedidosVista.pedidoId, e.pedidoId)));
 ```
 

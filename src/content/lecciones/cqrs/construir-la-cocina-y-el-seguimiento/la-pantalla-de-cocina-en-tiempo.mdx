@@ -70,7 +70,7 @@ El aviso sale cuando la transacción **ya se guardó**. Si saliera antes y la tr
 
 ### El hueco entre cargar y escuchar
 
-Si la tablet carga la lista y **después** abre la conexión, una comanda creada justo en el medio no aparece en ninguno de los dos lados. El orden seguro es el contrario: abrir primero la conexión, guardar lo que llegue, pedir la lista y aplicar encima los cambios recibidos.
+Si la tablet carga la lista y **después** abre la conexión, una comanda creada justo en ese intervalo no aparece en ninguno de los dos lados. El orden seguro es el contrario: abrir primero la conexión, guardar lo que llegue, pedir la lista y aplicar encima los cambios recibidos.
 
 Lo mismo vale después de un corte. `EventSource` vuelve a conectarse solo, pero lo ocurrido mientras tanto no se repite. Al reconectar, pide la lista otra vez. Una regla fácil de recordar: los avisos sirven para ser **rápido**; la consulta, para estar **seguro**.
 
@@ -96,7 +96,7 @@ app.get('/cocina/pantalla/cambios', (c) => streamSSE(c, async (s) => {
 
 <Ojo>
   - **Un latido periódico** evita que proxies cierren la conexión por inactividad.
-  - **Con varias instancias** del servidor, un `EventEmitter` local no alcanza: hace falta un canal compartido (por ejemplo `LISTEN/NOTIFY` de PostgreSQL).
+  - **Con varias instancias** del servidor, no basta un `EventEmitter` local: hace falta un canal compartido (por ejemplo `LISTEN/NOTIFY` de PostgreSQL).
 </Ojo>
 
 <Resumen>

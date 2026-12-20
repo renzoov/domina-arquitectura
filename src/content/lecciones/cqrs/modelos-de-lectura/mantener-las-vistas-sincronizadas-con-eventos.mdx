@@ -60,6 +60,10 @@ Hay dos maneras de que una proyección se entere de los cambios:
 
 La segunda es como leer un libro con un separador. No importa cuántas veces lo cierres: abres en la marca y continúas. Y cada lector tiene su propio separador, así que la cocina puede ir por la página 1842 y el seguimiento por la 1840. Se pueden combinar: el bus **despierta** a la proyección para que lea enseguida, y la lista garantiza que no falte nada.
 
+### De dónde sale la lista
+
+En el monolito modular, cada módulo tiene su propio outbox, y una proyección no debería leer las tablas de otro. Por eso hay un registro común, `eventos`: el despachador, además de repartir cada evento por el bus, lo copia ahí. Los números salen de una sola secuencia que comparten todos los módulos, así que el orden vale para todo el sistema. Ese registro es infraestructura compartida y solo contiene eventos publicados, nunca los internos.
+
 ### Por qué la misma transacción
 
 La fila y la posición deben cambiar juntas. Piensa en lo que pasa si el proceso cae entre las dos:
@@ -73,7 +77,7 @@ En una sola transacción ninguno de los dos casos existe. Es una ventaja de tene
 
 El número del evento se asigna al **insertar**, pero la fila se ve al **confirmar**. Si la transacción del 1841 tarda más que la del 1842, la proyección puede leer el 1842, guardar esa posición y no volver nunca por el 1841. Ocurre pocas veces y cuesta mucho encontrarlo.
 
-Las soluciones más simples son dos: numerar los eventos en **un solo** proceso, después de confirmados, o no leer los que tengan menos de un par de segundos, para dar tiempo a las transacciones en curso. La segunda reduce mucho el riesgo, aunque una transacción muy larga podría escaparse.
+Las soluciones más simples son dos: numerar los eventos en **un solo** proceso, después de confirmados (aunque entonces el comando ya no conoce el número al responder), o no leer los que tengan menos de un par de segundos, para dar tiempo a las transacciones en curso. La segunda reduce mucho el riesgo, aunque una transacción muy larga podría escaparse.
 
 ### Vigilar el atraso
 
