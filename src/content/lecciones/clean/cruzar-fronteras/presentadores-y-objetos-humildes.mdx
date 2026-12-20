@@ -54,7 +54,7 @@ Clean lo usa en la frontera con la interfaz.
   pista="Toca cada pieza."
   cajas={[
     { id: 'r', x: 10, y: 40, w: 230, h: 170, nombre: 'Respuesta', lineas: ["estado: 'en_cocina'", 'totalCentavos: 4590', 'sePuedeCancelar: true'], color: 'lima', info: '<strong>Respuesta del caso de uso:</strong> datos del negocio, sin formato.' },
-    { id: 'p', x: 290, y: 40, w: 230, h: 170, nombre: 'Presentador', sub: 'arma el modelo de vista', lineas: ['', "'Tu pedido está en cocina'", "'US$ 45,90'", 'mostrarCancelar: true'], color: 'azul', grueso: true, info: '<strong>Presentador:</strong> arma el modelo de vista con <strong>todo decidido</strong>. Se prueba sin navegador.' },
+    { id: 'p', x: 290, y: 40, w: 230, h: 170, nombre: 'Presentador', sub: 'arma el modelo de vista', lineas: ['', "'Tu pedido está en cocina'", "'US$ 45.90'", 'mostrarCancelar: true'], color: 'azul', grueso: true, info: '<strong>Presentador:</strong> arma el modelo de vista con <strong>todo decidido</strong>. Se prueba sin navegador.' },
     { id: 'v', x: 570, y: 40, w: 220, h: 170, nombre: 'Vista', sub: 'humilde', lineas: ['', 'sin if de negocio', 'sin formatos', 'solo pinta'], color: 'gris', info: '<strong>Vista humilde:</strong> tan simple que casi no hace falta probarla.' },
   ]}
   flechas={[{ de: 'r', a: 'p', tipo: 'datos' }, { de: 'p', a: 'v', tipo: 'datos' }]}
@@ -65,7 +65,7 @@ Clean lo usa en la frontera con la interfaz.
 | Dato de la respuesta | En el modelo de vista |
 | --- | --- |
 | `estado: 'en_cocina'` | `mensaje: 'Tu pedido está en cocina'` |
-| `totalCentavos: 4590` | `total: 'S/ 45,90'` |
+| `totalCentavos: 4590` | `total: 'US$ 45.90'` |
 | `sePuedeCancelar: true` | `mostrarCancelar: true` |
 | `minutosRestantes: 4` | `urgencia: 'pronto'` |
 
@@ -90,7 +90,7 @@ export function presentarPedido(r: RespuestaVerPedido) {
   return {
     id: r.id,
     mensaje: MENSAJES[r.estado],
-    total: formatearSoles(r.totalCentavos),
+    total: formatearDinero(r.totalCentavos),
     lineas: r.lineas.map((l) => `${l.cantidad} × ${l.plato}`),
     mostrarCancelar: r.sePuedeCancelar,
   };

@@ -106,7 +106,7 @@ export class RestauranteCerrado extends ErrorDeNegocio {
 }
 
 export class NoLlegaAlMinimo extends ErrorDeNegocio {
-  constructor(readonly falta: number) { super(`Faltan ${aPesos(falta)} para llegar al mínimo de compra.`); }
+  constructor(readonly falta: number) { super(`Faltan ${aDolares(falta)} para llegar al mínimo de compra.`); }
 }
 ```
 
@@ -134,7 +134,7 @@ export async function realizarPedido(datos: DatosPedido): Promise<Pedido> {
 Las reglas no saben nada de nadie. El servicio sí: **importa la capa de datos**. Así es N-capas, y es la flecha que Clean va a invertir.
 
 <EnElFrontend>
-  La app reusa las reglas para ayudar al cliente: con `calcularTotal` y `llegaAlMinimo` muestra «te faltan $3000 para el mínimo» antes de enviar. Como son funciones puras, se pueden poner en `packages/compartido` y usar en los dos lados, sabiendo que la API las vuelve a comprobar.
+  La app reusa las reglas para ayudar al cliente: con `calcularTotal` y `llegaAlMinimo` muestra «te faltan US$ 3.00 para el mínimo» antes de enviar. Como son funciones puras, se pueden poner en `packages/compartido` y usar en los dos lados, sabiendo que la API las vuelve a comprobar.
 </EnElFrontend>
 
 <Ojo>

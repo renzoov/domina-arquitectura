@@ -90,7 +90,7 @@ export class CobradorDeLaPasarela implements Cobrador {
   async cobrar(pedidoId: string, monto: Dinero): Promise<ResultadoDelCobro> {
     try {
       const cargo = await this.sdk.charges.create(
-        { amount: monto.centavos, currency: 'pen', metadata: { pedidoId } },
+        { amount: monto.centavos, currency: 'usd', metadata: { pedidoId } },
         { timeout: 8000, idempotencyKey: `pedido-${pedidoId}` },
       );
       return cargo.status === 'succeeded'

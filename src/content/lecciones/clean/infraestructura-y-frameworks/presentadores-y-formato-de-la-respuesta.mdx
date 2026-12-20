@@ -54,7 +54,7 @@ El **formato de la respuesta** es una decisión del borde: depende de quién con
     { id: 'p1', x: 300, y: 25, w: 190, h: 70, nombre: 'Presentador v1', color: 'azul', info: '<strong>Presentador v1:</strong> nombres, formatos y qué se incluye, para la app actual.' },
     { id: 'p2', x: 300, y: 185, w: 190, h: 70, nombre: 'Presentador v2', color: 'azul', info: '<strong>Presentador v2:</strong> otro formato para otro cliente, sin tocar el núcleo.' },
     { id: 'j1', x: 560, y: 25, w: 220, h: 70, nombre: '/v1 JSON', sub: 'total: 45.9', color: 'naranja', info: '<strong>Contrato público:</strong> cambiarlo puede romper la app. Vive en un solo lugar.' },
-    { id: 'j2', x: 560, y: 185, w: 220, h: 70, nombre: '/v2 JSON', sub: 'total: "US$ 45,90"', color: 'naranja' },
+    { id: 'j2', x: 560, y: 185, w: 220, h: 70, nombre: '/v2 JSON', sub: 'total: "US$ 45.90"', color: 'naranja' },
   ]}
   flechas={[{ de: 'r', a: 'p1', tipo: 'datos' }, { de: 'r', a: 'p2', tipo: 'datos' }, { de: 'p1', a: 'j1', tipo: 'datos' }, { de: 'p2', a: 'j2', tipo: 'datos' }]}
 />
@@ -85,7 +85,7 @@ export const presentarPedidoV1 = (r: RespuestaVerPedido) => ({
 export const presentarPedidoV2 = (r: RespuestaVerPedido) => ({
   id: r.id,
   estado: { codigo: r.estado, texto: MENSAJES[r.estado] },
-  total: { centavos: r.totalCentavos, texto: formatearSoles(r.totalCentavos) },
+  total: { centavos: r.totalCentavos, texto: formatearDinero(r.totalCentavos) },
   acciones: r.sePuedeCancelar ? ['cancelar'] : [],
 });
 ```

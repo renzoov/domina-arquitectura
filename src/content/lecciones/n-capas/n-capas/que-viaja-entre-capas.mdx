@@ -127,7 +127,7 @@ export function aPedidoDto(p: Pedido) {
   return {
     id: p.id,
     estado: p.estado,
-    total: p.total / 100,               // la app recibe pesos, no centavos
+    total: p.total / 100,               // la app recibe dólares, no centavos
     creadoEn: p.creadoEn.toISOString(),
     lineas: p.lineas.map((l) => ({ plato: l.nombre, cantidad: l.cantidad })),
   };

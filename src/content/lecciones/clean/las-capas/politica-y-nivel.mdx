@@ -51,7 +51,7 @@ Martin define el **nivel** de una política así:
 | --- | --- | --- |
 | Leer `req.params.id` | Pegada a la entrada HTTP | Bajo |
 | Escribir en `total_centavos` | Pegada a la base | Bajo |
-| Formatear «S/ 45,90» | Pegada a la salida en pantalla | Bajo |
+| Formatear «US$ 45.90» | Pegada a la salida en pantalla | Bajo |
 | Orquestar «cancelar un pedido» | Intermedia | Medio |
 | Calcular el total, decidir si se cancela | Lejos de todo | Alto |
 
@@ -88,14 +88,14 @@ get total(): Dinero { return this.lineas.reduce((s, l) => s.sumar(l.subtotal), D
 ```
 
 ```ts title="adaptadores/http/presentador.ts (bajo nivel: salida a pantalla)"
-const totalTexto = formatearSoles(pedido.total.centavos);   // «S/ 45,90»
+const totalTexto = formatearDinero(pedido.total.centavos);   // «US$ 45.90»
 ```
 
 ```ts title="adaptadores/postgres/repositorio-de-pedidos.ts (bajo nivel: salida a base)"
 await db.insert(pedidos).values({ id: pedido.id, totalCentavos: pedido.total.centavos /* … */ });
 ```
 
-Si mañana el total se muestra en dólares o se guarda en otra columna, el cálculo no se entera.
+Si mañana el total se muestra en otra moneda o se guarda en otra columna, el cálculo no se entera.
 
 <EnElFrontend>
   En la app, mostrar el botón deshabilitado es bajo nivel; decidir que el carrito no llega al mínimo es alto nivel. El componente pregunta al carrito; el carrito no sabe que existe un botón.
