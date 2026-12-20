@@ -76,7 +76,7 @@ En 2025, MediatR y AutoMapper pasaron a **licencia comercial**. Muchos equipos d
 ```ts title="Sin librerías: una rebanada es una función"
 export async function cancelarPedido(entrada: EntradaCancelar, deps: Deps): Promise<void> {
   const pedido = await deps.pedidos.buscar(entrada.pedidoId);
-  if (!pedido) throw new PedidoNoEncontrado(entrada.pedidoId);
+  if (!pedido || pedido.clienteId !== entrada.clienteId) throw new PedidoNoEncontrado(entrada.pedidoId);
   pedido.cancelar();
   await deps.pedidos.guardar(pedido);
 }

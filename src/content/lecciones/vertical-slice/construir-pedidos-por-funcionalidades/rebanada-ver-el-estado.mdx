@@ -81,7 +81,7 @@ export const rutaVerPedido = new Hono<Entorno>().get('/pedidos/:id', async (c) =
 });
 
 const estimado = (p: { estado: string; creadoEn: Date; restaurante: { minutosDePreparacion: number } }, ahora: Date) =>
-  p.estado === 'entregado' ? 0 : Math.max(0, p.restaurante.minutosDePreparacion + 20 - minutosEntre(p.creadoEn, ahora));
+  ['entregado', 'cancelado'].includes(p.estado) ? 0 : Math.max(0, p.restaurante.minutosDePreparacion + 20 - minutosEntre(p.creadoEn, ahora));
 ```
 
 <Ojo>

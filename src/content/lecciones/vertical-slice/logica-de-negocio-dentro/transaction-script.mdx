@@ -75,15 +75,17 @@ Si el negocio nunca pide más, esas ochenta líneas fueron **un gasto sin retorn
 
 ### El detalle de este horario
 
-Mira la regla: `abre >= cierra` es inválido. Pero una pizzería que abre a las 18:00 y cierra a las 02:00 es muy normal. Con esta condición, **no podría guardar su horario**. La lección no es que el código esté mal, sino que incluso una regla de una línea merece una conversación con el negocio.
+Mira la regla: solo es inválido que `abre` y `cierra` sean iguales. Lo primero que uno escribe es `abre >= cierra`, y parece correcto. Pero una pizzería que abre a las 18:00 y cierra a las 02:00 es muy normal, y con esa condición **no podría guardar su horario**. Incluso una regla de una línea merece una conversación con el negocio.
 
-Y es un buen ejemplo de crecimiento. El día que haya horarios que cruzan la medianoche, dos turnos y feriados, ya no son seis líneas. Ahí conviene un `Horario` con comportamiento propio, que otras rebanadas también podrán usar para saber si el restaurante está abierto.
+El acuerdo queda así: si `cierra` es menor que `abre`, el restaurante cierra al día siguiente. Quien pregunte si está abierto tiene que saberlo también.
+
+Y es un buen ejemplo de crecimiento. El día que haya dos turnos, horarios distintos por día y feriados, ya no son seis líneas. Ahí conviene un `Horario` con comportamiento propio, que otras rebanadas también podrán usar para saber si el restaurante está abierto.
 
 ## En el código
 
 ```ts title="funcionalidades/restaurantes/cambiar-horario/handler.ts"
 export async function cambiarHorario({ restauranteId, abre, cierra }: Entrada, { db }: Deps) {
-  if (abre >= cierra) throw new HorarioInvalido(abre, cierra);                     // regla 1
+  if (abre === cierra) throw new HorarioInvalido(abre, cierra);   // la regla; cierra < abre: cierra al día siguiente
   const r = await db.update(restaurantes).set({ abre, cierra })
     .where(eq(restaurantes.id, restauranteId)).returning({ id: restaurantes.id });
   if (r.length === 0) throw new RestauranteNoEncontrado(restauranteId);

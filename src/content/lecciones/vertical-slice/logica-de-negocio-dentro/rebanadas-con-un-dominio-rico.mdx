@@ -103,7 +103,7 @@ await guardarPedido(db, pedido);
 ```
 
 ```ts title="cambiar-horario/handler.ts (la más simple)"
-if (abre >= cierra) throw new HorarioInvalido(abre, cierra);
+if (abre === cierra) throw new HorarioInvalido(abre, cierra);
 await db.update(restaurantes).set({ abre, cierra }).where(eq(restaurantes.id, restauranteId));
 ```
 
