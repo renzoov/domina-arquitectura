@@ -83,11 +83,11 @@ En el ejemplo, después de guardar en la base se **borra** la clave, no se escri
 
 Incluso así hay un hueco pequeño. Alguien lee el menú viejo de la base; en ese instante otro lo actualiza y borra la clave; y entonces el primero guarda su copia vieja. La caché queda desactualizada.
 
-Es improbable, y por eso existe el **tiempo de vida**: aunque pase, se corrige solo en cinco minutos. Para la mayoría de los datos alcanza. Si en tu caso no, usa una versión en la clave, como verás en la lección de invalidación.
+Es improbable, y por eso existe el **tiempo de vida**: aunque pase, se corrige solo en cinco minutos. Para la mayoría de los datos basta. Si en tu caso no, usa una versión en la clave, como verás en la lección de invalidación.
 
 ### El orden importa
 
-Primero la base, después la caché. Si borras la clave antes de guardar, otra petición puede recargar el valor viejo en el medio, y ahí se queda hasta que caduque.
+Primero la base, después la caché. Si borras la clave antes de guardar, otra petición puede recargar el valor viejo antes de que termines, y ahí se queda hasta que caduque.
 
 ## En el código
 

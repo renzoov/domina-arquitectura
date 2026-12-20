@@ -75,13 +75,13 @@ Falta un detalle para que sea agradable: capturar ese error, volver a leer la fi
 
 ### Cuánto recordar
 
-Un día suele alcanzar para los reintentos de una app. Guarda también a **quién** pertenece la clave: buscarla por cliente y clave evita que alguien reciba la respuesta de otra persona.
+Un día suele bastar para los reintentos de una app. Guarda también a **quién** pertenece la clave: buscarla por cliente y clave evita que alguien reciba la respuesta de otra persona.
 
-Y la protección debe continuar hacia adentro. Si tu API no repite el pedido, pero el cobro sí se repite, el cliente paga dos veces igual.
+Y la protección debe continuar hacia adentro. Si tu API no repite el pedido, pero el cobro sí se repite, el cliente paga dos veces de todos modos.
 
 ## En el código
 
-```ts title="Middleware de idempotencia"
+```ts title="Crear un pedido con clave de idempotencia"
 app.post('/pedidos', async (c) => {
   const clave = c.req.header('Idempotency-Key');
   if (!clave) return c.json({ error: 'falta Idempotency-Key' }, 400);

@@ -73,7 +73,7 @@ Y cuando la mejora funcione, aparecerá **otro** cuello. No es un fracaso: signi
 ## En el código
 
 ```sql title="Las consultas que más tiempo consumen (pg_stat_statements)"
-select query, calls, round(total_exec_time) as ms_total, round(mean_exec_time, 1) as ms_media
+select query, calls, round(total_exec_time) as ms_total, round(mean_exec_time::numeric, 1) as ms_media
 from pg_stat_statements order by total_exec_time desc limit 5;
 ```
 

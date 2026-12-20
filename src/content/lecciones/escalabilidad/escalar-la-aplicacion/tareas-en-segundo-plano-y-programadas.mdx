@@ -75,7 +75,7 @@ Una tarea de cuarenta minutos se cruzará con algún despliegue. Divídela en pa
 
 ```ts title="Una sola copia ejecuta la liquidación"
 cron.schedule('0 3 * * *', async () => {
-  const [{ tomado }] = await db.execute(sql`select pg_try_advisory_lock(4201) as tomado`);
+  const { rows: [{ tomado }] } = await db.execute(sql`select pg_try_advisory_lock(4201) as tomado`);
   if (!tomado) return;                                   // otra copia ya la tiene
   try { await liquidarRestaurantes(hoy()); }
   finally { await db.execute(sql`select pg_advisory_unlock(4201)`); }

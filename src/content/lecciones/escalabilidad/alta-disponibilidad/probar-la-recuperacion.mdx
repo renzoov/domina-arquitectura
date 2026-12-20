@@ -84,8 +84,8 @@ La primera vez da miedo, y eso es información: si asusta hacerlo preparado, ima
 
 ```ts title="scripts/verificar-restauracion.ts"
 const restaurada = drizzle(new Pool({ connectionString: process.env.RESTAURADA_URL }));
-const [{ n }] = await restaurada.execute(sql`select count(*)::int as n from pedidos.pedidos where creado_en::date = current_date - 1`);
-const [{ m }] = await produccion.execute(sql`select count(*)::int as m from pedidos.pedidos where creado_en::date = current_date - 1`);
+const { rows: [{ n }] } = await restaurada.execute(sql`select count(*)::int as n from pedidos.pedidos where creado_en::date = current_date - 1`);
+const { rows: [{ m }] } = await produccion.execute(sql`select count(*)::int as m from pedidos.pedidos where creado_en::date = current_date - 1`);
 if (n !== m) throw new Error(`restauración incompleta: ${n} de ${m}`);
 ```
 

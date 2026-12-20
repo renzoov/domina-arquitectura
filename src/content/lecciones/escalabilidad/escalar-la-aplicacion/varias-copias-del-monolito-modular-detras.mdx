@@ -48,7 +48,7 @@ Levantar tres copias en local toma un comando y los convierte en fallos **repeti
 
 1. **Inicia sesión y recarga diez veces.** Debe mantenerse, aunque responda otra copia.
 2. **Detén una copia** mientras navegas. No deberías notarlo.
-3. **Agrega una cuarta** sin reiniciar las demás, y comprueba que recibe tráfico.
+3. **Agrega una cuarta** sin reiniciar las demás, recarga nginx y comprueba que recibe tráfico.
 4. **Espera a una tarea programada** y cuenta cuántas veces se ejecutó.
 
 Ayuda mucho devolver el nombre de la instancia en un encabezado, para ver quién contestó.
@@ -56,6 +56,8 @@ Ayuda mucho devolver el nombre de la instancia en un encabezado, para ver quién
 ### El apagado, paso a paso
 
 Al desplegar, cada copia se detiene. Si lo hace de golpe, corta los pedidos que estaba atendiendo. El código hace tres cosas en orden: avisa que ya no está lista, **espera** a que el balanceador lo note y a que terminen las peticiones, y solo entonces cierra.
+
+El nginx gratuito no consulta `/listo`. Se entera cuando la copia ya no acepta conexiones, y entonces pasa la petición a otra. Un balanceador que sí pregunta deja de enviar antes, sin ese tropiezo.
 
 Hay un detalle que suele romperlo. Docker espera por defecto **10 segundos** después de `SIGTERM` y luego mata el proceso. El ejemplo ya usa esos 10 en la espera, así que el cierre podría no completarse. Agrega `stop_grace_period: 30s` al servicio.
 
@@ -97,7 +99,7 @@ process.on('SIGTERM', async () => {
 ```
 
 <Ojo>
-  - **Con réplicas, nginx necesita resolver los nombres** de todas: usa el DNS de Docker o enumera las instancias.
+  - **Aquí el `upstream` de nginx lleva una sola línea,** `server app:3000;`. Docker responde con la dirección de todas las copias y nginx las reparte. Las lee al arrancar, así que si agregas copias debes recargarlo: `docker compose exec nginx nginx -s reload`.
   - **Las migraciones** se ejecutan una sola vez, en un paso aparte, no en cada copia.
 </Ojo>
 

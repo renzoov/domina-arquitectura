@@ -41,7 +41,7 @@ Mira cómo el promedio esconde la cola:
   alto={290}
   pista="Toca cada número."
   cajas={[
-    { id: 'm', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Promedio', lineas: ['180 ms', 'parece bien'], color: 'gris', info: 'Mezcla 950 peticiones de 100 ms, 40 de 625 ms y 10 de 6 s.' },
+    { id: 'm', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Promedio', lineas: ['180 ms', 'parece bien'], color: 'gris', info: 'Mezcla 950 peticiones de 100 ms, 38 de 340 ms y 12 de 6 s.' },
     { id: 'p50', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'p50', lineas: ['100 ms', 'la mitad tarda menos'], color: 'lima', info: 'La mediana: la experiencia típica.' },
     { id: 'p99', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'p99', lineas: ['6 s', '1 de cada 100'], color: 'mal', info: 'Con 20 000 pedidos al día, 200 clientes esperan 6 segundos.' },
   ]}
@@ -75,9 +75,9 @@ El resultado es una aproximación que depende de los rangos elegidos. Pon un lí
 const latencia = new Histogram({ name: 'http_latencia_segundos', help: 'Latencia HTTP', labelNames: ['ruta', 'estado'], buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5] });
 
 app.use(async (c, next) => {
-  const fin = latencia.startTimer({ ruta: c.req.routePath });
+  const fin = latencia.startTimer();
   await next();
-  fin({ estado: c.res.status });
+  fin({ ruta: routePath(c, -1), estado: c.res.status });   // «/pedidos/:id», no la URL concreta (routePath: hono/route)
 });
 // p95: histogram_quantile(0.95, sum(rate(http_latencia_segundos_bucket[5m])) by (le))
 ```

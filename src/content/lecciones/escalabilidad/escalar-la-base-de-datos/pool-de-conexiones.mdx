@@ -87,7 +87,7 @@ export const pool = new Pool({
 ```
 
 <Ojo>
-  - **En modo transacción** de PgBouncer, evita sentencias preparadas con nombre y variables de sesión.
+  - **En modo transacción** de PgBouncer, evita las variables de sesión. Las sentencias preparadas solo funcionan desde la versión 1.21 y con `max_prepared_statements` configurado.
   - **Mide la espera por conexión:** si crece, el pool es el cuello.
 </Ojo>
 

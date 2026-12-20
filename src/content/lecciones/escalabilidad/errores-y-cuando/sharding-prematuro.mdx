@@ -45,7 +45,7 @@ La escalera de la base. Toca cada peldaño:
     { id: 'b', x: 170, y: 180, w: 140, h: 50, nombre: 'vertical', color: 'lima', info: 'Una máquina más grande.' },
     { id: 'c', x: 320, y: 140, w: 140, h: 50, nombre: 'réplicas', color: 'lima', info: 'Lecturas repartidas.' },
     { id: 'd', x: 470, y: 100, w: 140, h: 50, nombre: 'caché · CQRS', color: 'amarillo', info: 'Menos lecturas a la principal.' },
-    { id: 'e', x: 620, y: 40, w: 160, h: 50, nombre: 'sharding', color: 'mal', info: 'Solo si todo lo anterior no alcanza.' },
+    { id: 'e', x: 620, y: 40, w: 160, h: 50, nombre: 'sharding', color: 'mal', info: 'Solo si todo lo anterior no basta.' },
   ]}
 />
 
@@ -61,7 +61,7 @@ Antes de repartir, pon números. Nuestro sistema produce unos 7 GB al año y sei
 
 La mayoría de las empresas no llega nunca a necesitar sharding. Las que llegan suelen saberlo con mucha anticipación.
 
-### Subir la escalera de a un peldaño
+### Subir la escalera un peldaño a la vez
 
 Cada peldaño del dibujo compra tiempo, y casi todos se pueden **deshacer**. Un índice se borra. Una réplica se apaga. Una máquina se reduce. El sharding es el único del que no se vuelve fácilmente.
 

@@ -84,7 +84,10 @@ Y piensa qué ofreces mientras está abierto. Quizá el pago en efectivo, o guar
 ## En el código
 
 ```ts title="Con una biblioteca (opossum)"
-const cobrar = new CircuitBreaker(pasarela.cobrar, { timeout: 3_000, errorThresholdPercentage: 50, resetTimeout: 30_000 });
+const cobrar = new CircuitBreaker(
+  (pedidoId: string, monto: number) => pasarela.cobrar(pedidoId, monto),
+  { timeout: 3_000, errorThresholdPercentage: 50, volumeThreshold: 20, resetTimeout: 30_000 },
+);
 cobrar.fallback(() => { throw new PagosNoDisponible(); });
 await cobrar.fire(pedidoId, montoCentavos);
 ```

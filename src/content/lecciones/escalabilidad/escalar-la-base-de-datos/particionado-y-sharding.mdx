@@ -18,7 +18,7 @@ preguntas:
     explica: "Mucho más."
   - pregunta: "¿Cuándo hace falta el sharding?"
     opciones:
-      - texto: "Cuando una sola base, bien optimizada y escalada vertical, ya no alcanza."
+      - texto: "Cuando una sola base, bien optimizada y escalada vertical, ya no da abasto."
         bien: true
       - texto: "Desde el primer día."
       - texto: "Nunca."
@@ -30,7 +30,7 @@ import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
-La tabla de eventos de seguimiento tiene 900 millones de filas. Borrar los datos de hace dos años tarda horas y bloquea la tabla.
+La tabla de eventos de seguimiento tiene 900 millones de filas. Borrar los datos de hace dos años tarda horas y vuelve lento todo lo demás.
 
 ## La idea
 

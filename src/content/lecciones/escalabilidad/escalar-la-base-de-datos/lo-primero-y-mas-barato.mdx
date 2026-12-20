@@ -71,7 +71,7 @@ La regla práctica es poner primero la columna que comparas por **igualdad**, y 
 2. **Filas estimadas y reales.** Si dice 10 y fueron 100 000, la base planificó mal. Ejecutar `ANALYZE` sobre la tabla suele ayudar.
 3. **Dónde se va el tiempo.** Cada paso tiene el suyo.
 
-Ten cuidado: `ANALYZE` **ejecuta** la consulta. Con un `delete`, borra de verdad.
+Ten cuidado: `EXPLAIN ANALYZE` **ejecuta** la consulta. Con un `delete`, borra de verdad.
 
 ### El problema N+1
 
