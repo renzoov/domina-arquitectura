@@ -112,7 +112,7 @@ export class Pedido {
     private descuento: Dinero,              // valor
     private cuponAplicado: CodigoDeCupon | null,
     private estado: EstadoDelPedido,
-    private version: number,                // para concurrencia (lección 7)
+    readonly version: number,               // para concurrencia (lección 7)
   ) {}
 }
 

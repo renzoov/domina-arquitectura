@@ -78,7 +78,7 @@ export type PedidoAceptadoV1 = z.infer<typeof PedidoAceptadoV1>;
 ```ts title="Publicar: traducir del modelo interno al contrato"
 const aEventoPublicado = (p: Pedido): PedidoAceptadoV1 => ({
   tipo: 'PedidoAceptado', version: 1, pedidoId: p.id, restauranteId: p.restauranteId,
-  platos: p.lineas.map((l) => ({ platoId: l.platoId, cantidad: l.cantidad })),
+  platos: p.resumenDeLineas.map((l) => ({ platoId: l.platoId, cantidad: l.cantidad })),
   direccionDeEntrega: p.direccion.aContrato(), ocurrioEn: p.aceptadoEn!.toISOString(),
 });
 ```

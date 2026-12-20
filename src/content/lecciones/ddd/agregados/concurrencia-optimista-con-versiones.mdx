@@ -57,7 +57,7 @@ El problema se llama **actualización perdida**. Cada operación sigue tres paso
 
 ### Cómo lo resuelve la versión
 
-La versión es un número que sube con cada cambio guardado. Al guardar, el repositorio dice: «actualiza este pedido **solo si sigue en la versión que cargué**». Si alguien guardó antes, la versión ya cambió y la actualización no afecta ninguna fila. El repositorio lo detecta y lanza `ConflictoDeConcurrencia`.
+La versión es un número que sube con cada cambio guardado. Al guardar, el repositorio dice: «actualiza este pedido **solo si sigue en la versión que cargué**». Si alguien guardó antes, la versión ya cambió y la actualización no afecta ninguna fila. El repositorio lo detecta y lanza `ConflictoDeConcurrencia`. Un pedido nuevo empieza en la versión 0: como todavía no está en la base, se inserta en lugar de actualizarse.
 
 Lo importante es lo que pasa después. La aplicación **vuelve a cargar** el pedido, ahora en su estado real, y **vuelve a aplicar las reglas**. Si el pedido aceptado todavía se puede cancelar, la cancelación sigue adelante. Si ya entró a cocina, el propio pedido rechaza la cancelación con un error del dominio, y el cliente recibe un motivo claro en vez de un cambio perdido.
 
@@ -70,10 +70,12 @@ Se llama **optimista** porque asume que los conflictos son raros y no bloquea na
 ```ts title="contextos/pedidos/infraestructura/repositorio-de-pedidos.ts"
 async guardar(p: Pedido) {
   await this.db.transaction(async (tx) => {
-    const r = await tx.update(pedidos)
-      .set({ ...aFila(p), version: p.version + 1 })
-      .where(and(eq(pedidos.id, p.id), eq(pedidos.version, p.version)))
-      .returning({ id: pedidos.id });
+    const fila = { ...aFila(p), version: p.version + 1 };
+    const r = p.version === 0   // todavía no está en la base
+      ? await tx.insert(pedidos).values(fila).onConflictDoNothing().returning({ id: pedidos.id })
+      : await tx.update(pedidos).set(fila)
+          .where(and(eq(pedidos.id, p.id), eq(pedidos.version, p.version)))
+          .returning({ id: pedidos.id });
     if (r.length === 0) throw new ConflictoDeConcurrencia('Pedido', p.id);
     await reemplazarLineas(tx, p);
     await guardarEventosPendientes(tx, p.extraerEventos());

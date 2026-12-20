@@ -41,7 +41,7 @@ El **ValidadorDeCupones** (servicio de dominio) junta las condiciones y devuelve
   alto={300}
   pista="Toca cada condición."
   cajas={[
-    { id: 'v', x: 20, y: 20, w: 180, h: 80, forma: 'nota', nombre: 'Vencimiento', lineas: ['hoy ≤ venceEl'], color: 'lima', info: 'Motivo: <code>vencido</code>.' },
+    { id: 'v', x: 20, y: 20, w: 180, h: 80, forma: 'nota', nombre: 'Vencimiento', lineas: ['hoy < valeHasta'], color: 'lima', info: 'Motivo: <code>vencido</code>.' },
     { id: 'm', x: 215, y: 20, w: 180, h: 80, forma: 'nota', nombre: 'Mínimo', lineas: ['subtotal ≥ mínimo'], color: 'lima', info: 'Motivo: <code>no_llega_al_minimo</code>.' },
     { id: 'u', x: 410, y: 20, w: 180, h: 80, forma: 'nota', nombre: 'Un uso', lineas: ['usos del cliente = 0'], color: 'lima', info: 'Motivo: <code>ya_usado</code>.' },
     { id: 'r', x: 605, y: 20, w: 175, h: 80, forma: 'nota', nombre: 'Restaurante', lineas: ['permitido o todos'], color: 'lima', info: 'Nuevo. Motivo: <code>restaurante_no_incluido</code>.' },
@@ -63,9 +63,9 @@ Que un cupón esté vencido no es un error del programa. Pasa todos los días. A
 
 ### El día del vencimiento
 
-Hay un detalle escondido en `hoy > venceEl`. Si `venceEl` es el 31 de enero, una fecha sin hora se interpreta como las 00:00 de ese día. A la una de la madrugada del 31 el cupón ya estaría vencido, cuando el cliente entiende que sirve **hasta la medianoche**. Y además hay que saber en qué zona horaria.
+Lo natural sería guardar `venceEl: 31 de enero` y comparar `hoy > venceEl`. Ahí se esconde un error: una fecha sin hora se interpreta como las 00:00 de ese día. A la una de la madrugada del 31 el cupón ya estaría vencido, cuando el cliente entiende que sirve **todo el día 31**. Y además hay que saber en qué zona horaria.
 
-Pregunta al negocio y guarda el instante exacto del final, con un nombre claro, como `valeHasta`.
+Por eso el código guarda `valeHasta`: el **primer instante en que ya no sirve**, que aquí son las 00:00 del 1 de febrero en la zona del negocio. La comparación queda en `hoy >= valeHasta`, sin casos raros en el último minuto. Quien crea el cupón elige un día; convertirlo en ese instante se hace una sola vez, al crearlo.
 
 ### El uso único y los dos dispositivos
 
@@ -85,7 +85,7 @@ export type ResultadoDelCupon =
 export class ValidadorDeCupones {
   validar(c: Cupon, ctx: { subtotal: Dinero; restauranteId: RestauranteId; usosDelCliente: number; hoy: Date }): ResultadoDelCupon {
     if (ctx.usosDelCliente > 0) return { aplica: false, motivo: 'ya_usado' };
-    if (ctx.hoy > c.venceEl) return { aplica: false, motivo: 'vencido' };
+    if (ctx.hoy >= c.valeHasta) return { aplica: false, motivo: 'vencido' };
     if (ctx.subtotal.esMenorQue(c.minimo)) return { aplica: false, motivo: 'no_llega_al_minimo' };
     if (c.restaurantes && !c.restaurantes.includes(ctx.restauranteId)) return { aplica: false, motivo: 'restaurante_no_incluido' };
     return { aplica: true, descuento: c.descuentoPara(ctx.subtotal) };   // fijo o porcentaje

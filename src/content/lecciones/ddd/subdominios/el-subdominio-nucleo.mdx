@@ -77,7 +77,8 @@ static realizar(d: DatosParaRealizar): Pedido {
   if (!d.restaurante.abiertoA(d.ahora)) throw new FueraDeHorario(d.restaurante.id);
   const pedido = new Pedido(/* … */);
   if (pedido.subtotal.esMenorQue(d.restaurante.minimo)) throw new NoAlcanzaElMinimo(d.restaurante.minimo);
-  return pedido.registrar({ tipo: 'PedidoRealizado', /* … */ });
+  pedido.registrar({ tipo: 'PedidoRealizado', /* … */ });
+  return pedido;
 }
 ```
 

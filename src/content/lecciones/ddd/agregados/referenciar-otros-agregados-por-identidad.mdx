@@ -74,8 +74,8 @@ Con una referencia por identidad (`restauranteId`), el pedido **sabe a qué rest
 const restaurante = await deps.menu.restaurante(p.restauranteId);    // de otro contexto, por su API pública
 const pedido = Pedido.realizar({
   clienteId: p.clienteId,
-  restaurante: { id: restaurante.id, abiertoA: restaurante.abiertoA, minimo: restaurante.minimo },
-  platos, cantidades: p.platos, ahora: deps.reloj.ahora(),
+  restaurante: { id: restaurante.id, abiertoA: (m) => restaurante.abiertoA(m), minimo: restaurante.minimo },
+  platos, cantidades: new Map(p.platos.map((x) => [x.platoId, Cantidad.de(x.cantidad)])), ahora: deps.reloj.ahora(),
 });
 await deps.pedidos.guardar(pedido);    // solo el pedido
 ```

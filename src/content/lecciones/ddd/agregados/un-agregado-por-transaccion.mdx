@@ -71,7 +71,7 @@ Durante unos milisegundos, el pedido tiene descuento y el uso no está registrad
 ## En el código
 
 ```ts title="Transacción 1: solo el pedido"
-pedido.aplicarCupon(codigo, resultado.descuento);   // registra CuponAplicado
+pedido.aplicarCupon(codigo, resultado.descuento, deps.reloj.ahora());   // registra CuponAplicado
 await deps.pedidos.guardar(pedido);                 // guarda pedido + eventos pendientes (outbox)
 ```
 

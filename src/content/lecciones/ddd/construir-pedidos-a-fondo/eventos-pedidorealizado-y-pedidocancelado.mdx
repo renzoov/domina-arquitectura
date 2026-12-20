@@ -73,7 +73,7 @@ export async function guardarEventos(tx: Tx, eventos: EventoDePedido[]) {
 }
 
 export async function publicarPendientes(db: Db, bus: BusDeEventos<EventoPublicado>) {
-  const pendientes = await db.select().from(outbox).where(isNull(outbox.publicadoEn)).limit(100);
+  const pendientes = await db.select().from(outbox).where(isNull(outbox.publicadoEn)).orderBy(outbox.creadoEn).limit(100);
   for (const f of pendientes) {
     await bus.publicar([aEventoPublicado(deserializar(f))]);          // traducción al contrato v1
     await db.update(outbox).set({ publicadoEn: new Date() }).where(eq(outbox.id, f.id));
