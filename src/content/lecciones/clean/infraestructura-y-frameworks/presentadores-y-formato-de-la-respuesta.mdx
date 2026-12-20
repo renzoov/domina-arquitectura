@@ -50,10 +50,10 @@ El **formato de la respuesta** es una decisión del borde: depende de quién con
   alto={270}
   pista="Toca cada pieza."
   cajas={[
-    { id: 'r', x: 20, y: 85, w: 220, h: 110, nombre: 'Respuesta', sub: 'del caso de uso', lineas: ['totalCentavos: 4590', 'creado: Date'], color: 'lima', info: '<strong>Modelo de respuesta:</strong> lo define el núcleo. Puede cambiar sin romper la app.' },
+    { id: 'r', x: 20, y: 85, w: 220, h: 110, nombre: 'Respuesta', sub: 'del caso de uso', lineas: ['totalCentavos: 4590', "estado: 'en_cocina'"], color: 'lima', info: '<strong>Modelo de respuesta:</strong> lo define el núcleo. Puede cambiar sin romper la app.' },
     { id: 'p1', x: 300, y: 25, w: 190, h: 70, nombre: 'Presentador v1', color: 'azul', info: '<strong>Presentador v1:</strong> nombres, formatos y qué se incluye, para la app actual.' },
     { id: 'p2', x: 300, y: 185, w: 190, h: 70, nombre: 'Presentador v2', color: 'azul', info: '<strong>Presentador v2:</strong> otro formato para otro cliente, sin tocar el núcleo.' },
-    { id: 'j1', x: 560, y: 25, w: 220, h: 70, nombre: '/v1 JSON', sub: 'total: 45.9', color: 'naranja', info: '<strong>Contrato público:</strong> cambiarlo puede romper la app. Vive en un solo lugar.' },
+    { id: 'j1', x: 560, y: 25, w: 220, h: 70, nombre: '/v1 JSON', sub: 'totalCentavos: 4590', color: 'naranja', info: '<strong>Contrato público:</strong> cambiarlo puede romper la app. Vive en un solo lugar.' },
     { id: 'j2', x: 560, y: 185, w: 220, h: 70, nombre: '/v2 JSON', sub: 'total: "US$ 45.90"', color: 'naranja' },
   ]}
   flechas={[{ de: 'r', a: 'p1', tipo: 'datos' }, { de: 'r', a: 'p2', tipo: 'datos' }, { de: 'p1', a: 'j1', tipo: 'datos' }, { de: 'p2', a: 'j2', tipo: 'datos' }]}
@@ -61,7 +61,7 @@ El **formato de la respuesta** es una decisión del borde: depende de quién con
 
 ### Aunque sea pequeño
 
-Para una API simple, el presentador puede ser una función de cinco líneas. Vale la pena igual: deja un **lugar claro** para estas decisiones y una **frontera** entre el modelo de respuesta del caso de uso y el JSON público.
+Para una API simple, el presentador puede ser una función de cinco líneas. Aun así vale la pena: deja un **lugar claro** para estas decisiones y una **frontera** entre el modelo de respuesta del caso de uso y el JSON público.
 
 ### El contrato público
 

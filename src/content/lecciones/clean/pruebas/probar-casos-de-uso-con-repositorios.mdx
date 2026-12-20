@@ -80,13 +80,14 @@ Un *fake* que se comporta distinto que el real da falsa confianza. Una técnica:
 ## En el código
 
 ```ts title="pruebas/dobles/repositorio-de-pedidos-en-memoria.ts"
+const copia = (p: Pedido) => Pedido.reconstruir(p);   // como una base: guarda y entrega copias
+
 export class RepositorioDePedidosEnMemoria implements RepositorioDePedidos {
   private readonly datos = new Map<string, Pedido>();
-  constructor(iniciales: Pedido[] = []) { iniciales.forEach((p) => this.datos.set(p.id, p)); }
-
-  async buscarPorId(id: string) { return this.datos.get(id) ?? null; }
-  async delCliente(clienteId: string) { return [...this.datos.values()].filter((p) => p.clienteId === clienteId); }
-  async guardar(pedido: Pedido) { this.datos.set(pedido.id, pedido); }
+  constructor(iniciales: Pedido[] = []) { iniciales.forEach((p) => this.datos.set(p.id, copia(p))); }
+  async buscarPorId(id: string) { const p = this.datos.get(id); return p ? copia(p) : null; }
+  async delCliente(clienteId: string) { return [...this.datos.values()].filter((p) => p.clienteId === clienteId).map(copia); }
+  async guardar(pedido: Pedido) { this.datos.set(pedido.id, copia(pedido)); }
 }
 ```
 
@@ -119,6 +120,7 @@ export function contratoRepositorioDePedidos(crear: () => Promise<RepositorioDeP
 <Ojo>
   - **No hagas un *mock* de lo que puedes resolver con un *fake*.** Las pruebas de estado son más robustas.
   - **Un *fake* con lógica complicada** es una señal de que el puerto es demasiado grande.
+  - **El *fake* debe guardar copias.** Si guardara el mismo objeto, al cancelarlo ya cambiaría «en la base», y la prueba pasaría aunque el caso de uso olvidara llamar a `guardar`.
   - **Corre el contrato contra los dos** para que el *fake* no mienta.
 </Ojo>
 

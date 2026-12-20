@@ -48,7 +48,7 @@ Una **invariante** es una regla que tiene que cumplirse **siempre**, desde que e
   alto={300}
   encontrar={{ pregunta: 'Toca la flecha que la entidad <strong>no permite</strong>.', bien: '', mal: '' }}
   cajas={[
-    { id: 'p', x: 300, y: 70, w: 220, h: 160, nombre: 'Pedido', lineas: ['#estado (privado)', '#lineas (privado)', '', 'total() se calcula'], color: 'naranja', grueso: true },
+    { id: 'p', x: 300, y: 70, w: 220, h: 160, nombre: 'Pedido', lineas: ['estado: solo lectura', 'lineas: solo lectura', '', 'total() se calcula'], color: 'naranja', grueso: true },
     { id: 'cr', x: 20, y: 30, w: 190, h: 56, nombre: 'Pedido.crear()', color: 'lima' },
     { id: 'ca', x: 20, y: 130, w: 190, h: 56, nombre: 'pedido.cancelar()', color: 'lima' },
     { id: 'ne', x: 20, y: 230, w: 190, h: 56, nombre: 'new Pedido()', color: 'gris' },
@@ -144,7 +144,7 @@ Ahora, el error del script de soporte es imposible: `entregar()` seguido de `can
 
 <Ojo>
   - **No uses `reconstruir` fuera del adaptador de la base.** Se salta las validaciones a propósito.
-  - **Los scripts y las migraciones que tocan la base directamente** igual pueden romper las invariantes; la entidad solo protege el código que pasa por ella.
+  - **Los scripts y las migraciones que tocan la base directamente** también pueden romper las invariantes; la entidad solo protege el código que pasa por ella.
   - **No guardes el total como campo** si se puede calcular: dos fuentes de verdad terminan en desacuerdo.
 </Ojo>
 

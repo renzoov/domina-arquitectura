@@ -106,13 +106,13 @@ export class RestauranteCerrado extends ErrorDeNegocio {
 export class NoLlegaAlMinimo extends ErrorDeNegocio {
   readonly codigo = 'no_llega_al_minimo';
   constructor(readonly minimo: Dinero, readonly total: Dinero) {
-    super(`El pedido mínimo es de ${minimo.centavos} centavos`);
+    super('El pedido no llega al mínimo del restaurante');   // los montos van como datos: el adaptador les da formato
   }
 }
 
 export class NoSePuedeCancelar extends ErrorDeNegocio {
   readonly codigo = 'no_se_puede_cancelar';
-  constructor(estado: EstadoDelPedido) { super(`Un pedido ${estado} ya no se puede cancelar`); }
+  constructor(readonly estado: EstadoDelPedido) { super('Este pedido ya no se puede cancelar'); }
 }
 ```
 

@@ -81,9 +81,9 @@ Y un detalle del ejemplo: un valor por defecto es cómodo en desarrollo y peligr
 
 ```ts title="config.ts: todo desde el entorno, validado al arrancar"
 const Config = z.object({
-  PAGOS_URL: z.string().url().default('http://pagos:3000'),
-  RABBIT_URL: z.string().url(),
-  DATABASE_URL: z.string().url(),       // inyectada desde el gestor de secretos
+  PAGOS_URL: z.url().default('http://pagos:3000'),
+  RABBIT_URL: z.url(),
+  DATABASE_URL: z.url(),       // inyectada desde el gestor de secretos
 });
 export const cfg = Config.parse(process.env);
 ```

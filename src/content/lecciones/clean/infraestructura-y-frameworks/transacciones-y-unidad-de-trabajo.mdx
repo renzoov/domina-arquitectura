@@ -55,10 +55,10 @@ Funciona, y rompe la regla de dependencias: el caso de uso conoce un tipo de Dri
     { id: 'uw', nombre: 'Unidad de trabajo', texto: 'El caso de uso usa un <strong>puerto propio</strong>; el adaptador abre la transacción por dentro.' },
   ]}
   cajas={[
-    { id: 'cu', x: 20, y: 100, w: 200, h: 70, nombre: 'AplicarCupon', sub: 'caso de uso', color: 'lima' },
+    { id: 'cu', x: 20, y: 100, w: 200, h: 70, nombre: 'RealizarConCupon', sub: 'caso de uso', color: 'lima' },
     { id: 'pg', x: 320, y: 100, w: 200, h: 70, nombre: 'PgTransaction', sub: 'tipo de Drizzle', color: 'mal', vistas: ['tx'] },
     { id: 'uw', x: 320, y: 100, w: 200, h: 70, nombre: 'UnidadDeTrabajo', sub: 'puerto de la aplicación', color: 'lima', grueso: true, vistas: ['uw'] },
-    { id: 'ad', x: 590, y: 100, w: 190, h: 70, nombre: 'UnidadDrizzle', sub: 'abre la transacción', color: 'azul', vistas: ['uw'] },
+    { id: 'ad', x: 590, y: 100, w: 190, h: 70, nombre: 'UnidadPostgres', sub: 'abre la transacción', color: 'azul', vistas: ['uw'] },
   ]}
   flechas={[
     { de: 'cu', a: 'pg', tipo: 'mal', texto: 'importa', vistas: ['tx'] },

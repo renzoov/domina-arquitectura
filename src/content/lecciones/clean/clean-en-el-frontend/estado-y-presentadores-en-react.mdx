@@ -43,9 +43,9 @@ Se reparte en tres piezas, aplicando lo que viste en la sección 4 (presentadore
   pista="Toca cada pieza para ver qué conoce."
   cajas={[
     { id: 'cu', x: 10, y: 90, w: 150, h: 70, nombre: 'SeguirPedido', sub: 'caso de uso', color: 'lima' },
-    { id: 'h', x: 210, y: 90, w: 170, h: 70, nombre: 'usePedido', sub: 'hook · adaptador', color: 'azul', info: '<strong>Hook:</strong> conoce React (<code>useState</code>, <code>useEffect</code>) y el núcleo. Llama al caso de uso cada cierto tiempo.' },
-    { id: 'p', x: 430, y: 20, w: 170, h: 70, nombre: 'presentar()', sub: 'función pura', color: 'naranja', info: '<strong>Presentador:</strong> sin React. Recibe la respuesta y la hora y devuelve textos, porcentaje de la barra y si mostrar el botón.' },
-    { id: 'v', x: 640, y: 90, w: 150, h: 70, nombre: '<Pedido />', sub: 'objeto humilde', color: 'gris', info: '<strong>Componente:</strong> solo pinta el modelo de vista. Sin <code>if</code> de negocio.' },
+    { id: 'h', x: 210, y: 90, w: 170, h: 70, nombre: 'useSeguimiento', sub: 'hook · adaptador', color: 'azul', info: '<strong>Hook:</strong> conoce React (<code>useState</code>, <code>useEffect</code>) y el núcleo. Llama al caso de uso cada cierto tiempo.' },
+    { id: 'p', x: 430, y: 20, w: 170, h: 70, nombre: 'presentar()', sub: 'función pura', color: 'naranja', info: '<strong>Presentador:</strong> sin React. Recibe la respuesta y devuelve textos, porcentaje de la barra y si mostrar el botón.' },
+    { id: 'v', x: 640, y: 90, w: 150, h: 70, nombre: '<Pantalla />', sub: 'objeto humilde', color: 'gris', info: '<strong>Componente:</strong> solo pinta el modelo de vista. Sin <code>if</code> de negocio.' },
   ]}
   flechas={[
     { de: 'h', a: 'cu' },
@@ -67,7 +67,7 @@ Conoce React (`useState`, `useEffect`) y conoce el núcleo. Está en el borde, d
 
 ### 2. El presentador: función pura
 
-Recibe la respuesta del caso de uso (y la hora actual) y devuelve el modelo de vista: textos, porcentaje de la barra, si mostrar el botón. **Sin React.** Se prueba con entradas y salidas.
+Recibe la respuesta del caso de uso y devuelve el modelo de vista: textos, porcentaje de la barra, si mostrar el botón. **Sin React.** Se prueba con entradas y salidas.
 
 ### 3. El componente: objeto humilde
 
@@ -94,15 +94,22 @@ export function presentarSeguimiento(e: EstadoParaMostrar) {
 ```
 
 ```ts title="web/src/seguimiento/use-seguimiento.ts (adaptador)"
+const TERMINADOS: EstadoDelPedido[] = ['entregado', 'cancelado'];
+
 export function useSeguimiento(pedidoId: string) {
   const { seguirPedido, cancelarPedido } = useCasos();
   const [estado, setEstado] = useState<EstadoParaMostrar | null>(null);
 
   useEffect(() => {
     let vivo = true;
-    const consultar = async () => { const e = await seguirPedido.ejecutar(pedidoId); if (vivo) setEstado(e); };
-    consultar();
     const id = setInterval(consultar, 15_000);
+    async function consultar() {
+      const e = await seguirPedido.ejecutar(pedidoId);
+      if (!vivo) return;
+      setEstado(e);
+      if (TERMINADOS.includes(e.estado)) clearInterval(id);   // ya no va a cambiar: deja de preguntar
+    }
+    consultar();
     return () => { vivo = false; clearInterval(id); };
   }, [pedidoId, seguirPedido]);
 
@@ -131,7 +138,7 @@ export function PantallaSeguimiento({ pedidoId }: { pedidoId: string }) {
 <Ojo>
   - **El *hook* es un adaptador, no el lugar de las reglas.** Si aparece un `if (estado === 'en_cocina')`, va al presentador o a la entidad.
   - **No todo *hook* necesita presentador.** Si la pantalla muestra datos tal cual, sobra.
-  - **Cuidado con los intervalos**: límpialos al desmontar, como en el ejemplo.
+  - **Cuidado con los intervalos**: límpialos al desmontar y cuando el pedido termina, como en el ejemplo.
 </Ojo>
 
 <Resumen>

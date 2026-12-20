@@ -4,11 +4,11 @@ resumen: "«Cancelar un pedido» de punta a punta en Clean: del clic en la app a
 preguntas:
   - pregunta: ¿En qué orden recorre la petición las piezas al cancelar un pedido?
     opciones:
-      - texto: Controlador → caso de uso → entidad y repositorio (por el puerto) → presentador → respuesta.
+      - texto: Controlador → caso de uso → entidad y repositorio (por el puerto) → controlador → respuesta.
         bien: true
       - texto: Repositorio → entidad → controlador.
       - texto: Caso de uso → controlador → entidad.
-    explica: Entra por el adaptador de entrada, cruza al núcleo, sale por los puertos y vuelve por el presentador.
+    explica: Entra por el adaptador de entrada, cruza al núcleo, sale por los puertos y vuelve al controlador, que responde. Si hubiera datos que mostrar, antes pasarían por un presentador.
   - pregunta: ¿Dónde se traduce la fila de la base a la entidad Pedido?
     opciones:
       - texto: En el adaptador de PostgreSQL, antes de devolverla al caso de uso.

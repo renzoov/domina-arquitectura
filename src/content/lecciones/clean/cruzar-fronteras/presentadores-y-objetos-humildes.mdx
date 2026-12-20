@@ -53,8 +53,8 @@ Clean lo usa en la frontera con la interfaz.
   alto={250}
   pista="Toca cada pieza."
   cajas={[
-    { id: 'r', x: 10, y: 40, w: 230, h: 170, nombre: 'Respuesta', lineas: ["estado: 'en_cocina'", 'totalCentavos: 4590', 'sePuedeCancelar: true'], color: 'lima', info: '<strong>Respuesta del caso de uso:</strong> datos del negocio, sin formato.' },
-    { id: 'p', x: 290, y: 40, w: 230, h: 170, nombre: 'Presentador', sub: 'arma el modelo de vista', lineas: ['', "'Tu pedido está en cocina'", "'US$ 45.90'", 'mostrarCancelar: true'], color: 'azul', grueso: true, info: '<strong>Presentador:</strong> arma el modelo de vista con <strong>todo decidido</strong>. Se prueba sin navegador.' },
+    { id: 'r', x: 10, y: 40, w: 230, h: 170, nombre: 'Respuesta', lineas: ["estado: 'en_cocina'", 'totalCentavos: 4590', 'sePuedeCancelar: false'], color: 'lima', info: '<strong>Respuesta del caso de uso:</strong> datos del negocio, sin formato.' },
+    { id: 'p', x: 290, y: 40, w: 230, h: 170, nombre: 'Presentador', sub: 'arma el modelo de vista', lineas: ['', "'Tu pedido está en cocina'", "'US$ 45.90'", 'mostrarCancelar: false'], color: 'azul', grueso: true, info: '<strong>Presentador:</strong> arma el modelo de vista con <strong>todo decidido</strong>. Se prueba sin navegador.' },
     { id: 'v', x: 570, y: 40, w: 220, h: 170, nombre: 'Vista', sub: 'humilde', lineas: ['', 'sin if de negocio', 'sin formatos', 'solo pinta'], color: 'gris', info: '<strong>Vista humilde:</strong> tan simple que casi no hace falta probarla.' },
   ]}
   flechas={[{ de: 'r', a: 'p', tipo: 'datos' }, { de: 'p', a: 'v', tipo: 'datos' }]}
@@ -66,7 +66,7 @@ Clean lo usa en la frontera con la interfaz.
 | --- | --- |
 | `estado: 'en_cocina'` | `mensaje: 'Tu pedido está en cocina'` |
 | `totalCentavos: 4590` | `total: 'US$ 45.90'` |
-| `sePuedeCancelar: true` | `mostrarCancelar: true` |
+| `sePuedeCancelar: false` | `mostrarCancelar: false` |
 | `minutosRestantes: 4` | `urgencia: 'pronto'` |
 
 La vista no sabe qué es `en_cocina` ni cómo se formatea el dinero.

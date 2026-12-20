@@ -80,8 +80,8 @@ Un comando es una **petición**. Entre que el cocinero miró la pantalla y tocó
 ## En el código
 
 ```ts title="modulos/cocina/interno/comandos.ts"
-export const MarcarComandaLista = z.object({ comandaId: z.string().uuid() });
-export const IniciarPreparacion = z.object({ comandaId: z.string().uuid(), cocineroId: z.string().uuid() });
+export const MarcarComandaLista = z.object({ comandaId: z.uuid() });
+export const IniciarPreparacion = z.object({ comandaId: z.uuid(), cocineroId: z.uuid() });
 export type MarcarComandaLista = z.infer<typeof MarcarComandaLista>;
 ```
 

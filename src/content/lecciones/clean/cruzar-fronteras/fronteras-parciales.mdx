@@ -88,15 +88,15 @@ La interfaz de un solo lado para la pasarela de pago:
 
 ```ts title="aplicacion/puertos.ts"
 export interface Cobrador {
-  cobrar(clienteId: string, monto: Dinero, referencia: string): Promise<{ aprobado: boolean }>;
+  cobrar(pedidoId: string, monto: Dinero): Promise<{ aprobado: boolean }>;
 }
 ```
 
 ```ts title="adaptadores/pagos/cobrador-de-la-pasarela.ts"
 export class CobradorDeLaPasarela implements Cobrador {
   constructor(private readonly sdk: ClienteDeLaPasarela) {}
-  async cobrar(clienteId: string, monto: Dinero, referencia: string) {
-    const r = await this.sdk.charges.create({ customer: clienteId, amount: monto.centavos, metadata: { referencia } });
+  async cobrar(pedidoId: string, monto: Dinero) {
+    const r = await this.sdk.charges.create({ amount: monto.centavos, currency: 'usd', metadata: { pedidoId } });
     return { aprobado: r.status === 'succeeded' };
   }
 }

@@ -107,6 +107,7 @@ Las líneas de un pedido no cambian después de crearlo (es una regla de la enti
 <Ojo>
   - **No devuelvas filas desde el repositorio.** Siempre entidades.
   - **No expongas `db` ni `tx` en el puerto.** La transacción de un repositorio es un detalle suyo.
+  - **Dos peticiones a la vez pueden pisarse.** Si el cliente cancela justo cuando el restaurante pasa el pedido a cocina, las dos leen `pendiente` y gana la última que guarda. Para evitarlo se guarda un número de versión y el `update` comprueba que no cambió desde que se leyó; lo verás en el tema de DDD.
   - **Prueba este adaptador con PostgreSQL real** (sección 8). Es el lugar donde una consulta mal escrita se nota.
 </Ojo>
 

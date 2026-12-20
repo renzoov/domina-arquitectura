@@ -11,11 +11,11 @@ preguntas:
     explica: Es el orden inverso al de N-capas. El negocio se diseña y se prueba antes de decidir los detalles.
   - pregunta: ¿Qué se conserva igual del proyecto en capas?
     opciones:
-      - texto: Las operaciones, las reglas, el esquema de la base y el contrato de la API.
+      - texto: Las operaciones, las reglas, y las tablas de la base.
         bien: true
       - texto: La carpeta negocio/.
       - texto: Los servicios.
-    explica: El mismo contrato HTTP permite que la app siga funcionando sin cambios mientras se reorganiza la API.
+    explica: Es el mismo sistema para quien lo usa. Cambian la organización del código y algunos detalles de las respuestas HTTP.
   - pregunta: ¿Por qué se puede probar el caso de uso antes de tener PostgreSQL conectado?
     opciones:
       - texto: Porque depende de un puerto, y en las pruebas se usa una implementación en memoria.
@@ -41,7 +41,19 @@ Tienes el proyecto en capas funcionando. Podrías mover archivos de carpeta y re
 - Las **cuatro operaciones**: realizar, cancelar, ver y listar.
 - Las **reglas**: restaurante abierto, mínimo de compra, cancelar solo pendientes.
 - El **esquema de la base** (las tablas no cambian).
-- El **contrato de la API**: mismas rutas, mismos JSON, mismos códigos. La app sigue funcionando sin tocarla.
+- La **app del cliente**: hace lo mismo que antes. Solo se ajusta su capa de acceso a la API, por los cambios de la tabla siguiente.
+
+### Lo que se ajusta en la API
+
+Como ahora cada respuesta la decide un presentador, aprovechamos para afinar tres detalles:
+
+| | N-capas | Clean |
+| --- | --- | --- |
+| Cancelar | `POST /pedidos/:id/cancelar`, responde `200` con el pedido | `DELETE /pedidos/:id`, responde `204` sin cuerpo |
+| Realizar | Responde el pedido completo | Responde `pedidoId` y `totalCentavos` |
+| Reglas que chocan con el estado (cerrado, ya en cocina) | `422` | `409` |
+
+Son decisiones del borde: ninguna cambia una regla del negocio.
 
 ### Lo que cambia
 
@@ -90,7 +102,7 @@ Es el **orden inverso** al de N-capas, donde empezaste por la base. Aquí la bas
 
 ### Un camino seguro
 
-Como el contrato de la API no cambia, las **pruebas de integración** que escribiste en N-capas (con Supertest) siguen valiendo: si pasan al final, la reorganización no rompió nada visible.
+Las **pruebas de integración** que escribiste en N-capas (con Supertest) siguen siendo útiles. Ajusta primero en ellas los tres detalles de la tabla y no toques lo demás: si al final pasan, la reorganización no rompió nada visible.
 
 ## En el código
 
@@ -111,17 +123,17 @@ main.ts
 ```
 
 <EnElFrontend>
-  La app no cambia en esta sección: consume la misma API. En la sección 7 aplicarás Clean también a la app, con el mismo orden de adentro hacia afuera.
+  En esta sección, la app solo ajusta el módulo que llama a la API. En la sección 7 aplicarás Clean también a la app, con el mismo orden de adentro hacia afuera.
 </EnElFrontend>
 
 <Ojo>
   - **No migres moviendo archivos.** Escribe el núcleo nuevo y conecta los adaptadores al final.
-  - **Conserva el contrato de la API** para tener una red de seguridad.
+  - **Cambia lo menos posible el contrato de la API**, y escribe cada cambio: las pruebas que no toques son tu red de seguridad.
   - **Empieza por las pruebas del dominio**: son las más rápidas de escribir y las que más dicen.
 </Ojo>
 
 <Resumen>
-  - Se conservan las operaciones, las reglas, la base y el contrato de la API.
+  - Se conservan las operaciones, las reglas y la base; el contrato de la API cambia en tres detalles.
   - Cambia la organización: **dominio**, **aplicación**, **adaptadores** y **main**.
   - Se construye **de adentro hacia afuera**: el negocio primero, la base después.
   - Las pruebas de integración de N-capas sirven de red de seguridad.
