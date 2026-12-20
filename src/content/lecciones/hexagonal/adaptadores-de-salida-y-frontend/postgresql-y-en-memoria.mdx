@@ -93,14 +93,14 @@ Es una opción razonable. Un contenedor arranca en segundos, y te ahorras manten
 
 ```ts title="adaptadores/conducidos/memoria/repositorio-de-pedidos-en-memoria.ts"
 export class RepositorioDePedidosEnMemoria implements RepositorioDePedidos {
-  private readonly datos = new Map<string, Pedido>();
+  private readonly datos = new Map<string, DatosDePedido>();   // datos simples, como las filas
 
   async buscarPorId(id: string) {
-    const p = this.datos.get(id);
-    return p ? structuredClone(p) : null;      // copia: como si viniera de la base
+    const d = this.datos.get(id);
+    return d ? Pedido.reconstruir(structuredClone(d)) : null;   // un pedido nuevo: como si viniera de la base
   }
   async guardar(pedido: Pedido) {
-    this.datos.set(pedido.id, structuredClone(pedido));
+    this.datos.set(pedido.id, structuredClone(aDatos(pedido)));
   }
 }
 ```
@@ -121,7 +121,7 @@ export function contratoRepositorioDePedidos(crear: () => Promise<RepositorioDeP
 ```
 
 <Ojo>
-  - **`structuredClone` copia los datos pero no la clase.** Si tu entidad tiene métodos, reconstrúyela con su fábrica (`Pedido.reconstruir(...)`).
+  - **`structuredClone` copia los datos pero no la clase.** Si clonaras el `Pedido` directamente, la copia perdería `cancelar()` y los demás métodos. Por eso se guardan datos simples y se vuelve a armar con su fábrica, `Pedido.reconstruir(...)`.
   - **El doble no es «menos importante»:** si miente, todas las pruebas que lo usan mienten.
 </Ojo>
 

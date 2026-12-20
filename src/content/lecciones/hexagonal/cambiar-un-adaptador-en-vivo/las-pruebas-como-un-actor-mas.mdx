@@ -103,6 +103,7 @@ Lee los nombres en voz alta: «avisa al restaurante cuando el pedido está pendi
 
 ```ts title="pruebas/cancelar-pedido.test.ts"
 import { describe, it, expect } from 'vitest';
+import { NoSePuedeCancelar } from '../aplicacion/dominio/errores';
 import { prepararAplicacion } from './preparar';
 
 describe('Cancelar un pedido', () => {
@@ -120,7 +121,7 @@ describe('Cancelar un pedido', () => {
     const { pedidoId } = await gestionar.realizar({ clienteId: 'c-1', restauranteId: 'r-1', platos: [{ platoId: 'p-1', cantidad: 1 }] });
     await pedidos.marcarEnCocina(pedidoId);   // ayuda del doble en memoria
 
-    await expect(gestionar.cancelar(pedidoId, 'c-1')).rejects.toThrow('NoSePuedeCancelar');
+    await expect(gestionar.cancelar(pedidoId, 'c-1')).rejects.toThrow(NoSePuedeCancelar);
   });
 });
 ```

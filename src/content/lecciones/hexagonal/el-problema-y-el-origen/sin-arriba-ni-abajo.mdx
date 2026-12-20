@@ -86,7 +86,7 @@ En los dos casos, el código de la aplicación **no conoce** al adaptador.
 El negocio sin «abajo»: recibe lo que necesita y no sabe qué hay detrás.
 
 ```ts title="aplicacion/cancelar-pedido.ts"
-export class CancelarPedido implements GestionarPedidos {
+export class CancelarPedido {   // atiende «cancelar», del puerto de entrada GestionarPedidos
   constructor(private readonly pedidos: RepositorioDePedidos) {}  // puerto de salida: afuera, a la derecha
 
   async cancelar(pedidoId: string, clienteId: string): Promise<void> {

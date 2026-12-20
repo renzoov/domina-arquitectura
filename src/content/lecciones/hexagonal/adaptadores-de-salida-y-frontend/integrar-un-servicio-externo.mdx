@@ -48,8 +48,8 @@ Un **puerto de salida** en el idioma de la aplicación (`EstimadorDeEntrega`) y 
     { en: 'ad', texto: 'El adaptador arma la petición en el formato del proveedor.' },
     { en: 'ext', ficha: 'error', marca: 'lento', texto: 'El servicio no responde a tiempo.' },
     { en: 'ad', texto: 'El adaptador corta a los 2 segundos y reintenta una vez.' },
-    { en: 'ad', marca: 'respaldo', texto: 'Sigue fallando: devuelve una estimación de respaldo (30 a 45 min) marcada como aproximada.' },
-    { en: 'cu', ficha: 'respuesta', marca: '✓ sigue', texto: 'La aplicación muestra la estimación. No sabe nada de HTTP, segundos ni códigos 503.' },
+    { en: 'ad', marca: 'respaldo', texto: 'Sigue fallando: devuelve un tiempo de viaje de respaldo (15 min), marcado como aproximado.' },
+    { en: 'cu', ficha: 'respuesta', marca: '✓ sigue', texto: 'La aplicación suma la preparación y muestra «30 a 45 min». No sabe nada de HTTP, segundos ni códigos 503.' },
   ]}
 />
 
@@ -57,10 +57,10 @@ Un **puerto de salida** en el idioma de la aplicación (`EstimadorDeEntrega`) y 
 
 | Problema del servicio externo | Respuesta del adaptador |
 | --- | --- |
-| JSON enorme en inglés, en metros y segundos | Traduce a `{ minimo, maximo, aproximada }` en minutos |
+| JSON enorme en inglés, en metros y segundos | Traduce a `{ minutos, aproximado }` |
 | Tarda demasiado | Tiempo de espera de 2 s |
 | Falla de vez en cuando | Un reintento |
-| Está caído | Estimación de respaldo |
+| Está caído | Tiempo de viaje de respaldo |
 | Cambia de versión | Solo cambia el adaptador |
 
 ### Una capa anticorrupción
@@ -75,15 +75,15 @@ Empieza por la pregunta contraria: ¿cuánto puede esperar el cliente? Con esa r
 
 ### No todo se reintenta
 
-Un 503 o un corte de red pueden resolverse solos. Un 400 no: la petición está mal y lo seguirá estando. Y si la clave venció, recibirás 401 cada vez. El código de abajo trata igual todos los fallos, lo que es aceptable con un solo reintento, siempre que **quede registrado** cuál fue.
+Un 503 o un corte de red pueden resolverse solos. Un 400 no: la petición está mal y lo seguirá estando. Y si la clave venció, recibirás 401 cada vez. El código de abajo reintenta igual todos los fallos, lo que es aceptable con un solo reintento, porque **deja registrado** cuál fue.
 
-Sin ese registro, la estimación de respaldo esconde el problema. La aplicación muestra «30 a 45 min» durante semanas y nadie sabe que el servicio dejó de responder.
+Sin ese registro, el respaldo esconde el problema. La aplicación mostraría «30 a 45 min» durante semanas y nadie sabe que el servicio dejó de responder.
 
-### Una regla que se coló
+### Una regla que se cuela fácil
 
-Mira el `+ 15` de la preparación. ¿Es del proveedor de mapas? No. Es una regla del negocio, y quedó **dentro del adaptador**. Si cambias de proveedor, hay que acordarse de copiarla. Y si una cocina tarda 25 minutos, hay que tocar el código de los mapas.
+El cliente quiere saber cuándo llega su comida: preparación más viaje. Es tentador sumar `+ 15` de preparación en el adaptador, que ya tiene los minutos a mano. Pero ¿ese número es del proveedor de mapas? No. Es una regla del negocio, y quedaría **dentro del adaptador**. Al cambiar de proveedor habría que acordarse de copiarla. Y si una cocina tarda 25 minutos, habría que tocar el código de los mapas.
 
-Su lugar está adentro: el puerto devuelve solo el tiempo de viaje, y la aplicación suma la preparación del restaurante. Es fácil que pase, porque el adaptador tenía el número a mano.
+Por eso el puerto devuelve **solo el tiempo de viaje**, y la aplicación suma la preparación de cada restaurante y decide el margen que se muestra.
 
 ### Guardar lo que ya preguntaste
 
@@ -92,30 +92,40 @@ La distancia entre un restaurante y una dirección casi no cambia. Una caché en
 ## En el código
 
 ```ts title="aplicacion/puertos/salida/estimador-de-entrega.ts"
-export interface Estimacion { minimo: number; maximo: number; aproximada: boolean }   // minutos
+export interface Viaje { minutos: number; aproximado: boolean }   // solo el viaje, sin la preparación
 
 export interface EstimadorDeEntrega {
-  estimar(origen: Ubicacion, destino: Ubicacion): Promise<Estimacion>;
+  estimar(origen: Ubicacion, destino: Ubicacion): Promise<Viaje>;
 }
+```
+
+```ts title="aplicacion/ver-pedido.ts (la regla, adentro)"
+const viaje = await this.estimador.estimar(restaurante.ubicacion, pedido.destino);
+const minimo = restaurante.minutosDePreparacion + viaje.minutos;
+const llegada = { minimo, maximo: minimo + (viaje.aproximado ? 15 : 10), aproximada: viaje.aproximado };
 ```
 
 ```ts title="adaptadores/conducidos/mapas/estimador-por-mapas.ts"
 export class EstimadorPorMapas implements EstimadorDeEntrega {
-  constructor(private readonly url: string, private readonly clave: string) {}
+  constructor(private readonly url: string, private readonly clave: string, private readonly registro: Registro) {}
 
-  async estimar(origen: Ubicacion, destino: Ubicacion): Promise<Estimacion> {
+  async estimar(origen: Ubicacion, destino: Ubicacion): Promise<Viaje> {
+    const ruta = new URLSearchParams({ from: aTexto(origen), to: aTexto(destino), key: this.clave });
     for (let intento = 0; intento < 2; intento++) {
       try {
-        const r = await fetch(`${this.url}/route?from=${origen}&to=${destino}&key=${this.clave}`, { signal: AbortSignal.timeout(2000) });
-        if (!r.ok) continue;
+        const r = await fetch(`${this.url}/route?${ruta}`, { signal: AbortSignal.timeout(2000) });
+        if (!r.ok) throw new Error(`Mapas respondió ${r.status}`);
         const { routes } = await r.json();
-        const minutos = Math.round(routes[0].duration_seconds / 60) + 15;   // + preparación
-        return { minimo: minutos, maximo: minutos + 10, aproximada: false };
-      } catch { /* tiempo agotado: reintenta */ }
+        return { minutos: Math.round(routes[0].duration_seconds / 60), aproximado: false };
+      } catch (causa) {
+        this.registro.error({ servicio: 'mapas', intento, causa });   // y reintenta
+      }
     }
-    return { minimo: 30, maximo: 45, aproximada: true };                  // respaldo
+    return { minutos: 15, aproximado: true };                         // respaldo
   }
 }
+
+const aTexto = (u: Ubicacion) => `${u.latitud},${u.longitud}`;
 ```
 
 <Ojo>

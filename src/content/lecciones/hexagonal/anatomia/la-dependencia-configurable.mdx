@@ -89,9 +89,10 @@ crearServidorExpress(gestionar).listen(config.PUERTO);
 ```ts title="pruebas/preparar.ts"
 export function prepararAplicacion() {
   const pedidos = new RepositorioDePedidosEnMemoria();
-  const cobrador = new CobradorSimulado({ aprueba: true });
-  const gestionar = new GestionDePedidos(pedidos, cobrador, new NotificadorEspia(), new RelojFijo('13:00'));
-  return { gestionar, pedidos, cobrador };
+  const cobrador = new CobradorSimulado({ aprobado: true, referencia: 'sim-1' });
+  const notificador = new NotificadorEspia();
+  const gestionar = new GestionDePedidos(pedidos, cobrador, notificador, new RelojFijo('13:00'));
+  return { gestionar, pedidos, cobrador, notificador };
 }
 ```
 

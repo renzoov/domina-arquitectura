@@ -86,7 +86,7 @@ Quitarlo también es una refactorización. Si el puerto no protege nada, llamar 
 
 ### Simple no significa descuidado
 
-El ejemplo de abajo es corto y está bien para un panel interno, pero tiene un agujero: guarda **todo lo que llegue** en el cuerpo. Alguien podría cambiar columnas que no debería. Incluso en lo más sencillo, valida la entrada y exige una sesión con permiso. Lo que sobra aquí es la indirección, no el cuidado.
+El ejemplo de abajo es corto, y aun así exige permiso y declara **qué columnas se pueden cambiar**. Si pasara el cuerpo directo a `set()`, alguien podría modificar columnas que no debería. Lo que sobra aquí es la indirección, no el cuidado.
 
 ### El momento de cambiar
 
@@ -97,9 +97,15 @@ No lo decide el tamaño del código, sino la aparición de reglas. La primera ca
 Un panel interno donde Hexagonal sobra:
 
 ```ts title="Suficiente: una ruta que lee y escribe con Drizzle"
+const Cambios = z.object({ nombre: z.string().min(1), minimoCentavos: z.number().int().min(0) })
+  .partial().refine((c) => Object.keys(c).length > 0);
+
+app.use('/admin/*', exigirRol('admin'));
 app.get('/admin/restaurantes', async (c) => c.json(await db.select().from(restaurantes)));
 app.patch('/admin/restaurantes/:id', async (c) => {
-  await db.update(restaurantes).set(await c.req.json()).where(eq(restaurantes.id, c.req.param('id')));
+  const cambios = Cambios.safeParse(await c.req.json());
+  if (!cambios.success) return c.json({ error: 'datos inválidos' }, 400);
+  await db.update(restaurantes).set(cambios.data).where(eq(restaurantes.id, c.req.param('id')));
   return c.body(null, 204);
 });
 ```

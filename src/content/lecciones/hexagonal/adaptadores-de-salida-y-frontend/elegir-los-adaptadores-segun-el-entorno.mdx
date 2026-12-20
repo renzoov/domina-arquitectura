@@ -101,7 +101,7 @@ export function elegirCobrador(config: Config): Cobrador {
 
 export function elegirNotificador(config: Config): Notificador {
   if (config.ENTORNO !== 'produccion') return new NotificadorPorConsola();
-  return new RepartidorDeAvisos([new NotificadorPorCorreo(config.SMTP_URL), new NotificadorPush(config.FCM_CLAVE)]);
+  return new RepartidorDeAvisos([new NotificadorPorCorreo(config.SMTP_URL), new NotificadorPush(config.FCM_CLAVE)], registro);
 }
 ```
 
