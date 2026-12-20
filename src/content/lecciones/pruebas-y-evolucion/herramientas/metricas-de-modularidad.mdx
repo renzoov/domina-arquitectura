@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Robert C. Martin propuso métricas para los paquetes: inestabilidad (I = Ce / (Ca + Ce)), abstracción (A) y distancia a la secuencia principal (D = |A + I − 1|). Un dominio debería ser estable; un adaptador, inestable. Medirlas en el tiempo muestra si la estructura mejora o empeora."
 autoria: martin-estabilidad
 preguntas:
@@ -47,6 +47,30 @@ Toca cada métrica:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Distancia', lineas: ['D = |A + I − 1|', 'cerca de 0, mejor'], color: 'amarillo', info: 'Lejos de 0: rígido y concreto (zona de dolor) o abstracto e inútil.' },
   ]}
 />
+
+### Qué mide la inestabilidad
+
+El nombre engaña, porque no dice que el módulo falle. Dice qué tan **fácil es cambiarlo**. Si diez módulos dependen de ti y tú de nadie, moverte es delicado: `I` es 0, eres estable. Si tú dependes de diez y nadie de ti, puedes cambiar lo que quieras: `I` es 1.
+
+Las dos cosas están bien. Un adaptador de HTTP debe ser inestable, y el dominio debe ser estable. Lo que preocupa es una flecha **al revés**: algo estable que depende de algo que cambia cada semana.
+
+### La abstracción y la distancia
+
+Un módulo del que todos dependen, y que es puro detalle concreto, resulta doloroso: hay que cambiarlo a menudo y cada cambio afecta a todos. Robert C. Martin lo llamó la **zona de dolor**. En el extremo opuesto hay interfaces que nadie usa, la **zona de inutilidad**.
+
+La distancia resume qué tan lejos está un módulo del equilibrio entre ambas. En TypeScript tómala con cautela, porque muchos tipos no son abstracciones sino simples formas de datos, y la cifra sale distorsionada.
+
+### Un ejemplo con números
+
+Si Pedidos es usado por 1 módulo y usa 4, su `I` es 4 / (1 + 4) = **0,8**. Si hace seis meses era 0,4, hay algo que mirar. No hace falta saber cuál es el valor ideal: el cambio ya es la noticia.
+
+### Cómo usarlas sin hacerse daño
+
+- **Para preguntar, no para juzgar.** Un número raro abre una conversación.
+- **Nunca como objetivo.** Si se premia bajar la inestabilidad, alguien creará interfaces vacías hasta lograrlo.
+- **Con una señal práctica al lado.** La más reveladora no sale del código sino del historial: ¿qué archivos **cambian juntos** aunque no se importen? Ahí hay un acoplamiento que ninguna de estas fórmulas ve.
+
+Si solo vas a seguir un número, que sea ese último. Se obtiene de git con un script corto, y casi siempre sorprende.
 
 ## En el código
 

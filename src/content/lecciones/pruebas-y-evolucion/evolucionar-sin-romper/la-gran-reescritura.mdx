@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Reescribir todo desde cero parece más rápido que arreglar, pero el sistema viejo contiene años de reglas y casos raros que nadie documentó. Mientras se reescribe, el viejo sigue cambiando y el nuevo no entrega valor. Joel Spolsky lo argumentó en 2000 con el caso de Netscape."
 autoria: spolsky-reescritura
 preguntas:
@@ -54,6 +54,37 @@ Sigue la reescritura típica:
 />
 
 Joel Spolsky lo argumentó en *Things You Should Never Do, Part I* (2000), con el caso de Netscape.
+
+### Por qué parece una buena idea
+
+Leer código ajeno es más difícil que escribir el propio. Frente a un archivo lleno de condiciones raras, la conclusión natural es que quien lo hizo no sabía. Y la versión nueva, en la imaginación, es limpia, porque **todavía no conoce** los casos difíciles.
+
+Esa es la trampa que describe Spolsky. Lo que parece suciedad suele ser experiencia: cada `if` extraño corrigió un error que alguien encontró de verdad.
+
+### La estimación imposible
+
+«Seis meses» se calcula mirando las funciones que se ven. Nadie cuenta las otras: qué pasa si el restaurante cierra a medianoche y el pedido es de las 23:58, cómo se reparte una propina en un reembolso parcial. Nadie las cuenta porque **nadie las recuerda**. Aparecen una por una, en el mes ocho, cuando un cliente se queja.
+
+### Dos sistemas a la vez
+
+Mientras tanto, el negocio sigue. Cada cambio urgente se hace en el viejo y debe copiarse en el nuevo, que así nunca alcanza. El equipo se parte en dos. Y los que quedaron cuidando el sistema «que vamos a tirar» son los que sostienen la empresa.
+
+El valor llega todo junto al final, si llega. Es la forma **más arriesgada** de invertir un año de trabajo.
+
+### Cuándo sí
+
+No es una prohibición absoluta. Reescribir funciona cuando se cumplen varias de estas condiciones:
+
+- La pieza es **pequeña** y se termina en semanas.
+- Se conoce bien lo que debe hacer, o hay pruebas que lo describen.
+- La tecnología ya no tiene soporte ni forma de actualizarse.
+- Se puede reemplazar **por partes**, con las dos versiones comparadas.
+
+La última convierte una reescritura en una migración, y quita casi todo el riesgo.
+
+### Qué responder a quien la propone
+
+No digas solo que no. Casi siempre hay un dolor real detrás. Pregunta: «¿qué parte te hace perder más tiempo?», y reescriban **esa**, detrás de una fachada, este mes. Si el resultado es bueno, seguirán con la siguiente.
 
 ## En el código
 

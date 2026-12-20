@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Strangler Fig no necesita servicios: dentro del mismo monolito, un punto de entrada (una ruta, una fachada) desvía a la implementación nueva lo que ya está listo, y la vieja se queda sin uso hasta borrarla. Es la forma de reemplazar un módulo entero sin parar."
 autoria: fowler-strangler
 preguntas:
@@ -51,6 +51,30 @@ Una fachada que desvía **caso por caso**:
     { en: 'v', texto: 'El viejo ya no recibe llamadas: se borra.' },
   ]}
 />
+
+### No hace falta la red
+
+En Microservicios, el gateway desviaba rutas de un sistema a otro. Aquí la idea es la misma con algo mucho más sencillo: **una función** que decide a quién llamar. No hay servicios ni despliegues nuevos. Es una de las técnicas más útiles de todo el tema, porque se puede empezar esta tarde.
+
+### Primero, un solo camino
+
+El paso 1 parece no hacer nada y es imprescindible. Hoy, quizá once lugares llaman directamente a funciones internas del archivo de 3 000 líneas. Mientras eso siga así, no hay dónde desviar. Se crea la fachada y se llevan todas las llamadas hacia ella, **sin cambiar ningún resultado**.
+
+Al hacerlo aparecen usos inesperados. Alguien calculaba precios para un reporte, pasando parámetros que nadie más usaba. Mejor saberlo ahora.
+
+### Elegir los casos en orden
+
+Conviene empezar por un caso **sencillo y frecuente**. Los pedidos sin promoción son la mayoría, y sus reglas se entienden. Al terminar ese primer paso, gran parte del tráfico ya pasa por código con pruebas.
+
+Los combos quedan al final, porque son los que tienen más excepciones. Para entonces, el equipo conoce mucho mejor el problema.
+
+### La condición que decide
+
+`cubiertoPorElNuevo` debe ser simple y, ante la duda, elegir **el viejo**. Si aparece un tipo de promoción que nadie consideró, es mejor que lo calcule quien siempre lo hizo. En el ejemplo, la condición solo excluye los combos, y un tipo completamente nuevo iría al código nuevo. Es más seguro escribirla al revés: enumerar lo que **sí** está cubierto.
+
+### Cuando el viejo no muere
+
+El peligro es quedarse en el 90 %. Los dos calculan precios, y cada regla nueva hay que preguntarse dónde va. Mide cuántas llamadas recibe todavía el viejo y pon una fecha. Si los últimos casos son muy raros, pregunta al negocio si siguen haciendo falta. A veces la mejor migración es **eliminar la función**.
 
 ## En el código
 

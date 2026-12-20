@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "No se vigila todo: se parte de los atributos de calidad que el equipo priorizó (en Fundamentos) y de los ADR. Por cada atributo importante, una o dos funciones de aptitud que avisen cuando se degrada. Si un atributo no tiene ninguna, nadie se enterará cuando se pierda."
 preguntas:
   - pregunta: "¿De dónde salen las funciones de aptitud?"
@@ -46,6 +46,30 @@ Encuentra la función de aptitud que protege el atributo **«Pagos se cambia sin
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Archivos < 300', lineas: ['líneas'], color: 'gris', correcta: false },
   ]}
 />
+
+### Por qué cincuenta reglas no protegen nada
+
+Cada regla que falla interrumpe a alguien. Si la persona entiende el motivo, aprende algo y corrige. Si no, busca **cómo esquivarla**. Con cincuenta reglas importadas de una lista, casi todas caen en el segundo grupo, y el equipo se acostumbra a desactivarlas. Entre ellas estaban también las tres importantes.
+
+### El recorrido de vuelta
+
+En Fundamentos elegiste los atributos que más importan al negocio. Ese es el punto de partida, y cada función sale de contestar tres preguntas:
+
+1. **¿Qué atributo protege?** Poder cambiar Pagos sin tocar lo demás.
+2. **¿Cómo notaría que se perdió?** Pedidos empezaría a usar archivos internos de Pagos.
+3. **¿Cómo lo comprueba una máquina?** Solo se permite importar `pagos/index.ts`.
+
+Si una regla no llega a la primera pregunta, probablemente es una preferencia de estilo. Puede ser útil, pero no es arquitectura.
+
+### Cuidado con medir lo fácil
+
+«Archivos de menos de 300 líneas» y «cobertura del 90 %» son tentadoras porque son sencillas de comprobar. Pero un archivo corto puede tener una dependencia prohibida. Y un número fijo se puede alcanzar con pruebas que **no comprueban nada**. La gente se adapta a lo que se mide, así que conviene medir lo que importa.
+
+### Empezar con tres
+
+Elige una por cada atributo principal, y ninguna más durante un mes. Para el sistema de pedidos podrían ser dominio puro, API pública entre módulos y tiempo de crear un pedido. Cuando el equipo las sienta suyas, agrega otra, idealmente **después de un problema real**: «esto no nos vuelve a pasar».
+
+Y revisa que sigan teniendo sentido. Si una lleva dos años sin fallar, quizá protege algo que ya nadie haría. Si falla cada semana y siempre se hace una excepción, quizá lo que hay que cambiar es **la decisión**, con un ADR nuevo, en lugar de seguir discutiendo con la regla.
 
 ## En el código
 

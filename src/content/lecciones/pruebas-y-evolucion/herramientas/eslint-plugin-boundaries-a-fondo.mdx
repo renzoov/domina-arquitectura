@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "eslint-plugin-boundaries define tipos de elementos (módulo, dominio, aplicación, compartido) por patrones de carpetas y reglas de qué tipo puede importar a cuál. Al ser una regla de ESLint, el error aparece en el editor mientras escribes, no solo en CI."
 preguntas:
   - pregunta: "¿Qué ventaja tiene sobre una herramienta solo de CI?"
@@ -50,6 +50,31 @@ El error, **mientras escribes**:
     { en: 'c', texto: 'En CI corre la misma regla, por si alguien la ignoró en su editor.' },
   ]}
 />
+
+### Diez minutos son una eternidad
+
+Cuando el aviso llega mientras escribes, corregir cuesta segundos: todavía tienes la idea completa en la cabeza. Diez minutos después hay que volver, recordar y cambiar algo que ya dabas por terminado. Una semana después, otras tres piezas **dependen** de ese atajo.
+
+La regla es la misma. Lo que cambia es cuánto cuesta obedecerla.
+
+### Pensar en tipos y no en rutas
+
+dependency-cruiser habla de rutas. Este plugin te hace definir primero **qué clases de piezas** existen: dominio, aplicación, infraestructura. Después escribes las reglas con esos nombres. Queda muy cerca de cómo lo diría una persona: «aplicación puede usar dominio».
+
+`default: 'disallow'` es la decisión más importante del ejemplo. Todo está prohibido salvo lo que permites. Si un día aparece una carpeta nueva, la herramienta te obligará a **decidir** qué puede usar, en lugar de dejarla pasar en silencio.
+
+### Lo que le falta al ejemplo
+
+Las reglas dicen que aplicación puede importar dominio, y no dicen **de qué módulo**. Tal como están, la aplicación de Pedidos podría importar el dominio de Pagos. Para eso se captura `modulo` en cada elemento: permite escribir que el de destino debe ser el mismo que el de origen. Es el primer refinamiento que conviene agregar.
+
+### Cuál de las dos usar
+
+Se complementan bien:
+
+- **ESLint** acompaña a quien escribe. Es la primera defensa, y mira archivo por archivo.
+- **dependency-cruiser** ve el grafo completo. Encuentra ciclos largos, dibuja y mide.
+
+Si solo vas a mantener una, elige según tu dolor: avisos inmediatos o visión de conjunto. Si usas las dos, reparte las reglas para que cada una exista **en un solo lugar**. Escribirla dos veces termina con dos versiones que dicen cosas distintas, y nadie sabe cuál es la buena.
 
 ## En el código
 

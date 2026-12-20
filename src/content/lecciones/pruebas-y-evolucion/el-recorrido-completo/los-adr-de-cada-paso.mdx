@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cada paso del recorrido dejó un ADR con su contexto, su decisión y sus consecuencias. Leídos en orden, cuentan la historia del sistema y explican por qué es como es. Algunos ADR reemplazan a otros: los viejos se marcan como sustituidos, no se borran."
 autoria: nygard-adr
 preguntas:
@@ -49,6 +49,35 @@ Los ADR del recorrido. Toca cada uno:
     { id: 'e', x: 410, y: 170, w: 370, h: 110, forma: 'nota', nombre: 'ADR-0024', lineas: ['extraer Pagos; Menú se queda', 'aceptado'], color: 'rosa', info: 'Pagos: seguridad y equipo propio. Menú: sin razón para salir.' },
   ]}
 />
+
+### Lo que el código no puede contar
+
+El código muestra qué se eligió. Nunca muestra **qué se descartó ni por qué**. Al ver que Menú sigue en el monolito, alguien nuevo puede pensar que faltó tiempo, y proponer extraerlo. El ADR-0024 le ahorra dos semanas: se evaluó, no había motivo, y dice qué tendría que cambiar para reconsiderarlo.
+
+### No se borran, se sustituyen
+
+El ADR-0002 eligió capas, y hoy ya no rige. Sigue ahí, con una línea que apunta al que lo reemplazó. Parece acumular papeles viejos, pero leídos en orden explican por qué el sistema **tiene la forma que tiene**.
+
+También enseñan humildad. En marzo de 2024, las tres capas eran una buena decisión con lo que se sabía. Que cambiara en septiembre no significa que alguien se equivocó.
+
+### Uno bueno cabe en una página
+
+- **Contexto:** qué pasaba y qué presionaba. Con números, si los hay.
+- **Decisión:** una frase en presente. «Extraemos Pagos».
+- **Alternativas:** qué más se consideró y por qué no.
+- **Consecuencias:** lo que se gana y, sobre todo, **lo que se pierde**.
+
+La última es la que distingue a uno honesto. Si solo hay ventajas, alguien estaba vendiendo algo.
+
+### Cuándo escribir uno
+
+Una buena pista es si alguien preguntará «¿por qué?» dentro de un año. Elegir PostgreSQL, sí. El nombre de una variable, no. Otra pista es que la decisión **cueste deshacerla**.
+
+Escríbelo antes de implementar y pásalo por revisión como cualquier cambio. Muchas veces, al redactar las alternativas, aparece la que nadie había mencionado.
+
+### Unirlos a las reglas
+
+Un ADR sin nada que lo vigile se cumple mientras la gente lo recuerde. Una regla sin ADR se obedece sin saber para qué. Juntos se sostienen: la función de aptitud lleva el número del ADR en su mensaje, y el ADR dice **qué regla lo protege**. Si algún día quieres cambiar una, encuentras la otra.
 
 ## En el código
 

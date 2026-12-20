@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Las funciones de aptitud por evento corren en el pipeline de CI junto a las pruebas, y bloquean la integración si fallan. Al adoptarlas en un sistema existente, se empieza en modo aviso con una línea base de violaciones conocidas, y se va endureciendo."
 preguntas:
   - pregunta: "¿Qué pasa si una función de aptitud falla en CI?"
@@ -43,6 +43,32 @@ Mira cómo la puerta deja pasar o frena un cambio:
 1. **Línea base:** registra las violaciones de hoy.
 2. **Bloquea solo lo nuevo.**
 3. **Reduce la línea base** de a poco, como deuda que se paga.
+
+### Por qué una advertencia no alcanza
+
+Las advertencias se acumulan. La primera semana hay tres y todos las leen. Al mes hay ochenta, y la nueva, que era importante, queda en la página cuatro. Una comprobación que **no detiene nada** termina siendo decoración.
+
+Pero bloquear desde el primer día, con 140 violaciones antiguas, detiene al equipo completo por algo que no hizo hoy. La línea base resuelve ese dilema.
+
+### Cómo funciona la línea base
+
+Se toma una foto de las violaciones actuales y se guarda en el repositorio. A partir de ahí, el pipeline pregunta: ¿hay alguna que **no estaba en la foto**? Si la hay, falla.
+
+El efecto es inmediato. El sistema deja de empeorar ese mismo día, sin haber arreglado nada. Y quien agrega una violación nueva recibe el aviso **cuando todavía recuerda** por qué escribió esa línea.
+
+### Que el número baje
+
+La foto puede convertirse en una alfombra bajo la que se esconde todo. Para evitarlo, muestra la cantidad en algún lugar visible y acuerden una costumbre sencilla: quien toca un archivo que está en la lista, lo saca de ella.
+
+Vigila también que nadie **regenere** la línea base para que su cambio pase. Ese archivo solo debería achicarse, y en la revisión es fácil notar si creció.
+
+### Un mensaje que enseña
+
+Compara «violación de la regla 14» con «`pedido.ts` importa `drizzle-orm`. El dominio no conoce la base: usa un puerto. Ver ADR-0007». El segundo ahorra una conversación, y le explica la arquitectura a alguien nuevo en el momento exacto en que la necesita.
+
+### Cuando hace falta saltársela
+
+Un viernes a las 12:30, con los pagos caídos, hay que poder publicar. Define cómo se hace una excepción: quién la aprueba, dónde queda escrita y **cuándo vence**. Si no hay un camino oficial, alguien inventará uno, que será desactivar todo.
 
 ## En el código
 

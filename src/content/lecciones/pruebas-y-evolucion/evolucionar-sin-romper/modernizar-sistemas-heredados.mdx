@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Michael Feathers llama código heredado al código sin pruebas. Para modernizarlo: pruebas de caracterización que fijan el comportamiento actual, puntos de corte (seams) donde introducir dobles, y luego refactorización hacia la estructura deseada, área por área."
 autoria: feathers-legado
 preguntas:
@@ -52,6 +52,32 @@ Sigue los pasos para tocarlo sin miedo:
     { en: 'n', texto: 'Ahora la comisión nueva es un cambio pequeño, protegido por las pruebas.' },
   ]}
 />
+
+### El círculo que hay que romper
+
+Para cambiar el código con seguridad necesitas pruebas. Para poder escribir pruebas, hay que cambiar el código, porque todo está mezclado con la base. Michael Feathers le dedicó un libro entero a ese círculo. La salida es hacer cambios **muy pequeños y mecánicos**, casi sin riesgo, solo para poder meter la primera prueba.
+
+### Caracterizar no es juzgar
+
+Una prueba normal dice qué debería hacer el sistema. Una de caracterización dice **qué hace**, esté bien o mal. Ejecutas las liquidaciones de los últimos tres meses, guardas las salidas y exiges que no cambien.
+
+Si una comisión se redondea hacia abajo y parece un error, lo dejas así y lo anotas. Puede que haya restaurantes que ya cuentan con eso. Cambiarlo es una decisión del negocio, y mezclarla con la modernización haría imposible saber qué rompió qué.
+
+Busca casos variados y no muchos iguales: un restaurante sin ventas, uno con reembolsos, un mes con feriado.
+
+### Qué es una costura
+
+Feathers llama *seam* a un lugar donde puedes **cambiar el comportamiento sin editar ese código**. Si la función crea su propia conexión, no hay ninguno. Si la recibe como parámetro, sí: en la prueba le pasas otra.
+
+A menudo basta con convertir una línea interna en un parámetro con valor por defecto. Quien ya la llamaba no nota nada, y tú ganaste un punto de entrada.
+
+### Solo lo que vas a tocar
+
+No intentes cubrir los ocho años de sistema. Rodea de pruebas la parte de las comisiones, que es lo que cambia. Con cada tarea, la zona segura **crece un poco**, justo donde más se trabaja.
+
+### Aprovechar a quien aún recuerda
+
+No queda nadie del equipo original, pero quizá alguien de finanzas lleva diez años revisando esas liquidaciones a mano. Esa persona conoce las reglas mejor que el código. Una hora con ella, antes de empezar, evita semanas de arqueología. Escribe lo que cuente **como casos de prueba**.
 
 ## En el código
 

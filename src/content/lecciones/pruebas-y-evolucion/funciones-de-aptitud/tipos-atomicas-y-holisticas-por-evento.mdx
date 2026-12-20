@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Las funciones de aptitud se clasifican en ejes: atómicas (una característica aislada, como las dependencias) u holísticas (varias a la vez, como seguridad y rendimiento juntas); por evento (en cada commit) o continuas (vigilando producción todo el tiempo)."
 autoria: ford-aptitud
 preguntas:
@@ -50,6 +50,30 @@ Dos ejes. Toca cada combinación:
 />
 
 El libro de Ford, Parsons y Kua describe estos ejes y otros (estáticas o dinámicas, automáticas o manuales).
+
+### Primer eje: cuánto abarca
+
+Una función **atómica** mira una sola característica. «No hay ciclos» no dice nada de rendimiento ni de seguridad. Cuando falla, sabes exactamente qué se rompió.
+
+Una **holística** mira varias a la vez, porque a veces el problema está en la combinación. La caché mejora la velocidad, y la autorización protege los datos. Cada una pasa su prueba, y juntas pueden servirle a un cliente el pedido **de otro**. Solo se ve al probarlas juntas.
+
+Las holísticas encuentran cosas que las demás no ven. A cambio son más lentas, y cuando fallan hay que investigar.
+
+### Segundo eje: cuándo se ejecuta
+
+**Por evento** quiere decir que algo la dispara: un push, un despliegue, una vez por noche. Evita que el problema **entre**.
+
+**Continua** quiere decir que nunca descansa. Detecta lo que aparece sin que nadie haya cambiado el código, como una tabla que creció hasta volver lenta una consulta. El dominio puro no necesita vigilancia continua, porque solo cambia cuando alguien hace un commit. La latencia, en cambio, puede empeorar un martes cualquiera.
+
+### Elegir el cuadrante
+
+Pregunta **qué puede romperlo**. Si solo lo rompe un cambio en el código, por evento. Si puede romperlo la carga, los datos o un proveedor, continua. Luego pregunta si la característica se puede medir sola o depende de otra.
+
+Muchas necesitan las dos. Una prueba de carga corta antes de desplegar evita los errores gruesos, y la alerta en producción cubre lo que la prueba no imaginó.
+
+### Para qué sirve el catálogo
+
+La tabla del ejemplo tiene un uso concreto: **ver los huecos**. Si todas las filas dicen «atómica, por evento», sabes mucho de tus imports y nada de cómo vive el sistema. Si un atributo que el negocio considera crítico no aparece en ninguna fila, nadie lo está cuidando.
 
 ## En el código
 

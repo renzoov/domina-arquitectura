@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un grafo de dependencias generado desde el código nunca miente, a diferencia de un diagrama dibujado a mano. dependency-cruiser produce grafos en formato dot (Graphviz) o HTML, a nivel de archivos o agrupados por carpeta, y se pueden publicar en cada build."
 preguntas:
   - pregunta: "¿Qué ventaja tiene un grafo generado desde el código?"
@@ -55,6 +55,33 @@ Compara el dibujo a mano con el generado:
   ]}
   textos={[{ x: 470, y: 150, t: '¡Menú importa Pagos!', ancla: 'middle', mano: true, color: 'mal', vistas: ['g'] }]}
 />
+
+### Dos dibujos con propósitos distintos
+
+El diagrama a mano cuenta la **intención**: cómo queremos que sea. El generado cuenta **la realidad**: cómo es hoy. Ninguno sobra. Lo valioso es compararlos, porque cada diferencia es una pregunta: ¿está mal el código o está viejo el dibujo?
+
+A veces la respuesta es la segunda. El equipo tomó una buena decisión hace seis meses y nadie actualizó la wiki.
+
+### El primer grafo asusta
+
+Si lo generas sin filtros obtienes una maraña negra con mil archivos. No sirve para nada, y es el punto donde muchos abandonan. La clave es **agrupar**. Con `--collapse`, cada módulo se vuelve una caja, y mil flechas se convierten en diecisiete.
+
+Desde ahí, acércate con una pregunta concreta: ¿por qué Menú apunta a Pagos? Genera otro grafo solo con esos dos. Uno por pregunta es mucho más útil que uno con todo.
+
+### Qué buscar
+
+- **Flechas que suben:** algo básico que usa algo concreto.
+- **Un módulo con flechas de todos lados:** quizá es legítimo, o quizá es el cajón donde cae todo.
+- **Uno que apunta a casi todos:** difícil de probar y de mover.
+- **Una isla:** nadie la usa. ¿Sigue viva?
+
+### Enseñarlo a los demás
+
+Un número como «diecisiete dependencias» no conmueve a nadie. El dibujo sí. Es de las mejores herramientas para explicar a alguien **sin conocimientos técnicos** por qué un cambio pequeño tarda tanto. Guarda uno cada trimestre: ponerlos en fila muestra si el sistema se ordena o se enreda.
+
+### Lo que no aparece
+
+El grafo ve imports. No ve que dos módulos leen **la misma tabla**, ni que uno publica un evento que otro espera. Un sistema puede tener un grafo precioso y estar acoplado por la base de datos. Para esas dependencias siguen haciendo falta los permisos, el catálogo de eventos y una buena conversación.
 
 ## En el código
 

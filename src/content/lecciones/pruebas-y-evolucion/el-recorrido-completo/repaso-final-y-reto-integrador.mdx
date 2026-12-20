@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El reto integrador: tomar un sistema propio (o el de pedidos), dibujarlo en C4, generar su grafo de dependencias, escribir tres ADR con su arquitectura actual y el siguiente paso, y protegerlos con tres funciones de aptitud en CI."
 preguntas:
   - pregunta: "¿Qué arquitectura protege mejor un dominio con muchas reglas?"
@@ -61,6 +61,37 @@ El reto, paso a paso:
 - **Monolito modular:** fronteras por dominio en un despliegue.
 - **CQRS, Event Sourcing, Eventos:** separar lecturas, guardar hechos, comunicar sin acoplar.
 - **Escalabilidad y Microservicios:** crecer cuando hace falta, y solo entonces.
+
+### Por qué sobre un sistema real
+
+Los ejemplos del curso están limpios a propósito. Un sistema real tiene plazos, historia y partes que nadie entiende, y ahí es donde estas ideas se vuelven **tuyas**. Puede ser el del trabajo, un proyecto personal o uno de código abierto que uses.
+
+Reserva unas cuatro tardes. No hace falta terminarlo perfecto. Hace falta terminarlo.
+
+### Qué hace buena a cada parte
+
+**Los dibujos.** Que alguien ajeno entienda el sistema en cinco minutos. Pruébalo de verdad: muéstraselo a una persona y anota dónde pregunta.
+
+**El grafo.** Lo interesante no es la imagen, sino **la lista de diferencias** con tu dibujo. Si no encuentras ninguna, mira con más detalle. Casi siempre hay una flecha inesperada.
+
+**Los ADR.** El segundo, sobre el dolor, es el más difícil. Escríbelo con un caso concreto y reciente, y con un número. El tercero debe proponer algo que se pueda hacer en **una semana o dos**.
+
+**Las funciones de aptitud.** Comprueba que cada una falla cuando debe: rómpela a propósito. Y verifica que se pueda seguir el hilo completo, desde el atributo hasta la regla.
+
+### Preguntas para revisarte
+
+- ¿Podrías explicar por qué el sistema es así **sin culpar** a nadie?
+- ¿Tu siguiente paso alivia el dolor que describiste, o uno más interesante?
+- ¿Qué se pierde con tu propuesta? Si no encuentras nada, te falta pensar en ello.
+- ¿Qué tendría que pasar para que cambiaras de opinión?
+
+### Compartirlo
+
+Enséñalo a alguien con más experiencia o a tu equipo. Las objeciones que recibas valen más que el ejercicio. Si trabajas en ese sistema, quizá descubras que el tercer ADR **ya se puede hacer**.
+
+### Volver dentro de unos meses
+
+Guárdalo y repítelo en medio año. Compara los dibujos, mira qué decisiones siguen en pie y cuáles no. Ver cómo cambió tu propia forma de mirar el sistema es la mejor medida de lo aprendido.
 
 ## En el código
 

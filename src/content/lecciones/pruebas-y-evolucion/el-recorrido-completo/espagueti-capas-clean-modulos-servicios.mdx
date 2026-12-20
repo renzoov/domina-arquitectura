@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El sistema de pedidos recorrió toda la web: empezó como espagueti, se ordenó en capas, protegió su dominio con Clean, se partió en módulos por dominio y soltó algunos servicios. Cada paso respondió a un problema concreto, no a una moda."
 preguntas:
   - pregunta: "¿Qué problema resolvieron las capas?"
@@ -44,6 +44,34 @@ La animación central de la web, completa. Avanza los pasos:
 - **Clean:** las reglas del negocio dependían de la base y del framework.
 - **Módulos:** varios equipos se pisaban en el mismo código.
 - **Servicios:** Pagos, Reparto y Notificaciones tenían razones propias para salir.
+
+### La historia que se repite
+
+En cada paso ocurrió lo mismo. Había una solución que funcionaba, el sistema creció y apareció un dolor **que esa solución no cubría**. Las capas ordenaron el código, y dejaron las reglas atadas a la base. Clean las liberó, y no resolvió que cuatro equipos tocaran las mismas carpetas. Los módulos dieron a cada uno su territorio, y todos siguieron desplegando juntos.
+
+Ninguna estaba equivocada. Cada una respondió a la pregunta de su momento.
+
+### Lo que no cambió
+
+Si miras los cinco dibujos seguidos, hay tres ideas que los atraviesan:
+
+- **Separar lo que cambia por motivos distintos.**
+- **Cuidar hacia dónde apuntan las dependencias.**
+- **Poner una puerta clara** en cada frontera.
+
+Son las mismas en una función, en un módulo y en un servicio. Si algún día olvidas los nombres de las arquitecturas y recuerdas esas tres, conservas lo importante.
+
+### Cada paso se paga
+
+Avanzar tampoco es gratis. Clean agrega archivos e interfaces. Los módulos exigen respetar fronteras cuando hay prisa. Los servicios traen la red y todo lo que eso implica. Subir un escalón sin sentir el dolor del anterior es **comprar un costo sin recibir nada**.
+
+El sistema de este curso llegó hasta servicios porque había que mostrarlos. Uno real, con un equipo de cinco personas, estaría muy bien en el paso 3, quizá para siempre.
+
+### El orden tampoco es fijo
+
+El recorrido parece una escalera porque así es más fácil de contar. Puedes empezar un proyecto directamente con módulos. Puedes tener Clean solo en Pagos, que tiene reglas delicadas, y una capa sencilla en Menú, que apenas guarda y muestra datos. La decisión se toma **por partes**, y lo mezclado suele ser lo más sensato.
+
+Fíjate también en las fechas del historial: entre un paso y otro hay meses. La arquitectura no se instaló. Fue creciendo con lo que el equipo aprendía.
 
 ## En el código
 

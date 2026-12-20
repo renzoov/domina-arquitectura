@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La misma idea existe en otros ecosistemas: ArchUnit en Java, NetArchTest y ArchUnitNET en .NET. Se escriben como pruebas unitarias que fallan si una dependencia rompe una regla, y corren con el resto de la suite."
 preguntas:
   - pregunta: "¿Qué herramienta es para Java?"
@@ -46,6 +46,30 @@ La misma regla en tres ecosistemas. Toca cada uno:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'ArchUnitNET', lineas: ['.NET', 'estilo ArchUnit'], color: 'rosa', info: 'Inspirada en ArchUnit, para C#.' },
   ]}
 />
+
+### Lo que te llevas es la pregunta
+
+Las herramientas cambian cada pocos años. Lo que no cambia es saber **qué preguntar**: ¿quién puede depender de quién?, ¿hay ciclos?, ¿se respeta la puerta de entrada de cada módulo? Con esas tres preguntas puedes llegar a cualquier proyecto, en cualquier lenguaje, y buscar cómo automatizarlas.
+
+Compara los tres ejemplos de abajo. Dicen la misma frase con distinta gramática.
+
+### Pruebas en lugar de configuración
+
+Hay una diferencia de estilo interesante. En JavaScript, las reglas viven en un archivo de configuración aparte. En Java y .NET se escriben como **pruebas normales**, junto a las demás.
+
+Tiene ventajas. Se ejecutan con el mismo comando, aparecen en el mismo informe y cualquiera del equipo sabe modificarlas. No hay nada nuevo que instalar en el pipeline. Además, la regla es código: puedes ponerle un nombre claro, agruparla o generarla para cada módulo.
+
+### Lo que el compilador ya hace
+
+Antes de agregar una herramienta, mira qué ofrece el lenguaje. En C#, un proyecto **no puede** usar otro que no haya referenciado. Si el dominio está en su propio proyecto, sin referencias a la infraestructura, la regla ya la impone el compilador. `internal` oculta lo que no es público fuera del ensamblado. En Java, los módulos y la visibilidad de paquete cumplen un papel parecido.
+
+Cuando algo se puede impedir así, es preferible. La herramienta queda para lo que el lenguaje no expresa, como las reglas **dentro** de un mismo proyecto.
+
+### Otros ecosistemas
+
+Hay equivalentes en casi todos: import-linter en Python, deptrac en PHP. Go prohíbe los ciclos entre paquetes directamente al compilar, y su carpeta `internal` protege lo privado.
+
+Si en el tuyo no encuentras nada, un script de treinta líneas que lea los imports y busque los prohibidos **también es una función de aptitud**. Lo que importa es que sea objetivo y corra solo.
 
 ## En el código
 

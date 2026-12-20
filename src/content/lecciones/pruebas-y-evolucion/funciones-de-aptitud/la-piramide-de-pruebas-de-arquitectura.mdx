@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Igual que con las pruebas de código, conviene tener muchas comprobaciones baratas y pocas caras: en la base, reglas estáticas de dependencias; en el medio, métricas y contratos; arriba, pocas comprobaciones holísticas en producción. Es una forma de ordenar, no una regla de un autor."
 preguntas:
   - pregunta: "¿Qué va en la base?"
@@ -48,6 +48,32 @@ Toca cada capa:
 />
 
 Esta pirámide es una forma de ordenar que propone la web, inspirada en la pirámide de pruebas de Mike Cohn.
+
+### La misma lógica de siempre
+
+La pirámide de pruebas dice que conviene tener muchas comprobaciones rápidas y pocas lentas. Con la arquitectura pasa igual. Una regla de imports tarda segundos, nunca falla al azar y señala **la línea exacta**. Una alerta en producción avisa tarde, cuando ya hay clientes afectados, y solo dice que algo va mal.
+
+Las dos hacen falta. Pero todo lo que se pueda descubrir abajo, conviene descubrirlo abajo.
+
+### Qué ve cada capa
+
+**La base** ve la estructura: quién importa a quién, si hay ciclos, si se respeta la API pública. No ejecuta nada. Por eso es tan rápida, y por eso no sabe si el sistema funciona bien.
+
+**El medio** ve relaciones y tendencias: si un módulo se está volviendo el centro de todo, si dos servicios se siguen entendiendo, si una prueba de carga corta empeoró respecto a la semana pasada.
+
+**La punta** ve la realidad, con clientes, datos y carga de verdad. Es la única que detecta lo que nadie había previsto.
+
+### Los síntomas de una pirámide mal armada
+
+- **Solo base:** los imports están impecables y el sistema se cae los viernes.
+- **Solo punta:** te enteras de todo por los clientes, y cada hallazgo cuesta una investigación.
+- **Nada, salvo la revisión a mano:** es el caso del ejemplo. Depende de que la persona indicada tenga tiempo y buen ojo ese día.
+
+### Lo que queda para las personas
+
+Ninguna capa puede decir si una frontera está **en el lugar correcto**, si un nombre confunde o si una abstracción sobra. Eso lo ve alguien que entiende el negocio. El objetivo de automatizar no es quitar la revisión, sino limpiarla de lo mecánico: nadie debería gastar atención en buscar un import prohibido.
+
+Si solo tienes una tarde, empieza por la base. Con una regla de ciclos y una de API pública ya cubres la mayor parte de lo que suele romperse.
 
 ## En el código
 

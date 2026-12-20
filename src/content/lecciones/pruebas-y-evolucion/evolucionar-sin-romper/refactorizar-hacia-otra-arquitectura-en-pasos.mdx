@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Pasar de capas a Clean, o de un monolito revuelto a módulos, se hace en pasos pequeños, cada uno integrado y desplegado: primero una función de aptitud en modo aviso, luego mover un área a la nueva forma, endurecer la regla para esa área, y repetir."
 preguntas:
   - pregunta: "¿Cómo se cambia de arquitectura?"
@@ -50,6 +50,34 @@ Sigue los pasos, todos en la rama principal:
     { en: 'a', texto: 'Se repite con Menú, Pagos… Los avisos bajan de 60 a 0.' },
   ]}
 />
+
+### El destino visible desde el primer día
+
+La regla en modo aviso es una idea muy útil. Sin haber movido un solo archivo, el equipo ya tiene escrito **a dónde va** y cuánto falta: 60 avisos. Cada semana el número baja un poco, y cualquiera puede ver el avance sin pedir un informe.
+
+También protege en la dirección correcta. Quien agrega código nuevo sabe de qué lado ponerlo, aunque el de al lado siga siendo viejo.
+
+### Convivir con dos estilos
+
+Durante meses habrá áreas migradas y áreas sin migrar. Es incómodo, y es el precio de no detener el negocio. Ayuda que la frontera sea **nítida**: un módulo entero está de un lado o del otro. Si en cada archivo hay un poco de los dos, nadie sabrá qué seguir.
+
+Escribe en el README cuáles ya están y cuál es el ejemplo que conviene imitar. La gente copia lo que tiene cerca.
+
+### Por dónde empezar
+
+No por lo más fácil ni por lo más grande, sino por lo que **duele y cambia seguido**. Pedidos se toca cada semana, así que cada mejora se aprovecha de inmediato. El módulo de reportes, que nadie ha abierto en un año, puede esperar para siempre.
+
+Elige también un primer paso que quepa en pocos días. Necesitas demostrar pronto que el método funciona.
+
+### Mover sin cambiar
+
+Cada paso hace una cosa: **mover** o **cambiar el comportamiento**, nunca las dos. Un pull request que solo mueve archivos se revisa en cinco minutos. Uno que además corrige una regla de precios esconde la corrección entre trescientas líneas movidas.
+
+Si al mover encuentras un error, anótalo y sigue. Lo arreglarás en su propio cambio.
+
+### Saber detenerse
+
+Puede que al terminar Pedidos y Menú el dolor haya desaparecido. Entonces **párate**. La migración era para resolver un problema, no para llegar al 100 %. Deja la regla en aviso donde corresponda, y anota en el ADR por qué el resto se queda como está.
 
 ## En el código
 

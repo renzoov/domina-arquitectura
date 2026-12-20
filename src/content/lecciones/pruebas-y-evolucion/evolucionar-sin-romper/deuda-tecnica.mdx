@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Ward Cunningham comparó en 1992 el código inmaduro con un préstamo: acelera hoy, pero se pagan intereses en cada cambio hasta que se devuelve. Conviene pagarla cuando sus intereses frenan el trabajo frecuente; la deuda en código que nadie toca puede esperar."
 autoria: cunningham-deuda
 preguntas:
@@ -49,6 +49,37 @@ Encuentra la deuda que conviene pagar **primero**:
 />
 
 Ward Cunningham usó la metáfora en su informe *The WyCash Portfolio Management System* (OOPSLA, 1992).
+
+### La metáfora completa
+
+Cunningham no hablaba de código mal hecho. Hablaba de publicar con lo que se sabe hoy, aprender y después **ajustar el código** a lo aprendido. Pedir un préstamo permite avanzar antes. El problema es no devolverlo: cada cambio posterior cuesta un poco más, y esos son los intereses.
+
+Por eso la pregunta útil no es «¿cuánta deuda tenemos?», sino «¿cuánto nos **cuesta cada mes**?».
+
+### Por qué el sprint de limpieza no cambió nada
+
+El equipo eligió de la lista lo que más molestaba a la vista, o lo más fácil de arreglar. El exportador de 2019 quedó impecable, y nadie lo abrirá hasta 2030. Mientras tanto, el cálculo de precios, que se toca doce veces al mes, sigue costando dos horas extra cada vez. Son **24 horas al mes** que nadie anotó en ningún lado.
+
+### Encontrar la que cobra
+
+Cruza dos datos que ya tienes:
+
+1. **Qué archivos cambian más,** según git.
+2. **Cuáles son más complicados,** por tamaño, por falta de pruebas o simplemente porque el equipo los evita.
+
+Los que aparecen en las dos listas son pocos, y ahí está casi todo el interés. De 230 elementos, quizá importen ocho.
+
+### No toda la deuda es un descuido
+
+- **Deliberada y prudente:** «salimos sin reintentos y los agregamos en dos semanas». Sana, si tiene fecha.
+- **Deliberada e imprudente:** «no hay tiempo para pruebas», por quinta vez.
+- **Inevitable:** hiciste lo correcto, y un año después entiendes mejor el problema. Le pasa a todo el mundo.
+
+### Pagar sin pedir permiso
+
+Los grandes proyectos de limpieza son difíciles de justificar y fáciles de cancelar. Funciona mejor incluirlo en el trabajo normal: si hay que cambiar los precios, primero se agregan pruebas a esa parte, y el cambio sale más seguro.
+
+Para lo que sea más grande, habla en horas y en riesgo. «Cada cambio de precios tarda el doble» se entiende en cualquier reunión. «El código está sucio», en ninguna.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una función de aptitud es cualquier comprobación objetiva de que la arquitectura sigue cumpliendo una característica decidida: «el dominio no importa la base», «no hay ciclos», «crear un pedido tarda menos de 300 ms». Si se automatiza en el pipeline, la arquitectura se vigila sola."
 autoria: ford-aptitud
 preguntas:
@@ -46,6 +46,30 @@ Una **función de aptitud** comprueba de forma objetiva que la arquitectura sigu
 - **Objetiva:** pasa o falla, sin discusión.
 - **Automática:** corre sola en cada cambio.
 - **Ligada a una decisión:** protege algo que el equipo eligió a propósito (y que suele estar en un ADR).
+
+### Por qué se pierde una arquitectura
+
+Casi nunca hay un culpable. Alguien nuevo necesita un dato, ve que importando `drizzle-orm` lo resuelve en dos líneas, y nadie le contó la regla. Quien revisa el cambio mira la lógica y no los imports. Multiplica eso por un año, y la arquitectura del documento y la del código son **dos cosas distintas**.
+
+Las reglas que dependen de la memoria se olvidan. Las que comprueba una máquina, no.
+
+### De dónde viene el nombre
+
+En los algoritmos genéticos se generan muchas soluciones y hay que decidir cuáles se acercan a lo que se busca. Para eso se escribe una función que da una **nota de aptitud** a cada una. Las mejores sobreviven.
+
+La comparación es buena porque tu sistema también va cambiando, generación tras generación. La función no dice cómo debe evolucionar. Dice si, después del cambio, **sigue sirviendo** para lo que el equipo eligió.
+
+### Qué la distingue de una prueba
+
+Una prueba comprueba qué hace el sistema: «un pedido sin platos se rechaza». Una función de aptitud comprueba **cómo está hecho** o cómo se comporta en general: «el dominio no conoce la base», «crear un pedido tarda menos de 300 ms».
+
+Puedes cumplir todas las pruebas y haber roto la arquitectura por completo. El pedido se rechaza igual, aunque `pedido.ts` importe medio proyecto.
+
+### Convertir una intención en algo comprobable
+
+«El código debe ser mantenible» no se puede comprobar. Pregunta cómo lo notarías si dejara de cumplirse. Quizá la respuesta sea «cuando cambiar Pagos obligue a tocar Pedidos». Eso **sí** se puede vigilar.
+
+No todo se deja convertir. Que los nombres sean claros o que una abstracción valga la pena sigue necesitando una persona. La ventaja de automatizar lo demás es que la revisión humana queda libre para esas conversaciones.
 
 ## En el código
 

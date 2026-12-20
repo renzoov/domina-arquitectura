@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un ciclo entre módulos los convierte en uno solo: no se pueden entender, probar ni separar por separado. Se detectan con dependency-cruiser (circular), con la regla import/no-cycle de ESLint o con madge, y se rompen invirtiendo una dependencia o publicando un evento."
 preguntas:
   - pregunta: "¿Por qué un ciclo es grave entre módulos?"
@@ -50,6 +50,34 @@ Sigue el ciclo y cómo se rompe:
     { en: 'c', texto: 'Solución: Pedidos publica <code>PedidoConfirmado</code> con lo que Cocina necesita. Cocina deja de importar Pedidos.' },
   ]}
 />
+
+### Por qué un ciclo es peor que muchas flechas
+
+Si A usa B y B usa C, puedes entender C sola, probarla sola y cambiarla pensando solo en quienes la usan. Si además C usa A, esa posibilidad **desaparece para las tres**. Para entender una hay que entender todas. Para extraer una a un servicio, hay que llevarse el grupo entero.
+
+Es como si los tres módulos se hubieran convertido en uno, pero con el nombre de tres. Todo el trabajo de separar quedó anulado por **un solo import**.
+
+### Cómo nacen
+
+Mira las tres flechas del ejemplo. Cada una, por separado, la aprobaría cualquiera. Quien escribió la tercera no sabía que existían las otras dos, y la herramienta es la única que ve las tres a la vez.
+
+Por eso los ciclos aparecen siempre en el último paso, y suele pagarlos quien **no los creó**.
+
+### Encontrar la flecha que sobra
+
+Un ciclo se rompe quitando una flecha cualquiera, pero hay una que no debería existir. Pregunta qué es más básico. Cocina reacciona a los pedidos, así que es natural que conozca algo de ellos. Menú, en cambio, no tendría por qué saber que la cocina existe.
+
+Las maneras de cortarla son tres:
+
+1. **Un evento.** Quien llamaba pasa a escuchar.
+2. **Invertir la dependencia.** Uno define una interfaz y el otro la cumple.
+3. **Mover el trozo compartido.** A veces dos módulos se necesitan por una sola función que estaba en el lugar equivocado.
+
+Y una cuarta, menos cómoda: si al cortar todo se complica, quizá **son un solo módulo** y conviene unirlos.
+
+### Cuando hay cuarenta
+
+En un sistema viejo aparecen decenas, y casi siempre comparten unos pocos archivos. Busca el que participa en más ciclos, que suele ser un `utils` o un `tipos`. Dividirlo puede eliminar la mitad de golpe. Después, deja la regla activa con línea base, para que no se forme ninguno nuevo mientras limpias los demás.
 
 ## En el código
 

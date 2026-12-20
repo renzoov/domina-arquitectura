@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "dependency-cruiser analiza los imports de un proyecto JavaScript o TypeScript y los compara con reglas escritas en un archivo de configuración: prohibidas, permitidas y obligatorias. Detecta capas cruzadas, ciclos, módulos huérfanos e imports a archivos internos de otro módulo, y además dibuja el grafo."
 preguntas:
   - pregunta: "¿Qué analiza dependency-cruiser?"
@@ -47,6 +47,34 @@ Las reglas del sistema. Toca cada una:
     { id: 'd', x: 605, y: 40, w: 175, h: 210, forma: 'nota', nombre: 'sin-huerfanos', lineas: ['orphan: true'], color: 'gris', info: 'Archivos que nadie importa: suelen ser código muerto.' },
   ]}
 />
+
+### Leer una regla
+
+Todas tienen la misma forma: **desde** aquí, **hacia** allá, está prohibido. `from` y `to` son expresiones regulares sobre la ruta del archivo. La herramienta recorre los imports, arma la lista de flechas y comprueba cada una contra cada regla.
+
+Como trabaja con rutas, **la organización de las carpetas importa**. Si el dominio está siempre en `modulos/x/dominio`, una regla cubre todos los módulos, incluso los que todavía no existen. Si cada uno se organiza a su modo, hará falta una por cada uno.
+
+### La regla más difícil, por partes
+
+`api-publica` debe decir «un módulo no puede entrar en el interior de **otro**». El problema es ese «otro», porque dentro del propio módulo sí se puede.
+
+1. `from` captura el nombre con paréntesis: en `modulos/pedidos/...` guarda «pedidos».
+2. `to` señala cualquier archivo de cualquier módulo.
+3. `pathNot` perdona dos casos: el mismo módulo, que es `$1`, y cualquier `index.ts`.
+
+Lo que queda es exactamente lo prohibido. Vale la pena escribirla a propósito mal una vez, para comprobar que **falla cuando debe**.
+
+### Comprobar la regla, no solo el código
+
+Una expresión con un error de tipeo no encuentra nada y se queda en verde para siempre. Es el fallo más peligroso, porque da tranquilidad. Cada vez que agregues una regla, escribe un import prohibido, mira cómo falla y bórralo. Te toma un minuto.
+
+### Detalles que sorprenden
+
+- **Los imports de tipos.** Un `import type` desaparece al compilar, pero también acopla. Decide si cuentan. Para el dominio suele convenir que sí.
+- **Los alias,** como `@/modulos`, necesitan que la herramienta conozca tu `tsconfig`.
+- **Los huérfanos** incluyen puntos de entrada, como `main.ts`, que nadie importa. Agrégalos a las excepciones.
+
+Y no pongas todas el primer día. Empieza con `sin-ciclos` y `api-publica`, llévalas a cero y después endurece las demás.
 
 ## En el código
 

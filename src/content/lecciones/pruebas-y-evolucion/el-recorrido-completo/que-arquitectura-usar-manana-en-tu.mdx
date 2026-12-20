@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En tu trabajo, empieza por entender qué duele (cambios lentos, fallos, equipos que se pisan), qué atributos importan y qué tamaño tiene el equipo. Con eso, elige el paso más pequeño del recorrido que resuelva el problema, escríbelo en un ADR y protégelo con una función de aptitud."
 preguntas:
   - pregunta: "¿Por dónde empezar en un sistema existente?"
@@ -43,6 +43,36 @@ La herramienta de Vertical Slice sigue sirviendo como punto de partida:
 1. **¿Qué duele?** Cambios lentos, errores repetidos, equipos que se pisan.
 2. **¿Qué atributos importan** en este negocio?
 3. **¿Cuál es el paso más pequeño** que alivia el dolor?
+
+### No llegues con la respuesta
+
+Después de un curso, lo natural es ver el proyecto y pensar «aquí falta Clean». Resiste unos días. El equipo conoce dolores que tú todavía no ves, y cuando alguien llega con una solución antes de escuchar, la gente defiende lo que hay, aunque tampoco le guste.
+
+Empieza preguntando. «¿Qué cambio reciente costó más de lo que debía?» abre conversaciones mucho mejores que «¿por qué no hay puertos?».
+
+### Distinguir el dolor de la molestia
+
+Un archivo feo es una molestia. Un error que reaparece cada mes es un **dolor**. Tiene consecuencias que puedes nombrar: horas, clientes, dinero. Trabaja sobre los segundos, porque los primeros nunca convencen a nadie y, con razón, pueden esperar.
+
+Cada dolor suele señalar una parte distinta del curso:
+
+- **No se puede probar sin la base:** dominio al centro.
+- **Un cambio toca ocho carpetas:** rebanadas o módulos.
+- **Las mismas palabras significan cosas distintas:** contextos de DDD.
+- **Se cae al mediodía:** índices, caché, colas.
+- **Los equipos se esperan:** módulos, y después quizá servicios.
+
+### Que el primer paso sea pequeño de verdad
+
+Uno bueno cabe en una semana, resuelve algo que alguien nota y **se puede deshacer**. Extraer la regla de descuentos a una función con pruebas es un ejemplo. Nadie tiene que aprobar una nueva arquitectura, y la próxima vez que cambien los descuentos, el equipo sentirá la diferencia.
+
+Eso te da algo que ninguna presentación consigue: **confianza**.
+
+### Si el proyecto es nuevo
+
+Elige lo más sencillo que no te cierre puertas: un monolito con módulos claros, reglas del negocio separadas de la base y unas pocas pruebas. Es lo que recomienda casi todo este recorrido, y sirve para la gran mayoría de los sistemas.
+
+Y si tu proyecto **está bien**, también es una conclusión válida. No todo necesita cambiar. Saber reconocerlo es parte de lo que aprendiste.
 
 ## En el código
 
