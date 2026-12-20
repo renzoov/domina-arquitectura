@@ -81,7 +81,7 @@ create schema notificaciones;
 
 ```ts title="api/src/compartido/db.ts: una conexión por módulo, con su rol"
 export const conexionPara = (modulo: string) =>
-  drizzle(new Pool({ connectionString: cfg.DATABASE_URL, user: `modulo_${modulo}`, password: cfg.claveDe(modulo) }));
+  drizzle(new Pool({ host: cfg.DB_HOST, database: cfg.DB_NOMBRE, user: `modulo_${modulo}`, password: cfg.claveDe(modulo) }));
 ```
 
 <Ojo>

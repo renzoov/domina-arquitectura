@@ -95,8 +95,8 @@ export const suscribirCocina = (bus: Bus, deps: DepsCocina) => {
 ```ts title="modulos/cocina/interno/crear-comanda.ts"
 export const crearComandaSiEstaListo = async (deps: DepsCocina, pedidoId: string) => {
   const p = await deps.db.query.porPreparar.findFirst({ where: eq(porPreparar.pedidoId, pedidoId) });
-  if (!p) return reintentarMasTarde(pedidoId);          // los eventos pueden llegar en otro orden
-  await deps.db.insert(comandas).values({ pedidoId, lineas: p.lineas, estado: 'pendiente' }).onConflictDoNothing();
+  if (!p) throw new FaltanLasLineas(pedidoId);          // llegó antes: el despachador lo reintentará
+  await deps.db.insert(comandas).values({ id: crypto.randomUUID(), pedidoId, lineas: p.lineas, estado: 'pendiente' }).onConflictDoNothing();
 };
 ```
 

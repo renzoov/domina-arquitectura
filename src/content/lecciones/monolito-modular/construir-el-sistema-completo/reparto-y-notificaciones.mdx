@@ -58,9 +58,9 @@ La alternativa es que Reparto también escuche `PedidoAceptado`, guarde la direc
 
 ### Reparto: capas y un servicio externo
 
-Reparto tiene pocas reglas y cambia poco, así que unas capas simples alcanzan. Su parte interesante es elegir repartidor: pide las distancias al servicio de mapas y toma al más cercano que esté libre.
+Reparto tiene pocas reglas y cambia poco, así que bastan unas capas simples. Su parte interesante es elegir repartidor: pide las distancias al servicio de mapas y toma al más cercano que esté libre.
 
-¿Y si no hay ninguno? No es un error técnico, es una situación normal de un viernes por la noche. La entrega se guarda igual, como **sin asignar**, y se vuelve a buscar cada cierto tiempo. Si el manejador lanzara un error, el evento se reintentaría completo, y el problema quedaría escondido entre los fallos en lugar de aparecer en la pantalla del encargado.
+¿Y si no hay ninguno? No es un error técnico, es una situación normal de un viernes por la noche. La entrega se guarda de todos modos, como **sin asignar**, y se vuelve a buscar cada cierto tiempo. Si el manejador lanzara un error, el evento se reintentaría completo, y el problema quedaría escondido entre los fallos en lugar de aparecer en la pantalla del encargado.
 
 ### Notificaciones: traducir hechos a mensajes
 
@@ -78,7 +78,7 @@ Todo eso es asunto interno. Los demás módulos ni siquiera saben que Notificaci
 export const suscribirReparto = (bus: Bus, deps: DepsReparto) => {
   bus.al('ComandaLista', 'reparto', async (e) => {
     const repartidor = await deps.repartidores.masCercano(e.ubicacionRestaurante);   // usa los tipos del servicio de mapas
-    await crearEntrega(deps, { pedidoId: e.pedidoId, repartidorId: repartidor.id, direccion: e.direccion });
+    await crearEntrega(deps, { pedidoId: e.pedidoId, repartidorId: repartidor?.id ?? null, direccion: e.direccion });
   });
 };
 ```

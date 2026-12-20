@@ -82,7 +82,7 @@ Se ejecutan como un paso del despliegue, **antes** de arrancar la versión nueva
 ```ts title="modulos/pagos/drizzle.config.ts"
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './src/interno/esquema.ts',
+  schema: './interno/esquema.ts',
   out: './migraciones',
   schemaFilter: ['pagos'],                       // solo su esquema
   migrations: { table: '__migraciones', schema: 'pagos' },   // su propio registro
@@ -91,7 +91,7 @@ export default defineConfig({
 
 ```ts title="api/scripts/migrar.ts"
 for (const modulo of ['menu', 'pedidos', 'pagos', 'cocina', 'reparto', 'notificaciones']) {
-  await migrate(conexionPara(modulo), { migrationsFolder: `src/modulos/${modulo}/migraciones`, migrationsSchema: modulo });
+  await migrate(conexionPara(modulo), { migrationsFolder: `src/modulos/${modulo}/migraciones`, migrationsSchema: modulo, migrationsTable: '__migraciones' });
 }
 ```
 

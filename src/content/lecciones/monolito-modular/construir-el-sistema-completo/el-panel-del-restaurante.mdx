@@ -82,9 +82,9 @@ El código reenvía eventos filtrados por restaurante. Conviene filtrar también
 ```ts title="api/src/modulos/pedidos/interno/rutas-panel.ts"
 .get('/panel/eventos', (c) => streamSSE(c, async (s) => {
   const restauranteId = c.get('usuario').restauranteId;
+  // alTodos: como `al`, pero para cualquier evento; devuelve la función que anula la suscripción
   const fuera = deps.bus.alTodos('panel', (e) => e.restauranteId === restauranteId && s.writeSSE({ event: e.tipo, data: JSON.stringify(e) }));
-  s.onAbort(fuera);
-  await s.sleep(Number.MAX_SAFE_INTEGER);
+  await new Promise<void>((fin) => s.onAbort(() => { fuera(); fin(); }));   // abierta hasta que el navegador se va
 }))
 ```
 
@@ -93,6 +93,7 @@ export function PedidosEntrantes() {
   const [pedidos, setPedidos] = useState<PedidoEntrante[]>([]);
   useEffect(() => {
     const es = new EventSource('/api/panel/eventos');
+    es.onopen = () => void pedirPendientes().then(setPedidos);   // al abrir y en cada reconexión
     es.addEventListener('PedidoRealizado', (m) => setPedidos((p) => [JSON.parse(m.data), ...p]));
     return () => es.close();
   }, []);
