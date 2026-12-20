@@ -50,6 +50,10 @@ Eso es cierto para el **código**. Para el comportamiento, hay diferencias que l
 
 Si algún módulo dependía sin querer de lo anterior, ahora fallará. Por eso los contratos con tipos simples del monolito modular valían la pena.
 
+### Un ajuste en la firma
+
+En el monolito escribías `bus.al(tipo, modulo, manejador)`. Aquí aparecen el **tema** y el **sobre**, porque un broker los necesita. Conviene hacer ese cambio **antes**, todavía con el bus en memoria: el compilador señala cada suscripción, y el día de RabbitMQ solo cambia la implementación.
+
 ### Migrar por partes
 
 No hace falta cambiar todo en una noche:
@@ -71,7 +75,7 @@ No lo borres. En las pruebas es inmediato, no necesita un contenedor y permite c
 
 ## En el código
 
-```ts title="compartido/bus.ts (la interfaz no cambió)"
+```ts title="compartido/bus.ts (los mismos dos métodos)"
 export interface Bus {
   publicar(tema: string, s: Sobre<unknown>): Promise<void>;
   suscribir(tema: string, suscriptor: string, manejar: (s: Sobre<unknown>) => Promise<void>): void;

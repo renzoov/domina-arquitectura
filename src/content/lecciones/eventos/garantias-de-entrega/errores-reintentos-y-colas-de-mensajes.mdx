@@ -94,7 +94,7 @@ try {
 } catch (err) {
   const intentos = Number(msg.properties.headers?.['x-intentos'] ?? 0);
   if (err instanceof ErrorPermanente || intentos >= 3) canal.nack(msg, false, false);   // a mensajes muertos
-  else await reintentarEn(msg, [1_000, 5_000, 30_000][intentos]);
+  else { await reintentarEn(msg, [1_000, 5_000, 30_000][intentos]); canal.ack(msg); }   // la copia ya está en la cola de espera
 }
 ```
 

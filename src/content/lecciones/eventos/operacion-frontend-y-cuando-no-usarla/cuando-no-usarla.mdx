@@ -71,7 +71,7 @@ Para el equipo de dos personas con 50 pedidos al día, eso es **una pieza más g
 
 Entre «todo con llamadas» y «RabbitMQ» hay un escalón muy bueno. Un bus en memoria con outbox ya te da módulos que no se conocen, trabajo que ocurre después de responder al cliente y avisos que sobreviven a un reinicio.
 
-Incluso se puede usar **PostgreSQL como cola**. Una tabla de tareas y `for update skip locked` reparten trabajo entre varios procesos, sin instalar nada. Para miles de mensajes por minuto suele alcanzar de sobra. Muchos equipos nunca necesitan pasar de ahí.
+Incluso se puede usar **PostgreSQL como cola**. Una tabla de tareas y `for update skip locked` reparten trabajo entre varios procesos, sin instalar nada. Para miles de mensajes por minuto suele ser más que suficiente. Muchos equipos nunca necesitan pasar de ahí.
 
 ### Cuándo dar el paso
 

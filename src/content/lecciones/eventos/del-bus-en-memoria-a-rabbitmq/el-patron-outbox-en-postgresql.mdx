@@ -67,6 +67,7 @@ El nombre viene de la bandeja de salida de una oficina: dejas la carta ahí y si
 
 ### Detalles de la tabla
 
+La columna `orden` es un contador. Dos eventos guardados en la misma transacción tienen la misma hora, y sin el contador no se sabría cuál va primero.
 El `id` se genera al crear el sobre y se guarda con él, así que todos los intentos de envío llevan el mismo. El índice parcial, con `where publicado_en is null`, contiene solo lo pendiente: aunque la tabla tenga un millón de filas publicadas, buscar lo que falta es inmediato.
 
 El sobre se guarda **completo**, ya traducido al contrato público. Si guardaras solo el identificador del pedido y armaras el evento al publicar, usarías los datos de ese momento posterior y no los del hecho.
@@ -80,12 +81,13 @@ El riesgo que queda es humano: guardar un pedido y no insertar el evento. Ningú
 ```sql title="modulos/pedidos/migraciones/0007_outbox.sql"
 create table pedidos.outbox (
   id           uuid primary key,
+  orden        bigint generated always as identity,
   tema         text not null,
   sobre        jsonb not null,
   creado_en    timestamptz not null default now(),
   publicado_en timestamptz
 );
-create index on pedidos.outbox (creado_en) where publicado_en is null;
+create index on pedidos.outbox (orden) where publicado_en is null;
 ```
 
 ```ts title="Guardar el pedido y su evento juntos"

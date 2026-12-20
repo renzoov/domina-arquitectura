@@ -68,7 +68,7 @@ Empieza por la primera. La segunda vale la pena cuando hay varios procesos y las
 
 ### El tramo que se suele perder
 
-Entre guardar en el outbox y publicar interviene **otro proceso**, el relé, quizá segundos después. Si no guardas el contexto en la fila, la traza termina ahí, y en Cocina comienza otra sin relación. Por eso la tabla del ejemplo tiene una columna `encabezados`.
+Entre guardar en el outbox y publicar interviene **otro proceso**, el relé, quizá segundos después. Si no guardas el contexto en la fila, la traza termina ahí, y en Cocina comienza otra sin relación. Por eso el ejemplo agrega a la tabla outbox una columna `encabezados`.
 
 ### Las preguntas que debes poder responder
 
@@ -93,7 +93,7 @@ await tx.insert(outbox).values({ id: s.id, tema, sobre: s, encabezados });
 
 // al consumir
 const ctx = propagation.extract(context.active(), msg.properties.headers);
-await context.with(ctx, () => tracer.startActiveSpan(`consumir ${s.tipo}`, async (span) => { await manejar(s); span.end(); }));
+await context.with(ctx, () => tracer.startActiveSpan(`consumir ${s.tipo}`, async (span) => { try { await manejar(s); } finally { span.end(); } }));
 ```
 
 <Ojo>

@@ -68,7 +68,9 @@ Además, cada minuto que la comanda sigue activa alguien puede empezar a cocinar
 
 Es el caso más delicado. La saga está en «cobrando»: se pidió el cobro y no hay respuesta. La tabla dice que no hay nada que compensar, y no es del todo cierto: el cobro **podría confirmarse** dentro de un segundo.
 
-No se puede ignorar esa respuesta cuando llegue. La saga queda marcada como cancelada, y si después aparece un pago confirmado, lo reconoce como tardío y pide el reembolso. Olvidar este caso produce el peor de los reclamos: pedido cancelado y dinero cobrado.
+No se puede ignorar esa respuesta cuando llegue. La saga queda marcada como cancelada, y si después aparece un pago confirmado, lo reconoce como tardío y pide el reembolso. En «preparando» pasa algo parecido: la orden ya salió hacia Cocina, aunque no haya contestado. Por eso la tabla incluye `AnularComanda` también ahí, y anular una comanda que no existe no debe ser un error.
+
+Olvidar el cobro tardío produce el peor de los reclamos: pedido cancelado y dinero cobrado.
 
 ### Cuando compensar también falla
 
@@ -81,12 +83,13 @@ Mientras tanto, el cliente debe ver la verdad: «cancelado, reembolso en proceso
 ```ts title="Las compensaciones según el paso alcanzado"
 const COMPENSACIONES: Record<Paso, Comando[]> = {
   cobrando: [],
-  preparando: [{ destino: 'pagos', tipo: 'Reembolsar' }],
+  preparando: [{ destino: 'cocina', tipo: 'AnularComanda' }, { destino: 'pagos', tipo: 'Reembolsar' }],   // quizá ya la creó
   asignando: [{ destino: 'cocina', tipo: 'AnularComanda' }, { destino: 'pagos', tipo: 'Reembolsar' }],
   compensando: [], terminada: [], cancelada: [],
 };
 
 async function cancelar(s: Saga, motivo: string) {
+  if (['compensando', 'terminada', 'cancelada'].includes(s.paso)) return;   // ya se está cancelando o ya terminó
   await sagas.actualizar(s.pedidoId, { paso: 'compensando', pendientes: COMPENSACIONES[s.paso], motivo });
   await enviarSiguienteCompensacion(s.pedidoId);
 }

@@ -55,7 +55,7 @@ Dos escrituras en dos sistemas, sin transacción común:
 
 Son dos líneas seguidas, y entre ellas hay un espacio donde el proceso puede morir. Parece tan pequeño que cuesta tomarlo en serio. Pero piensa en la cantidad: con diez mil pedidos al día y varios despliegues por semana, ese espacio se cruza con un reinicio **tarde o temprano**.
 
-Y no hace falta que el proceso muera. Alcanza con que el broker esté reiniciándose, con un corte de red o con que se agote el tiempo de la petición. El pedido ya quedó guardado.
+Y no hace falta que el proceso muera. Basta con que el broker esté reiniciándose, con un corte de red o con que se agote el tiempo de la petición. El pedido ya quedó guardado.
 
 ### Por qué es difícil de descubrir
 

@@ -94,9 +94,9 @@ it('si cocina rechaza, reembolsa', async () => {
 ```ts title="El flujo completo con el bus en memoria"
 const bus = busEnMemoria();
 montarModulos(bus, dobles);
-await pedidos.crear({ platos: [pizza], clienteId: 'c-1' });
+const { id } = await pedidos.crear({ platos: [pizza], clienteId: 'c-1' });
 await bus.vaciar();                      // procesa todo lo pendiente
-expect(await cocina.comandasDe('p-1')).toHaveLength(1);
+expect(await cocina.comandasDe(id)).toHaveLength(1);
 ```
 
 <Ojo>

@@ -70,7 +70,7 @@ Aquí aparece la primera dificultad. Con un camino de ida de cuatro pasos hay al
 
 Cuando Cocina rechaza, Pagos reembolsa y Pedidos cancela, **al mismo tiempo y sin hablarse**. ¿Qué pasa si el reembolso falla? Pedidos ya dijo «cancelado», y el cliente cree que su dinero va en camino. Si al negocio le importa ese orden, Pedidos debería esperar a `ReembolsoHecho`, y en ese momento empieza a seguir el estado del proceso. Es decir, empieza a parecerse a un coordinador.
 
-### Señales de que ya no alcanza
+### Señales de que ya no basta
 
 - Para responder «¿qué pasa si…?» hay que abrir cuatro módulos.
 - Un cambio en el orden obliga a tocar varios a la vez.

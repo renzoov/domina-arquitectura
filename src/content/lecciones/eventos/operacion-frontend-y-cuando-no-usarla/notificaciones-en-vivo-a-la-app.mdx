@@ -30,7 +30,7 @@ import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
-La app del cliente consulta el estado del pedido cada 3 segundos. Con 5 000 clientes el viernes, son 1 600 peticiones por segundo para decir «sigue igual».
+La app del cliente consulta el estado del pedido cada 3 segundos. Con 5 000 clientes el viernes, son casi 1 700 peticiones por segundo para decir «sigue igual».
 
 ## La idea
 
@@ -68,7 +68,7 @@ Aquí se necesita lo contrario de lo habitual: que **todas** reciban una copia, 
 
 En un teléfono, la conexión se corta a cada rato: un túnel, un ascensor, la pantalla apagada. El navegador se reconecta solo y envía `Last-Event-ID`, el último que recibió. El servidor responde con lo que falta.
 
-En el código hay un hueco pequeño: entre leer el historial y suscribirse podría llegar un mensaje que no aparece en ninguno de los dos. Es más seguro suscribirse **primero**, y después enviar el historial, descartando versiones repetidas en el cliente.
+Fíjate en el orden del código. Si leyera el historial y después se suscribiera, un mensaje que llegara entre las dos líneas se perdería. Por eso se suscribe **primero** y envía el historial después. Así alguno puede llegar repetido o tarde, y el navegador descarta las versiones que no sean más nuevas que la suya.
 
 ### Cuando el cliente no está mirando
 
@@ -83,9 +83,9 @@ app.get('/pedidos/:id/vivo', autenticado, (c) => streamSSE(c, async (s) => {
   const id = c.req.param('id');
   if (!(await esDelCliente(id, c.get('clienteId')))) return;
   const desde = Number(c.req.header('Last-Event-ID') ?? 0);
-  for (const m of await historial(id, desde)) await s.writeSSE({ id: String(m.version), data: JSON.stringify(m) });
-  const quitar = canalVivo.suscribir(id, (m) => s.writeSSE({ id: String(m.version), data: JSON.stringify(m) }));
-  s.onAbort(quitar);
+  const enviar = (m: MensajeVivo) => s.writeSSE({ id: String(m.version), data: JSON.stringify(m) });
+  s.onAbort(canalVivo.suscribir(id, enviar));                         // primero escuchar
+  for (const m of await historial(id, desde)) await enviar(m);        // después, lo que faltaba
   while (!s.aborted) await s.sleep(15_000).then(() => s.writeSSE({ event: 'ping', data: '' }));
 }));
 ```
@@ -93,14 +93,17 @@ app.get('/pedidos/:id/vivo', autenticado, (c) => streamSSE(c, async (s) => {
 ```ts title="app-cliente/src/pedido/usarPedidoEnVivo.ts"
 useEffect(() => {
   const es = new EventSource(`/pedidos/${id}/vivo`, { withCredentials: true });
-  es.onmessage = (e) => setEstado(JSON.parse(e.data));
+  es.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    setEstado((a) => (a && a.version >= m.version ? a : m));   // ignora lo repetido o viejo
+  };
   return () => es.close();
 }, [id]);
 ```
 
 <Ojo>
   - **Filtra por cliente:** cada uno ve solo sus pedidos.
-  - **WebSocket** hace falta solo si el navegador también envía mensajes frecuentes; para avisos, SSE alcanza.
+  - **WebSocket** hace falta solo si el navegador también envía mensajes frecuentes; para avisos, basta SSE.
 </Ojo>
 
 <Resumen>

@@ -80,17 +80,18 @@ Son tres opciones distintas, y faltando una hay un hueco:
 2. El **mensaje** debe ser persistente, para que se escriba en disco.
 3. El **productor** debe esperar la confirmación del broker, para saber que lo recibió.
 
-Es común configurar la primera y creer que alcanza. Una cola durable con mensajes no persistentes vuelve tras el reinicio, pero vacía.
+Es común configurar la primera y creer que basta. Una cola durable con mensajes no persistentes vuelve tras el reinicio, pero vacía.
 
 ### Cuántos mensajes a la vez
 
-Por defecto, RabbitMQ puede entregar a un consumidor muchos mensajes de golpe. Si una instancia recibe mil y las demás ninguno, agregar instancias no ayuda. Con `channel.prefetch(10)` le dices que no entregue más de diez sin confirmar, y el trabajo se reparte de verdad. Es un ajuste de una línea que casi todo consumidor necesita.
+Por defecto, RabbitMQ puede entregar a un consumidor muchos mensajes de golpe. Si una instancia recibe mil y las demás ninguno, agregar instancias no ayuda. Con `canal.prefetch(10)` le dices que no entregue más de diez sin confirmar, y el trabajo se reparte de verdad. Es un ajuste de una línea que casi todo consumidor necesita.
 
 ## En el código
 
 ```ts title="infra/rabbit.ts (amqplib)"
 const canal = await (await amqp.connect(cfg.RABBIT_URL)).createConfirmChannel();
 await canal.assertExchange('pedidos', 'topic', { durable: true });
+await canal.assertExchange('muertos', 'fanout', { durable: true });   // con su propia cola; si no existe, lo apartado se pierde
 await canal.assertQueue('cocina.pedidos', { durable: true, deadLetterExchange: 'muertos' });
 await canal.bindQueue('cocina.pedidos', 'pedidos', 'pedido.*');
 ```
