@@ -63,9 +63,9 @@ El repartidor marca «entregado» y ve enseguida que quedó registrado, con una 
 
 ### El orden importa
 
-La cola envía en el orden en que se hicieron las acciones, y se **detiene** en la primera que falla. Si siguiera de largo, «entregado» podría llegar antes que «recogido».
+La cola envía en el orden en que se hicieron las acciones, y se **detiene** si no logra enviar una. Si siguiera de largo, «entregado» podría llegar antes que «recogido».
 
-Esto tiene un riesgo que el ejemplo no resuelve. Si el servidor rechaza una acción para siempre, por ejemplo porque el pedido ya se canceló, la cola **se queda atascada**. Hay que distinguir: sin red, esperar; rechazada, apartarla y avisar a la persona.
+Detenerse siempre tendría un riesgo. Si el servidor rechaza una acción para siempre, por ejemplo porque el pedido ya se canceló, la cola **se quedaría atascada**. Por eso el código distingue: sin red o con un fallo pasajero, espera; rechazada, la aparta y avisa a la persona.
 
 ### Cuando los dos tienen razón
 
@@ -84,9 +84,10 @@ async function registrar(accion: Accion) {
 }
 async function vaciar() {
   for (const a of await colaLocal.pendientes()) {
-    const r = await fetch(`${BFF}/acciones`, { method: 'POST', body: JSON.stringify(a), headers: { 'Idempotency-Key': a.clave } }).catch(() => null);
-    if (!r?.ok) return;            // sin señal: se reintenta más tarde
-    await colaLocal.quitar(a.clave);
+    const r = await fetch(`${BFF}/acciones`, { method: 'POST', body: JSON.stringify(a), headers: { 'Content-Type': 'application/json', 'Idempotency-Key': a.clave } }).catch(() => null);
+    if (!r || r.status >= 500 || [401, 408, 429].includes(r.status)) return;   // pasajero: se reintenta más tarde
+    if (r.ok) await colaLocal.quitar(a.clave);
+    else { await colaLocal.apartar(a.clave, r.status); avisarRechazo(a); }      // rechazada: no bloquea la cola
   }
 }
 ```

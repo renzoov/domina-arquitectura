@@ -69,7 +69,7 @@ La respuesta es que cada servicio compruebe. El JWT está firmado, así que Pago
 - **No se puede retirar.** Si a alguien le quitan el rol, su token seguirá valiendo hasta que venza. Por eso dura minutos.
 - **Es para alguien.** La audiencia impide que un token emitido para Menú sirva en Pagos.
 
-En el ejemplo falta un detalle: si el token no viene o es inválido, `jwtVerify` lanza un error. Hay que capturarlo y responder `401`, no un 500.
+Si el token no viene o es inválido, `jwtVerify` lanza un error. El ejemplo lo captura y responde `401`; sin eso, saldría un 500.
 
 ### Cuando no hay una persona
 
@@ -83,9 +83,10 @@ Empieza por lo sencillo: permisos mínimos para cada servicio, secretos distinto
 
 ```ts title="servicios/pagos: verificar y autorizar"
 app.use('/reembolsos/*', async (c, next) => {
-  const token = c.req.header('Authorization')?.replace('Bearer ', '');
-  const { payload } = await jwtVerify(token!, clavesPublicas, { issuer: 'gateway', audience: 'pagos' });
-  c.set('usuario', payload);
+  const token = c.req.header('Authorization')?.replace('Bearer ', '') ?? '';
+  const valido = await jwtVerify(token, clavesPublicas, { issuer: 'gateway', audience: 'pagos' }).catch(() => null);
+  if (!valido) return c.json({ error: 'no autenticado' }, 401);
+  c.set('usuario', valido.payload);
   await next();
 });
 app.post('/reembolsos', (c) => {
