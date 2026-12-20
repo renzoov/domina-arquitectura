@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los errores más caros: Event Sourcing en todo el sistema, eventos técnicos como PagoActualizado, reglas dentro de aplicar, publicar los eventos internos tal cual, guardar datos personales sin plan y consultar reconstruyendo flujos en vez de usar proyecciones."
 preguntas:
   - pregunta: "¿Cuál es el error más caro?"
@@ -56,6 +56,28 @@ Encuentra el uso sano:
 - **Publicar eventos internos** sin traducir.
 - **Datos personales** sin plan.
 - **Leer reconstruyendo** en vez de proyectar.
+
+### Event Sourcing por entusiasmo
+
+Suele empezar en el lugar correcto y extenderse por gusto. Cada módulo nuevo se hace igual porque el equipo ya sabe cómo. El síntoma aparece en las tareas pequeñas: agregar un campo a un formulario toma dos días, y nadie recuerda qué se ganó con la historia de ese dato, porque nadie la ha consultado nunca.
+
+Una revisión sencilla: busca las **lecturas** de la historia. Si en un año nadie preguntó por el pasado de los platos, esos eventos son un costo puro.
+
+### Eventos que no dicen nada
+
+`PlatoActualizado` con una lista de campos cambiados es una tabla de auditoría con más trabajo. Nace casi siempre de una interfaz con un solo botón «Guardar». La solución empieza en la pantalla: separa «cambiar el precio» de «marcar como agotado», y los eventos saldrán con nombre propio.
+
+### Reglas en el lugar equivocado
+
+Cuando una comprobación vive en `aplicar`, todo funciona hasta el día en que la regla cambia. Ese día, pagos que fueron válidos dejan de poder cargarse. Si ves un `throw` dentro de `aplicar` que no sea por un tipo desconocido, muévelo a la decisión.
+
+### Usar el almacén para comunicar módulos
+
+Otro módulo lee directamente `pagos.eventos` «porque ya están ahí». Es la tabla compartida de siempre, con otro aspecto. A partir de ese momento, Pagos no puede cambiar sus eventos internos. Los demás deben recibir los eventos **publicados**.
+
+### Olvidar que es para siempre
+
+Se guarda un nombre, un correo o un texto libre sin pensarlo, y meses después llega una solicitud de borrado. O se cambia el formato sin versión, y los pagos antiguos dejan de cargar. Los dos errores se cometen el **primer día** y se descubren mucho después. Por eso conviene revisar cada tipo de evento nuevo con más cuidado que el resto del código: todo lo demás se puede corregir en el siguiente despliegue.
 
 ## En el código
 

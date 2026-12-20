@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Reconstruir es aplicar cada evento al estado, en orden. Las funciones que aplican son puras y no validan nada: el evento ya pasó. Las reglas viven en las decisiones, no en la reconstrucción."
 preguntas:
   - pregunta: "¿Debe una función que aplica un evento validar reglas?"
@@ -37,6 +37,28 @@ Al reconstruir un pago viejo, la función que aplica `PagoCapturado` comprueba �
 **Aplicar** no decide nada: solo actualiza el estado. Avanza paso a paso y mira cómo cambia:
 
 <FlujoDeEventos hasta={2} soloFlujo={true} titulo="Aplicar evento por evento" />
+
+### Por qué aplicar no puede opinar
+
+Piensa en qué significa que `aplicar` lance un error. El evento dice «se capturaron US$ 900.00», y ocurrió: la pasarela movió ese dinero. Si tu código responde «eso supera el límite», está discutiendo con el pasado. El pago no se carga, nadie puede reembolsarlo, y el cobro sigue siendo real.
+
+Las reglas se comprueban **una vez**, al decidir, con las normas vigentes ese día. Después, el evento es un hecho y solo queda tomar nota. Por eso, cuando el negocio cambia un límite, los pagos viejos siguen cargando sin problema.
+
+### Qué quiere decir que sea pura
+
+`aplicar` recibe un estado y un evento, y produce el estado siguiente. Nada más. No consulta la base, no mira el reloj, no envía correos ni genera identificadores.
+
+Cada prohibición tiene un motivo muy concreto: esta función se ejecuta **muchas veces** sobre los mismos eventos. Si enviara un correo, el cliente lo recibiría cada vez que alguien abriera su pago. Si mirara el reloj, el mismo pago daría resultados distintos hoy y mañana. Todo lo que necesite debe venir dentro del evento.
+
+### Guardar solo lo necesario
+
+El `Pago` del ejemplo conserva estado, monto, cobrado y reembolsado. No guarda el motivo del reembolso ni la referencia de la pasarela, aunque están en los eventos. ¿Por qué? Porque ninguna **decisión** los usa. Si mañana una regla los necesita, agregas un campo y una línea en `aplicar`, y al reconstruir aparecerá lleno también para los pagos antiguos.
+
+Es un cambio que en una tabla normal exigiría una migración, y que aquí sale gratis.
+
+### Qué hacer con un evento desconocido
+
+Puede ocurrir que el código encuentre un tipo que no conoce, por ejemplo, si volviste a una versión anterior de la aplicación. Ignorarlo es cómodo y arriesgado: si era un reembolso, calcularás un saldo equivocado y quizá devuelvas de más. Al reconstruir un agregado que va a **decidir** sobre dinero, es más seguro fallar con un mensaje claro. En una proyección que solo cuenta visitas, ignorarlo es razonable.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Con Event Sourcing, los eventos son la fuente de verdad: si una vista y los eventos no coinciden, ganan los eventos. Todo lo demás (estado actual, reportes, pantallas) es derivado y se puede recalcular."
 preguntas:
   - pregunta: "¿Qué es la fuente de verdad en Event Sourcing?"
@@ -43,6 +43,28 @@ Los eventos son **la verdad**. Todo lo demás se deriva. Cambia a la vista **Pro
 - **Preguntas nuevas sobre el pasado:** «motivos de reembolso por mes» se calcula hoy, con datos de hace dos años.
 - **Vistas desechables:** si una está mal, se borra y se reconstruye.
 - **Auditoría gratis:** la historia es el dato principal, no una copia.
+
+### Qué significa «fuente de verdad»
+
+Cuando dos datos se contradicen, la fuente de verdad es **el que gana**. En el enfoque habitual, si la tabla `pagos` dice «capturado» y un registro dice «reembolsado», le crees a la tabla. Con Event Sourcing, si la vista de caja dice US$ 500.00 y los eventos suman US$ 480.00, la vista está mal. No se discute: se borra y se vuelve a calcular.
+
+Tener claro cuál gana simplifica mucho las cosas. Solo hay un lugar que cuidar de verdad. Todo lo demás se puede perder sin que pase nada grave.
+
+### Preguntas que no habías imaginado
+
+Esta es la ventaja más difícil de conseguir de otra manera. En marzo alguien pregunta: «¿los reembolsos por demora bajaron desde que cambiamos de empresa de reparto?». Con una tabla de estado habría que empezar a registrar el motivo hoy y esperar meses. Con los eventos, el motivo está ahí **desde el primer día**. Escribes una función, la pasas por la historia y tienes la respuesta con datos de dos años.
+
+Tiene un límite: solo puedes preguntar por lo que guardaste. Si el evento nunca incluyó el motivo, no hay forma de inventarlo. Por eso el diseño de los eventos, que verás en la próxima sección, importa tanto.
+
+### Lo que se complica
+
+Conviene saber también lo que pierdes:
+
+- **Consultar ya no es directo.** «Pagos de más de US$ 100.00» no es un `select` sobre los eventos. Necesitas una vista preparada para eso.
+- **Corregir un dato a mano** deja de ser un `update` de emergencia. Hay que agregar un evento que lo corrija.
+- **Los eventos viejos no se van.** El código de hoy debe entender los de hace tres años.
+
+Cada una tiene una solución conocida, y este tema las recorre. Pero son trabajo permanente, no un costo que se paga una vez.
 
 ## En el código
 

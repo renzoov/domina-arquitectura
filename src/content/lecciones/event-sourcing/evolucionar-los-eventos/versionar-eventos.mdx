@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cuando un evento debe cambiar de forma, se crea una versión nueva (PagoCapturado v2 con moneda) y el código sigue entendiendo la v1. La versión se guarda en los metadatos del evento. Greg Young dedicó un libro entero a estas estrategias."
 autoria: young-versionado
 preguntas:
@@ -51,6 +51,33 @@ Una **versión nueva** del evento, y el código entiende las dos:
 />
 
 Greg Young dedicó un libro a este problema, *Versioning in an Event Sourced System*: versiones por tipo, esquemas débiles, copiar y reemplazar.
+
+### Cuándo hace falta una versión
+
+No todo cambio la necesita. Agregar `moneda` como campo opcional y suponer dólares cuando falta puede ser suficiente. La versión aporta algo cuando:
+
+- **Cambia el significado** de un campo que ya existía.
+- **Desaparece** un campo, o se divide en dos.
+- El campo nuevo es **obligatorio**, y que falte es un error y no un evento antiguo.
+
+El último caso es el de la moneda. Sin versión, un evento nuevo al que le falte la moneda por un descuido se leería como si fuera en dólares. Con versión, la diferencia es clara: en v1 es normal que falte, y en v2 es un problema que debe saltar.
+
+### ¿Versión nueva o evento nuevo?
+
+A veces lo que cambió no es la forma, sino **el hecho**. Si antes el dinero se capturaba de una vez y ahora puede capturarse en partes, quizá no necesitas `PagoCapturado` v3, sino un evento distinto, `CapturaParcialRealizada`. Pregunta si la misma frase en español describe los dos casos. Si no, merece otro nombre, y los eventos anteriores siguen significando lo que significaban.
+
+### El orden al desplegar
+
+Durante un despliegue conviven copias viejas y nuevas de la aplicación. Si la nueva empieza a guardar v2 de inmediato, la vieja encontrará algo que no entiende. Por eso se hace en dos pasos:
+
+1. Despliega código que **lee** v1 y v2, pero sigue escribiendo v1.
+2. Cuando todas las copias estén actualizadas, empieza a **escribir** v2.
+
+Además te protege si tienes que volver atrás después del segundo paso: la versión anterior ya sabe leer lo que se guardó.
+
+### El valor por defecto es una decisión
+
+«Los antiguos son en dólares» es una afirmación sobre el pasado, y hay que comprobarla. ¿De verdad no hubo ninguna prueba piloto en otra moneda? Escribe el valor y su justificación junto al código. Dentro de cuatro años, alguien verá ese `'USD'` y querrá saber si es un dato o una suposición.
 
 ## En el código
 

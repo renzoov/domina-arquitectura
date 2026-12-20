@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cada agregado tiene su propio flujo de eventos, identificado por un nombre como pago-p7. El flujo contiene solo los eventos de ese agregado, numerados desde 1. Cargar el agregado es leer su flujo; guardarlo es agregar eventos al final."
 preguntas:
   - pregunta: "¿Cuántos flujos hay?"
@@ -46,6 +46,29 @@ Si todo son eventos, ¿dónde están los eventos de un pago en particular? ¿Mez
     { id: 'c', x: 20, y: 200, w: 760, h: 60, nombre: 'pago-p9', sub: 'v1 Iniciado · v2 Autorizado · v3 Capturado', color: 'naranja', info: 'Un pago normal.' },
   ]}
 />
+
+### Qué es un flujo
+
+Un flujo es la **historia de una cosa**: todos los eventos de un pago, en orden, desde que nació. El pago p-7 tiene el suyo y el p-8 tiene otro. Ninguno sabe nada del otro, igual que dos expedientes en un archivador.
+
+El límite del flujo coincide con el del **agregado**, y la razón es la misma que viste en DDD. Un agregado protege unas reglas, y para comprobarlas necesita sus datos y nada más. «No reembolsar más de lo cobrado» se resuelve mirando un solo pago. Si una regla te obliga a leer dos flujos, el límite del agregado está en duda.
+
+### Por qué no un flujo por cliente
+
+Parece práctico tener todos los pagos de Ana juntos. Pero aparecen dos problemas:
+
+- **Crece sin fin.** Un pago termina y su flujo queda en cinco o diez eventos. Un cliente compra durante años.
+- **Se estorban.** Si Ana hace dos pagos a la vez, los dos intentan agregar al mismo flujo y uno recibe un conflicto, aunque no tengan nada que ver.
+
+Los buenos flujos son **cortos** y tienen un final. Cuando algo no termina nunca, como la cuenta de un restaurante, se puede cortar por períodos: un flujo por mes, que empieza con el saldo del anterior. Es lo que hace la contabilidad al cerrar un ejercicio.
+
+### Para qué sirve la versión
+
+Cada evento tiene un número dentro de su flujo: 1, 2, 3. Cumple dos funciones. Indica el **orden** en que se aplican, sin depender de los relojes, que pueden coincidir o ir atrasados. Y permite saber si alguien agregó algo mientras decidías, como verás al hablar de concurrencia.
+
+### El nombre del flujo
+
+`pago-p7` combina el tipo y el identificador. Con verlo en un registro ya sabes de qué se trata, y no choca con un pedido que tenga el mismo número. Define el formato en una sola función. Si cada archivo arma el texto por su cuenta, tarde o temprano alguien escribirá `pagos-p7` y creará una historia paralela sin recibir ningún error.
 
 ## En el código
 

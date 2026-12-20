@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Los eventos guardados no se modifican: el código de dentro de cinco años tendrá que entender los eventos de hoy. Eso cambia cómo se diseñan y cómo se cambian: cada evento es un contrato con tu yo del futuro."
 preguntas:
   - pregunta: "¿Por qué los eventos son «para siempre»?"
@@ -46,6 +46,32 @@ Con una tabla de estado, migras los datos y listo. Con eventos, **la historia no
     { id: 'c', x: 540, y: 60, w: 240, h: 160, forma: 'nota', nombre: '2031', lineas: ['el código lee', 'las dos formas'], color: 'azul', info: 'Cualquier versión del código debe entender toda la historia.' },
   ]}
 />
+
+### La diferencia con una tabla
+
+Cuando renombras una columna, escribes una migración. Se ejecuta una vez, todas las filas cambian y el nombre viejo deja de existir. El código nuevo solo conoce la forma nueva.
+
+Con los eventos no hay ese momento de limpieza. Los de 2026 se quedarán como eran en 2026. Podrías actualizarlos con un `update`, pero estarías reescribiendo la historia, y toda la confianza en ella depende de que eso **no se haga**. Así que es el código el que tiene que adaptarse.
+
+### El compilador no te avisa
+
+Este tipo de error es traicionero. Cambias el tipo en TypeScript, corriges todos los usos y la compilación pasa. Las pruebas también, porque crean eventos con la forma nueva. Todo falla en producción, al cargar el primer pago antiguo.
+
+La razón es que un tipo describe lo que **tú crees** que hay en la base, no lo que hay. Dos hábitos lo previenen:
+
+- **Guardar ejemplos reales.** Un archivo por cada tipo y versión que haya existido, y una prueba que compruebe que el código actual los puede cargar todos. Nunca se borran ejemplos de esa carpeta, solo se agregan.
+- **Validar al leer.** Si la forma no coincide, es mejor un error inmediato que un `undefined` sumado a un monto.
+
+### Qué cambios son seguros
+
+- **Agregar un campo opcional:** seguro, si el código sabe qué hacer cuando falta.
+- **Agregar un tipo de evento:** seguro, si lo despliegas antes de empezar a guardarlo.
+- **Renombrar o quitar un campo:** rompe la lectura de los anteriores.
+- **Cambiar el significado sin cambiar el nombre:** el peor de todos. Si `monto` pasa de dólares a centavos, nada falla, y los pagos viejos valen cien veces menos.
+
+### No es motivo para paralizarse
+
+«Para siempre» puede llevar a discutir cada nombre durante semanas. No hace falta tanto: los formatos van a cambiar, y las próximas lecciones muestran cómo. Pero hay una asimetría que conviene recordar. Un **dato que no guardaste** no se recupera nunca; una forma fea se puede traducir. Pon el esfuerzo en lo primero.
 
 ## En el código
 

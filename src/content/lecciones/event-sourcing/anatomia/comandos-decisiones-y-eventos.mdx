@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El ciclo de Event Sourcing: llega un comando, se carga el agregado desde sus eventos, una función de decisión aplica las reglas y devuelve eventos nuevos (o un error), y esos eventos se agregan al flujo. La decisión no cambia nada: solo propone."
 preguntas:
   - pregunta: "¿Qué devuelve una función de decisión?"
@@ -51,6 +51,32 @@ El ciclo completo, en cuatro pasos:
     { en: 'a', marca: 'v4', texto: 'Se agrega el evento con versión esperada 3. El flujo queda en v4.' },
   ]}
 />
+
+### Separar decidir de aplicar
+
+Es el corazón de Event Sourcing, y conviene mirarlo despacio. En un agregado tradicional, `solicitarReembolso` comprueba la regla **y** modifica el estado en el mismo método. Aquí son dos pasos:
+
+- **Decidir** mira el estado, aplica las reglas y responde con una lista de eventos, o con un error. No cambia nada.
+- **Aplicar** toma un evento y actualiza el estado. No pregunta nada.
+
+¿Qué se gana? Que `aplicar` sirve para dos cosas: para avanzar con los eventos nuevos y para reconstruir a partir de los viejos. Como es la **misma** función, el estado reconstruido siempre es igual al que tenías.
+
+### Por qué devuelve una lista
+
+La mayoría de las decisiones produce un evento, pero hay casos interesantes:
+
+- **Ninguno.** El webhook llegó repetido y el pago ya estaba autorizado. No es un error, y tampoco ocurrió nada nuevo.
+- **Varios.** Una decisión puede tener dos consecuencias, como completar el último reembolso y cerrar el pago. Se guardan juntos: o todos, o ninguno.
+
+### Dónde entra el mundo exterior
+
+Decidir es una función pura, así que no puede llamar a la pasarela. Entonces, ¿quién mueve el dinero? Se hace en dos tiempos. `ReembolsoSolicitado` registra la **intención**. Después, un manejador aparte lo lee, llama a la pasarela y, según la respuesta, ejecuta otro comando que produce `ReembolsoCompletado` o `ReembolsoFallido`.
+
+Parece un rodeo, pero piensa en la alternativa. Si llamas a la pasarela primero y el proceso cae antes de guardar, el dinero salió y tu sistema no lo sabe. Con la intención guardada, al volver encuentras un reembolso pendiente y puedes averiguar qué pasó con él.
+
+### Lo que recibe como parámetro
+
+La hora llega como argumento, igual que el motivo y la persona. La decisión no los busca. Gracias a eso, en una prueba pasas la fecha que quieras, y el resultado es siempre el mismo. Si una regla necesita un dato de otro módulo, el manejador lo consulta **antes** y se lo entrega.
 
 ## En el código
 

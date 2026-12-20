@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Event Sourcing guarda cada cambio como un evento inmutable, en orden: PagoIniciado, PagoAutorizado, PagoCapturado, ReembolsoSolicitado, ReembolsoCompletado. El estado actual no se guarda: se calcula aplicando los eventos en orden."
 autoria: fowler-event-sourcing
 preguntas:
@@ -46,6 +46,26 @@ Martin Fowler lo describió en *Event Sourcing* (2005): guardar cada cambio como
 - **Solo se agregan** eventos al final: nunca se modifican ni se borran.
 - **El orden importa:** aplicar en otro orden daría otro estado.
 - **El estado es derivado:** se puede recalcular cuando quieras.
+
+### Un cambio de qué es lo principal
+
+Normalmente guardas el estado y, si acaso, anotas los cambios al margen. Event Sourcing **invierte** los papeles: lo principal es la lista de cambios, y el estado es una cuenta que se hace a partir de ella.
+
+Piensa en un partido de fútbol. El marcador dice 2 a 1. La lista de jugadas dice quién marcó, en qué minuto y qué gol se anuló. Con la lista puedes calcular el marcador siempre que quieras. Con el marcador no puedes reconstruir la lista.
+
+### Por qué solo se agrega
+
+Si los eventos se pudieran modificar, volverías al problema inicial: alguien corrige uno y la versión anterior desaparece. La regla de **solo agregar** es la que da valor a todo lo demás. También simplifica la base: no hay actualizaciones que se pisen, y cada escritura es una inserción al final.
+
+Un evento describe algo que **ya pasó**. Puedes arrepentirte de haber cobrado y devolver el dinero, pero no puedes hacer que el cobro no haya ocurrido. El modelo refleja eso.
+
+### Por qué importa el orden
+
+Toma estos tres: capturado 25, reembolsado 10, reembolsado 5. En ese orden, el saldo queda en 15 y todo tiene sentido. Si el reembolso apareciera antes que la captura, estarías devolviendo dinero que nadie cobró. Por eso cada evento lleva un número dentro de la historia de su pago, y siempre se aplican del primero al último.
+
+### Qué estado reconstruir
+
+Hay un detalle que suele sorprender: de los mismos eventos puedes obtener **distintos** estados. Para decidir si cabe un reembolso, basta con saber cuánto se cobró y cuánto se devolvió. Para el reporte de caja interesa el monto por día. Para soporte, la historia completa. Cada uno aplica la misma lista con su propia función, y todas son correctas.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Event Sourcing tiene la forma de prueba más clara que existe: dado estos eventos, cuando este comando, entonces estos eventos nuevos (o este error). Sin base de datos, sin dobles: solo listas de eventos."
 preguntas:
   - pregunta: "¿Qué es el «dado» de una prueba de Event Sourcing?"
@@ -46,6 +46,33 @@ Probar un agregado tradicional exige armar su estado con constructores. En Event
     { id: 'e', x: 540, y: 60, w: 240, h: 170, forma: 'nota', nombre: 'Entonces', lineas: ['error:', 'ReembolsoExcede…'], color: 'mal', info: 'Los eventos esperados, o el error.' },
   ]}
 />
+
+### Por qué encaja tan bien
+
+Para probar una regla necesitas tres cosas: una situación, una acción y un resultado. En un agregado tradicional, la situación se arma con un constructor lleno de parámetros o con métodos que existen solo para las pruebas. A veces se crean estados que en la realidad **no pueden darse**, y la prueba pasa sobre algo imposible.
+
+Aquí la situación es la historia. «Un pago capturado» se escribe como iniciado, autorizado y capturado: el mismo camino que seguiría uno de verdad. Y el resultado son eventos, que se comparan como datos simples.
+
+### Sobrevive a los cambios internos
+
+Fíjate en lo que la prueba **no** menciona: ningún campo privado de `Pago`. Puedes renombrar `cobradoCentavos`, cambiar cómo se calcula el saldo o reescribir la clase entera con funciones. Mientras los mismos eventos lleven a las mismas decisiones, las pruebas siguen pasando.
+
+Es una cualidad poco común. Muchas pruebas se rompen con cada reorganización porque revisan cómo está hecho el código en lugar de **qué hace**.
+
+### Qué escenarios escribir
+
+Para cada comando, cubre al menos:
+
+1. **El camino normal.**
+2. **Cada regla que puede rechazarlo.** Una prueba por error.
+3. **La repetición.** El mismo comando dos veces, con el resultado esperado.
+4. **Los bordes.** Reembolsar *exactamente* lo que queda debe funcionar; un centavo más, no.
+
+El cuarto punto descubre más errores que los demás. Un `>` escrito donde iba un `>=` pasa inadvertido con montos redondos.
+
+### Lo que estas pruebas no cubren
+
+Comprueban las decisiones, que son lo más importante, y dejan fuera tres cosas que piden sus propias pruebas: que el **almacén** rechace versiones repetidas, con una base real; que las **proyecciones** construyan bien sus tablas; y que los eventos **antiguos** todavía se puedan leer, con los ejemplos guardados de cada versión.
 
 ## En el código
 

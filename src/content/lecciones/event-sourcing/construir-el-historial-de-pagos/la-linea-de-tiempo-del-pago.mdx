@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Soporte ve una línea de tiempo del pago construida directamente desde su flujo: cada evento es un paso con fecha, descripción en lenguaje humano y quién lo hizo. Responder al reclamo del cliente toma segundos."
 preguntas:
   - pregunta: "¿De dónde sale la línea de tiempo?"
@@ -37,6 +37,28 @@ Volvamos al reclamo del principio: «me cobraron US$ 25 y solo me devolvieron US
 Una pantalla de soporte que pinta **el flujo tal cual**. Reproduce el pago p-7:
 
 <FlujoDeEventos hasta={5} soloFlujo={true} titulo="El pago p-7, evento por evento" />
+
+### De la pregunta a la respuesta
+
+Compara el trabajo de soporte antes y después. Antes: abrir el pago, ver «reembolsado», buscar en los registros, pedir ayuda a un desarrollador, esperar. Después: abrir el pago y leer cinco líneas en orden, cada una con su hora y su responsable.
+
+Nadie escribió código especial para guardar esa historia. Ya estaba ahí, porque es **la forma** en que Pagos guarda sus datos. La pantalla solo la traduce.
+
+### Por qué traducir fuera del dominio
+
+La función `describir` convierte `ReembolsoSolicitado` en una frase. Podría ser un método del evento, pero conviene que no lo sea. El texto es asunto de **quien lo lee**: soporte quiere saber quién lo pidió, y el cliente debería ver algo más corto y sin el nombre del empleado. Son dos traducciones de los mismos eventos, y ninguna debería obligar a tocar el dominio.
+
+Además, un texto se corrige muchas veces y un evento, nunca. Si guardaras la frase ya escrita, una falta de ortografía quedaría ahí para siempre.
+
+### El caso por defecto
+
+Mira la última línea del `switch`: si el tipo no se conoce, se muestra su nombre. No es elegante, pero soporte verá que ocurrió **algo**. Ocultarlo sería peor, porque la historia parecería completa sin estarlo.
+
+### Cuándo leer el flujo y cuándo una vista
+
+Esta pantalla lee directamente los eventos, y en CQRS aprendiste a preparar vistas para leer. ¿Se contradicen? No. Aquí se pide **un** flujo, por su nombre, y son pocos eventos: es una lectura muy rápida, y además siempre está al día.
+
+La situación cambia si la pantalla muestra una lista de doscientos pagos. Leer doscientos flujos para enseñar una línea de cada uno es un desperdicio. La regla práctica es sencilla: **una cosa en detalle**, desde el flujo; **muchas cosas en resumen**, desde una proyección.
 
 ## En el código
 

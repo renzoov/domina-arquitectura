@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "No uses Event Sourcing en CRUD, en datos sin valor histórico, en equipos sin experiencia con eventos ni como norma general. Úsalo donde la historia sea un requisito del negocio: dinero, auditoría, reclamos. El siguiente tema trata los eventos como forma de comunicación."
 preguntas:
   - pregunta: "¿Cuándo no conviene Event Sourcing?"
@@ -60,6 +60,31 @@ Una regla corta: **¿la historia es un requisito del negocio?**
 ### El siguiente tema
 
 Hasta ahora los eventos fueron internos o viajaron por un bus en memoria. El tema 10, **Eventos**, los lleva entre procesos: brokers, entregas, orden, reintentos y sagas.
+
+### La historia como requisito
+
+La regla corta tiene una trampa: casi todo el mundo responde que sí cuando le preguntas si le gustaría tener la historia completa. Suena bien y parece gratis. Haz la pregunta de otra forma: «cuéntame la **última vez** que necesitaste saber cómo había cambiado este dato». En Pagos aparecerán tres ejemplos de esta semana. En Horarios habrá un silencio.
+
+### Escalones intermedios
+
+Entre una tabla y Event Sourcing hay opciones que cubren mucho terreno:
+
+1. **Columnas de fecha y autor:** cuándo fue el último cambio y quién lo hizo.
+2. **Una tabla de auditoría** llenada por un disparador de la base, con el valor anterior y el nuevo.
+3. **Un registro de movimientos** para un caso concreto. Los reembolsos como filas que nunca se modifican, junto a una tabla de pagos normal.
+4. **Event Sourcing,** donde no existe otra verdad.
+
+El tercero merece atención. Da la historia de lo que más importa, se consulta con SQL común y no necesita proyecciones ni versiones. Muchos sistemas que creen necesitar el cuarto estarían bien con él.
+
+### El costo para el equipo
+
+Además de las piezas técnicas, hay un cambio de hábitos. Ya no se puede arreglar un dato con un `update`, ni abrir la base y ver cómo está un pago de un vistazo. Las personas nuevas tardan más en ser útiles. Es asumible si el equipo lo eligió y lo entiende, y muy pesado si lo heredó.
+
+### Salir, si hace falta
+
+Se puede volver atrás, y conviene saberlo antes de entrar. Se crea una tabla con el estado actual, se llena con una proyección, y cuando está al día el código empieza a escribir en ella. Los eventos antiguos se conservan como archivo de consulta.
+
+Es un trabajo considerable, pero posible, y mucho más sencillo si el patrón quedó **encerrado en un módulo**. Es otra razón para empezar por uno solo.
 
 ## En el código
 

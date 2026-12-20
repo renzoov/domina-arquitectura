@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Si se guardó un evento equivocado (un cobro duplicado por un error de la pasarela), no se borra: se agrega un evento compensatorio que lo corrige, como hace un contador. La historia muestra el error y su corrección."
 preguntas:
   - pregunta: "¿Cómo se corrige un evento equivocado?"
@@ -50,6 +50,32 @@ Como en contabilidad: **un evento que corrige**, nunca un borrado:
     { en: 'co', texto: 'Las proyecciones restan la captura anulada. La historia cuenta todo lo que pasó.' },
   ]}
 />
+
+### Por qué no borrar, ni siquiera esta vez
+
+El evento v4 es falso: ese cobro no ocurrió. Borrarlo parece honesto. Mira lo que se pierde:
+
+- **La caja de ayer ya se reportó** con el doble. Si el evento desaparece, hoy el sistema da otro número y nadie puede explicar por qué.
+- **Otros ya reaccionaron.** Quizá se publicó un aviso, se imprimió un recibo o se generó una liquidación. Eliminar la causa no elimina los efectos.
+- **La confianza.** Si se puede borrar un evento equivocado, se puede borrar cualquiera. El registro deja de servir como prueba.
+
+Con la corrección, la historia cuenta las dos cosas: hubo un error y se arregló, en tal fecha y por tal persona.
+
+### Cómo es un buen evento de corrección
+
+- **Tiene su propio nombre.** `CapturaDuplicadaAnulada` dice qué pasó. Un `AjusteRealizado` genérico obliga a investigar.
+- **Señala lo que corrige.** Incluye la versión del evento anulado.
+- **Dice quién y por qué.** Es lo primero que preguntará un auditor.
+
+No hay que confundirlo con un **reembolso**. Anular una captura duplicada corrige un registro: ese dinero nunca se movió. Un reembolso devuelve dinero que sí se cobró. Si usas uno por el otro, la caja cuadrará y los movimientos del banco no.
+
+### Comprobar antes de corregir
+
+¿Seguro que el segundo cobro no existió? Tal vez la pasarela **sí** cobró dos veces, y el webhook decía la verdad. En ese caso el cliente perdió dinero, y lo que corresponde es devolvérselo. Los eventos cuentan lo que tu sistema creyó; para saber lo que pasó con el dinero, consulta a la pasarela.
+
+### Si hay miles afectados
+
+Cuando el error alcanzó a tres mil pagos, la corrección se hace con un script que ejecuta **el mismo comando** para cada uno. Así pasan por las reglas, y cada pago queda con su explicación. Pruébalo primero con uno solo, revisa las proyecciones y después continúa con el resto.
 
 ## En el código
 

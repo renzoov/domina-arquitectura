@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los eventos guardados son internos de Pagos. Para avisar a otros módulos, una proyección especial los traduce a eventos de integración (PagoConfirmadoV1) y los publica. Así el modelo interno puede evolucionar sin romper a nadie."
 preguntas:
   - pregunta: "¿Se publican los eventos guardados tal cual?"
@@ -48,6 +48,30 @@ El almacén **ya es un outbox**: una proyección lo lee y publica la traducción
   ]}
   flechas={[{ de: 'al', a: 'pu' }, { de: 'pu', a: 'ev', tipo: 'datos' }, { de: 'pu', a: 'ev2', tipo: 'datos' }]}
 />
+
+### Por qué no publicar los internos
+
+Sería muy cómodo que Cocina escuchara directamente `PagoCapturado`. Pero ese evento tiene un compromiso distinto. Es parte de cómo Pagos se organiza por dentro, y mañana podría dividirse en dos o cambiar de nombre. Si otros módulos lo leen, cada mejora interna se convierte en una negociación.
+
+Además, **no dice lo que Cocina necesita saber**. Para entenderlo hay que conocer la diferencia entre autorizar y capturar, que es asunto de Pagos. `PagoConfirmado` responde a la única pregunta de los demás: ¿ya puedo contar con este dinero?
+
+### El almacén ya hace de outbox
+
+En el monolito modular guardabas el cambio en una tabla y el evento en otra, dentro de la misma transacción. Aquí el cambio **es** el evento. Hay una sola escritura, y lo que tienes que publicar ya está guardado, en orden y a salvo. El publicador es una proyección como cualquier otra, con su posición, solo que en vez de llenar una tabla envía mensajes.
+
+Esto simplifica dos cosas. Si el bus está caído, el publicador se detiene y continúa después, sin perder nada. Y si un módulo nuevo necesita la historia completa, puedes crear otro publicador que empiece desde la posición 0.
+
+### No siempre es uno a uno
+
+Traducir es más que cambiar nombres:
+
+- **Muchos internos no salen.** `PagoAutorizado` no le interesa a nadie más.
+- **Varios pueden resumirse en uno.** Un reembolso solicitado, fallido, vuelto a solicitar y completado es, para los demás, un solo «reembolso hecho».
+- **Puede faltar un dato.** `PagoCapturado` no incluye el pedido. En el ejemplo viene en los metadatos; otra opción es que el publicador lo busque en una vista propia.
+
+### La entrega repetida
+
+El publicador envía el mensaje y después guarda su posición. Si cae justo en el medio, al volver lo enviará otra vez. No se puede evitar: el bus y la base son dos sistemas, y no comparten transacción. Lo que sí puedes hacer es **ayudar a quien recibe**, poniendo en cada mensaje un identificador estable, como el flujo y la versión del evento original. Con eso, Cocina sabe si ya lo procesó.
 
 ## En el código
 

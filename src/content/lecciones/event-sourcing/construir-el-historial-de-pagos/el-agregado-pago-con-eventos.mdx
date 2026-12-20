@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Construyes el agregado Pago del módulo Pagos con Event Sourcing: decisiones para iniciar, autorizar, rechazar, capturar, solicitar y completar reembolsos; una función que aplica cada evento; y un método que crea el pago desde su historia."
 preguntas:
   - pregunta: "¿Por qué Pagos es un buen candidato para Event Sourcing?"
@@ -51,6 +51,32 @@ El agregado completo, con su ciclo:
     { en: 'r', marca: 'parcial', texto: 'Uno o varios reembolsos, nunca más de lo cobrado.' },
   ]}
 />
+
+### Por qué autorizar y capturar por separado
+
+Cuando pagas con tarjeta suelen ocurrir dos cosas. Primero, el banco **autoriza**: comprueba que hay fondos y los reserva. Después, el comercio **captura**: pide el dinero de verdad. Entre una y otra pueden pasar segundos o días.
+
+Tenerlas separadas es muy útil para un restaurante. Se autoriza al hacer el pedido y se captura cuando la cocina lo acepta. Si lo rechaza, se libera la reserva, y el cliente nunca ve un cobro seguido de una devolución. Con el estado en una tabla es fácil juntar las dos en un «pagado»; al escribir eventos, la diferencia salta a la vista porque son dos **hechos**.
+
+### Leer las transiciones en el código
+
+Cada decisión empieza comprobando desde dónde se puede llegar:
+
+- `autorizar` exige «iniciado».
+- `capturar` exige «autorizado».
+- Un reembolso exige que haya algo cobrado.
+
+El método `exigir` resume esas comprobaciones y hace que todas fallen del mismo modo. Si dibujas las flechas entre estados, tendrás un diagrama completo del ciclo de vida. Guárdalo en la documentación: es lo primero que pedirá alguien nuevo.
+
+### Repetido no es lo mismo que inválido
+
+Mira la primera línea de `autorizar`. Si ya está autorizado, devuelve una lista vacía. No es un descuido: la pasarela reenvía su aviso cuando no recibe respuesta a tiempo, y esa repetición es **normal**. Responder con un error haría que siguiera insistiendo.
+
+En cambio, autorizar un pago ya **rechazado** es una contradicción de verdad, y ahí sí conviene fallar. La pregunta es siempre la misma: ¿lo que me piden ya es cierto, o contradice lo que sé?
+
+### Nadie más se entera
+
+Este cambio es profundo dentro de Pagos e invisible fuera. Pedidos sigue llamando a `cobrar()`, y Cocina sigue recibiendo `PagoConfirmado`. Es la recompensa de las fronteras del monolito modular: puedes cambiar la forma de guardar el dato más delicado del sistema sin pedir permiso a otros cinco módulos.
 
 ## En el código
 

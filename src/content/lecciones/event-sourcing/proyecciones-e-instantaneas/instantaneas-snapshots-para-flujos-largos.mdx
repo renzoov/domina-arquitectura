@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un flujo con miles de eventos tarda en cargarse. Una instantánea guarda el estado reconstruido en cierta versión; al cargar, se parte de ella y solo se aplican los eventos posteriores. La mayoría de los flujos son cortos y no la necesitan."
 preguntas:
   - pregunta: "¿Qué guarda una instantánea?"
@@ -50,6 +50,31 @@ Una **instantánea** es un atajo: el estado ya calculado en cierta versión.
     { en: 's', texto: 'Cada 500 eventos se guarda una instantánea nueva, en segundo plano.' },
   ]}
 />
+
+### Cuándo un flujo es largo
+
+Un pago tiene entre tres y quince eventos. Leerlos y aplicarlos toma muy poco, y buena parte de ese tiempo es el viaje a la base, que harías de todos modos. Con doscientos, la diferencia sigue siendo difícil de notar. Las instantáneas empiezan a tener sentido cuando hablamos de **miles**.
+
+Antes de agregar una, pregunta por qué el flujo es tan largo. Muchas veces el límite del agregado está mal puesto. La cuenta de un restaurante, con un evento diario durante ocho años, podría dividirse en un flujo por año que empiece con el saldo del anterior. Así desaparece el problema sin agregar ninguna pieza, y además coincide con cómo trabaja la contabilidad.
+
+### Cómo funciona
+
+La instantánea es el resultado de aplicar los primeros N eventos, guardado junto con ese N. Para cargar, partes de ahí y aplicas solo los siguientes. Es como retomar una serie leyendo el resumen de las temporadas anteriores.
+
+Se guarda en **otra tabla**, no dentro del flujo. No es un hecho que haya ocurrido, sino un cálculo adelantado. Si borras todas las instantáneas, el sistema sigue funcionando igual, solo que más lento.
+
+### El riesgo que traen
+
+Ahora hay dos caminos para obtener el estado: aplicar todo, o partir de la foto. Deben dar **lo mismo**, y hay dos formas de que dejen de hacerlo:
+
+- **Cambia la forma del estado.** Agregas el campo `comisionCentavos` y las fotos viejas no lo tienen.
+- **Corriges un error en `aplicar`.** Las fotos se calcularon con la versión equivocada y conservan el error.
+
+La defensa es guardar en cada foto un número de versión del cálculo. Cuando cambias `aplicar` o el estado, aumentas el número, y las fotos con uno anterior se ignoran y se regeneran. Una prueba que compare los dos caminos con un flujo largo detecta los descuidos.
+
+### Cuándo crearlas
+
+No hace falta en cada escritura. Cada cien o quinientos eventos es suficiente, y mejor fuera de la petición del usuario. Si la creación falla, no pasa nada: se intentará de nuevo más adelante.
 
 ## En el código
 

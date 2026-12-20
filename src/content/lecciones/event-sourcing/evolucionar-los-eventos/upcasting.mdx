@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un upcaster convierte un evento viejo en su forma actual al leerlo, antes de que llegue al dominio. Así el agregado y las proyecciones solo conocen la última versión, y los eventos guardados siguen intactos."
 preguntas:
   - pregunta: "¿Qué hace un upcaster?"
@@ -51,6 +51,33 @@ Un **upcaster** transforma al leer. El resto del código solo ve la versión act
     { en: 'd', marca: 'v3', texto: 'El agregado recibe un v3. No sabe que existieron otras versiones.' },
   ]}
 />
+
+### Dónde poner el conocimiento del pasado
+
+Las versiones viejas existen, así que alguien tiene que conocerlas. La pregunta es **quién**. Si lo sabe el agregado, cada regla se mezcla con detalles históricos. Si además lo saben las proyecciones, la misma traducción está escrita cinco veces, y en alguna se olvidará un caso.
+
+El upcaster reúne todo ese conocimiento en un solo lugar: la puerta del almacén. Por ahí pasa cada evento que se lee. De la puerta hacia adentro, el pasado no existe.
+
+### Por qué en cadena
+
+Podrías escribir una función de v1 a v3 y otra de v2 a v3. Al llegar a v5 tendrías que tocarlas todas. Con pasos encadenados, cada función convierte **a la versión siguiente** y no se vuelve a tocar. Para crear la v4 escribes un solo paso, de v3 a v4, y los eventos más antiguos recorren los tres.
+
+Cada paso es una función corta, y probarla es directo: entra un objeto con la forma vieja, sale uno con la nueva.
+
+### Lo que un upcaster puede hacer
+
+- **Renombrar** un campo.
+- **Agregar** un valor por defecto.
+- **Cambiar la unidad,** como pasar de dólares a centavos.
+- **Dividir o juntar** campos, si la información está completa.
+
+Lo que no debe hacer es **consultar** nada. Si para completar la moneda busca al restaurante en la base, cargar un pago deja de ser una operación rápida y su resultado puede cambiar de un día a otro. Cuando el dato no está en el evento, las opciones son un valor por defecto honesto o marcarlo como desconocido.
+
+Con la comisión del ejemplo, `0` es una elección delicada. Si en 2026 sí hubo comisión pero no se guardó, decir cero es **falso**, y un reporte lo sumará sin dudar. En ese caso es mejor `null`, y que el reporte decida cómo mostrar lo que no sabe.
+
+### El costo
+
+Se ejecuta en cada lectura, pero son operaciones mínimas en memoria, insignificantes al lado de la consulta. Donde puede notarse es al reconstruir una vista con millones de eventos, y aun ahí suele ser una parte pequeña del total.
 
 ## En el código
 

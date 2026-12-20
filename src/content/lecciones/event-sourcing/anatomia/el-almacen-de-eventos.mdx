@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un almacén de eventos ofrece pocas operaciones: agregar eventos a un flujo comprobando la versión, leer un flujo y leer todos los eventos en orden global para las proyecciones. Puede ser una tabla de PostgreSQL o una base especializada."
 preguntas:
   - pregunta: "¿Qué operaciones básicas tiene un almacén de eventos?"
@@ -46,6 +46,37 @@ Un **almacén de eventos** es, en esencia, una interfaz con tres operaciones:
     { id: 't', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'leerTodo', lineas: ['desde una posición', 'en orden global'], color: 'lima', info: 'Para las proyecciones: todos los eventos de todos los flujos.' },
   ]}
 />
+
+### Qué debe garantizar
+
+Guardar una lista parece sencillo. Lo que convierte a una tabla en un almacén de eventos son cuatro promesas:
+
+- **No se modifica lo escrito.** Solo se agrega.
+- **Se agrega todo o nada.** Si una decisión produce dos eventos, nunca queda guardado solo uno.
+- **Cada flujo tiene un orden sin huecos.** Versión 1, 2, 3.
+- **Detecta la competencia.** Si otro agregó antes que tú, te avisa.
+
+La última es la que más se olvida al improvisar uno propio, y sin ella no puedes proteger ninguna regla.
+
+### Dos lecturas para dos usos
+
+`leer` y `leerTodo` parecen variantes de lo mismo, y responden a necesidades opuestas.
+
+`leer` trae **un flujo**: los seis eventos del pago p-7. Se usa para decidir. Debe ser exacto y muy rápido, porque ocurre en cada comando.
+
+`leerTodo` recorre **todos los flujos**, en el orden en que se guardaron, desde una posición. Se usa para las proyecciones. Puede ir un poco atrasado, y recorre millones de filas cuando hay que reconstruir una vista.
+
+Por eso un evento tiene dos números. La **versión** es su lugar dentro del pago. La **posición** es su lugar en el almacén entero.
+
+### Por qué la interfaz no tiene más
+
+No hay `buscarPorMonto` ni `actualizar`. Lo segundo rompería la primera promesa. Lo primero es trabajo de una proyección. Si sientes la necesidad de agregar filtros al almacén, casi siempre te falta una **vista de lectura**.
+
+Una interfaz tan corta también permite escribir una versión **en memoria** con un `Map` en veinte líneas, muy útil para las pruebas de los manejadores.
+
+### Los metadatos
+
+Además de los datos del negocio, cada evento guarda información sobre su origen: qué usuario lo provocó, qué petición, con qué versión del formato. No participa en las reglas, así que va en un campo separado. Cuando investigues un problema, el identificador de correlación te permitirá unir lo que pasó en Pagos con lo que pasó en Pedidos.
 
 ## En el código
 

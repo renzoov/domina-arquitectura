@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Dos personas solicitan un reembolso del mismo pago a la vez. Las dos cargaron la versión 3 y las dos proponen la versión 4. El almacén acepta la primera y rechaza la segunda porque la versión esperada ya no coincide. La segunda recarga y decide de nuevo."
 preguntas:
   - pregunta: "¿Qué hace el almacén si la versión esperada no coincide?"
@@ -50,6 +50,27 @@ Es la misma concurrencia optimista que en el tema DDD, pero con la **versión de
     { en: 'b', texto: 'B recarga v4: ya hay US$ 20 pedidos. Otros 20 superan lo cobrado: la decisión falla con un error claro.' },
   ]}
 />
+
+### Qué dice exactamente la versión esperada
+
+Cuando el agente B envía su reembolso con «versión esperada 3», está diciendo: «tomé esta decisión sabiendo lo que había **hasta el evento 3**». Si ya existe un 4, su decisión se basó en información incompleta. El almacén no sabe si el evento 4 la invalida; solo sabe que B no lo vio. Por eso la rechaza y deja que vuelva a decidir.
+
+### Por qué no bloquear
+
+La alternativa sería que A bloquee el pago mientras lo mira, y que B espere. Con personas de por medio funciona mal: A abre el pago, va por un café y nadie más puede trabajar. Además, casi nunca hay conflicto. Es más razonable dejar pasar a todos y **comprobar al final**. De ahí viene el nombre de concurrencia *optimista*: supone que no habrá choque y se prepara por si lo hay.
+
+### Cómo lo garantiza PostgreSQL
+
+No hay ningún `if` que compare versiones antes de insertar, y es a propósito. Entre comparar e insertar, otro podría colarse. La restricción `unique (flujo, version)` deja la decisión a la base: los dos intentan insertar la versión 4, y solo uno puede. No importa cuántos servidores tengas ni qué tan simultáneos sean.
+
+### Reintentar o preguntar
+
+Tras un conflicto, hay dos caminos:
+
+- **Reintentar de forma automática.** Se recarga el flujo y se vuelve a decidir. Es seguro porque las reglas se comprueban otra vez con el estado nuevo. Dos o tres intentos bastan.
+- **Avisar a la persona.** Si alguien tomó la decisión mirando una pantalla, quizá ya no la tomaría. El agente B quería devolver US$ 20.00 porque nadie lo había hecho; al recargar, ve que A se adelantó.
+
+En el ejemplo, el reintento termina en un error claro, porque la regla lo detiene. Pero imagina que A devolvió diez y B también quería diez: los dos caben en los veinticinco y el cliente recibiría el **doble** de lo acordado. Ninguna regla de saldo lo evita. Para acciones decididas por una persona, mostrar lo que cambió suele ser lo correcto.
 
 ## En el código
 

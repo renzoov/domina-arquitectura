@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Redux se parece a Event Sourcing: las acciones describen lo que pasó y un reducer calcula el estado aplicándolas en orden; las herramientas de desarrollo permiten reproducirlas. La documentación de Redux cita otras influencias (Flux, Elm), pero la forma es la misma idea de plegar eventos."
 preguntas:
   - pregunta: "¿Qué se parece en Redux a Event Sourcing?"
@@ -47,6 +47,33 @@ La **forma** es la misma: aplicar en orden. El **propósito** es otro:
 />
 
 La documentación de Redux nombra como influencias a **Flux** y **Elm**, entre otras; no menciona Event Sourcing. Aun así, la operación central (`reduce`) es la misma.
+
+### En qué se parecen
+
+En los dos casos hay una lista de cosas que pasaron y una función que las convierte en estado. El reducer de Redux recibe el estado y una acción, y devuelve el estado siguiente. Nuestra función `aplicar` hace lo mismo con un evento. Las dos son puras, por la misma razón: así el resultado se puede **repetir**.
+
+De ahí viene la función más vistosa de las herramientas de Redux: retroceder y avanzar por las acciones para ver cómo cambió la pantalla. Es la misma idea que usaste para depurar el pago p-31.
+
+### En qué se diferencian
+
+- **Duración.** Las acciones desaparecen al cerrar la pestaña. Los eventos deben leerse dentro de diez años, y por eso existen las versiones y los upcasters. En Redux cambias una acción y no hay nada antiguo que entender.
+- **Qué es la verdad.** En Redux, el estado actual es lo que importa, y las acciones son el medio para cambiarlo. En Event Sourcing es al revés.
+- **Qué representan.** Muchas acciones son detalles de la interfaz, como abrir un menú o escribir una letra. Un evento es un hecho del **negocio**.
+- **Quién decide.** Una acción suele aplicarse sin más. Un evento existe porque antes un comando pasó por las reglas.
+
+### Dónde sí se usa algo parecido en el navegador
+
+Hay aplicaciones del frontend que guardan una lista de cambios con un propósito real:
+
+- **Deshacer y rehacer** en un editor.
+- **Trabajar sin conexión,** guardando lo que hizo la persona para enviarlo después.
+- **Edición entre varios,** donde cada quien envía sus cambios y todos los combinan.
+
+En ninguna hace falta un almacén de eventos completo. Pero reconocerás las mismas preguntas: en qué orden se aplican, qué pasa si uno se repite, cómo se resuelve un conflicto.
+
+### Enseñarlo con lo conocido
+
+Si tu equipo viene del frontend, empieza por aquí. «Es un reducer, pero las acciones se guardan para siempre y son hechos del negocio» comunica la mitad del tema en una frase. La otra mitad son las consecuencias de ese «para siempre».
 
 ## En el código
 

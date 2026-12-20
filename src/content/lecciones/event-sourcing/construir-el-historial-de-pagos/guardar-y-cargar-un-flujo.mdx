@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Implementas el almacén sobre la tabla: agregar inserta los eventos con versiones consecutivas y traduce el error de unicidad a un conflicto; leer trae el flujo ordenado; leerTodo pagina por posición. Con eso, el repositorio de pagos carga y guarda."
 preguntas:
   - pregunta: "¿Cómo se calcula la versión de cada evento nuevo?"
@@ -50,6 +50,31 @@ Tres funciones sobre la tabla y un repositorio que las combina:
     { en: 'r', texto: 'Devuelve la nueva versión. Las proyecciones lo leerán por posición.' },
   ]}
 />
+
+### El camino completo
+
+Sigue una petición de reembolso por el código:
+
+1. El manejador llama a `pagos.ejecutar('p-7', decidir)`.
+2. El repositorio lee los tres eventos del flujo y reconstruye el `Pago`.
+3. Le pasa ese pago a `decidir`, que devuelve `ReembolsoSolicitado`.
+4. El almacén lo inserta con la versión 4.
+
+Entre los pasos 2 y 4 no hay ninguna transacción abierta. Si alguien agrega un evento en ese intervalo, la restricción única lo descubrirá en el paso 4. No se bloquea nada mientras se piensa.
+
+### Por qué `ejecutar` recibe una función
+
+En un repositorio habitual pides el agregado, lo modificas y lo guardas. Son tres pasos que cada manejador repite, y en alguno se olvidará la versión. Aquí el repositorio se ocupa de todo lo mecánico, y quien llama entrega solo **la decisión**.
+
+Tiene otra ventaja al reintentar. Ante un conflicto, el repositorio puede volver a leer y llamar otra vez a la misma función, ahora con el estado nuevo. Para que eso sea seguro, la función no debe tener efectos: si enviara un correo, el reintento lo enviaría dos veces.
+
+### La versión sale de los eventos
+
+En `ejecutar` se usa `eventos.length` como versión esperada. Es válido porque las versiones empiezan en 1 y no tienen huecos. En cuanto uses instantáneas y leas solo una parte del flujo, deja de serlo: habrá que tomar la versión del **último evento** leído. Es un cambio pequeño y un error frecuente.
+
+### Leer lo que no existe
+
+Si alguien pide un pago inexistente, `leer` devuelve una lista vacía y `Pago.desde([])` crea un pago «nuevo» sin identificador. La decisión fallará, pero con un mensaje confuso sobre estados. Es mejor distinguirlo antes: lista vacía y no estoy creando, entonces «el pago no existe». Para crear, al revés: la versión esperada 0 asegura que nadie lo haya creado ya.
 
 ## En el código
 

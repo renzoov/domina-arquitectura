@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Tres cosas que se confunden: una tabla de auditoría (copia secundaria del historial), los eventos de integración (avisos entre módulos) y Event Sourcing (los eventos son la fuente de verdad). Fowler los distingue en su artículo sobre arquitecturas dirigidas por eventos."
 autoria: fowler-event-driven
 preguntas:
@@ -49,6 +49,32 @@ Tres ideas distintas. Toca cada una:
 />
 
 Martin Fowler separa estos patrones en *What do you mean by «Event-Driven»?* (2017): notificar con eventos, transferir estado con eventos, **Event Sourcing** y CQRS son cosas distintas que suelen mezclarse.
+
+### La prueba para distinguirlos
+
+Hay una pregunta que los separa en un segundo: **si borro la tabla de estado, ¿puedo recuperarla?**
+
+- **Con auditoría,** quizá en parte. Depende de si alguien registró todo, y nadie lo garantiza.
+- **Con eventos de integración,** no. Se publicaron y probablemente ya no existen.
+- **Con Event Sourcing,** sí, entera. De hecho, se calcula así todo el tiempo.
+
+### Por qué la auditoría se desvía
+
+Con una tabla de auditoría hay dos escrituras: el cambio y la anotación. Mientras todos recuerden hacer las dos, coinciden. Un día alguien corrige un dato directamente en la base, o un proceso nuevo actualiza el pago y olvida anotar. Nada falla. La diferencia aparece meses después, en pleno reclamo, cuando más necesitabas confiar en ella.
+
+En Event Sourcing ese olvido **no es posible**. No hay una escritura principal y otra secundaria: agregar el evento *es* el cambio. Si no está, no ocurrió.
+
+Eso no convierte a la auditoría en una mala opción. Con un disparador de la base que anote cada cambio se vuelve bastante confiable, y cuesta mucho menos. Si lo que te piden es «quién modificó esto y cuándo», suele ser suficiente.
+
+### Eventos para avisar, eventos para recordar
+
+`PagoConfirmado` viaja de Pagos a Cocina para que empiece a trabajar. Es un **aviso**, escrito para otros, con los datos que a otros les sirven. `PagoCapturado` queda guardado en Pagos para siempre. Es un **recuerdo**, escrito para el propio módulo, con su vocabulario.
+
+Se parecen tanto que es tentador usar uno solo. Pero el primero es un contrato con otros equipos, y el segundo, un detalle interno que quieres poder cambiar. En la sección 4 verás cómo se convierte uno en otro.
+
+### Se pueden combinar
+
+No son opciones excluyentes. En nuestro sistema, Pagos **guarda** eventos, **publica** otros hacia los demás módulos, y Menú podría tener una simple tabla de auditoría para los cambios de precio. Cada parte usa lo que necesita.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un buen evento se nombra en pasado con palabras del negocio, describe una sola cosa que pasó, lleva los datos necesarios para entenderla sin consultar otras fuentes y nunca se nombra como un cambio técnico (PagoActualizado)."
 preguntas:
   - pregunta: "¿Qué problema tiene PagoActualizado?"
@@ -53,6 +53,32 @@ Encuentra el evento bien diseñado:
 - **Un hecho por evento:** no mezclar «capturado y reembolsado».
 - **Datos suficientes:** monto, motivo, quién. Sin ellos, la historia está incompleta.
 - **Sin el agregado entero:** el evento no es una foto.
+
+### Por qué el nombre importa tanto
+
+Un nombre como `PagoActualizado` te obliga a leer los datos para adivinar qué ocurrió. `ReembolsoSolicitado` lo dice. La diferencia crece con el tiempo: dentro de tres años, quien lea la historia de un pago verá una lista de nombres, y esa lista debería contarse sola.
+
+Una prueba útil es leer los eventos en voz alta a alguien del negocio: «se inició el pago, se autorizó, se capturó, pidieron un reembolso». Si la persona asiente, van bien. Si pregunta qué significa «estado cambiado», ese evento es técnico.
+
+### Qué datos incluir
+
+Incluye lo que **describe el hecho** y no podrías averiguar después:
+
+- **Quién y por qué.** El motivo del reembolso solo existe en ese momento.
+- **Los valores tal como eran.** Si la comisión dependía de una tabla, guarda la comisión aplicada. La tabla puede cambiar mañana.
+- **Referencias externas,** como el número que devolvió la pasarela.
+
+Deja fuera lo que se **calcula** a partir de otros eventos, como el total reembolsado hasta ahora. Si lo guardas, existirán dos versiones del mismo dato y un día no coincidirán.
+
+### Ni muy grandes ni muy pequeños
+
+Un solo evento `PagoProcesado` para autorizar, capturar y avisar esconde lo que pasa cuando falla la mitad. En el extremo contrario, `MontoAsignado`, `MetodoAsignado` y `ClienteAsignado` son tres campos de un único hecho: se inició un pago.
+
+La medida correcta suele ser una **decisión del negocio**. Pregunta si las dos cosas pueden ocurrir por separado. Autorizar sin capturar es posible, así que son dos eventos. Asignar un monto sin método no tiene sentido, así que es uno.
+
+### Dos eventos para una misma columna
+
+Fíjate en que `PagoRechazado` y `ReembolsoFallido` podrían terminar los dos en `estado = 'fallido'`. Como eventos están separados porque **significan** cosas distintas y exigen respuestas distintas. Cuando dudes, inclínate por distinguir: juntar dos eventos al leerlos es fácil, y separar uno que ya está guardado es imposible.
 
 ## En el código
 

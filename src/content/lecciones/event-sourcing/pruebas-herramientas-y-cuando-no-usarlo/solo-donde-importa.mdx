@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "En el sistema de pedidos, Event Sourcing está solo en Pagos: el resto del sistema guarda estado en tablas y se comunica con eventos de integración como siempre. Elegir una parte concreta permite aprovechar sus ventajas sin pagar su costo en todo."
 preguntas:
   - pregunta: "¿Dónde se usa Event Sourcing en este sistema?"
@@ -39,6 +39,34 @@ Event Sourcing tiene costos reales: versionado, proyecciones, datos personales. 
 <MonolitoModular soloModular={true} titulo="Event Sourcing solo en Pagos" />
 
 En el sistema de pedidos, solo **Pagos** guarda eventos como fuente de verdad. Los demás módulos siguen con tablas, y nadie lo nota: la API y los eventos publicados de Pagos no cambiaron.
+
+### Cómo llegamos a Pagos
+
+Se puede recorrer módulo por módulo con una sola pregunta: ¿alguien necesita saber **cómo se llegó** a este estado?
+
+- **Menú:** no. Interesa el precio de hoy. Si el restaurante pide un historial de precios, una tabla sencilla alcanza.
+- **Pedidos:** casi. Hay interés en cuándo se aceptó o se canceló, pero la línea de tiempo del seguimiento ya lo muestra.
+- **Cocina:** no. Mañana, a nadie le importará en qué minuto se inició una comanda de hoy, salvo para un promedio.
+- **Reparto y Notificaciones:** no. Un registro de envíos es suficiente.
+- **Pagos:** sí. Hay reclamos, conciliación con la pasarela y obligaciones contables.
+
+De seis módulos, uno. Esa proporción es bastante normal.
+
+### Qué habría costado en los demás
+
+Imagina el panel de platos con eventos. Cada cambio de precio sería un evento; la lista de la carta exigiría una proyección; un error de escritura en un nombre se corregiría con otro evento, y en dos años habría tres versiones de `PlatoEditado`. Todo eso, para un formulario que antes eran veinte líneas.
+
+El costo no está en escribirlo una vez, sino en que **cada cambio futuro** pasa por todas esas piezas.
+
+### Por qué es posible mezclar
+
+Los demás módulos conocen a Pagos por su API y por sus eventos públicos. Ninguno de los dos menciona cómo guarda sus datos. Si en lugar de módulos hubiera un servicio compartido que lee la tabla `pagos` desde todas partes, este cambio sería una reescritura completa.
+
+También funciona en sentido contrario. Si dentro de un año el equipo concluye que no valió la pena, Pagos puede volver a una tabla, y nadie más tendrá que cambiar una línea.
+
+### Convencer y documentar
+
+Alguien preguntará por qué un módulo es diferente. Es una pregunta justa, y la respuesta debe estar escrita. El ADR explica el motivo con palabras del negocio, dice qué se acepta a cambio y deja claro que **no es el nuevo estándar**. Eso último evita que el próximo módulo lo copie por imitación.
 
 ## En el código
 

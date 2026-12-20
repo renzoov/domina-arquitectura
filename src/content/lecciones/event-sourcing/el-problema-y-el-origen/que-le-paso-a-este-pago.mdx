@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un cliente reclama: le cobraron US$ 25 y solo le devolvieron US$ 10. La tabla pagos dice «reembolsado, 10.00». No dice cuándo se autorizó, quién pidió el reembolso ni por qué. El estado actual guarda cómo quedó, no lo que pasó."
 preguntas:
   - pregunta: "¿Qué guarda una tabla de estado actual?"
@@ -47,6 +47,29 @@ Compara lo que guarda cada enfoque. Empieza en **Estado actual** y cambia a **Fl
 <FlujoDeEventos vista="estado" />
 
 El estado actual responde **cómo quedó**. La historia responde **qué pasó**. Para dinero, reclamos y auditorías, la segunda pregunta importa tanto como la primera.
+
+### Qué información se perdió
+
+La fila dice que el pago está «reembolsado», con US$ 25.00 cobrados y US$ 10.00 devueltos. Con eso, dos historias muy distintas se ven **idénticas**:
+
+- El cliente reclamó por un plato que faltaba y soporte le devolvió exactamente lo que costaba. Todo está bien.
+- Soporte pidió devolver US$ 25.00, la pasarela falló a mitad del proceso y solo salieron diez. Hay que pagar quince más.
+
+La base no puede decirte cuál ocurrió. La información existió, pasó por el sistema y se **sobrescribió**.
+
+### Por qué agregar columnas no alcanza
+
+La reacción normal es agregar una columna por cada pregunta: `cobrado_en`, `reembolsado_por`, `motivo_reembolso`. Funciona hasta el primer caso que no cabe. Si hay **dos** reembolsos, ¿de cuál es el motivo? Si el primer intento falló, ¿dónde queda?
+
+El fondo del problema es que cada columna responde a una pregunta que **ya imaginaste**. Los reclamos traen preguntas que nadie imaginó, y para esas ya es tarde: el dato de ayer no se puede recuperar mañana.
+
+### Y los registros de la aplicación, ¿no sirven?
+
+Son útiles para buscar un error técnico, pero no como respaldo del dinero. Se borran a las pocas semanas, cada desarrollador escribe lo que le parece y nada garantiza que digan lo mismo que la base. Si el proceso se cae entre guardar y registrar, el cambio ocurrió y el registro no lo sabe.
+
+### Dónde importa y dónde no
+
+No todos los datos merecen este cuidado. Si alguien cambia la foto de un plato, nadie preguntará por la anterior. El dinero es distinto: hay reclamos, una pasarela con la que hay que cuadrar las cuentas y, a veces, un auditor. La pregunta que guía este tema es en qué partes del sistema **el camino importa tanto como el resultado**.
 
 ## En el código
 

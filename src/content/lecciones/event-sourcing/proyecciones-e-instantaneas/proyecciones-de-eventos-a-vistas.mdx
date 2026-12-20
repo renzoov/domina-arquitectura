@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Con Event Sourcing, las proyecciones son la única forma razonable de listar y buscar: «pagos del día», «reembolsos pendientes», «caja por restaurante». Leen todos los eventos en orden global y mantienen tablas de lectura, como en CQRS."
 preguntas:
   - pregunta: "¿Por qué hacen falta proyecciones con Event Sourcing?"
@@ -37,6 +37,32 @@ Soporte pide una lista: «reembolsos pendientes de más de 24 horas». Con la ta
 Una **proyección** lee los eventos y mantiene una tabla lista para consultar. Cambia a **Proyecciones** y toca cada vista:
 
 <FlujoDeEventos vista="proyecciones" />
+
+### Por qué el flujo no sirve para buscar
+
+Los eventos están ordenados por pago. Es perfecto para preguntar «¿qué le pasó al p-7?» y muy malo para «¿cuáles están pendientes?». La segunda pregunta cruza todos los flujos, y ninguno sabe la respuesta por sí solo.
+
+Es parecido a un archivador con un expediente por cliente. Encontrar el de Ana es inmediato. Saber cuántos clientes deben dinero obliga a abrirlos todos, salvo que alguien lleve **una lista aparte** y la actualice cada vez que algo cambia. Esa lista es la proyección.
+
+### Cómo pensar una
+
+Parte de la consulta que quieres hacer y trabaja hacia atrás:
+
+1. **¿Qué quiero ver?** Reembolsos pendientes, con su monto y desde cuándo.
+2. **¿Qué evento hace aparecer una fila?** `ReembolsoSolicitado`.
+3. **¿Cuáles la hacen desaparecer?** `ReembolsoCompletado` y `ReembolsoFallido`.
+
+Con esas tres respuestas, el código casi se escribe solo. La tabla contiene únicamente lo pendiente, así que es pequeña aunque haya millones de pagos, y la consulta es directa.
+
+El punto 3 es donde se cometen más errores. Si olvidas `ReembolsoFallido`, esas filas se quedan para siempre y soporte persigue reembolsos que ya se resolvieron de otra forma. Cuando agregues un tipo de evento nuevo, revisa qué proyecciones deberían conocerlo.
+
+### En qué se diferencia de CQRS
+
+El mecanismo es el mismo: leer en orden, aplicar, guardar la posición. Cambia **de dónde** vienen los eventos. En CQRS salían de un outbox que se podía limpiar, y por eso reconstruir desde cero no siempre era posible. Aquí salen del almacén, que los conserva **todos**. Cualquier vista se puede rehacer completa, en cualquier momento.
+
+### Dos estados, dos usos
+
+En este punto hay dos versiones del estado de un pago: la que se obtiene de su flujo y la que muestra una vista. La segunda puede ir un instante atrasada. Por eso, para **decidir** si cabe otro reembolso se usa siempre el flujo, y la vista solo sirve para **mostrar**. Decidir con una vista atrasada es la forma más fácil de pagar dos veces.
 
 ## En el código
 

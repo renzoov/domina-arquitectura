@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una proyección en vivo procesa cada evento poco después de guardarse, para pantallas que deben estar al día. Una proyección en lote recorre todos los eventos de una vez, para reportes nuevos o reconstrucciones. El código de aplicar es el mismo; cambia cuándo se ejecuta."
 preguntas:
   - pregunta: "¿Cuándo conviene una proyección en vivo?"
@@ -51,6 +51,34 @@ Marketing pide un reporte nuevo: «reembolsos por motivo y por mes, desde el ini
   ]}
   flechas={[{ de: 'al', a: 'v', vistas: ['vivo'] }, { de: 'v', a: 't', vistas: ['vivo'] }, { de: 'al', a: 'l', vistas: ['lote'] }, { de: 'l', a: 't', vistas: ['lote'] }]}
 />
+
+### La misma función, dos ritmos
+
+La función que aplica un evento no sabe si ese evento ocurrió hace un segundo o hace dos años. Solo recibe un hecho y actualiza una tabla. Lo que cambia es **quién la llama**:
+
+- **En vivo,** un proceso que no termina pregunta cada segundo si hay algo nuevo. Suele recibir cero o un evento.
+- **En lote,** un script lee de mil en mil, tan rápido como puede, hasta que no queda nada.
+
+Esta es una de las grandes comodidades de separar la función de su ejecución: el reporte nuevo se prueba con cuatro eventos inventados, se ejecuta sobre la historia entera y después se queda funcionando en vivo, siempre con el mismo código.
+
+### De lote a vivo
+
+El momento de alcanzar el presente merece atención. Mientras el script procesa dos años de eventos, se siguen agregando otros. ¿Cómo no perder ninguno? No hace falta nada especial, porque la **posición** lo resuelve. El script avanza hasta que un lote sale vacío; el seguidor en vivo arranca desde esa misma posición y encuentra lo que haya llegado entre tanto.
+
+Solo hay que evitar que los dos corran a la vez con el mismo nombre. Aplicarían eventos en paralelo y se pisarían la posición.
+
+### Cuánto tarda un lote
+
+Haz el cálculo antes de prometer una fecha. Con cinco millones de eventos:
+
+- Uno por transacción, a unos quinientos por segundo, son casi **tres horas**.
+- Mil por transacción suele ser muchas veces más rápido, porque el costo mayor está en confirmar cada una.
+
+También ayuda **filtrar por tipo**. El reporte de motivos solo necesita `ReembolsoSolicitado`. Si la consulta trae únicamente esos, se ahorra leer el noventa por ciento de la tabla.
+
+### Cuidado con la base en producción
+
+Un script que lee todo lo rápido que puede compite con los clientes que están pagando. Hay opciones sencillas: ejecutarlo de madrugada, hacer una pausa breve entre lotes o leer desde una réplica. El reporte puede esperar una hora; un pago, no.
 
 ## En el código
 

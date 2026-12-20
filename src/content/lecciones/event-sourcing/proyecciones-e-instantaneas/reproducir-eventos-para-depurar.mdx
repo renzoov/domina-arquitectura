@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Con la historia guardada, un error de producción se puede reproducir exactamente: se copian los eventos del flujo afectado a una prueba, se cargan y se observa la decisión que falló. Es como volver atrás en el tiempo con un depurador."
 preguntas:
   - pregunta: "¿Qué permite reproducir eventos?"
@@ -50,6 +50,28 @@ Copia el flujo, **reprodúcelo** y mira qué pasó en cada paso:
     { en: 't', texto: 'La prueba falla igual: un <code>ReembolsoFallido</code> no liberaba el monto reservado. Se corrige y la prueba queda.' },
   ]}
 />
+
+### Por qué es tan difícil reproducir un error
+
+La mayor parte del tiempo que se dedica a un error no se va en arreglarlo, sino en **provocarlo**. Con el estado final delante, tienes que imaginar qué camino llevó hasta ahí. Pruebas una combinación, luego otra, y muchas veces escribes «no se puede reproducir».
+
+Con la historia guardada, ese trabajo desaparece. Tienes los nueve pasos exactos, en orden y con sus datos. Los cargas en una prueba, ejecutas el mismo comando y el error aparece a la primera.
+
+### Viajar en el tiempo
+
+También puedes aplicar solo **una parte** del flujo. Si un pago termina mal en la versión 9, mira cómo estaba en la 5, en la 7 y en la 8. Es como buscar en qué confirmación de Git se introdujo un fallo: avanzas por la historia hasta encontrar el paso donde el estado deja de tener sentido.
+
+En el caso p-31, en la versión 6 había US$ 10.00 reservados. La 7 fue un `ReembolsoFallido`, y en la 7 **seguían** reservados. Ahí estaba el error, en una línea que faltaba en `aplicar`.
+
+### Corregir también repara el pasado
+
+Esta consecuencia es muy particular de Event Sourcing. El error estaba en el **cálculo**, no en los datos. Los eventos siempre fueron correctos. Al corregir `aplicar`, todos los pagos que sufrían el problema quedan bien la próxima vez que se carguen, sin ejecutar ninguna migración.
+
+Es distinto si lo equivocado es el evento, como un monto mal guardado. En ese caso la corrección del código no basta, y hay que agregar un evento que lo compense, como verás en la sección 5. Las proyecciones afectadas, en cualquiera de los dos casos, se reconstruyen.
+
+### Antes de copiar nada
+
+La historia de un pago real contiene información de una persona real. El script del ejemplo **enmascara** antes de escribir el archivo, no después. Reemplaza nombres, correos y referencias por valores inventados, y conserva lo que hace falta para reproducir el error: tipos, orden y montos. Ese archivo va a quedar en el repositorio durante años, y debe poder verlo cualquiera.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Las leyes de protección de datos dan derecho a pedir que se borren los datos personales. Con eventos inmutables, la técnica habitual es no guardar datos personales en los eventos (solo ids) o cifrarlos con una clave por persona y borrar la clave cuando se pide el olvido."
 preguntas:
   - pregunta: "¿Qué conflicto hay entre Event Sourcing y el derecho al olvido?"
@@ -51,6 +51,30 @@ Dos técnicas, que se pueden combinar:
   ]}
   flechas={[{ de: 'e1', a: 't1', tipo: 'datos', vistas: ['ids'] }, { de: 'e2', a: 't2', tipo: 'datos', vistas: ['cif'] }]}
 />
+
+### El choque
+
+La fuerza de Event Sourcing es que nada se borra. Muchas leyes de protección de datos dicen que una persona puede pedir que **sí** se borre lo suyo. Las dos cosas son razonables, y hay que diseñar para que convivan.
+
+También suele haber una obligación en sentido contrario: los registros del dinero deben conservarse durante unos años por razones fiscales. Borrar el pago entero tampoco es la respuesta. Lo que se busca es que el **hecho** permanezca y la **persona** deje de ser identificable.
+
+### Solo identificadores: la primera opción
+
+Si el evento dice `clienteId: c-81`, no contiene nada personal por sí mismo. El nombre y el correo están en una tabla normal, que sí admite un `delete`. Al eliminar esa fila, los eventos siguen contando que alguien pidió un reembolso de US$ 10.00, sin decir quién.
+
+Es simple y resuelve casi todo. Pide disciplina en un punto: los campos de **texto libre**. Si el motivo dice «la señora Ana Torres, del 4.º B, reclama que…», el dato personal entró por la ventana. Usa una lista de motivos predefinidos, o guarda el comentario en la tabla que se puede borrar.
+
+### Cifrar y borrar la clave: cuando hace falta el dato
+
+A veces el dato debe quedar en el evento, por ejemplo el nombre que apareció en un comprobante. Entonces se cifra con una clave que pertenece **solo a ese cliente**. Mientras exista, se puede leer. Si se elimina, lo cifrado queda ahí, convertido en ruido.
+
+El precio es un sistema de claves que cuidar. Si lo pierdes por accidente, has borrado los datos de todos. Y si haces copias de seguridad de las claves, el borrado no termina hasta que también desaparezcan de ellas.
+
+### No te olvides de las copias
+
+El almacén es solo una parte. Los datos personales también pueden estar en las **proyecciones**, en los eventos **publicados** a otros módulos, en los registros y en las copias de seguridad. Un evento `ClienteOlvidado` avisa a cada uno para que limpie lo suyo.
+
+Haz esa lista antes de empezar. Descubrir en qué sitios hay datos personales cuando ya llegó la solicitud, con un plazo corriendo, es mucho más difícil.
 
 ## En el código
 

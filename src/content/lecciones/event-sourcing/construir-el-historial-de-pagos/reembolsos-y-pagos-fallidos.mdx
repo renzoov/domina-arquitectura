@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Los casos difíciles quedan registrados como hechos: pagos rechazados con su motivo, reembolsos parciales, varios reembolsos sobre un mismo pago y reembolsos que la pasarela rechaza. Nada se borra; cada intento es parte de la historia."
 preguntas:
   - pregunta: "¿Qué pasa con un pago rechazado por la pasarela?"
@@ -51,6 +51,32 @@ Cada caso es un **hecho más** en el flujo. Sigue el pago p-12:
     { en: 'r2', marca: 'v9', texto: 'Se reintenta con otro medio y se completa. Toda la historia queda visible.' },
   ]}
 />
+
+### Un fallo también es un hecho
+
+Estamos acostumbrados a guardar lo que salió bien y anotar los errores en un registro. Pero para el negocio, «intentamos devolver US$ 5.00 y la tarjeta estaba vencida» es información valiosa. Explica por qué el cliente todavía no tiene su dinero y qué hay que hacer.
+
+Por eso `ReembolsoFallido` es un evento como los demás, con su motivo. Solo se quedan fuera los errores de **programación**: que una variable sea nula no es un hecho del negocio.
+
+### Tres momentos de un reembolso
+
+Entre pedir y terminar pasa un tiempo, y en ese intervalo el estado es «en curso»:
+
+1. **Solicitado.** La decisión se tomó, pero el dinero no se ha movido.
+2. **En manos de la pasarela.** Puede tardar segundos o días.
+3. **Completado o fallido.** Llega la respuesta.
+
+La regla «un reembolso a la vez» evita una situación difícil. Si se pidieran dos mientras el primero no ha terminado, habría que sumar también lo pendiente para no pasarse. Se puede hacer, y entonces `reembolsoEnCurso` sería una suma. Empezar por uno a la vez es más simple, y rara vez molesta a alguien.
+
+### El caso incómodo: no hay respuesta
+
+¿Qué pasa si la pasarela no contesta? No sabes si devolvió el dinero. Dar el reembolso por fallido y repetirlo podría pagar dos veces. Darlo por completado podría dejar al cliente sin nada.
+
+La salida es no decidir todavía. El reembolso sigue **en curso**, y un proceso periódico le pregunta a la pasarela por esa operación. Para que sea posible, al pedirlo se envía un identificador propio, como el del evento. Si hubiera que repetir la petición, la pasarela reconoce ese identificador y no la ejecuta dos veces.
+
+### Qué ve soporte
+
+Con la historia del p-12, la respuesta a un reclamo cambia por completo. En lugar de «figura como reembolsado», la persona puede decir: «el segundo reembolso falló el martes porque la tarjeta estaba vencida, y el miércoles se hizo por otro medio». Es la misma pantalla de siempre, con mejores datos detrás.
 
 ## En el código
 
