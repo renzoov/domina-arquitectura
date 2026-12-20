@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Diseñas el modelo de lectura de la cocina pensando en la pantalla, no en las tablas: una fila por comanda con platos ya formateados, notas, estado, hora de llegada y repartidor. La proyección escucha eventos de Cocina y de Reparto."
 preguntas:
   - pregunta: "¿Desde dónde se diseña un modelo de lectura?"
@@ -50,6 +50,30 @@ Diseña **desde la pantalla**. Toca cada parte de la tarjeta de una comanda:
   ]}
   flechas={[{ de: 't', a: 'f', tipo: 'datos' }]}
 />
+
+### El método: del dibujo a la columna
+
+Pon la tarjeta delante y haz tres preguntas por cada dato que veas:
+
+1. **¿Cambia con un evento?** Entonces es una columna. El estado cambia con `ComandaLista`; el repartidor, con `RepartidorAsignado`.
+2. **¿Cambia solo con el paso del tiempo?** Entonces no se guarda. «Hace 12 min» sería falso un minuto después; se guarda `recibida_en` y la pantalla calcula.
+3. **¿No se ve, pero se usa para filtrar u ordenar?** También es una columna. `restaurante_id` no aparece en la tarjeta, pero sin él no puedes pedir las de este local.
+
+Si una columna no responde a ninguna de las tres, sobra.
+
+### Textos ya armados
+
+`platos` guarda `2× Pizza napolitana` como texto, algo que en el modelo de escritura sería un mal diseño. Aquí está bien porque nadie va a calcular nada con eso: solo se pinta. Si mañana hace falta **contar** cuántas pizzas hay pendientes, esa es otra pregunta, y pedirá guardar el nombre y la cantidad por separado.
+
+Hay un límite razonable: no guardes HTML ni colores. Que una comanda atrasada se muestre en rojo es decisión de la interfaz, y cambiarlo no debería exigir reconstruir una tabla.
+
+### Solo lo que está abierto
+
+La pantalla muestra comandas en curso, no la historia. Si las filas nunca se borran, la tabla crece sin fin para una pantalla que siempre enseña cuarenta. Puedes eliminar la fila cuando la comanda se retira o limpiarla cada noche. No se pierde nada: los datos originales siguen en `comandas`.
+
+### El índice correcto
+
+La consulta de la pantalla filtra por restaurante y por estado, así que el índice tiene esas dos columnas **en ese orden**. Es un índice pensado para una única consulta, y eso es lo normal en un modelo de lectura. Como cada tabla atiende a una sola pantalla, no hay que negociar entre necesidades distintas.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "CQRS y Event Sourcing se combinan bien porque los eventos guardados alimentan las proyecciones de forma natural. Pero son independientes: puedes tener CQRS sin Event Sourcing (este tema) y Event Sourcing con un solo modelo. El próximo tema trata Event Sourcing."
 autoria: dahan-cqrs
 preguntas:
@@ -50,6 +50,31 @@ Son **dos decisiones distintas** que se llevan bien:
 />
 
 Udi Dahan lo aclaró en *Clarified CQRS* (2009): Event Sourcing es **una** forma de procesar los comandos, no un requisito.
+
+### Dos preguntas distintas
+
+La confusión se aclara al separar lo que decide cada uno:
+
+- **CQRS** responde «¿uso **el mismo modelo** para escribir y para leer?».
+- **Event Sourcing** responde «¿qué guardo como **verdad**: cómo están las cosas o todo lo que pasó?».
+
+Con el enfoque habitual, la tabla `comandas` dice que la A-27 está «lista». Con Event Sourcing no hay tal fila: hay una lista que dice creada, aceptada, iniciada, lista. El estado se obtiene recorriéndola. Puedes contestar cada pregunta sin mirar la otra, y por eso hay cuatro combinaciones.
+
+### Por qué se atraen
+
+Event Sourcing **casi pide** CQRS. Si lo guardado son eventos, responder «¿qué comandas están abiertas en este restaurante?» obligaría a recorrer la historia de todas. Nadie quiere eso, así que se crea una tabla de lectura, y ya tienes dos modelos.
+
+En el otro sentido no hay atracción. CQRS funciona perfectamente sobre tablas normales, y es lo que has construido en este tema. Por eso conviene aprender primero CQRS: es útil por sí solo y deja lista la mitad del camino.
+
+### Lo que hicimos con los eventos
+
+Ya usamos eventos, y puede parecer que estamos a un paso. Hay una diferencia de fondo. Aquí el evento es un **mensaje**: avisa a las proyecciones y, una vez entregado, se puede borrar. La verdad sigue en la tabla `comandas`. Si los dos se contradicen, gana la tabla.
+
+Con Event Sourcing gana el evento, porque no hay otra cosa. Eso exige que sean completos, que no se borren y que sigas pudiendo leer los de hace cinco años aunque el formato haya cambiado.
+
+### Cómo decidir
+
+No lo hagas por simetría ni porque los ejemplos los muestren juntos. Pregunta si el negocio necesita la **historia**: auditar, explicar cómo se llegó a un saldo, responder preguntas sobre el pasado. Para el dinero, muchas veces sí. Para saber qué está cocinando la cocina ahora mismo, no.
 
 ## En el código
 

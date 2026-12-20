@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "CQRS separa el modelo que cambia el sistema (comandos) del modelo que lo consulta (consultas). El lado de escritura conserva el agregado con sus reglas; el lado de lectura usa tablas planas con la forma exacta de cada pantalla."
 autoria: fowler-cqrs
 preguntas:
@@ -48,6 +48,24 @@ Este es el dibujo con el que se reconoce **CQRS**: un camino para **escribir** y
 ### La advertencia
 
 Martin Fowler, en su artículo *CQRS* (2011), avisa que para la mayoría de los sistemas un modelo único es mejor, y que CQRS solo conviene en partes concretas. Este tema lo aplica a **dos pantallas**, no a todo el sistema.
+
+### Qué significa «otro modelo»
+
+Un modelo es la **forma** en que el código ve los datos. El agregado `Comanda` ve una comanda con estados, transiciones permitidas y líneas. `FilaDeCocina` ve la misma comanda como siete textos en una fila. Las dos hablan de la misma comanda real, pero cada una muestra solo lo que su lado necesita.
+
+Esta separación tiene un efecto inmediato en el código de lectura. Como no decide nada, puede ser muy simple: una consulta que devuelve filas. Sin repositorio, sin entidades, sin servicios. Una parte grande de muchos sistemas son lecturas, y todas pueden escribirse así.
+
+### Qué gana cada lado
+
+- **El agregado adelgaza.** Se queda con lo que hace falta para decidir. Si un dato no participa en ninguna regla, no tiene por qué cargarse.
+- **Las pantallas se independizan.** Agregar una columna a la cocina toca el modelo de lectura. El agregado no se entera, y sus pruebas tampoco.
+- **Cada uno se optimiza a su manera.** Más índices y datos repetidos para leer; tablas normalizadas y bloqueos para escribir.
+
+### Qué aparece a cambio
+
+Al haber dos modelos, surge una pregunta que antes no existía: ¿cómo se entera el de lectura de que algo cambió? Si los dos salen de las mismas tablas, la respuesta es gratis. Si la lectura tiene su propia tabla, alguien debe actualizarla, y habrá un instante en que las dos **no coincidan**.
+
+Esa es la negociación central de CQRS: simplicidad en cada lado a cambio de trabajo entre los dos. Las secciones 3 y 5 tratan justamente de eso. Cuando la lectura y la escritura se parecen mucho, el trabajo extra no se recupera, y por eso Fowler recomienda reservarlo para partes concretas.
 
 ## En el código
 

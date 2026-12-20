@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una base de lectura separada (réplica, Redis, un buscador) se justifica cuando la carga de lectura ahoga a la de escritura, cuando hace falta otra tecnología (búsqueda de texto) o cuando la lectura debe escalar aparte. Agrega operación y atraso."
 preguntas:
   - pregunta: "¿Cuál es una buena razón para una base de lectura separada?"
@@ -49,6 +49,34 @@ Cambia a la vista **Dos bases** y piensa si el costo compensa:
 - Otro almacén que **operar** y vigilar.
 - **Atraso** mayor entre escribir y leer.
 - **Reconstruir** la base de lectura si se corrompe (lección 5).
+
+### Tres tipos de separación
+
+«Otra base» puede significar cosas muy distintas, con costos muy distintos:
+
+- **Una réplica.** PostgreSQL copia la base completa a otro servidor y la mantiene al día por su cuenta. No escribes proyecciones: solo envías las consultas a otra dirección. Reparte la carga, pero la forma de los datos es la misma.
+- **La misma tecnología, con otra forma.** Una segunda base con tablas proyectadas. Aísla la carga y los fallos.
+- **Otra tecnología.** Un buscador o un almacén en memoria. Hace cosas que la base principal no hace bien, y exige aprender a operarla.
+
+Antes de pensar en la tercera, comprueba si la primera resuelve tu problema.
+
+### Qué perdiste al separar
+
+Con todo en una base, la proyección guardaba la fila y su posición en una sola transacción. Entre dos bases eso ya no es posible, y aparecen situaciones nuevas:
+
+- El buscador puede estar caído mientras PostgreSQL funciona. ¿Qué muestra la pantalla?
+- Un evento puede aplicarse dos veces o llegar tarde. La proyección debe ser idempotente de verdad.
+- Los dos almacenes pueden **divergir** sin que nadie lo note. Conviene un control periódico que compare cantidades.
+
+### El caso de la búsqueda
+
+¿Por qué la búsqueda de platos sí lo justifica? Alguien escribe «piza napoletana» y espera encontrar «Pizza napolitana». Hace falta tolerar errores, entender sinónimos y ordenar por relevancia. PostgreSQL ofrece algo de eso, con búsqueda de texto y similitud por trigramas, y para un catálogo pequeño puede bastar. Cuando hay miles de restaurantes y la búsqueda es la puerta principal de la app, un buscador especializado se gana su lugar.
+
+Además, el atraso aquí molesta poco. Si un plato nuevo tarda cinco segundos en aparecer, nadie lo nota. Compáralo con la cocina, donde cinco segundos sí importan.
+
+### Haz las cuentas
+
+Doscientas lecturas por segundo, por clave primaria, suelen estar lejos del límite de una base bien configurada. Antes de agregar un almacén, mide el tiempo de la consulta, revisa sus índices y mira cuánto procesador queda libre. Un par de horas de medición puede ahorrarte un sistema que mantener durante años.
 
 ## En el código
 

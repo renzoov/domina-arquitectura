@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La app de cocina en React separa los dos lados también en el cliente: un hook de consulta que carga y escucha SSE, y funciones de comando que solo hacen POST. Tras un comando, la pantalla no actualiza nada por su cuenta: espera la fila que llega por SSE."
 preguntas:
   - pregunta: "¿Qué hace el hook de consulta?"
@@ -47,6 +47,30 @@ Los **dos lados** también en el cliente:
   ]}
   flechas={[{ de: 'q', a: 'ui', tipo: 'datos' }, { de: 'ui', a: 'c' }]}
 />
+
+### Un solo camino para los datos
+
+El parpadeo tiene una causa precisa: hay **dos fuentes** que escriben el mismo estado. El botón lo modifica cuando vuelve la respuesta, y SSE lo modifica cuando llega la fila. Según cuál llegue última, la tarjeta muestra una cosa u otra.
+
+La solución es decidir que solo una manda. En esta app, el estado cambia **únicamente** cuando llega una fila por el hook de lectura. El botón envía su comando y no toca nada. El recorrido siempre es el mismo: botón, servidor, proyección, SSE, pantalla. Cuando algo se ve mal, hay un solo camino que revisar.
+
+### Por qué un `Map`
+
+Las filas se guardan por `comandaId`. Así, recibir una fila nueva o una modificada es la misma operación: poner ese valor en esa clave. Con una lista habría que buscar si ya existe, y un descuido la duplicaría en pantalla.
+
+El orden y el filtro se calculan al mostrar. No hace falta guardar una lista ordenada aparte, que habría que mantener al día con cada cambio.
+
+### Qué falta en el ejemplo
+
+El código muestra lo esencial. Para usarlo en una cocina real conviene agregar tres cosas:
+
+- **El error del comando.** Si `marcarLista` falla, `enviando` nunca vuelve a `null` y el botón queda bloqueado. Hace falta un `try/finally` y un mensaje.
+- **La conexión perdida.** Una tablet con datos viejos es peligrosa porque parece funcionar. Muestra un aviso visible cuando SSE se desconecta.
+- **La carga al reconectar,** para recuperar lo que pasó durante el corte, como viste en la lección de tiempo real.
+
+### Hasta cuándo dura «Enviando…»
+
+El ejemplo lo quita al terminar el `POST`. Pero la fila nueva puede tardar un poco más, y durante ese instante el botón vuelve a estar activo con el estado viejo. Es más exacto mantenerlo **hasta que llegue la fila** con el estado esperado, con un límite de unos segundos por si algo falla. En la sección 5 verás esta y otras estrategias.
 
 ## En el código
 

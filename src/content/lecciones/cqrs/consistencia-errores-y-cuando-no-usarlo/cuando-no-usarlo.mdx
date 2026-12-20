@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "No uses CQRS en CRUD, en pantallas que se leen poco, en equipos sin experiencia con consistencia eventual ni como decisión para todo el sistema. Úsalo donde leer y escribir tienen necesidades muy distintas: en este sistema, la cocina y el seguimiento."
 autoria: fowler-cqrs
 preguntas:
@@ -61,6 +61,37 @@ Un mapa del sistema con dónde va CQRS:
 ### El siguiente tema
 
 En este tema los eventos fueron mensajeros: avisaban y se olvidaban. En el tema 9, **Event Sourcing**, se vuelven la **fuente de verdad**.
+
+### Por qué la respuesta habitual es no
+
+La mayor parte de un sistema son pantallas donde lo que se guarda y lo que se muestra es **lo mismo**. Editas el nombre de un plato y ves el nombre del plato. Dos modelos iguales no ahorran nada: son el mismo trabajo hecho dos veces, más el cuidado de que coincidan.
+
+CQRS rinde cuando las dos formas son muy **diferentes**. Por eso, en nuestro sistema aparece en tres lugares y no en treinta.
+
+### El costo que no se ve en el diagrama
+
+El código adicional es la parte pequeña. Lo que pesa llega después:
+
+- **Cada persona nueva** tiene que entender por qué hay dos modelos y por qué la pantalla tarda un instante.
+- **Cada error tiene un paso más:** ¿está mal el dato, el evento o la proyección?
+- **Hay algo más que vigilar.** Una proyección detenida un sábado por la noche deja a la cocina sin comandas.
+
+Un equipo con poca experiencia en eventos puede pagarlo, pero conviene que empiece con **una** pantalla y aprenda ahí, antes de extenderlo.
+
+### Intermedios que suelen bastar
+
+Antes de llegar a una proyección, prueba en este orden:
+
+1. Un **índice** adecuado para la consulta que duele.
+2. Una **consulta propia** que traiga solo las columnas necesarias, sin pasar por el agregado.
+3. Una **vista**, si esa consulta se repite en varios lugares.
+4. Una **caché** de pocos segundos, si muchos piden exactamente lo mismo.
+
+El segundo paso ya es separar los modelos, en su versión más barata. Muchos equipos llegan ahí, ven que el problema desapareció y no necesitan nada más.
+
+### Cómo volver atrás
+
+Si una pantalla dejó de justificarlo, quitarlo es sencillo: escribe una consulta que devuelva las mismas filas desde las tablas de escritura, cambia el manejador y borra la proyección con su tabla. Como nada original vivía ahí, no hay datos que migrar. Es una decisión **reversible**, y por eso no hace falta acertar a la primera.
 
 ## En el código
 

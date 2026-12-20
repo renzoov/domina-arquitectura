@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un comando se valida en dos niveles: la forma (Zod, en la frontera) y las reglas del negocio (en el agregado). Su respuesta es mínima: éxito sin datos (204), el id creado (201) o un error con motivo. Los datos actualizados se piden con una consulta."
 preguntas:
   - pregunta: "¿Dónde se valida la forma de un comando?"
@@ -50,6 +50,32 @@ Validar en **dos niveles** y responder **lo mínimo**:
     { en: 'r', ficha: 'respuesta', texto: 'La pantalla se actualiza con una consulta o por SSE, no con la respuesta del comando.' },
   ]}
 />
+
+### Por qué dos niveles
+
+Las dos validaciones responden preguntas distintas, con información distinta:
+
+- **La frontera** pregunta: «¿esto se entiende?». Mira solo la petición. Un identificador con forma incorrecta o un campo que falta se rechazan sin consultar la base.
+- **El agregado** pregunta: «¿esto se **puede**, ahora mismo?». Necesita conocer el estado actual. Una petición perfectamente escrita puede ser imposible porque el cliente canceló hace diez segundos.
+
+Si pones las reglas en la frontera, cualquier otra entrada, como una tarea programada o un evento, se las salta. Si pones el formato en el agregado, el dominio se llena de comprobaciones que no le interesan a nadie del negocio.
+
+### Qué código devolver
+
+Los códigos de HTTP ayudan a quien llama a decidir qué hacer:
+
+- **400:** la petición está mal formada. Repetirla igual no servirá; hay que corregir el programa.
+- **404:** la comanda no existe, o no es de este restaurante.
+- **409:** la petición es válida, pero choca con el **estado actual**. Conviene volver a leer y mostrar la situación nueva.
+- **204** o **201:** hecho.
+
+El cuerpo del error lleva un código estable, como `comanda_no_en_preparacion`, además del texto. La interfaz decide con el código y muestra el mensaje que prefiera. Si comparara textos, corregir una tilde rompería la pantalla.
+
+### Por qué responder poco
+
+Devolver la pantalla completa parece un favor: ahorra una petición. Pero obliga al comando a conocer el modelo de lectura, y los dos lados vuelven a quedar unidos. Además, la respuesta puede estar **equivocada**: si la proyección aún no procesó el evento, devolverías la fila vieja justo después de confirmar el cambio.
+
+Responder el identificador creado, o la versión nueva, no rompe el principio: son datos que el comando **ya tiene**, y no necesita consultar otro modelo para darlos. La siguiente lectura los usará para pedir exactamente lo que busca, como verás en la sección 5.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El seguimiento del cliente es otro modelo de lectura, con otra forma: una fila por pedido con una línea de tiempo de estados, hora estimada y repartidor. Lo alimentan eventos de Pedidos, Cocina y Reparto, y se lee por id de pedido."
 preguntas:
   - pregunta: "¿Por qué el seguimiento tiene su propio modelo de lectura?"
@@ -49,6 +49,32 @@ Otro modelo de lectura, **con otra forma**: una línea de tiempo por pedido.
   ]}
   flechas={[{ de: 'pe', a: 'pr', tipo: 'datos' }, { de: 'co', a: 'pr', tipo: 'datos' }, { de: 're', a: 'pr', tipo: 'datos' }, { de: 'pr', a: 'fi' }]}
 />
+
+### Los mismos eventos, otra sombra
+
+La cocina y el seguimiento reciben `PreparacionIniciada`, pero hacen cosas distintas con él. La cocina **reemplaza** el estado: le importa cómo está la comanda ahora. El seguimiento **agrega** un paso con su hora: le importa el recorrido.
+
+Intentar una sola tabla para las dos pantallas llevaría al problema del principio del tema: un modelo que sirve a dos amos. Aquí cada una tiene la forma que necesita, y el costo de mantener las dos es una función más.
+
+### El lenguaje del cliente
+
+El cliente no sabe qué es una comanda. Por eso la proyección no solo copia: **traduce** los hechos internos a pasos que la persona entiende. `PreparacionIniciada` se convierte en «En cocina», y `ComandaRechazada` debería convertirse en una explicación amable, no en un código.
+
+También es un buen lugar para decidir qué **no** mostrar. Si una comanda se reasignó dos veces entre cocineros, eso le interesa al restaurante y no a quien espera su cena.
+
+### Pasos desordenados o repetidos
+
+Los datos vienen de tres módulos, y el de Reparto puede llegar antes que el de Cocina. Por eso cada paso guarda la hora en que **ocurrió**, y la interfaz ordena por esa hora, no por el orden de llegada.
+
+El `distinct` descarta un paso idéntico, con la misma hora. Es suficiente para un evento entregado dos veces, porque la repetición trae exactamente los mismos datos.
+
+### La hora estimada
+
+`estimado_para` es lo que el cliente más mira. Llega calculada en un evento; la proyección no la inventa. Si la cocina se atrasa, algún módulo publica una estimación nueva y la fila se actualiza. Calcularla dentro de la proyección sería poner una **regla del negocio** en el lado equivocado: nadie más podría usarla y se repetiría al reconstruir.
+
+### Quién puede verlo
+
+El identificador del pedido viaja en la dirección de la página, y alguien podría probar con otro. La consulta exige que el pedido sea de la persona que inició sesión. Cuando no lo es, conviene responder **404** y no 403: así no se confirma que ese pedido existe.
 
 ## En el código
 

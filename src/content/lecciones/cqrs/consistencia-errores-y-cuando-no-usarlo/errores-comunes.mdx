@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los dos errores más caros: aplicar CQRS a todo el sistema, incluidos los CRUD, y montar dos bases de datos sin un motivo medible. Otros: comandos que devuelven la pantalla, proyecciones con reglas y modelos de lectura que se escriben desde dos lugares."
 autoria: fowler-cqrs
 preguntas:
@@ -55,6 +55,32 @@ Encuentra el uso justificado:
 - **Comandos que devuelven la pantalla** completa.
 - **Proyecciones con reglas** del negocio.
 - **Filas con dos escritores** (el comando y la proyección).
+
+### CQRS en todo el sistema
+
+Es el más caro. El equipo lo aplica bien en una pantalla, le gusta y lo convierte en norma «por consistencia». El panel de platos, que era un formulario, ahora tiene comando, evento, proyección y tabla de lectura. Cada campo nuevo pasa por todos.
+
+La consistencia que vale es la de los **criterios**, no la de las soluciones. Es coherente que dos pantallas distintas se resuelvan de formas distintas si las preguntas dan respuestas distintas.
+
+### Reglas dentro de la proyección
+
+Suele empezar con algo pequeño: «si el pedido supera los US$ 50.00, márcalo como prioritario». Parece un detalle de la pantalla, pero es una decisión del negocio. Nadie la encontrará ahí, el lado de escritura no la conoce y, si cambia el monto, al reconstruir la tabla **se reescribe la historia** con la regla nueva.
+
+La regla va en el agregado, que publica el resultado en el evento. La proyección solo lo copia.
+
+### Decidir con el modelo de lectura
+
+Este no está en la lista y es peligroso. Un comando consulta la tabla de lectura para comprobar una regla: «¿queda cupo en la cocina?». Esa tabla puede estar atrasada, así que dos comandos simultáneos ven el mismo cupo libre y ambos pasan.
+
+Las decisiones se toman con los datos del **lado de escritura**, dentro de la transacción. La lectura sirve para mostrar y para orientar a la persona, no para garantizar.
+
+### Dos bases «por si acaso»
+
+Se agrega Redis pensando en una carga futura. Desde ese día hay otro servicio que puede caerse y otra copia que puede contradecirse. Si la carga llega, se puede agregar entonces, porque el manejador de la consulta esconde de dónde salen los datos.
+
+### Cómo revisar un sistema que ya los tiene
+
+Haz una lista de las pantallas con proyección y anota para cada una qué problema resuelve. Las que no tengan respuesta son candidatas a simplificar: reemplaza la tabla por una vista o una consulta, comprueba el tiempo de respuesta y borra el resto.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un modelo de lectura es desechable: si tiene un error o hace falta una columna nueva, se borra y se vuelve a llenar desde los eventos o desde el modelo de escritura. Hacerlo sin cortar la pantalla exige reconstruir en una tabla nueva y cambiar al final."
 preguntas:
   - pregunta: "¿Por qué se puede borrar un modelo de lectura?"
@@ -50,6 +50,29 @@ Un modelo de lectura es **desechable**. Se reconstruye en paralelo y se cambia a
     { en: 'ui', marca: 'cambia', texto: 'La consulta pasa a leer v2. Después se borra v1.' },
   ]}
 />
+
+### Por qué puedes tirarla
+
+El modelo de lectura no contiene nada **original**. Todo lo que hay en él salió de otro lado: de los eventos o de las tablas de escritura. Borrarlo no pierde información, solo trabajo de cálculo.
+
+Esa propiedad cambia la forma de trabajar. No necesitas acertar el diseño de la tabla a la primera ni escribir migraciones delicadas. Si la pantalla cambia, creas otra tabla y la llenas. Pero la propiedad hay que **cuidarla**: el día que alguien guarde en esa tabla un dato que no está en ningún otro sitio, deja de ser desechable.
+
+### Desde los eventos o desde las tablas
+
+- **Desde los eventos,** repites la historia completa. Obtienes incluso lo que ya no está en las tablas, como a qué hora se inició cada preparación. Requiere haberlos guardado todos.
+- **Desde las tablas de escritura,** lees el estado actual y generas las filas de una vez. Es más rápido y no necesita historia, pero solo conoce el presente.
+
+Muchos sistemas limpian el outbox a los pocos días, así que su única opción es la segunda. Decide esto **antes** de necesitarlo: no puedes recuperar eventos que ya borraste.
+
+### Cuidado con los efectos
+
+Al reprocesar, la proyección recibe eventos de hace meses. Si en alguna parte del código, además de escribir la fila, envía un aviso, miles de clientes recibirán «tu pedido está en camino» por una cena del año pasado. Una proyección **solo escribe su tabla**. Los correos y los avisos van en otros manejadores, que no se repiten.
+
+### Calcular cuánto tarda
+
+Procesar evento por evento, con una transacción cada uno, es seguro y lento. Con dos millones de eventos a mil por segundo, son más de treinta minutos. Para reconstruir puedes aplicar lotes grandes en una sola transacción, porque nadie está mirando esa tabla todavía.
+
+Conviene **ensayar** el procedimiento alguna vez con datos reales. La reconstrucción es tu plan de recuperación, y un plan que nunca se probó es solo una esperanza.
 
 ## En el código
 

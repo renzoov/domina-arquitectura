@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los comandos se prueban como el dominio: dado un estado, al ejecutar el comando, se esperan ciertos eventos. Las proyecciones se prueban al revés: dada una secuencia de eventos, se espera cierta fila. Ninguna prueba necesita la otra mitad."
 preguntas:
   - pregunta: "¿Cómo se prueba un comando?"
@@ -53,6 +53,31 @@ Cada lado se prueba **por separado**, con los eventos como frontera:
   ]}
   flechas={[{ de: 'c1', a: 'c2', vistas: ['c'] }, { de: 'c2', a: 'c3', vistas: ['c'] }, { de: 'p1', a: 'p2', vistas: ['p'] }, { de: 'p2', a: 'p3', vistas: ['p'] }]}
 />
+
+### La frontera regala las pruebas
+
+En un sistema con un solo modelo, comprobar que la pantalla es correcta exige ejecutar las operaciones que la producen. Aquí los dos lados se comunican solo por eventos, que son **datos simples**. Puedes fabricarlos a mano y probar cada mitad como si la otra no existiera.
+
+- **Comandos:** dado un estado, cuando pido algo, entonces salen estos eventos (o este error). No hace falta base de datos.
+- **Proyecciones:** dados estos eventos, entonces la tabla queda así. No hace falta el agregado.
+
+### Qué casos merecen una prueba
+
+Del lado de los comandos, las **transiciones prohibidas** valen más que el camino feliz: marcar lista una comanda que no empezó, iniciar una cancelada. Son las reglas que un cambio descuidado rompe sin que nadie lo note.
+
+Del lado de las proyecciones, hay tres casos que conviene probar siempre:
+
+1. **El recorrido normal,** de la creación al final.
+2. **Un evento repetido.** Aplícalo dos veces y comprueba que el resultado es igual.
+3. **Un evento fuera de orden.** Por ejemplo, el repartidor antes que la comanda. Decide qué debe pasar y déjalo escrito en la prueba.
+
+### Por qué la proyección usa una base real
+
+La proyección es, en el fondo, SQL. Si reemplazas la base por un objeto falso, compruebas que llamaste a `update`, no que la fila quedó bien. Los errores interesantes, como una restricción que falta o un `on conflict` mal puesto, solo aparecen en PostgreSQL. Una base en un contenedor, vacía al empezar cada prueba, es suficientemente rápida.
+
+### El riesgo que queda
+
+Las dos mitades pueden pasar sus pruebas y no entenderse. Si el agregado publica `pedidoId` y la proyección lee `pedido_id`, cada una está bien según sus propios eventos inventados. Dos defensas lo evitan: usar los **mismos tipos** y las mismas fábricas de eventos en ambos lados, y mantener una prueba de recorrido que envíe un comando de verdad y espere la fila.
 
 ## En el código
 

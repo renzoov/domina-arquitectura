@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La pantalla de la cocina se actualiza sola con Server-Sent Events: al cargar, consulta el modelo de lectura; después, el servidor envía cada cambio de fila. Es una conexión HTTP de una sola dirección, más simple que WebSocket para este caso."
 preguntas:
   - pregunta: "¿Qué son los Server-Sent Events?"
@@ -51,6 +51,28 @@ Consultar **una vez** y después recibir **solo los cambios**:
     { en: 's', marca: 'envía', texto: 'El servidor envía la fila nueva por SSE y la tablet la agrega.' },
   ]}
 />
+
+### De preguntar a que te avisen
+
+Preguntar cada tres segundos es como llamar a una tienda para saber si ya llegó tu encargo. Casi siempre la respuesta es «todavía no», y cuando por fin llega, te enteras en la siguiente llamada. Con SSE, la tienda te llama.
+
+Técnicamente es muy simple: una petición HTTP normal cuya respuesta **no termina**. El servidor va escribiendo líneas a medida que ocurren cosas, y el navegador las entrega como eventos. No hace falta otro protocolo ni otra biblioteca en el cliente.
+
+### Enviar la fila, no el evento
+
+Fíjate en que por SSE viaja la **fila completa** y no `ComandaLista`. Si enviaras el evento, la tablet tendría que saber cómo aplicarlo a su copia, y repetirías la lógica de la proyección en el navegador. Con la fila, el cliente solo reemplaza la tarjeta que tenga ese identificador.
+
+Tiene otra ventaja: recibir la misma fila dos veces no hace daño, y si se pierde un mensaje, el siguiente trae el estado entero.
+
+### Avisar después de confirmar
+
+El aviso sale cuando la transacción **ya se guardó**. Si saliera antes y la transacción fallara, la tablet mostraría algo que nunca ocurrió. En el código aparece como `afterCommit`; Drizzle no trae ese gancho, así que represéntalo con un pequeño envoltorio propio que guarde los avisos y los emita al terminar la transacción.
+
+### El hueco entre cargar y escuchar
+
+Si la tablet carga la lista y **después** abre la conexión, una comanda creada justo en el medio no aparece en ninguno de los dos lados. El orden seguro es el contrario: abrir primero la conexión, guardar lo que llegue, pedir la lista y aplicar encima los cambios recibidos.
+
+Lo mismo vale después de un corte. `EventSource` vuelve a conectarse solo, pero lo ocurrido mientras tanto no se repite. Al reconectar, pide la lista otra vez. Una regla fácil de recordar: los avisos sirven para ser **rápido**; la consulta, para estar **seguro**.
 
 ## En el código
 

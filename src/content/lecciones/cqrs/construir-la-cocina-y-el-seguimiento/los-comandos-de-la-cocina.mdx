@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Los tres comandos de la cocina (aceptar, iniciar preparación y marcar lista) cambian el agregado Comanda con sus transiciones. Cada uno registra un evento que alimenta las dos proyecciones. Ningún comando toca los modelos de lectura directamente."
 preguntas:
   - pregunta: "¿Quién actualiza la fila de la pantalla después de marcar una comanda como lista?"
@@ -50,6 +50,32 @@ Los comandos **solo cambian el agregado**. Las proyecciones **solo actualizan la
     { en: 'li', texto: 'Cada evento llega a las dos proyecciones: la pantalla de cocina y el seguimiento.' },
   ]}
 />
+
+### El ciclo de una comanda
+
+Los tres comandos son pasos que un cocinero da de verdad: la ve y la acepta, empieza a cocinar, termina. Cada transición tiene un **estado de partida** obligatorio, y ahí está la regla. No puedes marcar lista una comanda que nadie empezó, porque significaría que alguien tocó la tarjeta equivocada.
+
+El método privado `transicion` concentra esa comprobación. Recibe los estados permitidos y el nuevo, y lanza `TransicionInvalida` si no coinciden. Con eso, la lista completa de movimientos posibles se lee en tres líneas.
+
+### Por qué no actualizar la pantalla desde el comando
+
+Escribir también en `filas_de_cocina` parece inofensivo, y la pantalla cambiaría al instante. Mira lo que pasa después:
+
+1. El comando marca la fila como «lista».
+2. La proyección, que va medio segundo atrás, procesa un evento anterior y la devuelve a «en preparación».
+3. Llega a `ComandaLista` y la marca «lista» otra vez.
+
+El cocinero ve la tarjeta ir y volver. Peor aún, si un día la proyección tiene un error, la escritura directa lo **tapa** durante un tiempo, y el fallo aparece semanas después, al reconstruir la tabla. Con un solo escritor, cuando la fila está mal sabes exactamente dónde mirar.
+
+### Qué dato lleva cada evento
+
+`PreparacionIniciada` incluye el `pedidoId` además del `comandaId`. A Cocina no le hace falta, pero el seguimiento trabaja con pedidos y sin ese dato tendría que preguntar. Al diseñar un evento, piensa en quién lo va a leer.
+
+También lleva la hora en que **ocurrió**, tomada del reloj del servidor. Si la proyección usara la hora en que procesa el evento, una reconstrucción pondría la fecha de hoy en todas las comandas antiguas.
+
+### Dos cocineros a la vez
+
+Dos personas tocan «iniciar» en la misma comanda desde dos tabletas. Los dos manejadores la leen como aceptada. El control de versión del agregado, que viste en DDD, deja pasar solo al primero; el segundo recibe un conflicto. La respuesta útil no es un error técnico, sino «ya la tomó otra persona».
 
 ## En el código
 

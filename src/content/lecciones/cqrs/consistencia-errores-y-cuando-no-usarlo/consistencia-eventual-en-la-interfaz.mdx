@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Entre que el comando se guarda y la proyección actualiza la fila pasan unos milisegundos. La interfaz debe contarlo con honestidad: estados de «enviando», actualizaciones optimistas que se confirman o se revierten, y nunca un dato viejo presentado como nuevo."
 preguntas:
   - pregunta: "¿Qué es la consistencia eventual en la interfaz?"
@@ -46,6 +46,30 @@ Tres estrategias para la ventana entre **escribir** y **ver**:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Idempotente', lineas: ['un segundo toque', 'no es un error'], color: 'azul', info: 'Marcar lista algo ya listo responde 204 en vez de 409.' },
   ]}
 />
+
+### Cuánto dura y por qué importa
+
+«Consistencia eventual» quiere decir que los dos lados terminarán coincidiendo, pero no en el mismo instante. En nuestro sistema hablamos de menos de un segundo. Para una máquina es poco; para una persona con el dedo sobre el botón, medio segundo sin respuesta significa «no funcionó». Y entonces vuelve a tocar.
+
+El problema, entonces, es de **comunicación**. El sistema sabe que el cambio está en camino y la persona no. Las tres estrategias son maneras distintas de contárselo.
+
+### Cómo elegir
+
+- **Enviando…** Es la opción por defecto. Di que se está trabajando y evita el segundo toque. Sirve para todo, y sobre todo para lo que importa, como cobrar.
+- **Optimista.** Muestra el resultado como si ya hubiera ocurrido. Hace que la app se sienta inmediata, pero obliga a deshacer si el servidor dice que no. Úsala cuando el rechazo es muy raro y equivocarse no tiene consecuencias.
+- **Idempotente.** No es una alternativa a las otras, sino un **complemento** en el servidor. Aunque la interfaz evite el doble toque, la red puede repetir la petición.
+
+Para la cocina, marcar lista combina bien optimista e idempotente: casi nunca falla y se hace cien veces por noche. Para «rechazar comanda», que termina en un reembolso, es mejor esperar la confirmación.
+
+### Idempotente no es callar los errores
+
+Responder «de acuerdo» a una comanda que **ya estaba lista** es correcto: la persona quería que quedara lista, y lo está. Responder lo mismo cuando la comanda está **cancelada** sería mentir. La pregunta que separa los dos casos es si el estado actual coincide con lo que se pidió.
+
+### Lo que nunca debes hacer
+
+- **Agregar una espera fija** de un segundo y volver a consultar. Funciona en tu máquina y falla el día de más carga.
+- **Mostrar un error técnico** por un doble toque. El cocinero no hizo nada mal.
+- **Presentar un dato viejo sin avisar.** Si la pantalla perdió la conexión hace dos minutos, dilo.
 
 ## En el código
 

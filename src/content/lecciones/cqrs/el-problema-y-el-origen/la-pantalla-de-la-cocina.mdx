@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La pantalla de la cocina muestra cada comanda con sus platos, notas, minutos de espera y el nombre del repartidor. El cliente quiere seguir su pedido en vivo. Armar esas vistas desde el agregado Pedido exige cargar cientos de objetos y juntar datos de cuatro módulos en cada refresco."
 preguntas:
   - pregunta: "¿Por qué cuesta armar la pantalla de la cocina desde el agregado Pedido?"
@@ -50,6 +50,32 @@ Mira las dos caras del sistema. Toca cada pieza:
 />
 
 Escribir y leer tienen **necesidades opuestas**: uno quiere reglas y consistencia, el otro velocidad y una forma cómoda. ¿Y si cada uno tuviera **su propio modelo**?
+
+### Dónde se va el tiempo
+
+Para mostrar una línea como «2× Pizza napolitana, hace 12 min, Ana», el sistema hace un trabajo enorme:
+
+1. Carga el pedido con **todas** sus líneas, precios, cupones y dirección. La cocina no usa casi nada de eso.
+2. Reconstruye los objetos del dominio y comprueba sus reglas, aunque nadie vaya a cambiar nada.
+3. Llama a Reparto para saber el nombre del repartidor, una vez por pedido.
+4. Tira la mayor parte de lo que cargó y se queda con cuatro textos.
+
+Cinco segundos después, lo repite todo para descubrir que nada cambió.
+
+### Por qué no basta con optimizar la consulta
+
+Puedes agregar un índice y pedir los repartidores en una sola llamada. Ayuda, y conviene hacerlo primero. Pero el problema de fondo sigue ahí: cada mejora para la pantalla **modifica el agregado**. Se agrega `resumenDeLineas` porque lo pide la cocina, `nombreDelRepartidor` porque lo pide el cliente, y una opción para no cargar los cupones.
+
+Al cabo de unos meses, `Pedido` tiene veinte métodos, y solo seis sirven para decidir algo. Quien quiere entender las reglas tiene que separarlas de lo que existe para pintar pantallas.
+
+### Dos públicos con intereses opuestos
+
+Compara lo que quiere cada lado:
+
+- **Escribir** necesita proteger las reglas. Le importa que los datos estén completos y que dos cambios simultáneos no se pisen. Ocurre unas seis veces en la vida de un pedido.
+- **Leer** necesita rapidez y datos ya listos. No decide nada, así que no necesita reglas. Ocurre cientos de veces por cada pedido.
+
+Una sola estructura no puede ser la mejor para los dos. Si la normalizas para escribir, leer exige juntar tablas. Si la aplanas para leer, escribir se vuelve frágil. Durante años se ha elegido un punto intermedio que no termina de servirle a ninguno. Este tema explora la otra salida: **dejar de compartirla**.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Una proyección transforma lo que pasa en el lado de escritura en filas del lado de lectura. Escucha eventos (ComandaCreada, PreparacionIniciada, ComandaLista, RepartidorAsignado) y actualiza la tabla de la pantalla de cocina, una fila por comanda."
 preguntas:
   - pregunta: "¿Qué hace una proyección?"
@@ -53,6 +53,27 @@ Una **proyección** escucha **eventos** y los convierte en **filas**. Toca la pr
     { en: 'fi', texto: '<code>RepartidorAsignado</code> (de Reparto) completa el nombre del repartidor.' },
   ]}
 />
+
+### Qué hace y qué no
+
+La palabra viene de la geometría: proyectar es mirar un objeto desde un ángulo y quedarse con su sombra. Los eventos cuentan todo lo que pasó; la proyección los mira desde el ángulo de **una pantalla** y guarda solo lo que esa pantalla muestra. De los mismos eventos puedes sacar varias sombras distintas.
+
+Una proyección **traduce**, no decide. Si llega `ComandaLista`, escribe «lista». No comprueba si la transición era válida, porque eso ya lo decidió el agregado antes de publicar el evento. Si la proyección rechazara un evento, la pantalla mostraría algo diferente de lo que de verdad ocurrió.
+
+### Idempotente y tolerante al desorden
+
+Dos situaciones van a ocurrir, tarde o temprano:
+
+- **Un evento repetido.** `onConflictDoNothing` ignora la segunda inserción, y un `update` que fija `estado = 'lista'` da lo mismo una vez que diez. Hay que tener cuidado con operaciones como «sumar uno al contador», que sí cambian al repetirse.
+- **Un evento que llega antes de tiempo.** `RepartidorAsignado` viene de otro módulo y podría llegar antes que `ComandaCreada`. El `update` no encuentra ninguna fila, no modifica nada y el nombre **se pierde en silencio**.
+
+Para el segundo caso hay dos salidas: que el manejador lance un error cuando no encuentra la fila, para que se reintente, o que cree una fila incompleta que se terminará de llenar después. Leer todos los eventos en orden, como verás al sincronizar las vistas, reduce mucho el problema.
+
+### Cuántas proyecciones
+
+Una por **pantalla** o por necesidad, no una por tabla. La cocina y el seguimiento reciben varios eventos en común, pero son proyecciones separadas, con su código y su tabla. Así puedes rehacer una sin tocar la otra, y un error en el seguimiento no deja ciega a la cocina.
+
+Se repiten algunos datos, y está bien. Ninguna de las dos es la verdad: la verdad está en el lado de escritura, y estas tablas se pueden borrar y volver a llenar.
 
 ## En el código
 

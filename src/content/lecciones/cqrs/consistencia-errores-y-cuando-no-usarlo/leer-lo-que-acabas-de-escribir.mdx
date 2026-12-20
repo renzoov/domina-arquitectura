@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El caso más molesto de la consistencia eventual: el cliente realiza un pedido, va al seguimiento y no lo encuentra todavía. Se resuelve devolviendo lo necesario en la respuesta del comando, esperando la versión en la consulta, o leyendo del lado de escritura solo en ese momento."
 preguntas:
   - pregunta: "¿Qué es «leer lo que acabas de escribir»?"
@@ -56,6 +56,30 @@ Tres soluciones, de más simple a más general:
 | Devolver datos en el comando (id, estado inicial) | La pantalla siguiente necesita poco |
 | Esperar la posición en la consulta | Caso general |
 | Leer del lado de escritura | Una pantalla puntual, como excepción |
+
+### El atraso ajeno y el propio
+
+Si otra persona cambia algo y tú lo ves medio segundo tarde, no te enteras: no sabías que había cambiado. Pero si **tú** haces un pedido y no aparece, lo notas al instante y piensas que se perdió. Es la misma demora con un efecto totalmente distinto.
+
+Por eso no hace falta que todos vean todo al momento, que sería muy caro. Alcanza con una garantía más pequeña: **cada persona ve sus propios cambios**. En la literatura se llama *read your own writes*.
+
+### Cada solución, de cerca
+
+**Devolver datos en el comando.** Al realizar el pedido, el servidor ya sabe el identificador, la hora y que el estado es «recibido». Con eso la app puede dibujar la primera pantalla sin consultar nada. Es lo más barato y resuelve la mayoría de los casos.
+
+**Esperar la posición.** El comando responde con el número de su evento. La consulta lo envía de vuelta, y el servidor espera a que la proyección lo alcance. No adivina un tiempo: espera exactamente lo necesario. Si la proyección está al día, la espera es cero.
+
+**Leer del lado de escritura.** Para una pantalla concreta, consulta las tablas originales. Siempre es exacto, pero renuncias a las ventajas del modelo de lectura. Que sea una excepción escrita, y no la salida automática cada vez que algo tarda.
+
+### Qué responder si el tiempo se acaba
+
+El ejemplo espera dos segundos como máximo. Después, en lugar de un `404`, devuelve lo mínimo que sabe. La diferencia es grande: `404` dice «no existe», y eso es **falso**. «Recibido» dice la verdad, aunque incompleta.
+
+Un cuidado: ese último caso responde «recibido» a cualquier identificador, incluso a uno inventado. En un sistema real conviene comprobar primero, en el lado de escritura, que el pedido existe y es de esa persona.
+
+### Cuánto cuesta esperar
+
+Cada consulta en espera ocupa una conexión y vuelve a preguntar por la posición cada 50 ms. Con pocas al mismo tiempo no se nota. Si la proyección se atrasa mucho, todas las pantallas empiezan a esperar **a la vez**, justo cuando el sistema está más cargado. Por eso el límite debe ser corto, y el atraso debe tener su propia alerta.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En el frontend aparecen ideas parecidas: librerías como TanStack Query separan consultas (useQuery) de mutaciones (useMutation), y los stores con acciones y selectores separan cambiar estado de leerlo. No son CQRS de backend, pero comparten la intuición."
 preguntas:
   - pregunta: "¿Qué separa TanStack Query?"
@@ -46,6 +46,28 @@ Tres ideas del frontend con la misma intuición:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Invalidar', lineas: ['tras mutar,', 'volver a consultar'], color: 'amarillo', info: 'En vez de modificar la copia local, se pide la verdad al servidor.' },
   ]}
 />
+
+### El estado que no es tuyo
+
+La idea clave detrás de herramientas como TanStack Query es que hay **dos tipos de estado**. Uno es de la interfaz: si un menú está abierto, qué texto hay en un campo. El otro es una **copia** de algo que vive en el servidor, como la lista de pedidos.
+
+El segundo se comporta como un modelo de lectura: puede estar atrasado, se puede tirar y volver a pedir. Guardarlo en un `useState` y modificarlo a mano es tratar una copia como si fuera el original, y de ahí vienen las pantallas que no coinciden con la realidad.
+
+### Por qué invalidar en vez de corregir
+
+Después de cancelar un pedido podrías cambiar tú mismo la copia: `estado = 'cancelado'`. El problema es que cancelar hace **más cosas**: calcula un reembolso, agrega un paso al seguimiento, libera un cupón. Para dejar bien la copia tendrías que repetir esas reglas en el navegador.
+
+Invalidar dice otra cosa: «esto que tengo ya no es de fiar, pídelo de nuevo». Cuesta una petición y siempre muestra lo que el servidor decidió.
+
+### Acciones y selectores
+
+En un almacén de estado del cliente aparece la misma división. Las **acciones** describen algo que pasó o que se quiere hacer. Los **selectores** calculan lo que la pantalla necesita a partir del estado, como «cuántas comandas están atrasadas».
+
+Un selector es una pequeña proyección: no guarda nada nuevo, solo mira los datos desde un ángulo. Si guardaras ese número aparte, tendrías que acordarte de actualizarlo en cada acción.
+
+### Hasta dónde llega el parecido
+
+Conviene no exagerarlo. En el navegador hay una sola persona, no hay transacciones y los datos se pierden al cerrar la pestaña. No necesitas manejadores de comandos ni proyecciones formales para un formulario. Lo que sí viaja bien entre los dos mundos son dos hábitos: **preguntar no cambia nada** y **cada dato tiene un dueño**.
 
 ## En el código
 

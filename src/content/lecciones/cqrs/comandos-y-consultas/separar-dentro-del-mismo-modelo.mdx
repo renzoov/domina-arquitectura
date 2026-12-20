@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Hay grados de separación: métodos separados en el mismo modelo (CQS), modelos separados sobre la misma base, y modelos con almacenes separados. Cada grado cuesta más que el anterior. Sube solo cuando el anterior no alcance."
 preguntas:
   - pregunta: "¿Cuál es el grado más simple de separación?"
@@ -43,6 +43,29 @@ Tres grados. Cambia de vista: **Un modelo**, **Una base**, **Dos bases**.
 | 1. CQS | Métodos | Casi nulo | Siempre |
 | 2. Una base | Modelos | Bajo | Pantallas con otra forma |
 | 3. Dos bases | Almacenes | Alto | Carga o tecnología distintas |
+
+### Grado 1: separar métodos
+
+Es CQS en cada clase y cada ruta. Los `GET` no cambian nada, y los métodos que cambian no se usan para preguntar. No requiere ninguna pieza nueva, solo disciplina. Conviene aplicarlo en todo el sistema, incluidos los CRUD, porque no tiene costo y evita sorpresas.
+
+### Grado 2: separar modelos
+
+La escritura usa el agregado; la lectura usa otra forma. Dentro de este grado hay a su vez dos niveles:
+
+- **Solo consultas propias.** La lectura hace su SQL sobre las mismas tablas, quizá con una vista. No hay nada que sincronizar.
+- **Tabla de lectura propia.** Los datos se guardan otra vez, ya listos. Aparecen los eventos, la proyección y el atraso.
+
+El salto entre ambos es mayor de lo que parece, porque el segundo agrega **partes que pueden fallar**. Pasa al segundo solo cuando el primero no alcance: la consulta es lenta aun con índices, o necesitas datos de otro módulo.
+
+### Grado 3: separar almacenes
+
+La lectura vive en otro servidor o en otra tecnología. Ahora hay dos sistemas que vigilar, respaldar y actualizar, y el atraso depende también de la red. Se justifica cuando la base principal no puede con la carga o no sabe hacer la búsqueda que necesitas.
+
+### Cómo subir de grado sin reescribir
+
+La ventaja de tener un manejador por consulta es que el grado queda **escondido** adentro. La pantalla llama a `pantallaDeCocina` y recibe filas. Que esas filas salgan de un `join`, de una vista, de una tabla proyectada o de otro servidor es un detalle que puedes cambiar en un solo archivo.
+
+Por eso no hace falta decidir el grado final el primer día. Empieza en el más bajo, mide y sube cuando un número te lo pida. También puedes **bajar**: si una tabla proyectada ya no se justifica, la reemplazas por una vista y borras la proyección.
 
 ## En el código
 

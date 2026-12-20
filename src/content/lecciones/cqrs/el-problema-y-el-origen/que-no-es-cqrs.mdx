@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "CQRS no es Event Sourcing, no exige dos bases de datos, no exige un broker de mensajes y no es una arquitectura para todo el sistema. Es separar el modelo de escritura del de lectura, donde hace falta."
 autoria: dahan-cqrs
 preguntas:
@@ -55,6 +55,29 @@ Separa la idea de sus **acompañantes habituales**. Encuentra lo que sí es CQRS
 | Exige dos bases | Puede ser una, con vistas |
 | Exige un broker | Un bus en memoria o una vista SQL alcanzan |
 | Es para todo el sistema | Para partes concretas |
+
+### Por qué se confunde
+
+Quienes escriben sobre CQRS suelen mostrarlo en sistemas grandes, donde convive con muchas otras técnicas. El lector ve el diagrama completo y supone que todas las cajas son obligatorias. Es como aprender a cocinar viendo la cocina de un hotel: hay hornos industriales, pero para hacer un huevo frito no los necesitas.
+
+### Cada acompañante resuelve otra cosa
+
+- **Event Sourcing** responde «¿**cómo guardo** los cambios?». Puedes usarlo con un solo modelo, y puedes tener dos modelos sin usarlo.
+- **Dos bases** responde «¿cómo soporto mucha más **carga** de lectura, o una búsqueda que mi base no hace bien?».
+- **Un broker** responde «¿cómo envío mensajes entre **procesos distintos**?». Si todo corre en uno solo, no hay nada que enviar.
+- **Un mediador,** esa biblioteca que recibe cada comando y busca su manejador, responde «¿cómo agrego pasos comunes a todos?». Una función llamada directamente también es CQRS.
+
+Si no tienes la pregunta, no necesitas la respuesta.
+
+### Lo mínimo que sí es
+
+Para decir que una parte del sistema usa CQRS basta con que el código que **cambia** datos y el que los **consulta** trabajen con modelos distintos. El ejemplo de abajo lo cumple en cuatro líneas: un `update` por un lado y una vista SQL por el otro.
+
+También ayuda saber qué **no** alcanza. Tener una carpeta `comandos/` y otra `consultas/`, si ambas usan la misma entidad, es ordenar archivos. Puede ser un buen primer paso, pero el modelo sigue siendo uno.
+
+### Una pregunta para la próxima reunión
+
+Cuando alguien proponga «usemos CQRS», pregunta: «¿en **qué pantalla** y qué problema tiene?». Si la respuesta nombra una pantalla, hay algo concreto que evaluar. Si la respuesta es «en el sistema», probablemente la conversación es sobre una moda.
 
 ## En el código
 

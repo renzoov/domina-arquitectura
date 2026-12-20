@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un comando expresa la intención de cambiar algo: AceptarPedido, IniciarPreparacion, MarcarComandaLista. Se nombra en imperativo con palabras del negocio, lleva solo los datos necesarios y puede ser rechazado."
 preguntas:
   - pregunta: "¿Cómo se nombra un comando?"
@@ -52,6 +52,30 @@ Un **comando** dice **qué quieres que pase**, no cómo quieres que quede:
     { id: 'en', x: 200, y: 170, w: 400, h: 70, forma: 'nota', nombre: 'ya pasó', lineas: ['otros reaccionan'], color: 'amarillo', vistas: ['e'] },
   ]}
 />
+
+### Qué se pierde con «guardar»
+
+Un `PUT` con el objeto completo envía un **resultado** y esconde el motivo. El servidor recibe `estado: 'lista'` y tiene que adivinar, comparando con lo que había, qué quiso hacer la persona. Además se mezclan cambios: si la tablet tenía una copia de hace un minuto, al guardar también devuelve las notas a su versión anterior y borra lo que otro corrigió.
+
+Con un comando, la petición dice **una sola cosa**: «marca esta comanda como lista». No viaja nada más, así que no puede pisar nada más. Y cada intención tiene su propia regla, en su propio lugar: marcar lista exige estar en preparación; corregir una nota, no.
+
+### Cómo nombrarlos
+
+El nombre sale de cómo habla la gente de la cocina. Nadie dice «actualiza el estado de la comanda a tres». Dicen «esta ya está lista». Algunas pistas:
+
+- **Verbo en infinitivo o imperativo, y del negocio:** `IniciarPreparacion`, `RechazarComanda`.
+- **Desconfía de `Actualizar`, `Guardar` y `Modificar`.** Casi siempre esconden varias intenciones distintas.
+- **Si el nombre necesita una «y»,** son dos comandos.
+
+Los comandos, puestos en una lista, son un buen resumen de lo que el sistema **permite hacer**. Es una lista que puedes mostrar a alguien del negocio y que esa persona entiende.
+
+### Qué lleva adentro
+
+Solo lo necesario para decidir: a qué se aplica y los datos que aporta quien lo pide. No lleva lo que el sistema ya sabe. `MarcarComandaLista` no incluye la hora ni el restaurante: la hora la pone el reloj del servidor, y el restaurante sale de la sesión. Aceptar esos datos del cliente sería una puerta para falsificarlos.
+
+### Por qué puede decir que no
+
+Un comando es una **petición**. Entre que el cocinero miró la pantalla y tocó el botón, el cliente pudo cancelar. El sistema debe poder responder «no se puede, y este es el motivo». Un evento, en cambio, describe algo que ya ocurrió: puedes decidir qué hacer con él, pero no rechazarlo.
 
 ## En el código
 

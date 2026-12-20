@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Para que las proyecciones no pierdan eventos, se alimentan desde el outbox, guardan hasta qué evento procesaron y toleran duplicados. Así una caída a mitad de camino solo atrasa la vista; no la deja incompleta para siempre."
 preguntas:
   - pregunta: "¿Qué guarda una proyección para no perder eventos?"
@@ -50,6 +50,34 @@ La proyección lee del **outbox** y guarda **hasta dónde llegó**:
     { en: 'pr', texto: 'Si se cae, al volver retoma desde la última posición guardada.' },
   ]}
 />
+
+### Empujar o tirar
+
+Hay dos maneras de que una proyección se entere de los cambios:
+
+- **Que se los empujen:** se suscribe al bus y reacciona cuando le avisan. Es inmediato, pero si no está escuchando en ese momento, se lo pierde.
+- **Que ella los pida:** lee una lista ordenada de eventos desde donde se quedó. Si estuvo apagada una hora, al volver encuentra todo esperándola.
+
+La segunda es como leer un libro con un separador. No importa cuántas veces lo cierres: abres en la marca y continúas. Y cada lector tiene su propio separador, así que la cocina puede ir por la página 1842 y el seguimiento por la 1840. Se pueden combinar: el bus **despierta** a la proyección para que lea enseguida, y la lista garantiza que no falte nada.
+
+### Por qué la misma transacción
+
+La fila y la posición deben cambiar juntas. Piensa en lo que pasa si el proceso cae entre las dos:
+
+- Si guardas primero la **posición**, el evento queda marcado como leído sin haberse aplicado. Está perdido.
+- Si guardas primero la **fila**, al volver lo aplicas por segunda vez. Solo es inofensivo si la proyección es idempotente.
+
+En una sola transacción ninguno de los dos casos existe. Es una ventaja de tener la tabla de lectura en la **misma base**; con otra base la pierdes, y la idempotencia pasa a ser obligatoria.
+
+### Un hueco poco conocido
+
+El número del evento se asigna al **insertar**, pero la fila se ve al **confirmar**. Si la transacción del 1841 tarda más que la del 1842, la proyección puede leer el 1842, guardar esa posición y no volver nunca por el 1841. Ocurre pocas veces y cuesta mucho encontrarlo.
+
+Las soluciones más simples son dos: numerar los eventos en **un solo** proceso, después de confirmados, o no leer los que tengan menos de un par de segundos, para dar tiempo a las transacciones en curso. La segunda reduce mucho el riesgo, aunque una transacción muy larga podría escaparse.
+
+### Vigilar el atraso
+
+Una proyección detenida no produce errores visibles: la pantalla sigue respondiendo, con datos viejos. Por eso conviene una alerta cuando la diferencia con el último evento pase de cierto límite, por ejemplo treinta segundos.
 
 ## En el código
 

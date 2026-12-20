@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cada comando tiene un manejador que carga el agregado, le pide el cambio, guarda y publica eventos. Cada consulta tiene un manejador que lee y devuelve, sin dominio. Son funciones pequeñas, una por caso, como las rebanadas de Vertical Slice."
 preguntas:
   - pregunta: "¿Qué hace un manejador de comandos?"
@@ -37,6 +37,33 @@ Hay un `ServicioDeCocina` con veinte métodos: algunos cambian cosas, otros leen
 **Un manejador por comando** y **uno por consulta**. Toca cada lado:
 
 <LadosCqrs vista="una" titulo="Los manejadores de cada lado" />
+
+### Los cuatro pasos de un comando
+
+Casi todos los manejadores de comandos tienen la misma forma:
+
+1. **Cargar** el agregado por su identificador.
+2. **Pedirle** que haga algo, con un método del negocio.
+3. **Guardar** el resultado y sus eventos en una transacción.
+4. **Responder** lo mínimo.
+
+Lo importante es lo que **no** aparece: ningún `if` con reglas. Si el manejador pregunta «¿está en preparación?», esa decisión se escapó del agregado, y el próximo manejador tendrá que repetirla. El manejador coordina; el agregado decide.
+
+### Un manejador de consultas es casi nada
+
+Compara los dos ejemplos de abajo. El de consultas no tiene agregado, repositorio ni eventos: es SQL con tipos. A quien viene de una arquitectura con capas le puede parecer incompleto, como si faltara algo. No falta. Una capa que solo reenvía la llamada no protege nada, porque leer no puede romper ninguna regla.
+
+Lo que sí debe cuidar son los **permisos**: cada consulta filtra por el restaurante o el cliente de la sesión. Es el error más grave que puede tener este lado, y conviene probarlo.
+
+### Por qué uno por operación
+
+El `ServicioDeCocina` de veinte métodos recibe la suma de todas las dependencias. Para probar una consulta hay que construir también la pasarela y el servicio de correo. Con un manejador por operación, cada archivo declara **solo lo suyo**, y al leer su firma ya sabes qué toca.
+
+También se ordenan los cambios. Dos personas que trabajan en dos operaciones editan archivos distintos, y borrar una funcionalidad es borrar una carpeta.
+
+### ¿Y un mediador?
+
+Algunas bibliotecas reciben un objeto comando y buscan quién lo maneja. Permiten agregar en un solo lugar pasos comunes, como registrar, medir o abrir una transacción. El costo es que ya no puedes ir del uso a la definición con un clic. En TypeScript, una función que **envuelve** a otra consigue lo mismo y deja el camino a la vista: `conRegistro(marcarComandaLista)`.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La forma más simple de un modelo de lectura: una vista SQL sobre las tablas del propio módulo. No hay proyección que mantener; la base calcula la vista al consultarla. Si es lenta, una vista materializada o una tabla proyectada la reemplazan."
 preguntas:
   - pregunta: "¿Qué ventaja tiene una vista SQL?"
@@ -46,6 +46,30 @@ Una **vista SQL** sobre las tablas del módulo. Compara las tres opciones:
     { id: 't', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Tabla proyectada', lineas: ['actualizada', 'por eventos', 'puede cruzar módulos'], color: 'azul', info: 'La lección anterior. Más trabajo, más flexible.' },
   ]}
 />
+
+### La vista normal: una consulta con nombre
+
+Una vista no guarda datos. Es una consulta con nombre, y cada vez que la lees la base ejecuta el `join` de nuevo. Por eso **siempre está al día** y no hay nada que sincronizar.
+
+A cambio, no es más rápida que la consulta original. Lo que mejora es el **orden**: la forma de la pantalla queda definida en un solo lugar, y el código lee `vista_pantalla` sin saber de qué tablas sale.
+
+### La vista materializada: una foto
+
+Esta sí guarda el resultado. Leerla es muy rápido, pero muestra los datos del último **refresco**. PostgreSQL no la actualiza sola: hay que pedirlo con `refresh materialized view`, y la recalcula entera aunque haya cambiado una sola fila. La opción `concurrently` permite seguir leyendo mientras tanto, si la vista tiene un índice único.
+
+Eso la hace inadecuada para la cocina, que cambia cada pocos segundos. En cambio, es excelente para «los diez platos más pedidos de la semana»: una consulta pesada que nadie necesita al segundo. Se refresca cada hora y listo.
+
+### Cómo elegir
+
+Recorre las opciones de la más simple a la más costosa y **detente en la primera que sirva**:
+
+1. ¿Basta una consulta o una vista, con buenos índices? Para cuarenta comandas abiertas, casi seguro que sí.
+2. ¿Es pesada, pero se tolera que tenga minutos de atraso? Vista materializada.
+3. ¿Necesita datos de otro módulo, o ser rápida y reciente a la vez? Tabla proyectada.
+
+### Entonces, ¿por qué la cocina usa una tabla?
+
+Con lo que muestra esta vista, la cocina funcionaría bien: son pocas filas y un solo módulo. Lo que obliga a subir es **un dato**, el nombre del repartidor, que pertenece a Reparto. Además, en la sección 4 la pantalla recibirá los cambios al instante, y para eso hace falta un momento exacto en que la fila cambia. Son dos razones concretas. Si tu pantalla no las tiene, quédate con la vista.
 
 ## En el código
 

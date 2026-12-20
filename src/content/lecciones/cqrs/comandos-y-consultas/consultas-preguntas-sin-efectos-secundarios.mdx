@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Una consulta pregunta y devuelve datos sin cambiar nada. Se puede repetir, cachear y ejecutar en paralelo sin miedo. Si una «consulta» marca notificaciones como leídas o registra visitas, ya no es una consulta."
 autoria: meyer-cqs
 preguntas:
@@ -47,6 +47,31 @@ Una **consulta** solo pregunta. Es el principio de Meyer aplicado a la API:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'GET /comandas/:id', lineas: ['devuelve la comanda', 'y la inicia si no lo estaba'], color: 'gris', correcta: false },
   ]}
 />
+
+### Quién más hace tus consultas
+
+Cuando escribes un `GET`, imaginas a una persona que abre una pantalla. En la práctica lo llaman muchos otros:
+
+- El **navegador**, que puede cargar una página por adelantado al pasar el cursor por un enlace.
+- Un **intermediario**, que repite la petición si la red falló.
+- El **frontend**, que vuelve a pedir los datos al recuperar el foco de la ventana.
+- Una **herramienta de monitoreo**, que consulta cada minuto para ver si todo responde.
+
+Todos dan por hecho que preguntar es gratis, porque eso promete HTTP. Si tu `GET` cambia algo, cada uno de ellos lo cambia sin saberlo.
+
+### Qué te permite una consulta pura
+
+Cuando hay garantía de que no cambia nada, se abren opciones que antes eran peligrosas: guardar la respuesta unos segundos en una caché, lanzar varias a la vez, repetirla si tarda demasiado o enviarla a una **réplica** de la base que solo sirve para leer. La última es una forma muy barata de repartir carga, y solo funciona si nadie escribe desde una consulta.
+
+### El caso del «visto»
+
+El ejemplo del problema es realista: el negocio quiere saber si el cliente ya miró su pedido. La necesidad es válida; lo incorrecto es esconderla dentro de una lectura. Al separarla, el frontend envía `POST /visto` cuando la pantalla **realmente** se muestra. Ahora el dato significa lo que dice, y no «algún programa pidió esta dirección».
+
+### Qué devuelve
+
+Una consulta devuelve datos planos con la forma que pide la pantalla, no objetos del dominio. Si devolviera una `Comanda` con sus métodos, quien la recibe podría llamar a `marcarLista()`, y la separación se perdería por la puerta de atrás.
+
+Tampoco debe **decidir** cosas del negocio. Si la pantalla necesita saber si se puede cancelar, el lado de escritura ya conoce esa regla. Lo razonable es que deje el resultado escrito en la fila, en vez de que la consulta la repita por su cuenta.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Bertrand Meyer propuso separar métodos que cambian el estado de métodos que lo consultan (CQS). Greg Young llevó la idea a la arquitectura: en vez de separar métodos, separar objetos y modelos. Así nació CQRS, descrito en sus documentos de 2010."
 autoria: young-cqrs
 preguntas:
@@ -51,6 +51,28 @@ Una historia en tres pasos:
     { en: 'y', texto: 'Separar objetos lleva a separar modelos, y a veces almacenes. La idea crece desde el principio de Meyer.' },
   ]}
 />
+
+### El principio de Meyer, con un ejemplo
+
+Imagina un método `siguienteComanda()` que devuelve la próxima comanda **y** la marca como iniciada. Para saber qué sigue, no puedes llamarlo sin provocar un cambio. Si lo escribes en un registro para depurar, alteras el sistema. Si una pantalla lo llama dos veces, se salta una comanda.
+
+Meyer propone separarlo en dos: `siguienteComanda()` solo responde, e `iniciar()` solo cambia. Hacer una pregunta no debería modificar la respuesta. El beneficio es la **confianza**: cuando ves un método que devuelve datos, sabes que puedes llamarlo las veces que quieras.
+
+### El salto de Young
+
+CQS se aplica dentro de una clase. La misma `Comanda` tiene métodos que cambian y métodos que consultan. Young se pregunta: si ya están separados en dos grupos, ¿por qué tienen que vivir en el **mismo objeto**?
+
+Al dividir el objeto ocurre algo interesante. Las dos mitades empiezan a evolucionar cada una por su lado. La de escritura pierde los getters que solo servían para mostrar. La de lectura pierde las reglas y se vuelve una fila plana. De ahí a guardarlas de forma distinta hay un paso pequeño, aunque ese paso es **opcional**.
+
+### Lo que aporta Dahan
+
+Dahan pone el foco en los sistemas **colaborativos**, donde varias personas trabajan sobre los mismos datos. En ellos, lo que ves en la pantalla siempre puede estar un poco viejo: otra persona pudo cambiarlo mientras lo mirabas.
+
+De ahí sale una conclusión que ayuda mucho a aceptar CQRS. El atraso entre escribir y leer **ya existía**, incluso con un solo modelo: desde que se hizo la consulta hasta que pulsas el botón pasan varios segundos. CQRS no inventa ese atraso; lo hace visible y obliga a tratarlo bien.
+
+### Una excepción aceptada
+
+El propio principio de Meyer tiene casos en los que se relaja. Sacar un elemento de una cola lo devuelve y lo quita a la vez, porque en dos pasos otro proceso podría llevárselo en el medio. Es una regla para tomar decisiones conscientes, no un dogma.
 
 ## En el código
 
