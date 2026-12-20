@@ -89,9 +89,10 @@ describe('RepositorioDePedidosPostgres', () => {
 
   it('delCliente solo devuelve los del cliente', async () => {
     const repo = new RepositorioDePedidosPostgres(tx);
-    await repo.guardar(unPedido({ id: 'a', clienteId: 'c-1' }));
-    await repo.guardar(unPedido({ id: 'b', clienteId: 'c-2' }));
-    expect((await repo.delCliente('c-1')).map((p) => p.id)).toEqual(['a']);
+    const [propio, ajeno, ana, luis, restauranteId] = Array.from({ length: 5 }, () => randomUUID());   // la columna es uuid: 'a' daría error
+    await repo.guardar(unPedido({ id: propio, clienteId: ana, restauranteId }));
+    await repo.guardar(unPedido({ id: ajeno, clienteId: luis, restauranteId }));
+    expect((await repo.delCliente(ana)).map((p) => p.id)).toEqual([propio]);
   });
 });
 ```

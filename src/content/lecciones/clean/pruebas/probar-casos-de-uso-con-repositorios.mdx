@@ -101,11 +101,12 @@ export class NotificadorQueAnota implements Notificador {
 export function contratoRepositorioDePedidos(crear: () => Promise<RepositorioDePedidos>) {
   it('devuelve lo que se guardó', async () => {
     const repo = await crear();
-    await repo.guardar(unPedido({ id: 'p-9' }));
-    expect((await repo.buscarPorId('p-9'))?.id).toBe('p-9');
+    const id = randomUUID();   // en PostgreSQL los ids son uuid: 'p-9' daría error
+    await repo.guardar(unPedido({ id, clienteId: randomUUID(), restauranteId: randomUUID() }));
+    expect((await repo.buscarPorId(id))?.id).toBe(id);
   });
   it('devuelve null si no existe', async () => {
-    expect(await (await crear()).buscarPorId('no-existe')).toBeNull();
+    expect(await (await crear()).buscarPorId(randomUUID())).toBeNull();
   });
 }
 // se llama con () => new RepositorioDePedidosEnMemoria() y con el de PostgreSQL

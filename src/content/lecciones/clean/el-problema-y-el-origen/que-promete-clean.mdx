@@ -91,7 +91,7 @@ La promesa central, en una prueba: la regla de cancelación probada **sin nada m
 ```ts title="aplicacion/cancelar-pedido.test.ts"
 it('no cancela un pedido que ya está en cocina', async () => {
   const repo = new RepositorioDePedidosEnMemoria([pedidoEnCocina]);
-  const cancelar = new CancelarPedido(repo);
+  const cancelar = new CancelarPedido(repo, avisosDePrueba);
   await expect(cancelar.ejecutar({ pedidoId: pedidoEnCocina.id, clienteId: 'c1' }))
     .rejects.toBeInstanceOf(NoSePuedeCancelar);
 });

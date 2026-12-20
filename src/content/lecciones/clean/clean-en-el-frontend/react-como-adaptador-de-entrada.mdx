@@ -84,6 +84,7 @@ const almacen = new AlmacenDelCarritoLocal(window.localStorage);
 const casos = {
   hacerPedido: new HacerPedido(api, almacen),
   seguirPedido: new SeguirPedido(api),
+  cancelarPedido: new CancelarPedido(api),
 };
 
 createRoot(document.getElementById('app')!).render(

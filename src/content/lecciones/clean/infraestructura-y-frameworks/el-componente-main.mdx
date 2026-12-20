@@ -104,12 +104,12 @@ const notificador = new NotificadorPorSms(config.SMS_CLAVE);
 const casos = {
   realizar: new RealizarPedido(restaurantes, pedidos, reloj, ids),
   cancelar: new CancelarPedido(pedidos, notificador),
-  ver: new VerPedido(pedidos),
+  ver: new VerPedido(pedidos, restaurantes),
   listar: new ListarPedidos(consulta),
 };
 
 // Adaptadores de entrada y arranque
-const app = crearServidor(rutasDePedidos(casos));
+const app = crearServidor(rutasDePedidos(casos), identificarPorSesion);
 app.listen(config.PUERTO, () => console.log(`API en el puerto ${config.PUERTO}`));
 ```
 

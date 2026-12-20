@@ -98,15 +98,16 @@ export interface RespuestaVerPedido {
 }
 
 export class VerPedido {
-  constructor(private readonly pedidos: RepositorioDePedidos) {}
+  constructor(private readonly pedidos: RepositorioDePedidos, private readonly restaurantes: CatalogoDeRestaurantes) {}
 
   async ejecutar({ pedidoId, clienteId }: PeticionVerPedido): Promise<RespuestaVerPedido> {
     const pedido = await this.pedidos.buscarPorId(pedidoId);
     if (!pedido || pedido.clienteId !== clienteId) throw new PedidoNoEncontrado(pedidoId);
+    const restaurante = await this.restaurantes.buscarPorId(pedido.restauranteId);
     return {
       id: pedido.id,
       estado: pedido.estado,
-      restaurante: pedido.nombreDelRestaurante,
+      restaurante: restaurante?.nombre ?? '',
       lineas: pedido.lineas.map((l) => ({ plato: l.nombre, cantidad: l.cantidad.valor, subtotalCentavos: l.subtotal.centavos })),
       totalCentavos: pedido.total.centavos,
       sePuedeCancelar: pedido.sePuedeCancelar(),

@@ -98,7 +98,7 @@ export class CancelarPedido {
   async ejecutar({ pedidoId, clienteId }: PeticionCancelar): Promise<void> {
     const pedido = await this.pedidos.buscarPorId(pedidoId);
     if (!pedido) throw new PedidoNoEncontrado(pedidoId);
-    if (pedido.clienteId !== clienteId) throw new NoEsTuPedido();
+    if (pedido.clienteId !== clienteId) throw new NoEsTuPedido(pedidoId);
 
     pedido.cancelar();                                  // la regla la aplica la entidad
     await this.pedidos.guardar(pedido);

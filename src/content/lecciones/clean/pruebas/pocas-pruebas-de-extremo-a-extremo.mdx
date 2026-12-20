@@ -89,7 +89,7 @@ Una prueba que falla a veces **sin cambios** es peor que no tenerla: enseña a i
 Una prueba E2E con Playwright, para el camino más importante:
 
 ```ts title="e2e/hacer-un-pedido.spec.ts"
-test('un cliente hace un pedido y lo ve en cocina', async ({ page }) => {
+test('un cliente hace un pedido y ve que espera confirmación', async ({ page }) => {
   await prepararDatos({ restaurante: polleriaAbierta(), cliente: clienteDePrueba() });
 
   await page.goto('/');

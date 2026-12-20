@@ -71,14 +71,16 @@ export const pedidos = pgTable('pedidos', {
   clienteId: uuid('cliente_id').notNull(),
   restauranteId: uuid('restaurante_id').notNull(),
   estado: text('estado').notNull(),
+  totalCentavos: integer('total_centavos').notNull(),
   creadoEn: timestamp('creado_en').notNull().defaultNow(),
 });
 ```
 
 ```ts title="adaptadores/http/servidor.ts (detalle)"
-export function crearServidor(rutas: Router) {
+export function crearServidor(rutas: Router, identificar: RequestHandler) {
   const app = express();
   app.use(express.json());
+  app.use(identificar);          // pone req.usuario
   app.use('/api', rutas);
   app.use(manejarErrores);
   return app;

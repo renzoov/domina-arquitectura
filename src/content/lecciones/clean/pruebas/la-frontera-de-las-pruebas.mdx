@@ -98,7 +98,7 @@ it('no cancela en cocina', async () => {
 ```ts title="Estable: depende del núcleo"
 it('no cancela en cocina', async () => {
   const repo = new RepositorioDePedidosEnMemoria([unPedido({ estado: 'en_cocina' })]);
-  await expect(new CancelarPedido(repo, avisosQueAnotan()).ejecutar({ pedidoId: 'p1', clienteId: 'c1' }))
+  await expect(new CancelarPedido(repo, avisosQueAnotan()).ejecutar({ pedidoId: 'p-1', clienteId: 'c-1' }))
     .rejects.toBeInstanceOf(NoSePuedeCancelar);
 });
 ```

@@ -94,12 +94,15 @@ export class Carrito {
   agregar(plato: PlatoDelMenu, cantidad: Cantidad): Carrito {
     if (this.restauranteId && plato.restauranteId !== this.restauranteId) throw new OtroRestaurante();
     const items = new Map(this.items);
-    items.set(plato.id, { plato, cantidad });
+    const yaHabia = this.items.get(plato.id)?.cantidad.valor ?? 0;
+    items.set(plato.id, { plato, cantidad: Cantidad.de(yaHabia + cantidad.valor) });
     return new Carrito(plato.restauranteId, items);
   }
 
+  get lineas() { return [...this.items.values()]; }
+
   get total(): Dinero {
-    return [...this.items.values()].reduce((s, i) => s.sumar(i.plato.precio.por(i.cantidad)), Dinero.cero());
+    return this.lineas.reduce((s, i) => s.sumar(i.plato.precio.por(i.cantidad)), Dinero.cero());
   }
 
   llegaAlMinimo(minimo: Dinero) { return !this.total.esMenorQue(minimo); }
@@ -111,7 +114,7 @@ export class HacerPedido {
   constructor(private readonly api: ApiDePedidos, private readonly almacen: AlmacenDelCarrito) {}
 
   async ejecutar(carrito: Carrito, minimo: Dinero): Promise<{ pedidoId: string }> {
-    if (!carrito.llegaAlMinimo(minimo)) throw new NoLlegaAlMinimo(minimo, carrito.total);
+    if (!carrito.llegaAlMinimo(minimo)) throw new NoLlegaAlMinimo('El pedido no llega al mínimo de compra');
     const r = await this.api.enviarPedido(carrito);
     await this.almacen.guardar(Carrito.vacio());
     return r;
