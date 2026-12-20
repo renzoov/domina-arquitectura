@@ -81,7 +81,7 @@ export type ResultadoDelCupon =
 export class ValidadorDeCupones {
   validar(cupon: Cupon, subtotal: Dinero, usosDelCliente: number, hoy: Date): ResultadoDelCupon {
     if (usosDelCliente > 0) return { aplica: false, motivo: 'ya_usado' };
-    if (hoy > cupon.venceEl) return { aplica: false, motivo: 'vencido' };
+    if (hoy >= cupon.valeHasta) return { aplica: false, motivo: 'vencido' };
     if (subtotal.esMenorQue(cupon.minimo)) return { aplica: false, motivo: 'no_llega_al_minimo' };
     return { aplica: true, descuento: cupon.descuento };
   }

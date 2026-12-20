@@ -97,7 +97,9 @@ import type { Distancias } from '../../nucleo/aplicacion/interfaces/distancias';
 export class DistanciasPorMapas implements Distancias {
   constructor(private readonly url: string, private readonly clave: string) {}
   async entre(o: Ubicacion, d: Ubicacion) {
-    const r = await fetch(`${this.url}/route?from=${o}&to=${d}&key=${this.clave}`, { signal: AbortSignal.timeout(2000) });
+    const ruta = new URLSearchParams({ from: `${o.latitud},${o.longitud}`, to: `${d.latitud},${d.longitud}`, key: this.clave });
+    const r = await fetch(`${this.url}/route?${ruta}`, { signal: AbortSignal.timeout(2000) });
+    if (!r.ok) throw new Error(`Mapas respondió ${r.status}`);
     const { routes } = await r.json();
     return routes[0].distance_meters / 1000;     // traduce metros → km
   }

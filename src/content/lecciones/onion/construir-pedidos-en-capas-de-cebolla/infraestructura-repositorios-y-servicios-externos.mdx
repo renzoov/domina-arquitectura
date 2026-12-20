@@ -88,7 +88,7 @@ export class RepositorioDeCuponesDrizzle implements RepositorioDeCupones {
 
   async buscar(codigo: string) {
     const [f] = await this.db.select().from(cupones).where(eq(cupones.codigo, codigo));
-    return f ? Cupon.crear({ codigo: f.codigo, descuento: Dinero.centavos(f.descuentoCentavos), minimo: Dinero.centavos(f.minimoCentavos), venceEl: f.venceEl }) : null;
+    return f ? Cupon.crear({ codigo: f.codigo, descuento: Dinero.centavos(f.descuentoCentavos), minimo: Dinero.centavos(f.minimoCentavos), valeHasta: f.valeHasta }) : null;
   }
 
   async usosDe(codigo: string, clienteId: string) {

@@ -59,7 +59,7 @@ El servicio de aplicación **orquesta** y **traduce decisiones en acciones**:
 El código de abajo tiene dos `if`, y a primera vista parece que el servicio de aplicación decide cosas. No es así. Compara:
 
 - `if (!r.aplica) throw new CuponRechazado(r.motivo)`: el validador **ya decidió** que el cupón no aplica y por qué. El servicio solo **actúa** según esa decisión: corta el caso de uso.
-- `if (hoy > cupon.venceEl) throw ...`: esto sí sería **tomar** la decisión. La regla de vigencia quedaría escrita dos veces, en el dominio y aquí, y un día dejarían de coincidir.
+- `if (hoy >= cupon.valeHasta) throw ...`: esto sí sería **tomar** la decisión. La regla de vigencia quedaría escrita dos veces, en el dominio y aquí, y un día dejarían de coincidir.
 
 La señal práctica: si el `if` compara datos del negocio (fechas, montos, estados), es una regla y va al dominio. Si mira el **resultado** de algo que el dominio ya decidió, es coordinación y está bien aquí.
 

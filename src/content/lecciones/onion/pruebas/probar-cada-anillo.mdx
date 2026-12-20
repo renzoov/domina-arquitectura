@@ -98,13 +98,14 @@ Un repositorio en memoria acepta dos pedidos con el mismo id. PostgreSQL, no. Pa
 ## En el código
 
 ```ts title="nucleo/pruebas/validador-de-cupones.test.ts (pura)"
-const cupon = Cupon.crear({ codigo: 'HOLA5', descuento: Dinero.centavos(500), minimo: Dinero.centavos(1_500), venceEl: new Date('2027-01-31') });
+const cupon = Cupon.crear({ codigo: 'HOLA5', descuento: Dinero.centavos(500), minimo: Dinero.centavos(1_500), valeHasta: new Date('2027-02-01T00:00Z') });
 
 it.each([
   [0, 2_000, '2027-01-10', { aplica: true, descuento: Dinero.centavos(500) }],
   [1, 2_000, '2027-01-10', { aplica: false, motivo: 'ya_usado' }],
   [0, 1_000, '2027-01-10', { aplica: false, motivo: 'no_llega_al_minimo' }],
-  [0, 2_000, '2027-02-01', { aplica: false, motivo: 'vencido' }],
+  [0, 2_000, '2027-01-31T23:59Z', { aplica: true, descuento: Dinero.centavos(500) }],   // el último día, entero
+  [0, 2_000, '2027-02-01T00:00Z', { aplica: false, motivo: 'vencido' }],
 ])('usos %i, subtotal %i, fecha %s', (usos, subtotal, fecha, esperado) => {
   expect(new ValidadorDeCupones().validar(cupon, Dinero.centavos(subtotal), usos, new Date(fecha))).toEqual(esperado);
 });
