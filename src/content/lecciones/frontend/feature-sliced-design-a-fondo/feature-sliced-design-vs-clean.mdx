@@ -83,7 +83,7 @@ El total se calcula en el frontend para mostrarlo al instante, y otra vez en el 
 
 ```ts title="entities/carrito/model/reglas.ts: puro"
 export const totalCentavos = (lineas: Linea[], cupon?: Cupon) => {
-  const bruto = lineas.reduce((t, l) => t + l.precioCentavos * l.cantidad, 0);
+  const bruto = lineas.reduce((t, l) => t + l.plato.precioCentavos * l.cantidad, 0);
   return cupon ? Math.max(0, bruto - descuento(cupon, bruto)) : bruto;
 };
 ```
