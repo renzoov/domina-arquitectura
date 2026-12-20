@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cada servicio es dueño de su base: nadie más lee ni escribe sus tablas. Así puede cambiar su modelo sin romper a otros y desplegarse solo. Compartir una base entre servicios los vuelve a acoplar, aunque el código esté separado."
 preguntas:
   - pregunta: "¿Puede Pedidos leer las tablas de Pagos directamente?"
@@ -37,6 +37,34 @@ Pagos y Pedidos están separados en el código, pero los dos leen la tabla `pedi
 Cada servicio con **su** base. Mira el mapa:
 
 <MapaDeServicios soloMapa={true} titulo="Una base por servicio" />
+
+### Qué se comparte al compartir una tabla
+
+Parece que se comparten datos, y en realidad se comparte **la estructura interna** de un servicio: los nombres de las columnas, sus tipos, lo que significa un `null`. Desde ese momento, Pedidos no puede reorganizar su tabla sin saber quién más la lee. Y no tiene forma de saberlo, porque una consulta SQL no deja contrato.
+
+Hay algo más grave. Si Pagos **escribe** en la tabla de Pedidos, puede saltarse sus reglas. El servicio asegura que un pedido entregado no se cancela, y otro lo cancela con un `update`.
+
+### Separar no siempre es otro servidor
+
+Hay grados, y se puede avanzar de a poco:
+
+1. **Un esquema por servicio,** con usuarios y permisos distintos, en el mismo servidor.
+2. **Una base por servicio,** todavía en la misma máquina.
+3. **Un servidor por servicio.**
+
+El primero ya da la independencia que importa, la del diseño, y cuesta muy poco. Es lo que muestra el ejemplo. El tercero agrega independencia **de funcionamiento**: si la base de Reparto se satura, Pagos no lo nota. Da ese paso cuando lo necesites.
+
+Lo esencial es que lo impidan **los permisos** y no la buena voluntad.
+
+### Cada uno con lo que le conviene
+
+Al no compartir, cada servicio puede elegir. Reparto podría guardar posiciones en una base pensada para series de tiempo, mientras Pagos sigue en PostgreSQL. Es una posibilidad, no una meta. Cada tecnología distinta necesita respaldos y alguien que la conozca.
+
+### Lo que se pierde
+
+Desaparecen tres comodidades: el `join` entre servicios, la transacción común y la clave foránea. Pagos guardará un `pedido_id` que la base **no puede verificar**. Podría apuntar a un pedido que ya no existe, y el código debe tolerarlo.
+
+Las próximas cuatro lecciones responden a esa pérdida: cómo consultar, cómo mantener copias, qué hacer con lo que usan todos y cómo armar reportes.
 
 ## En el código
 

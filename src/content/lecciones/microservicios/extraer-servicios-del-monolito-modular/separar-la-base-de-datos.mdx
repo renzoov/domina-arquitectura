@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Separar los datos es el paso más delicado. Con un esquema por módulo ya está medio hecho: se copia el esquema a la base nueva, se sincroniza mientras conviven, se apunta el servicio a la base nueva y se cortan los permisos viejos. Las consultas que cruzaban esquemas deben haberse eliminado antes."
 preguntas:
   - pregunta: "¿Qué ayuda mucho a separar la base?"
@@ -45,18 +45,50 @@ Sigue el corte:
   ]}
   pasos={[
     { en: 'm', marca: 'revisar', texto: 'Se verifica que ningún otro módulo consulta <code>pagos.*</code>.' },
-    { en: 's', marca: 'copia', texto: 'Replicación lógica de PostgreSQL copia el esquema y lo mantiene al día.' },
+    { en: 's', marca: 'copia', texto: 'Se crean las tablas en la base nueva; la replicación lógica de PostgreSQL copia los datos y los mantiene al día.' },
     { en: 'n', marca: 'corte', texto: 'En una ventana tranquila: se detienen escrituras, se espera a que la réplica alcance, el servicio apunta a la base nueva.' },
     { en: 'm', texto: 'Se revocan los permisos sobre el esquema viejo y, semanas después, se borra.' },
   ]}
 />
+
+### Encontrar a quien todavía mira
+
+Antes de mover nada, hay que saber quién consulta esas tablas. Buscar `pagos.` en el código es el comienzo. Faltan los reportes, las tareas programadas, la hoja de cálculo que alguien conectó y las consultas que soporte hace a mano.
+
+Una prueba más fiable es **quitar el permiso** a todos menos al servicio, primero en pruebas. Lo que falle te dirá quién era. En producción, revisa primero qué usuarios consultan esas tablas.
+
+### Las ataduras de la base
+
+Además de las consultas, hay uniones que la propia base mantenía:
+
+- **Claves foráneas** entre esquemas. Se quitan, y el código pasa a tolerar una referencia que no existe.
+- **Transacciones** que tocaban ambos. Se reemplazan por eventos o por una saga.
+- **Vistas y disparadores** que cruzan la frontera.
+
+Este trabajo se hace **antes**, con todo aún en el mismo servidor. Cuando llegue el corte, no debe quedar ninguna.
+
+### Lo que la replicación no copia
+
+La replicación lógica de PostgreSQL envía las filas, pero **no crea las tablas** ni copia los cambios de estructura. Tampoco actualiza las secuencias. Si los identificadores son números automáticos, hay que adelantar el contador en la base nueva, o los primeros `insert` chocarán con filas que ya existen.
+
+Congela además los cambios de estructura en ese esquema mientras dure la copia.
+
+### El corte, minuto a minuto
+
+Escribe la secuencia con la orden exacta de cada paso y quién la ejecuta: detener escrituras, comprobar que no queda retraso, comparar cantidades y sumas, cambiar la dirección, reanudar. Ensayado, suele tomar **unos pocos minutos**.
+
+Durante ese tiempo los cobros pueden esperar en la cola, y los clientes ver «confirmando». Es otra ventaja de haber pasado antes a mensajes.
+
+### El camino de vuelta
+
+Después del corte, cada cobro nuevo existe solo en la base nueva. Si hay que regresar, esos datos faltarán en la vieja. Puedes replicar en sentido contrario durante unos días, o aceptar que pasado cierto punto **solo se arregla hacia adelante**. Decídelo antes, no durante.
 
 ## En el código
 
 ```sql title="Replicación lógica del esquema pagos"
 -- en la base del monolito
 create publication pub_pagos for tables in schema pagos;
--- en la base nueva
+-- en la base nueva, con las tablas ya creadas (la replicación solo copia datos)
 create subscription sub_pagos connection 'host=monolito dbname=pedidos user=replica' publication pub_pagos;
 ```
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Fuerzas que separan: equipos distintos, ritmos de cambio distintos, cargas distintas, seguridad o tecnología distintas. Fuerzas que juntan: transacciones que deben ser atómicas, datos que se consultan juntos, cambios que siempre van en pareja, flujos muy conversacionales."
 preguntas:
   - pregunta: "¿Qué fuerza separa?"
@@ -45,6 +45,32 @@ Toca cada fuerza:
     { id: 'b', x: 410, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Juntan', lineas: ['transacción atómica', 'consultas conjuntas', 'cambios en pareja', 'mucha conversación'], color: 'amarillo', info: 'Pedido y pago no necesitan ser atómicos: una saga basta. La fuerza a juntar es débil.' },
   ]}
 />
+
+### Pensar en fuerzas y no en reglas
+
+No hay una regla que diga «Pagos siempre va aparte». Hay motivos que empujan en una dirección y motivos que empujan en la otra, y **pesan distinto** en cada empresa. Escribirlos convierte una discusión de gustos en una comparación.
+
+La prueba más útil para las fuerzas que juntan es preguntar: «si los separo, ¿qué se vuelve difícil?». Si la respuesta es «nada importante», casi no hay fuerza.
+
+### Medir lo que se pueda
+
+Varias de estas fuerzas dejan huellas en el repositorio y en los registros:
+
+- **Cambios en pareja.** ¿En cuántos commits del último semestre se tocaron los dos módulos a la vez? Si son más de un tercio, separarlos será molesto.
+- **Conversación.** ¿Cuántas llamadas se hacen por cada pedido? Dos se pueden llevar a la red. Cuarenta, no.
+- **Transacciones comunes.** Busca dónde se escriben datos de ambos en la misma transacción.
+
+Con esos tres números, la mitad del debate desaparece.
+
+### Atómico de verdad o por costumbre
+
+«Tiene que ser atómico» es la razón más citada para no separar, y conviene examinarla. Pregunta al negocio qué ocurre si la segunda parte llega **cinco segundos después**. El pedido y el cobro ya viven así, porque la pasarela es otro sistema, y nadie se queja.
+
+En cambio, descontar del cupo de un cupón y aplicarlo al pedido quizá sí deba ocurrir junto. Si de verdad no tolera ni un instante de diferencia, esas dos cosas pertenecen **al mismo servicio**.
+
+### Por qué gana «juntos» en la duda
+
+Las dos equivocaciones no cuestan igual. Si juntas algo que debía ir separado, lo notas con el tiempo y lo extraes, con el módulo ya preparado. Si separas algo que debía ir junto, tienes que mover datos, retirar un contrato y unir dos despliegues. Ante la incertidumbre, elige el error **más barato de corregir**.
 
 ## En el código
 

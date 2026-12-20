@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un BFF es un backend dedicado a un tipo de cliente: uno para la app del cliente, otro para el panel del restaurante. Cada uno compone y da forma a los datos exactamente como su interfaz los necesita, y lo mantiene el mismo equipo que hace esa interfaz."
 autoria: newman-bff
 preguntas:
@@ -52,6 +52,32 @@ Un backend **por tipo de cliente**:
 />
 
 Sam Newman describió el patrón en 2015; cuenta que Phil Calçado le dio el nombre.
+
+### Un mismo dato, dos necesidades
+
+La app muestra el pedido en una pantalla pequeña, con una red variable y la batería justa. Necesita cuatro datos en **una** respuesta corta. El panel del restaurante muestra doscientas filas en un monitor, con filtros y exportación.
+
+Una API para ambos crece en las dos direcciones. Devuelve demasiado para el teléfono y se queda corta para el panel. Cada cambio pedido por uno puede afectar al otro.
+
+### Quién lo cuida
+
+Aquí está la clave del patrón. El BFF pertenece al **equipo de la interfaz**, y es parte de ella aunque corra en un servidor. Si la app quiere un campo más en la pantalla, ese mismo equipo lo agrega, sin pedirle nada a nadie.
+
+Cuando un equipo aparte mantiene los BFF, se pierde casi todo lo ganado: vuelve a haber una cola de pedidos entre quien diseña la pantalla y quien la alimenta.
+
+### Qué hace y qué no
+
+Hace **forma**: junta, recorta, renombra, da formato. También guarda la sesión del navegador y habla con los servicios usando sus propias credenciales, de manera que los tokens no llegan al cliente.
+
+No hace **decisiones**. Si el BFF calcula si un pedido se puede cancelar, el del panel hará su versión, y un día no coincidirán. Esa regla está en Pedidos, que responde con `puedeCancelar: true`, y los dos la muestran.
+
+### Cuántos tener
+
+Uno por experiencia de usuario que sea realmente distinta. La app de iPhone y la de Android muestran lo mismo, y comparten uno. Si la web del cliente y la app son muy parecidas, quizá también.
+
+Con un solo cliente no hace falta ninguno. El propio monolito puede tener rutas pensadas para la pantalla. El BFF aparece cuando **hay varios**, y tiran en direcciones opuestas.
+
+Cada uno es otro servicio que desplegar y vigilar, y suele quedar en el camino de todas las peticiones. Dale tiempos de espera y respuestas parciales, como a cualquier pieza que dependa de otras.
 
 ## En el código
 

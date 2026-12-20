@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Señales a favor: varios equipos que se estorban al desplegar, partes con cargas o ritmos de cambio muy distintos, requisitos de aislamiento (pagos, datos sensibles) y una buena capacidad de operación. Señales en contra: un equipo pequeño, dominio aún incierto, poca automatización."
 preguntas:
   - pregunta: "¿Cuál es una señal a favor?"
@@ -47,6 +47,32 @@ Encuentra la señal **a favor**:
     { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Sin CI/CD', lineas: ['despliegue manual'], color: 'gris', correcta: false },
   ]}
 />
+
+### Las cuatro señales, con detalle
+
+- **Varios equipos que se esperan.** Es la más fuerte. Se puede medir: cuántos despliegues se retrasaron por el trabajo de otro.
+- **Ritmos distintos.** Pagos cambia una vez al mes, con auditoría. Promociones, tres veces por semana. Juntos, uno frena al otro.
+- **Cargas muy distintas.** Reparto recibe miles de posiciones por minuto, y Menú casi nada. Es una señal débil por sí sola, porque a menudo hay arreglos más baratos.
+- **Aislamiento.** Reducir la parte del sistema que maneja tarjetas reduce también lo que hay que **auditar**.
+
+### Los requisitos no son opcionales
+
+La segunda línea de la lista suele leerse con prisa. Sin despliegue automático, cada servicio suma trabajo manual. Sin trazas, los problemas entre servicios no se pueden investigar. Sin experiencia con eventos, las primeras sagas se aprenden **con el dinero de los clientes**.
+
+La buena noticia es que todo eso mejora también al monolito. Si empiezas por ahí, ganas aunque al final decidas no separar.
+
+### Motivos que suenan bien y no lo son
+
+- «Así el código quedará más ordenado». El orden viene de las fronteras, y se pueden tener sin red.
+- «Queremos usar otro lenguaje». ¿Para qué parte, y qué problema resuelve?
+- «Es lo que hace todo el mundo». Esas empresas tenían otro tamaño y otros problemas.
+- «Será más fácil reescribirlo». Será más fácil, y quizá nunca haga falta.
+
+Querer aprender es legítimo. Solo que conviene hacerlo en un proyecto donde equivocarse no cueste clientes.
+
+### Responder por partes
+
+La pregunta «¿pasamos a microservicios?» está mal planteada, porque supone que hay que decidir para todo el sistema. Pregunta **por cada módulo**. Quizá Pagos cumpla tres señales, y los otros siete, ninguna. La respuesta es un monolito modular y un servicio. Escríbela con su fecha, y vuelve a mirarla cuando algo de la lista cambie.
 
 ## En el código
 

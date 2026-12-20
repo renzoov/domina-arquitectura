@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Si una operación llama a cinco servicios en cadena y cada uno está disponible el 99,9 % del tiempo, la operación entera lo está cerca del 99,5 %. Las disponibilidades se multiplican. Las cadenas largas de llamadas síncronas bajan la disponibilidad y suben la latencia."
 preguntas:
   - pregunta: "Cinco servicios al 99,9 % en cadena, ¿disponibilidad total?"
@@ -37,7 +37,7 @@ Mostrar el detalle de un pedido llama a Pedidos, que llama a Menú, a Pagos, a R
 Las disponibilidades **se multiplican**:
 
 <Recorrido
-  titulo="Una cadena de cinco llamadas"
+  titulo="Una cadena de cuatro servicios"
   cajas={[
     { id: 'a', nombre: 'Pedidos', color: 'azul', sub: '99,9 %' },
     { id: 'b', nombre: 'Menú', color: 'lima', sub: '99,9 %' },
@@ -51,6 +51,30 @@ Las disponibilidades **se multiplican**:
     { en: 'd', marca: '99,6', texto: 'Cuatro: ≈ 99,6 %, más de 35 horas al año. Y la latencia de los cuatro, sumada.' },
   ]}
 />
+
+### Por qué se multiplican
+
+Para que la respuesta salga bien, **todos** deben funcionar a la vez. Es como una fila de cuatro luces navideñas conectadas una tras otra: basta con que falle una. Cada luz que agregas es otra oportunidad de quedarte a oscuras.
+
+Los números parecen buenos hasta que se suman. De casi nueve horas al año pasas a más de treinta y cinco, sin que ningún equipo haya hecho nada mal.
+
+### La latencia es peor de lo que parece
+
+Los promedios se suman, pero lo que sufre el cliente está en los casos lentos. Si cada servicio responde tarde una de cada cien veces, en una cadena de cuatro casi **cuatro de cada cien** peticiones tropiezan con alguno. Mientras más larga la cadena, más normal se vuelve lo que antes era raro.
+
+Los reintentos empeoran el cuadro. Si cada nivel reintenta tres veces, una falla en el fondo se convierte en decenas de llamadas contra el servicio que ya estaba mal.
+
+### Tres maneras de acortarla
+
+1. **Tener el dato antes.** La vista local del ejemplo reemplaza cuatro llamadas por una consulta.
+2. **Hacer que no sea imprescindible.** Si Reparto no contesta en 300 ms, se muestra el pedido sin repartidor. Un servicio opcional **deja de contar** en la multiplicación.
+3. **Juntar.** Si dos servicios se llaman en casi todas las peticiones, quizá son uno solo.
+
+La segunda es la más rápida de aplicar, y casi nadie la considera. Pide decidir con el negocio qué se muestra cuando falta algo.
+
+### Encontrarlas
+
+Nadie diseña una cadena de seis. Crece sola: cada equipo agrega una llamada razonable y nadie ve el total. Las trazas distribuidas la muestran completa. Revisa una vez al mes las operaciones más usadas y cuenta los saltos. Una regla sencilla para el equipo, como «**no más de dos saltos síncronos** para responder al cliente», evita muchas discusiones.
 
 ## En el código
 

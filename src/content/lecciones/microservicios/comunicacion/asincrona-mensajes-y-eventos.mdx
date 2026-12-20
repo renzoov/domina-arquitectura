@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La comunicación asíncrona no espera: se publica un evento o se envía un comando a una cola, y el receptor lo procesa cuando puede. Desacopla en el tiempo y tolera caídas temporales, a cambio de consistencia eventual. Todo lo del tema 10 aplica entre servicios."
 preguntas:
   - pregunta: "¿Qué gana la comunicación asíncrona?"
@@ -37,6 +37,30 @@ Cuando Notificaciones se cae, ¿deberían fallar los pedidos? Claro que no. El c
 Mira la vista con falla: lo que va por el broker **espera** en la cola:
 
 <MapaDeServicios vista="falla" titulo="Lo asíncrono tolera caídas" />
+
+### Cambiar la pregunta
+
+Con una llamada, Pedidos pregunta: «¿puedes enviar este correo?». Con un evento, afirma: «este pedido se confirmó». La diferencia es que la afirmación es cierta aunque **nadie la esté escuchando**. Notificaciones puede estar apagado, reiniciándose o no existir todavía.
+
+Entre servicios, esto vale más que dentro del monolito. Allí, si el proceso estaba vivo, todos los módulos lo estaban. Aquí cada uno cae por su cuenta.
+
+### Lo que hace el broker en medio
+
+Guarda el mensaje hasta que alguien lo confirme. Esa cola es un **amortiguador de tiempo**: si Notificaciones está caído veinte minutos, al volver encuentra los pendientes y se pone al día. Nadie tuvo que escribir código para ese caso.
+
+También es una pieza nueva de la que dependen todos. Por eso se despliega con varias copias, y por eso existe el outbox: si el broker no está disponible, el evento espera en la base de quien lo publica.
+
+### Independencia en el desarrollo
+
+Hay un beneficio que se nota después de unos meses. Cuando el equipo de Fidelidad quiere sumar puntos por pedido, se suscribe y lo publica. El equipo de Pedidos **no participa**: ni reunión, ni cambio, ni despliegue. Con llamadas, alguien tendría que agregar una línea en Pedidos por cada interesado nuevo.
+
+### Con qué cuidado
+
+- **El contrato es igual de serio.** Que no haya una URL no significa que se pueda cambiar un campo libremente.
+- **Pasar de síncrono a asíncrono cambia el producto.** El cliente ya no recibe el resultado al instante, y la pantalla debe contarlo.
+- **No simules una llamada.** Publicar un mensaje y quedarse esperando la respuesta conserva el acoplamiento y pierde la claridad.
+
+Todo lo que practicaste en el tema 10 vale aquí sin cambios. Lo nuevo es que ahora, si lo omites, el otro lado es **otro equipo**, y el error tarda más en encontrarse.
 
 ## En el código
 

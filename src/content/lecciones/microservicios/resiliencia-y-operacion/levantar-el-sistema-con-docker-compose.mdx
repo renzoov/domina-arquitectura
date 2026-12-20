@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Con Docker Compose levantas en local el gateway, el monolito modular, los servicios Pagos, Reparto y Notificaciones, sus bases, RabbitMQ y un visor de trazas. Es el entorno para desarrollar y para las pruebas de extremo a extremo."
 preguntas:
   - pregunta: "¿Para qué sirve el entorno con Docker Compose?"
@@ -37,6 +37,34 @@ Un desarrollador nuevo tarda dos días en tener el sistema funcionando en su má
 Un archivo, todo el sistema. Toca cada pieza del mapa:
 
 <MapaDeServicios soloMapa={true} titulo="El sistema completo en local" />
+
+### Dos días por persona
+
+Los dos días del ejemplo se repiten con cada persona que llega y con cada computadora nueva. Y son los primeros dos días, cuando se forma la impresión del proyecto. Un comando que deja todo funcionando es una inversión que **se recupera enseguida**.
+
+Hay un beneficio más. Como el archivo se usa a diario, es la documentación más fiable de qué piezas hay y cómo se conectan.
+
+### No levantar todo siempre
+
+Con seis servicios, tres bases y un broker, una computadora normal sufre. Casi nadie necesita todo a la vez. Quien trabaja en Pagos necesita Pagos, su base y el broker. Los **perfiles** permiten pedir solo eso.
+
+Otra opción es sustituir lo que falta por un doble sencillo que responda según el contrato. Es más rápido y deja probar casos que con el servicio real serían difíciles, como un rechazo.
+
+### El orden de arranque
+
+Compose inicia la base y enseguida el servicio, que intenta conectarse cuando PostgreSQL **todavía está arrancando**. El primer día falla y al segundo intento funciona, y todos aprenden a ejecutarlo dos veces.
+
+La solución correcta es que el servicio sepa esperar y reintentar, porque en producción ocurrirá lo mismo. También ayuda declarar un chequeo de salud en la base y `depends_on` con la condición `service_healthy`.
+
+### Datos con los que se pueda trabajar
+
+Una base vacía obliga a crear un restaurante, un menú y un cliente antes de probar nada. Una semilla común con datos **realistas y coherentes entre servicios** ahorra eso. El pedido p-42 de Pedidos debe tener su cobro en Pagos.
+
+Nunca uses una copia de producción. Contiene nombres, direcciones y teléfonos de personas, y terminaría en la computadora de todos.
+
+### Lo que no pretende ser
+
+Esto es un entorno de desarrollo, no una imitación de producción. Hay una instancia de cada cosa, las contraseñas están a la vista y la red nunca falla. Sirve para programar. Para comprobar cómo se comporta bajo carga o con fallos hace falta otro entorno.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Serverless ejecuta funciones en respuesta a eventos (una petición, un mensaje, un archivo) sin gestionar servidores, y cobra por uso. Encaja bien con tareas esporádicas o muy variables. Sus costos: arranque en frío, límites de tiempo, dependencia del proveedor y depuración más difícil."
 preguntas:
   - pregunta: "¿Qué es serverless?"
@@ -54,6 +54,32 @@ Encuentra el mejor caso para una función serverless:
 - **Límites** de tiempo y memoria por ejecución.
 - **Dependencia del proveedor:** sus eventos, sus APIs.
 - **Depuración:** reproducir el entorno en local cuesta más.
+
+### Qué es lo que no hay
+
+Servidores hay, pero no son asunto tuyo. Entregas una función y dices cuándo ejecutarla. El proveedor consigue la máquina, la ejecuta, la apaga y te cobra por lo que duró. Si nadie sube fotos en una semana, **no pagas nada**.
+
+También escala solo. Si un restaurante sube 500 fotos a la vez, se ejecutan muchas copias en paralelo. Con un servicio propio habría que haberlo previsto.
+
+### El arranque en frío
+
+Si la función lleva un rato sin usarse, el proveedor tiene que prepararla: descargar el código, iniciar el entorno y cargar tus dependencias. Puede tomar desde décimas de segundo hasta varios segundos. Para generar miniaturas no importa. Para crear un pedido, lo paga **un cliente que está esperando**.
+
+Se reduce con menos dependencias o pagando por mantener algunas preparadas, que es renunciar a parte del ahorro.
+
+### Escalar contra la base
+
+Cada copia abre su propia conexión. Quinientas ejecuciones simultáneas son **quinientas conexiones**, y PostgreSQL rechazará la mayoría. Lo que parecía elasticidad infinita choca con la pieza que no lo es. Pon un máximo de copias o usa un intermediario que reparta las conexiones.
+
+### Hacer la cuenta
+
+El pago por uso es muy barato con poco uso, y deja de serlo con uso constante. Una función que se ejecuta todo el día equivale a un servidor encendido, pero más caro. Calcula con tu volumen real, y recuerda sumar lo que la rodea: colas, registros, tráfico.
+
+### Dónde encaja en este sistema
+
+Como complemento. El sistema principal sigue siendo el de siempre, y las funciones se encargan de lo **esporádico, corto y disparado por algo**: fotos, un informe mensual, la respuesta a un webhook.
+
+Igual que cualquier consumidor, una función puede ejecutarse dos veces con el mismo evento, así que debe ser idempotente. En el ejemplo lo es: generar otra vez la misma miniatura deja el mismo archivo.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Martin Fowler propuso en 2015 empezar con un monolito: casi todas las historias de éxito con microservicios empezaron así, y las que empezaron con microservicios desde cero suelen tener problemas, porque las fronteras correctas solo se conocen con el tiempo."
 autoria: fowler-monolith-first
 preguntas:
@@ -51,6 +51,32 @@ Compara cuánto cuesta corregir una frontera:
 />
 
 Martin Fowler lo resumió en *MonolithFirst* (2015): las historias exitosas suelen empezar con un monolito que se separa después.
+
+### Las fronteras se aprenden
+
+Al comenzar, nadie sabe todavía cómo funciona el negocio de verdad. Parece evidente que «Promociones» es una parte separada. Seis meses después resulta que cada promoción cambia los precios, y que las dos cosas siempre se tocan juntas.
+
+Ese aprendizaje es inevitable. Lo que puedes elegir es **cuánto cuesta corregirse**: una tarde dentro de un mismo programa, o semanas si ya hay dos bases y un contrato en medio.
+
+### Lo que observó Fowler
+
+Su argumento se apoya en un patrón que veía repetirse. Los casos de éxito que conocía habían empezado con un monolito que creció demasiado y se dividió. Y los que empezaron con microservicios desde cero terminaban a menudo con problemas serios.
+
+Él mismo aclara que son observaciones y no una demostración. Más tarde publicó en su sitio un artículo de Stefan Tilkov con la postura contraria: un monolito corriente crece tan enredado que después **no se deja dividir**.
+
+### El monolito modular responde a las dos partes
+
+Las dos posturas tienen razón en algo. Empezar unido permite aprender, y un monolito descuidado es casi imposible de separar. La salida es empezar unido **y con fronteras internas cuidadas**, que se verifican en cada cambio. Es exactamente lo que construiste en el tema 7.
+
+### Cuándo saltarse la regla
+
+Hay situaciones en que empezar con algunos servicios es razonable:
+
+- **El dominio ya se conoce,** porque es la segunda versión de un sistema que funciona.
+- **Una parte es claramente distinta,** como procesar video, con otro lenguaje y otras máquinas.
+- **Hay varios equipos desde el primer día,** con experiencia en operar esto.
+
+Incluso entonces, empieza con **dos o tres**, no con doce. Dividir uno más es sencillo cuando aparece el motivo. Juntar doce que quedaron mal divididos es el proyecto que le tocó al equipo del ejemplo.
 
 ## En el código
 

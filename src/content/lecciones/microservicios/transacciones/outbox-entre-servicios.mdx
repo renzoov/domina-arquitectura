@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Cada servicio tiene su propia tabla outbox en su propia base y su propio relé. El patrón no cambia: guardar el cambio y el mensaje en la misma transacción local, y publicar después. Sin outbox, un servicio que se cae pierde mensajes que otros servicios esperaban."
 preguntas:
   - pregunta: "¿Cuántas tablas outbox hay?"
@@ -49,6 +49,30 @@ Cada servicio con su outbox y su relé:
   ]}
   flechas={[{ de: 'o', a: 'r' }, { de: 'r', a: 'b' }]}
 />
+
+### El mismo hueco, ahora en cada servicio
+
+Guardar el cobro y publicar el aviso son dos escrituras en dos sistemas. En el monolito había un solo lugar donde cuidarlo. Ahora hay uno **por cada servicio que publica**, escrito por equipos distintos. Basta con que uno lo olvide para que aparezcan pedidos que esperan sin motivo.
+
+Lo peor es a quién le duele. El error está en Pagos, y quien ve el problema es Pedidos, que no tiene forma de saber que hubo un cobro.
+
+### Compartir la solución
+
+Es de los pocos casos en que una biblioteca común entre servicios está justificada. Es técnica, cambia poco y todos la necesitan igual. Debe incluir la tabla, el relé, la deduplicación y, muy importante, **las métricas**.
+
+Cuida que no arrastre nada del negocio. Si la biblioteca contiene la forma de `PagoConfirmado`, cada cambio de un evento obligará a todos a actualizarla, y volverás a desplegar en grupo.
+
+### Dónde corre el relé
+
+Puede ser un proceso aparte o una tarea dentro del servicio. Lo segundo ahorra un despliegue. Con varias instancias, el `skip locked` del tema 10 evita que publiquen lo mismo. Si necesitas orden estricto, que solo una lo haga a la vez.
+
+Otra posibilidad es una herramienta que lea el registro de cambios de PostgreSQL y publique sin tocar tu código. Quita trabajo a los equipos y agrega **una pieza** que alguien debe operar. Suele compensar cuando hay muchos servicios.
+
+### La red de seguridad
+
+Incluso con todo bien hecho, quien espera no debe esperar para siempre. La saga de Pedidos tiene su tiempo límite, y al cumplirse **pregunta** a Pagos por el estado del cobro. El outbox asegura que el mensaje saldrá; el tiempo límite cubre lo que no previste.
+
+Una sola alerta cubre la mayoría de los problemas: la antigüedad del mensaje sin publicar más viejo, en cada servicio.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Algunos datos los necesitan casi todos: zonas de reparto, monedas, categorías de platos. Tienen un dueño que los publica; los demás guardan una copia o los consultan con caché. No se resuelve con una tabla compartida."
 preguntas:
   - pregunta: "¿Qué son datos de referencia?"
@@ -46,6 +46,30 @@ Tres opciones según cuánto cambian. Toca cada una:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Biblioteca', lineas: ['monedas, países', 'versionada'], color: 'amarillo', info: 'Para datos casi inmutables.' },
   ]}
 />
+
+### Por qué la tabla «solo de lectura» también acopla
+
+Parece inofensiva: nadie la modifica, todos la consultan. Pero los cinco servicios conocen sus columnas. Cuando Reparto necesite que una zona tenga horarios, no podrá cambiar la tabla sin hablar con cuatro equipos. Y si esa base se cae, **se caen los cinco**.
+
+Es la misma base compartida de antes, con un cartel más amable.
+
+### Encontrar al dueño
+
+Todo dato de referencia tiene una parte del negocio que lo decide. Las zonas las define quien organiza el reparto. Los impuestos, finanzas. Ese servicio es el dueño: lo edita, lo valida y lo publica. Los demás lo **usan**.
+
+Si no aparece un dueño claro, puede que falte una parte en el mapa. A veces la respuesta es un pequeño servicio de configuración del negocio. Evita convertirlo en el cajón donde va todo lo que nadie quiere.
+
+### Elegir según cuánto cambia
+
+- **Nunca o casi nunca,** como las monedas o los países: una biblioteca o un archivo dentro de cada servicio. Cambiarlo exige desplegar, y está bien que sea así.
+- **De vez en cuando,** como las zonas: copia local por eventos. Lecturas rápidas y sin depender de nadie.
+- **Con frecuencia, o son muchos datos:** consulta con caché, pidiendo solo lo necesario.
+
+### Cuidado con guardar solo la referencia
+
+Un pedido hecho en la zona «Centro» guarda `zona_id: 4`. Seis meses después esa zona cambia de nombre y de tarifa. ¿Qué debe mostrar el pedido viejo?
+
+Casi siempre, lo que decía **en su momento**. Por eso conviene copiar dentro del pedido los valores que formaron parte de la operación, como el nombre y la tarifa cobrada. La copia de referencia sirve para lo nuevo; el registro histórico no debe cambiar cuando ella cambie. Lo mismo vale para los precios de los platos.
 
 ## En el código
 

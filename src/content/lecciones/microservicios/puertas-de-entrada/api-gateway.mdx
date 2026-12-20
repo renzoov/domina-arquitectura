@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un API Gateway es la única puerta de entrada para los clientes: enruta cada petición al servicio que corresponde y concentra lo transversal (autenticación, límites de peticiones, registros). Evita que los clientes conozcan la estructura interna."
 preguntas:
   - pregunta: "¿Qué es un API Gateway?"
@@ -39,6 +39,35 @@ Toca el **API Gateway**:
 <MapaDeServicios soloMapa={true} titulo="La puerta de entrada" />
 
 El catálogo de microservices.io lo define como **la única puerta de entrada** para todos los clientes.
+
+### Por qué una sola puerta
+
+Sin gateway, la app conoce la dirección de cada servicio, inicia sesión con cada uno y se entera cuando cambian. Como las apps instaladas **no se actualizan todas a la vez**, cada cambio interno se vuelve un problema externo durante meses.
+
+Con una puerta, la app conoce una dirección. Lo que hay detrás puede reorganizarse. Que Pagos haya salido del monolito la semana pasada es algo que ningún teléfono necesita saber.
+
+### Qué tareas le corresponden
+
+Las que son **iguales para todos** y no dependen del negocio:
+
+- Comprobar quién eres.
+- Limitar las peticiones por cliente.
+- Poner un identificador para seguir la petición.
+- Cifrado, compresión y registro de accesos.
+
+Hacerlas una vez evita que seis equipos las escriban de seis maneras, con seis errores distintos.
+
+### Qué no le corresponde
+
+La prueba es preguntar: «¿esta regla la entiende alguien del negocio?». «Los reembolsos de más de US$ 50 necesitan aprobación» es de Pagos. Si la pones en el gateway, Pagos quedará desprotegido ante cualquier llamada que no pase por ahí, y cada cambio de esa regla necesitará **al equipo del gateway**.
+
+Ese es el peligro habitual. La pieza por la que pasa todo atrae código, y se convierte en el lugar donde todos tienen que hacer fila.
+
+### Cuidar la puerta
+
+Si se cae, se cae todo, aunque los servicios estén perfectos. Necesita varias copias, cambios pequeños y un modo rápido de volver atrás. También suma unos milisegundos a cada petición.
+
+No lo construyas desde cero. Nginx, un gateway de código abierto o el de tu nube cubren casi todos los casos. Y si tienes un monolito y un servicio, un simple proxy con dos reglas **ya es un gateway**. No hace falta más hasta que aparezca una necesidad concreta.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "El monolito modular que construiste ya tiene fronteras, API públicas, un esquema por módulo y eventos. Es el mejor punto de partida: puedes extraer un módulo cuando haya una razón concreta, y mientras tanto no pagas el costo de la red."
 preguntas:
   - pregunta: "¿Por qué es buen punto de partida el monolito modular?"
@@ -37,6 +37,32 @@ El equipo quiere microservicios «desde cero» y tirar el monolito modular. Se p
 Avanza los pasos: el monolito suelta servicios **de a uno**:
 
 <MapaDeServicios vista="extraer" />
+
+### Por qué no empezar de cero
+
+La idea de una reescritura limpia es muy atractiva, y suele fallar por un motivo concreto: el sistema viejo contiene **años de decisiones** que nadie recuerda. Esa condición rara en el cálculo de la comisión existe porque un restaurante reclamó en 2023. En la reescritura no estará, hasta que el restaurante vuelva a reclamar.
+
+Mientras tanto, el negocio no se detiene. El sistema nuevo persigue a uno que sigue cambiando, y durante meses no entrega nada útil.
+
+### Lo que ya está hecho
+
+Si seguiste el tema 7, el trabajo más difícil quedó atrás:
+
+- **Las fronteras están probadas.** Sabes que Pagos puede cambiar sin tocar Pedidos, porque llevas meses haciéndolo.
+- **Nadie entra en los datos ajenos,** y hay reglas que lo verifican.
+- **Los módulos hablan con contratos,** y parte de la conversación ya va por eventos.
+
+Lo que queda es cambiar el **medio**: donde había una función habrá una petición, y donde había un bus en memoria, un broker.
+
+### Lo que todavía falta
+
+No es gratis, y conviene verlo. Al mover un módulo aparecen cosas que el compilador no avisa: transacciones que abarcaban dos módulos, una consulta que los unía, llamadas que de tan rápidas se hacían en un bucle. La sección 7 enseña a encontrarlas **antes** de cortar.
+
+### Puede ser el punto de llegada
+
+La palabra «punto de partida» confunde un poco. Da la impresión de que el monolito modular está incompleto y que algún día habrá que terminar el viaje. No es así. Muchos sistemas se quedan ahí con toda razón, y otros extraen **un solo servicio** y se detienen.
+
+El mapa de arriba muestra tres extracciones y un monolito que sigue haciendo la mayor parte del trabajo. Ese sistema mixto no está a medio camino. Es un resultado perfectamente sano.
 
 ## En el código
 

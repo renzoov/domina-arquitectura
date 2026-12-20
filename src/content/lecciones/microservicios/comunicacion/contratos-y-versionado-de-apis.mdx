@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La API de un servicio es un contrato: se describe con OpenAPI (o .proto), se cambia de forma compatible (agregar campos opcionales) y, ante un cambio incompatible, se publica una versión nueva que convive con la anterior hasta que los consumidores migran."
 preguntas:
   - pregunta: "¿Con qué se describe una API HTTP?"
@@ -49,6 +49,36 @@ Compatible directo; incompatible, **en paralelo**:
     { id: 'd', x: 440, y: 60, w: 320, h: 160, forma: 'nota', nombre: '/v2/cobros', lineas: ['monto: { centavos,', '  moneda }'], color: 'lima', vistas: ['i'] },
   ]}
 />
+
+### El cambio que nadie vio
+
+El equipo de Pagos renombró un campo, actualizó sus pruebas y todo quedó en verde. Desde su lado, **no había nada roto**. Dentro de un mismo programa, el compilador habría marcado cada uso. Entre servicios, esa red no existe, y hay que construir otra.
+
+Además, dos servicios nunca se despliegan en el mismo instante. Aunque los dos equipos se coordinen, hay minutos en que uno es nuevo y el otro viejo. Todo cambio debe funcionar **en las dos combinaciones**.
+
+### Qué es compatible
+
+- **Agregar un campo a la respuesta:** sí, si los clientes ignoran lo que no conocen.
+- **Agregar un campo obligatorio a la petición:** no. Los clientes viejos no lo envían.
+- **Quitar o renombrar:** no.
+- **Aceptar más valores** de los que aceptabas: sí.
+- **Devolver un valor que antes no existía,** como un estado nuevo: con cuidado. Quien tenga un `switch` sin caso por defecto fallará.
+
+### Cambiar en tres pasos
+
+Para renombrar `monto` no hace falta una versión nueva. Se puede expandir y después contraer:
+
+1. Pagos devuelve **los dos** campos.
+2. Los consumidores pasan a leer el nuevo.
+3. Cuando nadie lee el viejo, se retira.
+
+Es más sencillo que mantener `/v1` y `/v2`. Reserva una versión completa para cuando cambia **el sentido** de la operación.
+
+### Retirar de verdad
+
+El paso tres es el que se olvida. Para poder darlo hay que saber quién sigue usando lo viejo. Pide a cada cliente que se identifique en un encabezado y cuenta las llamadas. «Creo que nadie lo usa» no es un dato.
+
+Publica una fecha, recuérdala y, unas semanas antes, prueba a apagarlo durante una hora en un momento tranquilo. Quien no leyó los avisos aparecerá enseguida, y con tiempo para corregirlo.
 
 ## En el código
 

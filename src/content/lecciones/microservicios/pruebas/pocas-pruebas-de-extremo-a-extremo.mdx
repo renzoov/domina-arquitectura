@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Las pruebas de extremo a extremo levantan todo y recorren un camino como lo haría un usuario. Son lentas, frágiles y difíciles de diagnosticar, así que se reservan para los caminos críticos: pedir, pagar y seguir un pedido."
 preguntas:
   - pregunta: "¿Para qué se reservan?"
@@ -46,6 +46,33 @@ Encuentra la que **sí** vale la pena:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Formato de fecha', lineas: ['en el panel'], color: 'gris', correcta: false },
   ]}
 />
+
+### La matemática en contra
+
+Una prueba que atraviesa veinte pasos, cada uno fiable el 99,5 % de las veces, falla casi **una de cada diez** sin que haya ningún error. Con cuarenta pruebas así, casi ninguna ejecución sale limpia. No es que estén mal escritas. Es lo que pasa al encadenar muchas cosas que dependen de la red y del tiempo.
+
+### El daño de una prueba inestable
+
+Cuando una falla sin motivo, el equipo la ejecuta de nuevo. Es lo lógico. Al mes, **cualquier** falla se trata igual. El día que el botón de pagar deja de funcionar, la prueba avisa, alguien la reintenta tres veces y por casualidad pasa.
+
+Una prueba en la que nadie cree es peor que ninguna, porque ocupa el lugar de una que sí avisaría. Dale un plazo corto: se arregla en una semana o se quita.
+
+### Elegir cuáles
+
+Pregunta qué tendría que romperse para que la empresa **dejara de ganar dinero**. La lista es corta: entrar, ver un menú, pedir, pagar y que la cocina lo reciba. Con cinco o diez recorridos alcanza.
+
+Lo demás, como validaciones, formatos, textos de error o casos raros, se comprueba más abajo, en segundos.
+
+### Escribirlas para que duren
+
+- **Busca como lo haría una persona:** por el texto del botón o por su función, como en el ejemplo, y no por una clase de CSS que cambiará el mes que viene.
+- **Espera resultados y no tiempos.** «Hasta que aparezca *confirmado*», nunca «cinco segundos».
+- **Datos propios.** Cada ejecución crea su cliente y su pedido. Si dos comparten uno, se estorbarán.
+- **Una historia por prueba.** Si falla, el nombre debe decir qué se rompió.
+
+### No detener a todos
+
+Si estas pruebas son un requisito para cada despliegue, atan a todos los equipos entre sí. Muchos prefieren ejecutarlas después, contra el sistema ya desplegado, como una **vigilancia continua** de que lo esencial sigue funcionando. Ahí se parecen a las pruebas sintéticas de la siguiente lección.
 
 ## En el código
 

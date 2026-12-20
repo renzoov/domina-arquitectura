@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Para cada interacción, pregunta: ¿quien llama necesita la respuesta para continuar? Si sí, síncrona con tiempo de espera. Si no, asíncrona con eventos o comandos en cola. ¿Necesita datos de otro con frecuencia? Mejor una copia local mantenida por eventos."
 preguntas:
   - pregunta: "Pedidos necesita saber si el cobro fue aceptado. ¿Estilo?"
@@ -47,6 +47,33 @@ Encuentra la interacción que debe ser **síncrona**:
     { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Puntos', lineas: ['por pedido', 'entregado'], color: 'gris', correcta: false },
   ]}
 />
+
+### La pregunta que ordena las demás
+
+«¿Puedo seguir sin la respuesta?». Conviene hacerla pensando en la **persona** y no en el código actual. El código quizá espera porque siempre esperó. La persona que hace un pedido necesita saber si fue aceptado, y no si ya se imprimió la factura.
+
+Muchas interacciones que parecían síncronas dejan de serlo al mirarlas así.
+
+### El caso del nombre del plato
+
+Es el más instructivo de los cuatro. Pedidos **sí** necesita el nombre para mostrar la línea, así que parece una llamada. Pero lo necesita miles de veces por hora y cambia una vez al mes. Preguntar cada vez es un desperdicio y una dependencia.
+
+Con una copia local, mantenida por eventos, la respuesta está siempre a mano. Es la tercera opción que suele olvidarse: ni llamar ahora ni avisar después, sino **ya tener el dato**.
+
+### Cuatro interacciones, cuatro respuestas
+
+- **Cobrar:** síncrona con límite de tiempo, o asíncrona con una pantalla de «confirmando». Las dos son válidas, y la segunda tolera mejor una pasarela lenta.
+- **Enviar el correo:** evento.
+- **Nombre y precio del plato al mostrar:** copia local.
+- **Precio al confirmar:** aquí sí una comprobación con Menú, porque hay dinero de por medio.
+
+Mira los dos últimos. El mismo dato se resuelve de dos maneras, según **para qué** se usa.
+
+### Dibujar para decidir
+
+Pon todas las interacciones en el diagrama de contenedores, con línea continua para lo síncrono y punteada para lo asíncrono. Después busca el camino continuo más largo. Si un pedido atraviesa cuatro servicios en fila, ahí está el próximo problema del viernes.
+
+Anota el motivo de cada elección en una línea. No para convencer a nadie hoy, sino para quien dentro de un año quiera «simplificar» una cola y convertirla en una llamada.
 
 ## En el código
 

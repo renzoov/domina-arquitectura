@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Volver de microservicios a un monolito modular es una corrección legítima: se juntan servicios en un proceso, se conservan las fronteras como módulos y se reemplazan llamadas por la red por llamadas en memoria. Las mismas técnicas de extracción sirven en sentido inverso."
 preguntas:
   - pregunta: "¿Es un fracaso volver atrás?"
@@ -37,6 +37,35 @@ Tras dos años, el equipo pasó de doce personas a cinco. Mantienen nueve servic
 Retrocede los pasos: los servicios **vuelven** al monolito modular:
 
 <MapaDeServicios vista="extraer" paso={3} titulo="Volver atrás también es de a uno" />
+
+### Las razones cambian
+
+Dividir tuvo sentido con doce personas y tres equipos. Con cinco, la independencia entre equipos **ya no protege a nadie**, porque hay uno solo. La arquitectura respondía a una situación que terminó. Mantenerla por lealtad a la decisión original es pagar por un problema que ya no existe.
+
+No es un fracaso de la división. Cumplió su función mientras hizo falta.
+
+### Cómo saber que toca
+
+- La mayor parte de la semana se va en **mantener**, no en mejorar.
+- Las mismas personas tocan todos los servicios.
+- Hay servicios sin cambios hace un año, que igual exigen actualizaciones y guardias.
+- Entregar algo sencillo requiere cambios en tres repositorios.
+
+Calcúlalo en horas por mes. Con ese número, la conversación con el negocio es mucho más fácil.
+
+### El camino de regreso
+
+Funciona como la ida, al revés, y es más sencillo. Se crea el módulo en el monolito, la interfaz elige entre los dos y la bandera cambia de a poco. Al final se mueven los datos, que otra vez son la parte delicada.
+
+Lo que se gana aparece enseguida. Vuelven las transacciones entre esos módulos, y algunas sagas pueden **simplificarse** hasta ser una función. No hay que hacerlo todo: los eventos que funcionan bien pueden quedarse como están.
+
+### Elegir el primero
+
+Empieza por el que más trabajo da y menos se justifica. Los que tienen una razón propia, como Pagos por su auditoría, quizá **deban quedarse**. El destino no tiene que ser «todo junto», sino el número de piezas que cinco personas pueden cuidar bien.
+
+### Por qué es posible
+
+Si cada servicio conservó fronteras claras y contratos explícitos, entra en el monolito casi sin cambios. Es la misma razón por la que salió con facilidad. Las buenas fronteras permiten moverse en **las dos direcciones**, y ese es su verdadero valor: poder cambiar de opinión sin tener que empezar de nuevo.
 
 ## En el código
 

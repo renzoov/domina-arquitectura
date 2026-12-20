@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los servicios se trazan siguiendo el dominio: subdominios y contextos delimitados de DDD. Cada contexto tiene su lenguaje y su modelo, y por eso es un buen candidato a servicio. Dividir por capas técnicas (un servicio de base de datos, uno de UI) produce dependencias en todo cambio."
 preguntas:
   - pregunta: "¿Qué es un buen candidato a servicio?"
@@ -37,6 +37,32 @@ Alguien propone tres servicios: «API», «lógica» y «datos». Cada funcional
 El mapa de contextos que hiciste en DDD es el punto de partida:
 
 <MapaDeContextos />
+
+### Por qué falla la división por capas
+
+«API», «lógica» y «datos» parece ordenado. Ahora agrega un campo «propina». Hay que recibirlo en la API, aplicarlo en la lógica y guardarlo en los datos: **tres servicios para un campo**, desplegados en orden. Y como todo pasa por los tres, si uno cae, nada funciona.
+
+Dividir por dominio cambia eso. La propina afecta a Pagos y a una pantalla. Los demás servicios no se enteran.
+
+### Por qué los contextos funcionan
+
+Un contexto delimitado es una zona donde **las palabras significan una sola cosa**. En Cocina, un pedido es una lista de platos por preparar. En Pagos, un monto que cobrar. Cada zona tiene sus reglas y casi todo lo que necesita para aplicarlas.
+
+Eso es justo lo que pide un servicio: trabajar sin preguntar todo el tiempo a los demás. Los contextos se eligieron por el lenguaje y resultan buenas fronteras de despliegue por la misma razón.
+
+### No es uno a uno
+
+Un contexto es un **límite superior**, no una obligación. Se pueden hacer tres cosas:
+
+- **Un contexto, un servicio.** El caso más claro.
+- **Varios contextos en un servicio,** como Menú y Restaurantes, si son pequeños y los cuida el mismo equipo. Dentro siguen siendo módulos separados.
+- **Un contexto en varios servicios.** Es lo que hay que evitar. Si «Pedido» se reparte en dos, sus reglas necesitarán los datos de ambos en la misma operación.
+
+### Empezar por el mapa
+
+Con el mapa de contextos delante, marca cuántas veces se hablan entre sí y qué tan seguido cambian juntos. Los grupos que aparecen son mejores candidatos que cualquier lista hecha de memoria.
+
+Si todavía no tienes mapa, ese es el primer trabajo. Una sesión de Event Storming cuesta un día. Descubrir en producción que un contexto quedó partido cuesta bastante más.
 
 ## En el código
 

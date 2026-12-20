@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El objetivo de todo el esfuerzo: desplegar Pagos sin coordinar con nadie. Requiere un pipeline propio, pruebas de contrato que confirmen que no rompe a sus consumidores, cambios compatibles en la API y los eventos, y un despliegue gradual con vuelta atrás."
 preguntas:
   - pregunta: "¿Qué confirma que un despliegue de Pagos no rompe a Pedidos?"
@@ -51,6 +51,36 @@ Sigue un despliegue independiente:
     { en: 'f', texto: 'Sin problemas en 15 minutos: 100 %. Si hubiera fallado, vuelve atrás sola.' },
   ]}
 />
+
+### El mensaje en el chat es un síntoma
+
+Nadie pregunta por cortesía. Preguntan porque **alguna vez se rompió algo**. Ese miedo tiene una causa concreta: nadie sabe con certeza quién usa Pagos ni qué espera de él. Mientras esa duda exista, la respuesta será coordinar.
+
+La independencia se logra reemplazando la pregunta a personas por una comprobación automática.
+
+### Tres capas de confianza
+
+**Las pruebas propias** dicen que Pagos hace lo que su equipo espera.
+
+**Los contratos** dicen que hace lo que **los demás** esperan. `can-i-deploy` responde exactamente a la pregunta del chat: ¿esta versión es compatible con las que están hoy en producción?
+
+**El canario** cubre lo que ninguna prueba imaginó. Expone la versión nueva a una parte pequeña del tráfico real y mira qué pasa.
+
+### Desplegar no es activar
+
+Son dos decisiones distintas, y separarlas quita mucha presión. El código llega a producción **apagado**, detrás de una bandera. Más tarde, quien corresponda lo enciende, quizá para unos pocos restaurantes. Si algo falla se apaga, sin volver a desplegar.
+
+Así el equipo de Pagos puede publicar el martes una función que se anunciará el viernes.
+
+### La base no retrocede sola
+
+Volver a la versión anterior del código toma segundos. Pero si el despliegue borró una columna, el código viejo ya no funciona. Por eso los cambios de base deben ser **compatibles con las dos versiones**: agregar primero, usar después, y quitar en otro despliegue, días más tarde.
+
+Con esa costumbre, retroceder deja de dar miedo, y sin miedo se despliega más seguido.
+
+### Que el canario decida bien
+
+El 5 % del tráfico durante 15 minutos puede ser muy poco. Si en ese rato hay 30 cobros y falla uno, ¿es un problema o una casualidad? Con poco tráfico, alarga el tiempo. Y compara siempre con la versión **anterior en el mismo momento**, no con la de ayer, porque la hora del día también cambia los números.
 
 ## En el código
 

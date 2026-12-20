@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Con varias copias que van y vienen, los servicios no se llaman por IP: se llaman por nombre y un mecanismo de descubrimiento (el DNS de Docker o de Kubernetes, un registro de servicios) resuelve a una instancia sana. La configuración llega por variables de entorno y los secretos, por un gestor de secretos."
 preguntas:
   - pregunta: "¿Por qué no llamar por IP?"
@@ -50,6 +50,32 @@ Un **nombre** estable, resuelto en cada momento:
     { en: 'g', texto: 'Si una instancia cae o se agrega otra, el nombre sigue funcionando.' },
   ]}
 />
+
+### Las direcciones ya no son fijas
+
+En un servidor único, la dirección no cambiaba en años. Ahora las instancias aparecen y desaparecen: un despliegue las reemplaza, el escalado agrega tres, una máquina falla y otra toma su lugar. Escribir una IP en el código es apuntar **un número de teléfono que cambia cada día**.
+
+La solución es la de una agenda: se guarda el nombre, y alguien mantiene al día a qué número corresponde.
+
+### Quién mantiene la agenda
+
+En Docker Compose, el nombre del servicio ya es una dirección válida dentro de la red. En Kubernetes hace lo mismo un objeto *Service*, que además reparte entre las instancias listas. No necesitas instalar nada, ni escribir código para registrarte.
+
+Hace años se usaban servidores de registro a los que cada servicio se anunciaba. Todavía existen, y tienen sentido si no hay una plataforma debajo que lo resuelva.
+
+Un detalle que sorprende es que las respuestas de DNS se **recuerdan** un tiempo, y las conexiones abiertas siguen unidas a la instancia anterior. Después de un cambio puede haber unos segundos de errores, que se cubren con un reintento.
+
+### Configuración fuera del código
+
+La misma imagen debe servir para pruebas y para producción. Lo único que cambia son los valores del entorno. Si hay que **compilar de nuevo** para cambiar una URL, lo que probaste no es lo que desplegaste.
+
+Validar al arrancar convierte un misterio en un mensaje claro. Con `PAGOS_URL` mal escrita, el servicio se niega a empezar, el despliegue se detiene y la versión anterior sigue atendiendo.
+
+### Los secretos son otra cosa
+
+Una URL puede verse en un registro sin que pase nada. Una contraseña no. Guárdalas en un gestor, dale a cada servicio solo las suyas y prepárate para cambiarlas. Si rotar una clave exige una ventana de mantenimiento, **no se hará** hasta que sea una urgencia. Lo más simple es aceptar la vieja y la nueva durante un rato, y reiniciar las instancias una por una.
+
+Y un detalle del ejemplo: un valor por defecto es cómodo en desarrollo y peligroso en producción, donde puede ocultar que faltaba la variable.
 
 ## En el código
 

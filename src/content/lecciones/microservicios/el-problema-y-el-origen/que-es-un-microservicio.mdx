@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un microservicio es una parte del sistema que se despliega sola, es dueña de sus datos y se comunica con las demás por la red, con contratos explícitos. No es «un servicio pequeño»: el tamaño importa menos que la independencia."
 preguntas:
   - pregunta: "¿Qué define a un microservicio?"
@@ -43,6 +43,32 @@ Este es el dibujo con el que se reconocen los **microservicios**. Toca cada piez
 - **Se despliega solo**, sin coordinar con los demás.
 - **Es dueño de sus datos**: nadie más entra en su base.
 - **Habla por la red**, con contratos (HTTP o eventos).
+
+### La palabra importante es «independiente»
+
+Separar un programa en varios contenedores es fácil y, por sí solo, no da nada. Lo que se busca es que un equipo pueda **cambiar y publicar su parte** sin pedir permiso, sin esperar y sin romper a los demás.
+
+Las tres condiciones de la lista existen para eso. Si dos servicios comparten una base, un cambio en una tabla obliga a coordinarlos. Si uno importa el código interno del otro, también. Quita cualquiera de las tres y la independencia desaparece, aunque el diagrama siga mostrando cajas separadas.
+
+### La prueba del martes
+
+La primera pregunta del ejemplo es la más reveladora. No pregunta si se *podría* desplegar Pagos solo, sino si alguien lo hace, un día cualquiera, sin avisar. Muchos equipos contestan que sí y luego recuerdan el mensaje en el chat, la ventana de los jueves o la hoja con el orden de despliegue.
+
+Si hay un orden, hay una dependencia. El sistema se comporta como **un solo programa repartido en varias máquinas**, con lo peor de los dos mundos.
+
+### En qué se diferencia de un módulo
+
+Un módulo bien hecho ya tiene API pública, datos propios y reglas internas. En el diseño, un microservicio no agrega casi nada. Lo que cambia es **dónde corre**:
+
+- **La llamada** pasa de la memoria a la red, y ahora puede fallar o tardar.
+- **El despliegue** pasa de ser uno para todos a uno por servicio.
+- **Los datos** ya no comparten transacciones.
+
+Por eso el trabajo difícil, que es encontrar buenas fronteras, se puede hacer antes y sin red. Y si las fronteras son malas, la red no las mejora: las vuelve más caras de corregir.
+
+### ¿Y el tamaño?
+
+No hay un número de líneas. Un servicio de Pagos con veinte mil líneas que un equipo publica cuando quiere es un buen microservicio. Cinco de cien líneas que siempre salen juntos no lo son. La medida útil es si una parte del negocio **cabe entera** ahí dentro.
 
 ## En el código
 

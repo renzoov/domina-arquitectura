@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La comunicación síncrona espera la respuesta: HTTP con JSON es universal y fácil de depurar; gRPC usa contratos con Protocol Buffers, es más eficiente y genera clientes tipados. Las dos acoplan en el tiempo: si el otro no responde, quien llama espera o falla."
 preguntas:
   - pregunta: "¿Qué ventaja tiene HTTP con JSON?"
@@ -45,6 +45,34 @@ Compara las dos opciones:
     { id: 'g', x: 410, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'gRPC', lineas: ['binario, eficiente', 'contrato .proto', 'clientes generados'], color: 'azul', info: 'Útil entre servicios internos con mucho tráfico.' },
   ]}
 />
+
+### Lo que significa «síncrona»
+
+Quien llama **espera**. Mientras tanto mantiene una conexión y a un cliente del otro lado mirando la pantalla. Que el código use `await` no cambia nada de eso: el servidor puede atender a otros, pero esa petición sigue detenida.
+
+Es la opción natural cuando la respuesta decide lo que sigue. Su costo es que, durante esos milisegundos, la suerte de Pedidos **depende** de Pagos.
+
+### HTTP con JSON
+
+Su mayor virtud es que todo el mundo lo entiende. Puedes probarlo desde la terminal, leerlo en un registro y consumirlo desde cualquier lenguaje. Es también lo que hablan los navegadores.
+
+Lo que no trae es disciplina. Nada te obliga a describir el contrato. Con OpenAPI y generación de clientes obtienes buena parte de lo que gRPC da de fábrica.
+
+### gRPC
+
+El contrato es **obligatorio**: se escribe en un archivo `.proto` y de ahí salen el cliente y el servidor, ya tipados. Los mensajes viajan en binario y ocupan menos, y una misma conexión lleva muchas llamadas a la vez.
+
+A cambio, no puedes leer un mensaje a simple vista, necesitas herramientas propias para probarlo y algunos balanceadores no lo reparten bien, porque ven una sola conexión larga.
+
+### Cuál elegir
+
+¿La diferencia de velocidad importa? Haz la cuenta. Si una llamada tarda 40 ms y 38 son la consulta a la base, cambiar de protocolo no se notará. Importa cuando hay **muchísimas** llamadas pequeñas entre servicios internos.
+
+Para un sistema como el nuestro, HTTP con JSON y un buen contrato es suficiente. Mezclar los dos sin necesidad obliga al equipo a dominar ambos.
+
+### Que el error diga algo
+
+Con cualquiera de los dos, define qué significan los fallos. «Tarjeta rechazada» es una respuesta válida de Pagos, y **no** debe reintentarse. «No disponible» sí. Si ambos llegan como un 500, quien llama no puede decidir bien.
 
 ## En el código
 

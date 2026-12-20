@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Fowler habla de una «prima» de los microservicios: un costo fijo de productividad que solo se compensa cuando el sistema es lo bastante complejo. Para sistemas simples, el monolito es más productivo; la curva se cruza más tarde de lo que se suele creer."
 autoria: fowler-premium
 preguntas:
@@ -48,6 +48,30 @@ Dos curvas de productividad. Toca cada zona:
 />
 
 Martin Fowler describió esta idea en *MicroservicePremium* (2015).
+
+### Una prima, como la de un seguro
+
+Fowler eligió bien la palabra. Pagas una cantidad fija cada mes, lo uses o no. Si nunca hay un accidente, pagaste de más. Si el sistema es complejo y hay muchos equipos, esa prima **evita pérdidas mayores**.
+
+La diferencia con un seguro es que aquí puedes saber bastante bien si lo vas a necesitar.
+
+### Dónde se va la mitad del trabajo
+
+El equipo del ejemplo no está aprendiendo lento. Está haciendo otras cosas. Mira la lista de tareas por servicio y calcula: si mantener cada uno cuesta medio día a la semana, ocho servicios son **cuatro días**. Para un equipo de cuatro personas es una quinta parte de su tiempo, antes de escribir la primera funcionalidad.
+
+Y hay una parte menos visible. Un cambio que antes era uno ahora son dos, con un contrato en medio, y deben publicarse en cierto orden. Cada funcionalidad cuesta un poco más.
+
+### Reducirlo no es eliminarlo
+
+Las plantillas, los pipelines compartidos y una plataforma interna bajan mucho el costo. Crear un servicio puede pasar de dos semanas a una hora. Es una inversión que vale la pena para **decenas** de servicios.
+
+Pero alguien construye y mantiene esa plataforma, y suele ser un equipo completo. Una empresa con cinco servicios y un equipo de plataforma de cuatro personas cambió un impuesto por otro.
+
+También ocurre un efecto curioso: cuando crear servicios es barato, **se crean demasiados**. El costo de crearlos bajó, el de vivir con ellos no tanto.
+
+### Hacer la cuenta por adelantado
+
+Antes de aprobar un servicio nuevo, pide dos números aproximados: cuántas horas al mes costará mantenerlo y cuántas ahorrará. Nadie acertará con exactitud. Pero si al escribirlo el segundo número no se sostiene, la conversación termina ahí, y sin haber construido nada.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Servicios demasiado pequeños multiplican las llamadas por la red, los pipelines y las alertas sin aportar independencia: siempre cambian juntos. La solución es juntarlos en un servicio con fronteras internas, como módulos."
 preguntas:
   - pregunta: "¿Qué señal indica servicios demasiado pequeños?"
@@ -54,6 +54,36 @@ Compara antes y después de juntarlos:
   ]}
   flechas={[{ de: 'p', a: 'd', vistas: ['a'] }, { de: 'd', a: 'i', vistas: ['a'] }]}
 />
+
+### De dónde sale la tentación
+
+Se aprende que una clase debe tener una sola responsabilidad, y se aplica a los servicios. Pero no cuestan lo mismo. Una clase más es **un archivo**. Un servicio más es un pipeline, una imagen, un contrato, unas alertas y una llamada por la red. La responsabilidad única de un servicio es más amplia: una parte del negocio, no una operación.
+
+### Cómo reconocerlos en los datos
+
+El historial suele ser claro. Si en el último semestre Precios, Descuentos e Impuestos aparecieron juntos en casi todos los cambios, son **una cosa repartida en tres**. Las trazas muestran lo mismo desde otro lado: cada pedido recorre los tres, siempre en el mismo orden.
+
+Hay un tercer indicio en las reuniones. Cuando para explicar qué hace uno hay que explicar antes los otros dos, pertenecen juntos.
+
+### Cómo se juntan
+
+Es una migración pequeña, con las técnicas de la sección 7 en sentido inverso:
+
+1. Copia el código de los tres a un servicio, como **módulos separados**.
+2. Convierte las llamadas HTTP entre ellos en llamadas de función.
+3. Mantén los contratos viejos funcionando, para que quien llama no note nada.
+4. Une los datos, esquema por esquema.
+5. Mueve a quienes llamaban y apaga los antiguos.
+
+El segundo paso suele traer una mejora sorprendente. Los 180 ms que se iban en hablar entre sí bajan a 25.
+
+### Que no se vuelva un enredo
+
+El riesgo de juntar es que, sin red en medio, alguien tome atajos y en un año no haya fronteras. Trae las reglas de dependencia del monolito modular: cada módulo con su API, y una verificación automática que lo haga respetar.
+
+### Contarlo bien
+
+Puede sentirse como una marcha atrás, sobre todo si alguien defendió la división. Ayuda mostrar **lo que se aprendió**: cuando se separaron, nadie sabía que siempre cambiarían juntos. Ahora sí. El ADR lo cuenta con números y sin culpables.
 
 ## En el código
 

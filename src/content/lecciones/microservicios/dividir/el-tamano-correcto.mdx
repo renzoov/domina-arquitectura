@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un nanoservicio (una función por servicio) multiplica la red y la operación sin beneficio. Un mini monolito (un servicio con medio sistema) pierde la independencia. El tamaño correcto es el que un equipo puede entender y operar, y que cambia mayormente solo."
 preguntas:
   - pregunta: "¿Qué es un nanoservicio?"
@@ -46,6 +46,35 @@ Encuentra el tamaño razonable:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Operaciones', lineas: ['pedidos, cocina,', 'reparto, pagos'], color: 'gris', correcta: false },
   ]}
 />
+
+### El prefijo que confunde
+
+«Micro» sugiere que más pequeño es mejor, y muchos equipos lo tomaron al pie de la letra. El resultado son servicios que hacen **una operación** y no pueden terminar nada solos. «CalcularImpuesto» no es una parte del negocio, sino una función a la que se le puso una red delante.
+
+Una buena pregunta es si alguien del negocio reconocería el nombre. «Pagos» existe en la empresa, hay personas que trabajan en eso. Nadie trabaja en «CalcularDescuento».
+
+### Señales de que es demasiado pequeño
+
+- Para responder cualquier petición necesita llamar a otro.
+- Nunca cambia solo: siempre lo acompaña el mismo vecino.
+- La mayor parte de su código es **comunicación**: cliente, contrato, conversiones, y muy poca regla.
+- Nadie recuerda que existe hasta que falla.
+
+### Señales de que es demasiado grande
+
+- Dos equipos se piden permiso para desplegarlo.
+- Una parte cambia a diario y otra no se ha tocado en un año.
+- Al explicar qué hace, aparecen varios «y también».
+
+La última no siempre es un problema. Un servicio grande con **un solo equipo** y módulos internos claros puede estar perfectamente bien.
+
+### Pensar en equipos y no en tamaños
+
+El criterio que mejor envejece es organizativo: lo que un equipo puede entender, cambiar y mantener **con tranquilidad**. Puede ser un servicio grande o tres pequeños. Si cabe en el equipo, el tamaño es correcto.
+
+### Equivocarse hacia el lado seguro
+
+Dividir un servicio que ya tiene módulos internos es un trabajo conocido: es lo mismo que extraer del monolito. Juntar dos implica unir bases con identificadores distintos, migrar a quienes los llamaban y decidir qué contrato sobrevive. Por eso la recomendación es empezar con **pocos y grandes**, y dejar que la necesidad diga dónde cortar.
 
 ## En el código
 

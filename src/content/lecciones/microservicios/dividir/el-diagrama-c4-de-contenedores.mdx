@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El nivel de contenedores del modelo C4 muestra las piezas desplegables: aplicaciones, servicios, bases y brokers, con sus tecnologías y cómo se comunican. Es el diagrama natural para un sistema de microservicios y el primero que hay que mantener al día."
 autoria: brown-c4
 preguntas:
@@ -38,6 +38,35 @@ Un desarrollador nuevo pregunta «¿qué servicios hay y quién llama a quién?�
 El sistema de pedidos tras extraer tres servicios, al nivel de contenedores. Toca cada pieza:
 
 <MapaDeServicios soloMapa={true} titulo="Contenedores del sistema de pedidos" />
+
+### Cuatro niveles de acercamiento
+
+C4 funciona como un mapa en el que puedes acercarte:
+
+1. **Contexto:** el sistema como una sola caja, con las personas y sistemas externos que lo rodean.
+2. **Contenedores:** lo que se ejecuta por separado, como aplicaciones, servicios y bases.
+3. **Componentes:** las piezas dentro de un contenedor.
+4. **Código:** las clases, que casi nunca vale la pena dibujar a mano.
+
+Para hablar de microservicios, el segundo es el que importa. «Contenedor» aquí no significa Docker: significa **algo que se despliega o guarda datos**.
+
+### Qué debe decir cada flecha
+
+Una línea entre dos cajas no informa casi nada. La etiqueta debe contestar **qué** se piden y **cómo**: «Cobrar (HTTP)», «PagoConfirmado (evento)». Distinguir con el trazo lo síncrono de lo asíncrono tiene un efecto inmediato: las cadenas de llamadas peligrosas se ven a simple vista.
+
+Fíjate también en el sentido. La flecha va de quien **inicia** a quien recibe, no en la dirección en que viajan los datos.
+
+### Lo que el dibujo revela
+
+Al hacerlo en equipo suelen aparecer sorpresas. Dos servicios apuntando a la misma base. Uno al que llaman todos. Una pieza que nadie sabe quién mantiene. Muchas veces el valor está en **la conversación** al dibujar, más que en el resultado.
+
+Prueba este ejercicio: que cada persona dibuje el sistema por su cuenta y después comparen. Las diferencias son lo que hay que aclarar.
+
+### Mantenerlo vivo
+
+Un diagrama desactualizado es peor que ninguno, porque **se le cree**. Escrito como texto en el repositorio, se cambia en el mismo pull request que agrega el servicio, y quien revisa puede notar que falta.
+
+No intentes que lo muestre todo. Si tiene cuarenta cajas, nadie lo leerá. Es mejor uno general con lo principal y otros por zona. El de contexto, que casi no cambia, sirve además para explicar el sistema a quien no programa.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La saga del pedido funciona igual entre servicios que entre módulos: pasos locales con compensaciones, coordinados por coreografía o por un orquestador. Lo nuevo es que los mensajes cruzan procesos y la red, así que outbox, inbox y tiempos de espera dejan de ser opcionales."
 autoria: garcia-molina-sagas
 preguntas:
@@ -38,6 +38,32 @@ Pagos ya es un servicio aparte. La saga que coordinaba pedido, cobro y comanda d
 Los mismos pasos, ahora entre servicios:
 
 <BrokerDeEventos vista="mediador" titulo="La saga del pedido entre servicios" />
+
+### Qué cambia y qué no
+
+La secuencia es la misma: cobrar, preparar, asignar, y deshacer en orden inverso si algo falla. El código del orquestador casi no se modifica. Lo que cambia es que cada paso **puede no contestar**, y que el equipo del otro lado publica sus propias versiones.
+
+Dentro del monolito podías mirar la base para ver en qué quedó algo. Ahora solo sabes lo que te respondieron.
+
+### Dónde vive el orquestador
+
+Tiene la tentación de convertirse en un servicio aparte, «el de las sagas». Conviene resistirla. El proceso «crear un pedido» pertenece a **Pedidos**, que es quien sabe qué significa que un pedido esté completo. Un servicio de orquestación general acabaría con las reglas de todos y los datos de ninguno.
+
+La señal de que está bien ubicado es que, al cambiar el proceso, solo se despliega Pedidos.
+
+### Comandos por el broker o por HTTP
+
+El ejemplo envía `Cobrar` a una cola. También podría ser una petición HTTP. Con la cola, si Pagos está reiniciándose, el comando espera. Con HTTP sabes el resultado enseguida, y si no hay respuesta tienes que reintentar tú.
+
+Para pasos que pueden tardar, la cola encaja mejor. Para uno corto del que depende la pantalla, HTTP puede ser más simple. En los dos casos, el comando lleva **un identificador fijo**, para que repetirlo no cobre dos veces.
+
+### Acordar las respuestas posibles
+
+Con otro equipo del otro lado, escribe en el contrato **todos** los finales: aceptado, rechazado con su motivo, y qué ocurre si se pide deshacer algo que nunca se hizo. Este último es real. Puede llegar `Reembolsar` para un cobro que no existe, porque el tiempo se agotó antes. La respuesta sana es «no hay nada que devolver», y no un error que se reintenta para siempre.
+
+### Ver la saga entera
+
+Guarda en la tabla la hora de cada paso. Cuando alguien pregunte por qué un pedido tardó, verás si el tiempo se fue en Pagos o esperando en una cola. Y alerta por las sagas **detenidas**, porque no producen errores: solo silencio.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Hay casos públicos de equipos que volvieron de microservicios a algo más unido. Segment, por ejemplo, contó en 2018 cómo juntó más de cien servicios de destinos en uno solo porque el costo de operarlos superaba los beneficios."
 autoria: noonan-segment
 preguntas:
@@ -54,6 +54,34 @@ Sigue el caso:
 />
 
 Alexandra Noonan lo contó en *Goodbye Microservices* (2018), en el blog de Segment.
+
+### Por qué separar parecía correcto
+
+Vale la pena entender la primera decisión, porque era sensata. Todos los destinos compartían una cola. Si uno se volvía lento, los mensajes se acumulaban y **retrasaban a los demás**. Darle a cada destino su propio servicio y su cola resolvía justo eso.
+
+El problema apareció con la cantidad. Cada destino nuevo traía otro servicio que desplegar, vigilar y ajustar. Cuenta el artículo que tres personas trabajaban a tiempo completo casi solo para **mantener el sistema con vida**.
+
+### La causa concreta
+
+El detalle más útil del relato es el código compartido. Los servicios usaban unas bibliotecas comunes. Actualizarlas en todos era tan trabajoso que cada servicio fue quedándose con una versión diferente. Lo que debía simplificar terminó siendo otra fuente de diferencias.
+
+Era la señal de que aquellos servicios **no eran independientes**. Hacían lo mismo, los cuidaba el mismo equipo y cambiaban por los mismos motivos.
+
+### Lo que no tiraron
+
+Volver atrás no fue deshacer todo. Conservaron el objetivo original, que una falla en un destino no afectara a los otros, y lo consiguieron **dentro** de un mismo servicio. También mejoraron mucho las pruebas, que fue lo que hizo posible trabajar con todos los destinos en un solo lugar.
+
+Renunciaron a algo, y lo reconocen: un error grave en un destino puede derribar el proceso entero. Les pareció un precio menor que el que estaban pagando.
+
+### Qué preguntarte
+
+No concluyas que los microservicios no sirven. Usa el caso como un espejo:
+
+- ¿Tus servicios los mantienen **equipos distintos**, o siempre los mismos?
+- ¿Cambian por motivos diferentes?
+- ¿Cuánto del tiempo se va en mantenerlos y no en mejorarlos?
+
+Si la respuesta es «los mismos, por lo mismo, casi todo», tu situación se parece a la suya, aunque tengas ocho servicios y no cien.
 
 ## En el código
 

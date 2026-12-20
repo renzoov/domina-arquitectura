@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Se paga la red (latencia, fallos parciales), los datos distribuidos (sin transacciones comunes, consistencia eventual, consultas entre servicios) y la operación (despliegues, monitoreo, trazas, versiones de contratos). Las falacias de la computación distribuida se vuelven el día a día."
 preguntas:
   - pregunta: "¿Qué introduce la red entre servicios?"
@@ -43,6 +43,30 @@ Mira qué pasa cuando un servicio falla:
 - **La red:** latencia, tiempos de espera, fallos parciales.
 - **Los datos:** sin transacciones comunes; sagas y consistencia eventual.
 - **La operación:** N pipelines, N despliegues, trazas distribuidas.
+
+### La red no es un cable
+
+Una llamada en memoria tiene dos resultados: funciona o lanza un error. Una llamada por la red tiene **un tercero: no saber**. El servicio pudo no recibirla, pudo hacer el trabajo y perder la respuesta, o puede estar todavía en eso. Cada una de esas posibilidades necesita una decisión, en cada llamada del sistema.
+
+Además es miles de veces más lenta. Una pantalla que hacía treinta llamadas entre módulos no se notaba. Con medio milisegundo de red más el trabajo de cada una, las mismas treinta se sienten.
+
+### Los datos dejan de estar juntos
+
+Con una base, «cobrar y marcar como pagado» era una transacción. «Pedidos con su repartidor» era un `join`. Ahora la primera es una saga con compensaciones, y la segunda, una composición o una vista mantenida por eventos. Las dos funcionan, y las dos son **más código y más casos** que probar.
+
+Este suele ser el costo más subestimado, porque al principio se habla de servicios y no de datos.
+
+### La operación se multiplica
+
+Un programa necesita un pipeline, unas métricas, una alerta. Ocho servicios necesitan ocho de cada uno, y también algo nuevo: entender **qué pasó entre ellos**. El equipo de los lunes no tiene peores programadores. Tiene un sistema donde la causa está en un lugar y el síntoma en otro.
+
+Actualizar una biblioteca con un fallo de seguridad también se hace ocho veces.
+
+### Un costo que no termina
+
+Lo engañoso es que la mayor parte no se paga al construir. Se paga **cada mes**, en forma de guardias, actualizaciones e investigaciones. Por eso no sirve preguntar solo cuánto cuesta separar. La pregunta completa es: ¿lo que ganamos cada mes es mayor que lo que pagaremos cada mes?
+
+A veces la respuesta es claramente que sí. Lo que no conviene es descubrirla después de haber separado.
 
 ## En el código
 

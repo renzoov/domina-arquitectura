@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La ley de Conway dice que los sistemas reflejan la estructura de comunicación de quienes los diseñan. Con un equipo de cinco personas, diez servicios es una estructura sin equipos que la sostengan. Los microservicios tienen sentido cuando hay varios equipos que necesitan independencia."
 autoria: conway-ley
 preguntas:
@@ -53,6 +53,28 @@ Equipos y servicios **se parecen**. Compara:
 />
 
 Melvin Conway lo observó en 1968: el diseño de un sistema copia la estructura de comunicación de la organización que lo hace.
+
+### Por qué el sistema imita a la organización
+
+Piensa en dos personas que se sientan juntas. Si una necesita algo de la otra, se lo pide, y el código termina mezclado sin que nadie lo planee. Ahora ponlas en edificios distintos. Acordarán un formato, lo escribirán y tratarán de no necesitarse. Nació **una interfaz**.
+
+Conway lo vio en general: donde hay comunicación fácil, el diseño es fluido; donde es costosa, aparece una frontera. El software acaba teniendo las mismas costuras que la empresa.
+
+### Usarla a tu favor
+
+Si la estructura va a influir de todos modos, conviene elegirla a propósito. Decide primero qué fronteras quieres en el sistema y organiza los equipos **alrededor de ellas**. A esto se le suele llamar la maniobra inversa de Conway.
+
+El error típico va al revés. Se dibujan servicios por dominio y se mantienen los equipos por capa. Cada servicio lo tocan tres equipos, y la coordinación que se quería evitar sigue ahí, multiplicada.
+
+### Cuántos servicios puede cuidar un equipo
+
+No depende tanto de la cantidad de código como de lo que la gente puede **tener en la cabeza**. Cada servicio trae su dominio, su forma de fallar y sus alertas. Para la mayoría de los equipos, dos o tres es cómodo. Con once, nadie entiende ninguno a fondo.
+
+Una pregunta concreta ayuda: si el servicio que menos se toca falla esta noche, ¿alguien sabe arreglarlo? Si hay que buscar a quien se fue hace un año, hay más servicios que equipo.
+
+### Dueño no significa autor
+
+Que un servicio tenga dueño quiere decir que alguien **responde** por él: lo actualiza, atiende sus alertas, decide sus cambios. Otros pueden proponer modificaciones. Lo que no funciona es un servicio que es de todos, porque cada quien supone que otro lo está mirando.
 
 ## En el código
 

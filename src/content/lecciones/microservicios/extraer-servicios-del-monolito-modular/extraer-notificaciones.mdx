@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Notificaciones es el primer servicio a extraer: nadie lo llama, solo consume eventos y sus datos (plantillas, envíos) no los usa nadie más. Se despliega en modo sombra, se compara y se activa con una bandera."
 preguntas:
   - pregunta: "¿Por qué Notificaciones primero?"
@@ -53,6 +53,32 @@ El paso 1 del mapa:
     { en: 'a', texto: 'Dos semanas sin problemas: se borra el módulo del monolito.' },
   ]}
 />
+
+### Por qué la sombra da tanta confianza
+
+El servicio recibe los eventos **reales**, con toda su variedad: nombres con acentos, pedidos sin teléfono, restaurantes con plantillas antiguas. Ningún conjunto de datos de prueba los habría imaginado. Y como no envía nada, equivocarse no tiene consecuencias.
+
+La diferencia en un caso de plantilla es justo lo que esta fase debe encontrar. Si la comparación hubiera dado un 100 % el primer día, habría que sospechar de la comparación.
+
+### Comparar bien
+
+Para comparar hacen falta dos registros con una clave común, que aquí es el identificador del evento. Cada noche, una consulta responde tres preguntas: ¿qué envió el monolito y no habría enviado el servicio?, ¿al revés?, ¿qué coincide pero con **distinto contenido**?
+
+Ignora las diferencias que no importan, como un espacio de más, o el informe tendrá tanto ruido que nadie lo leerá.
+
+### El instante del cambio
+
+Es el punto más delicado. Si enciendes el servicio y luego apagas el monolito, hay unos segundos con **correos dobles**. Si lo haces al revés, hay unos segundos sin correos.
+
+Una salida es decidir por un dato del evento, y no por el momento del cambio. Por ejemplo, los ocurridos desde las 10:00 son del servicio y los anteriores, del monolito. Los dos aplican la misma regla, y ninguno se repite ni se pierde. Para un correo, también es aceptable elegir el duplicado y seguir adelante.
+
+### Datos que se mudan
+
+Notificaciones parece no tener datos, y algo tiene: las plantillas, las preferencias de quienes pidieron no recibir mensajes y el historial de envíos. Las preferencias son **las que no se pueden olvidar**. Escribirle a alguien que se dio de baja es un problema legal, no un detalle.
+
+### Anotar lo aprendido
+
+Al terminar, dedica una hora a escribir qué llevó más tiempo del previsto. Esa lista vale más que el servicio: es la plantilla con la que saldrá Pagos.
 
 ## En el código
 

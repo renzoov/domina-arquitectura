@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El circuit breaker deja de llamar a una dependencia que falla mucho y falla al instante durante un rato. El bulkhead (mamparo) separa los recursos por dependencia: un pool de conexiones para Reparto y otro para Pagos, para que uno lento no agote los del otro."
 autoria: fowler-circuit-breaker
 preguntas:
@@ -51,6 +51,34 @@ Compartimentos separados, como en un barco:
     { id: 'm', x: 540, y: 60, w: 240, h: 170, nombre: 'Menú (10)', sub: 'funciona', color: 'ok', vistas: ['b'] },
   ]}
 />
+
+### De dónde viene «mamparo»
+
+Un barco está dividido por paredes en compartimentos. Si el casco se rompe, se inunda **uno**, y el barco sigue a flote. Sin paredes, el agua llega a todos lados por un solo agujero.
+
+Las 50 conexiones compartidas eran un barco sin paredes. El problema de Reparto llegó hasta Pagos no porque estuvieran relacionados, sino porque bebían del mismo vaso.
+
+### Cuánto darle a cada uno
+
+El número no se adivina. Multiplica las llamadas por segundo por lo que dura cada una. Si Pagos recibe 10 por segundo y tarda 400 ms, hay unas **4 a la vez**. Con un margen para los picos, 15 o 20 es suficiente.
+
+Pon también un límite a la **fila de espera**. En el ejemplo, la llamada 21 se queda aguardando sin límite, y el problema solo cambió de lugar. Es mejor rechazarla cuando la fila ya es larga.
+
+### Dos trabajos que se complementan
+
+El mamparo actúa **desde el primer momento**: aunque nadie sepa todavía que Reparto está mal, no podrá ocupar más de 20. El circuito necesita ver algunos fallos antes de reaccionar, y entonces evita hasta esas 20 esperas.
+
+Con los dos, la falla queda limitada al principio y cortada después.
+
+### El orden en que se envuelven
+
+Cuando se combinan varias protecciones, el orden cambia el resultado. Lo habitual, de afuera hacia adentro, es reintento, circuito y tiempo de espera. Así, si el circuito está abierto, no se reintenta contra él una y otra vez, siempre que el reintento **reconozca** ese error y se rinda.
+
+### Dónde ponerlo
+
+Escribirlo en cada servicio invita a olvidarlo. Un cliente común, ya configurado, ayuda mucho. Un *service mesh* lo aplica desde fuera, sin tocar el código, para todos los lenguajes. Es potente, y también una pieza compleja que alguien debe entender. Con pocos servicios, la biblioteca compartida basta.
+
+Sea cual sea, muestra el estado de los circuitos en el panel. Uno abierto es la forma más rápida de saber **quién** está fallando.
 
 ## En el código
 

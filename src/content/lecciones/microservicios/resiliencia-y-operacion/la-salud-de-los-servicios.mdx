@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Cada servicio expone chequeos de vida y de disponibilidad, y sus métricas con las cuatro señales doradas. Un panel por servicio, alertas por síntomas y un responsable claro de cada servicio completan la operación básica."
 preguntas:
   - pregunta: "¿Qué expone cada servicio?"
@@ -47,6 +47,32 @@ Lo mínimo por servicio. Toca cada parte:
     { id: 'd', x: 605, y: 40, w: 175, h: 210, forma: 'nota', nombre: 'Dueño', lineas: ['equipo', 'y guardia'], color: 'rosa', info: 'Un catálogo dice quién responde por cada servicio.' },
   ]}
 />
+
+### El mismo tablero para todos
+
+El mayor problema de los 200 gráficos no es la cantidad, sino que cada servicio los ordenó a su manera. En una emergencia, quien está de guardia quizá mira un servicio que **no conoce**. Si todos los paneles empiezan con las mismas cuatro señales, en el mismo orden, sabrá leerlo igual.
+
+Una plantilla resuelve esto casi gratis. El servicio nuevo nace con su panel.
+
+### Empezar por arriba
+
+Encima de los paneles de cada servicio hace falta uno del **sistema completo**: pedidos por minuto, porcentaje de pagos aceptados, una luz por servicio. Debe contestar la primera pregunta, que es si los clientes están siendo afectados. Desde ahí se baja al que aparece en rojo.
+
+Cuidado con las conclusiones rápidas. Si tres servicios se ponen rojos juntos, es probable que la causa sea uno solo y los otros dependan de él. El catálogo, con su lista de **dependencias**, ayuda a encontrar el origen.
+
+### Chequeos que no se contagian
+
+El chequeo de Pedidos no debe preguntar si Pagos está bien. Si lo hace, cuando Pagos falle la plataforma creerá que **los dos** están enfermos y retirará instancias sanas. Cada servicio responde solo por sí mismo. El estado de los demás se ve en sus propias métricas.
+
+### El dueño es lo primero
+
+Si tuvieras que elegir una sola de las cuatro cosas, elige esta. Con un dueño claro, lo demás se puede construir. Sin él, la alerta más precisa llega a un canal donde todos suponen que otro la está mirando.
+
+Revisa el catálogo cada pocos meses, porque los equipos cambian. Un servicio que figura a nombre de un equipo disuelto es un problema esperando su momento.
+
+### Qué pedir antes de producción
+
+Una lista corta, igual para todos: chequeos, panel, dos o tres alertas con guía, dueño y respaldo probado si guarda datos. No es burocracia. Es lo que querrás tener **la primera noche que falle**.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los reportes cruzan todos los datos del negocio, justo lo que los microservicios separan. Se resuelven llevando los eventos o copias de cada servicio a un almacén de análisis, donde se pueden hacer los joins que ya no se pueden hacer entre servicios."
 preguntas:
   - pregunta: "¿Por qué los reportes son difíciles con microservicios?"
@@ -49,6 +49,30 @@ Los eventos de todos, en un lugar para **analizar**:
   ]}
   flechas={[{ de: 'p', a: 'c' }, { de: 'g', a: 'c' }, { de: 'r', a: 'c' }, { de: 'c', a: 'a', tipo: 'datos' }]}
 />
+
+### Preguntas de otra naturaleza
+
+Mostrar un pedido pide pocos datos, muy actuales y en milisegundos. El reporte de finanzas recorre **todos** los pedidos del mes, cruza tres servicios y puede tardar un minuto sin que nadie sufra. Intentar resolver los dos con las mismas bases perjudica a ambos.
+
+Por eso existe un lugar aparte. Allí sí se juntan los datos de todos, porque nadie **trabaja** sobre ellos: solo se analizan.
+
+### No es la base compartida de antes
+
+Puede parecer una contradicción, después de insistir en separar. La diferencia está en dos cosas. Los servicios no leen de ahí para funcionar, así que si se cae, se siguen vendiendo pizzas. Y los datos llegan por **contratos públicos**, los eventos, no mirando las tablas internas.
+
+Hay equipos que, para ir rápido, copian directamente las tablas de cada servicio. Funciona hasta que uno cambia una columna y el reporte muestra ceros.
+
+### Qué tan al día
+
+Pregunta siempre para qué decisión se usa el reporte. Una liquidación mensual vive bien con los datos de ayer. Una pantalla de operaciones quizá necesite minutos. Cada paso hacia «en vivo» cuesta más, y con frecuencia **nadie lo pidió**.
+
+Muestra en el propio reporte hasta qué momento llegan los datos. Evita la mitad de las preguntas.
+
+### Que los números coincidan
+
+El problema clásico es que el reporte diga US$ 48 210.00 y Pagos diga US$ 48 190.50. Hay causas habituales: un evento duplicado, uno que no llegó, reembolsos contados de otra forma, o un pedido de las 23:59 que se pagó a las 00:01.
+
+La defensa es doble. El cargador debe descartar repetidos, y cada noche conviene **comparar los totales** con los de cada servicio. También hace falta acordar las definiciones: si «venta» incluye el reembolso o no es una decisión del negocio, y debe estar escrita en un solo sitio.
 
 ## En el código
 

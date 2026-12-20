@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una saga no tiene el aislamiento de una transacción: otros pueden ver estados intermedios (un pedido «pagado» que luego se cancela) o pisar cambios. Contramedidas: estados explícitos de «pendiente», bloqueo semántico, releer antes de actuar y ordenar los pasos para que lo irreversible vaya al final."
 preguntas:
   - pregunta: "¿Qué falta en una saga frente a una transacción?"
@@ -46,6 +46,34 @@ Encuentra la mejor contramedida:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Más réplicas', lineas: ['de la base'], color: 'gris', correcta: false },
   ]}
 />
+
+### La letra que falta
+
+De las cuatro garantías de ACID, una saga conserva tres a su manera. La que pierde es la **I**, de aislamiento: mientras avanza, los demás ven los pasos a medio hacer. En una base, eso lo impedía el motor. Aquí tienes que encargarte tú.
+
+No produce un error visible. Todo funciona, y alguien **actúa** sobre un dato que todavía podía cambiar.
+
+### Tres formas de equivocarse
+
+- **Ver lo que luego se deshace.** La cocina preparó una pizza de un pedido que se canceló.
+- **Pisar un cambio.** La saga guarda el pedido que leyó hace un minuto, y borra la nueva dirección que el cliente escribió entre tanto.
+- **Decidir con algo que ya cambió.** Se comprobó el cupo del cupón, y al usarlo ya se había agotado.
+
+### Las contramedidas, una por una
+
+**El estado pendiente** es un cartel de «no tocar». `pagado_pendiente_de_confirmar` le dice a todos que todavía puede deshacerse. Es la más útil, porque además mejora la pantalla.
+
+**Releer antes de escribir.** La orden es «confirma si la versión sigue siendo la 4». Si cambió, se vuelve a mirar.
+
+**Operaciones que no dependen del orden.** Sumar y restar del saldo funciona en cualquier orden. Guardar «el saldo es 40» no.
+
+**Ordenar bien los pasos.** Lo que no se puede deshacer, como cocinar o enviar un correo, va al final.
+
+### Qué hace quien se encuentra un pendiente
+
+Falta una decisión. El cliente quiere cancelar mientras la saga confirma. ¿Se le dice que espere, o se anota la intención y se cancela al terminar? Las dos son razonables. La primera es más sencilla, y la segunda más amable.
+
+Lo que no conviene es dejar pendientes **sin dueño**. Si la saga se pierde, el pedido queda bloqueado para siempre. Todo estado pendiente necesita un vencimiento, y alguien a quien avisar cuando se cumple.
 
 ## En el código
 

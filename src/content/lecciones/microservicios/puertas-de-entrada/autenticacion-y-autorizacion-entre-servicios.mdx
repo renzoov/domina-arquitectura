@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El gateway autentica al usuario y pasa a los servicios un token firmado (JWT) con su identidad. Cada servicio verifica la firma y decide la autorización con sus propias reglas. Entre servicios, cada uno se identifica también (credenciales de servicio o mTLS)."
 preguntas:
   - pregunta: "¿Dónde se autentica al usuario?"
@@ -50,6 +50,34 @@ Sigue una petición autenticada:
     { en: 'p', texto: 'Pagos decide: solo el rol <code>soporte</code> puede reembolsar, y hasta US$ 50 sin aprobación.' },
   ]}
 />
+
+### Dos preguntas distintas
+
+**Autenticar** es saber quién eres. **Autorizar** es decidir si puedes hacer esto. La primera se responde igual para todo el sistema, y por eso tiene sentido en la entrada. La segunda depende de cada operación, y solo el servicio conoce sus reglas.
+
+Muchos fallos de seguridad vienen de confundirlas: alguien con sesión válida accede al pedido **de otra persona**, porque nadie comprobó que fuera suyo.
+
+### Por qué no basta con estar dentro
+
+La idea antigua era que la red interna es segura: quien está dentro es de confianza. Pero basta con que **un** servicio tenga una vulnerabilidad para que un atacante quede dentro, y con un encabezado inventado podría hacerse pasar por cualquiera.
+
+La respuesta es que cada servicio compruebe. El JWT está firmado, así que Pagos puede verificar que lo emitió el gateway y que nadie lo alteró, **sin preguntarle** a nadie.
+
+### Los límites de un JWT
+
+- **No es secreto.** El contenido se puede leer. No pongas nada confidencial.
+- **No se puede retirar.** Si a alguien le quitan el rol, su token seguirá valiendo hasta que venza. Por eso dura minutos.
+- **Es para alguien.** La audiencia impide que un token emitido para Menú sirva en Pagos.
+
+En el ejemplo falta un detalle: si el token no viene o es inválido, `jwtVerify` lanza un error. Hay que capturarlo y responder `401`, no un 500.
+
+### Cuando no hay una persona
+
+La saga pide un reembolso a las 3 de la mañana. No hay usuario. Ahí el servicio usa **su propia identidad**: un certificado o un token que dice «soy Pedidos». Pagos puede permitirle `Cobrar` y `Reembolsar`, y nada más.
+
+Si hay una persona detrás, pasa las dos cosas: qué servicio llama y **en nombre de quién**. Así el registro de auditoría dirá que Ana aprobó el reembolso, y no solo que «lo hizo el panel».
+
+Empieza por lo sencillo: permisos mínimos para cada servicio, secretos distintos y nadie con acceso a todo.
 
 ## En el código
 

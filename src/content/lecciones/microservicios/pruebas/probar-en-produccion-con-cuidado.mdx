@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Algunas cosas solo se ven en producción. Técnicas para hacerlo con cuidado: despliegues canario, banderas para un grupo pequeño, tráfico en sombra, transacciones sintéticas que recorren el sistema y vigilancia de las señales para volver atrás rápido."
 preguntas:
   - pregunta: "¿Qué es un despliegue canario?"
@@ -47,6 +47,32 @@ Técnicas de menor a mayor exposición. Toca cada una:
     { id: 'd', x: 605, y: 40, w: 175, h: 210, forma: 'nota', nombre: 'Canario', lineas: ['5 % del tráfico'], color: 'lima', info: 'Con vuelta atrás automática.' },
   ]}
 />
+
+### Por qué no basta con un entorno de pruebas
+
+Puedes copiar el código y la configuración. No puedes copiar a los clientes. En producción hay un restaurante con 900 platos, alguien con un nombre de 80 letras, una conexión de hace diez años y 380 pedidos por minuto. Mantener un entorno que se le parezca de verdad cuesta casi lo mismo que producción, y **siempre se queda atrás**.
+
+Aceptarlo no significa probar menos antes. Significa que además se mira con atención después.
+
+### Cuánta gente lo notaría
+
+Las cuatro técnicas se ordenan por esa pregunta. En la **sombra**, nadie. En las **sintéticas**, nadie, porque el cliente es inventado. Con una **bandera**, el grupo que elegiste. Con el **canario**, una parte al azar.
+
+Se suelen usar en ese orden para un mismo cambio grande. Primero se compara en silencio, después lo usa el propio equipo, y al final se abre poco a poco.
+
+### Cuidado con los efectos
+
+La sombra es segura para leer. Si la versión nueva **también escribe**, cobra o envía, ya no es una sombra. Hay que dirigir esos efectos a un lugar de mentira, y comprobar dos veces que de verdad va ahí.
+
+Las sintéticas tienen un riesgo parecido. El ejemplo marca el pedido con un encabezado, y cualquiera podría enviarlo desde fuera para **no pagar**. El gateway debe aceptarlo solo del origen que ejecuta la prueba, o es mejor usar un restaurante y un cliente reservados.
+
+### Por qué valen tanto las sintéticas
+
+A las cuatro de la mañana casi nadie pide. Si el pago se rompe a esa hora, las métricas de error no se moverán, porque **no hay intentos**. El pedido sintético lo descubre en cinco minutos, y no a la hora del almuerzo.
+
+### La condición
+
+Nada de esto sirve sin tres cosas: ver en minutos que algo va mal, poder volver atrás en un paso y haber acordado **de antemano** qué número hace retroceder. Sin ellas, no es probar en producción. Es desplegar y esperar.
 
 ## En el código
 

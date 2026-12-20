@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una traza distribuida sigue una petición por cada servicio que toca, con el tiempo de cada tramo. El contexto (traceparent) viaja en los encabezados HTTP y en los mensajes del broker. OpenTelemetry instrumenta los servicios y un visor muestra la traza completa."
 preguntas:
   - pregunta: "¿Qué muestra una traza distribuida?"
@@ -51,6 +51,33 @@ Sigue la traza de una petición:
     { en: 'x', marca: '2,7 s', texto: 'La pasarela tarda 2,7 s. Ahí está el problema.' },
   ]}
 />
+
+### Todos tienen razón
+
+Cada equipo mira su panel y ve tiempos buenos. Pedidos trabajó 120 ms, Pagos 100. Nadie miente, y el cliente esperó tres segundos. Lo que falta es una vista que **siga a una petición** por todos los servicios, en lugar de mirar un servicio con todas sus peticiones.
+
+Eso es una traza. Cada servicio anota su tramo con el mismo número, y una herramienta los dibuja juntos como barras en una línea de tiempo.
+
+### Cómo leerla
+
+- **La barra más larga** no siempre es la culpable. Gateway dura 3,1 s porque espera a los de abajo. Busca el tiempo **propio** de cada una.
+- **Los huecos** entre barras son tiempo que nadie explica: una cola, una conexión que no estaba libre.
+- **Muchas barras iguales seguidas** son un N+1 entre servicios: una llamada por cada línea del pedido.
+- **Barras en escalera** podrían ir en paralelo.
+
+Después de mirar unas pocas, los patrones se reconocen al instante.
+
+### El hilo que no debe cortarse
+
+El contexto viaja en el encabezado `traceparent`. La instrumentación automática lo pasa en las peticiones HTTP y en muchas bibliotecas de mensajes. Se corta en los bordes: una tarea programada, una cola hecha a mano, el **outbox**, donde otro proceso publica más tarde. En esos casos hay que guardarlo y recuperarlo.
+
+Si una traza termina de golpe en un lugar donde sabes que sigue, ahí falta pasarlo.
+
+### Guardar las que importan
+
+Decidir al principio si una petición se guarda es barato, y puede descartar justo la que falló. Decidirlo **al final** permite conservar todas las lentas y las que dieron error, más una muestra del resto. Cuesta algo más de infraestructura y suele valer la pena.
+
+Agrega datos del negocio a los tramos, como el restaurante o el medio de pago. «Está lento» se convierte entonces en «está lento **solo con esta pasarela**», que es casi la solución.
 
 ## En el código
 

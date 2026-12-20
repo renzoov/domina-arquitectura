@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una prueba de componente levanta un servicio completo (con su base real en un contenedor) y simula lo que está fuera: otros servicios, el broker o la pasarela. Prueba el servicio como lo verían sus clientes, sin depender del resto del sistema."
 preguntas:
   - pregunta: "¿Qué es real en una prueba de componente?"
@@ -50,6 +50,34 @@ El servicio, **solo**, con lo de fuera simulado:
   ]}
   flechas={[{ de: 't', a: 's' }, { de: 's', a: 'b' }, { de: 's', a: 'x' }, { de: 's', a: 'y' }]}
 />
+
+### El punto justo
+
+Una prueba unitaria no ve si la consulta SQL está mal escrita. Una de extremo a extremo la ve, junto con otros cien problemas posibles. La de componente está en el medio: **todo lo tuyo es real**, y todo lo ajeno lo controlas.
+
+Se entra por la misma puerta que los demás, la API HTTP. Así la prueba no sabe nada de las clases internas, y puedes reorganizarlas sin tocarla.
+
+### Por qué la base de verdad
+
+Simular la base es tentador, y lo que se prueba entonces es la simulación. Los errores interesantes están en los detalles: una restricción única, una migración que falta, dos transacciones a la vez, cómo redondea un `numeric`. Con un contenedor tienes **el mismo PostgreSQL** que en producción.
+
+Arrancarlo tarda unos segundos, así que se hace una vez por ejecución. Para que las pruebas no se estorben, cada una trabaja con sus propios identificadores, o limpia las tablas antes de empezar.
+
+### Aprovechar el control
+
+Como la pasarela es un doble, puedes pedirle lo que la real casi nunca hace:
+
+- Que tarde diez segundos.
+- Que responda un error 500 dos veces y después funcione.
+- Que cobre y corte la conexión **antes de responder**.
+
+El tercero es el que más dinero cuesta en producción, y es imposible de provocar con la de verdad. Es buena parte del valor de este nivel.
+
+### El riesgo de los dobles
+
+Un doble dice lo que tú creías el día que lo escribiste. Si la pasarela cambió su respuesta en marzo, tu prueba seguirá en verde. Con tus propios servicios, las **pruebas de contrato** cierran ese hueco. Con los de otras empresas, ejecuta cada noche unas pocas pruebas contra su entorno de pruebas, solo para confirmar que el doble se les parece.
+
+Y comprueba siempre lo que se publicó. Para el resto del sistema, el evento `ReembolsoHecho` es **tan importante** como la respuesta 201.
 
 ## En el código
 

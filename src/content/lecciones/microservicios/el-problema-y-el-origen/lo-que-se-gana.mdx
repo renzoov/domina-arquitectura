@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Se gana despliegue independiente (Pagos sale un martes sin esperar a nadie), autonomía de los equipos (cada uno decide dentro de su servicio) y escala selectiva (Reparto con diez copias, Menú con dos). También aislamiento de fallos, si se diseña bien."
 preguntas:
   - pregunta: "¿Qué permite el despliegue independiente?"
@@ -46,6 +46,30 @@ Tres ganancias. Toca cada una:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Escala selectiva', lineas: ['Reparto ×10', 'Menú ×2'], color: 'amarillo', info: 'Recursos donde hacen falta.' },
   ]}
 />
+
+### El costo de esperar
+
+Con seis equipos en un monolito, cada despliegue junta el trabajo de todos. Si el cambio de Reparto tiene un error, se detiene también el de Pagos, que estaba listo. Por miedo, se despliega menos; como se despliega menos, cada entrega lleva **más cambios**; y con más cambios, hay más riesgo. El círculo se refuerza solo.
+
+Separar lo corta. Pagos publica tres cambios pequeños el martes, y si algo sale mal, retrocede **uno** y nadie más se entera.
+
+### Autonomía con límites
+
+Cada equipo decide por dentro: cómo organiza el código, qué biblioteca usa, cuándo actualiza. Eso quita muchas reuniones. Pero la autonomía total tiene su precio. Con seis lenguajes y cuatro bases distintas, nadie puede ayudar a nadie, y cada problema se resuelve seis veces.
+
+Lo que funciona es un camino común que **cubre la mayoría de los casos**, con libertad para salirse cuando haya un motivo. La libertad de elegir no obliga a elegir distinto.
+
+### Fallar por partes
+
+Hay una cuarta ganancia, más condicional. Si Notificaciones agota la memoria, en un monolito se lleva consigo a todos. En un servicio aparte, los pedidos siguen.
+
+Pero eso solo ocurre si los demás **saben vivir sin él**. Con una llamada síncrona y sin tiempo de espera, la caída se contagia igual, ahora por la red. El aislamiento hay que construirlo.
+
+### Quién recibe el beneficio
+
+Las tres ganancias resuelven problemas de **muchas personas trabajando juntas**. Un equipo de cuatro no se bloquea a sí mismo, ya decide en común y despliega cuando quiere. Para ellos, separar es pagar por algo que ya tienen.
+
+Antes de decidir, mide el problema: cuánto tarda un cambio terminado en llegar a producción y cuántas veces espera por otro equipo. Si la respuesta es «horas» y «nunca», no hay nada que ganar por este lado.
 
 ## En el código
 

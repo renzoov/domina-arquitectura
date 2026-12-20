@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La pirámide sigue valiendo: muchas pruebas unitarias, bastantes de componente (un servicio con sus dependencias simuladas), pruebas de contrato entre servicios y muy pocas de extremo a extremo. Lo nuevo son los contratos, que reemplazan a buena parte de las pruebas de extremo a extremo."
 autoria: cohn-piramide
 preguntas:
@@ -48,6 +48,33 @@ Toca cada capa:
     { id: 'u', x: 60, y: 215, w: 680, h: 55, nombre: 'unitarias', color: 'lima', info: 'Dominio y lógica, en milisegundos.' },
   ]}
 />
+
+### Por qué tentaba probarlo todo junto
+
+Cuando los servicios se separan, aparece un miedo razonable: cada uno funciona, ¿funcionarán **juntos**? La respuesta más obvia es levantar todo y probar. Con seis servicios, esa respuesta se vuelve lenta, inestable y difícil de interpretar, porque si algo falla hay seis sospechosos.
+
+Y tiene un costo que no se ve en el reloj. Si para desplegar Pagos hay que pasar una prueba que necesita la versión exacta de todos, **volviste a desplegar en grupo**.
+
+### La capa que no existía
+
+En un monolito, el compilador comprueba que quien llama y quien responde se entienden. Al separar, esa comprobación desapareció. Las pruebas de **contrato** ocupan su lugar, y por eso están en el centro de la pirámide. Son rápidas, y cada servicio las ejecuta por su cuenta.
+
+Sin ellas, la única manera de detectar un desacuerdo es la prueba completa, y la pirámide se da vuelta sola.
+
+### Qué pregunta responde cada capa
+
+- **Unitarias:** ¿la regla está bien? «Un reembolso no supera lo cobrado».
+- **Componente:** ¿el servicio hace lo que promete, con su base real?
+- **Contrato:** ¿nos entendemos con los vecinos?
+- **Extremo a extremo:** ¿está todo conectado?
+
+Antes de escribir una prueba, elige la capa **más baja** que pueda responder tu pregunta. La regla del reembolso probada a través de seis servicios tarda un minuto y dice menos que la unitaria.
+
+### Invertir la pirámide de a poco
+
+El equipo con 400 pruebas de extremo a extremo no debe borrarlas todas un viernes. Conviene mirar cuáles encontraron errores reales en el último año. Suelen ser pocas. Cada una de las demás se reemplaza por otra más abajo, y después se quita.
+
+La meta no es una proporción exacta. Es que un equipo pueda saber **en pocos minutos** y sin ayuda de nadie si su cambio está bien.
 
 ## En el código
 

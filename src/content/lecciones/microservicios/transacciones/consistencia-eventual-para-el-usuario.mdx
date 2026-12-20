@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El usuario no debería tener que entender la consistencia eventual. La interfaz muestra estados intermedios honestos («confirmando tu pago…»), actualiza en vivo cuando llega el resultado y evita que el cliente repita acciones mientras tanto."
 preguntas:
   - pregunta: "¿Cómo se presenta un estado intermedio?"
@@ -50,6 +50,35 @@ Sigue la experiencia diseñada:
     { en: 'c', texto: 'Si llega un rechazo, se explica y se ofrece otro medio. Nunca dos pedidos.' },
   ]}
 />
+
+### El problema no eran los tres segundos
+
+El cliente tolera esperar. Lo que no tolera es que le digan una cosa y luego **la contraria**. «Pedido recibido» sonó a «todo listo», y con eso guardó el teléfono. El error no fue del sistema, sino de la frase.
+
+La pantalla debe decir exactamente lo que se sabe en ese momento, ni más ni menos.
+
+### Palabras que no prometen de más
+
+- «Recibido» en lugar de «confirmado», si todavía falta algo.
+- «Confirmando tu pago, suele tardar unos segundos». Da una expectativa.
+- «Sigue en proceso, te avisaremos». Para cuando tarda más de lo normal.
+- «No se realizó ningún cobro». Es lo primero que alguien quiere saber tras un rechazo.
+
+Escribirlas es parte del diseño del proceso. Cada estado de la saga necesita **su frase**, y si no encuentras una clara, quizá el estado tampoco lo es.
+
+### Optimista o prudente
+
+Hay dos maneras de responder a un clic. La **optimista** muestra el resultado de inmediato y corrige si falla: ideal para marcar un favorito, donde fallar es raro y no importa. La **prudente** muestra que está en curso y espera: necesaria con el dinero.
+
+La pregunta para elegir es qué pasa si hay que retractarse. Quitar una estrella no molesta a nadie. Decir «tu pedido va en camino» y luego «perdón, no» sí.
+
+### Cuando la persona se va
+
+Cerró la app a los dos segundos. El proceso continúa y alguien debe contarle cómo terminó: una notificación, un correo, o al menos que «Mis pedidos» lo muestre claro cuando vuelva. La pantalla **no puede ser** el único lugar donde aparece el resultado.
+
+### Evitar el segundo intento
+
+El botón deshabilitado ayuda, pero la persona puede recargar la página. Lo que de verdad protege es la clave de idempotencia, guardada en el teléfono **antes** de enviar. Al volver, la app reconoce que había un pago en curso y muestra su estado, en lugar de un formulario vacío que invita a pagar de nuevo.
 
 ## En el código
 

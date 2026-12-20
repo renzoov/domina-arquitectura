@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "No uses microservicios con un equipo pequeño, un dominio aún incierto, sin automatización de despliegues ni observabilidad, o cuando el problema real es de rendimiento y se resuelve escalando un monolito. Úsalos cuando la independencia de equipos y despliegues valga su costo."
 preguntas:
   - pregunta: "¿Cuándo no conviene?"
@@ -53,6 +53,37 @@ Toca cada caso:
 ### El siguiente tema
 
 El tema 13, **Pruebas y evolución**, trata cómo mantener cualquier arquitectura sana con el tiempo: funciones de aptitud, herramientas de dependencias y cómo cambiar sin romper.
+
+### El medio y el fin
+
+«Migrar a microservicios» no es un objetivo. Nadie en la empresa quiere servicios: quiere cambios más rápidos, menos caídas o menos costos. Escribe primero **cuál de esos resultados** buscas y cómo lo medirás. A veces, al escribirlo, aparece un camino más corto.
+
+Si la frase no se puede completar, ya tienes la respuesta.
+
+### Lo que suele resolverlo antes
+
+- **Los despliegues dan miedo:** más pruebas, cambios más pequeños, banderas.
+- **El código está enredado:** módulos con fronteras verificadas.
+- **No aguanta el almuerzo:** índices, caché, réplicas, colas.
+- **La compilación tarda mucho:** probar solo lo que cambió.
+
+Ninguno exige separar nada. Y si después decides hacerlo, todos habrán servido, porque son también los requisitos.
+
+### Cuando el dominio se está descubriendo
+
+Merece insistir, porque es donde más se falla. Un producto nuevo cambia de forma cada mes. Las fronteras de hoy serán equivocadas en primavera, y mover una entre servicios cuesta semanas. En esa etapa, lo más valioso es **poder cambiar de idea**, y nada es más fácil de cambiar que un solo programa bien ordenado.
+
+### Un punto medio muy común
+
+Las opciones no son cero o veinte. Muchos sistemas sanos tienen un monolito modular y **uno o dos servicios** con una razón muy concreta: el de pagos por seguridad, el de seguimiento por carga. Obtienen casi todo el beneficio con una fracción del costo.
+
+El cuadro lo muestra. Las respuestas en verde no dicen «divide el sistema». Dicen «separa esta parte».
+
+### Lo que queda del tema
+
+Aunque nunca separes nada, lo aprendido sirve. Los contratos, los tiempos de espera, la idempotencia y las trazas hacen falta en cuanto tu sistema habla con **uno** ajeno, y todos hablan con alguno. La pasarela de pagos ya es un servicio remoto que no controlas.
+
+Elegir bien aquí es saber qué problema tienes, y no pagar por la solución de otro.
 
 ## En el código
 

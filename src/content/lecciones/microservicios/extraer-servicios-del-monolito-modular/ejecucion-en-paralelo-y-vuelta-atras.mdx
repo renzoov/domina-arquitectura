@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Durante la migración, se puede ejecutar el camino viejo y el nuevo a la vez y comparar resultados (sin efectos dobles), y cada paso tiene un plan de vuelta atrás probado: apagar la bandera, devolver la ruta, volver a la base anterior."
 preguntas:
   - pregunta: "¿Qué es la ejecución en paralelo?"
@@ -50,6 +50,36 @@ Ejecuta **los dos** y compara:
     { en: 'n', texto: 'Se corrige el nuevo. Cuando no hay diferencias en una semana, se cambia.' },
   ]}
 />
+
+### Comparar con la realidad
+
+Las pruebas comprueban lo que alguien pensó. El camino viejo sabe hacer además lo que **nadie recuerda**: redondeos, excepciones, un trato especial para ciertos restaurantes. Ejecutar los dos con los datos de producción saca todo eso a la luz.
+
+Un centavo de diferencia parece ridículo. En 20 000 pedidos diarios son US$ 200.00 al día, y sobre todo son liquidaciones que no cuadran.
+
+### Que el nuevo no moleste
+
+El código del ejemplo tiene cuidados que conviene notar. Se devuelve siempre el resultado viejo. La comparación ocurre **sin esperar**, así que la respuesta no se retrasa. Y si el nuevo falla, se registra y nada más.
+
+Falta uno: el nuevo consume recursos. Duplicar todos los cálculos en plena hora punta puede afectar a la base. Empieza comparando uno de cada cien y aumenta si todo va bien.
+
+### Clasificar las diferencias
+
+No toda diferencia es un error del nuevo. Hay tres clases:
+
+1. **El nuevo está mal.** Se corrige.
+2. **El viejo estaba mal** y nadie lo sabía. Es más frecuente de lo que se cree, y la decisión de corregirlo es del negocio.
+3. **Los dos están bien,** porque miraron los datos en instantes distintos. Se descarta al comparar.
+
+La segunda merece cuidado. Cambiar un cálculo de comisiones durante una migración mezcla dos cosas. Suele ser mejor **copiar el error** y corregirlo después, por separado.
+
+### Cuándo parar
+
+Una semana sin diferencias es un buen comienzo. Pregunta si en esa semana hubo de todo: un fin de mes, un reembolso parcial, un feriado. Lo que no ocurrió no está probado.
+
+### Ensayar el regreso
+
+Una vuelta atrás que nunca se usó es una suposición. Provócala un día tranquilo: activa el nuevo para pocos, regresa y comprueba que nada quedó a medias. Cronométralo. Saber que el equipo puede volver en **un minuto** cambia el ánimo con el que se trabaja, y permite avanzar más rápido.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Branch by abstraction cambia una pieza interna sin una rama larga: se pone una interfaz delante de la implementación vieja, se escribe la nueva detrás de la misma interfaz, se cambia el tráfico con una bandera y se borra la vieja. Todo en la rama principal."
 autoria: hammant-branch
 preguntas:
@@ -53,6 +53,32 @@ Sigue los pasos, todos en la rama principal:
 />
 
 Martin Fowler cuenta en *BranchByAbstraction* (2014) que Paul Hammant introdujo el nombre.
+
+### El problema de las ramas largas
+
+Durante tres meses, la rama y la principal cambiaron por separado. Los 400 conflictos no son mala suerte: son tres meses de decisiones tomadas **sin verse**. Y el riesgo se concentra en un solo día, el de la unión.
+
+Aquí se hace al revés. Todo el trabajo entra en la rama principal cada día, apagado. Nunca hay nada que unir.
+
+El nombre se presta a confusión. No crea una rama de git: la «rama» es la **bifurcación dentro del código**, entre dos implementaciones.
+
+### La interfaz se diseña para el futuro
+
+`Cobrador` parece una interfaz cualquiera, pero debe servir para una implementación en memoria y para otra **por la red**. Eso obliga a pensar cosas que la primera no necesitaba. Debe ser asíncrona. Tiene que poder responder «no disponible». Y conviene que pida todo en una llamada, en lugar de cinco pequeñas.
+
+Si la interfaz tiene `iniciarTransaccion()`, delata que por debajo hay una base compartida, y la versión por HTTP no podrá cumplirla.
+
+### Los errores también son parte
+
+El módulo nunca tardaba. El servicio sí. Quien usa `Cobrador` debe saber qué hacer cuando no hay respuesta, y ese comportamiento se puede probar **antes de que exista el servicio**, con una tercera implementación que falle a propósito.
+
+### Encender por partes
+
+La bandera del ejemplo se decide por pedido. Es importante que sea **estable**: si un pedido se cobró por el camino nuevo, su reembolso debe ir por el mismo. Elegir al azar en cada llamada mezclaría los dos caminos.
+
+Registra siempre qué camino se usó. Cuando algo salga raro, será lo primero que querrás saber.
+
+Y fija desde el inicio quién borrará la implementación vieja y cuándo. Una bandera sin fecha de retiro se queda a vivir. A los dos años nadie recuerda para qué servía, y nadie se atreve a tocarla.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Para consultas que cruzan servicios, un servicio mantiene una vista local con los datos ajenos que necesita, alimentada por los eventos de los otros. Es CQRS entre servicios: lecturas rápidas y sin llamadas, a cambio de consistencia eventual."
 preguntas:
   - pregunta: "¿Qué es una vista replicada?"
@@ -37,6 +37,30 @@ El panel del restaurante filtra «pedidos pagados y sin repartidor». Por compos
 Una vista local alimentada por **eventos**, como en el tema 8:
 
 <LadosCqrs vista="dos" titulo="Una vista local con datos de otros servicios" />
+
+### Adelantar el trabajo
+
+La composición pregunta en el momento de mostrar. Una vista local hace lo contrario: va recibiendo los cambios **a medida que ocurren** y los deja preparados. Cuando alguien abre el panel, la respuesta ya está en una tabla, con las columnas por las que se filtra.
+
+Esa diferencia trae otra ventaja. Si Reparto está caído, el panel sigue funcionando con lo último que supo.
+
+### ¿No estamos duplicando datos?
+
+Sí, y a propósito. Lo que había que evitar era tener **dos dueños**. Aquí sigue habiendo uno: solo Pagos decide si un pago está confirmado. El panel guarda una copia que nadie edita y que se puede borrar y volver a construir.
+
+Una buena costumbre es que el nombre lo deje claro, como `panel_pedidos`, y que el único código que escriba en ella sea el que recibe los eventos.
+
+### Detalles que muerden
+
+- **El orden entre servicios no está garantizado.** `RepartidorAsignado` puede llegar antes que la fila del pedido. En el ejemplo, ese `update` no encontraría nada y el dato **se perdería en silencio**. Usa un `insert` que actualice si ya existe.
+- **La primera carga.** El día que creas la vista, los eventos de los meses anteriores ya pasaron. Hace falta pedirlos o importarlos una vez.
+- **La comprobación.** De vez en cuando, compara una muestra con los servicios originales. Si hay diferencias, se perdió algo.
+
+### Dónde vive
+
+Si la pantalla es claramente de un servicio, la vista va ahí. El panel muestra sobre todo pedidos, así que está en Pedidos. Si reúne a todos por igual, puede ser **un servicio pequeño de consulta** que solo escucha y responde.
+
+No crees una vista para cada pregunta. Cada una es código que mantener y atrasos que vigilar. Reserva esta técnica para las pantallas que se usan mucho o que no hay otra manera de resolver.
 
 ## En el código
 

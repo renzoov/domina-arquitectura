@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Extraer servicios se hace de a uno y en pasos reversibles: elegir el candidato, aislar su código detrás de una interfaz, separar sus datos, desviar el tráfico poco a poco y poder volver atrás en cada paso. Nunca una reescritura de todo a la vez."
 preguntas:
   - pregunta: "¿Cómo se extraen servicios?"
@@ -45,6 +45,30 @@ Avanza los pasos: **de a uno**:
 3. **Desplegar** el servicio nuevo y desviar parte del tráfico.
 4. **Separar los datos.**
 5. **Retirar** el código viejo.
+
+### Por qué falla la reescritura completa
+
+Durante ocho meses el negocio pagó por un sistema que no podía usar. Cuanto más se alargaba, más había que entregar de golpe, y el día del cambio se volvía **más peligroso**. Mientras tanto, el sistema viejo seguía recibiendo mejoras que el nuevo debía copiar.
+
+De a uno ocurre lo contrario. Cada extracción termina en semanas, se usa de verdad y enseña algo para la siguiente. Si el proyecto se detiene a la mitad, lo que hay **funciona**.
+
+### La regla de los pasos reversibles
+
+Mira cada paso de la lista y pregunta: si esto sale mal a las 12:30, ¿cómo vuelvo? Con una bandera, en segundos. Con un cambio de ruta en el gateway, en minutos. Separar los datos es el primero que **no tiene un regreso sencillo**, porque después de empezar a escribir en la base nueva, la vieja queda atrasada.
+
+Por eso va casi al final. Antes de llegar a él, el servicio nuevo ya lleva semanas atendiendo tráfico real con la base de siempre.
+
+### Aislar antes de mover
+
+El segundo paso parece un trámite y es donde se descubre todo. Al poner una interfaz delante de Pagos aparecen las dependencias que nadie recordaba: un reporte que lee sus tablas, una función que otro módulo importa directamente. Encontrarlas **dentro del monolito** cuesta una tarde. Encontrarlas con el servicio en producción cuesta un incidente.
+
+### Lo que hay que resolver la primera vez
+
+Reserva tiempo para lo que no es código del servicio: el pipeline, los permisos, las alertas, las trazas, cómo se levanta en local. En la primera extracción, esto puede llevar **más que mover el módulo**. En la segunda, casi nada.
+
+### Terminar
+
+El quinto paso es el que más se posterga. El código viejo ya no se usa, no molesta y siempre hay algo más urgente. Pero mientras siga ahí, alguien corregirá un error en el lugar equivocado. Una extracción está terminada cuando **se borró el módulo**, no cuando el servicio empezó a funcionar.
 
 ## En el código
 

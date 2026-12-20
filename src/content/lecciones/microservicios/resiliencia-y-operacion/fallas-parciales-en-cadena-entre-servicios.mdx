@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En un sistema distribuido, siempre hay algo fallando un poco. Un servicio lento agota los hilos y conexiones de quien lo llama, que a su vez se vuelve lento para los suyos: el fallo se propaga en cascada. Se corta con tiempos de espera, límites y aislamiento."
 preguntas:
   - pregunta: "¿Qué es una falla en cascada?"
@@ -44,6 +44,35 @@ Mira qué pasa cuando un servicio falla y qué sigue funcionando:
 - **Límite de concurrencia** por dependencia.
 - **Circuit breaker** y **bulkhead** (siguiente lección).
 - **Asíncrono** donde se pueda.
+
+### Fallar a medias es lo normal
+
+Un programa único funciona o no funciona. Un sistema distribuido pasa casi todo el tiempo en un punto intermedio: cinco servicios bien y uno con problemas. Con seis servicios y varias instancias de cada uno, siempre hay **algo** reiniciándose, desplegándose o lento.
+
+Por eso el objetivo no es evitar que falle algo, sino que una falla se quede donde ocurrió.
+
+### Lo lento es peor que lo caído
+
+Parece al revés. Pero un servicio caído rechaza la conexión en un milisegundo: te enteras y sigues. Uno lento **te retiene**. Cada petición espera 15 segundos con su memoria y su conexión ocupadas, y mientras tanto llegan más.
+
+Así, un problema en la base de Reparto deja sin menú a quien solo quería mirar platos. Nada conecta esas dos cosas, salvo que **comparten los recursos** de Pedidos.
+
+### Cómo viaja la falla
+
+Conviene verlo paso a paso, porque es el mismo recorrido en casi todas las grandes caídas:
+
+1. Reparto se vuelve lento.
+2. Pedidos acumula esperas hasta agotar sus conexiones.
+3. Quien llama a Pedidos empieza a esperar también.
+4. Todos reintentan, y la carga sobre Reparto **se multiplica**.
+
+La falla avanza en sentido contrario a las llamadas. Las defensas de la lista cortan ese recorrido en puntos distintos: el tiempo de espera en el paso 2, el límite de concurrencia entre el 2 y el 3, el circuito en el 4.
+
+### Preguntar si hacía falta llamar
+
+La mejor defensa es no depender. ¿Pedidos necesita a Reparto **para crear** el pedido? Asignar repartidor puede ocurrir después, con un evento. Si lo haces así, Reparto puede estar caído media hora y nadie lo nota al pedir.
+
+Para lo que sí debe ser una llamada, escribe qué ocurre cuando no contesta: un dato anterior, una respuesta incompleta o un mensaje claro. Y **pruébalo**. Apaga Reparto en el entorno de pruebas un día cualquiera y mira qué más se rompe. La primera vez casi siempre hay una sorpresa.
 
 ## En el código
 

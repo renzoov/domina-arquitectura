@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Pagos es más delicado: lo llaman (cobrar), publica eventos que otros esperan y maneja dinero. Se combina branch by abstraction (el cliente HTTP detrás de la interfaz Cobrador), Strangler Fig en el gateway para sus rutas públicas, separación de la base y un despliegue gradual por restaurante."
 preguntas:
   - pregunta: "¿Por qué Pagos es más delicado que Notificaciones?"
@@ -44,16 +44,46 @@ El paso 2 del mapa:
   cajas={[
     { id: 'i', nombre: 'Interfaz', color: 'amarillo', sub: 'Cobrador' },
     { id: 'g', nombre: 'Gateway', color: 'azul', sub: '/pagos' },
-    { id: 'b', nombre: 'Base', color: 'rosa', sub: 'separada' },
     { id: 'r', nombre: 'Gradual', color: 'ok', sub: 'por restaurante' },
+    { id: 'b', nombre: 'Base', color: 'rosa', sub: 'separada' },
   ]}
   pasos={[
     { en: 'i', marca: 'HTTP', texto: 'Pedidos usa <code>Cobrador</code>; la bandera elige módulo o servicio.' },
     { en: 'g', marca: 'desvía', texto: 'El gateway envía <code>/pagos/*</code> al servicio.' },
-    { en: 'b', marca: 'corte', texto: 'El esquema pagos se mueve a su base con replicación lógica.' },
-    { en: 'r', marca: '5 → 100 %', texto: 'Se activa para 5 restaurantes, luego 50, luego todos.' },
+    { en: 'r', marca: '5 → 100 %', texto: 'Se activa para 5 restaurantes, luego 50, luego todos. Mientras tanto, los dos caminos usan la misma base.' },
+    { en: 'b', marca: 'corte', texto: 'Ya con todos en el servicio, el esquema pagos se mueve a su base con replicación lógica.' },
   ]}
 />
+
+### Tres puertas que redirigir
+
+A Notificaciones nadie la llamaba. A Pagos se entra por tres lados, y cada uno usa una técnica distinta:
+
+- **Llamadas desde el código:** la interfaz `Cobrador`.
+- **Peticiones desde fuera:** la ruta en el gateway.
+- **Eventos:** el servicio se suscribe y publica en el broker, con los mismos contratos.
+
+Haz la lista antes de empezar. La que se olvida suele ser una cuarta: los **webhooks** de la pasarela, que llegan a una dirección configurada en el panel de otra empresa.
+
+### Una sola base mientras haya dos caminos
+
+Durante la activación gradual, unos restaurantes usan el servicio y otros el módulo. Los dos escriben cobros. Si cada camino tuviera su base, habría **dos verdades** sobre el dinero, y un reembolso podría buscar el cobro donde no está.
+
+Por eso el corte de la base va al final, cuando el servicio ya atiende a todos. Hasta entonces, el servicio trabaja sobre el esquema de siempre. No es su estado definitivo, sino un andamio.
+
+### Subir con criterio
+
+Cinco restaurantes no son una cifra al azar. Elígelos conocidos, con volumen moderado y que puedan avisar si algo va mal. Define **antes** qué mirarás y qué te haría volver atrás: porcentaje de cobros aceptados, tiempo de respuesta, diferencias con la pasarela.
+
+Espera al menos un ciclo completo en cada escalón, con su cierre del día y su liquidación. Hay errores que solo aparecen al final.
+
+### La conciliación es tu mejor prueba
+
+Cada noche, compara los cobros de la pasarela con los tuyos: mismos identificadores, mismos montos. Es una fuente **externa** que no comparte tus errores. Si coincide durante dos semanas, sabes más que con cualquier prueba automática.
+
+### Volver atrás con dinero de por medio
+
+Al apagar la bandera, los cobros nuevos vuelven al módulo. Pero ¿y los que están a medias? Deben terminar **por donde empezaron**. Guarda en cada cobro qué camino lo creó y respeta ese dato, aunque la bandera cambie.
 
 ## En el código
 

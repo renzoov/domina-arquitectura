@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Strangler Fig reemplaza un sistema poco a poco: una capa delante (el gateway) desvía cada ruta al servicio nuevo cuando está listo, y el sistema viejo se va quedando sin trabajo hasta que se puede retirar. Fowler tomó el nombre de las higueras estranguladoras."
 autoria: fowler-strangler
 preguntas:
@@ -40,6 +40,32 @@ El gateway desvía las rutas **de a una**. Avanza los pasos y mira qué sale del
 <MapaDeServicios vista="extraer" paso={2} titulo="El gateway desvía rutas al servicio nuevo" />
 
 Martin Fowler tomó el nombre de las **higueras estranguladoras**, que crecen sobre un árbol hasta reemplazarlo.
+
+### Por qué una higuera
+
+La higuera estranguladora germina en lo alto de un árbol y va echando raíces hacia el suelo. Durante años conviven. El árbol sigue en pie mientras la higuera crece a su alrededor, hasta que ya no hace falta.
+
+La imagen captura lo importante: el sistema viejo **sostiene** al nuevo durante todo el proceso. En ningún momento hay un hueco.
+
+### La pieza que lo hace posible
+
+Todo depende de tener **algo delante** que decida a dónde va cada petición. Si la app llama directamente al monolito, no hay dónde desviar. Por eso el primer paso, antes de extraer nada, es poner el gateway y enviarle todo al monolito, sin cambiar ningún comportamiento.
+
+Es un cambio aburrido, y conviene dejarlo solo en producción unos días. Así, cuando desvíes la primera ruta, cualquier problema se deberá a la ruta.
+
+### Qué rutas sirven
+
+El patrón funciona cuando las peticiones se distinguen **desde fuera**. `/pagos/reembolsos` es fácil de reconocer. No ayuda con lo que ocurre adentro: cuando Pedidos llama a Pagos en memoria, esa llamada nunca pasa por el gateway. Para esa parte está la técnica de la siguiente lección, y casi siempre se usan las dos.
+
+### Cuidado con el estado compartido
+
+Mientras conviven, una misma persona puede ser atendida por los dos. Crea un reembolso en el servicio nuevo y mira la lista en el monolito. Si cada uno usa su base, **no lo verá**. Durante la transición, los dos deben leer los mismos datos.
+
+Comprueba también lo que viaja en cada petición: la sesión, los permisos, el formato de los errores. La app no debería notar quién contestó.
+
+### El final también se planifica
+
+Con el 90 % de las rutas fuera, el 10 % restante suele ser lo más enredado y lo que menos se usa. Hay que decidir si se migra, se elimina o **se queda** a propósito. Un monolito pequeño y sano que conserva lo suyo es un buen final.
 
 ## En el código
 

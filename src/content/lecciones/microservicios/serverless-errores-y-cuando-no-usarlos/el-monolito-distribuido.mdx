@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un monolito distribuido tiene todos los costos de los microservicios y ninguna ventaja: los servicios comparten base, se llaman en cadenas síncronas y deben desplegarse juntos. Es el error más común y el más caro."
 preguntas:
   - pregunta: "¿Qué es un monolito distribuido?"
@@ -46,6 +46,36 @@ Encuentra la señal de un **monolito distribuido**:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Gateway', lineas: ['único de entrada'], color: 'gris', correcta: false },
   ]}
 />
+
+### Cómo se llega ahí
+
+Nadie lo elige. Se separa el código y se deja la base para después, «por ahora». O se crea una biblioteca con los modelos comunes, para no repetir. O se divide por capas. Cada decisión parece pequeña, y juntas producen un sistema que **cambia como uno solo** y falla como muchos.
+
+Propinas necesitó cinco cambios no porque fuera difícil, sino porque las fronteras cruzan por donde el negocio no tiene ninguna.
+
+### Peor que cualquiera de los dos
+
+Un monolito tiene llamadas rápidas, transacciones y un solo despliegue. Los microservicios tienen independencia. Este sistema tiene la red, los fallos parciales y la consistencia eventual, **y además** hay que desplegarlo junto. Pagó el precio completo y no recibió nada.
+
+### Medirlo
+
+Puedes comprobarlo con datos del último trimestre:
+
+- ¿Qué porcentaje de las funcionalidades necesitó cambios en **más de un servicio**?
+- ¿Cuántos despliegues llevaron un orden obligatorio?
+- ¿Cuántas veces retroceder uno obligó a retroceder otro?
+
+Si la mayoría de las respuestas es alta, no hace falta más debate.
+
+### La biblioteca compartida
+
+Merece un párrafo, porque se hace con buena intención. Una que contiene utilidades técnicas, como el registro o el cliente HTTP, está bien: cada equipo la actualiza cuando puede. Una que contiene `Pedido` y `Pago` es **una base compartida con otro nombre**. Cada cambio obliga a todos a la vez. Es mejor que cada servicio tenga su propia versión, con los campos que usa, aunque se parezcan.
+
+### Salir
+
+Busca el grupo de servicios que siempre cambia junto y **júntalo**. Suele dar alivio inmediato. Después, con las fronteras internas limpias, quizá algo merezca volver a separarse, esta vez por el lugar correcto.
+
+Si el problema es solo la base compartida, empieza por quitar permisos y dar a cada tabla un dueño. Es lento y se puede hacer sin detener nada.
 
 ## En el código
 

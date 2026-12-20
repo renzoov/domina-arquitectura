@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "En una prueba de contrato dirigida por el consumidor, Pedidos describe qué espera de Pagos (petición y forma de la respuesta); ese contrato se publica y Pagos lo verifica contra su código antes de desplegar. Pact es una herramienta de código abierto para esto. Ian Robinson describió el patrón en 2006."
 autoria: robinson-contratos
 preguntas:
@@ -53,6 +53,34 @@ El contrato une las dos pruebas:
 />
 
 Ian Robinson describió los **contratos dirigidos por el consumidor** en 2006; **Pact** es una herramienta de código abierto que los implementa.
+
+### El hueco entre dos verdes
+
+Las pruebas de Pedidos pasaron porque usan un doble. Las de Pagos pasaron porque nadie les dijo qué necesitaba Pedidos. Cada equipo probó **su idea** del acuerdo, y las dos ideas ya no coincidían.
+
+El contrato es un archivo que comparten. Pedidos lo genera al ejecutar sus pruebas: lo mismo que usó como doble queda escrito. Pagos lo recibe y lo reproduce contra su código real. Si el doble miente, alguien se entera.
+
+### Por qué lo escribe el consumidor
+
+Pagos podría publicar una descripción completa de su API. Es útil, pero no dice **qué partes usa cada quien**. Con contratos del consumidor, Pagos sabe que Pedidos lee `estado` y `referencia`, y que nadie lee `detalleInterno`. Puede borrarlo hoy mismo.
+
+Da libertad a los dos lados. El consumidor sabe que no lo romperán, y el proveedor sabe exactamente qué no puede tocar.
+
+### Pedir solo lo necesario
+
+`like('aceptado')` significa «un texto cualquiera», no ese valor exacto. Es a propósito. Un contrato demasiado estricto falla cuando cambia algo que a nadie le importa, y el equipo aprende a ignorarlo.
+
+La regla es escribir solo lo que tu código **usa de verdad**. Si copias la respuesta entera, conviertes todos sus campos en obligatorios.
+
+### Lo que no comprueba
+
+Un contrato verifica la **forma** de la conversación y no su sentido. Dice que existe un campo `montoCentavos` y que es un número. No dice si incluye la propina. Esas cosas se acuerdan hablando, y se escriben en la descripción de la API.
+
+Tampoco reemplaza las pruebas de Pagos. Que responda bien a un cobro de ejemplo no demuestra que calcule bien los demás.
+
+### Cuándo vale la pena
+
+Pact agrega una herramienta y un servidor de contratos. Compensa cuando los dos lados son **equipos distintos** con despliegues propios. Si el mismo equipo cuida ambos y los publica juntos, con compartir los tipos o un OpenAPI verificado suele bastar.
 
 ## En el código
 

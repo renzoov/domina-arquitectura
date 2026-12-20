@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Los micro-frontends llevan la idea de los microservicios a la interfaz: cada equipo es dueño de una parte de la aplicación web, de punta a punta, y la despliega por separado. Tienen sentido con muchos equipos en una misma interfaz; con pocos, complican sin beneficio."
 autoria: jackson-micro-frontends
 preguntas:
@@ -51,6 +51,34 @@ Cada equipo, dueño de su parte de la pantalla:
 />
 
 Cam Jackson los describió en *Micro Frontends* (2019), en martinfowler.com.
+
+### El cuello que quedaba
+
+Los servicios se dividieron, cada equipo despliega su parte y, aun así, toda funcionalidad nueva termina esperando. El motivo es el panel: **una sola aplicación** que los cuatro equipos modifican. La independencia llega hasta la API y se detiene ahí.
+
+Los micro-frontends extienden la división hasta la pantalla. El equipo de Pagos cuida el servicio, la base y la sección de liquidaciones.
+
+### Formas de unir las partes
+
+- **Por páginas.** Cada ruta es una aplicación distinta, y un enlace lleva de una a otra. Es la más sencilla, y alcanza en muchísimos casos.
+- **En el navegador.** Un contenedor carga cada parte, como en el ejemplo. Conviven varias en una pantalla.
+- **Al compilar.** Cada parte es un paquete. Se pierde el despliegue independiente, que era el objetivo.
+
+Empieza por la primera. Si cada equipo tiene sus propias pantallas, no necesitas nada más sofisticado.
+
+### Lo que cuesta
+
+**Peso.** Si cada parte trae su copia de React, el usuario las descarga todas. Compartir versiones lo evita, y a cambio obliga a coordinarlas.
+
+**Coherencia.** Cuatro equipos harán cuatro botones distintos. Sin un sistema de diseño común, el panel parecerá hecho de retazos.
+
+**Comunicación.** Si al aceptar un pedido debe cambiar otra sección, las partes tienen que avisarse. Mantén esos avisos en lo mínimo. Cuando dos partes conversan todo el tiempo, seguramente **son una sola**.
+
+### Antes de llegar aquí
+
+El problema son los equipos que se estorban, no el tamaño de la aplicación. Con uno o dos equipos, una aplicación organizada por módulos y con dueños claros funciona mejor y pesa menos.
+
+Pregunta cuánto tarda hoy un cambio en la pantalla y por qué. Si es por una suite de pruebas de una hora, arregla eso. Si es porque **hay que ponerse de acuerdo cada semana**, entonces sí, este patrón responde a tu problema.
 
 ## En el código
 

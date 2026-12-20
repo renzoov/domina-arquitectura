@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En el sistema de pedidos, los candidatos más claros son Notificaciones (solo consume eventos), Pagos (seguridad y auditoría) y Reparto (carga del seguimiento en vivo). Pedidos, Menú y Cocina pueden seguir juntos en el monolito modular mucho tiempo."
 preguntas:
   - pregunta: "¿Por qué Notificaciones es el primer candidato?"
@@ -43,6 +43,28 @@ Avanza los pasos de extracción:
 - **Notificaciones:** solo consume eventos. Riesgo mínimo.
 - **Pagos:** seguridad, auditoría, equipo propio.
 - **Reparto:** el seguimiento en vivo tiene una carga muy distinta.
+
+### Qué hace buena a la primera
+
+La primera extracción no es la más útil, sino la que **más enseña con menos riesgo**. Con ella el equipo monta todo lo que no existía: el segundo pipeline, el broker, las trazas, la forma de probar. Eso ya es bastante. Si además falla un cobro, la lección sale cara.
+
+Notificaciones es ideal. Nadie espera su respuesta, solo consume eventos, y si se equivoca, el peor caso es un correo tarde o repetido.
+
+### Por qué Pagos va segundo y no primero
+
+Es el que más motivos tiene, y también el más delicado. Al llegar a él, el equipo ya sabe desplegar un servicio, seguir una traza y volver atrás. Solo tiene que resolver **lo propio de Pagos**, como las llamadas con respuesta y el dinero, en lugar de todo a la vez.
+
+### Por qué Reparto es tercero
+
+El motivo es la carga. Miles de posiciones por minuto no se parecen en nada a lo que hace el resto, y separarlo evita que una tormenta de posiciones afecte a los pedidos. Pero antes conviene comprobar si bastaba con algo más sencillo, como guardar menos posiciones o usar una base aparte.
+
+### Lo que se queda, y por qué
+
+Pedidos, Menú y Cocina **cambian juntos** con frecuencia, los cuida el mismo equipo y se consultan todo el tiempo. Separarlos traería los costos sin ninguna de las ganancias. Que se queden no es una tarea pendiente: es parte de la decisión, y por eso figura en el ADR.
+
+### Parar a mirar
+
+El plan dice «revisar en seis meses», y esa línea es la más valiosa. Después de cada extracción, compara con lo que prometía: ¿Pagos se despliega más seguido?, ¿bajaron las esperas?, ¿cuánto tiempo se va en mantenerlo? Si la segunda no dio lo que esperabas, quizá la tercera **no hace falta**. Un plan que no admite esa respuesta es solo una lista de deseos.
 
 ## En el código
 

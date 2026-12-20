@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "James Lewis y Martin Fowler describieron el estilo en 2014: servicios organizados alrededor de capacidades del negocio, desplegados de forma independiente, con gestión de datos descentralizada y «extremos inteligentes, tuberías tontas». Heredan ideas de SOA, sin su bus central pesado."
 autoria: lewis-fowler-microservicios
 preguntas:
@@ -50,6 +50,30 @@ Algunas características del artículo. Toca cada una:
 />
 
 James Lewis y Martin Fowler publicaron *Microservices* en 2014. Allí reconocen la herencia de **SOA** y se distancian de su práctica habitual, con buses empresariales cargados de lógica.
+
+### Qué estaba pasando en 2014
+
+Varias empresas habían llegado, cada una por su lado, a soluciones parecidas. Tenían aplicaciones enormes y muchos equipos, y habían empezado a dividirlas en servicios pequeños con despliegue automático. El artículo no inventó la práctica. **Describió lo que tenían en común** y le dio un nombre que todos podían usar.
+
+Conviene leerlo con esa idea: es el retrato de organizaciones que ya tenían el problema, no un consejo para quien empieza.
+
+### Por capacidad, no por capa
+
+La característica que más se ignora es la primera. Durante años, los equipos se organizaron por especialidad: uno para la interfaz, otro para la lógica, otro para la base. Cualquier cambio cruzaba los tres.
+
+Los autores proponen equipos que se encargan de **una capacidad completa**, desde la pantalla hasta los datos, y que además la mantienen en funcionamiento. No es un cambio técnico, sino de organización. Quien adopta los servicios y conserva los equipos por capa se queda con la parte cara y sin el beneficio.
+
+### Extremos inteligentes, tuberías tontas
+
+En muchos proyectos de SOA, el bus central transformaba los mensajes, aplicaba reglas y decidía a quién llamar. Con el tiempo, **las reglas del negocio vivían en el bus**, y solo el equipo del bus podía cambiarlas.
+
+La respuesta fue devolver la inteligencia a los servicios. El transporte solo lleva mensajes. Si mañana cambias RabbitMQ por otro, las reglas no se mueven de sitio.
+
+### ¿Es SOA con otro nombre?
+
+En parte. SOA también hablaba de servicios con contratos claros. La diferencia está en lo que se hizo en la práctica: proyectos enormes, estándares pesados y un proveedor en el centro. Los microservicios conservaron la idea y cambiaron los medios, apoyados en algo que antes no existía a ese nivel: **automatizar** pruebas, infraestructura y despliegues.
+
+Ese apoyo es un requisito y no un detalle. Sin automatización, veinte servicios son veinte despliegues a mano.
 
 ## En el código
 

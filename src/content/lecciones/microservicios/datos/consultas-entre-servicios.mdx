@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Para mostrar datos de varios servicios, la composición de API llama a cada uno y une los resultados en memoria. Es simple para pocos datos; con listas grandes o filtros que cruzan servicios se vuelve lenta y frágil."
 preguntas:
   - pregunta: "¿Qué es la composición de API?"
@@ -51,6 +51,32 @@ Sigue la composición:
     { en: 'c', texto: 'Une las tres respuestas. Si una falla, muestra el resto con un aviso.' },
   ]}
 />
+
+### Quién une las piezas
+
+Alguien tiene que llamar a los tres servicios y armar la respuesta. Hay tres lugares posibles:
+
+- **La aplicación del cliente.** Es simple, y en un teléfono con mala señal son tres viajes lentos.
+- **Un BFF o el gateway,** que está cerca de los servicios y responde una sola vez.
+- **Uno de los servicios,** que pasa a depender de los otros dos.
+
+La segunda suele ser la mejor. La tercera tiene un riesgo: si Pedidos llama a Reparto para mostrar y Reparto llama a Pedidos para trabajar, quedó **un ciclo**.
+
+### En paralelo, hasta donde se pueda
+
+Con tres llamadas de 80 ms, en fila son 240 y en paralelo cerca de 80. Pero algunas dependen de otras. Si para pedir los datos del repartidor primero debes saber quién es, hay dos pasos obligados. Revisa si el contrato puede evitarlo: que Reparto acepte el **identificador del pedido** elimina la espera.
+
+### Decidir qué es imprescindible
+
+Sin el pedido no hay nada que mostrar, así que su fallo es un error de la página. Sin el repartidor, la página sigue siendo útil. Esa distinción hay que escribirla en el código, porque `Promise.all` trata todo como imprescindible: falla uno y fallan todos.
+
+En el ejemplo, el pago que no responde aparece como «desconocido». Nunca muestres «no pagado» por no haber podido preguntar. **No saber** y **saber que no** son respuestas distintas.
+
+### Dónde deja de funcionar
+
+Pide «los 20 pedidos más recientes sin repartidor». Habría que traer muchos pedidos, preguntar a Reparto por cada uno y descartar. ¿Cuántos hay que traer para conseguir 20? No se sabe. Ordenar y paginar por un dato **que vive en otro servicio** no se puede resolver bien componiendo.
+
+Cuando un filtro o un orden cruce servicios, deja la composición y mira la siguiente lección. Para el detalle de **una** cosa, en cambio, es la opción más sencilla y siempre muestra datos actuales.
 
 ## En el código
 

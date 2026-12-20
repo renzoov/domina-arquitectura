@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El commit en dos fases (2PC) coordina una transacción entre varias bases: todas preparan y luego todas confirman. Bloquea recursos mientras espera, depende de un coordinador y muchos sistemas (brokers, APIs externas) no lo admiten. Entre microservicios casi nunca se usa."
 preguntas:
   - pregunta: "¿Qué hace el commit en dos fases?"
@@ -50,6 +50,32 @@ Sigue el 2PC y su punto débil:
     { en: 'g', texto: 'Los participantes quedan con filas bloqueadas, sin saber si confirmar o deshacer.' },
   ]}
 />
+
+### La idea es buena, el entorno no
+
+El commit en dos fases funciona como una boda. Alguien pregunta a cada parte si acepta, y solo si las dos dicen que sí declara el resultado. La lógica es correcta. Lo difícil es el momento **entre el sí y la declaración**.
+
+Quien respondió «listo» hizo una promesa. Ya no puede arrepentirse ni seguir, y debe mantener sus filas bloqueadas hasta escuchar el final. Si quien oficia desaparece, se queda así.
+
+### El costo aunque nada falle
+
+Incluso en un día perfecto hay un precio. Las filas permanecen bloqueadas durante **varios viajes por la red**, en lugar de unos milisegundos dentro de una base. Si dos clientes compiten por lo mismo, hacen fila. El sistema va al ritmo del participante más lento.
+
+Y la operación completa necesita que **todos** estén disponibles. Es la multiplicación de la lección anterior, ahora aplicada a cada escritura.
+
+### Los que no pueden participar
+
+Aunque aceptaras lo anterior, falta lo práctico. La pasarela de pagos, el servicio de correo y muchos brokers y bases modernas **no ofrecen** este protocolo. Bastaría uno fuera para perder la garantía, y en casi todos los procesos interesantes hay al menos uno.
+
+### Qué ganas al cambiar de pregunta
+
+2PC intenta que nadie vea nunca un estado intermedio. La saga lo acepta, le pone **nombre** y define cómo avanzar o retroceder desde ahí. Suena a conformarse con menos, pero es como trabajan los negocios: una reserva, un depósito, una devolución.
+
+### Cuándo sigue teniendo sentido
+
+Dentro de algunas bases distribuidas se usa un protocolo parecido, con varias copias del coordinador para que su caída no bloquee nada. Ahí lo opera el fabricante y todos los nodos son iguales.
+
+Si sientes que necesitas una transacción entre **dos servicios tuyos**, tómalo como una pista. Es probable que esos datos quieran vivir en el mismo.
 
 ## En el código
 
