@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · Descarga de los proyectos</title>
+<meta name="description" content="Cuatro formas de ofrecer el punto de partida y el proyecto final de cada tema: dos notas, camino, barra y estructura de carpetas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--borde:rgba(255,255,255,.14);--tx:#fafafa;--tx2:#c9c9d1;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--am:#ffd23f;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+.pagina{max-width:900px;padding:36px 28px 80px}
+h1{font:700 2.5rem/1.1 var(--ft);margin:0;color:var(--na)}
+.intro,.alt>p{color:var(--tx2)}
+.alt{margin-top:56px}
+.alt>h2{font:700 1.6rem var(--ft);margin:0 0 4px;color:var(--az)}
+.alt>p{margin:0 0 18px}
+h3{font:700 1.35rem/1.2 var(--ft);margin:0}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--am);outline-offset:3px}
+.boton{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.1rem;border-radius:10px;font-weight:700;text-decoration:none;background:var(--c);color:#0b0b0c}
+.boton.hueco{background:none;color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+small{font:600 .82rem var(--fm);color:var(--tx2)}
+
+/* A · Dos notas adhesivas */
+.a{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px}
+.a a{display:block;padding:22px;text-decoration:none;color:#141414;background:var(--c);border-radius:4px;transform:rotate(var(--g));transition:transform .18s}
+.a a:hover{transform:rotate(0) translateY(-4px)}
+.a p{margin:.5rem 0 1rem}.a small{color:#141414}
+
+/* B · El camino */
+.b{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;padding:24px;border:1px solid var(--borde);border-radius:14px;background:var(--sup)}
+.b p{margin:.3rem 0 .9rem;color:var(--tx2)}
+.b .flecha{text-align:center;font:700 1rem/1.3 var(--ft);color:var(--am)}
+.b .flecha svg{display:block;width:110px;margin:auto}
+@media(max-width:640px){.b{grid-template-columns:1fr}.b .flecha svg{transform:rotate(90deg);width:60px}}
+
+/* C · Una barra */
+.c{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:16px 20px;border-radius:14px;background:var(--sup);border:1px solid var(--borde)}
+.c div{flex:1 1 240px}
+
+/* D · Las carpetas */
+.d{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));border:1px solid var(--borde);border-radius:14px;overflow:hidden;background:var(--sup)}
+.d section{padding:20px 22px}.d section+section{border-left:1px solid var(--borde)}
+.d h3{color:var(--c)}
+.d pre{font:.88rem/1.7 var(--fm);color:var(--tx2);margin:.8rem 0 1.1rem;white-space:pre-wrap}
+.d pre b{color:var(--am)}.d pre i{color:var(--li);font-style:normal}
+</style>
+</head>
+<body>
+<main class="pagina">
+<h1>Descargar el proyecto de un tema</h1>
+<p class="intro">Cada tema tiene dos archivos: el punto de partida y el proyecto final. Irían en la página del tema, debajo del título, y en la lección «El proyecto». Los enlaces de aquí son de muestra.</p>
+
+<section class="alt"><h2>A · Dos notas</h2>
+<p>Como las notas de la pizarra. Es la más llamativa y la más fiel al estilo del sitio.</p>
+<div class="a">
+<a href="#" style="--c:var(--li);--g:-1.2deg"><h3>Punto de partida</h3><p>La capa de pedidos está por escribir. Las pruebas te dicen si vas bien.</p><small>↓ inicio.zip · 71 KB</small></a>
+<a href="#" style="--c:var(--am);--g:1deg"><h3>Proyecto final</h3><p>La API y la app completas, con todas sus pruebas.</p><small>↓ final.zip · 72 KB</small></a>
+</div></section>
+
+<section class="alt"><h2>B · El camino</h2>
+<p>Muestra que se va de uno al otro siguiendo las lecciones. Explica mejor para qué son dos archivos.</p>
+<div class="b">
+<div><h3>Empiezas aquí</h3><p>17 pruebas en rojo y la capa de pedidos por escribir.</p><a class="boton" style="--c:var(--li)" href="#">↓ Punto de partida</a></div>
+<div class="flecha"><svg viewBox="0 0 110 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 17C30 6 60 26 100 14M90 5l12 9-11 10"/></svg>9 lecciones</div>
+<div><h3>Llegas aquí</h3><p>Todo en verde: API, app y pruebas.</p><a class="boton hueco" style="--c:var(--li)" href="#">↓ Proyecto final</a></div>
+</div></section>
+
+<section class="alt"><h2>C · Una barra</h2>
+<p>La más discreta: una línea que no compite con las secciones del tema.</p>
+<div class="c"><div><h3>El código de este tema</h3><small>Node · Express · PostgreSQL · React</small></div>
+<a class="boton" style="--c:var(--na)" href="#">↓ Punto de partida</a><a class="boton hueco" style="--c:var(--na)" href="#">↓ Proyecto final</a></div></section>
+
+<section class="alt"><h2>D · Las carpetas</h2>
+<p>Enseña qué hay dentro antes de bajarlo. La más informativa, y la que ocupa más espacio.</p>
+<div class="d">
+<section style="--c:var(--az)"><h3>Punto de partida</h3><pre>api/src/
+  presentacion/  <b>por escribir</b>
+  negocio/       <b>por escribir</b>
+  datos/         <b>por escribir</b>
+web/             <i>lista</i></pre><a class="boton" style="--c:var(--az)" href="#">↓ Descargar · 71 KB</a></section>
+<section style="--c:var(--li)"><h3>Proyecto final</h3><pre>api/src/
+  presentacion/  <i>lista</i>
+  negocio/       <i>lista</i>
+  datos/         <i>lista</i>
+web/             <i>lista</i></pre><a class="boton" style="--c:var(--li)" href="#">↓ Descargar · 72 KB</a></section>
+</div></section>
+</main>
+</body>
+</html>
