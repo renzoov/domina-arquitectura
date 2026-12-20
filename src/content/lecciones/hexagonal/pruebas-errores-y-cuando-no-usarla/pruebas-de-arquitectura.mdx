@@ -84,7 +84,7 @@ Ante un fallo hay dos caminos, y conviene decidir a propósito:
 - **Corregir el código** (lo normal): el caso de uso no necesitaba el tipo de Hono; recibe un objeto propio de la aplicación y el adaptador hace la traducción.
 - **Cambiar la regla** (excepcional): si de verdad la aplicación necesita una librería pura, como una de fechas, la agregas como excepción **con nombre** y lo dejas escrito en un ADR. Así la excepción es una decisión y no un descuido.
 
-Lo que nunca conviene es desactivar la regla «hasta que tengamos tiempo»: la frontera se erosiona justo así, de a una importación.
+Lo que nunca conviene es desactivar la regla «hasta que tengamos tiempo»: la frontera se erosiona justo así, una importación a la vez.
 
 ## En el código
 
@@ -101,6 +101,8 @@ module.exports = {
       from: { pathNot: '^src/arranque' }, to: { path: '^src/arranque' } },
     { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
   ],
+  // sin esto, los "import type" no se revisan
+  options: { tsPreCompilationDeps: true },
 };
 ```
 
@@ -110,6 +112,7 @@ module.exports = {
 
 <Ojo>
   - **«Sin librerías npm» en la aplicación es estricto a propósito.** Si necesitas una librería pura (por ejemplo, para fechas), agrégala como excepción con nombre.
+  - **Activa `tsPreCompilationDeps`.** TypeScript borra los `import type` al compilar, y sin esa opción la regla no ve el `Context` del ejemplo.
   - **Corre la regla en la integración continua**, no solo en tu máquina.
 </Ojo>
 

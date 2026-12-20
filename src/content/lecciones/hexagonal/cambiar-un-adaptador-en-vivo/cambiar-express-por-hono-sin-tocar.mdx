@@ -54,7 +54,7 @@ Escribes un **adaptador nuevo** para el **mismo puerto** y cambias **una línea*
   flechas={[
     { de: 'ex', a: 'p', vistas: ['antes'] },
     { de: 'ho', a: 'p', vistas: ['despues'] },
-    { de: 'db', a: 'p', color: 'ok' },
+    { de: 'db', a: 'hx', color: 'ok' },
   ]}
 />
 
@@ -106,20 +106,21 @@ Que sea fácil no lo hace necesario. «Es más moderno» no es un motivo. Quizá
 
 ```ts title="adaptadores/conductores/http/rutas-hono-de-pedidos.ts"
 import { Hono } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { GestionarPedidos } from '../../../aplicacion/puertos/entrada/gestionar-pedidos';
 import { aCodigoHttp } from './errores-http';
 
 export function rutasHonoDePedidos(gestionar: GestionarPedidos) {
   const app = new Hono<{ Variables: { clienteId: string } }>();
 
-  app.post('/pedidos/:id/cancelar', async (c) => {
+  app.delete('/pedidos/:id', async (c) => {
     await gestionar.cancelar(c.req.param('id'), c.get('clienteId'));
     return c.body(null, 204);
   });
 
   app.onError((e, c) => {
     const { estado, mensaje } = aCodigoHttp(e);
-    return c.json({ error: mensaje }, estado);
+    return c.json({ error: mensaje }, estado as ContentfulStatusCode);   // Hono tipa los códigos
   });
   return app;
 }
@@ -129,6 +130,8 @@ export function rutasHonoDePedidos(gestionar: GestionarPedidos) {
 // antes: crearServidorExpress(gestionar).listen(config.PUERTO);
 serve({ fetch: crearAppHono(gestionar).fetch, port: config.PUERTO });
 ```
+
+`crearAppHono` cumple el papel que tenía `crearServidorExpress`: lee la sesión y monta estas rutas.
 
 <Ojo>
   - **Si tuviste que tocar un caso de uso**, había algo de Express adentro. Es la mejor señal de dónde estaba la fuga.

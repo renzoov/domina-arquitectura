@@ -91,7 +91,11 @@ module.exports = {
     { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
     { name: 'sin-huerfanos', severity: 'warn', from: { orphan: true, pathNot: '\\.test\\.ts$' }, to: {} },
   ],
-  options: { tsConfig: { fileName: 'tsconfig.json' }, doNotFollow: { path: 'node_modules' } },
+  options: {
+    tsConfig: { fileName: 'tsconfig.json' },
+    tsPreCompilationDeps: true,   // revisa también los "import type"
+    doNotFollow: { path: 'node_modules' },
+  },
 };
 ```
 

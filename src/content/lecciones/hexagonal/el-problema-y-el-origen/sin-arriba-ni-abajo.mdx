@@ -34,7 +34,7 @@ import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 Durante el tema de N-capas, la base de datos estuvo **abajo**. Todo se construía encima de ella: primero las tablas, después el negocio, al final la presentación. En la sección 8 viste lo que eso provoca: el negocio termina hablando el idioma de las tablas, porque lo que está abajo marca la forma de lo que tiene encima.
 
-Clean dio vuelta la dependencia, pero el dibujo de círculos todavía tiene un «centro» y un «borde» que se parecen a capas. ¿Cómo dejar de pensar que algo está **debajo** del negocio?
+Clean invirtió la dependencia, pero el dibujo de círculos todavía tiene un «centro» y un «borde» que se parecen a capas. ¿Cómo dejar de pensar que algo está **debajo** del negocio?
 
 ## La idea
 
@@ -89,7 +89,7 @@ El negocio sin «abajo»: recibe lo que necesita y no sabe qué hay detrás.
 export class CancelarPedido {   // atiende «cancelar», del puerto de entrada GestionarPedidos
   constructor(private readonly pedidos: RepositorioDePedidos) {}  // puerto de salida: afuera, a la derecha
 
-  async cancelar(pedidoId: string, clienteId: string): Promise<void> {
+  async ejecutar({ pedidoId, clienteId }: { pedidoId: string; clienteId: string }): Promise<void> {
     const pedido = await this.pedidos.buscarPorId(pedidoId);
     // …
   }

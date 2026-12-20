@@ -81,7 +81,7 @@ No abras un cambio enorme para arreglarlo todo. Elige el caso de uso que más se
 ## En el código
 
 ```ts title="Error: regla en el adaptador"
-r.post('/pedidos/:id/cancelar', async (req, res) => {
+r.delete('/pedidos/:id', async (req, res) => {
   const pedido = await repo.buscarPorId(req.params.id);
   if (pedido!.estado === 'en_cocina') return res.status(409).end();   // la regla, afuera
   // …
@@ -89,15 +89,15 @@ r.post('/pedidos/:id/cancelar', async (req, res) => {
 ```
 
 ```ts title="Corrección: el adaptador solo traduce"
-r.post('/pedidos/:id/cancelar', async (req, res, next) => {
-  try { await gestionar.cancelar(req.params.id, req.clienteId); res.status(204).end(); }
-  catch (e) { next(e); }   // NoSePuedeCancelar → 409, en la traducción de errores
+r.delete('/pedidos/:id', async (req, res) => {
+  await gestionar.cancelar(req.params.id, req.clienteId);   // si lanza NoSePuedeCancelar,
+  res.status(204).end();                                    // el manejador de errores responde 409
 });
 ```
 
 <Ojo>
   - **Tener las carpetas no es tener la arquitectura.** Lo que cuenta es hacia dónde apuntan los `import` y dónde están las reglas.
-  - **Corrige de a un error por vez,** con las pruebas por el puerto protegiendo cada cambio.
+  - **Corrige un error a la vez,** con las pruebas por el puerto protegiendo cada cambio.
 </Ojo>
 
 <Resumen>

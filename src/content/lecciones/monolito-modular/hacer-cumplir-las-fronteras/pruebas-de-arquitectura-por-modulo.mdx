@@ -99,7 +99,7 @@ module.exports = {
       to: { path: '^src/modulos/' },
     },
   ],
-  options: { tsConfig: { fileName: 'tsconfig.json' } },
+  options: { tsConfig: { fileName: 'tsconfig.json' }, tsPreCompilationDeps: true },   // incluye los "import type"
 };
 ```
 

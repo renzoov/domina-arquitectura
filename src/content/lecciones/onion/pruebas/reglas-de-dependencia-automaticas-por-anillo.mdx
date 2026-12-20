@@ -92,6 +92,7 @@ module.exports = {
     { name: 'nucleo-sin-librerias', severity: 'error', from: { path: '^packages/nucleo/src' }, to: { dependencyTypes: ['npm'] } },
     { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
   ],
+  options: { tsPreCompilationDeps: true },   // revisa también los "import type"
 };
 ```
 

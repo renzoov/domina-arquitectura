@@ -30,7 +30,7 @@ import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
-El equipo de soporte necesita cancelar pedidos a pedido del cliente por teléfono. La tentación es un script que haga `update pedidos set estado = 'cancelado'` directo en la base. Rápido, pero se salta todas las reglas: cancela pedidos en cocina, no avisa al restaurante, no deja registro.
+El equipo de soporte necesita cancelar pedidos cuando el cliente lo pide por teléfono. La tentación es un script que haga `update pedidos set estado = 'cancelado'` directo en la base. Rápido, pero se salta todas las reglas: cancela pedidos en cocina, no avisa al restaurante, no deja registro.
 
 ## La idea
 
@@ -43,7 +43,7 @@ Una **línea de comandos** es otro **actor primario**. Escribes un **adaptador**
   cajas={[
     { id: 'hx', x: 290, y: 20, w: 300, h: 260, forma: 'hexagono', nombre: 'La aplicación', color: 'lima' },
     { id: 'p', x: 340, y: 120, w: 200, h: 60, nombre: 'GestionarPedidos', sub: 'cancelar(...)', color: 'lima' },
-    { id: 'web', x: 30, y: 60, w: 200, h: 60, nombre: 'Rutas Hono', sub: 'HTTP', color: 'azul', info: 'Traduce <code>POST /pedidos/:id/cancelar</code> a <code>cancelar(id, clienteId)</code>, y los errores a códigos HTTP.' },
+    { id: 'web', x: 30, y: 60, w: 200, h: 60, nombre: 'Rutas Hono', sub: 'HTTP', color: 'azul', info: 'Traduce <code>DELETE /pedidos/:id</code> a <code>cancelar(id, clienteId)</code>, y los errores a códigos HTTP.' },
     { id: 'cli', x: 30, y: 180, w: 200, h: 60, nombre: 'Comandos CLI', sub: 'terminal', color: 'azul', info: 'Traduce <code>pedidos cancelar p-7 --cliente c-1</code> a la misma llamada, y los errores a un mensaje y un código de salida distinto de cero.' },
     { id: 'rest', x: 640, y: 120, w: 140, h: 60, nombre: 'Restaurante', sub: 'recibe el aviso', color: 'rosa' },
   ]}

@@ -82,6 +82,7 @@ module.exports = {
     from: { path: '^src/[^/]+/dominio' },
     to: { path: 'node_modules/(drizzle-orm|hono|pg)' },
   }],
+  options: { tsPreCompilationDeps: true },   // revisa también los "import type"
 };
 ```
 

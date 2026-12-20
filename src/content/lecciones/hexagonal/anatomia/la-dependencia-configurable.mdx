@@ -72,26 +72,35 @@ La idea se aplica **a los dos lados** del hexágono:
 
 ### Quién arma
 
-Un punto de arranque **afuera** del hexágono: el `main.ts` que viste en Clean, o la función que prepara cada prueba. Es el único lugar que conoce las clases concretas. A mano, sin contenedor ni librería, alcanza.
+Un punto de arranque **afuera** del hexágono: el `main.ts` que viste en Clean, o la función que prepara cada prueba. Es el único lugar que conoce las clases concretas. A mano, sin contenedor ni librería, es suficiente.
 
 ## En el código
 
 ```ts title="main.ts (producción)"
 const db = conectar(config.DATABASE_URL);
 const pedidos = new RepositorioDePedidosPostgres(db);
-const cobrador = new PasarelaDePago(config.PAGOS_CLAVE);
+const cobrador = new CobradorDeLaPasarela(config.PAGOS_CLAVE);
 const notificador = new NotificadorPorCorreo(config.SMTP_URL);
+const restaurantes = new CatalogoDeRestaurantesPostgres(db);
 
-const gestionar = new GestionDePedidos(pedidos, cobrador, notificador, new RelojDelSistema());
+const gestionar = new GestionDePedidos(
+  new RealizarPedido(restaurantes, pedidos, cobrador, notificador, new RelojDelSistema()),
+  new CancelarPedido(pedidos, notificador),
+);
 crearServidorExpress(gestionar).listen(config.PUERTO);
 ```
 
 ```ts title="pruebas/preparar.ts"
-export function prepararAplicacion() {
+export function prepararAplicacion({ hora = '13:00' } = {}) {
   const pedidos = new RepositorioDePedidosEnMemoria();
   const cobrador = new CobradorSimulado({ aprobado: true, referencia: 'sim-1' });
   const notificador = new NotificadorEspia();
-  const gestionar = new GestionDePedidos(pedidos, cobrador, notificador, new RelojFijo('13:00'));
+  const restaurantes = new CatalogoDeRestaurantesEnMemoria();   // con un restaurante de ejemplo
+
+  const gestionar = new GestionDePedidos(
+    new RealizarPedido(restaurantes, pedidos, cobrador, notificador, new RelojFijo(hora)),
+    new CancelarPedido(pedidos, notificador),
+  );
   return { gestionar, pedidos, cobrador, notificador };
 }
 ```

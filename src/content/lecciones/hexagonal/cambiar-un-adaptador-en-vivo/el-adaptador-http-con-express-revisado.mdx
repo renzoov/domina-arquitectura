@@ -44,12 +44,12 @@ Revisas el adaptador HTTP con una lista corta. Tiene que hacer cuatro cosas, y s
     { id: 'pto', nombre: 'Puerto', color: 'lima', sub: 'GestionarPedidos' },
   ]}
   pasos={[
-    { en: 'cli', ficha: 'peticion', texto: 'Llega <code>POST /pedidos/p-7/cancelar</code> con la sesión del cliente.' },
+    { en: 'cli', ficha: 'peticion', texto: 'Llega <code>DELETE /pedidos/p-7</code> con la sesión del cliente.' },
     { en: 'ada', marca: '1', texto: '<strong>1. Traduce la petición:</strong> saca <code>pedidoId</code> de la ruta y <code>clienteId</code> de la sesión.' },
     { en: 'pto', marca: '2', texto: '<strong>2. Llama al puerto:</strong> <code>gestionar.cancelar(pedidoId, clienteId)</code>.' },
     { en: 'pto', ficha: 'error', marca: 'error', texto: 'Si el pedido está en cocina, la aplicación lanza <code>NoSePuedeCancelar</code>.' },
-    { en: 'ada', marca: '4: 409', texto: '<strong>4. Traduce el error:</strong> el adaptador lo convierte en <code>409</code> con un mensaje.' },
-    { en: 'cli', ficha: 'respuesta', marca: '3', texto: '<strong>3. Traduce el resultado:</strong> si salió bien, <code>204</code>; si no, la respuesta de error.' },
+    { en: 'ada', marca: '4: 409', texto: '<strong>4. Traduce los errores:</strong> el adaptador lo convierte en <code>409</code> con un mensaje.' },
+    { en: 'cli', ficha: 'respuesta', marca: '409', texto: 'El cliente recibe el <code>409</code>. Si todo hubiera salido bien, tocaba el paso que falta, <strong>3. Traducir el resultado</strong>: un <code>204</code>.' },
   ]}
 />
 
@@ -67,8 +67,8 @@ Y una comprobación fuera del adaptador: **`express` no se importa en `aplicacio
 | Error de la aplicación | Código HTTP |
 | --- | --- |
 | `PedidoNoEncontrado` | 404 |
-| `NoSePuedeCancelar` | 409 |
-| `RestauranteCerrado`, `NoLlegaAlMinimo` | 422 |
+| `NoSePuedeCancelar`, `RestauranteCerrado` | 409 |
+| `NoLlegaAlMinimo` | 422 |
 | Cualquier otro | 500 |
 
 ### Las fugas más comunes
@@ -104,11 +104,9 @@ import { aCodigoHttp } from './errores-http';
 
 export function rutasExpressDePedidos(gestionar: GestionarPedidos): Router {
   const r = Router();
-  r.post('/pedidos/:id/cancelar', async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      await gestionar.cancelar(req.params.id, req.clienteId);   // 1 y 2
-      res.status(204).end();                                      // 3
-    } catch (e) { next(e); }
+  r.delete('/pedidos/:id', async (req: Request, res: Response) => {
+    await gestionar.cancelar(req.params.id, req.clienteId);   // 1 y 2
+    res.status(204).end();                                    // 3
   });
   return r;
 }
@@ -119,7 +117,7 @@ export const manejarErrores = (e: unknown, _req: Request, res: Response, _n: Nex
 };
 ```
 
-Fíjate en `aCodigoHttp`: no importa Express. Así lo podrás reutilizar con Hono.
+La ruta no necesita `try/catch`: Express 5 pasa al manejador lo que lanza una función asíncrona. Fíjate en `aCodigoHttp`: no importa Express. Así lo podrás reutilizar con Hono.
 
 <Ojo>
   - **Una sola traducción de errores.** Si cada ruta decide sus códigos, el cambio de framework multiplica el trabajo.

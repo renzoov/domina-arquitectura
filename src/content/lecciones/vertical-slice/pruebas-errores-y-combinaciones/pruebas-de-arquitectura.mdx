@@ -91,6 +91,7 @@ module.exports = {
     { name: 'infraestructura-sin-rebanadas', severity: 'error',
       from: { path: '^api/src/infraestructura/' }, to: { path: '^api/src/funcionalidades/' } },
   ],
+  options: { tsPreCompilationDeps: true },   // revisa también los "import type"
 };
 ```
 

@@ -88,7 +88,7 @@ Cuantos más adaptadores cambian entre tu computadora y producción, más sorpre
 
 ### Una prueba para el arranque
 
-Es código sin lógica de negocio y casi nadie lo prueba, aunque un error ahí lo rompe todo. Con dos pruebas pequeñas alcanza: producción sin clave **lanza un error**, y desarrollo arma la aplicación completa. Se ejecutan en milisegundos.
+Es código sin lógica de negocio y casi nadie lo prueba, aunque un error ahí lo rompe todo. Bastan dos pruebas pequeñas: producción sin clave **lanza un error**, y desarrollo arma la aplicación completa. Se ejecutan en milisegundos.
 
 ## En el código
 
@@ -107,10 +107,13 @@ export function elegirNotificador(config: Config): Notificador {
 
 ```ts title="arranque/armar-aplicacion.ts"
 export function armarAplicacion(config: Config) {
-  const pedidos = new RepositorioDePedidosPostgres(conectar(config.DATABASE_URL));
+  const db = conectar(config.DATABASE_URL);
+  const pedidos = new RepositorioDePedidosPostgres(db);
+  const restaurantes = new CatalogoDeRestaurantesPostgres(db);
+  const notificador = elegirNotificador(config);
   const gestionar = new GestionDePedidos(
-    new RealizarPedido(/* … */ pedidos, elegirCobrador(config)),
-    new CancelarPedido(pedidos, elegirNotificador(config)),
+    new RealizarPedido(restaurantes, pedidos, elegirCobrador(config), notificador, new RelojDelSistema()),
+    new CancelarPedido(pedidos, notificador),
   );
   return { gestionar };
 }

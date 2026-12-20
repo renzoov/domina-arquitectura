@@ -112,7 +112,7 @@ describe('RepositorioDePedidosPostgres', () => {
 ```ts title="pruebas/adaptadores/rutas-hono.test.ts"
 it('traduce NoSePuedeCancelar a 409', async () => {
   const gestionar: GestionarPedidos = { realizar: vi.fn(), cancelar: vi.fn().mockRejectedValue(new NoSePuedeCancelar('p-7', 'en_cocina')) };
-  const res = await crearAppHono(gestionar).request('/pedidos/p-7/cancelar', { method: 'POST' });
+  const res = await crearAppHono(gestionar).request('/pedidos/p-7', { method: 'DELETE' });
   expect(res.status).toBe(409);
 });
 ```

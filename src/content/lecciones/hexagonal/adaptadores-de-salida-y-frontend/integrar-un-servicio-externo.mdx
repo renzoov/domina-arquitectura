@@ -75,9 +75,9 @@ Empieza por la pregunta contraria: ¿cuánto puede esperar el cliente? Con esa r
 
 ### No todo se reintenta
 
-Un 503 o un corte de red pueden resolverse solos. Un 400 no: la petición está mal y lo seguirá estando. Y si la clave venció, recibirás 401 cada vez. El código de abajo reintenta igual todos los fallos, lo que es aceptable con un solo reintento, porque **deja registrado** cuál fue.
+Un 503 o un corte de red pueden resolverse solos. Un 400 no: la petición está mal y lo seguirá estando. Y si la clave venció, recibirás 401 cada vez. El código de abajo reintenta todos los fallos por igual, lo que es aceptable con un solo reintento, porque **deja registrado** cuál fue.
 
-Sin ese registro, el respaldo esconde el problema. La aplicación mostraría «30 a 45 min» durante semanas y nadie sabe que el servicio dejó de responder.
+Sin ese registro, el respaldo esconde el problema. La aplicación mostraría «30 a 45 min» durante semanas y nadie sabría que el servicio dejó de responder.
 
 ### Una regla que se cuela fácil
 
@@ -87,7 +87,7 @@ Por eso el puerto devuelve **solo el tiempo de viaje**, y la aplicación suma la
 
 ### Guardar lo que ya preguntaste
 
-La distancia entre un restaurante y una dirección casi no cambia. Una caché en el adaptador evita la mitad de las llamadas, reduce la factura y resiste mejor las caídas. La aplicación, otra vez, **no se entera**.
+La distancia entre un restaurante y una dirección casi no cambia. Una caché en el adaptador evita muchas llamadas, reduce la factura y resiste mejor las caídas. La aplicación, otra vez, **no se entera**.
 
 ## En el código
 

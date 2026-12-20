@@ -118,7 +118,11 @@ module.exports = {
       to: { circular: true },
     },
   ],
-  options: { doNotFollow: { path: 'node_modules' }, tsConfig: { fileName: 'tsconfig.json' } },
+  options: {
+    doNotFollow: { path: 'node_modules' },
+    tsConfig: { fileName: 'tsconfig.json' },
+    tsPreCompilationDeps: true,   // revisa también los "import type"
+  },
 };
 ```
 
