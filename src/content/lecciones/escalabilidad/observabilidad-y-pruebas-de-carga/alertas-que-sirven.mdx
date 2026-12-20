@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una alerta útil avisa de algo que afecta a los clientes, requiere acción humana y llega a quien puede actuar. Alertar por síntomas (p95 alto, errores) en vez de causas (CPU al 80 %) y basarse en el SLO evita el ruido que hace ignorar todas las alertas."
 preguntas:
   - pregunta: "¿Qué tiene una alerta útil?"
@@ -46,6 +46,35 @@ Encuentra la alerta que **sirve**:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Disco al 60 %', lineas: ['crecimiento normal'], color: 'gris', correcta: false },
   ]}
 />
+
+### La fatiga es un riesgo real
+
+Quien recibe treinta avisos inútiles aprende a ignorarlos, y no por descuido: es lo que hace cualquier persona. La alerta treinta y uno, la importante, llega con **la misma melodía** que las demás.
+
+Por eso una alerta que no exige actuar no es inofensiva. Le quita valor a las otras.
+
+### Síntomas, no causas
+
+«CPU al 80 %» describe el interior de una máquina. Puede ser una noche tranquila con una tarea pesada y todos los clientes contentos. «Más del 5 % de los pagos falla» describe a **personas que no pueden pagar**, y vale la pena levantarse.
+
+Además, un síntoma cubre muchas causas. La alerta de pagos suena igual si el problema es la pasarela, la red o un error en el código. No hace falta adivinar de antemano todas las formas de fallar.
+
+### Dos niveles
+
+- **Despertar a alguien:** hay clientes afectados ahora, y una persona puede hacer algo.
+- **Dejar una nota para mañana:** el disco se llenará en dos semanas, un respaldo falló una vez.
+
+Muchas alertas molestas son buenas notas en el canal equivocado.
+
+La excepción a «solo síntomas» son las cosas que **se agotan sin avisar**. Un disco lleno detiene la base de golpe. Ahí conviene anticiparse, y mejor con una predicción («se llena en 4 horas») que con un porcentaje fijo.
+
+### Los 10 minutos del ejemplo
+
+Con `for: 10m`, la condición debe mantenerse. Evita que un parpadeo despierte a alguien. También significa que los clientes sufrirán diez minutos antes del aviso. Para algo muy grave, como el 50 % de los pagos, agrega otra regla con **dos minutos**.
+
+Y cuidado con las noches. Si hay tres pagos en diez minutos y falla uno, es el 33 %. Exige también una cantidad mínima.
+
+Después de cada alerta, pregunta: ¿hubo que hacer algo? Si la respuesta es «no» dos veces seguidas, cámbiala o bórrala.
 
 ## En el código
 

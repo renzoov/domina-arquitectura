@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Antes de comprar servidores, calcula: pedidos por segundo en el pico, consultas por pedido, tamaño de cada fila y crecimiento anual. Con números redondos sabes si necesitas una máquina o cien, y casi siempre la respuesta sorprende por lo pequeña."
 preguntas:
   - pregunta: "380 pedidos por minuto, ¿cuántos por segundo?"
@@ -50,6 +50,32 @@ Un cálculo rápido. Avanza paso a paso:
     { en: 'c', texto: 'Un PostgreSQL bien indexado atiende eso con holgura. No hacen falta 30 nodos.' },
   ]}
 />
+
+### Para qué sirve un cálculo impreciso
+
+No busca acertar. Busca saber si hablas de **diez, de mil o de un millón**, porque cada orden de magnitud lleva a una solución distinta. Entre 250 y 400 consultas por segundo no cambia nada. Entre 250 y 250 000 cambia todo.
+
+Con papel y cinco minutos, el equipo descubrió que su gran pico son seis pedidos por segundo. Esa cifra termina la discusión sobre los 30 nodos.
+
+### Cómo se hace
+
+1. Parte de algo que el negocio conozca: pedidos en la hora más fuerte.
+2. Divide hasta llegar a **segundos**.
+3. Multiplica por lo que provoca cada uno: consultas, mensajes, bytes.
+4. Redondea sin miedo. 86 400 segundos son «unos cien mil».
+5. Compara con lo que aguanta una pieza.
+
+Anota las suposiciones al lado del resultado. «40 consultas por pedido» es una **conjetura**, y es la primera que conviene comprobar. Si resultan ser 400, la cuenta cambia de orden.
+
+### El pico no es el promedio
+
+20 000 pedidos al día, repartidos en todos sus segundos, dan menos de uno cada cuatro segundos. El pico es de **seis por segundo**: más de veinte veces ese promedio. Calcular con el promedio diario es el error más común, y siempre se equivoca hacia el lado peligroso.
+
+### Contar también lo que no se ve
+
+Los pedidos son solo una parte. Un repartidor que envía su posición cada dos segundos, con 300 en la calle, produce **150 escrituras por segundo**: veinticinco veces más que los pedidos. Y cinco mil clientes que preguntan por su estado cada tres segundos suman más de 1 600 consultas. Cuando hagas la cuenta, busca lo que se repite solo, porque suele pesar más que la acción principal.
+
+Si el resultado queda muy lejos del límite, puedes dejar de preocuparte. Si queda cerca, no confíes en la servilleta: mide.
 
 ## En el código
 

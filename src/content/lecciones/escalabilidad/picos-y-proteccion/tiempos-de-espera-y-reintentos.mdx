@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Toda llamada a otro sistema necesita un tiempo de espera; si no, una dependencia lenta deja hilos y conexiones colgados. Los reintentos ayudan con fallos pasajeros, pero deben esperar cada vez más (espera exponencial) y con algo de azar, o multiplicarán la carga sobre quien ya sufre."
 preguntas:
   - pregunta: "¿Por qué siempre un tiempo de espera?"
@@ -49,6 +49,32 @@ Sigue los reintentos con espera:
     { en: 'a', texto: 'Intento 3 funciona. Si no, se da por fallido y la saga decide.' },
   ]}
 />
+
+### Sin límite, la espera es contagiosa
+
+La pasarela tarda 20 segundos. Cada pago ocupa una conexión durante ese tiempo. En poco rato, **todas** están esperando, y alguien que solo quería ver el menú también se queda sin respuesta. Un problema ajeno se convirtió en uno propio.
+
+El tiempo de espera es la pared que lo contiene. Muchas bibliotecas vienen **sin ninguno** o con uno de varios minutos, así que hay que ponerlo a mano en cada llamada externa, incluida la base.
+
+### Elegir cuánto
+
+Mira cuánto tarda normalmente. Si el p99 de la pasarela es de 1,2 segundos, un límite de 3 deja pasar lo lento y corta lo anormal. Si lo pones en 1 segundo, cortarás una de cada cien operaciones buenas.
+
+Piensa además en quien espera arriba. Si la app del cliente se rinde a los 10 segundos, tres intentos de 3 segundos con sus pausas **no caben**. El tiempo total debe ser menor que el de quien te llama.
+
+### Por qué esperar y por qué al azar
+
+Reintentar al instante contra un servicio saturado es empujar una puerta atascada. Con esperas de 1, 2 y 4 segundos le das tiempo de recuperarse.
+
+El azar evita otra cosa. Si mil clientes fallan en el mismo segundo y todos esperan exactamente uno, los mil vuelven **a la vez**. Repartidos en un rango, llegan como una lluvia y no como una ola.
+
+### Un cobro que no respondió
+
+Que se agote el tiempo no significa que falló. La pasarela pudo cobrar y tardar en contestar. Reintentar sin más podría **cobrar dos veces**. Por eso los cobros llevan siempre una clave de idempotencia, la misma en los tres intentos.
+
+Y no reintentes lo que no va a cambiar. Una tarjeta rechazada seguirá rechazada, y un `400` seguirá mal. Eso es lo que decide `esPasajero` en el ejemplo: cortes de red, tiempos agotados y respuestas `503`.
+
+Elige además **un solo lugar** para reintentar. Si lo hacen la app, la API y el cliente de la pasarela, una falla se convierte en veintisiete llamadas.
 
 ## En el código
 

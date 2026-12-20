@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un circuit breaker vigila las llamadas a una dependencia. Si fallan demasiadas, se abre y falla al instante sin llamar, dando tiempo a que la dependencia se recupere. Tras un rato deja pasar una prueba; si funciona, se cierra. Fowler lo explicó en 2014 y señala que Nygard lo popularizó."
 autoria: fowler-circuit-breaker
 preguntas:
@@ -53,6 +53,33 @@ Tres estados. Sigue el circuito:
 />
 
 Martin Fowler lo explicó en *CircuitBreaker* (2014) y atribuye su popularidad al libro *Release It!* de Michael Nygard. Lo verás en detalle en el tema 12.
+
+### Como el interruptor de tu casa
+
+Cuando hay un cortocircuito, el interruptor salta y corta la corriente. No arregla la lámpara, pero evita que se incendie la casa. Después, alguien lo vuelve a subir para probar.
+
+Aquí es igual. Si casi todas las llamadas a la pasarela fallan, seguir llamando no logra cobros y hace esperar 12 segundos a cada cliente. El circuito se abre y responde **enseguida**: ahora no se puede pagar.
+
+### A quién protege
+
+Protege a dos a la vez:
+
+- **A ti.** Tus conexiones dejan de quedar atrapadas en esperas inútiles, y el resto del sistema sigue bien.
+- **A la pasarela.** Si está saturada, dejar de enviarle peticiones es lo que le permite recuperarse. Los reintentos de todos sus clientes suelen ser parte del problema.
+
+### Tres estados, y por qué hace falta el tercero
+
+Sin el estado **semiabierto** habría que elegir entre quedarse abierto para siempre o volver de golpe con toda la carga. La llamada de prueba es una forma prudente de preguntar: si funciona, se abre la puerta a todos; si no, se espera otro rato.
+
+### Diferencia con los reintentos
+
+Se confunden porque los dos hablan de fallos. El **reintento** supone que el problema es breve y que la próxima vez irá bien. El **circuito** supone que el problema va a durar y que insistir no ayuda. Se usan juntos: reintentos para los tropiezos, circuito para las caídas.
+
+### Los errores que no cuentan
+
+Una tarjeta sin fondos no es una falla de la pasarela: respondió perfectamente que no. Si cuentas esos rechazos, un grupo de clientes con tarjetas vencidas **abriría el circuito** y dejaría sin pagar a los demás. Cuenta solo los tiempos agotados y los errores del servicio.
+
+Y piensa qué ofreces mientras está abierto. Quizá el pago en efectivo, o guardar el pedido y avisar en cuanto vuelva. Un «no se puede» con alternativa se tolera mucho mejor.
 
 ## En el código
 

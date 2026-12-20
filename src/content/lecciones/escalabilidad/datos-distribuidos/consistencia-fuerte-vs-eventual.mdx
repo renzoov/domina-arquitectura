@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Con consistencia fuerte, toda lectura ve la última escritura. Con consistencia eventual, las copias pueden diferir un tiempo, pero convergen si no hay cambios nuevos. Caché, réplicas, proyecciones y eventos son todos casos de consistencia eventual."
 preguntas:
   - pregunta: "¿Qué garantiza la consistencia fuerte?"
@@ -47,6 +47,36 @@ Encuentra la pieza con consistencia **fuerte**:
     { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Proyección', lineas: ['por eventos'], color: 'gris', correcta: false },
   ]}
 />
+
+### Qué promete cada una
+
+**Fuerte** significa que, cuando la escritura terminó, **cualquiera** que lea verá el valor nuevo. Es como si hubiera una sola copia.
+
+**Eventual** promete menos: si dejan de llegar cambios, todas las copias terminarán iguales. No dice cuándo. En la práctica suele ser muy pronto, pero el diseño debe soportar que un día tarde más.
+
+### Los puntos intermedios
+
+Entre las dos hay garantías más modestas que resuelven casi todas las quejas:
+
+- **Leer lo que escribiste.** Quien hizo el cambio lo ve. Los demás pueden tardar.
+- **No retroceder.** Si ya viste «en camino», no volverás a ver «preparando».
+- **Causa antes que efecto.** No ves la respuesta de un mensaje antes que el mensaje.
+
+Muchas veces, cuando alguien pide «consistencia fuerte», necesita en realidad **una de las dos primeras**, que son mucho más baratas.
+
+### ¿Era un error lo de los dos segundos?
+
+Que la web vaya atrás de la app durante dos segundos es el funcionamiento normal. Pero el reporte tiene algo de razón: nadie lo había **decidido**. Conviene escribir para cada pantalla cuánto atraso es aceptable. Con ese número, dos segundos están bien y dos minutos son una falla que debe avisar sola.
+
+### Decidir con datos atrasados
+
+Mostrar algo viejo es una molestia. **Actuar** según algo viejo es un error. Si la pantalla de cocina dice «pendiente» y alguien pulsa «empezar», el servidor debe comprobar el estado real antes de aceptar. El pedido pudo cancelarse un segundo antes.
+
+La regla que resume la lección es leer de donde convenga y **decidir siempre** en la fuente de verdad.
+
+### Que la pantalla sea honesta
+
+Un «actualizado hace 5 segundos» evita discusiones. Y en lugar de dejar la pantalla quieta después de una acción, muestra que el cambio está en camino. La persona no necesita saber qué es la consistencia eventual. Necesita saber que su clic funcionó.
 
 ## En el código
 

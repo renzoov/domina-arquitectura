@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los resultados se leen junto a las métricas del sistema: en qué carga empezó a subir el p95 y qué componente se saturó primero. Se ataca ese cuello, se repite la prueba y se documenta la capacidad: «aguanta 450 pedidos por minuto con p95 de 600 ms»."
 preguntas:
   - pregunta: "¿Qué se busca en los resultados?"
@@ -50,6 +50,30 @@ Del resultado a la decisión:
     { en: 'k', texto: 'Segunda prueba: aguanta 450 pedidos por minuto con p95 de 600 ms. Se documenta.' },
   ]}
 />
+
+### Busca el codo
+
+Un solo número al final dice poco. Lo interesante es la **forma** de la curva. A medida que sube la carga, la latencia se mantiene casi plana, y en cierto punto se dobla hacia arriba. Ese codo es la capacidad real.
+
+Un p95 de 1,9 segundos puede significar «lento desde el principio», que es un problema de rendimiento, o «perfecto hasta 320 usuarios», que es uno de capacidad. Con el promedio de toda la prueba, los dos se ven iguales.
+
+### Cruzar los dos gráficos
+
+k6 cuenta lo que se siente **desde fuera**. Las métricas cuentan qué pasaba **dentro**. La respuesta está en ponerlos uno encima del otro y mirar el minuto exacto del codo: ¿qué estaba lleno?
+
+En el ejemplo, el pool estaba al 100 % con la base al 55 %. Eso dice mucho. La base tenía capacidad de sobra, y las peticiones esperaban **un turno** para usarla. Agrandar la base no habría cambiado nada.
+
+### Una prueba no es un resultado
+
+Las mediciones varían. Otra tarea en la misma máquina o una caché fría pueden cambiar el número un 10 o un 20 %. Antes de celebrar una mejora, repite la prueba dos o tres veces **sin cambiar nada** y mira cuánto oscila. Si la mejora es menor que esa oscilación, todavía no sabes si existe.
+
+### Del número a la decisión
+
+La capacidad sola no dice qué hacer. Hay que compararla con lo que viene. Aguanta 450, se esperan 380: queda un **18 %** de margen. ¿Alcanza? Si una promoción puede duplicar la demanda, no. Si el crecimiento es del 2 % mensual, hay tiempo para planificar.
+
+Lo valioso del documento es la línea del «cuello siguiente». Le dice al equipo qué se va a llenar después, y permite preparar la solución **sin urgencia**.
+
+Anota también la versión y la configuración. Una cifra sin esos datos no se puede comparar con la del mes que viene, y alguien la citará dos años más tarde como si siguiera siendo cierta.
 
 ## En el código
 

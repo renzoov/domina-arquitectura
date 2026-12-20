@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La réplica copia también los errores: un DELETE sin WHERE se replica al instante. Los respaldos protegen contra eso. RPO es cuántos datos aceptas perder; RTO, cuánto tiempo aceptas tardar en volver. Con respaldos continuos se puede restaurar a un minuto concreto."
 preguntas:
   - pregunta: "¿Protege una réplica contra un DELETE equivocado?"
@@ -45,6 +45,32 @@ Dos números que el negocio debe decidir:
     { id: 't', x: 420, y: 60, w: 360, h: 170, forma: 'nota', nombre: 'RTO: 1 hora', lineas: ['en una hora', 'se vuelve a funcionar'], color: 'azul', info: 'Exige haber practicado la restauración y saber cuánto tarda.' },
   ]}
 />
+
+### Réplica y respaldo protegen de cosas distintas
+
+La réplica te salva de que **se rompa la máquina**. El respaldo te salva de que **alguien o algo dañe los datos**: un filtro mal escrito, un error del programa, un ataque que los cifra. La réplica copia el daño con la misma fidelidad que todo lo demás.
+
+Lo que hace útil a un respaldo es que se quedó en el **pasado**. Puedes volver a las 11:59, un minuto antes del error.
+
+### Qué es volver a un minuto exacto
+
+Un respaldo diario solo permite regresar a las 3:00. Si el error fue a las 15:00, se pierden doce horas. Por eso se guarda además el registro continuo de cambios. Para restaurar, se parte del respaldo completo y se **repiten los cambios** hasta el momento elegido. PostgreSQL lo llama *recuperación a un punto en el tiempo*.
+
+### Llevar las preguntas al negocio
+
+«¿Cuántos datos pueden perderse?» siempre recibe la respuesta «ninguno». Pregunta con opciones y precios:
+
+- Perder hasta 24 horas cuesta casi nada.
+- Perder hasta 5 minutos cuesta algo al mes.
+- No perder nada cuesta mucho más y vuelve más lento cada pedido.
+
+Así la respuesta cambia. También ayuda separar: los pedidos necesitan cinco minutos, y las posiciones de los repartidores de ayer quizá no necesitan respaldo.
+
+### Restaurar no es todo o nada
+
+En el caso del ejemplo, volver toda la base a las 11:59 borraría también los pedidos **buenos** de la tarde. Lo habitual es restaurar en otra base, copiar desde ahí solo lo borrado y llevarlo a producción. Es un trabajo cuidadoso, y otro motivo para haberlo practicado.
+
+Recuerda que la base no es lo único. Las fotos, los secretos y la configuración también hay que poder recuperarlos. Y si alguien pidió que borraran sus datos, los respaldos los conservan hasta que caducan. Que tengan una fecha de vencimiento también es una obligación.
 
 ## En el código
 

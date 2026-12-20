@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Casi nunca. Un monolito modular sin estado escala horizontalmente con un balanceador, se apoya en caché y réplicas, y aguanta mucho más de lo que la mayoría de los negocios necesita. Los microservicios resuelven otros problemas: equipos y despliegues independientes."
 preguntas:
   - pregunta: "¿Escala horizontalmente un monolito?"
@@ -39,6 +39,32 @@ El monolito modular escala así. Cambia el número de instancias:
 <EscalarSistema soloHorizontal={true} carga={8} instancias={3} titulo="El monolito modular, escalado" />
 
 Cada copia contiene **todos los módulos**. Si el mediodía exige tres copias, se levantan tres. El tema 12 trata cuándo sí conviene separar.
+
+### De dónde sale la idea
+
+Muchas empresas famosas tienen microservicios y mucha carga, y es fácil concluir que lo primero causó lo segundo. Casi siempre fue otra la razón: tenían **cientos de personas** trabajando en el mismo código y se estorbaban. Separar los servicios les permitió trabajar en paralelo.
+
+Lo que aguanta la carga son otras cosas: copias, cachés, réplicas, colas. Todas funcionan **igual** con un monolito.
+
+### El argumento de escalar solo una parte
+
+Es el más razonable: «si solo Menú recibe mucha carga, ¿por qué copiar todo?». Suena a desperdicio, pero mira qué se copia. El código de Pagos en cada instancia ocupa unos megabytes de memoria y, si nadie lo llama, **no consume CPU**. La diferencia de costo entre copiar Menú y copiar todo suele ser pequeña.
+
+Separarlo, en cambio, tiene un precio fijo: otro despliegue, otra alerta, llamadas por red donde había funciones.
+
+### Cuándo sí tiene sentido
+
+Hay piezas que de verdad se comportan distinto:
+
+- **Necesitan otros recursos,** como procesar imágenes, que pide mucha CPU y mucha memoria.
+- **Pueden dañar a las demás,** como un reporte que a veces agota la memoria del proceso.
+- **Escalan con otra señal,** como los trabajadores de una cola, que dependen de lo que hay pendiente y no de las visitas.
+
+Para varios de estos casos hay un paso intermedio: **el mismo código arrancado con otro papel**. Tres copias atienden la web y dos procesan la cola, desde la misma imagen. Obtienes casi todo el beneficio sin separar nada.
+
+### La base sigue siendo una
+
+La frase cara olvida lo principal. Si el límite es la base de datos, dividir la aplicación no la alivia: ahora la consultan seis servicios en lugar de uno. Y si a cada servicio le das su propia base, esa mejora es real, pero aparecen los problemas de la sección 7. Conviene tener muy claro el motivo antes de pagarlos.
 
 ## En el código
 

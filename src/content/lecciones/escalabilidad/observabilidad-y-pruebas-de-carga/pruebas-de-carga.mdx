@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Una prueba de carga simula la hora del almuerzo antes de que llegue: con k6, una herramienta de código abierto de Grafana, describes usuarios virtuales que ven el menú, arman el carrito y pagan, subiendo la carga por etapas, y fijas umbrales que deben cumplirse."
 preguntas:
   - pregunta: "¿Qué es k6?"
@@ -50,6 +50,36 @@ Una prueba por etapas. Avanza:
     { en: 'r', texto: 'Si el p95 supera 800 ms o los errores el 1 %, la prueba falla.' },
   ]}
 />
+
+### Qué pregunta quieres responder
+
+Hay varias pruebas con el mismo nombre, y cada una busca algo distinto:
+
+- **De carga:** ¿aguanta el pico que esperamos?
+- **De estrés:** ¿dónde se rompe, y **cómo**?
+- **De resistencia:** ¿sigue bien después de ocho horas? Aquí aparecen las fugas de memoria.
+- **De pico repentino:** ¿qué pasa si la carga llega en diez segundos?
+
+El ejemplo es de la primera clase. La segunda es muy valiosa, porque muestra si el sistema se vuelve lento con calma o si cae de golpe.
+
+### Parecerse a la realidad
+
+Una prueba que pide mil veces el mismo menú mide la caché. La gente real hace otras cosas: mira varios restaurantes, duda, agrega, se va. Cuida estos puntos:
+
+- **Las pausas.** Los `sleep` imitan a alguien leyendo. Sin ellos, 400 usuarios virtuales equivalen a miles de personas.
+- **La proporción.** Por cada pedido hay decenas de visitas al menú.
+- **La variedad.** Muchos restaurantes, con algunos mucho más populares.
+- **El tamaño de la base.** Con cien pedidos, todo es rápido.
+
+### Usuarios virtuales y ritmo de llegada
+
+En el ejemplo, cada usuario espera la respuesta antes de seguir. Si el sistema se pone lento, los usuarios **piden menos**, y la prueba suaviza el problema justo cuando empieza. Los clientes reales no hacen eso: siguen llegando. Para imitarlo, k6 permite fijar un ritmo de llegada constante, por ejemplo siete pedidos por segundo, pase lo que pase.
+
+### Dónde ejecutarla
+
+En un entorno **parecido** al real. Si es la mitad de potente, no supongas que producción aguantará el doble, porque las piezas no crecen todas igual. Y el generador de carga debe correr en otra máquina, o competirá por los mismos recursos que está midiendo.
+
+Avisa antes a todo el equipo. Más de una prueba de carga disparó las alertas de guardia o envió miles de correos a direcciones que resultaron ser reales.
 
 ## En el código
 

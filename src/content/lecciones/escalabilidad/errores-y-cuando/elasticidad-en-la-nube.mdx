@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El autoescalado agrega instancias cuando sube la carga y las quita cuando baja: pagas lo que usas. Tarda minutos en reaccionar, necesita límites máximos para no disparar la factura y no ayuda si el cuello es la base. Para un pico predecible, programar el escalado funciona mejor."
 preguntas:
   - pregunta: "¿Qué hace el autoescalado?"
@@ -43,6 +43,35 @@ Mueve la carga y las instancias como lo haría un autoescalado:
 - **Reacciona tarde:** minutos, no segundos.
 - **Máximo:** un bucle o un ataque no debe multiplicar la factura.
 - **La base no escala sola:** más instancias pueden agotar sus conexiones.
+
+### El ciclo completo de una instancia nueva
+
+Cuatro minutos parecen muchos, y se gastan en pasos que hay que conocer para poder acortarlos:
+
+1. **Notar la carga.** La métrica se promedia durante uno o dos minutos, para no reaccionar a un parpadeo.
+2. **Conseguir la máquina.** Si hace falta una nueva, puede ser más de un minuto.
+3. **Descargar la imagen.** Una de 200 MB llega mucho antes que una de 2 GB.
+4. **Arrancar y calentarse** hasta responder «listo».
+
+Puedes mejorar el tercero y el cuarto con imágenes pequeñas y un arranque rápido. El primero siempre tendrá una demora.
+
+### Adelantarse
+
+Como el almuerzo es todos los días, no hay que esperar a que se note. El ejemplo sube el mínimo a cuatro a las **11:45**. El autoescalado queda para lo imprevisto, partiendo de una base razonable.
+
+### Elegir la señal
+
+La CPU es la opción por defecto, y a veces no cuenta la verdad. Si la aplicación pasa el tiempo esperando a la base, su CPU seguirá en el 20 % mientras los clientes sufren, y **nada escalará**. Para esos casos es mejor usar las peticiones en curso por instancia. Para los trabajadores de una cola, la edad del mensaje más antiguo.
+
+El objetivo del 60 % también es intencional. Deja margen para absorber lo que llegue **mientras** aparecen las copias nuevas.
+
+### El máximo no es solo por dinero
+
+Ocho instancias con 10 conexiones cada una son 80. Si el máximo fuera 30, serían 300, y la base rechazaría a todas. Un escalado sin límite puede **convertir un pico en una caída**. Calcula el máximo a partir de lo que aguanta la pieza siguiente.
+
+### Bajar despacio
+
+Al bajar la carga, quita instancias poco a poco. Si se retiran enseguida y la carga vuelve a los dos minutos, pasarás la tarde encendiendo y apagando. Y cada copia que se retira necesita el apagado ordenado que viste antes, porque con la elasticidad eso ocurre **varias veces al día**.
 
 ## En el código
 

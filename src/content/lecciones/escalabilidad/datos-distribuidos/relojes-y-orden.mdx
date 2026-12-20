@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los relojes de distintas máquinas nunca coinciden del todo: unos milisegundos de diferencia bastan para ordenar mal dos eventos. Para saber qué pasó antes, se usan versiones o contadores, no la hora. Lamport formalizó la relación «ocurrió antes» y los relojes lógicos en 1978."
 autoria: lamport-relojes
 preguntas:
@@ -53,6 +53,33 @@ Sigue el desorden por la hora:
 />
 
 Leslie Lamport formalizó en 1978 la relación **«ocurrió antes»** y los **relojes lógicos**, que ordenan eventos sin depender de la hora.
+
+### Por qué los relojes no coinciden
+
+Cada máquina tiene su propio cristal, y ninguno va exactamente al mismo ritmo. Se corrigen consultando servidores de hora, y entre consulta y consulta vuelven a separarse. Con una sincronización sana, la diferencia suele ser de milisegundos. Con una configuración rota, pueden ser **minutos**, y nadie se entera hasta que algo aparece en el orden equivocado.
+
+Además, al corregirse, un reloj puede **saltar hacia atrás**. Dos eventos de la misma máquina podrían quedar con la hora invertida.
+
+### «Ocurrió antes»
+
+Lamport propuso cambiar la pregunta. En lugar de «¿a qué hora pasó?», preguntar «¿pudo uno **influir** en el otro?».
+
+El pedido salió a reparto y después se entregó: el segundo depende del primero, así que hay un orden. Dos pedidos de clientes distintos, en ciudades distintas, no se influyen. Preguntar cuál fue primero **no tiene respuesta útil**, y tampoco hace falta.
+
+### El orden lo da quien decide
+
+La manera más simple de tener orden es que **un solo lugar** lo asigne. El agregado Pedido aumenta su versión con cada cambio, dentro de una transacción. No importa qué instancia lo haga ni qué hora marque su reloj: la base garantiza que después del 3 viene el 4.
+
+Así, cada pedido tiene su secuencia exacta, y entre pedidos no hay ninguna promesa.
+
+### Otros lugares donde la hora engaña
+
+- **«El último que escribe gana»**, decidido por la hora. La máquina adelantada gana siempre, aunque haya escrito antes.
+- **Buscar novedades desde la última hora vista.** Una fila con la hora un poco anterior se pierde para siempre.
+- **Medir duraciones** restando horas de dos máquinas. Puede dar negativo. Mide el principio y el final en la misma.
+- **Vencimientos** muy cortos, cuando uno firma y otro comprueba. Deja unos segundos de tolerancia.
+
+La hora sigue siendo necesaria. La gente quiere saber que su pedido llegó a las 13:05. Guárdala siempre en UTC, muéstrala, y no la uses para **decidir**.
 
 ## En el código
 

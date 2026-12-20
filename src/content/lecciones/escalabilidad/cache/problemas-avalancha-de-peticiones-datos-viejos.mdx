@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Tres problemas clásicos: la avalancha (una entrada popular expira y cientos de peticiones van a la base a la vez), los datos viejos (se muestran cambios tarde) y la caché fría (tras un reinicio, todo falla y la base recibe el golpe)."
 preguntas:
   - pregunta: "¿Qué es una avalancha de peticiones?"
@@ -46,6 +46,32 @@ Tres problemas. Toca cada uno:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Caché fría', lineas: ['reinicio', 'a las 12:00'], color: 'azul', info: 'Solución: calentar las claves populares antes del pico; no reiniciar en plena hora punta.' },
   ]}
 />
+
+### Cómo se forma la avalancha
+
+El menú más popular recibe cientos de visitas por segundo, y todas se resuelven en la caché. En un instante caduca. La primera petición va a la base, que tarda 35 ms. Pero en esos 35 ms llegan otras diez, tampoco encuentran nada, y **también** van a la base. Con más carga, la consulta empieza a tardar más, así que llegan todavía más antes de que la primera termine.
+
+La caché funcionó tan bien que nadie sabía cuánto trabajo estaba evitando.
+
+### Tres defensas
+
+**Que calcule una sola.** El candado del ejemplo hace que las demás esperen un momento y encuentren el resultado listo.
+
+**Renovar antes de que caduque.** Si al leer faltan diez segundos para el final, una petición lo recalcula por detrás mientras las demás siguen usando la copia. Nadie espera nunca.
+
+**Servir la copia vieja.** Guarda el dato con un tiempo más largo del necesario. Si está pasado, lo entregas igual y lanzas la actualización. Para un menú suele ser la mejor experiencia.
+
+### Cuidar el candado
+
+El código tiene un riesgo. Si la consulta falla, el candado queda puesto hasta diez segundos, y mientras tanto las demás peticiones se llaman a sí mismas **sin límite**. En producción conviene un máximo de intentos. Al agotarlos, se va a la base o se responde con un error claro.
+
+### Variar los tiempos
+
+Si a las 12:00 un script cargó mil menús con cinco minutos exactos, a las 12:05 caducarán los mil **juntos**. Sumar un número al azar reparte los vencimientos. Cuesta una línea y evita un pico que se repite cada cinco minutos.
+
+### Lo que no existe también se pide
+
+Hay una cuarta situación. Alguien pide sin parar un restaurante que **no existe**. Nunca está en la caché, así que cada intento llega a la base. La solución es guardar también la respuesta «no existe», con un tiempo corto.
 
 ## En el código
 

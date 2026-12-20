@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una réplica de lectura es una copia de la base que recibe los cambios de la principal y atiende consultas. Las escrituras siguen yendo a la principal. Sirve cuando la mayoría de la carga son lecturas, como menús, listados y reportes."
 preguntas:
   - pregunta: "¿Qué atiende una réplica de lectura?"
@@ -37,6 +37,34 @@ El 85 % de las consultas al mediodía son lecturas: menús, seguimiento, reporte
 Toca las **réplicas**:
 
 <EscalarSistema soloHorizontal={true} carga={6} instancias={3} resaltar="replicas" titulo="Réplicas de lectura" />
+
+### Cómo se mantiene una réplica
+
+La principal anota cada cambio en un registro, el **WAL**, antes de aplicarlo. La réplica recibe ese registro en continuo y repite los mismos cambios. Es una copia exacta, con las mismas tablas y los mismos índices, y **no acepta escrituras**.
+
+Como repite después, siempre va un poco atrás. Normalmente son milisegundos. Durante una carga masiva pueden ser segundos o más.
+
+### Cuándo ayuda
+
+Con 85 % de lecturas, pasarlas a una réplica deja a la principal con el 15 % de las consultas. Es un alivio enorme. Si tu sistema fuera al revés, como uno que registra posiciones todo el tiempo, la réplica **no serviría**: tiene que repetir todas las escrituras, igual que la principal.
+
+Conviene mirar qué son esas lecturas. Si el 60 % es el menú, una caché lo resuelve mejor y más barato. La réplica brilla con lecturas **variadas**, que no se repiten lo suficiente para guardarlas.
+
+### Elegir qué se mueve
+
+No hace falta mover todo de una vez. Empieza por lo que no sufre con un pequeño atraso:
+
+- **Reportes y exportaciones,** que además son los más pesados.
+- **El historial** de pedidos de meses anteriores.
+- **Búsquedas** en el panel de administración.
+
+Y deja en la principal lo que se lee **para decidir**. Si vas a comprobar el stock y luego descontarlo, hacerlo sobre un dato atrasado produce errores.
+
+### No es lo mismo que un respaldo
+
+Una réplica protege de que la máquina se rompa. No protege de un `delete` equivocado, porque lo copia fielmente en milisegundos. Tampoco es automáticamente un reemplazo: alguien tiene que promoverla.
+
+Y si la usas para leer **y** como reserva, revisa los números. Cuando la principal caiga, la réplica tendrá que atender todo, incluidas las lecturas que antes se repartían. Si ya estaba al 70 %, no podrá.
 
 ## En el código
 

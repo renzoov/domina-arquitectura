@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Una zona es un centro de datos dentro de una región; una región, un conjunto de zonas en una ciudad o país. Repartir instancias y réplicas entre zonas protege contra la caída de un edificio. Varias regiones protegen contra desastres mayores, con mucha más complejidad y costo."
 preguntas:
   - pregunta: "¿Contra qué protege repartir entre zonas?"
@@ -46,6 +46,34 @@ Tres niveles. Toca cada uno:
     { id: 'r', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Varias regiones', lineas: ['otra ciudad', 'caro y complejo'], color: 'naranja', info: 'Para desastres mayores o requisitos legales. Datos con más latencia entre copias.' },
   ]}
 />
+
+### Zona y región
+
+Una **zona** es uno o varios edificios con su propia electricidad, refrigeración y red. Una **región** agrupa varias zonas de una misma área, lo bastante separadas para que no caigan juntas y lo bastante cercanas para comunicarse en **uno o dos milisegundos**.
+
+Esa cercanía es la clave. Permite que la aplicación en la zona A use la base de la zona B sin que el cliente lo note. Entre regiones alejadas son decenas o cientos de milisegundos, y ahí todo cambia.
+
+### Repartir bien en tres zonas
+
+No alcanza con marcar una casilla. Comprueba cada pieza:
+
+- **Las instancias** están realmente repartidas, y no las tres en la misma por casualidad.
+- **La réplica** está en una zona **distinta** a la de la principal.
+- **Las dos zonas que queden** pueden con toda la carga.
+
+La última se olvida a menudo. Con tres zonas, cada una debería trabajar al 66 % como mucho.
+
+### El costo que no se espera
+
+El tráfico entre zonas suele cobrarse, y aparece en la factura cuando los servicios conversan mucho. También suma latencia: si una petición hace 40 consultas a una base en otra zona, cada milisegundo se multiplica por cuarenta. Otro motivo para corregir los N+1.
+
+### Cuándo pensar en otra región
+
+Los buenos motivos son tres: una ley exige que los datos estén en cierto país, tienes muchos clientes en otro continente, o una caída de varias horas pondría en peligro la empresa.
+
+Incluso entonces hay grados. Guardar los **respaldos** en otra región es barato y conviene casi siempre. Tener todo listo para levantarse ahí es más caro. Funcionar en dos a la vez es otro proyecto, porque hay que decidir qué ocurre con los datos cuando las regiones no pueden hablarse.
+
+Para un negocio de reparto en una ciudad, tres zonas y respaldos lejos es un punto de equilibrio muy razonable.
 
 ## En el código
 

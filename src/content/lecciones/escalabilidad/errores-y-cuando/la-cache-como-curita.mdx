@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Una caché delante de una consulta de 3 segundos esconde el problema hasta que la caché falla, se vacía o expira en el peor momento. Primero se arregla la consulta; la caché viene después, para lo que ya es rápido pero se lee mucho."
 preguntas:
   - pregunta: "¿Qué esconde una caché delante de una consulta lenta?"
@@ -50,6 +50,39 @@ Compara los dos caminos:
   ]}
   flechas={[{ de: 'x', a: 'y', vistas: ['c'] }]}
 />
+
+### Cómo se llega a esto
+
+Nadie lo hace por pereza. El reporte tarda tres segundos, alguien se queja, y una caché lo resuelve en veinte minutos. Todos quedan contentos. La consulta lenta sigue ahí, pero **ya nadie la ve**, así que deja de estar en la lista de pendientes.
+
+Meses después hay más datos y tarda nueve segundos. La caché también tapa eso. El problema crece a oscuras, y aparece completo el día en que la caché falla.
+
+### Los tres momentos en que se nota
+
+- **La primera lectura.** Siempre hay alguien que paga los tres segundos.
+- **Un reinicio,** que vacía la caché y hace que todos la pidan a la vez. Es lo que pasó en el ejemplo.
+- **Una combinación nueva.** Otro rango de fechas no está guardado.
+
+Si la consulta fuera rápida, ninguno de los tres sería un problema.
+
+### Diagnosticar antes de guardar
+
+Cuando algo tarda, recorre esta lista en orden:
+
+1. ¿Le falta un índice?
+2. ¿Pide más datos de los que muestra?
+3. ¿Se repite dentro de la misma petición?
+4. ¿Recalcula cada vez algo que **no cambia**, como las ventas de meses pasados?
+
+La cuarta es el caso del reporte. Las ventas de noviembre ya no se moverán. Sumarlas en cada consulta es repetir un trabajo terminado.
+
+### La vista resumida
+
+La solución guarda una fila por restaurante y por día. Un año son 365 filas en lugar de cientos de miles de pedidos.
+
+Se parece a una caché, porque también es un resultado guardado. La diferencia es que está **siempre disponible**: no caduca, sobrevive a los reinicios y sirve para cualquier rango de fechas. Para refrescarla sin bloquear las lecturas con `concurrently`, necesita un índice único, en este caso sobre (restaurante, día).
+
+Después, si aún hace falta, agrega la caché encima. Sobre una consulta de 40 ms multiplica la capacidad. Sobre una de tres segundos solo esconde el riesgo.
 
 ## En el código
 

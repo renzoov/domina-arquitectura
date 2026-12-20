@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un punto único de falla es una pieza cuya caída detiene todo el sistema: la única base, el único balanceador, la única pasarela de pagos o un DNS mal configurado. Encontrarlos es el primer paso hacia la alta disponibilidad."
 preguntas:
   - pregunta: "¿Qué es un punto único de falla?"
@@ -47,6 +47,38 @@ Encuentra el punto único de falla:
     { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Notificaciones', lineas: ['si cae, los', 'correos esperan'], color: 'gris', correcta: false },
   ]}
 />
+
+### Cómo encontrarlos
+
+Dibuja el camino completo de un pedido, desde el teléfono hasta la cocina. Después tapa cada caja con el dedo y pregunta: **¿qué pasa si esto desaparece ahora mismo?** Si la respuesta es «nada funciona», encontraste uno.
+
+Los que están en el dibujo son los fáciles. Suelen faltar:
+
+- **El dominio y los certificados.** Uno que vence un domingo detiene todo, con los servidores perfectos.
+- **La cuenta de la nube,** si hay una sola tarjeta y venció.
+- **El lugar donde se guardan las imágenes** de los contenedores. Sin él no puedes levantar copias nuevas.
+- **La persona** que conoce la contraseña.
+
+### Tres copias que son una
+
+Tener varias copias no siempre elimina el problema. Si las tres instancias corren en la **misma máquina**, comparten su destino. Si todas leen el mismo archivo de configuración con un error, fallan juntas. Y si el mismo despliegue las actualiza a la vez, también.
+
+La redundancia sirve cuando las copias pueden fallar **por separado**.
+
+### Qué hacer con cada uno
+
+No todos se arreglan igual, y algunos no se arreglan:
+
+1. **Duplicarlo,** como la base con una réplica en espera.
+2. **Poder vivir sin él un rato,** como la caché.
+3. **Tener un plan,** como aceptar efectivo si la pasarela cae.
+4. **Aceptarlo por escrito.** Puede ser una decisión razonable si se sabe cuánto cuesta.
+
+La cuarta opción es legítima. Lo que no es razonable es **no saber** que existe.
+
+### Ordenar por riesgo
+
+Para cada fila de la tabla, estima cada cuánto puede pasar y cuánto duele. La base falla poco y duele mucho. El balanceador de una nube casi nunca falla, porque por dentro ya son varios. Empieza por lo que sale alto en las dos, y casi siempre será la base.
 
 ## En el código
 

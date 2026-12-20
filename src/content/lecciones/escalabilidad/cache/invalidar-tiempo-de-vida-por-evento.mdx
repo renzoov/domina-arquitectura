@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Tres formas de invalidar: un tiempo de vida (TTL) que expira solo; borrar la entrada cuando llega un evento de cambio; o incluir una versión en la clave para que los datos nuevos usen otra entrada. Se suelen combinar."
 preguntas:
   - pregunta: "¿Qué garantiza un TTL?"
@@ -50,6 +50,30 @@ Tres herramientas, combinables. Sigue el caso con un evento:
     { en: 'c', texto: 'La próxima lectura recarga desde la base. El TTL de 5 min sigue como red de seguridad.' },
   ]}
 />
+
+### Tres maneras de olvidar
+
+**El tiempo de vida** es la más simple: cada dato caduca solo. No requiere saber cuándo cambió, y a cambio siempre hay una ventana en la que muestras algo viejo.
+
+**El evento** avisa en el momento. La ventana pasa de minutos a milisegundos, pero depende de que **todos** los lugares que cambian el menú publiquen el aviso. Una corrección a mano en la base no lo hará.
+
+**La versión en la clave** no borra nada. Cuando el menú cambia, pasa de `v42` a `v43`, y las lecturas nuevas buscan otra clave. La vieja queda huérfana hasta que caduca. Evita las carreras, y a cambio hay que conocer la versión actual en cada lectura.
+
+### Por qué se combinan
+
+Cada una cubre el punto débil de otra. El evento da rapidez. El tiempo de vida garantiza que, si un evento se pierde, el error **no dure para siempre**. Una caché sin tiempo de vida es una fuente de problemas muy difíciles: alguien ve un precio de hace tres meses y nadie entiende de dónde sale.
+
+Como regla, ponle caducidad a **todo**, aunque sea de un día.
+
+### Elegir el tiempo
+
+Pregunta cuánto daño hace un dato viejo. Un plato agotado produce un pedido que hay que cancelar y un cliente molesto. Una descripción con una falta de ortografía no hace daño a nadie. Quizá el menú pueda guardarse cinco minutos y la **disponibilidad** de cada plato deba ir aparte, con diez segundos o sin caché.
+
+Separar lo que cambia mucho de lo que cambia poco suele ser mejor que buscar un único tiempo para todo.
+
+### Comprobar donde importa
+
+La caché decide lo que se **muestra**. Lo que se **cobra** se verifica contra la base. Cuando el cliente confirma, Pedidos vuelve a preguntar precio y disponibilidad, y si algo cambió, se lo dice. Con esa comprobación, una caché atrasada es una pequeña molestia y no un error de dinero.
 
 ## En el código
 

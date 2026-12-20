@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Latencia es cuánto tarda una petición; throughput, cuántas se atienden por segundo. El promedio engaña: el percentil 95 o 99 dice cuánto esperan los clientes con peor suerte. Se mide y se decide con percentiles."
 preguntas:
   - pregunta: "¿Qué dice el p95?"
@@ -41,11 +41,33 @@ Mira cómo el promedio esconde la cola:
   alto={290}
   pista="Toca cada número."
   cajas={[
-    { id: 'm', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Promedio', lineas: ['180 ms', 'parece bien'], color: 'gris', info: 'Mezcla 950 peticiones de 100 ms con 50 de 1,7 s.' },
+    { id: 'm', x: 20, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Promedio', lineas: ['180 ms', 'parece bien'], color: 'gris', info: 'Mezcla 950 peticiones de 100 ms, 40 de 625 ms y 10 de 6 s.' },
     { id: 'p50', x: 280, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'p50', lineas: ['100 ms', 'la mitad tarda menos'], color: 'lima', info: 'La mediana: la experiencia típica.' },
     { id: 'p99', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'p99', lineas: ['6 s', '1 de cada 100'], color: 'mal', info: 'Con 20 000 pedidos al día, 200 clientes esperan 6 segundos.' },
   ]}
 />
+
+### Dos medidas que se confunden
+
+La **latencia** es cuánto espera una persona. El **throughput**, cuántas peticiones se completan por segundo. Un autobús lleva a cincuenta personas, pero hay que esperarlo: mucho caudal y latencia alta. Un taxi llega enseguida y lleva a una.
+
+Están relacionadas, y mejorar una puede empeorar la otra. Agrupar cien correos en un envío aumenta el caudal, y el primero de la lista espera a los demás. Antes de optimizar, decide **cuál te importa** en esa operación.
+
+### Por qué el promedio engaña
+
+El promedio describe a un cliente que **no existe**. En el ejemplo, nadie esperó 180 ms: casi todos esperaron 100, y unos pocos, 6 segundos. Es como decir que entre una persona que no cenó y otra que cenó dos veces, en promedio cenaron bien.
+
+Los percentiles ordenan todas las esperas de menor a mayor y miran una posición. El **p50** es la del medio. El **p95** es la que superan cinco de cada cien. El **p99**, una de cada cien.
+
+### Una de cada cien es mucha gente
+
+Parece poco, pero se acumula. Cargar la pantalla de inicio puede hacer veinte peticiones. Si cada una tiene un 1 % de posibilidades de ser lenta, cerca del **18 %** de las visitas tendrá al menos una lenta. Lo que en el panel es «un caso raro» le pasa a casi uno de cada cinco clientes.
+
+### Cuidado al combinar percentiles
+
+Los percentiles **no se promedian**. Si una instancia tiene un p95 de 200 ms y otra de 2 segundos, el p95 conjunto no es 1,1 segundos. Hay que juntar las mediciones y volver a calcular. Por eso el ejemplo usa un histograma, que guarda cuántas peticiones cayeron en cada rango y sí se puede sumar entre instancias.
+
+El resultado es una aproximación que depende de los rangos elegidos. Pon un límite justo en tu objetivo: si prometes 500 ms, que exista el rango 0,5.
 
 ## En el código
 

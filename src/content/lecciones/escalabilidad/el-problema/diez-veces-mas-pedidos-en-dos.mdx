@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Entre las 12:00 y las 14:00 llegan diez veces más pedidos que a media mañana. El sistema que funcionaba bien empieza a tardar, luego a fallar. Escalar es lograr que el sistema aguante más carga sin rehacerlo."
 preguntas:
   - pregunta: "¿Qué significa escalar?"
@@ -39,6 +39,30 @@ Este es el dibujo con el que se reconoce la **escalabilidad horizontal**. Sube l
 <EscalarSistema vista="uno" carga={1} />
 
 Con un solo servidor, a partir de cierta carga todo se satura. Cambia a **Horizontal**: varias copias detrás de un balanceador reparten el trabajo.
+
+### Por qué no empeora poco a poco
+
+Uno espera que, con el doble de carga, todo tarde el doble. No es así. Con poca carga, un sistema responde casi igual de rápido aunque la demanda crezca. Cerca del límite, de pronto, los tiempos se disparan.
+
+Piensa en la caja de un supermercado. Si atiende a una persona por minuto y llega una cada dos, casi nadie espera. Si llega una por minuto, cualquier demora forma una fila que ya no se deshace. Y si llegan más, la fila crece **sin parar** hasta que baje la afluencia.
+
+Un servidor funciona igual. Las peticiones que no puede atender quedan en fila, y lo que ve el cliente es sobre todo **tiempo de espera**, no de trabajo.
+
+### De la lentitud a los errores
+
+El 502 aparece después, y tiene su lógica. Primero se llena la fila. Después, quienes esperan se cansan y **vuelven a pulsar**, con lo que entra más trabajo justo en el peor momento. Al final alguien corta: el balanceador deja de esperar y responde con un error.
+
+Fíjate en que entre las 12:40 y las 12:50 hubo diez minutos de aviso. Un sistema que se mide puede reaccionar en ese margen.
+
+### Diseñar para el pico, pagar por el promedio
+
+El sistema recibe 380 pedidos por minuto durante dos horas y 40 el resto del día. Comprar capacidad para el máximo deja máquinas ociosas veintidós horas. Comprarla para el promedio pierde los pedidos del almuerzo, que son los que más importan.
+
+Casi todas las técnicas de este tema son maneras de salir de ese dilema: agregar copias solo a esa hora, guardar respuestas ya calculadas, o dejar para después lo que no es urgente.
+
+### El pico es conocido
+
+Hay una buena noticia en el gráfico: el almuerzo ocurre **todos los días a la misma hora**. No es una sorpresa, y se puede ensayar antes. Los picos peligrosos son los otros, como una promoción que nadie avisó al equipo técnico. Por eso parte del trabajo es simplemente preguntar qué campañas vienen.
 
 ## En el código
 

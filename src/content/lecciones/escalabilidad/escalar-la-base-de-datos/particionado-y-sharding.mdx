@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Particionar divide una tabla grande en partes dentro de la misma base (por fecha, por ejemplo). Sharding reparte los datos entre varias bases por una clave. El primero es relativamente simple; el segundo complica consultas, transacciones y operaciones, y casi nunca hace falta al principio."
 preguntas:
   - pregunta: "¿Qué hace el particionado?"
@@ -53,6 +53,38 @@ Compara las dos ideas:
     { id: 's3', x: 540, y: 100, w: 240, h: 120, forma: 'cilindro', nombre: 'base C', sub: '2000+', color: 'azul', vistas: ['s'] },
   ]}
 />
+
+### Dos palabras, dos decisiones muy distintas
+
+**Particionar** es ordenar un archivador en cajones por mes. Sigue siendo un archivador en la misma oficina, y quien busca «diciembre» abre un cajón en vez de revisar todo.
+
+**Sharding** es tener cuatro oficinas en cuatro ciudades. Cada una atiende a sus clientes y trabaja sin molestar a las demás. Pero si alguien pide un total, hay que llamar a las cuatro.
+
+La primera la puedes aplicar un martes. La segunda cambia **cómo se programa** el sistema entero.
+
+### Lo que da el particionado
+
+- **Borrar es instantáneo.** Se elimina el cajón completo, en lugar de millones de filas una por una.
+- **Las consultas recientes leen poco,** siempre que filtren por la fecha. Si no lo hacen, revisan todas las particiones.
+- **El mantenimiento** de PostgreSQL trabaja sobre partes pequeñas.
+
+Tiene una obligación: crear la partición del mes siguiente **antes** de que empiece. Si falta, los `insert` fallan en el primer segundo del mes. Automatízalo y pon una alerta.
+
+### Lo que quita el sharding
+
+Al repartir los datos entre bases distintas, desaparecen cosas que dabas por sentadas:
+
+- **Las transacciones** entre partes diferentes.
+- **Las uniones** entre tablas que quedaron en bases distintas.
+- **Las restricciones únicas** globales, como que no se repita un correo.
+
+Todo eso pasa a ser código tuyo.
+
+### La clave decide todo
+
+Repartir por restaurante parece natural, porque casi todo se consulta por restaurante. Pero una cadena con 400 locales puede recibir más que los otros mil juntos, y su base se satura mientras las demás descansan. Y «mis pedidos» de un cliente toca **todas** las bases, porque compró en varios restaurantes.
+
+No hay una clave perfecta. Hay una que favorece las consultas más frecuentes, y cambiarla después significa mover los datos con el sistema en marcha. Por eso es el último peldaño.
 
 ## En el código
 

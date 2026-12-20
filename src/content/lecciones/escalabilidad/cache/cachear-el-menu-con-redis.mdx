@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Implementas la caché del menú con Redis o Valkey (una alternativa de código abierto a Redis lanzada por la Linux Foundation en 2024): cache-aside, TTL de cinco minutos, invalidación por evento y una métrica de aciertos."
 preguntas:
   - pregunta: "¿Qué es Valkey?"
@@ -52,6 +52,31 @@ El recorrido de una lectura del menú:
 />
 
 Valkey es una alternativa de código abierto a Redis que la Linux Foundation lanzó en marzo de 2024; sus clientes son compatibles.
+
+### Leer el código con atención
+
+Hay varias decisiones pequeñas en esa función, y cada una responde a un fallo posible:
+
+- **El `try` alrededor de la lectura.** Si Valkey no contesta, se registra y se sigue. La caché no tiene derecho a impedir que alguien vea el menú.
+- **El `set` sin `await`.** Guardar la copia no debe demorar la respuesta. Si falla, la próxima lectura lo intentará.
+- **El `catch` vacío del final.** Sin él, un fallo en esa promesa suelta podría derribar el proceso.
+- **El contador.** Sin saber cuántos aciertos hay, no puedes saber si todo esto sirve de algo.
+
+### El tiempo de espera es parte del diseño
+
+Una caché caída del todo no es el peor caso: la conexión se rechaza enseguida. El peor es una caché **lenta**. Si cada lectura espera dos segundos antes de rendirse, el menú tarda dos segundos más que sin caché. Configura el cliente para que se rinda pronto, en unas decenas de milisegundos.
+
+### Si desaparece en plena hora punta
+
+Con el 99 % de aciertos, la base recibe una de cada cien lecturas. Si Valkey se apaga a las 12:30, de golpe recibe **las cien**. La aplicación está preparada, pero quizá la base no.
+
+Por eso conviene probar ese momento con una prueba de carga y tener un plan: una pequeña caché en la memoria de cada instancia, o un límite de consultas simultáneas a la base.
+
+### Qué guardar exactamente
+
+El ejemplo guarda el menú **ya armado**, tal como se enviará. Es lo que ahorra más, porque evita las cinco tablas y el trabajo de unirlas. Pero cuidado con lo que incluye. Si el menú lleva un precio con el descuento de una persona, esa copia se mostrará a todos. Guarda la parte común y agrega lo personal después.
+
+Piensa además en la forma de la clave. `menu:r-7` es clara y permite encontrarla a mano. Si el menú depende del idioma, el idioma va en la clave, o un cliente verá el de otro.
 
 ## En el código
 

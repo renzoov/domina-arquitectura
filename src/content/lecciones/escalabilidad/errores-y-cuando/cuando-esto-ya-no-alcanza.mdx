@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Con aplicación sin estado, caché, réplicas, colas y protección, un monolito modular aguanta muchísimo. Cuando ya no alcanza, el límite suele ser organizativo (equipos que se pisan al desplegar) más que técnico. Ese es el terreno del tema 12, Microservicios."
 preguntas:
   - pregunta: "¿Cuándo suele dejar de alcanzar un monolito modular bien escalado?"
@@ -48,6 +48,39 @@ Repasa el sistema completo con la carga del almuerzo:
 ### El siguiente tema
 
 Si el límite ya no es la carga sino **los equipos**, el tema 12, **Microservicios**, trata cuándo separar, cómo hacerlo poco a poco y qué cuesta.
+
+### Cuánto has ganado
+
+Vale la pena detenerse a mirar. El sistema empezó con un servidor que se hundía a las 12:40. Ahora tiene varias copias, una caché que responde casi todo el menú, lecturas repartidas, colas que absorben lo lento y límites que evitan el colapso. Sigue siendo **un solo programa**, que una persona puede levantar en su computadora.
+
+Con eso se atiende mucho más que 380 pedidos por minuto. Muchas empresas grandes funcionan así durante años.
+
+### Reconocer otro tipo de límite
+
+El problema del ejemplo no se ve en ningún gráfico. El p95 está perfecto. Lo que se volvió lento es **el equipo**:
+
+- Un cambio de dos líneas espera cuatro días para salir.
+- Si un despliegue falla, hay que retroceder el trabajo de los seis equipos.
+- Nadie se siente responsable del arranque, porque es de todos.
+
+Agregar servidores no cambia nada de esto. Es un problema de coordinación, y se mide en días.
+
+### Antes de separar
+
+Incluso aquí hay pasos intermedios, más baratos que dividir:
+
+1. **Desplegar más seguido.** Con cambios pequeños, cada despliegue tiene menos que coordinar.
+2. **Banderas** para que el código sin terminar no bloquee a los demás.
+3. **Pruebas por módulo,** para no ejecutar todo con cada cambio.
+4. **Revisar las fronteras.** Si dos equipos siempre tocan lo mismo, el límite está en el lugar equivocado, y separarlo en servicios lo empeoraría.
+
+Muchas veces, con eso la coordinación vuelve a ser llevadera.
+
+### Qué te llevas al siguiente tema
+
+Si después de intentarlo el límite sigue siendo el mismo, separar tiene sentido. Y lo aprendido aquí **no se abandona**. Cada servicio necesitará copias, límites, tiempos de espera, métricas y respaldos. La diferencia es que los necesitará cada uno por separado, y que las llamadas entre ellos viajarán por la red.
+
+Por eso este tema va antes que Microservicios: es más fácil aprender a escalar una cosa que veinte.
 
 ## En el código
 

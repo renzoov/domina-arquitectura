@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Si la base principal cae, una réplica se promueve a principal (failover) y las aplicaciones se reconectan a ella. Los servicios gestionados lo hacen en uno o dos minutos. Con replicación asíncrona se pueden perder los últimos segundos de escrituras."
 preguntas:
   - pregunta: "¿Qué es el failover?"
@@ -50,6 +50,32 @@ Sigue el relevo:
     { en: 'r', texto: 'Con replicación asíncrona, las escrituras del último segundo pueden haberse perdido.' },
   ]}
 />
+
+### Dónde se van los segundos
+
+El relevo no es instantáneo, y cada parte tiene su razón:
+
+1. **Notar la caída.** Si se decidiera al primer fallo, un corte de red de dos segundos provocaría un relevo innecesario. Se espera a varios intentos.
+2. **Promover la réplica.** Termina de aplicar lo que recibió y empieza a aceptar escrituras.
+3. **Que las aplicaciones lleguen a la nueva.** El nombre apunta a otra dirección, pero cada instancia puede tener **guardada la anterior**.
+
+El tercero es el que más sorpresas da. La base lleva un minuto lista, y la aplicación sigue llamando a la que murió, porque recuerda el nombre ya resuelto o conserva conexiones que nadie cerró. Se descubre ensayándolo.
+
+### Los datos del último segundo
+
+Con replicación asíncrona, la principal confirma y **después** envía. Lo que no alcanzó a enviar se pierde, aunque el cliente haya visto «pedido confirmado».
+
+En nuestro sistema eso puede significar un cobro en la pasarela sin pedido en la base. De ahí la importancia de comparar periódicamente los cobros de la pasarela con los nuestros, sobre todo después de un incidente. Es una tarea que debería estar en la guía del relevo.
+
+### ¿Síncrona entonces?
+
+Con la síncrona, cada escritura espera a la réplica. Dentro de la misma región suele agregar uno o dos milisegundos. La trampa es otra: si la réplica se cae, la principal **se queda esperando** y tampoco puede escribir. Agregaste una segunda pieza capaz de detenerte. Se corrige con dos réplicas, donde alcanza con que conteste una.
+
+### Cuidado al reintentar
+
+`conReintento` es seguro para leer. Para escribir, recuerda que la conexión pudo cortarse **después** de confirmar. Si repites un `insert` sin una clave que lo proteja, tendrás dos filas.
+
+Mientras dura el relevo, la aplicación puede mostrar el menú desde la caché y avisar que los pedidos vuelven en un momento. Un minuto así casi no se nota.
 
 ## En el código
 

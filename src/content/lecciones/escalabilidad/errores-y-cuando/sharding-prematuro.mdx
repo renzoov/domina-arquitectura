@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Repartir los datos entre varias bases antes de agotar lo demás complica cada consulta, cada transacción y cada migración para siempre. PostgreSQL en una máquina grande con réplicas atiende mucho más de lo que la mayoría de negocios necesita."
 preguntas:
   - pregunta: "¿Qué complica el sharding para siempre?"
@@ -48,6 +48,30 @@ La escalera de la base. Toca cada peldaño:
     { id: 'e', x: 620, y: 40, w: 160, h: 50, nombre: 'sharding', color: 'mal', info: 'Solo si todo lo anterior no alcanza.' },
   ]}
 />
+
+### Lo que costaba el reparto
+
+El equipo tenía una razón: «cuando crezcamos, será más difícil cambiar». Es verdad que será difícil. Pero pagaron esa dificultad **todos los días** desde el primero, para evitar un cambio que quizá nunca llegue.
+
+Cada tarea se multiplicó por cuatro: migraciones, respaldos, monitoreo. Y lo peor fueron las preguntas sencillas. «¿Cuántos pedidos tuvimos ayer?» dejó de ser una consulta y pasó a ser un programa.
+
+### Hacer el cálculo
+
+Antes de repartir, pon números. Nuestro sistema produce unos 7 GB al año y seis pedidos por segundo en el pico. Una sola base puede manejar **cientos de veces** eso. A este ritmo, la base ocuparía 70 GB dentro de diez años, y cabría entera en la memoria de un servidor común.
+
+La mayoría de las empresas no llega nunca a necesitar sharding. Las que llegan suelen saberlo con mucha anticipación.
+
+### Subir la escalera de a un peldaño
+
+Cada peldaño del dibujo compra tiempo, y casi todos se pueden **deshacer**. Un índice se borra. Una réplica se apaga. Una máquina se achica. El sharding es el único del que no se vuelve fácilmente.
+
+Hay además un peldaño que no está en el dibujo: **guardar menos**. Mover a un archivo los pedidos de hace tres años o reducir las posiciones de los repartidores a una por minuto puede bajar a la mitad el tamaño de la base.
+
+### Prepararse sin repartir
+
+Si crees que algún día puede llegar, hay algo barato que ayuda. Incluye `restaurante_id` en todas las tablas que dependen de un restaurante, y haz que las consultas filtren por él. No cuesta casi nada, mejora los índices desde hoy y deja los datos **listos para separarse** por esa clave.
+
+También existe un término medio. Si un solo módulo genera casi todo el volumen, como el seguimiento, puedes llevarlo a su propia base. Es una división por función, mucho más sencilla de entender que cuatro copias de todo.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Con CQRS (tema 8), las pantallas más leídas se sirven desde vistas de lectura que pueden vivir en otra base, mantenidas por proyecciones. La base de escritura queda libre para los pedidos y cada lado escala por separado."
 preguntas:
   - pregunta: "¿Qué aporta CQRS a la escalabilidad?"
@@ -37,6 +37,35 @@ Las réplicas ayudan, pero la pantalla de cocina necesita juntar cinco tablas en
 En CQRS viste otra opción: un modelo de lectura con la forma exacta de la pantalla.
 
 <LadosCqrs vista="dos" titulo="Una base de lectura con su propia forma" />
+
+### Réplica y modelo de lectura no son lo mismo
+
+Las dos sirven para leer, y resuelven problemas distintos.
+
+Una **réplica** reparte la misma consulta entre más máquinas. Si la pantalla de cocina junta cinco tablas y tarda 60 ms, en la réplica también tardará 60 ms. Solo que molesta a otros.
+
+Un **modelo de lectura** cambia la consulta. Los datos ya están unidos en una tabla con la forma de la pantalla, y leerla toma 2 ms. El trabajo de juntar se hizo antes, **una vez**, cuando algo cambió.
+
+### Cuándo pasar a uno
+
+Fíjate en la relación entre lecturas y cambios. La pantalla de cocina se actualiza cada pocos segundos en cada restaurante, y un pedido cambia unas seis veces en toda su vida. Preparar el resultado en cada cambio y no en cada lectura ahorra muchísimo.
+
+Antes de llegar ahí, prueba con un buen índice. Si la consulta baja a 8 ms, el modelo de lectura sería trabajo sin beneficio.
+
+### No tiene que ser otra base
+
+«Separada» puede ser simplemente otra tabla, en la misma base. Ya obtienes lecturas baratas sin sumar infraestructura. Desde ahí hay dos pasos opcionales:
+
+- **Leer esa tabla desde una réplica,** para sacar también esa carga de la principal.
+- **Llevarla a otro tipo de almacén,** como un buscador para encontrar platos por texto.
+
+Da cada paso solo si el anterior no alcanzó.
+
+### Lo que asumes
+
+El modelo se actualiza con eventos, así que va un instante atrás, como una réplica. Y tiene algo que la réplica no: **código propio** que puede tener errores. Si la proyección falla, la pantalla mostrará algo equivocado aunque los pedidos estén bien.
+
+Por eso necesita las dos herramientas del tema 8: poder reconstruirse desde cero y una comprobación periódica contra los datos originales.
 
 ## En el código
 

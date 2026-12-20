@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En un sistema que reintenta (clientes, balanceadores, colas), la misma operación puede llegar dos veces. Una clave de idempotencia que envía el cliente permite al servidor reconocer el reintento y devolver el mismo resultado sin repetir el efecto."
 preguntas:
   - pregunta: "¿Por qué una operación puede llegar dos veces?"
@@ -50,6 +50,34 @@ Una **clave** por intento lógico. Sigue el reintento:
     { en: 's', marca: 'misma', texto: 'La API encuentra k-71 y devuelve la respuesta guardada. Un solo pedido.' },
   ]}
 />
+
+### La pregunta que la app no puede responder
+
+La conexión se cortó. ¿El pedido se creó o no? La app **no tiene forma de saberlo**: la petición pudo perderse en la ida o la respuesta en la vuelta. Si no reintenta, quizá el cliente se quede sin cena. Si reintenta, quizá reciba dos.
+
+La clave resuelve la duda permitiendo hacer lo más cómodo: reintentar siempre, sin miedo.
+
+### Una clave por intención
+
+La clave identifica lo que la persona **quiso hacer**, no cada envío. Se genera cuando abre la pantalla de confirmar, y se reutiliza en todos los reintentos. Si mañana pide lo mismo, es otra intención y otra clave.
+
+Un error común es generarla dentro de la función que envía. Cada reintento lleva una nueva, y la protección desaparece sin que nadie lo note. Otro es generarla en el servidor, que no puede saber si dos peticiones son la misma.
+
+### Dos peticiones al mismo tiempo
+
+El ejemplo busca la clave y, si no está, crea el pedido. Con un doble clic, las dos peticiones pueden buscar **a la vez** y no encontrar nada. Lo que salva la situación es que `clave` sea la clave primaria de la tabla. El segundo `insert` falla y su transacción se deshace, incluido el pedido repetido.
+
+Falta un detalle para que sea agradable: capturar ese error, volver a leer la fila y devolver la misma respuesta, en lugar de un 500.
+
+### Mismo sobre, distinto contenido
+
+¿Y si llega la clave k-71 con otros platos? Es un error del cliente, y responder con el pedido anterior lo escondería. Guarda un resumen del contenido junto a la clave y, si no coincide, recházalo con un `422`.
+
+### Cuánto recordar
+
+Un día suele alcanzar para los reintentos de una app. Guarda también a **quién** pertenece la clave: buscarla por cliente y clave evita que alguien reciba la respuesta de otra persona.
+
+Y la protección debe continuar hacia adentro. Si tu API no repite el pedido, pero el cobro sí se repite, el cliente paga dos veces igual.
 
 ## En el código
 

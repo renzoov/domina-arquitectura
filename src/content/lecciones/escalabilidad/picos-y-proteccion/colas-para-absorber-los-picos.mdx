@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una cola entre quien recibe el trabajo y quien lo hace absorbe los picos: las peticiones se aceptan rápido y los trabajadores las procesan a su ritmo. El cliente recibe «recibido» en vez de esperar. Sirve para lo que puede hacerse unos segundos después."
 preguntas:
   - pregunta: "¿Qué hace una cola ante un pico?"
@@ -45,11 +45,35 @@ Una cola **separa** recibir de procesar:
   ]}
   pasos={[
     { en: 'a', marca: '202', texto: 'El pedido se confirma y la factura se encola. El cliente no espera.' },
-    { en: 'q', marca: '+250/min', texto: 'De 12:00 a 14:00 la cola crece.' },
+    { en: 'q', marca: '+250/min', texto: 'De 12:30 a 13:00, en pleno pico, la cola crece.' },
     { en: 'w', marca: '150/min', texto: 'Los trabajadores procesan a su ritmo, sin saturarse.' },
-    { en: 'q', texto: 'A las 15:30 la cola está vacía. Ninguna factura se perdió.' },
+    { en: 'q', texto: 'A las 14:30, ya con pocos pedidos, la cola está vacía. Ninguna factura se perdió.' },
   ]}
 />
+
+### Separar dos ritmos
+
+Recibir un pedido tiene que ocurrir **cuando el cliente quiere**. Generar su factura puede ocurrir cuando haya capacidad. Mientras las dos cosas estén en la misma petición, la más lenta le pone el ritmo a la otra.
+
+La cola funciona como la barra donde los meseros dejan las comandas. Pueden llegar veinte seguidas, y la cocina las toma de una en una. Nadie se queda parado con el papel en la mano.
+
+### Hacer la cuenta
+
+Una cola solo ayuda si después **se vacía**. Con entrada de 400 y salida de 150, crece en 250 por minuto. Media hora de pico deja 7 500 facturas pendientes. Cuando la entrada baja a 60, la cola se reduce en 90 por minuto, y tarda unos 83 minutos en quedar limpia.
+
+¿Es aceptable recibir la factura una hora y media después? Esa es la pregunta para el negocio. Si la respuesta es no, hacen falta más trabajadores. Si es sí, te ahorraste pagar por ellos.
+
+### Cambia lo que le dices al cliente
+
+La respuesta ya no es «listo», sino «**recibido**». El código `202` significa exactamente eso: aceptado, todavía no terminado. La pantalla tiene que acompañar, con un «factura en preparación» y una forma de enterarse cuando esté.
+
+También cambia el momento de los errores. Si el número de documento está mal, antes se sabía al instante. Ahora se descubre cuando el cliente ya se fue. Por eso conviene **validar antes de encolar** todo lo que se pueda validar sin esperar.
+
+### Lo que no se debe encolar
+
+Si la persona no puede continuar sin el resultado, la cola solo agrega piezas. «¿Hay stock?» necesita un sí o un no.
+
+Tampoco es buena idea usar una cola para disimular que falta capacidad **permanente**. Si cada día termina con más pendientes que el anterior, la cola no absorbe un pico: está posponiendo un problema, y además lo esconde.
 
 ## En el código
 

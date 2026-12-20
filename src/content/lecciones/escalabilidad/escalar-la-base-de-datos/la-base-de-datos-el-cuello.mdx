@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Las instancias de la aplicación se multiplican fácilmente porque no tienen estado. La base de datos sí lo tiene: todas las escrituras van a un solo lugar. Por eso, cuando un sistema sin estado deja de escalar, el límite suele estar en la base."
 preguntas:
   - pregunta: "¿Por qué la base es el cuello de siempre?"
@@ -44,6 +44,33 @@ Sube la carga y mira qué se satura primero. Toca la base:
 2. **Pool de conexiones.**
 3. **Réplicas de lectura.**
 4. **Particionado**, casi nunca al principio.
+
+### Por qué siempre termina aquí
+
+Copiar la aplicación es fácil porque no guarda nada. Si todo el estado salió de ella, es que fue **a parar a algún lado**, y ese lado suele ser PostgreSQL. Cada copia nueva de la aplicación es otra que le pide cosas a la misma base.
+
+Es como un restaurante que contrata meseros y mantiene una sola cocina. Los pedidos llegan más rápido, y los platos salen igual de lento. Además, los meseros empiezan a estorbarse en la puerta.
+
+### Las formas de estar saturada
+
+«La base está lenta» puede significar cosas distintas, con arreglos distintos:
+
+- **CPU alta:** consultas que recorren demasiadas filas o hacen cálculos pesados.
+- **Disco ocupado:** los datos que se usan no caben en memoria, y hay que leerlos una y otra vez.
+- **Conexiones agotadas:** no falta potencia, sino lugares donde sentarse.
+- **Bloqueos:** una transacción larga tiene retenidas unas filas, y las demás esperan. La CPU puede estar casi libre.
+
+La segunda consulta del ejemplo ayuda a distinguirlas. Si muchas sesiones activas esperan un `Lock`, agrandar la máquina no servirá de nada.
+
+### Por qué este orden
+
+Un índice cuesta minutos y puede volver cien veces más rápida una consulta. Ajustar el pool, una tarde. Una réplica, unos días y lecturas que pueden ir atrasadas. Repartir los datos, meses, y cambia cómo se programa todo.
+
+La escalera va de lo que **no tiene consecuencias** a lo que las tiene para siempre. Saltarse un peldaño suele significar cargar con una complejidad que un índice habría evitado.
+
+### Cuánto aguanta de verdad
+
+Bastante más de lo que se cree. Una sola instancia de PostgreSQL bien ajustada, en una máquina mediana, puede atender **miles** de consultas simples por segundo. El almuerzo de nuestro sistema son unas 250. Si con esos números está al 98 %, el problema casi seguro está en las consultas y no en el tamaño.
 
 ## En el código
 

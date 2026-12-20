@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una caché guarda una copia de un dato caro de obtener en un lugar más rápido. Funciona porque pocos datos se leen muchas veces (el menú de los restaurantes populares) y porque una copia algo vieja suele ser aceptable."
 preguntas:
   - pregunta: "¿Por qué funciona una caché?"
@@ -37,6 +37,30 @@ El menú del restaurante más popular se consulta 40 veces por segundo al mediod
 Toca la **caché**:
 
 <EscalarSistema soloHorizontal={true} carga={4} instancias={2} resaltar="cache" titulo="La caché entre la aplicación y la base" />
+
+### Por qué funciona
+
+Una caché aprovecha dos hechos. El primero es que leer de memoria es muchísimo más rápido que juntar cinco tablas. El segundo, y más importante, es que **la gente pide lo mismo**. A la hora del almuerzo, unos pocos restaurantes concentran la mayor parte de las visitas.
+
+Si cada petición fuera distinta, la caché no serviría: se llenaría de respuestas que nadie vuelve a pedir.
+
+### La cuenta que lo justifica
+
+El menú se pide 40 veces por segundo. En cinco minutos son **12 000 lecturas**, y solo la primera llega a la base. La consulta de 35 ms se ejecuta una vez en lugar de doce mil.
+
+El beneficio depende de la **tasa de aciertos**, y no de forma lineal. Pasar del 90 % al 99 % parece una mejora pequeña, pero los fallos bajan de 10 a 1 de cada cien: la base recibe **diez veces menos** consultas.
+
+### El precio
+
+Guardar una copia significa que habrá momentos en que la copia y el original no coincidan. No es un defecto que se pueda corregir del todo: es **la naturaleza** de la caché. Lo que sí decides es cuánto tiempo toleras esa diferencia.
+
+La pregunta correcta es para el negocio: si un restaurante cambia un precio, ¿importa que algunos clientes vean el anterior durante un minuto? Para el menú, normalmente no, siempre que el precio se verifique al confirmar.
+
+### Debe poder desaparecer
+
+Una buena prueba es borrar toda la caché en un ambiente de pruebas con carga. El sistema debería ir más lento y seguir funcionando. Si deja de funcionar, la caché se volvió una pieza **imprescindible** sin que nadie lo decidiera, y entonces necesita copias y cuidados como la base.
+
+Recuerda también que ocupa memoria y que es limitada. Cuando se llena, descarta algo, normalmente lo que lleva más tiempo sin usarse. Configura ese comportamiento, porque por defecto Redis **rechaza** las escrituras nuevas al llegar al límite.
 
 ## En el código
 

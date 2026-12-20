@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un respaldo que nunca se restauró es una esperanza. Se prueba de forma periódica: restaurar en un entorno aparte, verificar los datos y medir cuánto tardó. Lo mismo con el failover: provocarlo a propósito en un momento tranquilo."
 preguntas:
   - pregunta: "¿Por qué probar la restauración?"
@@ -50,6 +50,35 @@ Una práctica mensual:
     { en: 'v', texto: 'Se anota el resultado. 38 min está dentro del RTO de 1 hora.' },
   ]}
 />
+
+### Lo que se descubre practicando
+
+Casi todos los equipos que restauran por primera vez encuentran algo. El permiso vencido del ejemplo, o alguno de estos:
+
+- El respaldo está bien y **nadie tiene la clave** para descifrarlo.
+- Restaurar tarda seis horas, no una.
+- Falta una extensión o un usuario que la aplicación necesita.
+- Las instrucciones mencionan un servidor que ya no existe.
+
+Ninguno es grave un miércoles por la mañana. Todos lo son durante una caída.
+
+### Una prueba que de verdad prueba
+
+Que el comando termine sin errores no demuestra nada, porque un respaldo vacío también se restaura bien. El script compara la cantidad de pedidos de ayer con producción, y eso ya es una verificación. Puedes sumar dos más: que el dato **más reciente** sea tan nuevo como esperas, y que la aplicación **arranque** contra esa base y muestre un pedido.
+
+El ejemplo usa el día anterior a propósito. Los pedidos de hoy siguen cambiando y nunca coincidirían.
+
+### Anotar el tiempo
+
+Los 38 minutos son tan importantes como los datos. La base crece, y lo que hoy tarda 38 minutos puede tardar 70 dentro de un año. Con una serie de mediciones verás venir el momento en que dejas de cumplir el **RTO**.
+
+Cronometra el proceso completo, desde «alguien decide restaurar» hasta «los clientes pueden pedir». La copia de los datos suele ser solo una parte.
+
+### Ensayar también el relevo
+
+Una vez por trimestre, provoca el cambio de la base principal en un horario tranquilo y con todos avisados. Conviene que lo haga alguien que **no** sea quien lo armó, siguiendo solo el documento. Donde dude, al documento le falta algo.
+
+La primera vez da miedo, y eso es información: si asusta hacerlo preparado, imagina sin preparación. Con la práctica se vuelve rutina, y eso es justo lo que quieres que sea.
 
 ## En el código
 

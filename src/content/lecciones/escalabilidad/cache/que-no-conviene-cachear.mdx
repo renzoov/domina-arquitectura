@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "No conviene cachear datos que cambian en cada lectura, datos que se leen una sola vez, saldos y estados de pago que deben ser exactos, ni datos personales en capas compartidas sin cuidado. Cachear lo que no se repite solo agrega complejidad."
 preguntas:
   - pregunta: "¿Conviene cachear el estado de un pago?"
@@ -47,6 +47,32 @@ Encuentra lo que **sí** conviene cachear:
     { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Posición', lineas: ['del repartidor', 'cada 2 s'], color: 'gris', correcta: false },
   ]}
 />
+
+### Cuando ver algo viejo hace daño
+
+El cliente pagó, la pantalla dijo «pagando» un minuto más, y volvió a pagar. La caché cumplió lo que se le pidió. El error fue aplicarla a un dato sobre el que alguien **iba a decidir algo**.
+
+Esa es la mejor pregunta para distinguirlos. El menú se mira. El estado de un pago **provoca una acción**. Para lo segundo, la pequeña demora de ir a la base es un buen precio.
+
+### Cuando no se repite
+
+Una caché solo ayuda en la **segunda** lectura. El reporte de ventas de un restaurante, con un rango de fechas elegido a mano, quizá no lo vuelva a pedir nadie. Guardarlo ocupa memoria, desplaza datos útiles y agrega código.
+
+Las búsquedas con muchos filtros tienen el mismo problema. Con cinco filtros hay miles de combinaciones, y casi ninguna se repite.
+
+### Cuando cambia más rápido de lo que se lee
+
+La posición del repartidor se escribe cada dos segundos y la mira una persona cada dos. Hay **tantas escrituras como lecturas**. Guardarla en Redis puede tener sentido, pero como almacén rápido y no como caché de otra cosa.
+
+### Cuando es de una sola persona
+
+No está prohibido, pero suma riesgos: hay que separar por usuario, borrar al cerrar la sesión y cuidar quién tiene acceso a ese servidor. El beneficio además es bajo, porque solo esa persona lo reutiliza.
+
+### El costo que se olvida
+
+Cada caché agrega preguntas a todos los problemas futuros. «¿Por qué veo el precio viejo?» tenía una respuesta posible y ahora tiene cuatro. Esa duda cuesta horas, repartidas durante años.
+
+Si una consulta tarda 5 ms, no necesita caché. Si tarda 2 segundos, primero averigua por qué. El lugar ideal está en el medio: consultas **ya razonables**, que se repiten muchísimo.
 
 ## En el código
 

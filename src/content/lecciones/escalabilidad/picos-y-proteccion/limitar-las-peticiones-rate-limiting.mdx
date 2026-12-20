@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Limitar peticiones protege al sistema de clientes abusivos o con errores. Algoritmos comunes: ventana fija, ventana deslizante y cubeta de fichas (token bucket), que permite ráfagas cortas. Al pasar el límite se responde 429 con Retry-After."
 preguntas:
   - pregunta: "¿Qué código HTTP se responde al pasar el límite?"
@@ -50,6 +50,32 @@ Una **cubeta de fichas** por cliente. Sigue el caso:
     { en: 'c', marca: '429', texto: 'Las siguientes reciben <code>429</code> con <code>Retry-After: 1</code>. Los demás clientes no notan nada.' },
   ]}
 />
+
+### Por qué no es solo contra ataques
+
+La palabra hace pensar en alguien malintencionado. En la práctica, la mayoría de los abusos son **accidentes**: un bucle sin pausa, un reintento mal hecho, un script que alguien olvidó encendido. A veces el cliente descontrolado es tu propia aplicación.
+
+El límite garantiza que el error de uno no lo paguen todos.
+
+### Tres formas de contar
+
+- **Ventana fija:** 100 por minuto, y el contador vuelve a cero en cada minuto. Es simple, y tiene un hueco: 100 peticiones a las 12:00:59 y otras 100 a las 12:01:00 son 200 en dos segundos.
+- **Ventana deslizante:** mira siempre los últimos 60 segundos. Corrige ese hueco y guarda más datos.
+- **Cubeta de fichas:** permite ráfagas cortas y limita el ritmo sostenido.
+
+La última suele ser la que mejor encaja con las personas. Al abrir una pantalla, la app hace ocho peticiones de golpe, y eso es **normal**. Un límite de cinco por segundo sin ráfaga la castigaría.
+
+### Contra quién se cuenta
+
+La clave importa tanto como el número. Por dirección IP parece obvio, pero una oficina entera o los clientes de una operadora móvil pueden **compartir una**. Para quien inició sesión, usa su identificador. Para socios, su clave de API. Deja la IP para lo anónimo, con un límite más amplio.
+
+Algunas operaciones merecen uno propio y estricto. Cinco intentos de contraseña por minuto, por ejemplo, sin importar cuántos menús se hayan leído.
+
+### Decirlo con claridad
+
+Un `429` con `Retry-After` le permite a un cliente bien hecho **esperar lo justo**. Sin ese dato, reintentará enseguida y empeorará todo. Si publicas una API, documenta los límites y envía en cada respuesta cuánto queda, para que nadie los descubra chocando.
+
+¿Y si Redis no responde? Hay que decidirlo. Para el menú, deja pasar. Para el inicio de sesión, quizá no.
 
 ## En el código
 

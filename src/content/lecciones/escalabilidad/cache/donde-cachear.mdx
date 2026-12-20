@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Se puede cachear en el navegador, en una CDN cerca del usuario, en la memoria de la aplicación, en una caché compartida como Redis o Valkey, y en la propia base de datos. Cuanto más cerca del usuario, más rápido y más difícil de invalidar."
 preguntas:
   - pregunta: "¿Qué capa está más cerca del usuario?"
@@ -49,6 +49,36 @@ Cinco lugares. Toca cada uno:
   ]}
   flechas={[{ de: 'n', a: 'c' }, { de: 'c', a: 'm' }, { de: 'm', a: 'r' }, { de: 'r', a: 'b' }]}
 />
+
+### El recorrido de una petición
+
+Imagina a un cliente que abre el menú. Su petición atraviesa las cinco capas en orden, y la primera que tenga la respuesta **termina el viaje**. Cuanto antes ocurra, mejor para todos: la del navegador no usa ni la red.
+
+Por eso conviene pensar desde afuera hacia adentro. Las fotos del ejemplo pesan más que todo lo demás y no cambian nunca. Ponerlas en una CDN alivia más que cualquier ajuste en Redis.
+
+### Lo que pierdes al acercarte
+
+Cada paso hacia el usuario te quita **control**:
+
+- **La base y Redis** son tuyos. Borras una clave y listo.
+- **La memoria de cada instancia** también, pero tienes que avisarles a todas.
+- **La CDN** permite purgar, con unos segundos de demora.
+- **El navegador** no te escucha. Lo que le dijiste que guardara un año, lo guardará.
+
+Para lo último existe un truco: no invalidar, sino **cambiar el nombre**. Si la foto nueva se llama distinto, la anterior queda olvidada y no molesta.
+
+### Elegir la capa para cada dato
+
+- **Fotos, estilos y código:** CDN y navegador, con nombres que cambian.
+- **El menú público:** CDN o Redis, con un tiempo corto.
+- **Configuración que se lee en cada petición:** memoria local, con unos segundos.
+- **Datos de una persona:** Redis con su identificador en la clave, o nada.
+
+### El error que sale en las noticias
+
+Una respuesta personal guardada en una caché compartida se entrega **al siguiente que la pida**. Alguien abre «mi cuenta» y ve el nombre y la dirección de otra persona. Ocurre por un descuido: una ruta que antes era pública empieza a devolver datos del usuario, y la regla de la CDN sigue igual.
+
+La defensa es que las rutas con sesión respondan siempre `Cache-Control: private` o `no-store`, puesto en un solo lugar para todas, y no recordado en cada una.
 
 ## En el código
 

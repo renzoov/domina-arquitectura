@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Con Docker Compose levantas tres copias del monolito modular, un Nginx que las balancea, PostgreSQL y Redis. Las copias son idénticas y sin estado; los chequeos de salud y el apagado ordenado permiten desplegar sin cortar el servicio."
 preguntas:
   - pregunta: "¿Qué tiene cada copia?"
@@ -37,6 +37,33 @@ Todo funciona en tu máquina con una instancia. Necesitas comprobar que funciona
 El sistema completo, en local. Prueba con distintas cargas e instancias:
 
 <EscalarSistema soloHorizontal={true} carga={5} instancias={3} titulo="Tres copias en Docker Compose" />
+
+### Por qué probarlo en tu máquina
+
+Los errores de tener varias copias **no existen** con una sola. La sesión en memoria, el archivo en el disco o el cron triple funcionan perfectamente en desarrollo, y aparecen en producción como fallos al azar: «a veces me pide iniciar sesión otra vez».
+
+Levantar tres copias en local toma un comando y los convierte en fallos **repetibles**. Muchos equipos dejan dos copias como configuración normal de desarrollo, justo por eso.
+
+### Cuatro comprobaciones
+
+1. **Inicia sesión y recarga diez veces.** Debe mantenerse, aunque responda otra copia.
+2. **Detén una copia** mientras navegas. No deberías notarlo.
+3. **Agrega una cuarta** sin reiniciar las demás, y comprueba que recibe tráfico.
+4. **Espera a una tarea programada** y cuenta cuántas veces se ejecutó.
+
+Ayuda mucho devolver el nombre de la instancia en un encabezado, para ver quién contestó.
+
+### El apagado, paso a paso
+
+Al desplegar, cada copia se detiene. Si lo hace de golpe, corta los pedidos que estaba atendiendo. El código hace tres cosas en orden: avisa que ya no está lista, **espera** a que el balanceador lo note y a que terminen las peticiones, y recién ahí cierra.
+
+Hay un detalle que suele romperlo. Docker espera por defecto **10 segundos** después de `SIGTERM` y luego mata el proceso. El ejemplo ya usa esos 10 en la espera, así que el cierre podría no completarse. Agrega `stop_grace_period: 30s` al servicio.
+
+### Migraciones y versiones mezcladas
+
+Durante un despliegue conviven la versión vieja y la nueva con **la misma base**. Si la migración renombra una columna, las copias viejas fallan hasta que se reemplacen.
+
+La solución es hacerlo en pasos compatibles: primero agregar la columna nueva, después desplegar el código que usa las dos, y en otro despliegue retirar la antigua. Es más lento, y permite además volver atrás si algo sale mal.
 
 ## En el código
 

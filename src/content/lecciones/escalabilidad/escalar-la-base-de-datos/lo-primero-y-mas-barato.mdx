@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La mayoría de los problemas de base de datos se resuelven con un índice o reescribiendo una consulta. EXPLAIN ANALYZE muestra qué hace la base; un recorrido completo de una tabla grande suele delatar el índice que falta. Las consultas N+1 son el otro gran culpable."
 preguntas:
   - pregunta: "¿Qué muestra EXPLAIN ANALYZE?"
@@ -50,6 +50,38 @@ Sigue el diagnóstico:
     { en: 'q', marca: '3 ms', texto: 'El plan pasa a <code>Index Scan</code>: 3 milisegundos.' },
   ]}
 />
+
+### Qué hace un índice
+
+Sin índice, la base lee la tabla completa, fila por fila, como quien busca un tema hojeando un libro entero. Con índice va a una lista **ordenada** que le dice en qué página está.
+
+La diferencia crece con los datos. Con mil filas no se nota. Con cuatro millones son segundos contra milisegundos. Por eso estos problemas aparecen en producción y no en desarrollo, donde la tabla tiene cincuenta pedidos.
+
+### El orden de las columnas
+
+El índice del ejemplo es sobre `(restaurante_id, creado_en)`, en ese orden. Funciona como una guía telefónica ordenada por apellido y luego por nombre. Sirve para buscar «García, Ana» y también todos los García. **No** sirve para buscar a todas las Ana.
+
+La regla práctica es poner primero la columna que comparas por **igualdad**, y después la del rango o el orden. Así la base salta al restaurante y encuentra los pedidos ya ordenados por fecha.
+
+### Leer un plan sin asustarse
+
+`EXPLAIN ANALYZE` muestra mucho, y al principio alcanza con mirar tres cosas:
+
+1. **`Seq Scan`** sobre una tabla grande, cuando esperabas pocas filas.
+2. **Filas estimadas y reales.** Si dice 10 y fueron 100 000, la base planificó mal. Ejecutar `ANALYZE` sobre la tabla suele ayudar.
+3. **Dónde se va el tiempo.** Cada paso tiene el suyo.
+
+Ten cuidado: `ANALYZE` **ejecuta** la consulta. Con un `delete`, borra de verdad.
+
+### El problema N+1
+
+Traes 50 pedidos con una consulta y luego haces una más por cada uno. Son 51 viajes de 2 ms, y ninguno aparece como lento. El tiempo se pierde en **ir y volver**.
+
+Se detecta contando consultas por petición. Si el número crece con la cantidad de resultados, ahí está. Los ORM lo facilitan, porque el acceso a `pedido.lineas` parece gratuito.
+
+### Índices que sobran
+
+Cada índice se actualiza en cada `insert`, y ocupa memoria. Una tabla con quince índices escribe lento. PostgreSQL lleva la cuenta de cuántas veces se usa cada uno en `pg_stat_user_indexes`. Los que llevan meses en cero son candidatos a borrarse.
 
 ## En el código
 

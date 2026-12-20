@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un balanceador recibe todas las peticiones y las reparte entre las instancias: por turnos (round robin), a la que tenga menos conexiones o según un hash. Trabaja en la capa de transporte (L4) o en HTTP (L7), donde puede enrutar por ruta o encabezado."
 preguntas:
   - pregunta: "¿Qué hace round robin?"
@@ -43,6 +43,30 @@ Toca el **balanceador**:
 - **Round robin:** por turnos.
 - **Menos conexiones:** a la menos ocupada.
 - **Hash:** el mismo cliente, a la misma instancia (útil para cachés locales).
+
+### Qué más hace
+
+Repartir es su tarea principal, pero al estar en la puerta resulta cómodo para otras: terminar el cifrado HTTPS, comprimir respuestas, rechazar peticiones enormes y, sobre todo, **dejar de enviar** a una instancia que no responde. Esa última es la que convierte varias copias en un sistema más resistente.
+
+### Elegir el algoritmo
+
+- **Por turnos** funciona bien cuando todas las peticiones cuestan parecido.
+- **Menos conexiones** es mejor cuando unas tardan 10 ms y otras 5 segundos. Con turnos, una instancia podría acumular varias lentas mientras otra está libre. Es la elección del ejemplo, y un buen valor por defecto.
+- **Hash** manda siempre lo mismo al mismo lugar. Ayuda a aprovechar cachés locales, y a cambio reparte peor si hay un cliente o restaurante muy activo.
+
+No le dediques mucho tiempo. La diferencia entre los dos primeros se nota poco hasta que hay peticiones muy desiguales.
+
+### Capa 4 o capa 7
+
+Un balanceador de **capa 4** ve conexiones: de dónde vienen y a qué puerto van. Es muy rápido y no entiende el contenido. Uno de **capa 7** lee HTTP, así que puede decidir por la ruta, mandar `/reportes` a unas instancias aparte o agregar un encabezado. Para una aplicación web, casi siempre querrás el segundo.
+
+### Cuidado con los reintentos
+
+Si una instancia falla, nginx puede pasar la petición **a otra**. Para leer un menú es perfecto. Para `POST /pedidos` podría crear dos pedidos, si la primera alcanzó a guardarlo antes de caer. Nginx por defecto no repite los `POST` ya enviados, pero otros productos se configuran distinto. Es una razón más para la clave de idempotencia de la sección 7.
+
+### Lo que la aplicación deja de ver
+
+Detrás de un balanceador, todas las peticiones parecen venir de él. La dirección del cliente llega en `X-Forwarded-For`. Acéptala solo si la puso **tu** balanceador, porque cualquiera puede enviar ese encabezado con un valor inventado.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Rendimiento es qué tan rápido responde con poca carga. Escalabilidad es cómo se comporta cuando la carga crece. Disponibilidad es qué fracción del tiempo funciona. Elasticidad es agregar y quitar recursos según la demanda. Son cuatro preguntas distintas."
 preguntas:
   - pregunta: "Un sistema responde en 50 ms con un usuario y en 9 s con mil. ¿Qué le falta?"
@@ -47,6 +47,31 @@ Cuatro conceptos. Toca cada uno:
     { id: 'l', x: 410, y: 160, w: 370, h: 110, nombre: 'Elasticidad', sub: '¿crece y encoge solo?', color: 'rosa', info: 'Cuatro instancias al mediodía, una de madrugada.' },
   ]}
 />
+
+### Cuatro problemas, cuatro remedios
+
+Confundirlos sale caro, porque el remedio de uno no cura a los demás:
+
+- Una consulta de 800 ms con un solo usuario **seguirá tardando 800 ms** con diez servidores. Es rendimiento, y se arregla en la consulta.
+- Un sistema rápido que se hunde al mediodía tiene un problema de **escalabilidad**.
+- Uno rápido y que crece bien, pero que vive en una sola máquina, caerá con ella. Es **disponibilidad**.
+- Uno que hace todo bien con doce servidores encendidos a las cuatro de la mañana no es **elástico**.
+
+### Por qué el rendimiento va primero
+
+Si cada pedido necesita 40 consultas y podrían ser 8, al corregirlo el sistema aguanta cinco veces más **sin comprar nada**. Si escalas antes, pagas cinco veces más servidores para sostener el desperdicio, todos los meses.
+
+Hay un límite razonable. Cuando ya no quedan mejoras grandes y cada una cuesta semanas, una máquina adicional es más barata que el tiempo del equipo.
+
+### Escalar bien, en una frase
+
+Un sistema escala bien si duplicar los recursos permite atender **cerca del doble**. Casi nunca es exacto, porque siempre hay algo compartido: una base, un candado, una fila única. Esa parte compartida pone el techo. Si el 10 % del trabajo debe hacerse de uno en uno, ninguna cantidad de máquinas lo volverá más de diez veces más rápido.
+
+Por eso buena parte del tema consiste en **encontrar lo compartido** y reducirlo.
+
+### Preguntar antes de actuar
+
+Cuando alguien diga «está lento», tres preguntas bastan para ubicar el problema: ¿siempre o a cierta hora? ¿A todos o a algunos? ¿Desde cuándo? Las respuestas señalan el cuadro correcto. «Siempre, a todos, desde el despliegue del martes» no tiene nada que ver con la carga.
 
 ## En el código
 

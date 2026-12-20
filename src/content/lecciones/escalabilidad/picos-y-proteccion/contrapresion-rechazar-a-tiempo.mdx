@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cuando el sistema ya está lleno, aceptar más trabajo solo alarga las colas y hace que todo falle por tiempo. Contrapresión es rechazar pronto (503 o 429) para que el sistema siga sirviendo bien a los que ya están dentro."
 preguntas:
   - pregunta: "¿Qué pasa si se acepta todo cuando ya está lleno?"
@@ -37,6 +37,30 @@ Al saturarse, la API sigue aceptando. Cada petición espera 30 segundos y falla.
 Sube la carga a 10× con 2 instancias y mira el estado. Rechazar una parte a tiempo mantiene sano al resto:
 
 <EscalarSistema soloHorizontal={true} carga={10} instancias={2} titulo="Saturado: mejor rechazar a tiempo" />
+
+### Aceptar también es una promesa
+
+Cuando la API recibe una petición, se compromete a responderla. Si ya tiene más de las que puede atender, aceptar otra es prometer algo que no va a cumplir. Esa persona esperará 30 segundos para recibir un error, y durante ese tiempo su petición ocupa memoria y conexiones que **otra** necesitaba.
+
+Un restaurante lleno que dice «una hora de espera» trata mejor a la gente que uno que la sienta y no la atiende.
+
+### El trabajo que ya no sirve
+
+Hay un efecto que empeora la saturación. Con una fila de 30 segundos, muchos clientes ya se fueron o recargaron la página. El servidor sigue atendiendo peticiones **abandonadas**, y las nuevas esperan detrás. Puede estar al 100 % de actividad sin producir nada útil.
+
+Por eso ayuda que la fila sea **corta**, y que una petición que lleva demasiado tiempo esperando se descarte antes de empezar.
+
+### Cómo elegir el número
+
+El 200 del ejemplo no es mágico. Se puede calcular: si cada petición tarda unos 200 ms y la instancia logra atender 500 por segundo, en condiciones normales hay unas **100 a la vez**. Un límite del doble deja margen para una ráfaga y corta antes del colapso.
+
+Compruébalo con una prueba de carga. Sube hasta pasar el límite y mira qué ocurre. Lo sano es que el sistema siga atendiendo **su máximo** mientras rechaza el resto, y no que caiga a cero.
+
+### No todo vale lo mismo
+
+Un límite único rechaza al azar, y podría dejar fuera un pago para atender un reporte. Es mejor reservar lugares: por ejemplo, los reportes no pueden usar más de 20 de los 200.
+
+Contrapresión es la idea general: quien está lleno **se lo hace saber** a quien le envía, en lugar de acumular en silencio. Una cola con tamaño máximo, un pool que falla rápido y este contador son la misma idea en lugares distintos.
 
 ## En el código
 

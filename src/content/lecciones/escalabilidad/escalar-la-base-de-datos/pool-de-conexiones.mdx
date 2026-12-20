@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Abrir una conexión a PostgreSQL es caro y cada una consume memoria en el servidor. Un pool mantiene unas pocas abiertas y las presta. Con varias instancias, la suma de los pools no debe superar lo que la base aguanta; un pooler como PgBouncer ayuda."
 preguntas:
   - pregunta: "¿Por qué usar un pool?"
@@ -50,6 +50,30 @@ Los pools **se suman**. Sigue la cuenta:
     { en: 'b', texto: 'La base trabaja con 40 conexiones activas: menos competencia, más rendimiento.' },
   ]}
 />
+
+### Por qué existe el pool
+
+Abrir una conexión con PostgreSQL es caro: hay que autenticarse y la base crea **un proceso** para atenderla. Hacerlo en cada petición costaría más que la propia consulta. El pool mantiene unas cuantas abiertas y las presta.
+
+Una petición la toma, la usa unos milisegundos y la devuelve. Con 10 conexiones y consultas de 5 ms, una instancia podría hacer en teoría unas **2 000 consultas por segundo**. Casi nadie necesita treinta.
+
+### Por qué más no es mejor
+
+La base tiene, digamos, 4 núcleos. Solo puede **trabajar de verdad** en unas pocas consultas a la vez. Si hay 180 activas, reparte el tiempo entre todas, y cada una avanza a ratos. Es como una cocina con cuatro hornillas y 180 ollas: se pasa el tiempo cambiándolas de lugar.
+
+Con 20 conexiones y una fila ordenada delante, el mismo trabajo termina **antes**. Muchos equipos descubren con sorpresa que reducir el pool mejora la latencia.
+
+### La transacción que retiene
+
+Una conexión queda ocupada durante **toda** la transacción. Si dentro de ella llamas a la pasarela y tarda tres segundos, son tres segundos con la conexión tomada sin hacer nada. Diez pagos simultáneos agotan el pool, y hasta la consulta más simple tiene que esperar.
+
+La regla es no hacer llamadas externas dentro de una transacción. Es, además, la causa más frecuente de un pool agotado con la base tranquila.
+
+### Cuándo hace falta PgBouncer
+
+Primero haz la cuenta: instancias máximas por tamaño del pool, más las conexiones de tareas, migraciones y quien se conecte a mano. Cuenta también que **durante un despliegue** conviven las copias viejas y las nuevas, y la cifra se duplica por un rato.
+
+Si el total cabe con holgura en el límite de la base, no necesitas nada más. Si no, o si tu plataforma crea muchas instancias pequeñas, PgBouncer las reúne. Cada pieza adicional es algo más que puede fallar, así que agrégala cuando la cuenta lo pida.
 
 ## En el código
 

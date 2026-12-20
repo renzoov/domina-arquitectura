@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Logs: registros de lo que pasó, con detalle. Métricas: números agregados en el tiempo, baratos y buenos para alertas. Trazas: el recorrido de una petición por cada componente. Se complementan: la métrica avisa, la traza ubica, el log explica."
 preguntas:
   - pregunta: "¿Para qué sirven sobre todo las métricas?"
@@ -46,6 +46,36 @@ Tres herramientas. Toca cada una:
     { id: 'l', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Logs', lineas: ['«lock timeout en', 'comandas»'], color: 'azul', info: 'Explican: qué pasó exactamente.' },
   ]}
 />
+
+### Tres preguntas en orden
+
+Durante un problema, las tres se usan como una lupa que se va acercando:
+
+1. **¿Pasa algo?** Las métricas lo dicen: números a lo largo del tiempo, baratos de guardar.
+2. **¿Dónde?** Las trazas lo muestran: el recorrido de una petición, con la duración de cada tramo.
+3. **¿Por qué?** Los logs lo cuentan: qué ocurrió exactamente, con sus datos.
+
+Empezar por el tercero es lo que hizo el equipo del ejemplo, con 40 GB delante. Las dos primeras reducen la búsqueda de «todo el día» a «esta consulta, desde las 12:38».
+
+### Lo que cada una no puede hacer
+
+**Las métricas no saben de individuos.** Dicen que el 2 % falló, no quién. Y no hay que forzarlas: si agregas el identificador del pedido como etiqueta, cada pedido crea una serie nueva y el sistema de métricas **se satura**.
+
+**Las trazas son muchas.** Guardar todas es caro, y lo común es conservar una parte, dando prioridad a las lentas y a las que fallaron.
+
+**Los logs crecen sin fin.** Cada línea cuesta al guardarla y al buscarla.
+
+### Escribir logs que se puedan usar
+
+Compara «error al procesar el pedido» con un registro que trae el pedido, el restaurante, el paso, el motivo y la traza. El segundo se puede filtrar: «todos los errores de este restaurante en la última hora».
+
+Por eso se escriben como **datos** y no como frases. Y se mantiene el mismo nombre para lo mismo: si un módulo dice `pedidoId` y otro `order_id`, nadie encontrará la historia completa.
+
+### Lo que nunca debe aparecer
+
+Contraseñas, números de tarjeta, tokens. Los registros suelen leerlos más personas que la base, y se copian a más lugares. Configura el registrador para que **oculte** esos campos automáticamente, porque tarde o temprano alguien registrará una petición completa.
+
+Con lo mínimo ya se avanza mucho: logs estructurados con la correlación y cuatro métricas. Las trazas pueden venir después.
 
 ## En el código
 

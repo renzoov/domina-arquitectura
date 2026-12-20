@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cuando no se puede con todo, se apaga lo accesorio para salvar lo esencial: recomendaciones, reseñas o el mapa en vivo se desactivan; crear y pagar pedidos sigue funcionando. Las banderas de funcionalidad permiten hacerlo sin desplegar."
 preguntas:
   - pregunta: "¿Qué significa degradarse con elegancia?"
@@ -47,6 +47,36 @@ Encuentra lo **esencial**:
     { id: 'd', x: 605, y: 40, w: 175, h: 200, forma: 'nota', nombre: 'Mapa en vivo', lineas: ['se puede', 'actualizar menos'], color: 'gris', correcta: false },
   ]}
 />
+
+### Todo o nada no son las únicas opciones
+
+Un sistema puede funcionar **a medias** y seguir siendo útil. Cuando un restaurante se queda sin horno, no cierra: ofrece la mitad de la carta. El cliente que entra y come algo está mejor que el que encuentra la puerta cerrada.
+
+Lo que hace posible esto es haber decidido antes qué es la carta completa y qué es lo mínimo.
+
+### Clasificar las funciones
+
+Reúnete con quien conoce el negocio y reparte todo en tres grupos:
+
+- **Nunca se apaga:** ver el menú, pedir, pagar, que la cocina reciba la comanda.
+- **Se reduce:** el mapa en vivo puede actualizarse cada 15 segundos en vez de cada 2. Las fotos, en menor calidad.
+- **Se apaga:** recomendaciones, reseñas, exportaciones.
+
+La conversación es más valiosa que la lista. Suele aparecer que el equipo técnico y el comercial tenían prioridades **distintas**, y es mejor descubrirlo un martes tranquilo.
+
+### Dos clases de degradación
+
+**Automática.** En el ejemplo, si las recomendaciones fallan, `catch` devuelve una lista vacía y la pantalla se muestra igual. Pero le falta algo: si en vez de fallar **tardan**, la pantalla entera espera. Toda función accesoria necesita un tiempo límite corto.
+
+**Manual.** Una persona apaga una bandera porque ve venir el problema. Sirve para proteger la base antes de que caiga, sin desplegar código nuevo en plena crisis.
+
+### Que la bandera funcione ese día
+
+Las banderas se prueban, como los respaldos. Una que nadie tocó en un año puede mostrar una pantalla rota. Apaga las recomendaciones de vez en cuando, un día normal, y mira cómo queda.
+
+Y asegúrate de que las banderas no vivan en la misma base que se está ahogando. Si para apagar algo tienes que consultar lo que no responde, no podrás apagarlo.
+
+Con el cliente, sé directo y breve. Un espacio vacío parece un error; «las reseñas volverán pronto» es información.
 
 ## En el código
 

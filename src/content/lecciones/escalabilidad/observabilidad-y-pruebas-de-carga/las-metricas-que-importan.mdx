@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Las cuatro señales doradas del libro de SRE de Google: latencia (cuánto tarda), tráfico (cuánta demanda), errores (cuántas fallan) y saturación (qué tan lleno está). Si solo puedes medir cuatro cosas, mide esas."
 autoria: google-senales
 preguntas:
@@ -50,6 +50,40 @@ Cuatro señales. Toca cada una:
 />
 
 El capítulo *Monitoring Distributed Systems* del libro de SRE de Google las llama **las cuatro señales doradas**.
+
+### Por qué cuatro bastan
+
+Juntas responden las preguntas básicas de cualquier incidente:
+
+- **Tráfico:** ¿cambió lo que nos piden?
+- **Errores:** ¿estamos fallando?
+- **Latencia:** ¿hacemos esperar?
+- **Saturación:** ¿nos estamos quedando sin algo?
+
+Las tres primeras describen lo que vive **el cliente**. La cuarta mira hacia adentro y es la que **anticipa**: el pool al 90 % todavía no molesta a nadie, pero avisa de lo que viene.
+
+### Leerlas juntas
+
+Cada una por separado dice poco. La combinación cuenta la historia:
+
+- **Tráfico arriba y latencia arriba:** falta capacidad.
+- **Tráfico igual y latencia arriba:** algo se volvió lento, quizá el último despliegue.
+- **Tráfico a cero, sin errores:** nadie está llegando. Puede ser el dominio o el balanceador.
+- **Latencia de pronto muy baja:** sospecha. Quizá todo falla rápido.
+
+El último caso es el motivo para separar la latencia de las peticiones correctas y la de las fallidas. Un error en 5 ms mejora el promedio.
+
+### La métrica del negocio
+
+Agrega una quinta, propia: **pedidos por minuto**, comparada con el mismo día de la semana anterior. Detecta lo que las demás no ven. Si el botón de pagar desapareció por un error de diseño, no hay errores ni lentitud. Los servidores están perfectos, y los pedidos, en cero.
+
+Es también la única que entiende toda la empresa.
+
+### Un panel que se lee en diez segundos
+
+Arriba, las señales grandes con una línea que marque lo normal. Debajo, la saturación de cada pieza. Los otros 130 gráficos pasan a paneles de detalle, que se abren **cuando ya sabes** qué buscas.
+
+Para probarlo, muéstraselo a alguien del equipo y pregunta si el sistema está bien. Si tarda más de diez segundos en contestar, todavía sobra algo. Marca además los despliegues sobre los gráficos, porque ayudan a ver de inmediato si un cambio coincide con el problema.
 
 ## En el código
 

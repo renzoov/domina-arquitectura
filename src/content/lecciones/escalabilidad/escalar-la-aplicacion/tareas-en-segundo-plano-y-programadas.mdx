@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Con tres copias, una tarea programada «cada noche a las 3:00» se ejecuta tres veces. Hay que elegir una sola: con un bloqueo en la base (advisory lock), con una cola de trabajos o con un proceso dedicado a tareas."
 preguntas:
   - pregunta: "¿Qué pasa con un cron dentro de cada copia?"
@@ -46,6 +46,30 @@ Tres soluciones. Toca cada una:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Proceso dedicado', lineas: ['1 réplica', 'de tareas'], color: 'azul', info: 'Un servicio «worker» con una sola réplica para lo programado.' },
   ]}
 />
+
+### Cómo aparece el problema
+
+El cron vivía dentro de la aplicación, y era cómodo: se despliega junto con ella. Con una copia funcionaba. Al pasar a tres, nadie tocó esa parte, y cada copia cumplió su horario con puntualidad. **Escalar cambió el significado** de un código que nadie modificó.
+
+Antes de agregar la segunda copia, busca en el proyecto todo lo que se ejecute por tiempo.
+
+### Comparar las tres opciones
+
+- **El candado** agrega dos líneas y no exige nada nuevo. Es ideal para pocas tareas cortas.
+- **La cola** da reintentos, historial y reparto. Conviene cuando hay muchas tareas o cuando pueden fallar.
+- **El proceso dedicado** aísla: una liquidación pesada no le quita CPU a los pedidos. A cambio, si esa única copia está caída a las 3:00, la tarea no corre, así que necesita una alerta.
+
+### Lo que el candado no resuelve
+
+Mira el ejemplo con atención. La copia 1 toma el candado, liquida en dos segundos y lo suelta. El reloj de la copia 2 va tres segundos atrasado: llega, encuentra el candado **libre** y liquida otra vez.
+
+El candado impide que dos corran *a la vez*, no que corran *una después de otra*. Por eso hace falta además registrar que el día X ya se liquidó, con una restricción única sobre (restaurante, fecha). Si tuvieras que elegir una sola de las dos protecciones, elige esta.
+
+Otro detalle es que el candado pertenece a la **conexión**. Con un pool, la orden de soltarlo puede salir por otra conexión y no tener efecto. Reserva una para las dos operaciones, o usa la variante `pg_advisory_xact_lock`, que se suelta sola al terminar la transacción.
+
+### Tareas largas
+
+Una tarea de cuarenta minutos se cruzará con algún despliegue. Divídela en partes pequeñas, una por restaurante, y guarda cuáles terminaron. Si se interrumpe, continúa donde quedó. Es la misma idea de los procesos largos con sagas, aplicada a un trabajo nocturno.
 
 ## En el código
 

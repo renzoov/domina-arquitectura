@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Activo-pasivo: una copia trabaja y otra espera para tomar el relevo si la primera falla. Activo-activo: todas trabajan a la vez y se reparten la carga. Las aplicaciones sin estado suelen ser activo-activo; las bases, activo-pasivo."
 preguntas:
   - pregunta: "¿Qué es activo-pasivo?"
@@ -51,6 +51,30 @@ Compara las dos formas:
   ]}
   flechas={[{ de: 'a', a: 'b', tipo: 'datos', vistas: ['ap'] }]}
 />
+
+### La rueda de repuesto y los motores del avión
+
+**Activo-pasivo** es la rueda de repuesto: viaja contigo sin trabajar y se usa el día del pinchazo. Tiene dos riesgos conocidos: que tarde en colocarse y que, cuando la necesites, **esté desinflada**.
+
+**Activo-activo** son los motores de un avión. Funcionan todos a la vez, así que sabes que andan. Si uno falla, los demás siguen sin ninguna maniobra. La condición es que los restantes **puedan con todo**.
+
+### El cálculo del activo-activo
+
+Dos instancias al 70 % parecen bien aprovechadas. Si una cae, la otra recibiría el 140 % y caería también. Para que la redundancia sea real, cada una debe trabajar por debajo del **50 %**. Con tres, por debajo del 66 %. Cuantas más copias, menos capacidad queda ociosa.
+
+Es un costo que conviene explicar. Esas máquinas «a medio usar» no son un desperdicio: son el margen que hace posible perder una.
+
+### Por qué la base no se reparte igual
+
+Dos copias de la aplicación no tienen nada que discutir. Dos bases que aceptan escrituras sí. El cliente cancela en una mientras la cocina acepta en la otra. Las dos dijeron que sí. ¿Cuál vale?
+
+Hay sistemas que lo resuelven, y todos pagan por eso: esperan a que la mayoría esté de acuerdo, con escrituras más lentas, o piden reglas para decidir quién gana. Con activo-pasivo, **una sola** decide y el problema no existe.
+
+### El peligro de tener dos principales
+
+El relevo tiene un momento delicado. La principal no responde, y la reserva toma su lugar. Pero ¿y si la primera estaba viva y solo se cortó la red? Ahora hay **dos** aceptando pedidos, y después habrá que unir historias distintas a mano.
+
+Por eso quien decide el relevo necesita una forma segura de apagar a la anterior, y conviene usar herramientas probadas o un servicio gestionado en lugar de un script propio.
 
 ## En el código
 

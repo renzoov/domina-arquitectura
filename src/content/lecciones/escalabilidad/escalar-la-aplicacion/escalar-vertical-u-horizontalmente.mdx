@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Escalar vertical es usar una máquina más grande: simple, sin cambiar código, pero con techo y un único punto de falla. Escalar horizontal es usar más máquinas: sin techo práctico y con redundancia, pero exige aplicaciones sin estado y un balanceador."
 preguntas:
   - pregunta: "¿Qué ventaja tiene escalar vertical?"
@@ -49,6 +49,28 @@ Compara las dos vistas, con la carga en 6×:
 - **Sin techo práctico.**
 - **Redundancia:** si una copia cae, las demás siguen.
 - **Exige** aplicaciones sin estado y un balanceador.
+
+### Empieza por lo aburrido
+
+Agrandar la máquina tiene mala fama, como si fuera la solución de quien no sabe. Pero es un cambio de **minutos**, no toca el código y no agrega piezas. Pasar de 2 a 8 núcleos puede dar meses o años de tranquilidad por un costo mensual menor que un día de trabajo del equipo.
+
+Su inconveniente no es solo el techo. También ocurre que el precio crece más rápido que la potencia en las máquinas muy grandes, y que cambiar de tamaño suele requerir **un reinicio**.
+
+### Lo que da la segunda copia
+
+Pasar de una a dos instancias es un cambio distinto a pasar de dos a tres. Con dos puedes **perder una y seguir funcionando**, y puedes desplegar sin cortar el servicio: actualizas una mientras la otra atiende.
+
+Por eso muchos sistemas pequeños usan dos copias aunque con una les sobre. No es por la carga.
+
+### Cuántas copias
+
+Un error típico es calcular justo. Si el pico necesita tres instancias y tienes tres, cuando una falle las otras dos recibirán un 50 % más de trabajo, **en el peor momento**. Es probable que caigan también. La cuenta prudente es «las que necesito, más una».
+
+### Por qué la base es diferente
+
+Las copias de la aplicación son intercambiables porque no guardan nada. Las de la base tienen **los datos**, y si dos aceptan escrituras a la vez, hay que ponerse de acuerdo. Por eso la base se agranda primero y se copia después, y solo para leer.
+
+Combinar las dos formas es lo habitual: unas cuantas copias de tamaño mediano para la aplicación y una máquina grande para PostgreSQL. No hay que elegir un bando, sino aplicar cada una donde cuesta menos.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Si una instancia guarda la sesión del usuario o el carrito en su memoria, la siguiente petición, atendida por otra instancia, no lo encuentra. Una aplicación sin estado guarda todo eso fuera: en la base, en Redis o en un token firmado."
 preguntas:
   - pregunta: "¿Qué pasa si la sesión vive en la memoria de una instancia?"
@@ -52,6 +52,32 @@ Cualquier instancia debe poder atender **cualquier** petición:
   ]}
   flechas={[{ de: 'a2', a: 'r', vistas: ['fuera'] }, { de: 'b2', a: 'r', vistas: ['fuera'] }]}
 />
+
+### La prueba del reinicio
+
+Para saber si una aplicación tiene estado, imagina que reinicias una instancia cualquiera, sin avisar, a media mañana. ¿Algún cliente lo nota? Si alguien pierde el carrito, la sesión o un archivo, ahí hay **estado dentro**.
+
+«Sin estado» no significa que el sistema no guarde nada, sino que lo guarda en un lugar **compartido**. Las instancias son como cajeros de un banco: cualquiera te atiende, porque tu saldo no está en su cajón.
+
+### Dónde se esconde
+
+El `Map` del ejemplo es fácil de ver. Otros pasan inadvertidos:
+
+- **Archivos** subidos al disco local.
+- **Contadores** en memoria, como los de un límite de peticiones. Con tres copias, el límite real es el triple.
+- **Temporizadores** y tareas pendientes.
+- **Conexiones en vivo**, como las de seguimiento. El cliente está conectado a una instancia, y el aviso puede llegar a otra.
+- **Cachés locales** que nadie invalida en las demás.
+
+Lo último no está prohibido. Una caché en memoria es buena idea si perderla solo cuesta tiempo. La línea divisoria es esa: estado que se puede **reconstruir**, sí; estado que se **pierde**, no.
+
+### Las sesiones pegajosas
+
+Muchos balanceadores pueden enviar siempre al mismo cliente a la misma instancia. Con eso, el carrito en memoria parece funcionar. Pero en cada despliegue se pierden los carritos, el reparto queda desigual y, al agregar una copia, los clientes que ya estaban **no se mueven** a ella. Sirve para ganar tiempo, no como diseño.
+
+### Redis o PostgreSQL
+
+El ejemplo usa Redis porque los carritos cambian mucho y pueden caducar. Pero si tu sistema todavía no lo tiene, una tabla de PostgreSQL con sesiones y carritos funciona muy bien para miles de usuarios. Lo importante es que el estado esté **fuera de la instancia**, no que esté en una herramienta en particular.
 
 ## En el código
 

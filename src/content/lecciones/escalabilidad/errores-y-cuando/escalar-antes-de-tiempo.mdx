@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Montar Kubernetes, colas, cachés y réplicas para un sistema con 50 pedidos diarios consume el tiempo que hacía falta para encontrar clientes. Escala cuando las mediciones lo pidan, con margen, no por si acaso."
 preguntas:
   - pregunta: "¿Qué costo tiene escalar antes de tiempo?"
@@ -45,6 +45,35 @@ Prepárate **sin construir** de más. Toca cada decisión:
     { id: 'b', x: 410, y: 40, w: 370, h: 210, forma: 'nota', nombre: 'Cuando los datos lo pidan', lineas: ['réplicas, caché,', 'colas, regiones'], color: 'amarillo', info: 'Cada pieza con una medición que la justifique.' },
   ]}
 />
+
+### Por qué es tan tentador
+
+Escalar es un problema interesante, con herramientas atractivas, y se siente como trabajo serio. Averiguar si alguien quiere el producto es incómodo y puede dar una respuesta desagradable. Así, muchos equipos resuelven primero **el problema que saben resolver**.
+
+El costo no es solo el tiempo. Durante esos tres meses nadie usó el sistema, y por lo tanto nadie aprendió nada. Cuando llegó el primer pedido, las suposiciones tenían tres meses de antigüedad.
+
+### Preparar cuesta poco
+
+Hay decisiones que **no agregan** trabajo y dejan la puerta abierta:
+
+- Guardar las sesiones en la base y no en memoria.
+- Subir los archivos a un almacenamiento de objetos.
+- Mantener los módulos separados, con sus datos.
+- Registrar tiempos y errores desde el primer día.
+
+Con eso, pasar de una a tres copias será cosa de una tarde. Sin eso, puede ser un proyecto.
+
+### Construir cuesta para siempre
+
+Cada pieza adicional hay que actualizarla, vigilarla, respaldarla y explicársela a quien llega. Un equipo de tres personas con Redis, un broker, dos réplicas y Kubernetes puede dedicar **la mitad de su tiempo** a mantenerlos. Por eso la pregunta de las tres de la mañana es la mejor de las tres.
+
+### La señal para empezar
+
+No hay que esperar al incendio. Con las métricas en marcha verás acercarse el límite: el p95 sube cada mes, la CPU de la base ya pasa del 60 % en el pico. Define un umbral con tiempo de sobra, por ejemplo **la mitad de la capacidad medida**, y cuando llegues, da el siguiente paso de la escalera.
+
+### El error contrario
+
+También existe el sistema que nunca se preparó y pierde su gran día. Si hay una fecha conocida, como una campaña o una aparición en televisión, calcular y probar antes **no es prematuro**. La diferencia entre los dos casos es un dato: en uno hay una fecha y un número. En el otro, un «por si acaso».
 
 ## En el código
 

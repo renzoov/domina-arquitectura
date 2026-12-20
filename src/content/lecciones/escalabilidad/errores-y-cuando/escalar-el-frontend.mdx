@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El frontend escala casi gratis: los archivos estáticos (JS, CSS, imágenes) se sirven desde una CDN con nombres con hash y caché larga. Renderizar en el servidor o generar páginas estáticas cambia dónde se gasta el trabajo; las imágenes optimizadas ahorran más que muchas optimizaciones de servidor."
 preguntas:
   - pregunta: "¿Desde dónde se sirven los archivos estáticos?"
@@ -47,6 +47,36 @@ Cuatro palancas. Toca cada una:
     { id: 'r', x: 410, y: 160, w: 370, h: 110, nombre: 'Renderizado', sub: 'estático donde se pueda', color: 'rosa', info: 'Páginas que no cambian por usuario se generan una vez.' },
   ]}
 />
+
+### Los archivos primero
+
+Antes de que la API haga nada, el navegador tiene que descargar la página. Si son 4 MB, al mediodía son miles de personas pidiendo 4 MB a la vez. El servidor que debería crear pedidos está ocupado **repartiendo fotos**.
+
+La CDN saca ese trabajo por completo. Además acerca los archivos: alguien los recibe desde su ciudad y no desde otro país, así que ganan todos.
+
+### El truco del nombre
+
+¿Cómo guardar un archivo durante un año y aun así poder cambiarlo? Con su **huella en el nombre**. `app.3f9a1c.js` nunca cambia, porque si cambia el contenido, cambia el nombre.
+
+El único archivo que conserva su nombre es `index.html`, que dice cuáles son los vigentes. Por eso es el único que se comprueba siempre. Es pequeño, así que no pesa.
+
+Queda un detalle al desplegar. Alguien abrió la página hace una hora y pedirá archivos de la **versión anterior**. No los borres de inmediato: conserva las últimas versiones unos días, o verá una pantalla en blanco.
+
+### Las imágenes suelen ser lo más pesado
+
+Una foto de 2 000 píxeles mostrada a 300 tiene más de **cuarenta veces** los puntos que se ven. Servir el tamaño adecuado y en un formato moderno puede reducir la página a una quinta parte, sin que nadie note la diferencia.
+
+Carga de inmediato las que se ven al entrar. Las demás, con `loading="lazy"`, cuando la persona se acerque.
+
+### Cuidado con lo que pide la página
+
+Un frontend eficiente también protege a la API. Cinco componentes que piden el mismo dato son cinco peticiones por visita, y hay que multiplicarlas por todos los clientes. Una consulta cada tres segundos desde cada pestaña, incluidas las olvidadas en segundo plano, puede ser **más carga que todos los pedidos juntos**.
+
+Agrupa, comparte entre componentes y detén las consultas cuando la pestaña no está visible.
+
+### Generar una vez
+
+La página de un restaurante es casi igual para todos. Si se genera cada minuto y se guarda en la CDN, mil visitas cuestan una. Lo personal, como el carrito, se agrega después en el navegador.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La réplica va unos milisegundos (a veces segundos) atrasada. Si el cliente crea un pedido y en seguida lo lee de la réplica, puede no encontrarlo. «Leer lo que escribiste» se garantiza leyendo de la principal justo después de escribir."
 preguntas:
   - pregunta: "¿Qué es el retraso de replicación?"
@@ -50,6 +50,31 @@ Sigue el caso y su solución:
     { en: 'p', texto: 'Mientras la marca esté vigente, las lecturas de ese cliente van a la principal.' },
   ]}
 />
+
+### Por qué confunde tanto
+
+El pedido se guardó correctamente. La réplica también funciona bien. Nadie falló, y aun así la persona ve una lista **sin su pedido** y concluye que se perdió. Lo siguiente que hace es pedir otra vez, y ahora hay dos.
+
+El atraso de 300 ms no importa para quien mira pedidos ajenos. Importa para **quien acaba de escribir**, porque es el único que sabe que falta algo.
+
+### Cuatro maneras de resolverlo
+
+1. **Leer de la principal un rato.** Es la del ejemplo, y la más sencilla. Solo afecta a quienes acaban de escribir, así que la mayor parte de las lecturas sigue en la réplica.
+2. **Leer de la principal en ciertas pantallas.** Si «Mis pedidos» siempre va a la principal, no hay nada que recordar.
+3. **No volver a leer.** La respuesta al crear ya trae el pedido. La app puede mostrarlo directamente.
+4. **Esperar a la réplica.** Se guarda hasta qué punto del registro se escribió y se consulta a la réplica solo cuando lo alcanzó. Es la más precisa y la más trabajosa.
+
+La tercera combina bien con cualquiera y además se siente más rápida.
+
+### Lo que la marca no cubre
+
+La cookie viaja con **ese navegador**. Si la persona pide en el teléfono y mira en la computadora, la marca no está. Para un pedido de comida es aceptable. Si no lo fuera, guarda la marca por cliente en Redis.
+
+También supone que el atraso es menor de cinco segundos. Si un día la réplica va un minuto atrás, la protección vence antes de tiempo. Por eso hay que **medir el atraso** y, si pasa de un límite, dejar de usar la réplica hasta que se recupere.
+
+### Una trampa dentro del servidor
+
+El mismo problema aparece sin ningún usuario de por medio. Un consumidor recibe `PedidoCreado`, lee el pedido **de la réplica** y no lo encuentra, porque el evento llegó antes que los datos. Si el resultado de una lectura decide una escritura, usa la principal.
 
 ## En el código
 

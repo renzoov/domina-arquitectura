@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El balanceador pregunta periódicamente a cada instancia si está sana. Una instancia que falla el chequeo sale de la rotación hasta recuperarse. Conviene distinguir «estoy vivo» (liveness) de «estoy listo para recibir tráfico» (readiness)."
 preguntas:
   - pregunta: "¿Qué hace el balanceador con una instancia que falla el chequeo?"
@@ -50,6 +50,28 @@ Un chequeo por instancia. Sigue el caso:
     { en: 'a', texto: 'Cuando vuelve a responder 200, regresa a la rotación.' },
   ]}
 />
+
+### Dos preguntas diferentes
+
+**«¿Estás vivo?»** la hace quien puede **reiniciar** la instancia. Un «no» significa que el proceso está bloqueado y que conviene matarlo y empezar de nuevo.
+
+**«¿Estás listo?»** la hace quien **reparte el tráfico**. Un «no» significa «ahora no me mandes nada», quizá porque todavía está arrancando.
+
+Mezclarlas provoca un desastre clásico. Si el chequeo de vida consulta la base y la base se cae cinco minutos, **todas** las instancias responden que no, y el orquestador las reinicia a todas, una y otra vez. La base vuelve, y ahora la aplicación está ocupada reiniciándose.
+
+### El riesgo de ser demasiado estricto
+
+El chequeo de «listo» también tiene su trampa. Si la base falla, las tres copias salen de la rotación y nadie responde, ni siquiera con el menú que está en caché.
+
+En el ejemplo, `/listo` exige además Redis. ¿De verdad la instancia no puede trabajar sin él? Si la caché es opcional, su caída **no debería** sacar a nadie. Incluye solo lo imprescindible, y piensa qué pasará cuando esa dependencia falle para todos a la vez. Algunos balanceadores siguen enviando tráfico si no queda nadie sano, precisamente por este caso.
+
+### Ni muy rápido ni muy lento
+
+Cada 5 segundos, con tres fallos seguidos para salir, son unos 15 segundos de reacción. Con un solo fallo, una pausa breve del proceso sacaría a una instancia buena. Con diez, los clientes sufrirían casi un minuto. Tres es un punto de partida común.
+
+### Quién hace el chequeo
+
+Conviene saber qué ofrece tu herramienta. La versión gratuita de nginx no pide `/listo` por su cuenta: observa las respuestas reales y aparta a quien falla, que es lo que hace `max_fails`. Los balanceadores de las nubes y Kubernetes sí preguntan de forma activa. El recorrido de arriba muestra ese segundo tipo.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Cache-aside: la aplicación mira la caché y, si falla, lee de la base y la llena. Read-through: la caché lee de la base por su cuenta. Write-through: se escribe en la caché y en la base a la vez. Write-behind: se escribe en la caché y la base se actualiza después."
 preguntas:
   - pregunta: "¿Quién llena la caché en cache-aside?"
@@ -62,6 +62,32 @@ Cuatro estrategias. Cambia de vista:
 />
 
 La documentación de arquitectura de Azure describe *cache-aside* como cargar los datos en la caché bajo demanda desde el almacén.
+
+### Quién se ocupa de qué
+
+Las cuatro responden a dos preguntas: ¿quién llena la caché cuando falta un dato? ¿Y qué pasa al escribir?
+
+En **cache-aside**, la aplicación hace todo. Es la más explícita: el código muestra cada paso, y si la caché no responde, sabe ir a la base.
+
+En **read-through**, la caché sabe cargar los datos. El código queda más limpio y a cambio dependes de que la biblioteca o el producto lo ofrezca.
+
+En **write-through**, cada escritura actualiza las dos. La caché siempre está al día, y también se llena de datos que quizá nadie lea.
+
+En **write-behind**, la escritura termina en cuanto la recibe la caché. Es la más rápida y la única que puede **perder datos**: si la caché se cae antes de pasar el lote, no están en ningún otro lugar.
+
+### Borrar en lugar de actualizar
+
+En el ejemplo, después de guardar en la base se **borra** la clave, no se escribe el valor nuevo. Parece menos eficiente y es más seguro. Si dos cambios ocurren casi a la vez, los pasos pueden intercalarse, y la caché podría quedarse con el valor más viejo. Al borrar, quien lea después cargará lo que de verdad hay en la base.
+
+### La carrera que queda
+
+Incluso así hay un hueco pequeño. Alguien lee el menú viejo de la base; en ese instante otro lo actualiza y borra la clave; y entonces el primero guarda su copia vieja. La caché queda desactualizada.
+
+Es improbable, y por eso existe el **tiempo de vida**: aunque pase, se corrige solo en cinco minutos. Para la mayoría de los datos alcanza. Si en tu caso no, usa una versión en la clave, como verás en la lección de invalidación.
+
+### El orden importa
+
+Primero la base, después la caché. Si borras la clave antes de guardar, otra petición puede recargar el valor viejo en el medio, y ahí se queda hasta que caduque.
 
 ## En el código
 

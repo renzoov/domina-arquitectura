@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "PACELC completa a CAP: si hay partición (P), se elige entre disponibilidad y consistencia (A o C); si no la hay (E, else), se elige entre latencia y consistencia (L o C). Esperar a que todas las copias confirmen da consistencia y cuesta tiempo. Abadi lo propuso en 2012."
 autoria: abadi-pacelc
 preguntas:
@@ -48,6 +48,30 @@ Las cuatro letras, en dos situaciones. Toca cada una:
 />
 
 Daniel Abadi lo propuso en *Consistency Tradeoffs in Modern Distributed Database System Design* (2012): la elección entre latencia y consistencia influye en el diseño tanto o más que CAP.
+
+### Lo que CAP no cuenta
+
+CAP habla de un momento raro: el corte de red. Pero el resto de los días también se elige, en **cada escritura**. Cuando la principal guarda un pedido, ¿contesta enseguida o espera a que la réplica confirme que lo tiene?
+
+Si contesta enseguida, es rápida y la réplica va atrás. Si espera, las dos están iguales y la respuesta tarda más. No hay ninguna falla en esta historia: es solo la **distancia**, que un mensaje tarda en recorrer.
+
+### Leer las siglas como una frase
+
+«Si hay **P**artición, elige entre **A** y **C**; si no (**E**lse), entre **L**atencia y **C**onsistencia».
+
+Con eso se describe a un sistema con dos decisiones. Uno **PA/EL** prefiere responder siempre y rápido, aunque muestre datos viejos. Uno **PC/EC** prefiere la exactitud en los dos casos. Muchas bases dejan elegirlo por configuración o incluso por operación, así que la etiqueta describe **cómo la usas** tanto como el producto.
+
+### Cuánto cuesta esperar
+
+Entre zonas de una región, uno o dos milisegundos por escritura. Para la mayoría de los sistemas no se nota. Entre continentes, más de cien, en cada una. Por eso la replicación síncrona es común dentro de una región y muy rara entre regiones.
+
+### Elegir en nuestro sistema
+
+Un pago confirmado que desaparece es un problema serio, así que vale unos milisegundos. La posición de un repartidor se reemplaza dos segundos después, y perder una no importa. En PostgreSQL se puede decidir **por transacción**, con el ajuste del ejemplo.
+
+Ten presente un detalle: `synchronous_commit = on` solo espera a una réplica si hay una configurada como síncrona en `synchronous_standby_names`. Sin eso, confirma cuando el cambio está en el disco local, y podrías creer que tienes una protección que no existe.
+
+La utilidad de PACELC es esa. Obliga a preguntar por el día normal, que es el que ocurre siempre.
 
 ## En el código
 

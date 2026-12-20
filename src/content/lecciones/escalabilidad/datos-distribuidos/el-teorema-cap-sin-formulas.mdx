@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Cuando la red se parte en dos (una partición), un sistema distribuido debe elegir: responder con datos que quizá estén desactualizados (disponibilidad) o negarse a responder hasta estar seguro (consistencia). Brewer lo conjeturó en 2000; Gilbert y Lynch lo demostraron en 2002."
 autoria: brewer-cap
 preguntas:
@@ -53,6 +53,36 @@ Durante una **partición**, elige. Cambia de vista:
 />
 
 Eric Brewer lo planteó como conjetura en una charla en **PODC 2000**; Seth Gilbert y Nancy Lynch lo demostraron formalmente en **2002**.
+
+### Una escena para entenderlo
+
+Dos cajeros de un mismo banco están en ciudades distintas y se llaman por teléfono antes de cada retiro. Un día se corta la línea. Llega alguien a retirar.
+
+El cajero puede decir «vuelva más tarde», y así nunca entregará dinero que no hay. O puede entregar confiando en lo último que supo, y arriesgarse a que el otro esté haciendo lo mismo. **No hay una tercera opción**, porque la línea está cortada. Eso es CAP.
+
+### Qué significa cada letra aquí
+
+Las palabras tienen un sentido más estricto que el habitual:
+
+- **Consistencia:** toda lectura ve la última escritura, como si hubiera una sola copia. No tiene que ver con la C de ACID.
+- **Disponibilidad:** todo nodo que funciona **responde** algo útil. No es lo mismo que los nueves de la sección anterior.
+- **Tolerancia a particiones:** el sistema sigue funcionando aunque los nodos no puedan hablarse.
+
+### Por qué «dos de tres» confunde
+
+Parece que pudieras elegir consistencia y disponibilidad, y renunciar a las particiones. Pero los cortes de red no se eligen: ocurren. Lo que decides es **qué hacer cuando ocurran**.
+
+El resto del tiempo, que es casi siempre, no hay nada a lo que renunciar.
+
+### Elegir por dato
+
+Un mismo sistema puede responder distinto según lo que esté en juego. Mostrar los puntos con un pequeño atraso no hace daño. **Canjearlos** en dos zonas a la vez regala dinero.
+
+La pregunta que ordena todo es: ¿qué es más barato de reparar? Si es «perdón, no pudimos atenderte», elige consistencia. Si es «perdón, ese dato estaba viejo», elige disponibilidad. Muchos negocios eligen lo segundo más de lo que se cree: una aerolínea vende asientos de más y después compensa al pasajero.
+
+### ¿Te afecta a ti?
+
+Con una base principal y réplicas, ya tomaste una decisión: solo la principal acepta escrituras. Quien quede aislado de ella podrá leer datos viejos, pero no escribir.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Antes de agregar servidores, encuentra el cuello de botella: la parte que se satura primero. Puede ser la CPU, la base de datos, una consulta sin índice, un pool de conexiones pequeño o una API externa. Escalar lo que no es el cuello no mejora nada."
 preguntas:
   - pregunta: "¿Qué es el cuello de botella?"
@@ -44,6 +44,31 @@ Sube la carga y mira **qué se satura primero**. Toca la base:
 - **El pool de conexiones** demasiado pequeño (o demasiado grande).
 - **Una API externa** lenta, como la pasarela de pagos.
 - **La CPU** de la aplicación, menos a menudo de lo que se cree.
+
+### Solo importa el punto más estrecho
+
+Una botella se vacía al ritmo que permite su cuello. Ensanchar el resto no cambia nada. En un sistema pasa lo mismo: hay **una** pieza que limita, y mejorar cualquier otra es dinero perdido.
+
+En el ejemplo fue peor que inútil. Al duplicar las instancias, la base recibió el doble de conexiones y dedicó más tiempo a repartirse que a trabajar. Empujar más fuerte contra un cuello de botella **reduce** lo que pasa.
+
+### Cómo se encuentra
+
+Busca la pieza que está **llena** mientras las demás esperan. Una pista útil es comparar el uso de CPU con la lentitud:
+
+- **CPU de la aplicación al 95 %:** falta capacidad de cálculo, o hay código que la desperdicia.
+- **CPU baja y respuestas lentas:** la aplicación está **esperando** a alguien. Puede ser la base, una API o una conexión libre del pool.
+
+El segundo caso es el más frecuente, y también el que más desconcierta, porque los servidores parecen tranquilos.
+
+### Mirar el tiempo total, no el más lento
+
+La consulta del ejemplo ordena por tiempo **total**, y no es casual. Una consulta de 5 segundos que corre una vez al día cuesta 5 segundos. Una de 4 ms que corre dos millones de veces cuesta más de **dos horas**. La segunda parece inofensiva si miras cada ejecución por separado.
+
+### Un cambio por vez
+
+Cuando hay urgencia, la tentación es aplicar cinco mejoras juntas. Si funciona, no sabrás cuál fue, y te quedarás con las cinco para siempre. Cambia una cosa, mide, anota y decide.
+
+Y cuando la mejora funcione, aparecerá **otro** cuello. No es un fracaso: significa que el anterior quedó resuelto. Se termina cuando el sistema aguanta el pico esperado con cierto margen, no cuando ya no quede nada por mejorar.
 
 ## En el código
 

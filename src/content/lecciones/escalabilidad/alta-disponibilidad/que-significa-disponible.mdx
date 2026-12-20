@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Disponibilidad es la fracción del tiempo en que el sistema funciona. 99,9 % permite unas 8,8 horas de caída al año; 99,99 %, unos 53 minutos. Un SLI es lo que mides, un SLO el objetivo interno y un SLA el compromiso con el cliente, con consecuencias."
 preguntas:
   - pregunta: "¿Cuánta caída permite 99,9 % al año?"
@@ -47,6 +47,32 @@ Toca cada término:
     { id: 'a', x: 540, y: 140, w: 240, h: 130, nombre: 'SLA', sub: 'tu promesa', color: 'naranja', info: 'Ej.: si baja de 99 %, se devuelve parte de la comisión a los restaurantes.' },
   ]}
 />
+
+### Traducir los nueves a horas
+
+Los porcentajes engañan porque se parecen mucho entre sí. En horas, la diferencia salta a la vista: entre 99 % y 99,99 % hay **más de tres días** al año. Y conviene preguntar cuándo ocurren. Ocho horas repartidas en madrugadas no las nota nadie; ocho horas en ocho viernes al mediodía pueden costar clientes.
+
+### Cada nueve cambia el tipo de solución
+
+- **99 %:** una máquina, buenos respaldos y alguien que responda en horario de trabajo.
+- **99,9 %:** copias, relevo automático y alguien de guardia.
+- **99,99 %:** 53 minutos al año. Una persona tarda más que eso en despertarse, entender y actuar un par de veces. Todo tiene que recuperarse **solo**.
+
+Por eso el costo no sube de a poco. Al pedirle un nueve más al equipo, se le está pidiendo otra manera de trabajar.
+
+### Dependes de otros
+
+Si para completar un pedido necesitas tu aplicación, tu base y la pasarela, y cada una está disponible el 99,9 % del tiempo, las tres a la vez lo están cerca del **99,7 %**. No puedes prometer más de lo que te garantizan tus dependencias, salvo que funciones sin ellas.
+
+### Medir lo que vive el cliente
+
+«El servidor respondió» no es lo mismo que «la persona pudo pedir». El indicador del ejemplo cuenta pedidos confirmados en menos de dos segundos, así que incluye la lentitud y los errores del pago. Un servidor encendido que devuelve errores tiene un 100 % de actividad y un 0 % de utilidad.
+
+### El presupuesto de error
+
+Es una idea liberadora. Si el objetivo es 99,5 %, el 0,5 % restante **se puede gastar**: en desplegar, en experimentar, en una migración. Mientras quede, se avanza con confianza. Cuando se agota, el equipo se dedica a la estabilidad.
+
+Así se termina una discusión antigua entre quienes quieren cambios y quienes quieren calma. Ya no depende del carácter de cada uno, sino de un número que todos acordaron.
 
 ## En el código
 
