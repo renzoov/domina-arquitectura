@@ -66,11 +66,11 @@ Lo que queda es exactamente lo prohibido. Vale la pena escribirla a propósito m
 
 ### Comprobar la regla, no solo el código
 
-Una expresión con un error de tipeo no encuentra nada y se queda en verde para siempre. Es el fallo más peligroso, porque da tranquilidad. Cada vez que agregues una regla, escribe un import prohibido, mira cómo falla y bórralo. Te toma un minuto.
+Una expresión con un error de escritura no encuentra nada y se queda en verde para siempre. Es el fallo más peligroso, porque da tranquilidad. Cada vez que agregues una regla, escribe un import prohibido, mira cómo falla y bórralo. Te toma un minuto.
 
 ### Detalles que sorprenden
 
-- **Los imports de tipos.** Un `import type` desaparece al compilar, pero también acopla. Decide si cuentan. Para el dominio suele convenir que sí.
+- **Los imports de tipos.** Un `import type` desaparece al compilar, pero también acopla. Decide si cuentan. Para el dominio suele convenir que sí. La herramienta solo los ve con `tsPreCompilationDeps: true`, como en el ejemplo.
 - **Los alias,** como `@/modulos`, necesitan que la herramienta conozca tu `tsconfig`.
 - **Los huérfanos** incluyen puntos de entrada, como `main.ts`, que nadie importa. Agrégalos a las excepciones.
 
@@ -89,10 +89,11 @@ module.exports = {
       from: { path: '^src/modulos/([^/]+)/' },
       to: { path: '^src/modulos/([^/]+)/.+', pathNot: ['^src/modulos/$1/', '^src/modulos/[^/]+/index\\.ts$'] } },
     { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
-    { name: 'sin-huerfanos', severity: 'warn', from: { orphan: true, pathNot: '\\.test\\.ts$' }, to: {} },
+    { name: 'sin-huerfanos', severity: 'warn', from: { orphan: true, pathNot: ['\\.test\\.ts$', 'main\\.ts$'] }, to: {} },
   ],
   options: {
     tsConfig: { fileName: 'tsconfig.json' },
+    tsPreCompilationDeps: true,   // cuenta también los import type
     tsPreCompilationDeps: true,   // revisa también los "import type"
     doNotFollow: { path: 'node_modules' },
   },

@@ -70,7 +70,7 @@ Los combos quedan al final, porque son los que tienen más excepciones. Para ent
 
 ### La condición que decide
 
-`cubiertoPorElNuevo` debe ser simple y, ante la duda, elegir **el viejo**. Si aparece un tipo de promoción que nadie consideró, es mejor que lo calcule quien siempre lo hizo. En el ejemplo, la condición solo excluye los combos, y un tipo completamente nuevo iría al código nuevo. Es más seguro escribirla al revés: enumerar lo que **sí** está cubierto.
+`cubiertoPorElNuevo` debe ser simple y, ante la duda, elegir **el viejo**. Si aparece un tipo de promoción que nadie consideró, es mejor que lo calcule quien siempre lo hizo. Por eso el ejemplo enumera lo que **sí** está cubierto. Si dijera «todo menos los combos», un tipo completamente nuevo iría al código nuevo sin que nadie lo hubiera decidido.
 
 ### Cuando el viejo no muere
 
@@ -83,7 +83,8 @@ export function calcularPrecio(pedido: Pedido): Centavos {
   if (cubiertoPorElNuevo(pedido)) return nuevo.calcular(pedido);
   return viejo.calcular(pedido);
 }
-const cubiertoPorElNuevo = (p: Pedido) => p.promociones.every((x) => x.tipo !== 'combo');
+const CUBIERTAS = ['porcentaje', 'monto-fijo'];   // los combos siguen en el viejo
+const cubiertoPorElNuevo = (p: Pedido) => p.promociones.every((x) => CUBIERTAS.includes(x.tipo));
 ```
 
 <Ojo>

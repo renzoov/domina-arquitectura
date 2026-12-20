@@ -47,7 +47,7 @@ Dentro del monolito podías mirar la base para ver en qué quedó algo. Ahora so
 
 ### Dónde vive el orquestador
 
-Tiene la tentación de convertirse en un servicio aparte, «el de las sagas». Conviene resistirla. El proceso «crear un pedido» pertenece a **Pedidos**, que es quien sabe qué significa que un pedido esté completo. Un servicio de orquestación general acabaría con las reglas de todos y los datos de ninguno.
+Existe la tentación de convertirlo en un servicio aparte, «el de las sagas». Conviene resistirla. El proceso «crear un pedido» pertenece a **Pedidos**, que es quien sabe qué significa que un pedido esté completo. Un servicio de orquestación general acabaría con las reglas de todos y los datos de ninguno.
 
 La señal de que está bien ubicado es que, al cambiar el proceso, solo se despliega Pedidos.
 
@@ -70,7 +70,8 @@ Guarda en la tabla la hora de cada paso. Cuando alguien pregunte por qué un ped
 ```ts title="El orquestador envía comandos por el broker (con outbox)"
 await db.transaction(async (tx) => {
   await tx.update(sagas).set({ paso: 'cobrando', venceEn: addMinutes(new Date(), 10) }).where(eq(sagas.pedidoId, id));
-  await tx.insert(outbox).values({ id: uuid(), tema: 'pagos.comandos', sobre: sobre('Cobrar', 1, id, { pedidoId: id, montoCentavos }) });
+  const s = sobre('Cobrar', 1, id, { pedidoId: id, montoCentavos });
+  await tx.insert(outbox).values({ id: s.id, tema: 'pagos.comandos', sobre: s });
 });
 ```
 

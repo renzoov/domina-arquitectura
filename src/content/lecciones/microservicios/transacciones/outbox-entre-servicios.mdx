@@ -79,7 +79,8 @@ Una sola alerta cubre la mayoría de los problemas: la antigüedad del mensaje s
 ```ts title="servicios/pagos: el mismo patrón del tema 10"
 await db.transaction(async (tx) => {
   await tx.update(cobros).set({ estado: 'confirmado' }).where(eq(cobros.id, cobroId));
-  await tx.insert(outbox).values({ id: uuid(), tema: 'pagos', sobre: sobre('PagoConfirmado', 1, pedidoId, { pedidoId, montoCentavos }) });
+  const s = sobre('PagoConfirmado', 1, pedidoId, { pedidoId, montoCentavos });
+  await tx.insert(outbox).values({ id: s.id, tema: 'pagos', sobre: s });
 });
 ```
 

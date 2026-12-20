@@ -85,7 +85,7 @@ const [pedido, cobro, entrega] = await Promise.allSettled([
   pedidos.obtener(id), pagos.cobroDe(id), reparto.entregaDe(id),
 ]);
 return {
-  ...valor(pedido),
+  ...valor(pedido),   // valor() lanza el error si el pedido falló: sin él no hay página
   pago: cobro.status === 'fulfilled' ? cobro.value : { estado: 'desconocido' },
   repartidor: entrega.status === 'fulfilled' ? entrega.value.repartidor : null,
 };

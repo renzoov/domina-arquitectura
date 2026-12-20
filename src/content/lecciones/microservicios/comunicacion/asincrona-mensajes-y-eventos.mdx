@@ -65,7 +65,8 @@ Todo lo que practicaste en el tema 10 vale aquí sin cambios. Lo nuevo es que ah
 ## En el código
 
 ```ts title="Pedidos publica; Notificaciones consume cuando puede"
-await tx.insert(outbox).values(sobre('PedidoConfirmado', 1, pedido.id, { pedidoId: pedido.id, clienteId }));
+const s = sobre('PedidoConfirmado', 1, pedido.id, { pedidoId: pedido.id, clienteId });
+await tx.insert(outbox).values({ id: s.id, tema: 'pedidos', sobre: s });
 // servicio notificaciones
 bus.suscribir('pedidos', 'notificaciones', conInbox(db, 'notificaciones', (tx, s) => enviarConfirmacion(tx, s.contenido)));
 ```

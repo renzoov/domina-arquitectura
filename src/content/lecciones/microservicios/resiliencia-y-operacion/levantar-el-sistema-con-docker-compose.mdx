@@ -75,10 +75,10 @@ services:
   pagos:     { build: ./servicios/pagos, environment: { DATABASE_URL: postgres://app:app@db-pagos/pagos, RABBIT_URL: amqp://rabbit } }
   reparto:   { build: ./servicios/reparto, profiles: [completo] }
   notificaciones: { build: ./servicios/notificaciones, profiles: [completo] }
-  db-monolito: { image: postgres:17 }
-  db-pagos:    { image: postgres:17 }
+  db-monolito: { image: postgres:17, environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: pedidos } }
+  db-pagos:    { image: postgres:17, environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: pagos } }
   rabbit:      { image: rabbitmq:4-management, ports: ["15672:15672"] }
-  trazas:      { image: jaegertracing/all-in-one, ports: ["16686:16686"] }
+  trazas:      { image: jaegertracing/jaeger, ports: ["16686:16686"] }
 ```
 
 <Ojo>

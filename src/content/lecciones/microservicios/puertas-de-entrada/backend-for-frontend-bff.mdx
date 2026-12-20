@@ -83,7 +83,7 @@ Cada uno es otro servicio que desplegar y vigilar, y suele quedar en el camino d
 
 ```ts title="bff-app: una pantalla, una llamada"
 app.get('/pantallas/seguimiento/:id', async (c) => {
-  const [pedido, entrega] = await Promise.all([pedidos.obtener(c.req.param('id')), reparto.entregaDe(c.req.param('id'))]);
+  const [pedido, entrega] = await Promise.all([pedidos.obtener(c.req.param('id')), reparto.entregaDe(c.req.param('id')).catch(() => null)]);
   return c.json({ estado: pedido.estado, eta: entrega?.etaMin, repartidor: entrega?.nombre });
 });
 ```
