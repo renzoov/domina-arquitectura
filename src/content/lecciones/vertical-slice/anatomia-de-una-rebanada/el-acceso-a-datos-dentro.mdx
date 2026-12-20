@@ -89,7 +89,7 @@ Primero, **duplícala**. Si una tercera rebanada la necesita y las tres cambian 
 import { db } from '../../infraestructura/db';               // compartido
 import { pedidos, restaurantes } from '../../infraestructura/esquema';   // compartido
 
-export function pedidosDelCliente(clienteId: string, pagina: number) {
+export function pedidosDelCliente(db: Db, clienteId: string, pagina: number) {
   return db.select({ id: pedidos.id, restaurante: restaurantes.nombre, totalCentavos: pedidos.totalCentavos, estado: pedidos.estado })
     .from(pedidos).innerJoin(restaurantes, eq(restaurantes.id, pedidos.restauranteId))
     .where(eq(pedidos.clienteId, clienteId))

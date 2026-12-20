@@ -85,7 +85,7 @@ El handler trae los datos, llama al dominio y guarda. No decide nada del negocio
 
 ### El criterio, por escrito
 
-Sin un acuerdo, cada persona elegirá según su gusto. Tres líneas en el README alcanzan:
+Sin un acuerdo, cada persona elegirá según su gusto. Bastan tres líneas en el README:
 
 1. Las lecturas no usan el dominio.
 2. Una regla que aparece en dos rebanadas va al dominio.
@@ -98,7 +98,6 @@ La tercera es la más valiosa. Impide que una rebanada pequeña cambie el estado
 ```ts title="realizar-pedido/handler.ts (la rebanada más profunda)"
 const pedido = Pedido.nuevo({ clienteId, restaurante, platos, cantidades, ahora: reloj.ahora() });
 pedido.fijarEnvio(new CalculadoraDeEnvio().costo(pedido.subtotal, restaurante, km));
-if (p.cupon) pedido.aplicarDescuento(validarCupon(/* … */));
 await guardarPedido(db, pedido);
 ```
 

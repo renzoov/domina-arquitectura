@@ -20,7 +20,7 @@ preguntas:
     opciones:
       - texto: "Devuelve 422 con el motivo ya_usado."
         bien: true
-      - texto: "Lo aplica igual."
+      - texto: "Lo aplica de todos modos."
       - texto: "Devuelve 500."
     explica: "El validador devuelve el motivo; la rebanada lo traduce."
 ---
@@ -86,7 +86,7 @@ export async function aplicarCupon({ pedidoId, clienteId, codigo }: EntradaCupon
   if (!pedido) throw new PedidoNoEncontrado(pedidoId);
   if (pedido.estado !== 'pendiente') throw new NoSePuedeModificar(pedidoId, pedido.estado);
   const cupon = await cargarCupon(db, codigo);
-  if (!cupon) throw new CuponNoEncontrado(codigo);
+  if (!cupon) throw new CuponRechazado('no_existe');
 
   const r = new ValidadorDeCupones().validar(cupon, pedido.subtotal, await usosDe(db, codigo, clienteId), reloj.ahora());
   if (!r.aplica) throw new CuponRechazado(r.motivo);          // el manejador común responde 422
@@ -107,7 +107,7 @@ export async function aplicarCupon({ pedidoId, clienteId, codigo }: EntradaCupon
 
 <Ojo>
   - **El estado «pendiente» se revisa aquí y en cancelar.** Es la segunda vez: si aparece una tercera, muévelo a `Pedido` (regla de tres, sección 4).
-  - **Registrar el uso y guardar el total van en la misma transacción.** Si no, un cupón podría usarse dos veces.
+  - **Registrar el uso y guardar el total van en la misma transacción.** Si no, un fallo a mitad de camino dejaría un descuento sin uso registrado. Y si llegan dos peticiones a la vez, las frena la restricción única de la tabla de usos, la misma que viste en Onion.
 </Ojo>
 
 <Resumen>

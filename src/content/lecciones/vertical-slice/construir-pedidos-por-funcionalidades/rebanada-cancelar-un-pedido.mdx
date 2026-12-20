@@ -98,7 +98,7 @@ export async function cancelarPedido({ pedidoId, clienteId }: EntradaCancelar, {
   const pedido = await cargarPedido(db, pedidoId, clienteId);
   if (!pedido) throw new PedidoNoEncontrado(pedidoId);
   pedido.cancelar();                          // lanza NoSePuedeCancelar si no está pendiente
-  await guardarEstado(db, pedido);
+  await guardarEstado(db, pedido);            // update … where version = la que se leyó
 }
 ```
 

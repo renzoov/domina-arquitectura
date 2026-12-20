@@ -86,7 +86,9 @@ export async function cancelarPedido({ pedidoId, clienteId }: { pedidoId: string
 }
 ```
 
-Fíjate: la regla está **en el handler**. Es un *transaction script*. Para empezar, alcanza. En la sección 5 verás cuándo moverla al dominio.
+Fíjate: la regla está **en el handler**. Es un *transaction script*. Para empezar, es suficiente. En la sección 5 verás cuándo moverla al dominio.
+
+Queda un hueco: entre leer el estado y escribir el nuevo, la cocina podría haber empezado. Lo cerrarás en la sección 3, poniendo la condición en el propio `update`.
 
 <Ojo>
   - **No pases el `Context` de Hono al handler.** El endpoint lo traduce.

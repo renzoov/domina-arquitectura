@@ -59,7 +59,7 @@ En una arquitectura por capas, ese cambio cruza el proyecto en horizontal: un po
 
 En una arquitectura en capas, la regla es uniforme: toda petición pasa por controlador, servicio y repositorio, aunque sea un `select` de una tabla. Eso tiene un costo que Bogard señala: las abstracciones se crean **por obligación**. Un repositorio genérico termina con métodos que una sola pantalla usa, y un servicio que solo reenvía la llamada al repositorio.
 
-Vertical Slice cambia la pregunta. En lugar de «¿cómo se hace aquí?», cada rebanada se pregunta **«¿qué necesita este caso?»**. Ver el estado de un pedido es una consulta: va directo a la base. Realizar un pedido tiene reglas de mínimos, cupones y envío: puede usar entidades con comportamiento. Las dos conviven en el mismo proyecto sin que una le imponga su forma a la otra.
+Vertical Slice cambia la pregunta. En lugar de «¿cómo se hace aquí?», cada rebanada se pregunta **«¿qué necesita este caso?»**. Ver el estado de un pedido es una consulta: va directo a la base. Realizar un pedido tiene reglas de horario, mínimo y envío: puede usar entidades con comportamiento. Las dos conviven en el mismo proyecto sin que una le imponga su forma a la otra.
 
 ### Empezar simple, refactorizar después
 

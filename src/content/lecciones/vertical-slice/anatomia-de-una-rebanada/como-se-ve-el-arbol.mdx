@@ -55,12 +55,11 @@ app.ts                    monta las rebanadas
 ### Comparado con Clean
 
 ```arbol title="El mismo sistema en Clean"
-entidades/                pedido.ts  dinero.ts
-casos-de-uso/             realizar-pedido.ts  cancelar-pedido.ts  ver-pedido.ts  listar-pedidos.ts
+dominio/                  pedido.ts  dinero.ts
+aplicacion/               realizar-pedido.ts  cancelar-pedido.ts  ver-pedido.ts  listar-pedidos.ts
 adaptadores/
-  controladores/          pedidos.controlador.ts
-  repositorios/           repositorio-de-pedidos.ts
-  presentadores/          …
+  http/                   pedidos.controlador.ts  presentar-pedido.ts
+  postgres/               repositorio-de-pedidos.ts
 main.ts
 ```
 

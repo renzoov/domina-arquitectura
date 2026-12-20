@@ -109,7 +109,7 @@ await deps.eventos.publicar({ tipo: 'PedidoCancelado', pedidoId, clienteId });
 
 // cupones/devolver-cupon/reaccion.ts
 export const alCancelar = async (e: PedidoCancelado, { db }: Deps) => {
-  await db.delete(usosDeCupones).where(eq(usosDeCupones.pedidoId, e.pedidoId));
+  await db.delete(usosDeCupon).where(eq(usosDeCupon.pedidoId, e.pedidoId));
 };
 
 // app.ts

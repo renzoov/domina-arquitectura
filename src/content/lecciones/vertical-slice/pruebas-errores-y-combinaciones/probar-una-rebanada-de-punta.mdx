@@ -93,7 +93,7 @@ describe('aplicar un cupón', () => {
     const { pedidoId } = await sembrar.pedidoPendiente({ clienteId: 'c-1', subtotalCentavos: 2_500 });
     await sembrar.cupon({ codigo: 'BIENVENIDA', descuentoCentavos: 500, minimoCentavos: 1_000 });
 
-    const r = await app.request(`/pedidos/${pedidoId}/cupon`, { method: 'POST', headers: comoCliente('c-1'), body: JSON.stringify({ codigo: 'BIENVENIDA' }) });
+    const r = await app.request(`/pedidos/${pedidoId}/cupon`, { method: 'POST', headers: { ...comoCliente('c-1'), 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo: 'BIENVENIDA' }) });
 
     expect(r.status).toBe(200);
     expect(await r.json()).toMatchObject({ totalCentavos: 2_000 + ENVIO });

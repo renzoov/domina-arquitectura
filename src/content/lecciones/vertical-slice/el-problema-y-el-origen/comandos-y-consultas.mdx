@@ -71,7 +71,7 @@ No hace falta un bus de comandos, dos bases ni eventos. Es solo **separar el có
 | Petición | Tipo | Modelo |
 | --- | --- | --- |
 | `POST /pedidos` | Comando | Dominio con reglas |
-| `POST /pedidos/:id/cancelar` | Comando | Dominio con reglas |
+| `DELETE /pedidos/:id` | Comando | Dominio con reglas |
 | `GET /pedidos/:id` | Consulta | SQL directo |
 | `GET /pedidos` | Consulta | SQL directo con `join` |
 

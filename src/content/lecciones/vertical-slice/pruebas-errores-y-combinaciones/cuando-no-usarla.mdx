@@ -71,10 +71,13 @@ Una forma de decidir con datos:
 
 ```bash title="¿Por dónde llegan tus cambios?"
 # Carpetas distintas tocadas por cada uno de los últimos 50 commits
-git log -50 --name-only --format='--' | awk '/^--/{if(n)print n; n=0; delete s; next} NF{split($0,a,"/"); k=a[1]"/"a[2]"/"a[3]; if(!(k in s)){s[k]=1;n++}} END{print n}' | sort -n | uniq -c
+git log -50 --name-only --format='@%h' | awk '/^@/{if(n)print n; n=0; delete s; next} NF{k=$0; sub(/\/[^\/]*$/,"",k); if(!(k in s)){s[k]=1;n++}} END{if(n)print n}' | sort -n | uniq -c
 ```
 
-Si casi todos los commits tocan **una o dos** carpetas por funcionalidad, Vertical Slice encaja. Si tocan **diez**, el eje del cambio es otro.
+La primera columna dice cuántos commits; la segunda, cuántas carpetas tocaron. El número solo no decide. Abre los cinco commits que más carpetas tocaron y pregunta **cuántas funcionalidades** había detrás:
+
+- **Una sola**, repartida en cinco carpetas: las capas te están costando, y Vertical Slice encaja.
+- **Muchas a la vez:** tus cambios son transversales, y el eje del cambio es otro.
 
 <Ojo>
   - **«No usarla» no es «usar capas en todo».** Puedes usar rebanadas en un área y Clean en otra.

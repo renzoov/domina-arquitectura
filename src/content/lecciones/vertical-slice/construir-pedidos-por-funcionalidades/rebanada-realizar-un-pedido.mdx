@@ -103,7 +103,7 @@ export const cargarRestaurante = (db: Db, id: string) =>
 
 export async function guardarPedido(db: Db, p: Pedido) {
   await db.transaction(async (tx) => {
-    await tx.insert(pedidos).values({ id: p.id, clienteId: p.clienteId, restauranteId: p.restauranteId, estado: p.estado, totalCentavos: p.total.centavos });
+    await tx.insert(pedidos).values({ id: p.id, clienteId: p.clienteId, restauranteId: p.restauranteId, estado: p.estado, envioCentavos: p.envio.centavos, totalCentavos: p.total.centavos });
     await tx.insert(lineas).values(p.lineas.map((l) => ({ pedidoId: p.id, platoId: l.platoId, cantidad: l.cantidad, precioCentavos: l.precio.centavos })));
   });
 }

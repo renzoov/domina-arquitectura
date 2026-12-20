@@ -94,6 +94,7 @@ En la próxima lección construyes `comando()` y `consulta()`.
 
 <Ojo>
   - **No metas reglas del negocio en el pipeline** «porque varias rebanadas las usan»: eso va al dominio.
+  - **Cuidado con las llamadas lentas dentro de la transacción.** Si el handler consulta un servicio de mapas, la conexión a la base queda ocupada mientras espera. Pide ese dato antes, o deja que esa rebanada abra su propia transacción al guardar.
   - **Pocos pasos, bien elegidos.** Un pipeline de diez pasos es tan difícil de seguir como diez capas.
 </Ojo>
 

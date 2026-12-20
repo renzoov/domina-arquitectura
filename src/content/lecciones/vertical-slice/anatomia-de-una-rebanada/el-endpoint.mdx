@@ -44,7 +44,7 @@ Cada rebanada **registra su propia ruta**. La aplicación solo **monta** las reb
     { id: 'h', nombre: 'Handler', color: 'naranja', sub: 'cancelar-pedido' },
   ]}
   pasos={[
-    { en: 'app', ficha: 'peticion', texto: 'Llega <code>POST /pedidos/p-7/cancelar</code>. La app lo dirige a la rebanada que registró esa ruta.' },
+    { en: 'app', ficha: 'peticion', texto: 'Llega <code>DELETE /pedidos/p-7</code>. La app lo dirige a la rebanada que registró esa ruta.' },
     { en: 'ep', marca: 'lee', texto: 'El endpoint lee el id y el cliente de la sesión.' },
     { en: 'h', marca: 'ejecuta', texto: 'Llama al handler de la rebanada.' },
     { en: 'ep', ficha: 'respuesta', texto: 'Traduce el resultado a <code>204</code>. Si hubo un error, lo traduce el manejador común.' },
@@ -75,7 +75,7 @@ El archivo único de rutas de Clean era un punto de choque: dos personas que agr
 import { Hono } from 'hono';
 import { cancelarPedido } from './handler';
 
-export const rutaCancelarPedido = new Hono<Entorno>().post('/pedidos/:id/cancelar', async (c) => {
+export const rutaCancelarPedido = new Hono<Entorno>().delete('/pedidos/:id', async (c) => {
   await cancelarPedido({ pedidoId: c.req.param('id'), clienteId: c.get('clienteId') }, c.get('deps'));
   return c.body(null, 204);
 });

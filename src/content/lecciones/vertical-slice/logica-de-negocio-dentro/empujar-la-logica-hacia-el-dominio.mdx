@@ -96,7 +96,7 @@ export async function cancelarPedido({ pedidoId, clienteId }: Entrada, { db }: D
   if (!fila) throw new PedidoNoEncontrado(pedidoId);
   const pedido = Pedido.desde(fila);       // fila → dominio, en la rebanada
   pedido.cancelar();                       // el dominio decide
-  await guardarEstado(db, pedido.id, pedido.estado);
+  await guardarEstado(db, pedido, fila.version);   // falla si alguien lo cambió entretanto
 }
 ```
 

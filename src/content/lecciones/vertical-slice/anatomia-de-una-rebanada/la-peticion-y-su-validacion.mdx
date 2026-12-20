@@ -45,7 +45,7 @@ Cada rebanada define **su petición**: solo los campos que necesita, con **su es
   ]}
   cajas={[
     { id: 'dto', x: 250, y: 40, w: 300, h: 200, forma: 'nota', nombre: 'PedidoDto', lineas: ['id?  restauranteId?', 'platos?  direccion?', 'cupon?  motivo?', 'estado?  desde?  hasta?'], color: 'mal', vistas: ['uno'] },
-    { id: 'r', x: 20, y: 60, w: 240, h: 160, forma: 'nota', nombre: 'Realizar', lineas: ['restauranteId', 'platos[1..]', 'direccion', 'cupon?'], color: 'naranja', vistas: ['cada'] },
+    { id: 'r', x: 20, y: 60, w: 240, h: 160, forma: 'nota', nombre: 'Realizar', lineas: ['restauranteId', 'platos[1..]', 'direccion'], color: 'naranja', vistas: ['cada'] },
     { id: 'c', x: 280, y: 60, w: 240, h: 160, forma: 'nota', nombre: 'Cancelar', lineas: ['pedidoId'], color: 'azul', vistas: ['cada'] },
     { id: 'l', x: 540, y: 60, w: 240, h: 160, forma: 'nota', nombre: 'Listar', lineas: ['desde?', 'hasta?', 'pagina'], color: 'rosa', vistas: ['cada'] },
   ]}
@@ -75,8 +75,7 @@ import { z } from 'zod';
 export const esquemaRealizar = z.object({
   restauranteId: z.string().min(1),
   platos: z.array(z.object({ platoId: z.string(), cantidad: z.number().int().min(1).max(20) })).min(1),
-  direccion: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
-  cupon: z.string().optional(),
+  direccion: z.object({ latitud: z.number().min(-90).max(90), longitud: z.number().min(-180).max(180) }),
 });
 export type PeticionRealizar = z.infer<typeof esquemaRealizar> & { clienteId: string };
 ```

@@ -45,15 +45,15 @@ src/datos/repositorio-de-pedidos.ts                       ← cancelar
 ```
 
 ```arbol title="2 · Clean"
-src/entidades/pedido.ts                                   ← regla
-src/casos-de-uso/cancelar-pedido.ts                       ← caso de uso
-src/adaptadores/controladores/pedidos.controlador.ts      ← ruta
-src/adaptadores/repositorios/repositorio-de-pedidos.ts    ← datos
+src/dominio/pedido.ts                                     ← regla
+src/aplicacion/cancelar-pedido.ts                         ← caso de uso
+src/adaptadores/http/pedidos.controlador.ts               ← ruta
+src/adaptadores/postgres/repositorio-de-pedidos.ts        ← datos
 ```
 
 ```arbol title="3 · Hexagonal"
 src/aplicacion/dominio/pedido.ts                          ← regla
-src/aplicacion/cancelar-pedido.ts                         ← puerto de entrada
+src/aplicacion/casos-de-uso/cancelar-pedido.ts            ← caso de uso
 src/adaptadores/conductores/http/pedidos.ts               ← ruta
 src/adaptadores/conducidos/drizzle/pedidos.ts             ← datos
 ```
@@ -89,15 +89,16 @@ La pregunta útil no es cuál árbol es mejor, sino **qué tipo de cambio es má
 
 ## En el código
 
-Lo que **no** cambió en ninguna de las cinco:
+Lo que **no** cambió, desde Clean hasta aquí:
 
-```ts title="La misma prueba de la API pasa en las cinco"
+```ts title="La misma prueba de la API, en cuatro arquitecturas"
 it('no cancela un pedido en cocina', async () => {
   const { pedidoId } = await sembrar.pedidoEnCocina({ clienteId: 'c-1' });
-  const r = await app.request(`/pedidos/${pedidoId}/cancelar`, { method: 'POST', headers: comoCliente('c-1') });
+  const r = await app.request(`/pedidos/${pedidoId}`, { method: 'DELETE', headers: comoCliente('c-1') });
   expect(r.status).toBe(409);
 });
 ```
+En N-capas la regla era la misma, con otro contrato: la ruta era `POST /pedidos/:id/cancelar` y respondía `422`. Lo cambiaste a propósito al pasar a Clean.
 
 <Ojo>
   - **Ningún árbol es el correcto.** Cada uno optimiza para un tipo de cambio.
