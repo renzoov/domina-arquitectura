@@ -61,7 +61,7 @@ Repartes las reglas en los dos anillos del dominio:
 La pregunta para repartir es siempre la misma: **¿qué datos necesita la regla para decidir?**
 
 - **«El total es subtotal + envío − descuento, y nunca negativo»** solo necesita los montos del propio pedido. Va en `Pedido`.
-- **«El cupón está vigente y el subtotal llega al mínimo»** necesita el cupón y un subtotal que se le pasa. Va en `Cupon`, con el método `aplicaA`.
+- **«El cupón está vigente y el subtotal llega al mínimo»** necesita el cupón y un subtotal que se le pasa. Va en `Cupon`, con los métodos `estaVigente` y `llegaAlMinimo`.
 - **«El envío es gratis desde US$ 30; si no, tarifa por km con mínimo de US$ 2»** necesita el subtotal, la tarifa del restaurante y la distancia: tres fuentes distintas. Ninguna entidad las tiene todas, así que va en un **servicio de dominio**, `CalculadoraDeEnvio`.
 - **«Un cupón se usa una vez por cliente»** necesita saber cuántas veces lo usó, un dato que sale de otros pedidos. Va en `ValidadorDeCupones`, que **recibe** ese número ya contado.
 
@@ -81,8 +81,8 @@ export type ResultadoDelCupon =
 export class ValidadorDeCupones {
   validar(cupon: Cupon, subtotal: Dinero, usosDelCliente: number, hoy: Date): ResultadoDelCupon {
     if (usosDelCliente > 0) return { aplica: false, motivo: 'ya_usado' };
-    if (hoy >= cupon.valeHasta) return { aplica: false, motivo: 'vencido' };
-    if (subtotal.esMenorQue(cupon.minimo)) return { aplica: false, motivo: 'no_llega_al_minimo' };
+    if (!cupon.estaVigente(hoy)) return { aplica: false, motivo: 'vencido' };
+    if (!cupon.llegaAlMinimo(subtotal)) return { aplica: false, motivo: 'no_llega_al_minimo' };
     return { aplica: true, descuento: cupon.descuento };
   }
 }

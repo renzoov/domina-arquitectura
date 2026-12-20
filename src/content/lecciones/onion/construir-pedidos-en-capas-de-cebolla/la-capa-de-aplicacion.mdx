@@ -18,7 +18,7 @@ preguntas:
     explica: "Persistir es coordinación; la regla «una vez» ya la decidió el dominio."
   - pregunta: "¿Cuántas interfaces de salida usa RealizarPedido en la v3?"
     opciones:
-      - texto: "Varias: catálogo de restaurantes, distancias, repositorio de cupones y repositorio de pedidos."
+      - texto: "Varias: catálogo de restaurantes, distancias, cupones, pedidos, reloj y notificador."
         bien: true
       - texto: "Ninguna."
       - texto: "Solo una."
@@ -90,6 +90,7 @@ if (p.cupon) {
 }
 await this.pedidos.guardar(pedido);
 if (p.cupon) await this.cupones.registrarUso(p.cupon, p.clienteId, pedido.id);
+await this.notificador.avisarNuevoPedido(pedido);
 ```
 
 <Ojo>

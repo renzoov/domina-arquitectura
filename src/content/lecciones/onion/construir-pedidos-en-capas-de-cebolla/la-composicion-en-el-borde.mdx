@@ -86,14 +86,16 @@ const config = leerConfig();
 const db = conectar(config.DATABASE_URL);
 const pedidos = new RepositorioDePedidosDrizzle(db);
 
+const notificador = elegirNotificador(config);
 const realizar = new RealizarPedido(
   new CatalogoDrizzle(db),
   new DistanciasPorMapas(config.MAPAS_URL, config.MAPAS_CLAVE),
   new RepositorioDeCuponesDrizzle(db),
   pedidos,
   new RelojDelSistema(),
+  notificador,
 );
-const cancelar = new CancelarPedido(pedidos, elegirNotificador(config));
+const cancelar = new CancelarPedido(pedidos, notificador);
 
 serve({ fetch: crearAppHono({ realizar, cancelar }).fetch, port: config.PUERTO });
 ```

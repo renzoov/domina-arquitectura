@@ -85,6 +85,7 @@ export class RealizarPedido {
     private readonly cupones: RepositorioDeCupones,
     private readonly pedidos: RepositorioDePedidos,
     private readonly reloj: Reloj,
+    private readonly notificador: Notificador,
     private readonly envio = new CalculadoraDeEnvio(),
     private readonly validador = new ValidadorDeCupones(),
   ) {}
@@ -105,10 +106,12 @@ export class RealizarPedido {
       pedido.aplicarDescuento(r.descuento);
     }
     await this.pedidos.guardar(pedido);
+    await this.notificador.avisarNuevoPedido(pedido);
     return { pedidoId: pedido.id, totalCentavos: pedido.total.centavos };
   }
 }
 ```
+Para que se lea bien faltan dos pasos: **cobrar** con el puerto que ya tenías en Hexagonal, entre calcular el total y guardar, y **registrar el uso del cupón**, que agregarás en la próxima sección.
 
 <Ojo>
   - **Los servicios de dominio no tienen dependencias externas**, por eso aquí se crean con `new`. Los repositorios sí llegan por el constructor.

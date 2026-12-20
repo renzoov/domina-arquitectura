@@ -85,9 +85,8 @@ export class Cupon {
     return new Cupon(p.codigo, p.descuento, p.minimo, p.valeHasta);
   }
 
-  aplicaA(subtotal: Dinero, hoy: Date): boolean {
-    return hoy < this.valeHasta && !subtotal.esMenorQue(this.minimo);
-  }
+  estaVigente(hoy: Date): boolean { return hoy < this.valeHasta; }
+  llegaAlMinimo(subtotal: Dinero): boolean { return !subtotal.esMenorQue(this.minimo); }
 }
 ```
 

@@ -22,7 +22,7 @@ preguntas:
         bien: true
       - texto: "Devuelve cero sin avisar."
       - texto: "Bloquea el servidor."
-    explica: "Un cero silencioso daría envíos gratis. El adaptador debe fallar de forma explícita o usar un respaldo acordado."
+    explica: "Con un cero silencioso, todos los envíos costarían solo el mínimo. El adaptador debe fallar de forma explícita o usar un respaldo acordado."
 ---
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -71,7 +71,7 @@ Un repositorio falla poco. Una API de mapas, en cambio, puede tardar, devolver u
 
 - **Tiempo de espera:** si la API no responde en dos segundos, corta la llamada y lanza un error claro, en vez de dejar al cliente esperando.
 - **Traducción:** la API responde en metros; la interfaz `Distancias` promete kilómetros.
-- **Fallar con ruido:** si no hay distancia, lanza un error. Devolver `0` haría que el envío salga con la tarifa mínima o gratis, y nadie se daría cuenta hasta ver las cuentas del mes.
+- **Fallar con ruido:** si no hay distancia, lanza un error. Devolver `0` haría que todos los envíos salieran con la tarifa mínima, y nadie se daría cuenta hasta ver las cuentas del mes.
 
 Qué hacer con ese error (reintentar, mostrar un mensaje, usar una tarifa fija) es una decisión del caso de uso o del negocio, no del adaptador.
 
@@ -79,7 +79,7 @@ Qué hacer con ese error (reintentar, mostrar un mensaje, usar una tarifa fija) 
 
 ```ts title="api/src/infraestructura/repositorio-de-cupones-drizzle.ts"
 import type { RepositorioDeCupones } from '@pedidos/nucleo';
-import { Cupon, Dinero } from '@pedidos/nucleo';
+import { Cupon, Dinero } from '@pedidos/nucleo/modelo';   // la entrada para repositorios
 import { and, count, eq } from 'drizzle-orm';
 import { cupones, usosDeCupon } from './esquema';
 
@@ -105,7 +105,7 @@ export class RepositorioDeCuponesDrizzle implements RepositorioDeCupones {
 
 <Ojo>
   - **Una restricción única en la base** (`codigo + cliente_id`) protege la regla «una vez» incluso si dos pedidos llegan a la vez. La regla está en el dominio; la base agrega una red de seguridad.
-  - **Nunca devuelvas un cero silencioso** si la API de mapas falla: serían envíos gratis.
+  - **Nunca devuelvas un cero silencioso** si la API de mapas falla: un envío de diez kilómetros costaría lo mismo que uno de cien metros.
 </Ojo>
 
 <Resumen>

@@ -50,7 +50,7 @@ Todo lo demás es interno.
   cajas={[
     { id: 'nu', x: 200, y: 20, w: 400, h: 260, forma: 'grupo', nombre: '@pedidos/nucleo', color: 'naranja' },
     { id: 'pub', x: 230, y: 60, w: 340, h: 70, nombre: 'Contrato público', sub: 'index.ts', lineas: ['servicios de aplicación · interfaces · tipos'], color: 'lima', info: 'Lo único que el borde puede importar. Cambiarlo es un cambio que se nota.' },
-    { id: 'int', x: 230, y: 160, w: 340, h: 90, nombre: 'Interno', lineas: ['modelo de dominio', 'servicios de dominio'], color: 'gris', info: 'Se puede reorganizar con libertad: el borde no lo ve.' },
+    { id: 'int', x: 230, y: 160, w: 340, h: 90, nombre: 'Interno', lineas: ['modelo de dominio', 'servicios de dominio'], color: 'gris', info: 'Se puede reorganizar con libertad: las rutas y la CLI no lo ven. Solo los repositorios usan el modelo, por una entrada aparte.' },
     { id: 'ui', x: 20, y: 70, w: 150, h: 50, nombre: 'Interfaz', color: 'rosa' },
     { id: 'inf', x: 630, y: 70, w: 150, h: 50, nombre: 'Infraestructura', color: 'rosa' },
   ]}
@@ -74,6 +74,10 @@ Antes de agregar algo al `index.ts`, pregúntate **quién lo necesita desde afue
 - **El borde lo traduce** (un error de negocio, un tipo de respuesta): se exporta.
 - **El borde solo quiere un atajo** (una entidad, un servicio de dominio): no se exporta. Si de verdad hace falta, falta un servicio de aplicación o un tipo de respuesta.
 
+### La excepción: los repositorios
+
+Un repositorio recibe un `Pedido` para guardarlo y tiene que devolver un `Pedido` al leerlo. Necesita el modelo, y esconderlo sería engañarse. La solución es una **segunda entrada** del paquete, `@pedidos/nucleo/modelo`, que solo puede importar `infraestructura/`. Las rutas siguen viendo únicamente el contrato, y una regla de dependency-cruiser lo comprueba.
+
 ### Por qué un paquete
 
 Con un paquete aparte (en el monorepo, `packages/nucleo`):
@@ -89,18 +93,25 @@ Con un paquete aparte (en el monorepo, `packages/nucleo`):
 export { RealizarPedido, CancelarPedido, VerPedido } from './aplicacion';
 export type { PeticionRealizar, RespuestaRealizar } from './aplicacion/tipos';
 // Lo que el borde implementa
-export type { RepositorioDePedidos, CatalogoDeRestaurantes, Distancias, RepositorioDeCupones } from './aplicacion/interfaces';
+export type { RepositorioDePedidos, CatalogoDeRestaurantes, Distancias, RepositorioDeCupones, Notificador, Reloj } from './aplicacion/interfaces';
 // Errores que el borde traduce
-export { ErrorDeNegocio, NoSePuedeCancelar, CuponInvalido } from './dominio/errores';
+export { ErrorDeNegocio, NoSePuedeCancelar, CuponRechazado, RestauranteNoEncontrado } from './dominio/errores';
 ```
 
 ```json title="packages/nucleo/package.json"
-{ "name": "@pedidos/nucleo", "exports": { ".": "./src/index.ts" }, "dependencies": {} }
+{
+  "name": "@pedidos/nucleo",
+  "exports": {
+    ".": "./src/index.ts",
+    "./modelo": "./src/dominio/modelo/index.ts"
+  },
+  "dependencies": {}
+}
 ```
 
 <Ojo>
   - **`exports` en el package.json** impide importar `@pedidos/nucleo/src/dominio/...` desde afuera.
-  - **No exportes las entidades «por si acaso».** Si el borde las necesita, quizá le falta un tipo de respuesta.
+  - **No exportes las entidades «por si acaso».** Si una ruta las necesita, quizá le falta un tipo de respuesta.
 </Ojo>
 
 <Resumen>
