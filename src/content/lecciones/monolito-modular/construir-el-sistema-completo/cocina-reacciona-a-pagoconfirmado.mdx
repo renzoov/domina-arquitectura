@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Cocina escucha PagoConfirmado y crea la comanda. Necesita los platos del pedido: los pide a la API de Pedidos o vienen en el evento. Eliges el evento con datos (transferencia de estado) para que Cocina no dependa de Pedidos."
 preguntas:
   - pregunta: "¿Qué es un evento con transferencia de estado?"
@@ -57,6 +57,30 @@ Dos opciones:
 />
 
 Eliges **recibir**: Pedidos ya publica `PedidoAceptado` con las líneas. Cocina guarda su copia y no depende de Pedidos para trabajar.
+
+### Qué se gana al recibir
+
+Las dos opciones funcionan. La diferencia aparece cuando algo va mal o cambia:
+
+- **Si preguntas,** Cocina necesita que Pedidos responda justo en ese momento. Además, Pedidos tiene que ofrecer una función `detalle()` que solo existe para Cocina.
+- **Si recibes,** Cocina ya tiene todo en su esquema. Puede crear la comanda, reimprimirla o mostrarla mañana sin pedirle nada a nadie.
+
+Recibir tiene un precio: el evento es más grande y Cocina guarda una copia. Aquí compensa porque las líneas de un pedido aceptado **ya no cambian**. Copiar un dato que no cambia es gratis en lo que más importa, porque nunca queda desactualizado.
+
+### Dos eventos para una comanda
+
+Cocina necesita dos cosas antes de cocinar: saber **qué** preparar y saber que **está pagado**. Llegan en eventos distintos, de módulos distintos. `por_preparar` funciona como una bandeja donde espera la primera mientras llega la segunda.
+
+El orden habitual es aceptado y después pagado, pero no está garantizado. Si el pago se confirma primero, Cocina recibe `PagoConfirmado` sin tener las líneas. Hay dos salidas:
+
+- **Reintentar más tarde,** como en el código: el evento queda pendiente hasta que lleguen las líneas.
+- **Anotar las dos llegadas:** la fila de `por_preparar` guarda si tiene líneas y si está pagada, y cada evento comprueba si ya están las dos. No depende de reintentos, y suele ser más robusta.
+
+### Cancelar mientras se cocina
+
+También se escucha `PedidoCancelado`, y ahí aparece una regla propia de Cocina: si la comanda sigue pendiente, se descarta; si ya se está cocinando, no hay vuelta atrás. Pedidos intenta impedir la cancelación tardía con su propio estado, pero durante unos instantes los dos pueden no coincidir.
+
+Por eso Cocina no confía en que ese caso nunca llegará. Decide qué hacer con la comanda y publica lo que pasó. El negocio define después quién asume el costo del plato, y esa es una conversación que conviene tener **antes** de escribir el código.
 
 ## En el código
 

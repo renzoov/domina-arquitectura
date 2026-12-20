@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cada módulo tiene sus propias migraciones en su carpeta, sobre su esquema. Se ejecutan juntas al desplegar, pero ningún módulo toca el esquema de otro. Si dos módulos cambian a la vez, cada cambio queda en su lugar."
 preguntas:
   - pregunta: "¿Dónde viven las migraciones de Pagos?"
@@ -50,6 +50,32 @@ Una sola carpeta `migraciones/` con 140 archivos numerados. Dos desarrolladores 
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'cocina/migraciones', lineas: ['0001_inicial', '0002_estaciones'], color: 'rosa', vistas: ['mod'] },
   ]}
 />
+
+### Qué es una migración y quién la posee
+
+Una migración es un archivo con un cambio en la estructura de la base: crear una tabla, agregar una columna. Se aplican en orden, y la base recuerda cuáles ya ejecutó. Así, todas las copias de la base (la tuya, la de pruebas y la de producción) llegan a la misma estructura.
+
+Si cada módulo es dueño de sus tablas, también debe serlo de los cambios a esas tablas. Con las carpetas separadas, la historia de Pagos se lee completa en un solo lugar, y quien revisa el cambio es el equipo de Pagos.
+
+### Por qué el orden entre módulos no importa
+
+Con una carpeta única, el orden total importa mucho: la migración 140 puede necesitar la 139. Con una por módulo, cada serie avanza por su cuenta. ¿Y si una de Pedidos necesitara una tabla de Menú? Si respetaste las reglas, **no puede ocurrir**: no hay claves foráneas ni vistas entre esquemas.
+
+Es una buena prueba de la separación. Si al dividir las migraciones descubres que tienen que ejecutarse en cierto orden, encontraste una dependencia escondida.
+
+### Cambiar sin cortar el servicio
+
+Durante un despliegue conviven por un momento la versión vieja y la nueva de la aplicación, sobre la misma base. Renombrar una columna de golpe rompe a la vieja. La forma segura tiene tres despliegues:
+
+1. **Ampliar:** agrega la columna nueva. La aplicación escribe en las dos.
+2. **Migrar:** copia los datos viejos y cambia las lecturas a la nueva.
+3. **Reducir:** cuando nadie use la vieja, elimínala.
+
+Parece mucho trabajo para un nombre, y lo es. Por eso vale la pena que solo **un** módulo lea cada tabla: con un único lector, coordinar los tres pasos es sencillo.
+
+### Dónde y cuándo ejecutarlas
+
+Se ejecutan como un paso del despliegue, **antes** de arrancar la versión nueva y una sola vez. Si cada copia de la aplicación las lanzara al iniciar, dos copias podrían intentarlo a la vez. Y si una falla, el despliegue debe detenerse: es mejor seguir con la versión anterior que arrancar con una base a medias.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un monolito modular no conviene en un sistema pequeño con un solo tema de negocio, en un prototipo que aún no conoce sus fronteras, ni cuando hay razones fuertes para desplegar por separado desde el día uno. Para casi todo lo demás, es un punto de partida excelente."
 preguntas:
   - pregunta: "¿Cuándo sobra un monolito modular?"
@@ -51,6 +51,24 @@ Tres casos en que no conviene, y uno en que sí:
 ### El siguiente tema
 
 En este tema ya apareció una idea varias veces: **leer** y **escribir** no siempre quieren el mismo modelo (las vistas de lectura alimentadas por eventos). El tema 8, **CQRS**, la convierte en un patrón.
+
+### Los tres casos, con más detalle
+
+**Un solo tema.** Una herramienta interna para llevar el inventario de una oficina tiene un vocabulario y un grupo de usuarios. Dividirla en módulos crea APIs entre partes que cambian siempre juntas. Unas capas simples o unas rebanadas bastan.
+
+**Un prototipo.** Todavía no sabes si el producto será de comida a domicilio, de reservas o de las dos cosas. Las fronteras que dibujes hoy reflejan lo que **supones**, y el próximo mes cambiarán. Una frontera equivocada estorba más que ninguna: obliga a pasar datos por una API entre dos cosas que resultaron ser la misma. Trabaja con cuidado, en carpetas por funcionalidad, y deja que las fronteras aparezcan.
+
+**Separar desde el inicio.** A veces los requisitos no dejan elegir: una parte debe ejecutarse en el dispositivo del cliente, una norma exige aislar ciertos datos o hay equipos de empresas distintas. Aun ahí, suele alcanzar con separar **esa** parte.
+
+### Lo que cuesta aunque convenga
+
+Incluso en el caso ideal, el monolito modular pide algo a cambio: traducir entre módulos, mantener contratos y aceptar que algunos datos se actualicen un instante después. Si el equipo no está convencido, aparecerán los atajos que viste en la sección 7.
+
+Por eso es mejor acordar primero **por qué** se hace. «Cada cambio en Pagos rompe Cocina» es un motivo que todos entienden. «Es una buena práctica» no resiste el primer viernes con prisa.
+
+### No hace falta empezar perfecto
+
+Entre «sin módulos» y «modular» hay un camino intermedio muy útil. Puedes empezar con dos o tres módulos grandes y fronteras simples, sin bus ni outbox, usando solo llamadas. Cuando un módulo crezca o aparezca un ciclo, agregas la pieza que falta. Cada una de las herramientas de este tema resuelve un problema concreto; si todavía no lo tienes, puede esperar.
 
 ## En el código
 

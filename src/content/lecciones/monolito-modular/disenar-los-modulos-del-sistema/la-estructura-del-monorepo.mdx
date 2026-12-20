@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El monorepo del sistema: api/ con un módulo por carpeta, app-cliente/ y panel-restaurante/ en el frontend, y paquetes compartidos mínimos. Cada módulo podría ser un paquete del workspace para que las fronteras las vigile el propio gestor de paquetes."
 preguntas:
   - pregunta: "¿Por qué convertir cada módulo en un paquete del workspace?"
@@ -50,6 +50,33 @@ Dos niveles posibles, de más simple a más estricto:
     { id: 'd', x: 430, y: 40, w: 330, h: 210, forma: 'nota', nombre: 'Ventaja', lineas: ['la frontera la vigila', 'el gestor de paquetes'], color: 'gris', vistas: ['paq'] },
   ]}
 />
+
+### Cuándo alcanza con carpetas
+
+Con carpetas, la frontera es una **convención** vigilada por una regla de lint: «nadie importa desde `interno/` de otro módulo». Es suficiente para un equipo pequeño, y tiene una ventaja clara: mover código entre módulos es mover archivos. Al principio, cuando las fronteras todavía se están acomodando, esa facilidad vale mucho.
+
+Su debilidad es que la regla se puede apagar con un comentario. Funciona mientras el equipo la respete y la revisión de código la cuide.
+
+### Qué agregan los paquetes
+
+Cuando cada módulo es un paquete, la frontera deja de ser un acuerdo. El campo `exports` declara qué archivos se pueden importar, y Node y TypeScript rechazan el resto. No hay comentario que lo evite.
+
+Además, cada paquete declara sus **dependencias**. Si `@pedidos/menu` no incluye `@pedidos/pagos` en su `package.json`, no debería poder importarlo. Agregar una dependencia nueva se vuelve un cambio visible en la revisión: alguien tiene que escribir esa línea y explicar por qué.
+
+El precio es más configuración: un `package.json` y un `tsconfig.json` por módulo, y más pasos para crear uno. Un camino razonable es empezar con carpetas y pasar a paquetes cuando las fronteras se estabilicen o el equipo crezca.
+
+### La regla para `compartido/`
+
+Toda carpeta compartida tiende a llenarse, porque es el lugar más fácil para dejar algo. Usa una pregunta como filtro: **¿esto existiría igual en un sistema que no vende comida?**
+
+- El bus, la conexión a la base y el formato de errores HTTP: sí. Pueden ir ahí.
+- `calcularDescuento`, `EstadoDelPedido` o la tarifa de envío: no. Son del negocio y tienen un dueño.
+
+Cuando dos módulos necesitan una función parecida de tres líneas, **duplicarla** suele ser mejor que compartirla. Hoy son iguales por casualidad; mañana cada módulo querrá cambiar la suya.
+
+### Los dos frontends
+
+`app-cliente/` y `panel-restaurante/` son aplicaciones distintas porque tienen usuarios, ritmos y permisos distintos. Las dos hablan con la misma API y pueden usar `packages/contratos`, pero no importan nada de `api/`. Así, el código del servidor nunca termina por accidente en el navegador.
 
 ## En el código
 

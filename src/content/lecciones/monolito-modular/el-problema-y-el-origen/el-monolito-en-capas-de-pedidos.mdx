@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Seis meses después, el sistema de pedidos en capas creció: el servicio de pedidos usa los repositorios de pagos, de platos y de comandas; cualquier tabla se lee desde cualquier lado. Cambiar algo de Pagos rompe Cocina. Las capas separaron lo técnico, pero no el negocio."
 preguntas:
   - pregunta: "¿Qué separan las capas de un monolito en capas?"
@@ -45,6 +45,30 @@ Las capas separan **lo técnico**: dónde va el HTTP, dónde la lógica, dónde 
 - **Nadie es dueño de nada:** las tablas son de todos.
 - **Los cambios se propagan:** tocar Pagos exige revisar Cocina y Reparto.
 - **Entender un tema** exige leer las tres capas enteras.
+
+### Cómo se llegó hasta aquí
+
+Nadie decidió enredar el sistema. Cada paso fue razonable por separado:
+
+1. Cancelar un pedido exigía saber si la cocina ya había empezado. `ComandaRepo` estaba a un import de distancia, así que `PedidoService` lo usó.
+2. Reparto necesitaba la dirección de entrega. La tabla `pedidos` ya la tenía, así que la leyó directamente.
+3. La pantalla de la cocina quería mostrar si el pedido estaba pagado. Un `join` con `pagos` lo resolvió en una línea.
+
+Cada atajo ahorró una tarde. Pero ninguna regla de la arquitectura en capas los prohibía: un servicio **puede** usar cualquier repositorio, porque está en la capa de abajo. Las reglas se cumplieron todas, y aun así el sistema terminó enredado.
+
+### Por qué las capas no alcanzan
+
+Una regla de capas responde a una sola pregunta: ¿en qué **dirección técnica** van las dependencias? Presentación usa negocio y negocio usa datos. No dice nada sobre la otra pregunta: ¿puede el código de **Pedidos** usar los datos de **Pagos**?
+
+Piensa en un edificio con pisos bien separados pero sin paredes dentro de cada piso. Sabes en qué piso está cada cosa, pero todos los departamentos comparten la cocina y el baño. Al monolito en capas le faltan las paredes, es decir, las divisiones **verticales** por tema del negocio.
+
+### Cómo medir el enredo
+
+No hace falta una herramienta especial para notarlo. Tres preguntas bastan:
+
+- **¿Cuántos servicios leen la tabla `pagos`?** Si son más de uno, nadie puede cambiarla con tranquilidad.
+- **¿Cuántos temas toca un cambio típico?** Revisa los últimos diez cambios. Si la mayoría modifica archivos de tres temas distintos, las fronteras no existen.
+- **¿Puedes probar Cocina sin crear pagos?** Si la prueba necesita filas de cinco tablas, Cocina depende de cinco temas.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "En un monolito modular, los datos se duplican a propósito: Pedidos guarda el nombre del restaurante, Cocina guarda las líneas, Notificaciones guarda el correo del cliente. Cada copia tiene un dueño de origen y se actualiza con eventos."
 preguntas:
   - pregunta: "¿Por qué duplicar datos entre módulos?"
@@ -52,6 +52,33 @@ Duplicar es **correcto** entre módulos, si cada copia tiene un **dueño de orig
 | Líneas del pedido | Pedidos | Cocina | Histórica |
 | Nombre del restaurante | Menú | Pedidos (vista) | Sincronizada |
 | Correo del cliente | Cuentas | Notificaciones | Sincronizada |
+
+### Por qué la normalización no se aplica aquí
+
+Normalizar evita que un mismo hecho esté escrito en dos lugares y que las copias se contradigan. Sigue siendo una buena regla **dentro** de cada módulo. Entre módulos, conviene mirar dos veces si de verdad se trata del mismo hecho.
+
+El precio del plato y el precio de la línea parecen el mismo dato porque tienen el mismo valor al empezar. Pero responden preguntas distintas: «¿cuánto cuesta hoy?» y «¿cuánto pagó este cliente?». No hay duplicación, sino **dos hechos** que coincidieron una vez.
+
+### Cómo distinguir los dos tipos
+
+Haz esta pregunta: «Si el original cambia mañana, ¿quiero que la copia cambie?».
+
+- **No:** es una copia **histórica**. Se guarda una vez y se protege de los cambios. No necesita sincronización, así que es la más barata.
+- **Sí:** es una copia **sincronizada**. Necesita un evento del dueño y un manejador que la actualice.
+
+Confundirlas produce errores serios. Tratar como sincronizado el precio de una línea altera facturas viejas. Tratar como histórico el correo del cliente envía avisos a una dirección abandonada.
+
+### Reglas para que no se descontrole
+
+- **Solo el dueño modifica el original.** Notificaciones nunca corrige un correo en su copia; si está mal, se cambia en Cuentas.
+- **Copia lo mínimo.** Notificaciones necesita el correo, no la fecha de nacimiento. Cada dato copiado de más es otro que proteger y borrar.
+- **Ten una forma de reconstruirla.** Si la copia se daña, un script debe poder llenarla otra vez desde el dueño.
+
+El segundo punto tiene además una razón legal en muchos países. Si un cliente pide que eliminen sus datos, hay que borrarlos de **todas** las copias. Con un evento `ClienteEliminado`, cada módulo limpia la suya.
+
+### ¿Cuándo no copiar?
+
+Si el dato cambia muy seguido y siempre necesitas el valor exacto, pregunta al dueño. La disponibilidad de un plato en plena hora punta es un buen ejemplo: una copia atrasada dejaría pedir algo que ya se acabó.
 
 ## En el código
 

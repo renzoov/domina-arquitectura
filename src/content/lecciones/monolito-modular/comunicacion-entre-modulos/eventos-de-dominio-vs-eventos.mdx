@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un evento de dominio es interno al módulo y puede cambiar libremente. Un evento de integración cruza la frontera: es un contrato versionado con tipos simples. Pedidos traduce PedidoCancelado (dominio) a PedidoCanceladoV1 (integración)."
 preguntas:
   - pregunta: "¿Quién puede escuchar un evento de dominio?"
@@ -55,6 +55,38 @@ Dos tipos de evento con trabajos distintos:
 | Tipos | Del modelo (`Dinero`) | Simples (centavos, string) |
 | Cambios | Libres | Con versión nueva |
 | Dónde vive | `interno/dominio` | `eventos.ts` o `packages/contratos` |
+
+### Por qué no alcanza con uno
+
+Los dos cuentan lo mismo, así que tener dos parece un trabajo inútil. La razón está en **quién los lee**.
+
+El evento de dominio lo lee código del mismo módulo, que cambia en el mismo commit. Si renombras un campo, el compilador te lleva a cada uso y terminas en diez minutos. El evento de integración lo leen otros módulos, quizá de otro equipo, quizá mañana otro servicio. Allí renombrar un campo es romper un acuerdo.
+
+Si usas uno solo para las dos cosas, obtienes lo peor de ambos: el modelo interno queda congelado porque otros lo leen, o los demás se rompen cada vez que lo mejoras.
+
+### Qué pierde y qué gana al cruzar
+
+El traductor hace más que cambiar tipos. **Decide** qué sale:
+
+- **Quita** lo que solo importa adentro, como qué regla permitió la cancelación.
+- **Aplana** los tipos: `Dinero` pasa a ser `reembolsarCentavos`, un número entero con la unidad en el nombre.
+- **Agrega** lo que el de afuera necesita para no tener que volver a preguntar, como el motivo.
+
+La fecha pasa a ser texto en formato ISO por la misma razón: un `Date` existe en memoria, pero no en un mensaje. Con tipos simples, el contrato sirve igual dentro del proceso que fuera de él.
+
+### Cuánto poner en el evento
+
+Hay dos extremos. Un evento **mínimo** lleva solo el identificador y obliga a cada oyente a preguntar el resto. Un evento **completo** lleva todo el pedido y convierte cada campo en un compromiso. Un punto medio razonable es incluir los datos que describen **ese hecho**: para una cancelación, cuál pedido, por qué y cuánto se devuelve. La lista de platos no forma parte de ese hecho.
+
+### Cómo publicar una versión nueva
+
+Cuando un cambio rompe el contrato, no reemplaces `V1`:
+
+1. Crea `PedidoCanceladoV2` y publica **las dos** versiones.
+2. Cambia a los oyentes uno por uno.
+3. Cuando nadie escuche `V1`, bórrala.
+
+Dentro de un monolito modular puedes hacerlo en un solo cambio, porque todo se despliega junto. Aun así conviene conocer el procedimiento: con el outbox puede haber eventos `V1` guardados que se entregarán **después** del despliegue.
 
 ## En el código
 

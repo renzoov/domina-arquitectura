@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una base de PostgreSQL con un esquema por módulo: menu, pedidos, pagos, cocina, reparto, notificaciones. Es barato, permite permisos por esquema y hace visibles las fronteras en la propia base. Separar bases distintas puede esperar."
 preguntas:
   - pregunta: "¿Qué ventaja tiene un esquema por módulo frente a todas las tablas en public?"
@@ -43,6 +43,30 @@ Todas las tablas están en `public`: `pedidos`, `platos`, `pagos`, `comandas`. M
 | Todo en `public` | Nulo | Ninguno |
 | **Un esquema por módulo** | **Bajo** | **Visible, con permisos opcionales** |
 | Una base por módulo | Alto | Total (y joins imposibles) |
+
+### Qué es un esquema
+
+En PostgreSQL, un **esquema** es un espacio de nombres dentro de una base: una carpeta para tablas. `menu.platos` y `cocina.platos` pueden existir a la vez sin chocar. Si no indicas ninguno, todo va a `public`, que es como tener todos los archivos en el escritorio.
+
+No es una base aparte. Comparten servidor, conexión y copias de seguridad. Por eso el costo de usar varios es casi nulo: escribir un prefijo.
+
+### Qué ganas solo con los nombres
+
+Aun sin permisos, el prefijo cambia el comportamiento del equipo. Una consulta que dice `join pagos.intentos` dentro del código de Cocina **se ve mal** a simple vista. Antes decía `join intentos` y pasaba inadvertida en la revisión.
+
+También hace posible vigilarlo de forma automática: basta buscar el nombre de un esquema fuera de la carpeta de su módulo.
+
+### Cuándo agregar permisos
+
+Con un rol por módulo, la base rechaza la consulta ajena. La frontera deja de depender de la atención de las personas. El costo es real: más credenciales, y un grupo de conexiones **por módulo** en lugar de uno solo. Seis módulos con diez conexiones cada uno son sesenta, y PostgreSQL tiene un límite.
+
+Un punto medio es usar los roles solo en las **pruebas** de integración. Ahí detectan el acceso indebido antes de llegar a producción, donde la aplicación puede seguir usando una sola conexión.
+
+### Por qué no una base por módulo
+
+Daría el aislamiento más fuerte, pero obliga a operar varias bases sin recibir a cambio lo que suele justificarlo, que es escalar o desplegar por separado. El esquema deja la puerta abierta: si un módulo se extrae, su esquema se exporta entero, porque ninguna otra tabla depende de él.
+
+La excepción es un módulo con necesidades muy distintas, como un buscador que pide otro motor. Como solo él accede a sus datos, puede cambiarlo sin que los demás lo sepan.
 
 ## En el código
 

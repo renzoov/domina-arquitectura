@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Cada módulo expone una API pública pequeña en su index.ts: funciones con tipos propios, sin entidades internas. Todo lo demás es privado. Así cada módulo puede cambiar por dentro sin avisar a nadie, como pedía Parnas al esconder decisiones."
 autoria: parnas-modulos
 preguntas:
@@ -44,6 +44,32 @@ Cada módulo expone una **API pública** pequeña. David Parnas lo propuso en 19
 - **Funciones** que los otros módulos necesitan: `platoDisponible`, `restaurante`.
 - **Tipos propios** de la API: `PlatoParaPedido`, no la entidad `Plato`.
 - **Los eventos publicados**, en un archivo aparte.
+
+### Qué significa «esconder una decisión»
+
+Parnas comparó dos maneras de dividir un mismo programa. Una seguía los **pasos** del proceso; la otra asignaba a cada módulo una **decisión** que podía cambiar. Con la segunda, cambiar una decisión afectaba a un solo módulo.
+
+Aplícalo a Menú. ¿Qué decisiones podrían cambiar? Si los precios se guardan como entero o como `Dinero`, si los horarios están en una tabla o en un campo JSON, si los platos se leen de la base o de una caché. Ninguna debería notarse desde Pedidos. Si al cambiar una de ellas tienes que tocar otro módulo, es que esa decisión se escapó por la API.
+
+### Por qué no exponer la entidad
+
+Devolver la entidad `Plato` parece cómodo: ya existe y tiene todo. Pero tiene tres consecuencias:
+
+- **Todo campo se vuelve un compromiso.** Aunque Pedidos use solo el precio, puede usar cualquier otro, y no sabrás cuál puedes cambiar.
+- **Los métodos quedan al alcance.** Si la entidad tiene `cambiarPrecio`, Pedidos puede llamarlo y saltarse a Menú.
+- **Los nombres se contagian.** Las palabras internas de Menú entran en el modelo de Pedidos.
+
+`PlatoParaPedido` cuesta unas líneas de traducción y evita las tres. Su nombre dice además **para quién** es: si otro módulo necesita otra vista, tendrá su propio tipo.
+
+### Cómo diseñarla
+
+Diseña la API desde la **necesidad de quien llama**, no desde lo que Menú tiene guardado. Una función `platos(ids)` responde a «quiero armar un pedido». Un `obtenerRepositorio()` no responde a ninguna pregunta: solo abre la puerta trasera.
+
+Fíjate también en `platos(ids)` en plural. Si la API ofreciera solo `plato(id)`, Pedidos haría una consulta por cada línea. Dentro de un proceso eso es lento; a través de una red sería mucho peor.
+
+### Un detalle del ejemplo
+
+`RestauranteParaPedido` incluye `abiertoA`, que es una **función**. En un proceso es cómodo: la regla de los horarios sigue en Menú. Pero una función no viaja por la red. El día que Menú se extraiga como servicio, habrá que reemplazarla por una operación, como `menu.estaAbierto(id, momento)`. Es una comodidad aceptable, siempre que sepas cuánto cuesta después.
 
 ## En el código
 

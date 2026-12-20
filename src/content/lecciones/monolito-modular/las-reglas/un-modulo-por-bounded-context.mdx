@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La primera regla: cada módulo corresponde a un bounded context. El mapa de contextos de DDD ya dibujó las fronteras; el monolito modular las convierte en módulos. Si un módulo mezcla dos contextos, o un contexto se reparte en dos módulos, la frontera está mal."
 preguntas:
   - pregunta: "¿De dónde salen los módulos?"
@@ -55,6 +55,29 @@ Cada módulo es un **bounded context**. El mapa de contextos ya marcó dónde ca
   ]}
   flechas={[{ de: 'c1', a: 'm1', vistas: ['bien'] }, { de: 'c2', a: 'm2', vistas: ['bien'] }, { de: 'c3', a: 'm3', vistas: ['bien'] }]}
 />
+
+### Por qué el contexto es la medida correcta
+
+Un módulo sirve si puedes cambiarlo sin tocar a los demás. Lo que cambia junto, entonces, debería vivir junto. Un bounded context reúne justamente eso: un conjunto de palabras, reglas y datos que tienen sentido entre sí.
+
+Compara los otros cortes posibles con un cambio real, «los cupones ahora tienen fecha de vencimiento»:
+
+- **Un módulo por tabla:** hay que tocar `cupones`, `pedidos` y `lineas_pedido`, porque la regla de descuento está repartida entre los tres.
+- **Un módulo por capa técnica:** hay que tocar rutas, servicios y datos. Otra vez tres.
+- **Un módulo por contexto:** todo el cambio ocurre dentro de Pedidos.
+
+### Cómo detectar una frontera mal puesta
+
+Las fronteras equivocadas se notan al trabajar, no al dibujar. Hay dos errores opuestos:
+
+- **El módulo mezcla contextos.** Aparecen campos que solo usa una parte: `pedido.tiempoDePreparacion` le interesa a la cocina y nunca al cliente. Aparecen también condicionales del estilo «si estoy en la cocina, entonces…». Dos grupos de personas piden cambios al mismo archivo por razones distintas.
+- **El contexto está partido.** Casi todo cambio en `pagos-cobros` obliga a cambiar `pagos-reembolsos`. Los dos comparten las mismas palabras con el mismo significado, y uno no puede hacer nada sin llamar al otro.
+
+El primero se arregla **separando** y el segundo **juntando**. Si dudas, empieza con menos módulos y más grandes: partir uno cuando ya entiendes el negocio es más fácil que unir dos que crecieron por su cuenta.
+
+### ¿Siempre uno a uno?
+
+Es el punto de partida, no una ley. Un contexto muy grande puede terminar en dos módulos por razones prácticas, por ejemplo, porque lo mantienen dos equipos. Lo que conviene evitar siempre es lo contrario: un módulo con **dos modelos distintos** adentro, porque ahí se pierde el significado de las palabras.
 
 ## En el código
 

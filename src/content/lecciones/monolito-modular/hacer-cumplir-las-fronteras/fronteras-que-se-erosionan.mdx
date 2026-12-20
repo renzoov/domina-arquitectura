@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Las fronteras no se rompen de golpe: se erosionan con imports «temporales», joins «solo para un reporte» y tipos internos que se filtran en la API. Sin herramientas que las vigilen, en un año el monolito modular vuelve a ser un monolito enredado."
 preguntas:
   - pregunta: "¿Cómo se pierden las fronteras?"
@@ -53,6 +53,33 @@ La erosión es **gradual** y cada paso parece razonable. Encuentra el primer sí
 - **Joins entre esquemas** «solo para leer».
 - **Entidades internas** devueltas por la API pública.
 - **`compartido/` creciendo** con reglas del negocio.
+
+### Cómo ocurre, paso a paso
+
+La erosión casi nunca viene del descuido. Viene de decisiones razonables tomadas con prisa:
+
+1. Es jueves y hay que mostrar la comisión de un pago en Pedidos. La función existe, pero es interna de Pagos.
+2. Agregarla a la API exige hablar con otra persona, y está de vacaciones. El import directo funciona ya.
+3. Se agrega con un comentario: «temporal».
+4. Dos semanas después, otra persona necesita algo parecido. Busca un ejemplo en el código, encuentra ese import y **lo copia**.
+
+El cuarto paso es el peligroso. El código existente enseña a quien llega, y una excepción visible se convierte en costumbre. Cuando hay veinte, ya nadie recuerda que había una regla.
+
+### Por qué en un monolito pasa más
+
+Entre dos servicios, saltarse la frontera cuesta trabajo: hay una red en medio. En un monolito modular cuesta **un import**, y el editor incluso lo escribe por ti al autocompletar. La misma cercanía que hace cómodo al monolito hace frágiles sus fronteras.
+
+Por eso la disciplina sola no alcanza. No es una crítica al equipo: cualquier regla que dependa de que todos la recuerden siempre, incluso con prisa, se va a romper alguna vez.
+
+### Qué hacer con una excepción necesaria
+
+A veces hay que saltarse la regla de verdad. Lo que marca la diferencia es **cómo** se hace:
+
+- **Visible:** la excepción se registra en la configuración de la herramienta, en una lista corta, no en un comentario perdido.
+- **Con dueño y fecha:** alguien se compromete a quitarla.
+- **Contada:** si la lista pasa de dos a nueve elementos, es el momento de detenerse a mirar.
+
+También conviene preguntar por qué hizo falta. Si tres personas necesitaron el mismo dato interno de Pagos, probablemente no hay tres infractores, sino una **API incompleta**.
 
 ## En el código
 

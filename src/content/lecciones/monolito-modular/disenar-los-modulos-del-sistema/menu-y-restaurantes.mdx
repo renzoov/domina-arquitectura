@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El módulo de Menú gestiona restaurantes, platos, precios y horarios. Es de soporte: por dentro es casi un CRUD con alguna regla de horario. Su API pública ofrece a Pedidos lo justo: platos con su precio y una vista del restaurante."
 preguntas:
   - pregunta: "¿Qué tipo de subdominio es Menú?"
@@ -50,6 +50,29 @@ Menú es **estable** y **de soporte**. Su API pública es pequeña y sus datos, 
   ]}
   flechas={[{ de: 'p', a: 'api' }]}
 />
+
+### Por qué Menú tiene que ser estable
+
+Pedidos depende de Menú, y Menú no depende de nadie. Esa posición tiene una consecuencia: **un cambio en la API de Menú llega a otros**, mientras que un cambio en cualquier otro módulo nunca llega a Menú. Quien está debajo de todos debe cambiar poco.
+
+Estable no quiere decir congelado. Por dentro, Menú cambia todo el tiempo: el panel agrega fotos, categorías, etiquetas de alérgenos. Lo que debe cambiar poco es la **API**, y lo logra siendo pequeña. Las fotos no aparecen en `PlatoParaPedido`, así que agregarlas no le importa a Pedidos.
+
+### Por qué restaurantes y platos van juntos
+
+Podrían ser dos módulos, pero no convendría. Comparten las mismas palabras, los edita la misma persona en el mismo panel, y casi cualquier consulta de platos necesita el restaurante. Separarlos obligaría a que se llamaran para todo, que es la señal de un contexto partido en dos.
+
+### El precio es de Menú, hasta que hay un pedido
+
+Menú es el dueño del precio **actual** de un plato. Cuando alguien hace un pedido, Pedidos copia ese precio en la línea. Desde ese momento hay dos datos distintos, con dos dueños:
+
+- **El precio del plato,** en Menú: cuánto cuesta hoy.
+- **El precio de la línea,** en Pedidos: cuánto aceptó pagar el cliente.
+
+Si el restaurante sube el precio una hora después, el pedido no cambia. No es un dato desactualizado: es un hecho que ya ocurrió.
+
+### Dos tipos de cliente
+
+Menú atiende a dos públicos por dos puertas. El **panel del restaurante** entra por HTTP y puede editar. Los **otros módulos** entran por funciones y solo consultan. Que Pedidos no encuentre en la API ninguna función para cambiar un precio es intencional: lo que no se ofrece no se puede usar mal.
 
 ## En el código
 

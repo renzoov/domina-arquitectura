@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un monolito modular y un sistema de microservicios pueden tener exactamente la misma división en módulos. Lo que cambia es el despliegue y la comunicación: llamadas en memoria contra llamadas por la red. Fowler recomienda empezar por el monolito y separar después."
 autoria: fowler-monolith-first
 preguntas:
@@ -51,6 +51,31 @@ Cambia de vista entre **Monolito modular** y **Microservicios**: la división es
 ### Empezar por el monolito
 
 Martin Fowler, en *Monolith First* (2015), propone empezar con un monolito **bien modularizado**: acertar las fronteras desde el principio es difícil, y moverlas dentro de un proceso es mucho más barato que moverlas entre servicios.
+
+### Por qué es más barato equivocarse dentro de un proceso
+
+Fowler observa que hasta los arquitectos con experiencia, en dominios que conocen, tienen mucha dificultad para acertar las fronteras al principio. Conviene entonces preguntar cuánto cuesta corregirlas.
+
+Imagina que descubres que los cupones deben pasar de Pedidos a un módulo propio de Promociones:
+
+- **En el monolito modular,** mueves los archivos, creas la API y el compilador te señala cada lugar que hay que ajustar. Migras la tabla a otro esquema de la misma base. Es un solo cambio y un solo despliegue.
+- **En microservicios,** creas un servicio nuevo, copias los datos entre bases, mantienes las dos versiones funcionando a la vez, cambias a los clientes uno por uno y después retiras la versión vieja. Son varios despliegues en un orden preciso.
+
+La decisión es la misma, pero el costo de corregirla es muy distinto. Por eso conviene mover fronteras **antes** de separar, mientras todavía estás aprendiendo el negocio.
+
+### Qué ganan de verdad los microservicios
+
+La comparación sería injusta si solo hablara de costos. Un servicio separado ofrece tres cosas que un módulo no puede dar:
+
+- **Despliegue independiente:** el equipo de Pagos publica un cambio sin coordinar con nadie.
+- **Escalado independiente:** si Reparto recibe mil ubicaciones por segundo, se replica solo Reparto.
+- **Aislamiento de fallas:** si Notificaciones agota su memoria, Pedidos sigue funcionando.
+
+Si ninguna de las tres te hace falta hoy, el monolito modular te da la misma organización a menor costo. Si una te hace falta para **un** módulo, puedes extraer ese y dejar el resto junto.
+
+### No todos están de acuerdo
+
+Fowler aclara que su consejo no es unánime. El argumento contrario dice que empezar con servicios acostumbra al equipo a ese ritmo de trabajo, y que separar después es difícil si el monolito no respetó sus fronteras. Esa advertencia es justa, y refuerza la condición: el consejo funciona con un monolito **modular**, no con cualquiera.
 
 ## En el código
 

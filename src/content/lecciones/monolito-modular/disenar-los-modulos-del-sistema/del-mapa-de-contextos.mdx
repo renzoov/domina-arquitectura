@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El mapa de contextos del tema DDD se traduce casi uno a uno: cada contexto propio es un módulo, cada contexto externo se queda afuera detrás de un adaptador, y cada relación del mapa dice cómo se comunican los módulos."
 preguntas:
   - pregunta: "¿Qué pasa con los contextos externos (pasarela, mapas)?"
@@ -50,6 +50,28 @@ Toca cada contexto y cada relación del mapa, y compáralo con el monolito modul
 | Conformista (CF) | Reparto usa los tipos del servicio de mapas tal cual |
 
 <MonolitoModular soloModular={true} titulo="El resultado: seis módulos" />
+
+### Qué te da el mapa y qué no
+
+El mapa de contextos ya respondió las dos preguntas más difíciles: **dónde** están las fronteras y **quién depende de quién**. No tienes que volver a discutirlas. Lo que falta decidir es cómo se expresa cada relación en código, y para eso sirve la tabla: cada tipo de relación tiene una forma natural.
+
+- **Cliente-proveedor** quiere decir que el cliente puede pedir cosas y el proveedor las atiende. En código es una función de la API: Pedidos pide y Menú ofrece.
+- **Servicio abierto con lenguaje publicado** quiere decir que hay muchos interesados y un solo formato para todos. En código es un evento con un contrato.
+- **Capa anticorrupción** quiere decir que no confías en el modelo del otro. En código es un adaptador que traduce y no deja pasar ni una palabra ajena.
+
+### Qué pasa con los contextos externos
+
+La pasarela de pago y el servicio de mapas aparecen en el mapa, pero no son módulos: no los escribes ni los despliegas. Cada uno entra por **un solo módulo**, el que más lo necesita. La pasarela, por Pagos; los mapas, por Reparto.
+
+Si otro módulo también necesita mapas, no debería instalar su propio cliente. Lo correcto es pedírselo a Reparto o revisar si hay un módulo que falta. Con dos puertas hacia el mismo servicio externo, cada cambio del proveedor se arregla dos veces.
+
+### Dos estrategias para el mismo tipo de vecino
+
+Fíjate en que los dos externos se tratan distinto. La pasarela tiene un modelo complicado, así que Pagos se protege con una capa anticorrupción. El servicio de mapas devuelve coordenadas y distancias, un modelo simple y estable, y Reparto lo usa **tal cual**: es conformista. Traducir también cuesta, y conviene pagarlo solo donde el modelo ajeno podría dañar el tuyo.
+
+### La composición como prueba
+
+El código de la composición, más abajo, es el único lugar que conoce todos los módulos. Léelo junto al mapa: cada flecha del dibujo debería aparecer como un argumento o una suscripción. Si aparece una dependencia que el mapa no tiene, alguien creó una relación nueva sin decidirlo.
 
 ## En el código
 

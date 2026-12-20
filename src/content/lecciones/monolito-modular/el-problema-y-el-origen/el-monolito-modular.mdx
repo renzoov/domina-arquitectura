@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un monolito modular es una sola unidad de despliegue dividida en módulos de negocio. Cada módulo tiene una API pública, se organiza por dentro como quiere y es dueño de sus datos. Se comunican por esa API o por eventos en memoria."
 autoria: grzybek-modular
 preguntas:
@@ -47,6 +47,27 @@ Este es el dibujo con el que se reconoce un **monolito modular**. Toca cada mód
 - **Por dentro, cada uno a su manera:** DDD donde vale la pena, CRUD donde no.
 - **Un esquema de datos por módulo.**
 - **Un bus de eventos en memoria** para avisar sin acoplarse.
+
+### Qué cambia respecto al monolito en capas
+
+La primera división ya no es técnica, sino **de negocio**. Antes abrías el proyecto y veías `controladores/`, `servicios/` y `repositorios/`. Ahora ves `menu/`, `pedidos/` y `pagos/`: la estructura cuenta qué hace el sistema. Las capas no desaparecen. Pueden seguir existiendo **dentro** de cada módulo que las necesite.
+
+También cambia lo que significa «usar» algo. En el monolito en capas, si un archivo existe, puedes importarlo. Aquí solo puedes importar lo que el otro módulo decidió publicar. Todo lo demás es asunto suyo.
+
+### Qué se conserva del monolito
+
+Esta es la parte que hace atractiva la idea. Sigue habiendo **un solo proceso**, con todas sus ventajas:
+
+- **Se levanta con un comando.** Un desarrollador nuevo no necesita arrancar seis servicios para ver un pedido completo.
+- **Las llamadas entre módulos son funciones.** No hay red que falle ni datos que convertir, y el compilador revisa los tipos.
+- **Un error se sigue de punta a punta** en un solo registro y con un solo depurador.
+- **Cambiar una frontera es un cambio de código,** no una migración entre equipos y servidores.
+
+### Qué se paga
+
+No es gratis. Hay que escribir una API para cada módulo y traducir entre los tipos internos y los públicos. Algunas consultas que antes eran un `join` ahora piden más trabajo. Y los módulos comparten destino: si uno agota la memoria del proceso, caen todos; si uno necesita más capacidad, se replica la aplicación entera.
+
+Además, la separación depende de la **disciplina**. Entre dos servicios, la red impide importar un archivo ajeno. Dentro de un proceso, nada lo impide por sí solo. Por eso la sección 7 está dedicada a hacer cumplir las fronteras con herramientas.
 
 ## En el código
 

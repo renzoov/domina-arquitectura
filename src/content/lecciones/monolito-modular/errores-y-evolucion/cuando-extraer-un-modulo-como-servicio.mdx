@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Extraer un módulo como servicio tiene sentido por razones concretas: necesita escalar distinto, otro equipo necesita desplegarlo a su ritmo, o tiene requisitos de seguridad o tecnología diferentes. Sin una de esas razones, el sobrecosto de la red no compensa."
 autoria: fowler-premium
 preguntas:
@@ -51,6 +51,35 @@ Cambia de vista: **la misma división**, otro despliegue. La pregunta es si vale
 - «Es lo moderno». «Así el código queda más limpio». «Para practicar Kubernetes».
 
 Martin Fowler lo llama el **sobrecosto de los microservicios** (*Microservice Premium*, 2015): solo compensa cuando la complejidad del sistema lo exige.
+
+### Qué estás comprando y cuánto cuesta
+
+Extraer un módulo no mejora su código: es el mismo, en otro proceso. Lo que compras es **independencia operativa**, y pagas con cosas que antes eran gratis:
+
+- **Una llamada que no podía fallar ahora puede fallar.** Hacen falta tiempos de espera, reintentos y un plan para cuando no responda.
+- **Otro despliegue,** con su configuración, sus alertas y sus credenciales.
+- **Contratos que conviven.** Ya no puedes cambiar los dos lados en un mismo commit.
+- **Depurar entre procesos.** Hay que reunir registros de varios lugares para entender un error.
+
+Por eso la pregunta no es «¿se puede extraer?», sino «¿qué problema de **hoy** resuelve?».
+
+### Antes de extraer, prueba lo barato
+
+Casi todas las buenas razones tienen una solución intermedia:
+
+- **Notificaciones consume mucho en las promociones.** Ejecuta el mismo código en un segundo proceso que solo atienda esos eventos. Mismo repositorio y mismo despliegue, pero sin competir con los pedidos.
+- **La base está lenta.** Mide primero. Puede ser una consulta sin índice, y eso no se arregla separando.
+- **Los equipos se estorban al desplegar.** Quizá el problema es una batería de pruebas lenta, o que falta poder desactivar una función a medias.
+
+Si lo intentaste y el problema sigue, tienes además los datos para justificar la extracción.
+
+### Cómo leer la tabla de candidatos
+
+Notificaciones reúne todo lo deseable: tiene una razón real, se comunica solo por eventos y, si falla, nadie deja de vender. Es un buen primer ejercicio porque equivocarse sale barato.
+
+Pagos es distinto. Aislarlo puede tener sentido por seguridad, pero Pedidos lo **llama**, y esa llamada está en el camino del dinero. Necesita más cuidado y más experiencia operativa. Por eso conviene que no sea el primero.
+
+Menú y Pedidos se hablan en cada compra. Separarlos agregaría una llamada de red a la operación más importante, sin ganar nada.
 
 ## En el código
 

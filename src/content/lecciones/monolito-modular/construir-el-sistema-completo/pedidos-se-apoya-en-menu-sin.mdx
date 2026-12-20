@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Pedidos necesita precios y horario de Menú. Los obtiene por la API pública, nunca por SQL. Guarda una copia del nombre y del precio en cada línea, porque el negocio quiere el valor del momento, y no tiene ninguna clave foránea hacia las tablas de Menú."
 preguntas:
   - pregunta: "¿Cómo obtiene Pedidos los precios?"
@@ -55,6 +55,33 @@ Pedidos **pide** a Menú por su API y **copia** lo que necesita guardar:
     { de: 'p', a: 'm', texto: 'platos()', vistas: ['bien'] },
   ]}
 />
+
+### Qué ata exactamente un join
+
+El problema del `join` no es la velocidad, sino lo que **da por sentado**. Esa consulta supone que existe una tabla `platos`, que el precio está en una columna con ese nombre y que un plato tiene un solo precio. Son decisiones internas de Menú.
+
+Supón que Menú agrega precios por sucursal y los mueve a otra tabla. Con la API, Menú ajusta `platos(ids)` y Pedidos no se entera. Con el `join`, la consulta de Pedidos falla o, peor, sigue funcionando y devuelve el precio equivocado.
+
+### Por qué se copia el precio
+
+Aunque el `join` no acoplara nada, seguiría siendo **incorrecto** aquí. Si un pedido de ayer muestra el precio de hoy, el total en pantalla no coincide con lo que se cobró. El cliente aceptó un precio en un momento, y ese dato pertenece al pedido.
+
+Lo mismo vale para el nombre. Si el restaurante cambia «Ají de gallina» por «Ají de la casa», el historial debe seguir mostrando lo que se compró.
+
+### El recorrido de los datos
+
+Cuando llega un pedido, el handler sigue este orden:
+
+1. Pide a Menú los platos por sus identificadores, en una sola llamada.
+2. Comprueba que llegaron todos y que están disponibles.
+3. Crea las líneas con el nombre y el precio que respondió Menú, **no** con los que envió el navegador.
+4. Guarda todo en el esquema `pedidos`.
+
+El tercer paso es también una medida de seguridad. El navegador puede mostrar un precio, pero cualquiera puede modificar la petición que envía.
+
+### ¿Y si el precio cambió mientras el cliente miraba?
+
+Puede pasar: la pantalla mostró US$ 9.00 y Menú ya dice US$ 10.00. Cobrar diez sin avisar sería una mala sorpresa. Una solución común es que el cliente envíe el total que **vio**. Si no coincide con el calculado, el sistema responde que los precios cambiaron y muestra el nuevo total para que confirme. La regla es de Pedidos; el precio vigente sigue siendo de Menú.
 
 ## En el código
 

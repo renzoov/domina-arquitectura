@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "El error más común al «modularizar»: crear módulos por capa técnica (controllers, services, repositories) o por tecnología (api, db, jobs). Eso es un monolito en capas con otro nombre. Los módulos deben ser pedazos del negocio."
 preguntas:
   - pregunta: "¿Qué es un módulo por capa técnica?"
@@ -50,6 +50,33 @@ Encuentra la estructura que sí es modular:
 ### La prueba del cambio
 
 Piensa una funcionalidad nueva («cupones por restaurante») y cuenta cuántos módulos toca. En un monolito modular, **casi siempre uno**.
+
+### Por qué es tan común
+
+Es el corte más fácil de ver. Los archivos ya están agrupados así, los nombres técnicos son conocidos y no hace falta entender el negocio para hacerlo. Separar por negocio obliga a responder preguntas incómodas: ¿los cupones son de Pedidos o de otro módulo? ¿Quién es el dueño del horario?
+
+También engaña porque **mejora algo**. Las dependencias quedan ordenadas y cada paquete tiene un nombre claro. Pero es el orden de las capas, que ya tenías. El problema de este tema era otro: que un cambio de negocio se reparte por todo el sistema.
+
+### Cohesión: qué cambia junto
+
+Un buen módulo reúne lo que cambia por la misma razón. Pregunta a cada módulo **por qué cambiaría**:
+
+- `modulo-datos` cambia cuando cambia Pedidos, cuando cambia Pagos, cuando cambia Cocina. Cambia por todo.
+- `pagos/` cambia cuando cambia la forma de cobrar. Por una sola razón.
+
+El primero tiene baja cohesión aunque todos sus archivos se parezcan. Que dos archivos sean del mismo **tipo** no quiere decir que cambien juntos.
+
+### Las versiones disfrazadas
+
+El error no siempre se llama `modulo-datos`. Otras formas:
+
+- **Módulos por entidad:** `usuarios/`, `platos/`, `lineas/`. Parecen de negocio, pero «realizar un pedido» toca cuatro.
+- **Módulos por pantalla:** siguen la interfaz, que cambia más seguido que el negocio.
+- **Un módulo `core`** con las entidades de todos. Los demás módulos parecen separados, pero comparten el modelo entero.
+
+### Cómo corregirlo sin detenerse
+
+No hace falta una reescritura. Elige **un** tema, idealmente uno con pocas conexiones, como Notificaciones. Crea su carpeta, mueve ahí sus rutas, su lógica y sus tablas, y escríbele una API. Las demás partes siguen como estaban. Después repite con el siguiente. Cada paso deja el sistema funcionando, y las carpetas técnicas se van vaciando solas.
 
 ## En el código
 

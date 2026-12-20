@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Mientras respete su API y sus datos, cada módulo elige su arquitectura interna: Pedidos con DDD y rebanadas, Pagos hexagonal, Menú como CRUD. Todo lo que aprendiste en las rutas anteriores se aplica módulo a módulo, según lo que cada uno necesita."
 preguntas:
   - pregunta: "¿Todos los módulos deben tener la misma arquitectura interna?"
@@ -46,6 +46,28 @@ El equipo discute: «¿todos los módulos con Clean?». Menú es un CRUD; con Cl
 | Cocina | Rebanadas | Varias funcionalidades simples |
 | Reparto | Capas | Pocas reglas, estable |
 | Notificaciones | Scripts | Reacciona y envía |
+
+### Por qué funciona la libertad
+
+En un monolito en capas, la estructura es única porque todo el código convive: si una parte se organizara distinto, nadie encontraría nada. En un monolito modular, la API pública **tapa** lo de adentro. A Pedidos le da igual si Menú tiene un modelo rico o tres consultas sueltas; solo ve `platos(ids)`. Como la decisión no se nota desde afuera, cada módulo puede tomar la suya.
+
+Esto cambia la conversación del equipo. La pregunta «¿qué arquitectura usamos?» no tiene una buena respuesta para todo el sistema. «¿Qué necesita **este** módulo?» sí la tiene, y ya conoces los criterios:
+
+- **¿Tiene muchas reglas?** Un modelo de dominio, como en Pedidos.
+- **¿Habla con un servicio externo difícil?** Puertos y adaptadores, como en Pagos.
+- **¿Es sobre todo guardar y mostrar?** Un CRUD directo, como en Menú.
+- **¿Son tareas cortas e independientes?** Rebanadas o scripts, como en Cocina y Notificaciones.
+
+### El límite de la libertad
+
+Libertad no quiere decir que cada módulo sea un mundo aparte. Si cada uno usa su propia biblioteca de validación, su propio formato de errores y su propia forma de escribir pruebas, pasar de uno a otro cuesta como cambiar de proyecto. Conviene separar dos tipos de decisiones:
+
+- **Comunes a todos:** el lenguaje, la base de datos, el registro de errores, el formato de las respuestas HTTP, las herramientas de prueba y las reglas de frontera.
+- **Propias de cada módulo:** las capas, el modelo, si usa repositorios y cómo ordena sus carpetas.
+
+### Cambiar de forma sin avisar
+
+Supón que Menú empieza a tener promociones por horario y precios por sucursal. El CRUD se queda corto y el equipo introduce un modelo. Es una reescritura interna: mientras `platos(ids)` devuelva lo mismo, ningún otro módulo se entera. Por eso puedes empezar simple **sin miedo**. Equivocarte en la forma de un módulo cuesta un módulo, no el sistema.
 
 ## En el código
 

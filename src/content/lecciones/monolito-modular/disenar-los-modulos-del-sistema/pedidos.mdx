@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Pedidos es el núcleo: el agregado, los cupones, la cancelación y los eventos del tema DDD viven aquí, organizados en rebanadas. Usa las APIs de Menú y Pagos, y publica PedidoRealizado, PedidoAceptado y PedidoCancelado."
 preguntas:
   - pregunta: "¿De qué módulos depende Pedidos?"
@@ -53,6 +53,33 @@ El modelo de DDD se **muda** dentro de `modulos/pedidos/interno`. Hacia afuera, 
   ]}
   flechas={[{ de: 'rb', a: 'menu' }, { de: 'rb', a: 'pagos' }, { de: 'ev', a: 'esc', tipo: 'datos' }]}
 />
+
+### Qué cambia en el modelo al mudarlo
+
+Casi nada, y ese es el punto. `Pedido`, `Dinero` y los cupones no sabían nada de HTTP ni de la base de datos, así que tampoco les importa en qué carpeta viven. Lo que cambia es lo que los **rodea**:
+
+- **Las entradas:** los datos de los platos llegan desde la API de Menú, no de un repositorio propio.
+- **Las salidas:** los eventos de dominio se traducen a contratos antes de salir del módulo.
+- **La visibilidad:** `Pedido` pasa a ser interno. Ningún otro módulo puede importarlo.
+
+### Por qué una API tan pequeña
+
+El módulo más importante expone menos que los demás. Parece raro, pero tiene una explicación: Pedidos es sobre todo un **iniciador**. Él llama a Menú y a Pagos, mientras los demás se enteran de lo que hace por sus eventos. Casi nadie necesita pedirle algo.
+
+La excepción es `resumen(pedidoId)`, para quien necesite mostrar los datos básicos de un pedido. Devuelve un tipo propio de la API, no el agregado. Si alguna vez alguien pide una función `cambiarEstado`, desconfía: significa que otro módulo quiere decidir algo que le corresponde a Pedidos. Lo correcto es que publique lo que **pasó** y que Pedidos decida qué hacer con eso.
+
+### Aceptar no es cocinar
+
+Pedidos tiene un estado «aceptado», y Cocina tiene una comanda «en preparación». ¿No es lo mismo dos veces? No. Son dos preguntas distintas:
+
+- **Pedidos** responde al cliente: ¿en qué va mi compra?
+- **Cocina** responde al cocinero: ¿qué tengo que preparar ahora?
+
+Cuando la comanda avanza, Cocina publica un evento y Pedidos actualiza su estado si le interesa. Intentar que los dos compartan un único campo `estado` llevaría de vuelta al sistema enredado del principio de esta ruta.
+
+### Cuidado con el módulo imán
+
+Como es el núcleo, todo parece relacionado con pedidos: las reseñas, las estadísticas, la facturación. Si todo entra aquí, en un año tendrás un monolito enredado dentro de un módulo. Antes de agregar algo, pregunta si necesita proteger las **reglas** del pedido o si solo usa su **identificador**. En el segundo caso, es de otro módulo.
 
 ## En el código
 

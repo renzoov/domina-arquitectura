@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El frontend también tiene módulos y también se erosiona. Las mismas reglas se aplican con ESLint: cada módulo del panel solo importa el index de otro, y compartido no importa módulos. Con paquetes del workspace, el campo exports hace el resto."
 preguntas:
   - pregunta: "¿Con qué se vigilan las fronteras en el frontend?"
@@ -46,6 +46,28 @@ Las **mismas reglas**, aplicadas con las herramientas del frontend:
     { id: 'c', x: 540, y: 40, w: 240, h: 200, forma: 'nota', nombre: 'Contratos', lineas: ['tipos de eventos', 'de packages/contratos'], color: 'azul', info: 'El frontend no redefine los eventos del backend.' },
   ]}
 />
+
+### Por qué el frontend se erosiona igual
+
+En una interfaz, la tentación tiene otra forma: **reutilizar un componente**. Cocina quiere mostrar la foto del plato y Menú ya tiene `FotoDelPlato`. Importarlo ahorra veinte minutos.
+
+El problema llega después. Menú agrega a su componente un botón para cambiar la foto, porque en la pantalla de edición tiene sentido. De pronto, el cocinero ve un botón de edición en su comanda. Para evitarlo, alguien agrega la propiedad `ocultarBoton`, y el componente empieza a conocer todas las pantallas donde se usa.
+
+### Tres salidas para un componente que dos necesitan
+
+- **Si es puramente visual,** como una imagen con esquinas redondeadas, va a `compartido/`. No sabe qué es un plato: recibe una dirección y un texto.
+- **Si es del negocio y su dueño acepta compartirlo,** se exporta en el `index` de Menú. Desde entonces es un contrato y se cambia con cuidado.
+- **Si solo se parecen,** cada módulo escribe el suyo. Dos componentes de quince líneas que evolucionan por separado son más baratos que uno lleno de condiciones.
+
+### El estado también tiene fronteras
+
+Los imports son la parte visible. Hay otra más discreta: un **estado global** donde Pedidos escribe y Cocina lee. Ninguna regla de lint lo ve, y acopla igual que una tabla compartida.
+
+Aplica la misma regla que en el backend. Cada módulo es dueño de su estado y ofrece una función o un hook para consultarlo, como `usePedidosPendientes()`. Los demás usan ese hook, no la estructura interna.
+
+### ESLint, dependency-cruiser o paquetes
+
+Las tres herramientas se complementan. **ESLint** avisa en el editor, mientras escribes, que es el momento más barato para corregir. **dependency-cruiser** mira el grafo completo y encuentra ciclos. Los **paquetes** con `exports` impiden el import directamente. Para un panel de este tamaño, ESLint en el editor y en CI suele ser suficiente.
 
 ## En el código
 

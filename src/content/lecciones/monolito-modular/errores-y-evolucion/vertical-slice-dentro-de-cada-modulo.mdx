@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Una combinación que funciona muy bien: módulos de negocio por fuera, rebanadas verticales por dentro. Cada funcionalidad es una carpeta dentro de su módulo, y el módulo agrega la frontera de datos y la API pública que Vertical Slice no tiene."
 autoria: bogard-slices
 preguntas:
@@ -45,6 +45,33 @@ En Vertical Slice, cada rebanada podía leer cualquier tabla. Con cien rebanadas
 | Datos propios | ✓ | — |
 | Una funcionalidad, una carpeta | — | ✓ |
 | Poca ceremonia interna | — | ✓ |
+
+### Qué le falta a cada uno
+
+Las dos ideas resuelven problemas de **tamaños distintos**, y por eso encajan.
+
+Vertical Slice dice cómo organizar una funcionalidad: todo lo suyo, en una carpeta. Pero no dice nada sobre los límites entre grupos de funcionalidades. Con cien rebanadas al mismo nivel, `realizar-pedido` puede leer las tablas de pagos y nadie lo impide.
+
+El monolito modular dice cómo separar los temas. Pero no dice qué hacer **dentro** de cada uno. Un módulo Pedidos con cuarenta casos de uso en un solo `servicio.ts` respeta todas las reglas de frontera y sigue siendo difícil de leer.
+
+Juntas, forman dos niveles: el módulo responde «¿de qué tema es esto?», y la rebanada, «¿qué funcionalidad es?». Para encontrar cómo se cancela un pedido, la ruta se adivina: `pedidos/interno/funcionalidades/cancelar-pedido`.
+
+### Qué pueden compartir las rebanadas
+
+Dentro de un módulo, las rebanadas pueden usar:
+
+- **El dominio del módulo.** `cancelar-pedido` y `aplicar-cupon` trabajan con el mismo `Pedido`, porque deben respetar las mismas reglas.
+- **La infraestructura del módulo:** el repositorio y el outbox.
+
+Lo que conviene evitar es que una rebanada llame al handler de **otra**. Si dos comparten un paso, ese paso baja al dominio. Así cada rebanada se puede leer, cambiar o borrar sin revisar a sus vecinas.
+
+### No todos los módulos las necesitan
+
+Pedidos y Cocina tienen varias funcionalidades con comportamiento propio, y se benefician. Menú es un CRUD: cuatro operaciones casi iguales, que se leen bien en un solo archivo de rutas. Separarlas en carpetas solo agregaría carpetas.
+
+### Cuándo una rebanada pide ser módulo
+
+A veces un grupo de rebanadas empieza a formar algo propio. En Pedidos aparecen `crear-cupon`, `listar-cupones`, `desactivar-cupon` y `reporte-de-cupones`, que casi no usan `Pedido` y tienen su propio vocabulario. Es probable que haya un contexto nuevo, Promociones, creciendo adentro. Como ya están en carpetas separadas, moverlas es sencillo: esa es otra ventaja de combinar las dos ideas.
 
 ## En el código
 

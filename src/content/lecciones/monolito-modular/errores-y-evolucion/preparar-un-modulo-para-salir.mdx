@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Si un módulo respeta las reglas, extraerlo es casi mecánico: su API se vuelve HTTP, su bus en memoria se vuelve un broker, su esquema se vuelve una base y la composición pasa a usar un cliente. Lo verás paso a paso con Notificaciones."
 preguntas:
   - pregunta: "¿Qué reemplaza al bus en memoria al extraer el módulo?"
@@ -51,6 +51,36 @@ Cuatro pasos, cada uno reversible:
     { en: 'm', marca: '4', texto: 'Quita el módulo del monolito. El resto no cambió.' },
   ]}
 />
+
+### Por qué es casi mecánico
+
+Cada regla de la sección 2 tiene aquí su recompensa:
+
+- Como nadie importa su interior, **no hay código que desenredar**.
+- Como es dueño de sus datos, **su esquema se copia entero**.
+- Como los eventos usan tipos simples, **ya se pueden convertir en mensajes**.
+- Como sus migraciones están aparte, **la historia de la base se va con él**.
+
+Si alguna no se cumplió, te enteras en este momento. Es buena idea hacer el ejercicio en papel mucho antes: «si tuviéramos que sacar Notificaciones mañana, ¿qué lo impediría?». Cada respuesta es una tarea de limpieza que vale la pena aunque nunca lo saques.
+
+### Por qué en ese orden
+
+Cada paso deja el sistema funcionando y se puede deshacer:
+
+1. **Primero el broker.** Los eventos se publican en los dos lados, aunque todavía nadie escuche el segundo. Puedes comprobar que llegan completos sin ningún riesgo.
+2. **Después los datos.** El módulo, todavía dentro del monolito, empieza a usar su propia base. Si algo falla, es un problema de datos y no de red.
+3. **Luego el proceso.** El servicio nuevo arranca con su código y su base, ya probados.
+4. **Al final se borra** el módulo viejo, cuando el nuevo lleva un tiempo estable.
+
+Cambiar todo a la vez ahorraría unos días y quitaría lo más valioso: saber **qué** falló cuando algo falle.
+
+### El momento delicado
+
+Entre el paso 3 y el 4, los dos podrían escuchar los mismos eventos, y el cliente recibiría cada correo dos veces. Por eso el viejo se **apaga con un interruptor** en la configuración justo antes de activar el nuevo. Si aun así se solapan unos segundos, la `clave` de cada aviso evita el duplicado, siempre que el registro de enviados haya viajado con los datos.
+
+### Un módulo que recibe llamadas
+
+Notificaciones es el caso fácil. Con Pagos habría un paso más: Pedidos llama a `pagos.cobrar()`. La solución es escribir un **cliente** con la misma forma que la API de Pagos, pero que por dentro haga una petición HTTP. Pedidos no cambia de código. Lo que sí cambia es lo que puede pasar: ahora debe decidir qué hacer si Pagos no responde, y esa decisión no la resuelve ningún adaptador.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Llama cuando necesitas una respuesta para continuar o cuando la operación debe fallar si el otro falla. Publica cuando solo avisas que algo pasó y otros deciden qué hacer. La dirección de la dependencia también decide: publicar evita ciclos."
 preguntas:
   - pregunta: "Pedidos necesita los precios para calcular el total. ¿Llamar o publicar?"
@@ -54,6 +54,35 @@ Practica con cuatro casos del sistema:
 | Si el otro falla, **yo fallo** | Si el otro falla, **yo sigo** |
 | Conozco al otro | No sé quién escucha |
 | Va hacia lo **estable** | Va en el **sentido contrario** (evita ciclos) |
+
+### La pregunta que más ayuda
+
+Antes de mirar la tabla, completa esta frase: «Si el otro módulo no responde, ¿**mi** operación tiene sentido?».
+
+- Sin precios, no hay pedido. Pedidos **llama** a Menú.
+- Sin aviso al cliente, el pago sigue confirmado. Pagos **publica** y continúa.
+
+La respuesta viene del negocio, no de la tecnología. Por eso conviene hacerla con alguien que lo conozca: «si no podemos avisar a la cocina, ¿aceptamos el pedido igual?» es una pregunta para el restaurante.
+
+### Órdenes y hechos
+
+El nombre suele delatar la elección. Una llamada es una **orden**, en infinitivo: `cobrar`, `reembolsar`. Tiene un destinatario, y ese destinatario puede negarse. Un evento es un **hecho**, en pasado: `PagoConfirmado`, `PedidoCancelado`. Ya ocurrió, no se puede rechazar, y no está dirigido a nadie en particular.
+
+Cuando un evento suena a orden, como `CrearComanda` o `EnviarCorreo`, probablemente quien publica está decidiendo por otro. O es una llamada con disfraz, o el evento debería contar lo que pasó y dejar que el otro decida.
+
+### El caso de la cancelación
+
+Algunos casos necesitan **las dos cosas**. Para cancelar un pedido:
+
+1. Pedidos necesita saber si todavía se puede. Esa regla depende de su propio estado, así que no pregunta a nadie.
+2. Si ya estaba pagado, hay que reembolsar. ¿Llamar o publicar? El cliente no necesita esperar el reembolso para que su pedido quede cancelado. Basta con publicar `PedidoCancelado`, y Pagos lo escucha.
+3. Cocina también lo escucha y retira la comanda.
+
+Pero mira el punto 2 con cuidado: si Pagos **escucha** a Pedidos, Pagos pasa a conocer un contrato de Pedidos, y Pedidos ya dependía de Pagos para cobrar. Por eso los contratos de eventos viven en `packages/contratos`: los dos módulos dependen del contrato, y ninguno importa al otro. La alternativa, igual de válida, es que Pedidos llame a `pagos.reembolsar()`.
+
+### Lo que cuesta cada error
+
+Elegir **llamada** de más acopla: el módulo conoce a muchos y falla con ellos. Se nota pronto y se corrige fácil. Elegir **evento** de más dispersa: el flujo se reparte en varios archivos y aparecen estados intermedios que nadie pidió. Se nota tarde. De ahí el consejo de empezar por la llamada.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Pagos se construye con un puerto Pasarela y dos adaptadores: uno real y uno simulado que confirma o rechaza según el monto. El simulado permite desarrollar y probar todo el sistema sin una pasarela de verdad."
 preguntas:
   - pregunta: "¿Para qué sirve la pasarela simulada?"
@@ -50,6 +50,26 @@ Un **puerto** `Pasarela` con dos **adaptadores**. El simulado se comporta como l
     { en: 'g', texto: 'Pagos confirma el intento y publica <code>PagoConfirmado</code>, igual que con la real.' },
   ]}
 />
+
+### Por qué simular también la espera
+
+Un simulador más fácil de escribir respondería «aprobado» al instante. Pero entonces el sistema se construiría alrededor de una pasarela que **no existe**. Nadie programaría el estado «esperando el pago», la pantalla no mostraría ese momento, y todo fallaría el día de conectar la real.
+
+El simulador tiene que imitar lo que hace **difícil** a la pasarela: confirma más tarde y por otro camino. Por eso espera 500 ms y llama al webhook por HTTP, en vez de llamar directamente a una función de Pagos. Así se prueban también la ruta, la lectura del mensaje y la búsqueda del intento.
+
+### Qué guarda el intento
+
+Antes de llamar a la pasarela, Pagos guarda el intento como **pendiente**. El orden importa. Si llamara primero y el proceso cayera antes de guardar, llegaría una confirmación de un cobro que nadie recuerda. Con el intento guardado, siempre hay a qué asociar la respuesta.
+
+Cada intento tiene un camino corto: de `pendiente` pasa a `confirmado` o a `rechazado`, y de ahí no se mueve. Cuando llega un webhook repetido, Pagos ve que el intento ya terminó y responde «recibido» sin publicar otra vez.
+
+### El webhook es una puerta pública
+
+Cualquiera en internet puede enviar una petición a esa ruta diciendo que un pago se aprobó. Las pasarelas reales **firman** sus mensajes con una clave compartida, y el adaptador debe comprobar esa firma antes de creer nada. El ejemplo la omite para concentrarse en el flujo, pero en un sistema real no es opcional.
+
+### Comprobar que los dos adaptadores se parecen
+
+Un simulador puede quedarse atrás y mentir. Un buen control es escribir **una misma batería de pruebas** para el puerto y ejecutarla con los dos adaptadores: con el simulado en cada commit y con la pasarela real, en su modo de prueba, de vez en cuando. Es la prueba de contrato que viste en Hexagonal.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Después de años de entusiasmo por los microservicios, varios equipos contaron el costo: Segment volvió a juntar sus servicios en 2018, Shopify eligió un monolito modular en 2019. La idea no es nueva; lo nuevo es que se volvió una alternativa explícita."
 autoria: westeinde-shopify
 preguntas:
@@ -55,6 +55,24 @@ Algunos equipos contaron su experiencia en público. Dos casos documentados:
 ### Nada nuevo bajo el sol
 
 Dividir un sistema en módulos que esconden sus decisiones es una idea de David Parnas, de 1972. Lo nuevo es el **nombre** y la **comparación** con los microservicios: la misma división, sin el costo de la red.
+
+### Segment: cuando separar multiplica el trabajo
+
+Segment recibe datos de sus clientes y los reenvía a muchos destinos externos. Cada destino era un servicio con su cola, para que la falla de uno no afectara a los demás. La idea tenía sentido, pero el número de destinos creció hasta superar los cien, y el costo creció con ellos. Alexandra Noonan cuenta que tres ingenieros dedicaban la mayor parte de su tiempo solo a mantener el sistema en pie.
+
+Un detalle ilustra bien el problema. Los servicios compartían bibliotecas, y actualizar una exigía probar y desplegar todos los destinos. Como eso era caro, cada servicio se fue quedando con una versión distinta. La división que debía dar independencia terminó creando **más** versiones que cuidar.
+
+Al juntarlos en un solo servicio, volvieron a moverse rápido. El artículo también reconoce lo que perdieron: ahora un error en un destino puede tumbar a todos. No fue una mejora gratuita, sino un intercambio que a ellos les convenía.
+
+### Shopify: fronteras sin separar
+
+Shopify tenía una aplicación Rails enorme, organizada como cualquier proyecto Rails: modelos, vistas, controladores. Kirsten Westeinde explica que la reorganizaron por conceptos del negocio, como pedidos, envíos, inventario y facturación. Además, construyeron una herramienta interna, Wedge, que señalaba las violaciones de fronteras entre componentes.
+
+Las dos historias se complementan. Segment muestra que separar despliegues tiene un costo que crece con cada servicio. Shopify muestra que las fronteras se pueden conseguir **sin** pagar ese costo, si hay algo que las vigile.
+
+### Qué no concluir
+
+Ninguno de los dos casos dice que los microservicios sean un error. Dicen que son una respuesta a problemas concretos: equipos que necesitan desplegar por separado o partes con cargas muy distintas. Si no tienes esos problemas, pagas el costo y no recibes el beneficio.
 
 ## En el código
 

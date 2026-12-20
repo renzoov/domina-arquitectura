@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El panel del restaurante en el frontend también se organiza por módulos: menú, pedidos entrantes y cocina. Cada parte habla con las rutas de su módulo del backend y los pedidos nuevos llegan en vivo por eventos enviados por el servidor."
 preguntas:
   - pregunta: "¿Cómo se organiza el frontend del panel?"
@@ -50,6 +50,32 @@ El panel repite las **fronteras del backend**:
   ]}
   flechas={[{ de: 'sse', a: 'c', tipo: 'datos' }]}
 />
+
+### Por qué repetir las fronteras
+
+El panel muestra tres trabajos distintos, hechos por personas distintas: quien administra edita la carta, quien atiende acepta pedidos y quien cocina mira las comandas. Cambian por razones diferentes, igual que en el backend.
+
+Organizar el panel con los mismos nombres tiene un beneficio diario. Un cambio en las comandas afecta a `modulos/cocina` en la API y a `modulos/cocina` en el panel. No hay que aprender dos mapas del mismo sistema.
+
+Repetir la división no obliga a copiarla entera. Notificaciones no tiene pantalla, así que no tiene carpeta en el panel. Y si una pantalla combina datos de dos módulos, vive en una carpeta de páginas que usa a los dos, no dentro de uno de ellos.
+
+### Cómo llegan los pedidos en vivo
+
+El restaurante no puede estar recargando la página. Hay tres opciones habituales:
+
+- **Preguntar cada pocos segundos:** es lo más simple, pero llega con retraso y hace muchas peticiones vacías.
+- **Server-Sent Events (SSE):** el servidor mantiene abierta una respuesta y envía cada novedad. Va en un solo sentido, del servidor al navegador.
+- **WebSocket:** un canal en los dos sentidos, con más piezas que mantener.
+
+El panel solo necesita **recibir**: aceptar un pedido es una petición normal. Por eso alcanza con SSE. Además, el navegador vuelve a conectarse solo si se corta la conexión.
+
+### Lo que se pierde durante un corte
+
+Si la red del restaurante cae un minuto, los eventos de ese minuto no llegan. La pantalla quedaría incompleta sin que nadie lo notara. Por eso SSE **no reemplaza** a la consulta inicial: al abrir la pantalla, y cada vez que se reconecta, el panel pide la lista completa de pedidos pendientes. Los eventos solo la mantienen al día entre una consulta y la siguiente.
+
+### No todo el bus sale al navegador
+
+El código reenvía eventos filtrados por restaurante. Conviene filtrar también por **tipo**: el panel necesita `PedidoRealizado` o `PedidoCancelado`, no los datos de un pago. Un evento pensado para otros módulos puede llevar información que una pantalla no debería recibir. Decide de forma explícita qué eventos pueden salir.
 
 ## En el código
 

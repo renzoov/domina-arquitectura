@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Construyes el módulo de Menú: esquema propio con Drizzle, rutas del panel para editar platos y horarios, y una API pública con dos funciones. Es un CRUD con una regla de horario, y está bien que sea así."
 preguntas:
   - pregunta: "¿Cómo declara Drizzle las tablas de un esquema propio?"
@@ -51,6 +51,30 @@ Poca. Menú es un **CRUD con una regla**. Sus piezas:
     { en: 'a', marca: '4', texto: 'La API pública: <code>platos()</code> y <code>restaurante()</code> para Pedidos.' },
   ]}
 />
+
+### Por qué empezar por Menú
+
+El orden de construcción sigue a las dependencias. Menú no depende de nadie, así que puedes terminarlo y probarlo sin inventar dobles de otros módulos. Cuando llegues a Pedidos, su proveedor ya existirá. Si empezaras por Pedidos, tendrías que adivinar la API de Menú y corregirla después.
+
+### Qué no hace falta
+
+Viniendo de DDD, es tentador crear un agregado `Plato`, un repositorio y un evento `PlatoCreado`. Antes de escribirlos, pregunta qué protege cada uno:
+
+- **¿Un agregado?** Un plato tiene nombre, precio y disponibilidad. No hay reglas que relacionen esos datos; basta con validar el formato de cada uno.
+- **¿Un repositorio?** Las rutas hacen consultas de una línea. Una clase intermedia solo repetiría sus nombres.
+- **¿Un evento?** En este momento nadie necesita enterarse de que se creó un plato. Cuando otro módulo lo necesite, se agrega.
+
+Dejarlos fuera no es descuido. Es la decisión que tomaste al clasificar Menú como subdominio de soporte.
+
+### La única regla: el horario
+
+Decidir si un restaurante está abierto parece trivial hasta que aparece una franja de 19:00 a 02:00. A la una de la madrugada del sábado, ¿está abierto? Sí, pero por la franja del **viernes**. Esa lógica merece un value object con sus pruebas, separado de las rutas y de la base.
+
+Es un buen ejemplo de proporción. El módulo entero es un CRUD, y aun así la parte con una regla de verdad recibe un modelo. No hay que elegir un solo estilo para todo el módulo.
+
+### Dónde se valida
+
+Las rutas validan con un esquema antes de tocar la base: el precio es un entero positivo, el nombre no está vacío. La base repite lo esencial con `not null` y la clave foránea. No es una duplicación inútil: la primera da un mensaje claro a la persona que usa el panel, y la segunda protege los datos aunque alguien escriba por otro camino.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un diagrama C4 de componentes muestra los módulos dentro del contenedor «api», sus llamadas y sus eventos. Un ADR corto por decisión registra por qué se eligió cada frontera. Juntos permiten que alguien nuevo entienda el sistema en una tarde."
 autoria: brown-c4
 preguntas:
@@ -59,6 +59,37 @@ Tres documentos, livianos y cerca del código:
 1. **El diagrama de componentes** (este), en `docs/`, generado o dibujado.
 2. **Un README por módulo:** qué hace, API, eventos, datos.
 3. **ADR** para cada decisión de frontera: «Cocina recibe las líneas en el evento en vez de preguntar».
+
+### Qué responde cada documento
+
+Cada uno contesta una pregunta distinta, y por eso no se reemplazan:
+
+- **El diagrama** responde «¿qué piezas hay y cómo se conectan?». Se lee en un minuto, el primer día.
+- **El README** responde «¿qué hace este módulo y cómo lo uso?». Se consulta antes de llamarlo.
+- **El ADR** responde «¿**por qué** es así?». Se busca cuando alguien quiere cambiarlo.
+
+La tercera pregunta es la que el código nunca puede contestar. Puedes leer que Cocina guarda una copia de las líneas, pero no que se consideró preguntar a Pedidos y por qué se descartó. Sin ese registro, dentro de un año alguien «arreglará» la duplicación y volverá a descubrir el problema.
+
+### Qué poner en el README de un módulo
+
+Una página alcanza, siempre con el mismo orden:
+
+1. **Responsabilidad,** en una frase, y qué **no** le corresponde.
+2. **API pública:** las funciones, con una línea cada una.
+3. **Eventos** que publica y que escucha.
+4. **Datos:** su esquema, y qué copias guarda de otros módulos.
+5. **Forma interna** y el ADR que la explica.
+
+La lista de lo que no le corresponde parece rara, pero evita muchas discusiones: «Pagos no decide si un pedido se puede cancelar».
+
+### Cómo evitar que envejezcan
+
+Un documento equivocado es peor que ninguno, porque se le cree. Dos hábitos ayudan:
+
+- **Generar lo que se pueda.** dependency-cruiser dibuja el grafo real de módulos a partir del código. Ese diagrama no puede mentir.
+- **Cambiarlos en el mismo pull request.** Si el README está junto al código, quien agrega un evento lo tiene a la vista, y quien revisa puede pedirlo.
+
+El nivel de detalle también cuenta. En C4, el diagrama de componentes muestra los módulos, no sus clases. Las clases cambian cada semana; los módulos, unas pocas veces al año.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Aunque todo corre en un proceso, cada módulo guarda en su propia transacción. Si Cocina falla al crear la comanda después de que Pagos confirmó, el sistema queda inconsistente por un rato. El outbox y manejadores reintentables lo arreglan sin transacciones gigantes."
 preguntas:
   - pregunta: "¿Por qué no usar una transacción que abarque Pagos y Cocina?"
@@ -52,19 +52,65 @@ En un proceso, es tentador abrir una transacción, confirmar el pago, crear la c
   ]}
 />
 
+### Por qué no una sola transacción
+
+La transacción única no es un error técnico. Funciona, y al principio hasta parece más segura. Lo que cuesta aparece después:
+
+- **Todos fallan juntos.** Si Notificaciones lanza un error, se deshace también el pago, aunque el banco ya cobró.
+- **Los bloqueos se suman.** Las filas de Pagos quedan retenidas mientras Cocina termina su parte.
+- **No hay vuelta atrás.** El día que Cocina sea un servicio aparte, esa transacción no podrá existir, y habrá que rediseñar el flujo entero.
+
+Es una decisión con matices: si dos datos **deben** cambiar juntos siempre, sin excepción, quizá pertenecen al mismo módulo. La necesidad constante de transacciones compartidas es una señal sobre la frontera.
+
+### El hueco que llena el outbox
+
+Sin transacción compartida, hay un instante peligroso. Pagos guarda «confirmado» y, justo antes de publicar, el proceso se reinicia. El pago está registrado, pero nadie más lo sabrá nunca: un cliente pagó una cena que nadie prepara.
+
+Publicar **antes** de guardar no lo arregla, solo lo invierte: Cocina prepara un pedido cuyo pago no quedó registrado. El outbox resuelve el problema porque convierte las dos acciones en una. El cambio y el evento se guardan en la **misma transacción**, en el mismo esquema: o quedan los dos, o ninguno. Publicar pasa a ser un trabajo pendiente que sobrevive al reinicio.
+
+### Reintentar obliga a tolerar repetidos
+
+El despachador publica y después marca. Si el proceso cae entre las dos cosas, al volver publicará otra vez. No es un defecto que se pueda eliminar: es el precio de no perder nada. Se llama entrega **al menos una vez**.
+
+Lo mismo ocurre si falla un solo manejador: se repite el evento para todos, incluidos los que ya lo habían procesado. Por eso cada manejador debe ser **idempotente**, es decir, dar el mismo resultado con una o con varias entregas. Cocina lo consigue con una restricción única sobre `pedidoId`: la segunda comanda simplemente no se crea.
+
+### Un cambio en el bus
+
+El bus de la segunda lección anotaba los errores y seguía. Con el outbox eso sería un error: el despachador creería que todo salió bien y marcaría el evento como publicado. Por eso ahora `publicar` ejecuta todos los manejadores y, **al final**, lanza un error si alguno falló. El despachador lo recibe, deja el evento pendiente y lo intenta en la siguiente vuelta.
+
 ## En el código
+
+```ts title="api/src/compartido/bus.ts: ahora informa los fallos"
+async publicar(e: E) {
+  const errores: unknown[] = [];
+  for (const { modulo, m } of this.subs.get(e.tipo) ?? []) {
+    try { await m(e); }
+    catch (err) { log.error({ err, evento: e.tipo, modulo }, 'falló un manejador'); errores.push(err); }
+  }
+  if (errores.length > 0) throw new AggregateError(errores, `fallaron manejadores de ${e.tipo}`);
+}
+```
 
 ```ts title="api/src/compartido/despachador.ts"
 export const despacharOutbox = async (db: Db, bus: Bus<EventoDeIntegracion>, esquemas: string[]) => {
   for (const esquema of esquemas) {                                   // un outbox por módulo
-    const pendientes = await leerPendientes(db, esquema, 100);
-    for (const f of pendientes) {
-      await bus.publicar(f.evento);
-      await marcarPublicado(db, esquema, f.id);
+    for (const f of await leerPendientes(db, esquema, 100)) {
+      try {
+        await bus.publicar(f.evento);
+        await marcarPublicado(db, esquema, f.id);                     // solo si nadie falló
+      } catch {
+        await sumarIntento(db, esquema, f.id);                        // sigue pendiente: se reintenta
+      }
     }
   }
 };
-setInterval(() => despacharOutbox(db, bus, ['pedidos', 'pagos', 'cocina', 'reparto']), 1000);
+
+const vuelta = async () => {
+  try { await despacharOutbox(db, bus, ['pedidos', 'pagos', 'cocina', 'reparto']); }
+  catch (err) { log.error({ err }, 'falló el despachador'); }
+  finally { setTimeout(vuelta, 1000); }                               // espera a terminar antes de repetir
+};
+void vuelta();
 ```
 
 ```ts title="modulos/cocina/interno/crear-comanda.ts (idempotente)"
@@ -73,7 +119,8 @@ await db.insert(comandas).values({ id: crypto.randomUUID(), pedidoId, estado: 'p
 
 <Ojo>
   - **Con el bus en memoria sin outbox,** un fallo entre guardar y publicar pierde el evento para siempre.
-  - **La ventana de inconsistencia** es de milisegundos: el negocio casi siempre la acepta.
+  - **La ventana de inconsistencia** suele durar lo que tarda una vuelta del despachador, cerca de un segundo: el negocio casi siempre la acepta.
+  - **Un evento que falla siempre** no debe reintentarse para siempre: después de varios intentos, sepáralo y avisa al equipo.
 </Ojo>
 
 <Resumen>

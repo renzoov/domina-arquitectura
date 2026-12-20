@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Tres módulos que solo reaccionan: Cocina crea la comanda al confirmarse el pago, Reparto asigna un repartidor cuando la comanda está lista y Notificaciones avisa en cada paso. Ninguno es llamado directamente; todos escuchan el bus."
 preguntas:
   - pregunta: "¿Cómo se entera Cocina de un pedido nuevo?"
@@ -51,6 +51,31 @@ Los tres **solo reaccionan**. La cadena de eventos:
     { en: 'no', marca: 'avisa', texto: 'Notificaciones escucha todo lo anterior y avisa al cliente en cada paso.' },
   ]}
 />
+
+### Qué significa «solo reaccionar»
+
+Estos módulos no esperan que otro les dé una orden. Pagos no dice «Cocina, crea una comanda»; dice «este pago se confirmó». Es Cocina la que sabe que, cuando eso pasa, hay que crear una comanda. La regla vive donde corresponde.
+
+La diferencia se nota al agregar algo. Si mañana quieres un módulo de Puntos que premie cada compra, se suscribe a `PagoConfirmado` y listo. Ni Pagos ni Pedidos cambian. Con llamadas directas, habría que abrir el módulo más delicado del sistema para agregar una línea que no tiene que ver con cobrar.
+
+### Tres módulos, tres trabajos
+
+- **Cocina** trabaja con comandas. No le interesan el precio ni la dirección: quiere saber qué platos hay que preparar y en qué orden. Su pantalla es la tablet de la cocina.
+- **Reparto** trabaja con entregas. Le importan dos direcciones, la disponibilidad de los repartidores y el tiempo estimado.
+- **Notificaciones** no tiene un proceso propio. Convierte eventos en mensajes y elige el canal: correo, mensaje o aviso en la app. No cambia el estado de nada.
+
+El mismo pedido es una cosa distinta para cada uno, y por eso cada uno guarda su propia versión con los campos que necesita y el `pedidoId` para relacionarlas.
+
+### El costo: el flujo no se ve en un solo lugar
+
+Todo tiene un precio. Si Pedidos llamara a Cocina y después a Reparto, leerías el proceso completo en un archivo. Con eventos, hay que buscar quién escucha cada uno. Dos hábitos lo compensan:
+
+- **Suscripciones a la vista:** cada módulo declara en su `index.ts` todo lo que escucha, sin suscripciones escondidas en otros archivos.
+- **Un diagrama del flujo** en la documentación, como el de arriba, que se actualiza junto con el código.
+
+### Cuando uno falla
+
+Si Notificaciones no logra enviar un correo, el pedido sigue su camino: un aviso perdido no puede detener una cena. Si Cocina no crea la comanda, en cambio, hay un pedido pagado que nadie prepara. Los dos fallos no valen lo mismo, y la lección de consistencia de la sección 4 muestra cómo asegurar el segundo.
 
 ## En el código
 

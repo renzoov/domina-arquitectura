@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La pantalla «mis pedidos» muestra el pedido, el restaurante y el estado de la entrega: datos de tres módulos. Sin joins entre esquemas, hay tres caminos: componer en la API, una vista de lectura alimentada por eventos, o componer en el frontend."
 preguntas:
   - pregunta: "¿Qué es una vista de lectura alimentada por eventos?"
@@ -46,6 +46,32 @@ Tres caminos sin `join` entre esquemas:
     { id: 'c', x: 540, y: 40, w: 240, h: 210, forma: 'nota', nombre: 'Componer en el frontend', lineas: ['el navegador pide', 'a cada módulo'], color: 'azul', info: 'Útil cuando cada parte de la pantalla es independiente.' },
   ]}
 />
+
+### Por qué tampoco para leer
+
+Es la excepción que todos piden: «no voy a modificar nada, solo quiero mostrar una lista». Pero el `join` crea la misma dependencia al leer que al escribir. Si Reparto cambia sus tablas, la pantalla «Mis pedidos» se rompe, y el equipo de Reparto no tenía forma de saberlo.
+
+### Componer en la API, paso a paso
+
+Para mostrar veinte pedidos, Pedidos hace tres cosas:
+
+1. Lee sus veinte pedidos.
+2. Reúne los identificadores de restaurantes y pide todos los nombres a Menú **en una llamada**. Hace lo mismo con Reparto.
+3. Junta los resultados en memoria, por identificador.
+
+Son tres consultas en lugar de una, y para una página de veinte filas la diferencia no se nota. El error clásico es llamar a Menú dentro del bucle: serían veinte consultas. Por eso las APIs públicas deben aceptar **listas** de identificadores.
+
+Hay un límite. Si la pantalla necesita **filtrar u ordenar** por un dato ajeno, como «pedidos ordenados por nombre de restaurante», componer deja de funcionar: tendrías que traerlos todos para ordenarlos. Ahí hace falta la vista de lectura.
+
+### Cómo funciona la vista de lectura
+
+Es una tabla de Pedidos, con la forma exacta de la pantalla. Se llena cuando ocurre algo: al realizar el pedido se crea la fila, y los eventos de Reparto actualizan la columna `entrega`. Leerla es una consulta simple, sin llamar a nadie.
+
+A cambio, hay que mantenerla. Puede ir un instante por detrás y, si un manejador tuvo un defecto, puede quedar mal. Conviene tener un script que la **reconstruya** desde los datos originales.
+
+### ¿Y los reportes?
+
+Un reporte de ventas por zona, hora y método de pago cruza casi todos los módulos. No lo fuerces en ninguno. Lo habitual es enviar los eventos, o copias de los datos, a un lugar aparte dedicado al análisis. Es un consumidor más: lee lo que cada módulo publica, sin tocar sus tablas.
 
 ## En el código
 

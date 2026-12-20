@@ -1,5 +1,5 @@
 ---
-minutos: 4
+minutos: 6
 resumen: "Monolito solo significa una unidad de despliegue. Que esté enredado es otra cosa: depende de cómo se organiza el código por dentro. Un monolito puede estar bien dividido, y un sistema de microservicios puede estar tan enredado como el peor monolito."
 autoria: grzybek-modular
 preguntas:
@@ -54,6 +54,22 @@ Son **dos propiedades distintas**. Kamil Grzybek lo explica en *Modular Monolith
 />
 
 En la tabla, **arriba** está lo enredado y **abajo** lo modular. A la **izquierda**, un despliegue; a la **derecha**, muchos.
+
+### Qué hace modular a un sistema
+
+Grzybek define el monolito como un sistema con exactamente **una unidad de despliegue**. Nada más: la definición no dice si el código está bien o mal organizado. Para que además sea **modular**, pide tres cosas a cada módulo:
+
+- **Que sea independiente e intercambiable.** Nunca lo será del todo, porque los módulos colaboran. Lo que importa es que tenga pocas dependencias, que sean débiles y que apunten a módulos estables.
+- **Que tenga todo lo necesario** para cumplir su función. Pagos contiene sus rutas, su lógica y sus tablas, no solo un tercio de cada cosa.
+- **Que tenga una interfaz definida.** Los demás saben qué pueden pedirle, y lo que no está en la interfaz queda escondido.
+
+Compara esto con una carpeta `servicios/`: no tiene todo lo necesario (le faltan las rutas y los datos) y no tiene una interfaz (cualquiera importa cualquier archivo). Es una carpeta, no un módulo.
+
+### Por qué la confusión sale cara
+
+Si crees que el problema es el **despliegue**, la solución parece obvia: partir el sistema en servicios. El equipo invierte meses en separar `PedidoService` y `PagoService` en dos procesos. Pero `PedidoService` seguía necesitando los datos de Pagos, así que ahora los pide por la red. El enredo es el mismo, y además hay tiempos de espera, reintentos y dos despliegues que coordinar.
+
+Si entiendes que el problema son las **fronteras**, el trabajo es otro: decidir qué es de cada quien y cerrar los accesos directos. Ese trabajo hay que hacerlo en los dos casos. La diferencia es que dentro de un solo proceso lo haces con el compilador ayudándote: mueves una función, y los errores de tipos te dicen qué falta corregir.
 
 ## En el código
 

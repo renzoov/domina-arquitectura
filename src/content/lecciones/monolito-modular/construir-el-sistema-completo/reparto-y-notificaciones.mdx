@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Reparto escucha ComandaLista, asigna un repartidor con el servicio de mapas y publica EntregaCompletada. Notificaciones escucha casi todo y envía avisos con un proveedor externo. Ninguno de los dos conoce a los otros módulos."
 preguntas:
   - pregunta: "¿Qué dispara la asignación de repartidor?"
@@ -49,6 +49,28 @@ Los dos **escuchan** y cada evento trae lo justo:
   ]}
   flechas={[{ de: 'cl', a: 're', tipo: 'datos' }, { de: 're', a: 'ec', tipo: 'datos' }, { de: 'ec', a: 'no', tipo: 'datos' }, { de: 'cl', a: 'no', tipo: 'datos' }, { de: 'no', a: 'pr' }]}
 />
+
+### Los datos viajan con el evento
+
+Fíjate en que `ComandaLista` incluye la dirección. A Cocina no le interesa una dirección para cocinar, así que ¿por qué la publica? Porque la recibió en `PedidoAceptado` y la **deja pasar**. Es una decisión práctica, con un defecto: Cocina transporta un dato que no usa.
+
+La alternativa es que Reparto también escuche `PedidoAceptado`, guarde la dirección y espere a `ComandaLista` solo como aviso. Es el mismo truco de la bandeja que usa Cocina. Resulta más limpia cuando los datos de entrega crecen: instrucciones, piso, teléfono. Para una dirección sola, pasarla es aceptable.
+
+### Reparto: capas y un servicio externo
+
+Reparto tiene pocas reglas y cambia poco, así que unas capas simples alcanzan. Su parte interesante es elegir repartidor: pide las distancias al servicio de mapas y toma al más cercano que esté libre.
+
+¿Y si no hay ninguno? No es un error técnico, es una situación normal de un viernes por la noche. La entrega se guarda igual, como **sin asignar**, y se vuelve a buscar cada cierto tiempo. Si el manejador lanzara un error, el evento se reintentaría completo, y el problema quedaría escondido entre los fallos en lugar de aparecer en la pantalla del encargado.
+
+### Notificaciones: traducir hechos a mensajes
+
+Este módulo tiene una tabla mental sencilla: para cada evento, un texto y un canal. Su dificultad está en **no molestar**:
+
+- **No repetir.** La `clave` identifica cada aviso. Antes de enviar, el módulo comprueba si esa clave ya se envió.
+- **No llegar tarde.** «Tu pedido está listo» no sirve una hora después. Si el evento es viejo, conviene descartar el aviso.
+- **No detener a nadie.** Si el proveedor de correo está caído, se reintenta por separado, y el pedido continúa.
+
+Todo eso es asunto interno. Los demás módulos ni siquiera saben que Notificaciones existe, y por eso es el primer candidato para salir del monolito, como verás en la sección 8.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Pagos cobra y reembolsa. Habla con una pasarela externa, así que por dentro es hexagonal: un puerto Pasarela con un adaptador real y uno simulado. Expone cobrar() y reembolsar(), y publica PagoConfirmado y PagoRechazado."
 preguntas:
   - pregunta: "¿Por qué Pagos es hexagonal por dentro?"
@@ -51,6 +51,29 @@ Por dentro, **hexagonal**: un puerto `Pasarela` y adaptadores. Hacia afuera, una
   ]}
   flechas={[{ de: 'ad', a: 'pas' }, { de: 'app', a: 'pu' }]}
 />
+
+### Por qué cobrar no devuelve «pagado»
+
+Lo natural sería que `cobrar()` devolviera si el pago salió bien. Pero con una pasarela real la respuesta puede tardar: el banco pide una confirmación en el teléfono, o la propia pasarela procesa el cobro unos segundos después. Si la función esperara, la petición del cliente quedaría abierta sin saber hasta cuándo.
+
+Por eso la operación se parte en dos momentos:
+
+1. **Iniciar:** `cobrar()` registra un intento y devuelve su identificador al instante.
+2. **Confirmar:** la pasarela avisa por un *webhook*, es decir, una petición HTTP que ella hace a tu sistema. Pagos la interpreta y publica `PagoConfirmado` o `PagoRechazado`.
+
+Entre un momento y otro, el pedido está «esperando el pago». Es un estado real del negocio, y conviene mostrarlo como tal en lugar de esconderlo.
+
+### El intento de pago
+
+Pagos no guarda solo «el pago», sino cada **intento**. Un cliente puede probar con una tarjeta sin saldo y después con otra: son dos intentos para un mismo pedido. Con ese registro, Pagos puede responder preguntas que Pedidos no tiene por qué conocer, como cuántas veces se intentó o por qué se rechazó.
+
+También permite protegerse de los **avisos repetidos**. Las pasarelas suelen reenviar el webhook si no reciben respuesta. Pagos busca el intento, ve que ya está confirmado y no publica el evento por segunda vez.
+
+### Qué se queda adentro
+
+La pasarela habla de «cargos», «fuentes» y códigos propios de rechazo. Ninguna de esas palabras sale del módulo. El adaptador traduce cada código a un motivo del negocio, como «fondos insuficientes» o «tarjeta vencida», y eso es lo que viaja en `PagoRechazado`.
+
+La prueba de que está bien hecho es imaginar un cambio de proveedor. Deberías escribir un adaptador nuevo y cambiar una línea de la composición. Si además hay que tocar Pedidos, alguna palabra de la pasarela se escapó.
 
 ## En el código
 

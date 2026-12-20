@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un bus en memoria reparte eventos dentro del proceso: Pagos publica PagoConfirmado y Cocina, Pedidos y Notificaciones reaccionan sin que Pagos los conozca. Sin broker, sin red, pero con las mismas ideas que un sistema de eventos distribuido."
 preguntas:
   - pregunta: "¿Qué ventaja tiene publicar un evento?"
@@ -37,6 +37,31 @@ Cuando se confirma un pago deben pasar tres cosas: el pedido se marca pagado, la
 Pagos **publica** un evento en un **bus en memoria**. Los interesados se **suscriben**. Toca el bus:
 
 <MonolitoModular resaltar="bus" />
+
+### Qué es, en el fondo
+
+Un bus en memoria es más simple de lo que suena: un **diccionario** que asocia cada tipo de evento con una lista de funciones. `al` agrega una función a la lista; `publicar` recorre la lista y las llama. No hay ningún servidor adicional ni nada que instalar.
+
+Lo valioso no es la mecánica, sino la **dirección de la dependencia**. Antes, Pagos importaba a Cocina para llamarla. Ahora Cocina conoce el evento de Pagos, y Pagos no conoce a Cocina. La misma función se ejecuta en el mismo proceso, pero la flecha quedó al revés.
+
+### Esperar o no esperar
+
+Mira el `await m(e)` del código. Este bus ejecuta los manejadores **uno tras otro** y quien publica espera a que terminen. Tiene dos consecuencias:
+
+- **A favor:** es predecible. En una prueba, publicas y en la línea siguiente ya puedes comprobar el resultado.
+- **En contra:** un manejador lento hace esperar a quien publica. Si enviar un correo tarda dos segundos, la confirmación del pago tarda dos segundos más.
+
+La solución no es quitar el `await`, porque los errores quedarían sin atender. Lo que conviene es publicar **fuera de la petición del usuario**, desde un proceso de fondo, como harás con el outbox.
+
+### Por qué aislar los fallos
+
+Sin el `try/catch`, si Notificaciones lanza un error, el bucle se detiene y los siguientes manejadores no se ejecutan. El orden de suscripción decidiría quién se entera y quién no: un detalle invisible con efectos graves. Al atrapar cada error por separado, todos reciben el evento.
+
+Pero atrapar el error **no lo resuelve**. Esta versión lo anota y sigue, y el evento no vuelve a intentarse. Para un aviso puede ser aceptable; para una comanda, no. En la última lección de esta sección el bus aprenderá a informar qué falló.
+
+### El mismo evento, muchas veces
+
+Escribe los manejadores pensando en que un evento puede llegar **repetido**. Con este bus todavía no ocurre, pero en cuanto agregues reintentos, ocurrirá. «Marcar como pagado» dos veces da el mismo resultado. «Sumar diez puntos» dos veces, no. Si un manejador es del segundo tipo, tiene que recordar qué eventos ya procesó.
 
 ## En el código
 

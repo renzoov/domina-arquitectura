@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Cada módulo es dueño de sus tablas: solo él las lee y las escribe. Si Reparto necesita datos de Pedidos, los pide por la API pública o los recibe en un evento. Esta es la regla que más se rompe y la que más protege."
 preguntas:
   - pregunta: "¿Quién puede leer la tabla pedidos?"
@@ -43,6 +43,28 @@ Cada módulo es **dueño de sus datos**. Toca los esquemas:
 - **Un esquema de PostgreSQL por módulo** (`menu`, `pedidos`, `pagos`…).
 - **Cada módulo se conecta** solo a su esquema, si quieres llegar a ese nivel.
 - **Nada de `join`** entre esquemas de distintos módulos.
+
+### Por qué los datos importan más que el código
+
+Una tabla compartida es una dependencia que **no se ve**. Si Reparto importa un archivo de Pedidos, el compilador conoce esa relación y avisa cuando algo cambia. Si Reparto lee la tabla `pedidos` con una consulta propia, nadie lo sabe. El equipo de Pedidos renombra una columna, sus pruebas pasan, y Reparto falla en producción.
+
+Además, quien lee una tabla ajena tiene que **volver a interpretar** sus reglas. ¿Qué significa `estado = 3`? ¿Un pedido con `cancelado_en` vacío está activo? Pedidos lo sabe, porque lo decidió. Reparto tiene que adivinarlo, y su interpretación envejece en cuanto Pedidos agrega un estado nuevo.
+
+### Escribir es peor que leer
+
+Leer datos ajenos acopla. Escribirlos **rompe las reglas**. El agregado `Pedido` garantiza que un pedido entregado no se puede cancelar. Si Pagos ejecuta su propio `update pedidos set estado = 'cancelado'`, esa garantía deja de existir: el cambio no pasó por el agregado, no comprobó nada y no publicó ningún evento. Si vas a poner esta regla en marcha por partes, empieza por prohibir las escrituras cruzadas.
+
+### Las tres formas correctas de obtener un dato ajeno
+
+1. **Pedirlo** a la API del dueño. El dato siempre está fresco, pero dependes de él en ese momento.
+2. **Recibirlo en un evento** y usarlo. Es lo que hace Reparto con la dirección.
+3. **Guardar una copia** propia, que se actualiza con eventos. Sirve cuando lo consultas muy seguido.
+
+En los tres casos, el dueño decide **qué** comparte y con qué forma. Puede reorganizar sus tablas cuando quiera, siempre que siga cumpliendo ese acuerdo.
+
+### ¿Y las claves foráneas?
+
+Dentro de un módulo, úsalas sin dudar. Entre módulos, lo habitual es guardar solo el identificador (`pedido_id`) sin la restricción. Una clave foránea de `reparto` hacia `pedidos` ataría las migraciones y los borrados de los dos esquemas, y habría que quitarla para separar el módulo.
 
 ## En el código
 

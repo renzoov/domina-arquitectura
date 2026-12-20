@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "La forma más simple de comunicación: un módulo llama a una función de la API pública de otro. Es síncrona, tipada y fácil de seguir. Se usa cuando el que llama necesita la respuesta para continuar, como Pedidos pidiendo precios a Menú."
 preguntas:
   - pregunta: "¿Cuándo conviene una llamada a la API?"
@@ -50,6 +50,28 @@ Una **llamada a la API pública**: una función, en memoria, tipada.
     { en: 'h', ficha: 'respuesta', texto: 'Con precios y horario, el agregado Pedido decide.' },
   ]}
 />
+
+### Por qué es la opción por defecto
+
+De todas las formas de comunicar dos módulos, esta es la que menos esconde. Puedes ir a la definición con un clic, el compilador revisa los tipos y un error trae la traza completa desde la ruta hasta la consulta. No hay colas, reintentos ni estados intermedios que entender.
+
+Por eso conviene empezar por aquí. Un evento resuelve problemas que una llamada no puede resolver, pero agrega preguntas nuevas: quién escucha, en qué orden, qué pasa si falla. Si no tienes esos problemas, tampoco necesitas las preguntas.
+
+### Buenos hábitos al llamar
+
+- **Pide todo de una vez.** `menu.platos(ids)` hace una consulta. Un `for` con `menu.plato(id)` hace una por cada plato, y el problema se multiplica si algún día hay una red en medio.
+- **Pregunta primero, decide después.** El handler reúne los datos de Menú y recién entonces llama a `Pedido.realizar`. El agregado recibe valores, no la API: sigue siendo fácil de probar y no sabe de dónde vino nada.
+- **No llames con una transacción abierta.** Si abres una transacción en Pedidos y dentro esperas a otro módulo, mantienes filas bloqueadas durante un tiempo que no controlas.
+
+### Qué devolver cuando algo no existe
+
+La API también es un contrato para los casos malos. Si Pedidos pide tres platos y uno ya no existe, ¿qué recibe? Hay que decidirlo y dejarlo escrito en el tipo. En nuestro sistema, `platos(ids)` devuelve **solo los que encuentra**, y Pedidos compara: si falta alguno, rechaza el pedido con un mensaje claro para el cliente.
+
+Lo que no debe pasar es que Menú lance un error de base de datos y ese error atraviese la frontera. Pedidos no sabría qué hacer con él, y además se enteraría de cómo guarda Menú sus datos.
+
+### Quién crea la conexión
+
+Pedidos no construye Menú ni lo importa como un objeto global. Lo **recibe** en sus dependencias desde `principal.ts`. Gracias a eso, la prueba del handler pasa un doble de dos líneas, y el día que Menú viva en otro servicio se entregará un cliente HTTP con la misma forma.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un monolito distribuido es un sistema partido en servicios que no se pueden desplegar por separado: comparten base, se llaman en cadena para todo y cambian juntos. Tiene el costo de los microservicios y el acoplamiento del monolito."
 preguntas:
   - pregunta: "¿Qué caracteriza a un monolito distribuido?"
@@ -67,6 +67,27 @@ Eso es un **monolito distribuido**: el acoplamiento del monolito, con el costo d
 - **Base compartida** entre servicios.
 - **Cadenas de llamadas** síncronas: si uno cae, caen todos.
 - **Cambios que tocan varios servicios** para una sola funcionalidad.
+
+### Cómo se llega ahí
+
+Pocas veces alguien lo diseña así. El equipo parte de un monolito enredado y corta por donde es más fácil: un servicio por cada clase de servicio que ya existía. `PrecioService` pasa a ser el servicio de precios y `CuponService`, el de cupones.
+
+Pero esas clases se llamaban entre sí todo el tiempo, y ahora cada llamada cruza la red. Migrar los datos daba miedo, así que «por ahora» todos siguen leyendo la misma base. Ese «por ahora» suele durar años.
+
+### Por qué es peor que el punto de partida
+
+Haz la cuenta con la cadena de cinco servicios. Si cada uno está disponible el 99,5 % del tiempo y todos deben responder, la cadena completa funciona alrededor del **97,5 %**. Eso son unas dieciocho horas de fallas al mes, y ninguno de los servicios parece tener la culpa.
+
+Los tiempos también se suman, y cada error hay que buscarlo en cinco registros distintos. En el monolito enredado, al menos, tenías una sola traza y un solo despliegue. Se conservaron los problemas viejos y se añadieron los de la red.
+
+### Cómo salir
+
+Hay dos caminos, y los dos empiezan por lo mismo: **dibujar las fronteras correctas**, por contexto de negocio.
+
+1. **Juntar.** Los servicios que siempre cambian juntos vuelven a ser uno. Precios, cupones y pedidos son probablemente un solo contexto. Es la opción más rápida, y no es un fracaso: es corregir una frontera.
+2. **Separar de verdad.** Si hay una buena razón para que Pagos esté aparte, dale sus propios datos y cambia las llamadas en cadena por eventos donde se pueda.
+
+Muchos equipos terminan con una mezcla: un monolito modular con casi todo y uno o dos servicios que sí tienen un motivo para existir.
 
 ## En el código
 

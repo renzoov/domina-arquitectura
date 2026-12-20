@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Sigues un pedido de punta a punta por los seis módulos: se realiza, se cobra, se acepta, se cocina, se reparte y se avisa en cada paso. Dos llamadas y siete eventos, todo en un proceso."
 preguntas:
   - pregunta: "¿Cuántas llamadas directas entre módulos hay en el recorrido?"
@@ -59,6 +59,33 @@ Avanza paso a paso. Fíjate en qué es **llamada** y qué es **evento**:
 />
 
 <MonolitoModular soloModular={true} titulo="Los seis módulos del recorrido" />
+
+### Qué mirar en el recorrido
+
+Separa el dibujo en dos mitades. La primera es **síncrona**: el cliente espera mientras Pedidos consulta a Menú e inicia el cobro. Todo lo que hay ahí debe ser rápido, y si falla, el cliente recibe un error y puede intentarlo otra vez.
+
+La segunda es **asíncrona**: nadie mira una pantalla esperando que Reparto asigne a alguien. Si un paso se retrasa unos segundos, el pedido solo avanza un poco más tarde. Saber en qué mitad está cada paso te dice cómo tratar sus fallos.
+
+### Dónde está el estado del pedido
+
+No hay ningún módulo que «maneje el flujo» completo. Cada uno sabe su parte:
+
+- **Pedidos:** aceptado, en camino, entregado o cancelado.
+- **Pagos:** intento pendiente, confirmado o rechazado.
+- **Cocina:** comanda pendiente, en preparación o lista.
+- **Reparto:** entrega asignada o completada.
+
+Esto se llama **coreografía**: cada participante reacciona a los demás sin un director. Funciona bien con pocos pasos. Cuando el proceso se alarga y hay muchas excepciones, a veces conviene un coordinador explícito. Lo verás en el tema de Eventos.
+
+### Qué pasa si algo se detiene
+
+Imagina un pedido pagado que lleva veinte minutos sin comanda. ¿Cómo te enteras? En un flujo con eventos, nadie recibe un error, porque nadie estaba esperando. Necesitas buscarlo activamente: una consulta periódica que encuentre pedidos pagados sin avance y avise al equipo.
+
+Para investigarlo, cada línea del registro incluye el `pedidoId`. Al filtrar por ese valor, obtienes la historia completa en orden, aunque haya pasado por seis módulos.
+
+### Pocas pruebas de este tipo
+
+La prueba de recorrido levanta la aplicación entera con una base real. Detecta lo que ninguna otra ve, como un evento que cambió de forma o una suscripción olvidada. También es lenta y, cuando falla, no dice con precisión dónde. Por eso conviene tener **unas pocas**: el camino feliz, el pago rechazado y la cancelación. El detalle de cada regla se prueba dentro de su módulo.
 
 ## En el código
 

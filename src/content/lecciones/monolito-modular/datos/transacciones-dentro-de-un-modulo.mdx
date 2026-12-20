@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Dentro de un módulo, las transacciones normales de la base. Entre módulos, nada de transacciones compartidas: un evento con outbox y, si algo falla después, una compensación. Es la misma regla de un agregado por transacción, a escala de módulo."
 preguntas:
   - pregunta: "¿Se puede usar una transacción de base dentro de un módulo?"
@@ -50,6 +50,34 @@ En un proceso, pasar `tx` de Pedidos a Pagos es una línea de código. Alguien l
     { en: 'pa', texto: 'Pagos compensa: reembolsa. Cada paso fue una transacción local.' },
   ]}
 />
+
+### Qué significa «pasar la transacción»
+
+Cuando Pedidos le entrega su `tx` a Cocina, le está pidiendo que guarde sus datos **dentro de la operación de otro**. Cocina ya no decide cuándo se confirma su trabajo. Si Pedidos falla después, la comanda desaparece sin que Cocina lo sepa.
+
+También queda a la vista un detalle que debería ser privado: que los dos usan la misma base y la misma biblioteca. La firma `crearComanda(tx, id)` es la API pública de un módulo hablando de PostgreSQL.
+
+### Qué es una compensación
+
+Una transacción que falla se **deshace**: es como si nunca hubiera ocurrido. Entre módulos eso no existe, porque el cobro ya se confirmó. Lo que puedes hacer es una operación nueva que **contrarreste** la anterior.
+
+Reembolsar no borra el cobro. En el estado de cuenta del cliente aparecen los dos movimientos, y en la tabla de Pagos también. La compensación es una operación del negocio, con su nombre, sus reglas y sus propios fallos. Si el reembolso falla, hay que reintentarlo o avisar a una persona.
+
+Curiosamente, así trabajaba el negocio antes del software. Cuando un restaurante no puede preparar un plato ya pagado, no viaja en el tiempo: devuelve el dinero y pide disculpas.
+
+### El orden de los pasos importa
+
+Como no todo se puede compensar igual de bien, conviene ordenar los pasos así:
+
+1. **Primero lo que puede fallar y es fácil de deshacer,** como comprobar la disponibilidad o reservar.
+2. **Después lo difícil de deshacer,** como cobrar.
+3. **Al final lo que no se deshace,** como avisar al cliente o empezar a cocinar.
+
+Muchas pasarelas ayudan con esto al separar la **autorización** (retener el monto) de la **captura** (cobrarlo). Puedes autorizar al recibir el pedido y capturar cuando la cocina lo acepta. Si lo rechaza, liberas la retención y no hace falta un reembolso.
+
+### Adentro, sin complicarse
+
+Dentro de un módulo, nada de esto es necesario. Guardar el pedido, sus líneas y el evento del outbox es una sola transacción normal. No uses eventos y compensaciones entre dos tablas de Pedidos: agregarías estados intermedios a un problema que la base ya resuelve.
 
 ## En el código
 

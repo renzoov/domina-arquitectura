@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Se puede medir si las fronteras aguantan: número de dependencias entre módulos, ciclos, tamaño de cada API pública e inestabilidad (dependencias salientes sobre totales). Un tablero simple en CI muestra la tendencia antes de que el enredo vuelva."
 autoria: martin-estabilidad
 preguntas:
@@ -56,6 +56,29 @@ Cuatro números, medidos en cada build:
 | Pedidos | 0 | 2 | 1,00 |
 
 Solo cuentan las **llamadas**; los eventos no crean dependencia de código entre módulos.
+
+### Qué dice cada número
+
+- **Dependencias entre módulos.** Cuenta las flechas del grafo. Seis módulos con dos flechas es un sistema muy suelto; con veinte, ya es una red donde todo toca a todo.
+- **Ciclos.** Es la única con un valor correcto: cero.
+- **Tamaño de la API.** Si el `index.ts` de Menú pasa de tres funciones a catorce, los demás están usando su interior por la puerta principal.
+- **Inestabilidad.** Compara cuántos módulos usa uno (Ce) con cuántos lo usan a él (Ca).
+
+### Cómo leer la inestabilidad
+
+El nombre confunde: no mide si el módulo falla, sino **qué tan libre es para cambiar**. Menú tiene I = 0, porque otros dependen de él y él de nadie. Cambiarlo es delicado, así que se mantiene quieto. Pedidos tiene I = 1: nadie lo llama, así que puede cambiar cuanto quiera.
+
+Ninguno de los dos valores es malo. Lo que hay que mirar son las **flechas**: deberían ir de los inestables hacia los estables. Si un día Menú empezara a depender de Pedidos, el módulo más quieto quedaría apoyado en el que más se mueve.
+
+### Lo que los números no ven
+
+Los eventos no aparecen en el cálculo, y aun así crean dependencias: si `PedidoAceptado` cambia, Cocina se rompe. Puedes contar aparte cuántos módulos escuchan cada evento. Uno con cinco oyentes merece el mismo cuidado que una función pública con cinco usuarios.
+
+Hay otra medida que sale del historial y no del código: **qué módulos cambian juntos**. Si ocho de cada diez commits que tocan Cocina tocan también Reparto, la frontera está en duda, digan lo que digan los imports.
+
+### Para qué usarlos
+
+Sirven para **iniciar una conversación**, no para aprobar o reprobar. Guarda los valores de cada mes y míralos cada cierto tiempo con el equipo. «Pasamos de tres dependencias a siete, ¿qué ocurrió?» es una pregunta útil. «Nadie puede pasar de cinco» lleva a esconder dependencias en `compartido/` para que el número no suba.
 
 ## En el código
 

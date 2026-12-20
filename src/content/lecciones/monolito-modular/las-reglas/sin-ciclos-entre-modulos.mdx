@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Las dependencias entre módulos forman un grafo sin ciclos: si Pedidos llama a Menú, Menú no puede llamar a Pedidos. Cuando hace falta ir en sentido contrario, se usa un evento. Así cada módulo se entiende y se prueba sin arrastrar a todos."
 autoria: martin-estabilidad
 preguntas:
@@ -59,6 +59,31 @@ Las dependencias forman un **grafo sin ciclos**. Cuando hace falta el sentido co
 ### El grafo del sistema
 
 Menú no depende de nadie. Pedidos depende de Menú y Pagos. Cocina, Reparto y Notificaciones solo escuchan eventos. Las flechas apuntan hacia lo **estable**, como pide el principio de dependencias estables de Robert C. Martin.
+
+### Qué se pierde con un ciclo
+
+Con un ciclo entre Pedidos y Pagos, las dos carpetas se comportan como un solo módulo:
+
+- **Para entender uno, hay que leer los dos.** Sigues una llamada, vuelves al punto de partida y continúas.
+- **Para probar uno, hay que construir los dos.** `crearPedidos` necesita `pagos`, y `crearPagos` necesita `pedidos`. ¿Cuál se crea primero? La salida habitual es asignar una dependencia después de construir, y así aparecen errores de «todavía no está listo» al arrancar.
+- **Un cambio puede dar la vuelta.** Modificas Pagos, eso obliga a tocar Pedidos, y ese cambio vuelve a afectar a Pagos.
+- **No puedes extraer ninguno por separado.**
+
+Los ciclos largos son más difíciles de ver: Pedidos usa Pagos, Pagos usa Clientes y Clientes usa Pedidos. Cada import parece inocente; el problema solo se nota mirando el grafo completo.
+
+### Tres maneras de romperlo
+
+El evento es la más común, pero no la única:
+
+1. **Publicar un evento.** Sirve cuando el segundo módulo solo avisa: «el pago se confirmó».
+2. **Pasar el dato en la llamada.** Si Pagos llama a Pedidos para conocer el monto, basta con que Pedidos lo envíe al llamar a `cobrar()`. Es la solución más simple, y muchas veces se olvida.
+3. **Mover la responsabilidad.** Si los dos se necesitan para casi todo, quizá una parte está en el módulo equivocado, o los dos son uno solo.
+
+Antes de crear un evento, prueba la segunda opción.
+
+### Por qué el evento no crea otro ciclo
+
+Puede parecer trampa: Pedidos sigue reaccionando a algo de Pagos. La diferencia está en **quién conoce a quién**. Pagos publica `PagoConfirmado` sin saber si alguien escucha; no importa nada de Pedidos. Pedidos sí conoce el contrato de Pagos, pero ya dependía de él para cobrar. Las dos relaciones apuntan ahora en la misma dirección: de Pedidos hacia Pagos.
 
 ## En el código
 

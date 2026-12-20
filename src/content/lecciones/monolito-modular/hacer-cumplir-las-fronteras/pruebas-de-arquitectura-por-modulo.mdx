@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Las reglas del monolito modular se convierten en pruebas automáticas con dependency-cruiser: ningún módulo importa el interno de otro, no hay ciclos y nada de compartido importa módulos. Corren en CI y fallan el pull request que rompe una frontera."
 preguntas:
   - pregunta: "¿Qué verifica la regla «solo-api-publica»?"
@@ -50,6 +50,34 @@ Las reglas se vuelven **pruebas**. Si un cambio rompe una frontera, el **CI fall
     { en: 'd', texto: 'Solución: agregar <code>comision()</code> a la API de Pagos, a la vista de todos.' },
   ]}
 />
+
+### Qué comprueba y qué no
+
+Una prueba normal ejecuta código y compara el resultado. Una prueba de arquitectura no ejecuta nada: **lee los imports** de cada archivo, arma el grafo de dependencias y lo compara con tus reglas. Por eso es rápida y no necesita base de datos.
+
+Eso marca también su límite. Ve que Pedidos importa un archivo de Pagos, pero no ve una consulta SQL escrita como texto que lee `pagos.intentos`. Para los datos hacen falta otras defensas: los roles por esquema o una búsqueda del nombre del esquema fuera de su módulo.
+
+### Las tres reglas, una por una
+
+- **`solo-api-publica`** protege lo interno de cada módulo. Es la más importante, y la que más veces va a fallar.
+- **`sin-ciclos`** detecta los bucles, incluso los largos que nadie ve a simple vista.
+- **`compartido-sin-negocio`** impide que la carpeta común conozca a los módulos. Si lo hiciera, todos dependerían de todos a través de ella.
+
+Puedes agregar una cuarta: la lista de **quién puede llamar a quién**. Si Cocina no debe llamar a nadie, se escribe como regla, y la primera llamada que aparezca abrirá una conversación.
+
+### Cómo empezar en un proyecto que ya existe
+
+Si activas las reglas en un sistema enredado, aparecerán doscientos errores y alguien las apagará ese mismo día. Hay un camino más realista:
+
+1. Guarda las violaciones actuales como **línea base**. dependency-cruiser puede registrarlas e ignorarlas.
+2. Desde ese momento, el CI falla solo con violaciones **nuevas**.
+3. Reduce la línea base de a poco, empezando por el módulo que más cambia.
+
+Así el problema deja de crecer desde el primer día, y arreglar lo viejo puede tomar meses sin bloquear a nadie.
+
+### Un mensaje que enseñe
+
+Quien rompe una regla casi nunca lo hace a propósito. El campo `comment` de cada regla es el lugar para explicar **qué hacer en su lugar**: «usa la API pública; si falta algo, agrégalo al index.ts». Un error que indica la salida se corrige en un minuto; uno que solo dice «prohibido» termina en una excepción.
 
 ## En el código
 
