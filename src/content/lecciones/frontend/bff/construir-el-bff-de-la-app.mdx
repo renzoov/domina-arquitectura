@@ -59,7 +59,7 @@ Al hacerlo así, la respuesta queda corta y con nombres que el frontend entiende
 
 ### Decidir qué es imprescindible
 
-En esta pantalla, el pedido es esencial. Sin él no hay nada que mostrar, y se responde 503. El repartidor es un extra: si falla, la pantalla sigue siendo útil.
+En esta pantalla, el pedido es esencial. Sin él no hay nada que mostrar, y se responde con un error. El repartidor es un extra: si falla, la pantalla sigue siendo útil.
 
 Esa clasificación es una **decisión de producto**, y conviene hacerla con quien diseña la pantalla. ¿Qué ve el cliente si no sabemos la hora? El código solo la aplica: `allSettled` permite mirar cada resultado por separado, mientras que `Promise.all` fallaría entero por el menos importante.
 
@@ -67,13 +67,13 @@ Esa clasificación es una **decisión de producto**, y conviene hacerla con quie
 
 Como las llamadas van en paralelo, la ruta tarda lo que la más lenta, con un máximo cercano a 800 ms. Sin ese límite, un Reparto colgado dejaría al cliente mirando un círculo, y acumularía peticiones en el BFF hasta **afectar a las demás pantallas**.
 
-Para un dato opcional puedes ser más estricto. 400 ms para el repartidor es razonable.
+Para un dato opcional puedes ser más estricto: por eso el repartidor tiene solo 400 ms.
 
-### Lo que falta en el ejemplo
+### Detalles que no conviene saltarse
 
-- **Distinguir los fallos.** Si el pedido no existe, o es de otra persona, la respuesta debe ser 404 y no 503. El código de abajo trata igual todos los rechazos.
-- **Pasar la identidad.** Pedidos necesita saber quién pregunta, para comprobar que el pedido es suyo.
-- **Propagar el identificador de la traza,** para poder seguir una petición lenta de punta a punta.
+- **Distinguir los fallos.** Si el pedido no existe, o es de otra persona, la respuesta es 404. Si Pedidos no responde, es 503. Para la app son dos pantallas distintas: «no encontramos ese pedido» e «inténtalo de nuevo».
+- **Pasar la identidad.** Pedidos necesita saber quién pregunta, para comprobar que el pedido es suyo. Por eso recibe `clienteId`.
+- **Propagar el identificador de la traza,** para poder seguir una petición lenta de punta a punta. Suele hacerlo la librería de trazas, así que no aparece en el código.
 
 ### Compartir los tipos
 
@@ -87,10 +87,14 @@ import type { PantallaSeguimiento } from '@pedidos/contratos-app';   // tipos co
 app.get('/pantallas/seguimiento/:id', async (c) => {
   const id = c.req.param('id');
   const [pedido, entrega] = await Promise.allSettled([
-    pedidos.obtener(id, { timeoutMs: 800 }),
-    reparto.entregaDe(id, { timeoutMs: 800 }),
+    pedidos.obtener(id, { clienteId: c.get('clienteId'), timeoutMs: 800 }),
+    reparto.entregaDe(id, { timeoutMs: 400 }),
   ]);
-  if (pedido.status === 'rejected') return c.json({ error: 'pedido no disponible' }, 503);
+  if (pedido.status === 'rejected') {
+    return pedido.reason instanceof NoEncontrado
+      ? c.json({ error: 'pedido no encontrado' }, 404)
+      : c.json({ error: 'pedido no disponible' }, 503);
+  }
   const e = entrega.status === 'fulfilled' ? entrega.value : null;
   const r: PantallaSeguimiento = {
     estado: pedido.value.estado,

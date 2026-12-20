@@ -59,7 +59,7 @@ La consecuencia práctica es que agregar una cuarta vista no obliga a tocar el c
 
 Con tres modelos y ocho vistas, un cambio puede provocar una cadena: el carrito avisa, una vista cambia la zona, la zona avisa, otra vista recalcula. Cada pieza es razonable por separado, y **el conjunto es difícil de seguir**. Es el problema que Flux intentará resolver más adelante.
 
-Hay además un descuido frecuente. Si una vista desaparece de la pantalla y nadie la quita de la lista de oyentes, el modelo la sigue llamando. El código de abajo no tiene forma de desuscribirse. En una aplicación real, `observar` debería devolver una función para hacerlo.
+Hay además un descuido frecuente. Si una vista desaparece de la pantalla y nadie la quita de la lista de oyentes, el modelo la sigue llamando. Por eso `observar` devuelve una función para darse de baja, y la vista la usa en `quitar`.
 
 ### El otro MVC
 
@@ -72,11 +72,16 @@ class Carrito {                                   // Modelo
   private lineas: Linea[] = []; private oyentes: (() => void)[] = [];
   agregar(p: Plato) { this.lineas.push({ plato: p, cantidad: 1 }); this.oyentes.forEach((f) => f()); }
   total() { return this.lineas.reduce((t, l) => t + l.plato.precioCentavos * l.cantidad, 0); }
-  observar(f: () => void) { this.oyentes.push(f); }
+  observar(f: () => void) {
+    this.oyentes.push(f);
+    return () => { this.oyentes = this.oyentes.filter((o) => o !== f); };
+  }
 }
 class VistaCarrito {                              // Vista
-  constructor(private carrito: Carrito, private el: HTMLElement) { carrito.observar(() => this.dibujar()); }
+  private darDeBaja: () => void;
+  constructor(private carrito: Carrito, private el: HTMLElement) { this.darDeBaja = carrito.observar(() => this.dibujar()); }
   dibujar() { this.el.textContent = `US$ ${(this.carrito.total() / 100).toFixed(2)}`; }
+  quitar() { this.darDeBaja(); this.el.remove(); }
 }
 class ControladorCarrito {                        // Controlador
   constructor(private carrito: Carrito) {}

@@ -68,8 +68,8 @@ Nombra los eventos en pasado, `pedido:listo`, y no como una orden. Quien avisa n
 
 ### Detalles prácticos
 
-- **Quita los oyentes** cuando la parte se desmonta. El ejemplo de abajo no lo hace, por brevedad.
-- **Valida lo que llega.** La conversión a `CustomEvent` le promete a TypeScript algo que nadie comprobó.
+- **Quita los oyentes** cuando la parte se desmonta. Si no, cada visita suma uno más.
+- **Valida lo que llega.** Convertir el evento con `as CustomEvent<…>` le prometería a TypeScript algo que nadie comprobó.
 - **Publica los tipos** de los eventos en un paquete pequeño y compartido, sin lógica dentro.
 
 ### Escuchar la señal
@@ -82,7 +82,16 @@ Si dos partes intercambian quince eventos, la frontera está en el lugar equivoc
 // pedidos
 window.dispatchEvent(new CustomEvent('pedido:listo', { detail: { pedidoId: 'p-42' } }));
 // repartidores
-window.addEventListener('pedido:listo', (e) => resaltar((e as CustomEvent<{ pedidoId: string }>).detail.pedidoId));
+const Detalle = z.object({ pedidoId: z.string() });
+
+export function montar() {
+  const alEstarListo = (e: Event) => {
+    const d = Detalle.safeParse((e as CustomEvent).detail);
+    if (d.success) resaltar(d.data.pedidoId);
+  };
+  window.addEventListener('pedido:listo', alEstarListo);
+  return () => window.removeEventListener('pedido:listo', alEstarListo);   // el contenedor la llama al desmontar
+}
 ```
 
 <Ojo>

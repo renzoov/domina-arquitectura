@@ -70,14 +70,20 @@ El carrito no encaja tan bien. Al cambiar, se redibujan **todos** los que consum
 
 Zustand, Redux Toolkit y otras permiten suscribirse **a una parte**. La cabecera solo se redibuja si cambia el total. Zustand es pequeña y tiene poca ceremonia. Redux ofrece más estructura, historial y convenciones, que se agradecen con equipos grandes.
 
-El ejemplo de abajo está simplificado: agregar dos veces la misma pizza crea dos líneas. El de Redux de la lección anterior suma la cantidad. Esa regla debería estar en una función pura, para que el resultado **no dependa de la librería** elegida.
+Agregar dos veces la misma pizza debe sumar la cantidad, no crear dos líneas. En el ejemplo, esa regla está en `agregarLinea`, una función pura fuera del store. Así el resultado **no depende de la librería** elegida, y se prueba sin ella.
 
 ## En el código
 
 ```ts title="El carrito con Zustand"
+export function agregarLinea(lineas: Linea[], p: Plato): Linea[] {
+  return lineas.some((l) => l.plato.id === p.id)
+    ? lineas.map((l) => (l.plato.id === p.id ? { ...l, cantidad: l.cantidad + 1 } : l))
+    : [...lineas, { plato: p, cantidad: 1 }];
+}
+
 export const useCarrito = create<{ lineas: Linea[]; agregar: (p: Plato) => void }>((set) => ({
   lineas: [],
-  agregar: (p) => set((s) => ({ lineas: [...s.lineas, { plato: p, cantidad: 1 }] })),
+  agregar: (p) => set((s) => ({ lineas: agregarLinea(s.lineas, p) })),
 }));
 // en un componente: const total = useCarrito((s) => totalDe(s.lineas));
 ```
