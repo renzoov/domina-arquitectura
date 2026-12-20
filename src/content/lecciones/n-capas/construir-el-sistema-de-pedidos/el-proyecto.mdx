@@ -15,7 +15,7 @@ preguntas:
         bien: true
       - texto: Kubernetes.
       - texto: La app de React en producción.
-    explica: Para desarrollar alcanza con la base de datos en un contenedor; la API y la app corren con pnpm, con recarga en caliente.
+    explica: Para desarrollar basta con la base de datos en un contenedor; la API y la app corren con pnpm, con recarga en caliente.
   - pregunta: ¿Qué paquete del monorepo contiene los tipos que comparten la API y la app?
     opciones:
       - texto: packages/compartido.
@@ -45,7 +45,8 @@ api/                    la API de Pedidos (Node + Express)
     negocio/            reglas y servicios
     datos/              esquema y repositorios (Drizzle)
     compartido/         configuración, registro, reloj
-    servidor.ts         arranca Express y conecta las capas
+    app.ts              arma Express: rutas y manejador de errores
+    servidor.ts         pone la app a escuchar en un puerto
   pruebas/
 web/                    la app del cliente (React + Vite)
   src/
@@ -89,7 +90,7 @@ pnpm-workspace.yaml
 
 ### Inicio y final
 
-Como todos los temas, este tiene **dos proyectos descargables**:
+Este tema tiene **dos proyectos descargables**:
 
 - **Inicio:** todo configurado, con los restaurantes y la app funcionando. La capa de pedidos de la API está por escribir, y sus pruebas ya están escritas: van pasando a medida que avanzas.
 - **Final:** las cuatro operaciones, la app y todas las pruebas.
@@ -105,6 +106,8 @@ packages:
   - api
   - web
   - packages/*
+allowBuilds:
+  esbuild: true          # pnpm pide permiso para los paquetes que se instalan con un script
 ```
 
 ```yaml title="docker-compose.yml"
@@ -145,5 +148,5 @@ pnpm dev                  # API en :3000 y app en :5173
   - El proyecto es un **monorepo con pnpm**: `api/`, `web/` y `packages/compartido`.
   - La API tiene una carpeta por capa: **presentación, negocio, datos** y compartido.
   - **PostgreSQL corre en Docker Compose**; nadie lo instala a mano.
-  - Cada tema ofrece el proyecto de **inicio** y el **final**.
+  - Hay dos descargas: el proyecto de **inicio** y el **final**.
 </Resumen>

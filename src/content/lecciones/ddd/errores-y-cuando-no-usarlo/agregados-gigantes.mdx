@@ -62,7 +62,7 @@ Pregunta por cada pieza: **¿qué invariante se rompe si la saco?**
 
 La regla se cumple con una **restricción única** en la tabla de usos (`unique(codigo, cliente_id)`) y consistencia eventual, como viste en la sección 9. No hace falta meter todos los pedidos en el cliente.
 
-### Crecen de a poco
+### Crecen poco a poco
 
 Nadie diseña un agregado con 2 000 pedidos dentro. Empezó con el cliente y sus direcciones. Luego alguien quiso comprobar el cupón único y agregó la lista de usos. Después llegaron los pedidos, «para tenerlos a mano». Cada paso ahorró una consulta.
 

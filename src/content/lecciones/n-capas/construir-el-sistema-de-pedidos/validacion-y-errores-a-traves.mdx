@@ -79,8 +79,7 @@ A veces un error de la base **sí** es del negocio: por ejemplo, si dos clientes
 Las tres redes en el esquema, el negocio y la ruta:
 
 ```ts title="Base de datos: integridad"
-cantidad: integer('cantidad').notNull(),
-// en la migración: CHECK (cantidad > 0)
+cantidad: integer('cantidad').notNull(),   // más check('cantidad_positiva', sql`${t.cantidad} > 0`)
 restauranteId: uuid('restaurante_id').notNull().references(() => restaurantes.id),
 ```
 

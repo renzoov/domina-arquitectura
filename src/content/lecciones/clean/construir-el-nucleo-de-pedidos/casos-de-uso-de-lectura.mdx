@@ -62,7 +62,7 @@ Los casos de uso de lectura no cambian nada. Hay que preguntarse: **¿esta lectu
 
 La pantalla del pedido muestra el botón «Cancelar» solo si se puede cancelar. Esa es una **regla** de la entidad. Lo correcto es cargar el `Pedido` y preguntarle `sePuedeCancelar()`. Si la pantalla repitiera la regla, se desincronizarían.
 
-### Listar: alcanza con un modelo de lectura
+### Listar: basta con un modelo de lectura
 
 La lista solo muestra datos. Reconstruir entidades no aporta nada. Es razonable un **puerto de consulta** que devuelva directamente el resumen:
 

@@ -22,7 +22,7 @@ preguntas:
       - texto: Un monolito bien organizado por dentro.
         bien: true
       - texto: Un servicio por cada tabla.
-    explica: Con un equipo chico y poca carga, los costos de distribuir superan de lejos sus ventajas. Si se organiza bien por dentro, separar después es posible.
+    explica: Con un equipo pequeño y poca carga, los costos de distribuir superan de lejos sus ventajas. Si se organiza bien por dentro, separar después es posible.
 ---
 
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
@@ -63,7 +63,7 @@ Es una decisión de **arquitectura física**, no de organización del código. P
     { id: 'm2', x: 288, y: 80, w: 110, h: 70, nombre: 'Cocina', color: 'amarillo' },
     { id: 'm3', x: 412, y: 80, w: 110, h: 70, nombre: 'Reportes', color: 'rosa' },
     { id: 'db', x: 210, y: 220, w: 140, h: 70, nombre: 'una base', forma: 'cilindro', color: 'amarillo' },
-    { id: 'n1', x: 590, y: 60, w: 190, h: 80, forma: 'nota', color: 'amarillo', nombre: 'cambio chico', sub: 'en Pagos', vistas: ['cambio'] },
+    { id: 'n1', x: 590, y: 60, w: 190, h: 80, forma: 'nota', color: 'amarillo', nombre: 'cambio pequeño', sub: 'en Pagos', vistas: ['cambio'] },
     { id: 'n2', x: 590, y: 60, w: 190, h: 80, forma: 'nota', color: 'mal', nombre: 'sin memoria', sub: 'en Reportes', vistas: ['falla'] },
   ]}
   flechas={[
@@ -84,7 +84,7 @@ Es una decisión de **arquitectura física**, no de organización del código. P
 ### Lo que paga
 
 - **Todo se despliega junto:** un cambio en Pagos obliga a publicar también Pedidos y Cocina.
-- **Todo escala junto:** si solo Pedidos tiene mucha carga, igual hay que copiar todo el programa.
+- **Todo escala junto:** si solo Pedidos tiene mucha carga, hay que copiar el programa entero.
 - **Un fallo grave puede tumbar todo:** si Reportes se queda sin memoria, se cae también la toma de pedidos.
 - **Con muchos equipos**, todos tocan el mismo programa y los despliegues se vuelven una coordinación.
 
@@ -92,7 +92,7 @@ Es una decisión de **arquitectura física**, no de organización del código. P
 
 Muchas voces de referencia recomiendan **empezar con un monolito bien organizado** y separar servicios solo cuando una razón concreta lo pida: un equipo que crece mucho, una parte con una carga muy distinta, un requisito de aislamiento. Al principio, además, todavía no sabes bien dónde están los límites del negocio, y moverlos dentro de un monolito es mucho más barato que entre servicios.
 
-Esa es la ruta de esta web: capas, luego módulos y, recién en el tema 12, microservicios.
+Esa es la ruta de esta web: capas, luego módulos y, solo en el tema 12, microservicios.
 
 ## En el código
 

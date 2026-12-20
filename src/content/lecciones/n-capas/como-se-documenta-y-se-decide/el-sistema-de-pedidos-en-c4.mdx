@@ -45,7 +45,7 @@ Ya conoces C4 en teoría. Falta lo práctico: ver el sistema de pedidos dibujado
 | **Nuestro sistema o contenedor** | Caja con borde a mano, en el color del tema |
 | **Sistema externo** | Caja punteada y gris: no es nuestro |
 | **Base de datos** | Cilindro |
-| **Componente** | Caja más chica dentro de su contenedor |
+| **Componente** | Caja más pequeña dentro de su contenedor |
 | **«Depende de»** | Flecha **continua**: el código de uno conoce al otro |
 | **«Envía datos a»** | Flecha **punteada**: algo viaja en tiempo de ejecución |
 
@@ -61,7 +61,7 @@ Las dos flechas son la clave. Muchas veces coinciden (el *endpoint* depende del 
     { id: 'ext', x: 400, y: 30, w: 170, h: 70, forma: 'grupo', nombre: 'Sistema externo', sub: 'no es nuestro', color: 'gris', info: '<strong>Sistema externo:</strong> punteado y gris. Por ejemplo, el proveedor de pagos.' },
     { id: 'db', x: 620, y: 20, w: 150, h: 90, nombre: 'Base de datos', forma: 'cilindro', color: 'amarillo', info: '<strong>Base de datos:</strong> siempre un cilindro.' },
     { id: 'con', x: 20, y: 140, w: 340, h: 100, forma: 'grupo', nombre: 'Contenedor', color: 'azul' },
-    { id: 'com', x: 40, y: 180, w: 140, h: 46, nombre: 'Componente', color: 'azul', info: '<strong>Componente:</strong> caja más chica, dentro de su contenedor. No se despliega sola.' },
+    { id: 'com', x: 40, y: 180, w: 140, h: 46, nombre: 'Componente', color: 'azul', info: '<strong>Componente:</strong> caja más pequeña, dentro de su contenedor. No se despliega sola.' },
     { id: 'com2', x: 205, y: 180, w: 140, h: 46, nombre: 'Componente', color: 'lima' },
   ]}
   flechas={[

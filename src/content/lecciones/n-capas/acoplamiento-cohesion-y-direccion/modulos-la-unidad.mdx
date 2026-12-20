@@ -54,24 +54,24 @@ De ahí sale la regla que vas a usar en toda la web:
 
 > Cada decisión que puede cambiar vive escondida dentro de un módulo.
 
-En el ejemplo, la decisión «cómo se calcula el total» cambia seguido. Debería estar en **un** módulo, detrás de una función como `calcularTotal()`, y los otros cinco lugares deberían llamar a esa función sin saber cómo calcula.
+En el ejemplo, la decisión «cómo se calcula el total» cambia seguido. Debería estar en **un** módulo, detrás de una función como `calcularTotal()`, y los cinco lugares deberían llamar a esa función sin saber cómo calcula.
 
 <Pizarra
   titulo="Dónde vive la decisión «cómo se calcula el total»"
   alto={345}
   vistas={[
-    { id: 'pasos', nombre: 'Repetida en cinco lugares', texto: 'Cada parte calcula el total a su manera. Cambia la regla (por ejemplo, el costo de envío) y hay que encontrar <strong>los cinco lugares</strong>.' },
+    { id: 'pasos', nombre: 'Repetida en cinco lugares', texto: 'Cada parte calcula el total a su manera. Cambia la regla (por ejemplo, el orden entre el cupón y el envío) y hay que encontrar <strong>los cinco lugares</strong>.' },
     { id: 'mod', nombre: 'Escondida en un módulo', texto: 'La decisión vive <strong>en un solo módulo</strong>. Los demás llaman a <code>calcularTotal()</code> sin saber cómo calcula. Cambia la regla y se toca un solo archivo.' },
   ]}
   cajas={[
-    { id: 'p0', x: 20, y: 20, w: 140, h: 76, nombre: 'Pantalla', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
+    { id: 'p0', x: 20, y: 20, w: 140, h: 76, nombre: 'Carrito', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
     { id: 'p1', x: 176, y: 20, w: 140, h: 76, nombre: 'Endpoint', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
-    { id: 'p2', x: 332, y: 20, w: 140, h: 76, nombre: 'Cupones', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
+    { id: 'p2', x: 332, y: 20, w: 140, h: 76, nombre: 'Propina', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
     { id: 'p3', x: 488, y: 20, w: 140, h: 76, nombre: 'Reporte', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
     { id: 'p4', x: 644, y: 20, w: 140, h: 76, nombre: 'Correo', sub: 'calcula el total', color: 'mal', vistas: ['pasos'] },
-    { id: 'm0', x: 20, y: 20, w: 140, h: 76, nombre: 'Pantalla', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
+    { id: 'm0', x: 20, y: 20, w: 140, h: 76, nombre: 'Carrito', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
     { id: 'm1', x: 176, y: 20, w: 140, h: 76, nombre: 'Endpoint', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
-    { id: 'm2', x: 332, y: 20, w: 140, h: 76, nombre: 'Cupones', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
+    { id: 'm2', x: 332, y: 20, w: 140, h: 76, nombre: 'Propina', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
     { id: 'm3', x: 488, y: 20, w: 140, h: 76, nombre: 'Reporte', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
     { id: 'm4', x: 644, y: 20, w: 140, h: 76, nombre: 'Correo', sub: 'llama a calcularTotal', color: 'azul', vistas: ['mod'] },
     { id: 'tot', x: 150, y: 200, w: 500, h: 130, forma: 'grupo', nombre: 'totales/', color: 'lima', vistas: ['mod'] },
@@ -93,7 +93,7 @@ En el ejemplo, la decisión «cómo se calcula el total» cambia seguido. Deber�
 
 A gran escala, ya conoces los módulos del sistema de pedidos: Menú, Pedidos, Pagos, Cocina, Reparto y Notificaciones. Cada uno esconde sus decisiones: Pagos esconde qué proveedor de tarjetas usa; Reparto, cómo elige al repartidor.
 
-Dentro de cada uno hay módulos más chicos. Pensar en módulos de varios tamaños, unos dentro de otros, es lo que hace la arquitectura.
+Dentro de cada uno hay módulos más pequeños. Pensar en módulos de varios tamaños, unos dentro de otros, es lo que hace la arquitectura.
 
 ## En el código
 

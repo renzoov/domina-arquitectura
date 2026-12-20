@@ -43,7 +43,7 @@ Ese estilo tiene nombre: la **UI inteligente** (*smart UI*). La pantalla lo sabe
 
 ### De la pantalla al servidor
 
-Las capas aparecieron de a poco, empujadas por la tecnología:
+Las capas aparecieron poco a poco, empujadas por la tecnología:
 
 1. **Todo en una máquina:** la pantalla, las reglas y los datos en el mismo programa.
 2. **Cliente-servidor (dos *tiers*):** la base de datos pasa a un servidor compartido; la pantalla y las reglas siguen juntas en cada computadora. Cambiar una regla obliga a reinstalar el programa en todas.
@@ -99,8 +99,9 @@ La UI inteligente, en un *endpoint* moderno (sigue existiendo, solo cambió de f
 ```ts title="Todo en el manejador: la UI inteligente de hoy"
 app.post('/pedidos', async (req, res) => {
   const r = await db.query.restaurantes.findFirst({ where: eq(restaurantes.id, req.body.restauranteId) });
-  const hora = new Date().getHours();
-  if (hora < r.abre || hora >= r.cierra) return res.status(400).send('Cerrado');
+  const ahora = new Date();
+  const minutos = ahora.getHours() * 60 + ahora.getMinutes();   // abre y cierra, en minutos desde medianoche
+  if (minutos < r.abre || minutos >= r.cierra) return res.status(400).send('Cerrado');
   const total = req.body.lineas.reduce((s, l) => s + l.precio * l.cantidad, 0);
   if (total < r.minimoDeCompra) return res.status(400).send('No llega al mínimo');
   const [p] = await db.insert(pedidos).values({ ...req.body, total }).returning();

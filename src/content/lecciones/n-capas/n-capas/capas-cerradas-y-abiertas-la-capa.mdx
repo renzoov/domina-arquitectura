@@ -103,14 +103,14 @@ forbidden: [
   // Capas cerradas: la presentación no salta el negocio
   { name: 'presentacion-no-toca-datos', severity: 'error',
     from: { path: '^src/presentacion' }, to: { path: '^src/datos' } },
-  // Hacia arriba nunca: los datos no conocen al negocio ni a la presentación
-  { name: 'datos-no-conocen-arriba', severity: 'error',
-    from: { path: '^src/datos' }, to: { path: '^src/(negocio|presentacion)' } },
+  // Hacia arriba nunca: ni los datos ni el negocio saben que existe HTTP
+  { name: 'nada-apunta-hacia-arriba', severity: 'error',
+    from: { path: '^src/(datos|negocio)' }, to: { path: '^src/presentacion' } },
   // src/compartido no tiene reglas: cualquiera lo usa (capa abierta)
 ],
 ```
 
-La primera regla es la prueba de arquitectura que escribirás en la sección 7.
+La primera regla es la prueba de arquitectura que escribirás en la sección 7. Falta una prohibición a propósito: los datos sí importan los **tipos** del negocio, porque el repositorio devuelve un `Pedido` y no una fila. Es una excepción habitual en N-capas, y en la sección 7 la verás en el código.
 
 <EnElFrontend>
   En la app del cliente, la tentación es la misma: una pantalla que llama a `fetch` directamente «porque solo lista». Si la capa de servicios es cerrada, el día que haga falta un caché o un reintento, se agrega en un solo lugar.

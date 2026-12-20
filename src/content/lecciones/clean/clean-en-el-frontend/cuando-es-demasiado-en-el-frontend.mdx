@@ -1,6 +1,6 @@
 ---
 minutos: 6
-resumen: "Clean completo en una app chica puede costar más de lo que protege. Señales de que es demasiado, qué partes conviene conservar casi siempre (el acceso a la API detrás de un módulo, la lógica fuera de los componentes) y cuáles dejar para cuando hagan falta."
+resumen: "Clean completo en una app pequeña puede costar más de lo que protege. Señales de que es demasiado, qué partes conviene conservar casi siempre (el acceso a la API detrás de un módulo, la lógica fuera de los componentes) y cuáles dejar para cuando hagan falta."
 preguntas:
   - pregunta: ¿Cuál es una señal de que Clean es demasiado en una pantalla?
     opciones:
@@ -9,7 +9,7 @@ preguntas:
       - texto: La pantalla tiene reglas del negocio.
       - texto: La pantalla tiene pruebas.
     explica: "Es el sumidero en el frontend: piezas que no traducen ni deciden nada."
-  - pregunta: ¿Qué conviene conservar casi siempre, incluso en apps chicas?
+  - pregunta: ¿Qué conviene conservar casi siempre, incluso en apps pequeñas?
     opciones:
       - texto: El acceso a la API en su propio módulo y la lógica fuera de los componentes.
         bien: true
@@ -54,7 +54,7 @@ En el frontend, **el costo de Clean se nota más**: muchas pantallas son solo mo
 
 ### Lo que casi siempre vale la pena
 
-Incluso en apps chicas, dos cosas son baratas y resuelven los dolores más comunes:
+Incluso en apps pequeñas, dos cosas son baratas y resuelven los dolores más comunes:
 
 1. **El acceso a la API en su propio módulo** (un puerto o, al menos, un módulo con funciones). Protege de los cambios de la API y permite una versión falsa.
 2. **La lógica fuera de los componentes**: en funciones puras o *hooks*. Se prueba sin renderizar.

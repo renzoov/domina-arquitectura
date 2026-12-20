@@ -167,10 +167,10 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 1. Requisitos funcionales y atributos de calidad.
 2. El catálogo: mantenibilidad, testabilidad, escalabilidad, rendimiento, disponibilidad, seguridad, costo y desplegabilidad.
 3. Descubrir los atributos en el negocio: la hora del almuerzo, el pago y la cocina.
-4. Escenarios de calidad: convertir un "debe ser rápido" en algo medible.
-5. Atributos que chocan: elegir la arquitectura "menos mala".
+4. Escenarios de calidad: convertir un «debe ser rápido» en algo medible.
+5. Atributos que chocan: elegir la arquitectura «menos mala».
 6. Priorizar: por qué no se puede tener todo.
-7. Vigilar los atributos: métricas y funciones de aptitud (adelanto).
+7. Vigilar los atributos: métricas y funciones de aptitud.
 
 ### Sección 3 · Acoplamiento, cohesión y dirección de las dependencias
 1. Módulos: la unidad con la que se piensa la arquitectura.
@@ -179,7 +179,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 4. No todo acoplamiento es malo: fuerza, distancia y volatilidad.
 5. Acoplamiento aferente y eferente; estabilidad.
 6. La dirección de las dependencias: quién conoce a quién.
-7. Inversión de dependencias en una lección (con "Profundiza en domina-patrones").
+7. Inversión de dependencias en una lección.
 
 ### Sección 4 · Despliegue vs. organización del código
 1. Arquitectura lógica y arquitectura física.
@@ -190,7 +190,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 6. Otras formas de desplegar: contenedores y serverless, en una mirada.
 
 ### Sección 5 · Cómo se documenta y se decide
-1. Por qué fallan los diagramas de "cajas y flechas".
+1. Por qué fallan los diagramas de «cajas y flechas».
 2. El modelo C4: contexto, contenedores, componentes y código.
 3. El sistema de pedidos en C4 (y la notación de toda la web).
 4. Diagramas como código: cuándo conviene.
@@ -199,12 +199,12 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 7. La ley de Conway y la maniobra inversa.
 
 ### Sección 6 · N-capas: origen, anatomía y cómo fluye una petición
-1. De dónde viene: cliente-servidor, tres capas y el antipatrón de la "UI inteligente".
+1. De dónde viene: cliente-servidor, tres capas y el antipatrón de la «UI inteligente».
 2. Las capas: presentación, negocio, acceso a datos y base de datos.
 3. Capas cerradas y abiertas; la capa de servicios compartidos.
 4. Cómo fluye una petición (animación paso a paso).
 5. Qué viaja entre capas: entidades, DTOs y modelos anémicos.
-6. *Transaction script* vs. modelo de dominio (adelanto).
+6. *Transaction script* vs. modelo de dominio.
 7. N-capas en el frontend: presentación, servicios y acceso a la API.
 
 ### Sección 7 · Construir el sistema de pedidos en capas
@@ -216,13 +216,13 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 6. Validación y errores a través de las capas.
 7. La app del cliente en capas (React).
 8. Pruebas: qué es fácil de probar y qué cuesta.
-9. La primera prueba de arquitectura: "la presentación no toca los datos" (dependency-cruiser).
+9. La primera prueba de arquitectura: «la presentación no toca los datos» (dependency-cruiser).
 
 ### Sección 8 · Dónde duele
 1. Diseño guiado por la base de datos.
 2. El dominio atado al framework y al ORM.
 3. Pruebas lentas y frágiles.
-4. Casos de uso escondidos en "servicios" gigantes.
+4. Casos de uso escondidos en «servicios» gigantes.
 5. El sumidero: capas que solo pasan datos de una a otra.
 6. Cuándo N-capas es la decisión correcta (y no hace falta cambiar).
 7. Hacia dónde vamos: invertir la dependencia (el puente a Clean).
@@ -233,18 +233,18 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 
 ### Sección 1 · El problema y el origen
 1. Volvemos al sistema en capas: el inventario de dolores.
-2. Una idea con antecedentes: Jacobson, Hexagonal (2005), Onion (2008) y DCI (con enlaces a sus temas).
+2. Una idea con antecedentes: Jacobson, Hexagonal (2005), Onion (2008) y DCI.
 3. Martin (2012): el diagrama de los círculos.
 4. *Screaming architecture*: que la estructura grite el negocio, no el framework.
 5. Qué promete Clean y qué no.
 
 ### Sección 2 · Principios de base
-1. De SOLID a los componentes (con "Profundiza en domina-patrones").
+1. De SOLID a los componentes.
 2. Qué es un componente.
 3. Cohesión de componentes: REP, CCP, CRP y la tensión entre ellos.
 4. Sin ciclos: el principio de dependencias acíclicas.
 5. Depender hacia lo estable (SDP).
-6. Lo estable debe ser abstracto (SAP) y la "secuencia principal".
+6. Lo estable debe ser abstracto (SAP) y la «secuencia principal».
 7. La regla de dependencias.
 
 ### Sección 3 · Las capas
@@ -268,7 +268,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 ### Sección 5 · Construir el núcleo de Pedidos
 1. Del proyecto en capas al proyecto Clean: el plan.
 2. La entidad Pedido y sus invariantes.
-3. *Value objects*: Dinero y Cantidad (adelanto de DDD).
+3. *Value objects*: Dinero y Cantidad.
 4. Caso de uso: realizar un pedido.
 5. Caso de uso: cancelar un pedido.
 6. Casos de uso de lectura: ver el estado y listar.
@@ -295,7 +295,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 1. La frontera de las pruebas.
 2. Probar entidades.
 3. Probar casos de uso con repositorios en memoria (*fakes* vs. *mocks*).
-4. TDD de afuera hacia adentro: escribir "cancelar un pedido" empezando por la prueba del caso de uso.
+4. TDD de afuera hacia adentro: escribir «cancelar un pedido» empezando por la prueba del caso de uso.
 5. Pruebas de integración de los adaptadores.
 6. Pocas pruebas de extremo a extremo.
 7. La regla de dependencias como prueba (dependency-cruiser).
@@ -305,7 +305,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 1. Clean mal entendido: capas vacías que solo pasan datos.
 2. Sobreingeniería: interfaces para todo, mapeos innecesarios.
 3. Atajos conscientes: cuándo saltarse una capa.
-4. Clean, Hexagonal y Onion: lo que comparten (con enlaces).
+4. Clean, Hexagonal y Onion: lo que comparten.
 5. Cuándo no usar Clean: el CRUD de tareas y los dos árboles de carpetas lado a lado.
 6. Migrar hacia Clean en un proyecto existente.
 7. ¿Y los microservicios? Clean dentro de un servicio.
@@ -318,8 +318,8 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 1. Lo que Clean dejó abierto: ¿por qué hablar de puertos si ya hay capas?
 2. Cockburn (2005): la lógica atrapada entre la interfaz y la base de datos.
 3. Por qué un hexágono (y por qué no importan los seis lados).
-4. Sin "arriba" ni "abajo": solo hay "adentro" y "afuera".
-5. Hexagonal, Clean y Onion: una misma familia (con enlaces).
+4. Sin «arriba» ni «abajo»: solo hay «adentro» y «afuera».
+5. Hexagonal, Clean y Onion: una misma familia.
 
 ### Sección 2 · Anatomía
 1. La aplicación: el centro que no conoce el mundo.
@@ -397,7 +397,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 ### Sección 5 · Las tres arquitecturas centradas en el dominio, lado a lado
 1. Clean, Hexagonal y Onion: la misma regla de dependencias.
 2. Las diferencias: vocabulario, énfasis y número de capas.
-3. Combinarlas: la "arquitectura explícita".
+3. Combinarlas: la «arquitectura explícita».
 4. Errores comunes en Onion: anillos vacíos, el dominio que depende del ORM.
 5. Cómo elegir entre las tres.
 6. Cuándo no usar ninguna.
@@ -410,7 +410,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 1. Un cambio, cinco carpetas: el costo de las capas horizontales.
 2. Bogard (2018): organizar por petición.
 3. Máxima cohesión dentro de la rebanada, mínimo acoplamiento entre ellas.
-4. Comandos y consultas: CQRS "de fábrica".
+4. Comandos y consultas: CQRS «de fábrica».
 5. Vertical Slice no es una librería (ni MediatR ni ninguna otra).
 
 ### Sección 2 · Anatomía de una rebanada
@@ -447,16 +447,16 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 ### Sección 6 · Pruebas, errores y combinaciones
 1. Probar una rebanada de punta a punta.
 2. Pruebas de arquitectura: las rebanadas no se importan entre sí.
-3. Errores comunes: rebanadas gigantes y una carpeta "compartido" que se lo come todo.
+3. Errores comunes: rebanadas gigantes y una carpeta «compartido» que se lo come todo.
 4. Vertical Slice + monolito modular.
 5. Vertical Slice + un dominio al estilo Clean/DDD.
-6. En el frontend: organizar por funcionalidad (primera mirada a Feature-Sliced Design).
+6. En el frontend: organizar por funcionalidad.
 7. Cuándo no usarla.
 
 ### Sección 7 · ¿Qué arquitectura me conviene?
 1. La tabla comparativa: N-capas, Clean, Hexagonal, Onion y Vertical Slice.
 2. El mismo sistema de cinco formas: los árboles de carpetas lado a lado.
-3. Cómo usar la herramienta "¿qué arquitectura me conviene?".
+3. Cómo usar la herramienta «¿qué arquitectura me conviene?».
 
 ---
 
@@ -464,7 +464,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 
 ### Sección 1 · El problema y el origen
 1. Software que no habla el idioma del negocio.
-2. Evans (2003) y el "libro azul".
+2. Evans (2003) y el «libro azul».
 3. Lo que llegó después: eventos de dominio, *Event Storming* y el DDD de hoy.
 4. Dos mitades: estratégico y táctico.
 5. DDD no es una arquitectura (y cómo se relaciona con las anteriores).
@@ -481,7 +481,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 1. Qué es y qué no es.
 2. El glosario del sistema de pedidos.
 3. El lenguaje en el código: nombres, módulos y pruebas.
-4. Cuando una palabra significa dos cosas: "pedido" para la cocina y para pagos.
+4. Cuando una palabra significa dos cosas: «pedido» para la cocina y para pagos.
 5. Mantener el lenguaje vivo.
 
 ### Sección 4 · Subdominios
@@ -550,7 +550,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 7. DDD en el frontend: *value objects* y reglas en el cliente.
 
 ### Sección 12 · Errores y cuándo no usarlo
-1. DDD "solo táctico".
+1. DDD «solo táctico».
 2. El modelo anémico.
 3. Agregados gigantes.
 4. DDD en un CRUD.
@@ -703,7 +703,7 @@ Cada tema cierra con **"Para leer más"** (fuentes originales). Cada sección ci
 5. Corregir errores sin borrar la historia.
 
 ### Sección 6 · Pruebas, herramientas y cuándo no usarlo
-1. Pruebas "dado, cuando, entonces".
+1. Pruebas «dado, cuando, entonces».
 2. Almacenes especializados: KurrentDB (antes EventStoreDB) y otros.
 3. Errores comunes.
 4. En el frontend: Redux y sus acciones.
@@ -797,12 +797,12 @@ Cómo se despliega y se opera el sistema para que aguante la carga y las fallas.
 2. Lo primero y más barato: índices y consultas.
 3. *Pool* de conexiones.
 4. Réplicas de lectura.
-5. Leer de una réplica: el retraso de replicación y "leer lo que escribiste".
+5. Leer de una réplica: el retraso de replicación y «leer lo que escribiste».
 6. Particionado y *sharding*: cuándo hacen falta (casi nunca al principio).
-7. Una base de lectura separada con CQRS (enlace al tema 8).
+7. Una base de lectura separada con CQRS.
 
 ### Sección 5 · Alta disponibilidad
-1. Qué significa "disponible": los nueves, SLA, SLO y SLI.
+1. Qué significa «disponible»: los nueves, SLA, SLO y SLI.
 2. Puntos únicos de falla.
 3. Redundancia: activo-pasivo y activo-activo.
 4. Si se cae la base de datos: réplica, *failover* y promoción.
@@ -856,7 +856,7 @@ Cómo se despliega y se opera el sistema para que aguante la carga y las fallas.
 2. Tamaño del equipo y ley de Conway.
 3. Señales de que sí y de que no.
 4. Casos de vuelta atrás.
-5. El "impuesto" de los microservicios.
+5. El «impuesto» de los microservicios.
 
 ### Sección 3 · Dividir
 1. Dividir por subdominio y por *bounded context*.
@@ -952,7 +952,7 @@ Cómo se despliega y se opera el sistema para que aguante la carga y las fallas.
 5. Modernizar sistemas heredados.
 
 ### Sección 4 · El recorrido completo
-1. Espagueti → capas → Clean → módulos → servicios (la animación central completa).
+1. Espagueti → capas → Clean → módulos → servicios.
 2. Los ADR de cada paso.
 3. Qué arquitectura usar mañana en tu trabajo.
 4. Para seguir aprendiendo.

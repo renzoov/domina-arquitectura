@@ -69,7 +69,7 @@ En nuestro sistema eso puede significar un cobro en la pasarela sin pedido en la
 
 ### ¿Síncrona entonces?
 
-Con la síncrona, cada escritura espera a la réplica. Dentro de la misma región suele agregar uno o dos milisegundos. La trampa es otra: si la réplica se cae, la principal **se queda esperando** y tampoco puede escribir. Agregaste una segunda pieza capaz de detenerte. Se corrige con dos réplicas, donde alcanza con que conteste una.
+Con la síncrona, cada escritura espera a la réplica. Dentro de la misma región suele agregar uno o dos milisegundos. La trampa es otra: si la réplica se cae, la principal **se queda esperando** y tampoco puede escribir. Agregaste una segunda pieza capaz de detenerte. Se corrige con dos réplicas, donde basta con que conteste una.
 
 ### Cuidado al reintentar
 

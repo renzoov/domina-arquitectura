@@ -45,7 +45,7 @@ En cada relación, un contexto está **río arriba** (*upstream*, **U**) y otro 
 
 ### Por qué río arriba importa
 
-Saber quién está río arriba responde una pregunta práctica: **cuando algo cambia, ¿quién tiene que adaptarse?** Si Menú decide que un plato ahora tiene variantes (tamaño chico y grande), Pedidos tiene que aprender a manejarlas. Al revés no pasa: Pedidos puede cambiar cómo calcula los cupones sin que Menú se entere.
+Saber quién está río arriba responde una pregunta práctica: **cuando algo cambia, ¿quién tiene que adaptarse?** Si Menú decide que un plato ahora tiene variantes (tamaño pequeño y grande), Pedidos tiene que aprender a manejarlas. Al revés no pasa: Pedidos puede cambiar cómo calcula los cupones sin que Menú se entere.
 
 Eso tiene consecuencias para la planificación. Si Pedidos, que es el núcleo, depende de Menú, cada cambio de Menú puede frenar al núcleo. El mapa hace visible ese riesgo, y los patrones de esta sección son formas de manejarlo: acordar cambios (cliente-proveedor), protegerse (capa anticorrupción) o publicar un contrato estable (servicio abierto).
 

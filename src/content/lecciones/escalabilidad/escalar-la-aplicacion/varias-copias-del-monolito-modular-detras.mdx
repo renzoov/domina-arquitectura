@@ -55,7 +55,7 @@ Ayuda mucho devolver el nombre de la instancia en un encabezado, para ver quién
 
 ### El apagado, paso a paso
 
-Al desplegar, cada copia se detiene. Si lo hace de golpe, corta los pedidos que estaba atendiendo. El código hace tres cosas en orden: avisa que ya no está lista, **espera** a que el balanceador lo note y a que terminen las peticiones, y recién ahí cierra.
+Al desplegar, cada copia se detiene. Si lo hace de golpe, corta los pedidos que estaba atendiendo. El código hace tres cosas en orden: avisa que ya no está lista, **espera** a que el balanceador lo note y a que terminen las peticiones, y solo entonces cierra.
 
 Hay un detalle que suele romperlo. Docker espera por defecto **10 segundos** después de `SIGTERM` y luego mata el proceso. El ejemplo ya usa esos 10 en la espera, así que el cierre podría no completarse. Agrega `stop_grace_period: 30s` al servicio.
 

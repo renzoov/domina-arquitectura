@@ -3,7 +3,7 @@ minutos: 7
 resumen: "Primera ley, todo en arquitectura es un trade-off; segunda, el porqué importa más que el cómo. Qué significan con un ejemplo del sistema de pedidos y cómo dejar escrito el porqué."
 autoria: richards-ford-leyes
 preguntas:
-  - pregunta: Alguien propone una opción que, según dice, "no tiene ninguna desventaja". ¿Qué es lo más probable?
+  - pregunta: Alguien propone una opción que, según dice, «no tiene ninguna desventaja». ¿Qué es lo más probable?
     opciones:
       - texto: Que sea la mejor opción y haya que elegirla.
       - texto: Que todavía no se haya visto lo que cuesta.
@@ -33,7 +33,7 @@ import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
-Alguien del equipo vuelve de una conferencia convencido: "Tenemos que pasar la plataforma a microservicios. Es lo que usan las empresas grandes, escala mejor y cada equipo trabaja por su cuenta".
+Alguien del equipo vuelve de una conferencia convencido: «Tenemos que pasar la plataforma a microservicios. Es lo que usan las empresas grandes, escala mejor y cada equipo trabaja por su cuenta».
 
 Todo lo que dice puede ser cierto. Pero falta la mitad de la historia: **qué se pierde**. Y seis meses después, cuando el equipo pase más tiempo arreglando fallos de red que agregando funciones, nadie recordará por qué se tomó la decisión.
 
@@ -81,7 +81,7 @@ Mira una decisión real del sistema de pedidos: cuando el cliente paga, ¿el ped
   ]}
 />
 
-Ninguna columna es "la buena". Cuál conviene **depende**: del tamaño del equipo, de cuánto tráfico hay, de lo que exige el banco. Por eso, en arquitectura, "depende" es una respuesta honesta, siempre que digas **de qué depende**.
+Ninguna columna es «la buena». Cuál conviene **depende**: del tamaño del equipo, de cuánto tráfico hay, de lo que exige el banco. Por eso, en arquitectura, «depende» es una respuesta honesta, siempre que digas **de qué depende**.
 
 Si alguna vez crees haber encontrado una opción que solo tiene ventajas, lo más probable es que todavía no viste lo que cuesta.
 
@@ -91,7 +91,7 @@ Seis meses después de una decisión, cualquiera puede mirar el código y ver **
 
 Sin el porqué pasan dos cosas malas:
 
-- Alguien "arregla" una decisión que parecía rara y rompe la razón por la que existía.
+- Alguien «arregla» una decisión que parecía rara y rompe la razón por la que existía.
 - Nadie se anima a cambiar una decisión que ya no tiene sentido, porque no sabe si todavía lo tiene.
 
 ## En el código
@@ -124,14 +124,15 @@ Fíjate en la última línea: el porqué también dice **cuándo dejaría de val
 </EnElFrontend>
 
 <Ojo>
-  - **"Lo usan las empresas grandes" no es un porqué.** Esas empresas tienen otros problemas, otros equipos y otro presupuesto. El porqué tiene que hablar de **tu** sistema.
-  - **"Depende" sin decir de qué es esquivar la pregunta.** Nombra los factores: tamaño del equipo, tráfico, plazos, reglas del negocio.
+  - **«Lo usan las empresas grandes» no es un porqué.** Esas empresas tienen otros problemas, otros equipos y otro presupuesto. El porqué tiene que hablar de **tu** sistema.
+  - **«Depende» sin decir de qué es esquivar la pregunta.** Nombra los factores: tamaño del equipo, tráfico, plazos, reglas del negocio.
+  - **La transacción protege lo que guardas tú, no lo que pasa en el banco.** El cobro con tarjeta ocurre fuera de tu base. Por eso, aunque el pedido y el pago se guarden juntos, hay que pensar qué pasa si el banco cobra y tu programa falla antes de guardar.
   - **Escribir el porqué no es burocracia.** Son diez líneas que le ahorran horas de dudas a quien llegue después, incluido tú.
 </Ojo>
 
 <Resumen>
   - **Primera ley:** todo en arquitectura es un *trade-off*; cada opción gana algo y paga algo.
-  - "Depende" es una buena respuesta **si dices de qué depende**.
+  - «Depende» es una buena respuesta **si dices de qué depende**.
   - **Segunda ley:** el porqué de una decisión importa más que el cómo, porque el cómo se ve en el código y el porqué no.
   - El porqué se deja escrito en un archivo corto por decisión, con el contexto y las consecuencias.
 </Resumen>

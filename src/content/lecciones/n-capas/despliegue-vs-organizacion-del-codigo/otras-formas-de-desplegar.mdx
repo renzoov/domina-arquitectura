@@ -45,7 +45,7 @@ Un **contenedor** empaqueta el programa **con todo lo que necesita** (la versió
 - **Gana:** se acaba el «en mi computadora funciona». El mismo paquete va a las pruebas y a producción. Levantar la base de datos para desarrollar es un comando.
 - **Paga:** una pieza más que aprender y mantener. Si hay muchos contenedores, hace falta algo que los coordine (como Kubernetes), y eso es mucha complejidad.
 
-En esta web, **todos los proyectos se levantan con Docker Compose**: la API, la app web y PostgreSQL.
+En el proyecto de esta web, **Docker Compose levanta PostgreSQL**. La API y la app corren directamente en tu computadora, para que los cambios se vean al guardar.
 
 ### Serverless
 
@@ -64,7 +64,7 @@ Con **serverless** (en particular, funciones como servicio), no administras serv
   ]}
   cajas={[
     { id: 'maq', x: 40, y: 20, w: 720, h: 260, forma: 'grupo', nombre: 'Una máquina', color: 'gris', vistas: ['srv', 'cont'] },
-    { id: 'node', x: 80, y: 70, w: 300, h: 180, forma: 'grupo', nombre: 'Node 24 instalado a mano', color: 'gris', vistas: ['srv'] },
+    { id: 'node', x: 80, y: 70, w: 300, h: 180, forma: 'grupo', nombre: 'Node 22 instalado a mano', color: 'gris', vistas: ['srv'] },
     { id: 'prog', x: 110, y: 130, w: 240, h: 70, nombre: 'pedidos-api', color: 'azul', vistas: ['srv'] },
     { id: 'pg', x: 470, y: 100, w: 200, h: 110, nombre: 'PostgreSQL', forma: 'cilindro', color: 'amarillo', vistas: ['srv'] },
     { id: 'c1', x: 70, y: 80, w: 200, h: 150, nombre: 'contenedor', sub: 'api + Node + librerías', color: 'azul', vistas: ['cont'] },
@@ -122,5 +122,5 @@ El mismo código de las capas, sin cambiar nada, podría ir en una función serv
   - Un **contenedor** empaqueta el programa con todo lo que necesita y corre igual en todas partes.
   - **Serverless** ejecuta funciones bajo demanda y cobra por uso; paga con el arranque en frío y la dependencia del proveedor.
   - Los dos son **formas de desplegar**, no arquitecturas.
-  - En esta web, todos los proyectos se levantan con **Docker Compose**.
+  - En el proyecto de esta web, **Docker Compose** levanta la base de datos.
 </Resumen>

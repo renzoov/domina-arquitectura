@@ -9,7 +9,7 @@ preguntas:
       - texto: Sí, siempre cuatro.
       - texto: Sí, y con esos nombres exactos.
     explica: "Martin lo dice en el artículo: el diagrama es esquemático. La regla es lo que importa."
-  - pregunta: Un sistema chico junta entidades y casos de uso en una sola carpeta llamada nucleo/. ¿Rompe Clean?
+  - pregunta: Un sistema pequeño junta entidades y casos de uso en una sola carpeta llamada nucleo/. ¿Rompe Clean?
     opciones:
       - texto: No, mientras nucleo/ no dependa de los adaptadores ni de los frameworks.
         bien: true
@@ -44,7 +44,7 @@ No es así. En el mismo artículo de 2012, Martin aclara que los círculos son *
 
 ### Menos círculos
 
-En sistemas chicos, se pueden juntar:
+En sistemas pequeños, se pueden juntar:
 
 - **Entidades y casos de uso** en un solo núcleo, si hay pocas reglas.
 - **Adaptadores y *frameworks*** en una sola carpeta, si los adaptadores son delgados.
@@ -81,7 +81,7 @@ adaptadores/  ──▶  aplicacion/  ──▶  dominio/
 
 Y para un servicio pequeño de solo lectura, dos lados alcanzan:
 
-```arbol title="Un servicio chico"
+```arbol title="Un servicio pequeño"
 nucleo/        reglas y casos de uso, sin dependencias externas
 adaptadores/   http y postgres
 ```
@@ -98,7 +98,7 @@ adaptadores/   http y postgres
 
 <Resumen>
   - Los cuatro círculos son **un ejemplo**, no una obligación.
-  - Puede haber **menos** (sistemas chicos) o **más** (reglas de toda la empresa).
+  - Puede haber **menos** (sistemas pequeños) o **más** (reglas de toda la empresa).
   - Lo único obligatorio es **la regla de dependencias**.
   - El sistema de pedidos usa tres carpetas: `dominio/`, `aplicacion/` y `adaptadores/`.
 </Resumen>

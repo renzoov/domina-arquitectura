@@ -65,9 +65,9 @@ pantallas/      componentes que muestran
     { en: 'ser', marca: '✓ puedePedir', texto: 'El servicio comprueba <code>puedePedir</code> (hay platos, llega al mínimo): una copia amable de la regla.' },
     { en: 'acc', texto: 'El acceso a la API arma el <code>fetch</code> a <code>POST /api/pedidos</code>.' },
     { en: 'srv', ficha: 'error', marca: '422', texto: 'La API decide de verdad: el restaurante cerró hace un minuto. Responde <code>422</code>.' },
-    { en: 'acc', ficha: 'error', marca: 'con nombre', texto: 'El acceso convierte el 422 en un error con nombre: <code>RestauranteCerrado</code>.' },
+    { en: 'acc', ficha: 'error', marca: 'con nombre', texto: 'El acceso convierte el 422 en un <code>ErrorDeNegocio</code> con el mensaje de la API.' },
     { en: 'ser', ficha: 'error', texto: 'El servicio no vacía el carrito: el pedido no se hizo.' },
-    { en: 'pan', ficha: 'error', marca: 'mensaje', texto: 'La pantalla muestra «El restaurante está cerrado. Abre a las 19:00».' },
+    { en: 'pan', ficha: 'error', marca: 'mensaje', texto: 'La pantalla muestra «El restaurante está cerrado. Abre a las 12:00».' },
   ]}
 />
 

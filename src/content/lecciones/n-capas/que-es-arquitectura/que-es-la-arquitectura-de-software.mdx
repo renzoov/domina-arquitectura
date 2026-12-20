@@ -38,7 +38,7 @@ Imagina dos cambios en la plataforma de pedidos, pedidos el mismo lunes:
 1. Renombrar la función `calcularTotal` a `calcularTotalConDescuento`.
 2. Sacar los pagos a un servicio aparte, con su propia base de datos, porque el banco lo exige.
 
-Los dos son "cambiar el código". Pero el primero se hace en cinco minutos con el editor, y el segundo puede llevar meses: hay que separar tablas que hoy se consultan juntas, decidir qué pasa si el servicio de pagos no responde y coordinar a varias personas.
+Los dos son «cambiar el código». Pero el primero se hace en cinco minutos con el editor, y el segundo puede llevar meses: hay que separar tablas que hoy se consultan juntas, decidir qué pasa si el servicio de pagos no responde y coordinar a varias personas.
 
 ¿Qué hace tan distinto al segundo? No es que sea más código. Es que **toca una decisión que se tomó al principio y de la que depende todo lo demás**.
 
@@ -48,7 +48,7 @@ Hay muchas definiciones de arquitectura de software. La más útil para empezar 
 
 > La arquitectura son **las decisiones que cuesta mucho cambiar después**.
 
-No importa si son sobre carpetas, servidores o bases de datos. Lo que convierte una decisión en "de arquitectura" es **su costo de cambio**: cuánto trabajo, cuánto riesgo y cuánta gente hace falta para echarla atrás.
+No importa si son sobre carpetas, servidores o bases de datos. Lo que convierte una decisión en «de arquitectura» es **su costo de cambio**: cuánto trabajo, cuánto riesgo y cuánta gente hace falta para echarla atrás.
 
 Mira algunas decisiones del sistema de pedidos ordenadas así:
 
@@ -74,8 +74,8 @@ Cuando alguien describe la arquitectura de un sistema, suele hablar de cuatro co
 
 - **Su estructura:** en qué partes se divide (capas, módulos, servicios).
 - **Sus características:** lo que el sistema tiene que lograr además de funcionar (que aguante la hora del almuerzo, que sea fácil de probar…). Las verás en la próxima sección como *atributos de calidad*.
-- **Sus decisiones:** las reglas que todos siguen ("la pantalla nunca habla directo con la base de datos").
-- **Sus principios:** las guías para decidir lo que no está escrito ("ante la duda, preferimos lo simple").
+- **Sus decisiones:** las reglas que todos siguen («la pantalla nunca habla directo con la base de datos»).
+- **Sus principios:** las guías para decidir lo que no está escrito («ante la duda, preferimos lo simple»).
 
 <Pizarra
   titulo="Las cuatro cosas que describen una arquitectura"

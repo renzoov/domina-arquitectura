@@ -56,7 +56,7 @@ Refactoriza **paso a paso**, con las pruebas de las rebanadas en verde:
 
 El paso más importante es el primero: antes de mover una sola línea, asegúrate de que **cada rebanada tiene una prueba** del comportamiento que vas a tocar. Esas pruebas son lo que te dice que la refactorización no cambió nada que no debía cambiar.
 
-En este ejemplo pasa algo interesante: al reemplazar la copia de `aplicar-cupon`, su prueba **falla**. No es un error de la refactorización: es que la copia vieja estaba mal (no permitía aplicar un cupón a un pedido pagado que todavía no entró a cocina). La prueba descubre un error que ya existía. Antes de seguir, confirma con el negocio cuál es la regla correcta, y recién entonces deja la prueba en verde con la regla nueva.
+En este ejemplo pasa algo interesante: al reemplazar la copia de `aplicar-cupon`, su prueba **falla**. No es un error de la refactorización: es que la copia vieja estaba mal (no permitía aplicar un cupón a un pedido pagado que todavía no entró a cocina). La prueba descubre un error que ya existía. Antes de seguir, confirma con el negocio cuál es la regla correcta, y solo entonces deja la prueba en verde con la regla nueva.
 
 ### Por qué una rebanada a la vez
 

@@ -90,10 +90,10 @@ El diagrama de contenedores en Mermaid, que GitHub dibuja dentro de cualquier ar
 ````md title="docs/arquitectura.md"
 ```mermaid
 flowchart LR
-  cliente([Cliente]) -- "Hace pedidos usando" --> web[App del cliente<br/>React]
+  cliente([Cliente]) -- «Hace pedidos usando» --> web[App del cliente<br/>React]
   web -- "Envía pedidos a<br/>HTTPS, JSON" --> api[API de Pedidos<br/>Node + Express]
-  api -- "Lee y escribe en" --> db[(PostgreSQL)]
-  api -. "Pide cobros a" .-> pagos[Proveedor de pagos<br/>externo]
+  api -- «Lee y escribe en» --> db[(PostgreSQL)]
+  api -. «Pide cobros a» .-> pagos[Proveedor de pagos<br/>externo]
 ```
 ````
 

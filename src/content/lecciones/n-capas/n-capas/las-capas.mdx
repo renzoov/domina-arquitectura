@@ -71,7 +71,7 @@ No es código nuestro: es **PostgreSQL**, el programa que guarda los datos. Much
 
 | Capa | En «hacer un pedido» le toca… |
 | --- | --- |
-| Presentación | Recibir `POST /pedidos`, leer el JSON, responder `201` con el pedido o `400` con el error |
+| Presentación | Recibir `POST /pedidos`, leer el JSON, responder `201` con el pedido o el código de error que corresponda |
 | Negocio | Comprobar que el restaurante está abierto y que se llega al mínimo; calcular el total |
 | Acceso a datos | Leer el restaurante y guardar el pedido con sus líneas |
 | Base de datos | Guardar las filas en las tablas `pedidos` y `lineas_de_pedido` |

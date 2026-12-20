@@ -60,7 +60,7 @@ Por eso conviene empezar por aquí. Un evento resuelve problemas que una llamada
 ### Buenos hábitos al llamar
 
 - **Pide todo de una vez.** `menu.platos(ids)` hace una consulta. Un `for` con `menu.plato(id)` hace una por cada plato, y el problema se multiplica si algún día hay una red en medio.
-- **Pregunta primero, decide después.** El handler reúne los datos de Menú y recién entonces llama a `Pedido.realizar`. El agregado recibe valores, no la API: sigue siendo fácil de probar y no sabe de dónde vino nada.
+- **Pregunta primero, decide después.** El handler reúne los datos de Menú y solo entonces llama a `Pedido.realizar`. El agregado recibe valores, no la API: sigue siendo fácil de probar y no sabe de dónde vino nada.
 - **No llames con una transacción abierta.** Si abres una transacción en Pedidos y dentro esperas a otro módulo, mantienes filas bloqueadas durante un tiempo que no controlas.
 
 ### Qué devolver cuando algo no existe

@@ -5,7 +5,7 @@ preguntas:
   - pregunta: El restaurante está cerrado. ¿En qué capa se detiene la petición?
     opciones:
       - texto: En la presentación.
-      - texto: En el negocio, que lanza un error; la presentación lo convierte en una respuesta 422 o 400.
+      - texto: En el negocio, que lanza un error; la presentación lo convierte en una respuesta 422.
         bien: true
       - texto: En la base de datos.
     explica: La regla vive en el negocio. La presentación no decide, pero sí traduce el error del negocio a una respuesta HTTP.
@@ -83,7 +83,7 @@ Ahora el restaurante está cerrado:
     { en: 'app', texto: 'La app envía <code>POST /pedidos</code>, igual que antes.' },
     { en: 'pres', texto: 'La presentación comprueba la forma del JSON: está bien. Llama a <code>realizarPedido</code>.', marca: '✓ forma' },
     { en: 'neg', ficha: 'error', texto: 'El negocio ve que el restaurante está cerrado y <strong>lanza</strong> <code>RestauranteCerrado</code>. El acceso a datos y la base no se enteran: no se guarda nada.', marca: '✗ cerrado' },
-    { en: 'pres', ficha: 'error', texto: 'La presentación <strong>atrapa</strong> el error y lo traduce a HTTP: <code>422</code> con «El restaurante está cerrado. Abre a las 19:00».', marca: '422' },
+    { en: 'pres', ficha: 'error', texto: 'La presentación <strong>atrapa</strong> el error y lo traduce a HTTP: <code>422</code> con «El restaurante está cerrado. Abre a las 12:00».', marca: '422' },
     { en: 'app', ficha: 'error', texto: 'La app muestra el mensaje al cliente.' },
   ]}
 />
@@ -101,22 +101,22 @@ Fíjate en el reparto: el negocio **decide** (está cerrado), la presentación *
 El recorrido, en tres funciones (simplificadas):
 
 ```ts title="presentacion/pedidos.rutas.ts"
-rutas.post('/pedidos', async (req, res, next) => {
-  try {
-    const datos = leerDatosPedido(req.body);          // 2. traducir de HTTP a datos
-    const pedido = await realizarPedido(datos);       // → negocio
-    res.status(201).json(pedido);                     // 8. traducir de vuelta
-  } catch (error) { next(error); }                    // los errores van al manejador
+rutas.post('/pedidos', async (req, res) => {
+  const datos = leerDatosPedido(req.body);          // 2. traducir de HTTP a datos
+  const pedido = await realizarPedido(datos);       // → negocio; si lanza, Express lo lleva al manejador de errores
+  res.status(201).json(aPedidoDto(pedido));         // 8. traducir de vuelta
 });
 ```
 
 ```ts title="negocio/pedidos.servicio.ts"
 export async function realizarPedido(datos: DatosPedido): Promise<Pedido> {
   const restaurante = await restaurantes.buscarPorId(datos.restauranteId);   // → datos
-  if (!estaAbierto(restaurante, new Date())) throw new RestauranteCerrado(restaurante);  // 3. decidir
-  const total = calcularTotal(datos.lineas);
-  if (!llegaAlMinimo(total, restaurante.minimoDeCompra)) throw new NoLlegaAlMinimo(total);
-  return pedidos.guardar({ ...datos, total, estado: 'pendiente' });          // → datos
+  if (!restaurante) throw new RestauranteNoEncontrado(datos.restauranteId);
+  if (!estaAbierto(restaurante, reloj.ahora())) throw new RestauranteCerrado(restaurante.abre);  // 3. decidir
+  const lineas = conPreciosDelMenu(datos.platos, await restaurantes.platosDe(restaurante.id));
+  const total = calcularTotal(lineas);
+  if (!llegaAlMinimo(total, restaurante.minimoDeCompra)) throw new NoLlegaAlMinimo(restaurante.minimoDeCompra - total);
+  return pedidos.guardar({ ...datos, lineas, total, estado: 'pendiente' });  // → datos
 }
 ```
 

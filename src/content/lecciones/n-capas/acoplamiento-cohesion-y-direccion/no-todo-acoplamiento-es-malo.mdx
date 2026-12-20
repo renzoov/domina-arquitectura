@@ -46,9 +46,9 @@ Meilir Page-Jones propuso pensar el acoplamiento con más matices que «alto o b
 No todas las dependencias obligan a lo mismo. De más débil a más fuerte:
 
 - Depender del **nombre** de algo: `estaPagado(id)`. Si cambia el nombre, el editor te avisa.
-- Depender del **orden** de los parámetros: `crearPedido(clienteId, restauranteId)`. Si alguien los invierte, compila igual y falla.
 - Depender del **significado** de un valor: `estado === 3` quiere decir «en cocina». Nadie lo ve escrito.
-- Depender del **momento**: «hay que llamar a `reservarStock()` antes que a `cobrar()`». Ni el compilador ni el nombre lo dicen.
+- Depender de la **posición** de los parámetros: `crearPedido(clienteId, restauranteId)`. Si alguien los invierte, compila igual y falla.
+- Depender del **orden de ejecución**: «hay que llamar a `reservarStock()` antes que a `cobrar()`». Ni el compilador ni el nombre lo dicen.
 
 Cuanto más fuerte, más fácil es romperlo sin darse cuenta.
 
@@ -73,18 +73,18 @@ La **volatilidad** es qué tan seguido cambia un módulo. Depender de algo estab
   cajas={[
     { id: 'zbien', x: 110, y: 190, w: 300, h: 150, forma: 'grupo', nombre: 'está bien', color: 'ok' },
     { id: 'zmal', x: 450, y: 20, w: 330, h: 175, forma: 'grupo', nombre: 'preocupa', color: 'mal' },
-    { id: 'e1', x: 130, y: 240, w: 240, h: 56, nombre: 'estado === 3', sub: 'en el mismo archivo', color: 'texto', info: 'Fuerte (significado) pero <strong>cerca</strong>: quien cambia una función tiene la otra delante. Barato.' },
-    { id: 'e2', x: 470, y: 55, w: 290, h: 56, nombre: 'estado === 3', sub: 'entre módulos de dos equipos', color: 'texto', info: 'El mismo acoplamiento fuerte, pero <strong>lejos</strong>: nadie ve las dos partes a la vez. Caro: usa un nombre, <code>EN_COCINA</code>.' },
-    { id: 'e3', x: 470, y: 125, w: 290, h: 56, nombre: 'reservar, luego cobrar', sub: 'el orden no está escrito', color: 'texto', info: 'Depender del <strong>momento</strong> entre módulos: nadie lo ve escrito. Lo más peligroso.' },
-    { id: 'e4', x: 470, y: 258, w: 290, h: 56, nombre: 'estaPagado(id)', sub: 'desde otro servicio', color: 'texto', info: 'Lejos, pero <strong>débil</strong> (solo el nombre): está bien. Así debe ser entre servicios.' },
+    { id: 'e1', x: 130, y: 212, w: 240, h: 56, nombre: 'estado === 3', sub: 'en el mismo archivo', color: 'texto', info: 'Fuerte (significado) pero <strong>cerca</strong>: quien cambia una función tiene la otra delante. Barato.' },
+    { id: 'e2', x: 470, y: 130, w: 290, h: 56, nombre: 'estado === 3', sub: 'entre módulos de dos equipos', color: 'texto', info: 'El mismo acoplamiento fuerte, pero <strong>lejos</strong>: nadie ve las dos partes a la vez. Caro: usa un nombre, <code>EN_COCINA</code>.' },
+    { id: 'e3', x: 470, y: 56, w: 290, h: 56, nombre: 'reservar, luego cobrar', sub: 'el orden no está escrito', color: 'texto', info: 'Depender del <strong>orden de ejecución</strong> entre módulos: nadie lo ve escrito. Lo más peligroso.' },
+    { id: 'e4', x: 470, y: 272, w: 290, h: 56, nombre: 'estaPagado(id)', sub: 'desde otro servicio', color: 'texto', info: 'Lejos, pero <strong>débil</strong> (solo el nombre): está bien. Así debe ser entre servicios.' },
   ]}
   flechas={[
     { desde: [90, 350], hasta: [90, 20], color: 'gris' },
     { desde: [90, 350], hasta: [790, 350], color: 'gris' },
   ]}
   textos={[
-    { x: 80, y: 40, t: 'momento', ancla: 'end', color: 'gris', tam: 11 }, { x: 80, y: 120, t: 'significado', ancla: 'end', color: 'gris', tam: 11 },
-    { x: 80, y: 200, t: 'orden', ancla: 'end', color: 'gris', tam: 11 }, { x: 80, y: 300, t: 'nombre', ancla: 'end', color: 'gris', tam: 11 },
+    { x: 80, y: 60, t: 'ejecución', ancla: 'end', color: 'gris', tam: 11 }, { x: 80, y: 130, t: 'posición', ancla: 'end', color: 'gris', tam: 11 },
+    { x: 80, y: 210, t: 'significado', ancla: 'end', color: 'gris', tam: 11 }, { x: 80, y: 300, t: 'nombre', ancla: 'end', color: 'gris', tam: 11 },
     { x: 100, y: 16, t: '↑ fuerza', mano: true, color: 'amarillo' },
     { x: 200, y: 372, t: 'misma función', color: 'gris', tam: 11, ancla: 'middle' }, { x: 400, y: 372, t: 'otro módulo', color: 'gris', tam: 11, ancla: 'middle' },
     { x: 640, y: 372, t: 'otro servicio', color: 'gris', tam: 11, ancla: 'middle' }, { x: 780, y: 343, t: 'distancia →', mano: true, color: 'amarillo', ancla: 'end' },
@@ -131,7 +131,7 @@ Si Cocina agrega un estado o cambia el orden, nadie se rompe en silencio.
 
 <Resumen>
   - No se trata de eliminar el acoplamiento, sino de **ponerlo donde duele menos**.
-  - Tres preguntas: **fuerza** (nombre, orden, significado, momento), **distancia** y **volatilidad**.
+  - Tres preguntas: **fuerza** (nombre, significado, posición, orden de ejecución), **distancia** y **volatilidad**.
   - Regla: cuanto más lejos están dos partes, **más débil** tiene que ser su acoplamiento.
   - Lo que hay que arreglar primero: acoplamiento fuerte, a distancia, con algo que cambia seguido.
 </Resumen>

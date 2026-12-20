@@ -50,7 +50,7 @@ En N-capas, los casos de uso existen, pero **no tienen un lugar propio**: viven 
     { id: 'cu', nombre: 'Por caso de uso', texto: 'Cada operación en su lugar, con <strong>solo lo que necesita</strong>. Se ve de un vistazo qué hace el sistema.' },
   ]}
   cajas={[
-    { id: 'serv', x: 30, y: 40, w: 330, h: 230, nombre: 'PedidosServicio.ts', lineas: ['realizar()', 'cancelar()', 'marcarListo()', 'reembolsar()', 'programar()', 'aplicarCupon()', '… 1.400 líneas'], color: 'lima', vistas: ['ent'], grueso: true },
+    { id: 'serv', x: 30, y: 40, w: 330, h: 230, nombre: 'PedidosServicio.ts', lineas: ['realizar()', 'cancelar()', 'marcarListo()', 'reembolsar()', 'programar()', 'aplicarCupon()', '… 2000 líneas'], color: 'lima', vistas: ['ent'], grueso: true },
     { id: 'repos', x: 470, y: 90, w: 290, h: 130, nombre: '12 repositorios', sub: 'pedidos · pagos · cupones · …', color: 'rosa', vistas: ['ent'] },
     { id: 'c1', x: 30, y: 20, w: 230, h: 60, nombre: 'RealizarPedido', color: 'lima', vistas: ['cu'] },
     { id: 'c2', x: 30, y: 95, w: 230, h: 60, nombre: 'CancelarPedido', color: 'lima', vistas: ['cu'] },
@@ -92,7 +92,7 @@ import * as cupones from '../datos/cupones.repositorio';
 import * as clientes from '../datos/clientes.repositorio';
 import * as pagos from '../datos/pagos.repositorio';
 import * as repartidores from '../datos/repartidores.repositorio';
-// … seis repositorios más
+// … importa una docena de repositorios
 
 export async function realizarPedido(datos: DatosPedido, opciones?: { programadoPara?: Date; repetirDe?: string }) { /* 120 líneas */ }
 export async function cancelarPedido(id: string, clienteId: string, motivo?: string, reembolso?: 'total' | 'parcial') { /* 90 líneas */ }

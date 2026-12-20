@@ -111,7 +111,7 @@ La pregunta para elegir sale de la cohesión: **¿qué cambia más seguido, el n
 
 ### ¿Entonces N-capas está mal?
 
-No. Para un sistema chico, con una sola parte del negocio (como el núcleo de Pedidos de este tema), el particionado técnico es claro, conocido y suficiente. Los problemas aparecen cuando el sistema crece y las partes se multiplican. Lo vas a vivir en la sección 8 y a resolver en los temas siguientes.
+No. Para un sistema pequeño, con una sola parte del negocio (como el núcleo de Pedidos de este tema), el particionado técnico es claro, conocido y suficiente. Los problemas aparecen cuando el sistema crece y las partes se multiplican. Lo vas a vivir en la sección 8 y a resolver en los temas siguientes.
 
 ## En el código
 
@@ -138,7 +138,7 @@ src/pedidos/negocio.ts           ← aplica el descuento
 <Ojo>
   - **Se pueden combinar:** por dominio en el primer nivel y por capas dentro de cada parte. Es lo más común en sistemas medianos.
   - **El particionado por dominio no garantiza nada** si cada carpeta importa las entrañas de las otras. Hacen falta límites, no solo carpetas.
-  - **No reorganices por moda.** Si el sistema es chico y casi no cambia, el particionado técnico funciona bien.
+  - **No reorganices por moda.** Si el sistema es pequeño y casi no cambia, el particionado técnico funciona bien.
 </Ojo>
 
 <Resumen>

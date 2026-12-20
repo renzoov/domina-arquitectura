@@ -87,7 +87,7 @@ Lo que **no** comprueba son las reglas: si el restaurante está abierto lo decid
 | --- | --- | --- |
 | JSON con forma incorrecta | Presentación (Zod) | `400 Bad Request` |
 | `RestauranteNoEncontrado`, `PedidoNoEncontrado` | Negocio | `404 Not Found` |
-| `RestauranteCerrado`, `NoLlegaAlMinimo`, `NoSePuedeCancelar` | Negocio | `422 Unprocessable Content` |
+| `RestauranteCerrado`, `NoLlegaAlMinimo`, `PlatoNoDisponible`, `NoSePuedeCancelar` | Negocio | `422 Unprocessable Content` |
 | Cualquier otro | Algo inesperado | `500`, sin detalles internos |
 
 ## En el código
@@ -106,6 +106,8 @@ Y el armado de la app:
 
 <CodigoProyecto archivo="api/src/app.ts" region="crear-app" />
 
+`identificarCliente` lee quién hace la petición y lo deja en `req.clienteId`; si falta, responde `401`. En este proyecto basta con un identificador en el encabezado `x-cliente-id`. **No es autenticación de verdad**: cualquiera podría escribir el de otra persona. En producción, ese dato saldría de una sesión o de un token.
+
 Express 5 pasa al manejador los errores de las funciones `async` sin necesidad de `try/catch`.
 
 <EnElFrontend>
@@ -119,7 +121,7 @@ Express 5 pasa al manejador los errores de las funciones `async` sin necesidad d
 </Ojo>
 
 <Resumen>
-  - La presentación tiene **rutas**, un **manejador de errores** y el **arranque**.
+  - La presentación tiene **rutas**, un **manejador de errores** y el **armado de la app**.
   - Valida **la forma** de lo que llega (con Zod) y deja **las reglas** al negocio.
   - Traduce los errores del negocio a HTTP **en un solo lugar**: 404, 422 o 500.
   - Responde con **DTOs**, nunca con entidades o filas.

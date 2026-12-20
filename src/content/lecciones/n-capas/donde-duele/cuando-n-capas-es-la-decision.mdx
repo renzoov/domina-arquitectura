@@ -8,7 +8,7 @@ preguntas:
         bien: true
       - texto: Un sistema bancario con cientos de reglas que cambian cada mes y diez equipos.
       - texto: Una plataforma con seis partes del negocio y equipos independientes.
-    explica: Pocas reglas, equipo chico y un dominio simple. Las arquitecturas más elaboradas costarían más de lo que dan.
+    explica: Pocas reglas, equipo pequeño y un dominio simple. Las arquitecturas más elaboradas costarían más de lo que dan.
   - pregunta: ¿Qué señal indica que N-capas ya no alcanza?
     opciones:
       - texto: Las reglas del negocio crecen y probarlas exige la base de datos o muchas simulaciones.
@@ -47,7 +47,7 @@ Todo lo que viste en esta sección son **costos**, y la primera ley dice que tod
   cajas={[
     { id: 'si', x: 20, y: 20, w: 360, h: 250, forma: 'grupo', nombre: 'todavía alcanza', color: 'ok' },
     { id: 's1', x: 40, y: 60, w: 320, h: 44, nombre: 'Pruebas pocas y rápidas', color: 'ok', info: 'Las reglas se prueban rápido y sin base de datos: la flecha hacia los datos todavía no molesta.' },
-    { id: 's2', x: 40, y: 125, w: 320, h: 44, nombre: 'Servicios chicos', color: 'ok', info: 'Cada servicio se entiende en una lectura.' },
+    { id: 's2', x: 40, y: 125, w: 320, h: 44, nombre: 'Servicios pequeños', color: 'ok', info: 'Cada servicio se entiende en una lectura.' },
     { id: 's3', x: 40, y: 190, w: 320, h: 44, nombre: 'Un cambio, pocos archivos', color: 'ok', info: 'Nadie siente que tiene que pelear con la arquitectura.' },
     { id: 'no', x: 420, y: 20, w: 360, h: 250, forma: 'grupo', nombre: 'ya no alcanza', color: 'mal' },
     { id: 'n1', x: 440, y: 60, w: 320, h: 44, nombre: 'Servicios gigantes', color: 'mal', info: 'Las reglas crecen y se reparten entre servicios de cientos de líneas.' },
@@ -59,7 +59,7 @@ Todo lo que viste en esta sección son **costos**, y la primera ley dice que tod
 ### Cuándo N-capas es lo correcto
 
 - **Pocas reglas del negocio:** el sistema es sobre todo guardar, buscar y mostrar datos.
-- **Equipo chico**, o un equipo que conoce bien el estilo.
+- **Equipo pequeño**, o un equipo que conoce bien el estilo.
 - **Vida corta o cambios poco frecuentes:** prototipos, herramientas internas, sistemas que casi no evolucionan.
 - **Plazos cortos**, cuando la prioridad es salir y validar la idea.
 - **El costo** de las arquitecturas más elaboradas (más archivos, interfaces, traducciones) supera lo que protegen.
@@ -67,7 +67,7 @@ Todo lo que viste en esta sección son **costos**, y la primera ley dice que tod
 ### Señales de que todavía alcanza
 
 - Las pruebas de las reglas son pocas y rápidas.
-- Los servicios son chicos y se entienden.
+- Los servicios son pequeños y se entienden.
 - Cambiar algo toca pocos archivos.
 - Nadie del equipo siente que «hay que pelear con la arquitectura».
 
@@ -109,7 +109,7 @@ Lo mantenemos en N-capas.
 ```
 
 <EnElFrontend>
-  En el frontend vale lo mismo: una app chica con pocas pantallas no necesita una arquitectura elaborada. Las tres capas de la sección 6 alcanzan para mucho tiempo.
+  En el frontend vale lo mismo: una app pequeña con pocas pantallas no necesita una arquitectura elaborada. Las tres capas de la sección 6 alcanzan para mucho tiempo.
 </EnElFrontend>
 
 <Ojo>
@@ -120,7 +120,7 @@ Lo mantenemos en N-capas.
 
 <Resumen>
   - N-capas paga ciertos costos a cambio de **simplicidad y familiaridad**; muchas veces es un buen trato.
-  - Encaja con **pocas reglas, equipos chicos, plazos cortos** o sistemas que cambian poco.
+  - Encaja con **pocas reglas, equipos pequeños, plazos cortos** o sistemas que cambian poco.
   - Hay que cambiar cuando aparecen **señales concretas del sistema**, no por moda.
   - Migrar es otro *trade-off*: se hace cuando quedarse duele más que moverse.
 </Resumen>

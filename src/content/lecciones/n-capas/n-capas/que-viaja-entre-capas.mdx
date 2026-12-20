@@ -86,7 +86,7 @@ Es código aburrido, pero es el que protege a cada capa de los cambios de las ot
 
 ### ¿Siempre tres?
 
-No. En un sistema chico, la entidad y la fila pueden coincidir por un tiempo. Lo que **no** conviene nunca es devolver la fila directamente en la API: el contrato con la app tiene que ser una decisión, no un efecto secundario de la tabla.
+No. En un sistema pequeño, la entidad y la fila pueden coincidir por un tiempo. Lo que **no** conviene nunca es devolver la fila directamente en la API: el contrato con la app tiene que ser una decisión, no un efecto secundario de la tabla.
 
 ### El modelo anémico
 
@@ -127,9 +127,9 @@ export function aPedidoDto(p: Pedido) {
   return {
     id: p.id,
     estado: p.estado,
-    total: p.total / 100,               // la app recibe dólares, no centavos
+    total: p.total,                     // en centavos, igual que en el negocio: la app le da formato
     creadoEn: p.creadoEn.toISOString(),
-    lineas: p.lineas.map((l) => ({ plato: l.nombre, cantidad: l.cantidad })),
+    lineas: p.lineas.map((l) => ({ plato: l.plato, cantidad: l.cantidad })),
   };
 }
 ```

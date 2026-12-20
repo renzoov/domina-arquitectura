@@ -56,11 +56,11 @@
        "slug": "descubrir-los-atributos-en-el-negocio"
       },
       {
-       "titulo": "Escenarios de calidad: convertir un \"debe ser rápido\" en algo medible",
+       "titulo": "Escenarios de calidad: convertir un «debe ser rápido» en algo medible",
        "slug": "escenarios-de-calidad"
       },
       {
-       "titulo": "Atributos que chocan: elegir la arquitectura \"menos mala\"",
+       "titulo": "Atributos que chocan: elegir la arquitectura «menos mala»",
        "slug": "atributos-que-chocan"
       },
       {
@@ -68,7 +68,7 @@
        "slug": "priorizar-por-que-no-se-puede"
       },
       {
-       "titulo": "Vigilar los atributos: métricas y funciones de aptitud (adelanto)",
+       "titulo": "Vigilar los atributos: métricas y funciones de aptitud",
        "slug": "vigilar-los-atributos"
       }
      ]
@@ -103,7 +103,7 @@
        "slug": "la-direccion-de-las-dependencias"
       },
       {
-       "titulo": "Inversión de dependencias en una lección (con \"Profundiza en domina-patrones\")",
+       "titulo": "Inversión de dependencias en una lección",
        "slug": "inversion-de-dependencias-en-una-leccion"
       }
      ]
@@ -145,7 +145,7 @@
      "slug": "como-se-documenta-y-se-decide",
      "lecciones": [
       {
-       "titulo": "Por qué fallan los diagramas de \"cajas y flechas\"",
+       "titulo": "Por qué fallan los diagramas de «cajas y flechas»",
        "slug": "por-que-fallan-los-diagramas"
       },
       {
@@ -180,7 +180,7 @@
      "slug": "n-capas",
      "lecciones": [
       {
-       "titulo": "De dónde viene: cliente-servidor, tres capas y el antipatrón de la \"UI inteligente\"",
+       "titulo": "De dónde viene: cliente-servidor, tres capas y el antipatrón de la «UI inteligente»",
        "slug": "de-donde-viene"
       },
       {
@@ -200,7 +200,7 @@
        "slug": "que-viaja-entre-capas"
       },
       {
-       "titulo": "*Transaction script* vs. modelo de dominio (adelanto)",
+       "titulo": "*Transaction script* vs. modelo de dominio",
        "slug": "transaction-script-vs-modelo-de-dominio"
       },
       {
@@ -247,7 +247,7 @@
        "slug": "pruebas-que-es-facil-de-probar"
       },
       {
-       "titulo": "La primera prueba de arquitectura: \"la presentación no toca los datos\" (dependency-cruiser)",
+       "titulo": "La primera prueba de arquitectura: «la presentación no toca los datos» (dependency-cruiser)",
        "slug": "la-primera-prueba-de-arquitectura"
       }
      ]
@@ -270,7 +270,7 @@
        "slug": "pruebas-lentas-y-fragiles"
       },
       {
-       "titulo": "Casos de uso escondidos en \"servicios\" gigantes",
+       "titulo": "Casos de uso escondidos en «servicios» gigantes",
        "slug": "casos-de-uso-escondidos-en-servicios"
       },
       {
@@ -305,7 +305,7 @@
        "slug": "volvemos-al-sistema-en-capas"
       },
       {
-       "titulo": "Una idea con antecedentes: Jacobson, Hexagonal (2005), Onion (2008) y DCI (con enlaces a sus temas)",
+       "titulo": "Una idea con antecedentes: Jacobson, Hexagonal (2005), Onion (2008) y DCI",
        "slug": "una-idea-con-antecedentes"
       },
       {
@@ -328,7 +328,7 @@
      "slug": "principios-de-base",
      "lecciones": [
       {
-       "titulo": "De SOLID a los componentes (con \"Profundiza en domina-patrones\")",
+       "titulo": "De SOLID a los componentes",
        "slug": "de-solid-a-los-componentes"
       },
       {
@@ -348,7 +348,7 @@
        "slug": "depender-hacia-lo-estable-sdp"
       },
       {
-       "titulo": "Lo estable debe ser abstracto (SAP) y la \"secuencia principal\"",
+       "titulo": "Lo estable debe ser abstracto (SAP) y la «secuencia principal»",
        "slug": "lo-estable-debe-ser-abstracto-sap"
       },
       {
@@ -441,7 +441,7 @@
        "slug": "la-entidad-pedido-y-sus-invariantes"
       },
       {
-       "titulo": "*Value objects*: Dinero y Cantidad (adelanto de DDD)",
+       "titulo": "*Value objects*: Dinero y Cantidad",
        "slug": "value-objects"
       },
       {
@@ -546,7 +546,7 @@
        "slug": "probar-casos-de-uso-con-repositorios"
       },
       {
-       "titulo": "TDD de afuera hacia adentro: escribir \"cancelar un pedido\" empezando por la prueba del caso de uso",
+       "titulo": "TDD de afuera hacia adentro: escribir «cancelar un pedido» empezando por la prueba del caso de uso",
        "slug": "tdd-de-afuera-hacia-adentro"
       },
       {
@@ -585,7 +585,7 @@
        "slug": "atajos-conscientes"
       },
       {
-       "titulo": "Clean, Hexagonal y Onion: lo que comparten (con enlaces)",
+       "titulo": "Clean, Hexagonal y Onion: lo que comparten",
        "slug": "clean-hexagonal-y-onion"
       },
       {
@@ -628,11 +628,11 @@
        "slug": "por-que-un-hexagono"
       },
       {
-       "titulo": "Sin \"arriba\" ni \"abajo\": solo hay \"adentro\" y \"afuera\"",
+       "titulo": "Sin «arriba» ni «abajo»: solo hay «adentro» y «afuera»",
        "slug": "sin-arriba-ni-abajo"
       },
       {
-       "titulo": "Hexagonal, Clean y Onion: una misma familia (con enlaces)",
+       "titulo": "Hexagonal, Clean y Onion: una misma familia",
        "slug": "hexagonal-clean-y-onion"
       }
      ]
@@ -926,7 +926,7 @@
        "slug": "las-diferencias"
       },
       {
-       "titulo": "Combinarlas: la \"arquitectura explícita\"",
+       "titulo": "Combinarlas: la «arquitectura explícita»",
        "slug": "combinarlas-la-arquitectura-explicita"
       },
       {
@@ -969,7 +969,7 @@
        "slug": "maxima-cohesion-dentro-de-la-rebanada"
       },
       {
-       "titulo": "Comandos y consultas: CQRS \"de fábrica\"",
+       "titulo": "Comandos y consultas: CQRS «de fábrica»",
        "slug": "comandos-y-consultas"
       },
       {
@@ -1112,7 +1112,7 @@
        "slug": "pruebas-de-arquitectura"
       },
       {
-       "titulo": "Errores comunes: rebanadas gigantes y una carpeta \"compartido\" que se lo come todo",
+       "titulo": "Errores comunes: rebanadas gigantes y una carpeta «compartido» que se lo come todo",
        "slug": "errores-comunes"
       },
       {
@@ -1124,7 +1124,7 @@
        "slug": "vertical-slice-un-dominio-al-estilo"
       },
       {
-       "titulo": "En el frontend: organizar por funcionalidad (primera mirada a Feature-Sliced Design)",
+       "titulo": "En el frontend: organizar por funcionalidad",
        "slug": "en-el-frontend"
       },
       {
@@ -1147,7 +1147,7 @@
        "slug": "el-mismo-sistema-de-cinco-formas"
       },
       {
-       "titulo": "Cómo usar la herramienta \"¿qué arquitectura me conviene?\"",
+       "titulo": "Cómo usar la herramienta «¿qué arquitectura me conviene?»",
        "slug": "como-usar-la-herramienta-que-arquitectura"
       }
      ]
@@ -1170,7 +1170,7 @@
        "slug": "software-que-no-habla-el-idioma"
       },
       {
-       "titulo": "Evans (2003) y el \"libro azul\"",
+       "titulo": "Evans (2003) y el «libro azul»",
        "slug": "evans-2003-y-el-libro-azul"
       },
       {
@@ -1236,7 +1236,7 @@
        "slug": "el-lenguaje-en-el-codigo"
       },
       {
-       "titulo": "Cuando una palabra significa dos cosas: \"pedido\" para la cocina y para pagos",
+       "titulo": "Cuando una palabra significa dos cosas: «pedido» para la cocina y para pagos",
        "slug": "cuando-una-palabra-significa-dos-cosas"
       },
       {
@@ -1503,7 +1503,7 @@
      "slug": "errores-y-cuando-no-usarlo",
      "lecciones": [
       {
-       "titulo": "DDD \"solo táctico\"",
+       "titulo": "DDD «solo táctico»",
        "slug": "ddd-solo-tactico"
       },
       {
@@ -2072,7 +2072,7 @@
      "slug": "pruebas-herramientas-y-cuando-no-usarlo",
      "lecciones": [
       {
-       "titulo": "Pruebas \"dado, cuando, entonces\"",
+       "titulo": "Pruebas «dado, cuando, entonces»",
        "slug": "pruebas-dado-cuando-entonces"
       },
       {
@@ -2414,7 +2414,7 @@
        "slug": "replicas-de-lectura"
       },
       {
-       "titulo": "Leer de una réplica: el retraso de replicación y \"leer lo que escribiste\"",
+       "titulo": "Leer de una réplica: el retraso de replicación y «leer lo que escribiste»",
        "slug": "leer-de-una-replica"
       },
       {
@@ -2422,7 +2422,7 @@
        "slug": "particionado-y-sharding"
       },
       {
-       "titulo": "Una base de lectura separada con CQRS (enlace al tema 8)",
+       "titulo": "Una base de lectura separada con CQRS",
        "slug": "una-base-de-lectura-separada"
       }
      ]
@@ -2433,7 +2433,7 @@
      "slug": "alta-disponibilidad",
      "lecciones": [
       {
-       "titulo": "Qué significa \"disponible\": los nueves, SLA, SLO y SLI",
+       "titulo": "Qué significa «disponible»: los nueves, SLA, SLO y SLI",
        "slug": "que-significa-disponible"
       },
       {
@@ -2635,7 +2635,7 @@
        "slug": "casos-de-vuelta-atras"
       },
       {
-       "titulo": "El \"impuesto\" de los microservicios",
+       "titulo": "El «impuesto» de los microservicios",
        "slug": "el-impuesto-de-los-microservicios"
       }
      ]
@@ -2998,7 +2998,7 @@
      "slug": "el-recorrido-completo",
      "lecciones": [
       {
-       "titulo": "Espagueti → capas → Clean → módulos → servicios (la animación central completa)",
+       "titulo": "Espagueti → capas → Clean → módulos → servicios",
        "slug": "espagueti-capas-clean-modulos-servicios"
       },
       {

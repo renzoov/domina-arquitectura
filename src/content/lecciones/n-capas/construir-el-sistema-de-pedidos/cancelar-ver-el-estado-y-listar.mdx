@@ -76,9 +76,11 @@ Las tres operaciones siguen el mismo camino por las capas que `realizarPedido`. 
 | Operación | Petición | Bien | Errores |
 | --- | --- | --- | --- |
 | Hacer un pedido | `POST /pedidos` | `201` | `400`, `404`, `422` |
-| Cancelar | `POST /pedidos/:id/cancelar` | `200` | `404`, `422` |
-| Ver el estado | `GET /pedidos/:id` | `200` | `404` |
+| Cancelar | `POST /pedidos/:id/cancelar` | `200` | `400`, `404`, `422` |
+| Ver el estado | `GET /pedidos/:id` | `200` | `400`, `404` |
 | Listar | `GET /pedidos` | `200` | — |
+
+El `400` aparece cuando los datos o el id no tienen la forma correcta. Además, las cuatro responden `401` si la petición no dice qué cliente es.
 
 ## En el código
 

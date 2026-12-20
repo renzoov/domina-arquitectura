@@ -9,13 +9,13 @@ preguntas:
         bien: true
       - texto: "No se guarda: hay que empezar de nuevo cada vez."
     explica: No hace falta crear una cuenta, pero si cambias de navegador o borras sus datos, el progreso empieza de cero.
-  - pregunta: ¿Qué traen los proyectos de cada tema?
+  - pregunta: ¿Qué trae un proyecto descargable?
     opciones:
       - texto: Solo diagramas para imprimir.
       - texto: Un ejemplo distinto al de las lecciones, para practicar con otro problema.
       - texto: El punto de partida y el proyecto final del sistema de pedidos, con la API, la app y sus pruebas.
         bien: true
-    explica: Los fragmentos de las lecciones salen de esos mismos proyectos, así que lo que lees es lo que vas a ejecutar.
+    explica: Es el mismo sistema de todas las lecciones, así que puedes construirlo mientras lees y comparar tu versión con la final.
   - pregunta: ¿Qué bloques aparecen en todas las lecciones?
     opciones:
       - texto: El problema, En resumen y Ponte a prueba.
@@ -100,12 +100,12 @@ Tu progreso se guarda **solo en este navegador**. No hace falta crear una cuenta
 
 ### Los proyectos de cada tema
 
-Cada tema tiene su **proyecto descargable** con el sistema de pedidos hecho con esa arquitectura, en TypeScript:
+Los proyectos son el sistema de pedidos hecho con la arquitectura de un tema, en TypeScript. Hoy está publicado el de **N-capas**; los de los demás temas se irán sumando. Cada uno trae dos descargas:
 
 - **El punto de partida**, para que construyas siguiendo las lecciones.
 - **El proyecto final**, para comparar tu versión o ver la solución completa.
 
-Los dos incluyen la API (`api/`) y la app del cliente (`web/`), con sus pruebas. Los fragmentos de código que ves en las lecciones salen de esos proyectos, así que lo que lees es lo mismo que vas a ejecutar.
+Los dos incluyen la API (`api/`) y la app del cliente (`web/`), con sus pruebas. En las lecciones que construyen el proyecto, el código sale directamente de él: lo que lees es lo mismo que vas a ejecutar. En las demás, los ejemplos son fragmentos cortos, simplificados para mostrar una idea.
 
 ## En el código
 
@@ -120,7 +120,7 @@ pnpm dev        # levanta la API y la app del cliente
 Cada proyecto trae un `README` con los requisitos y los pasos completos.
 
 <EnElFrontend>
-  Si te interesa sobre todo el frontend, igual conviene seguir el recorrido en orden: las ideas de los primeros temas (capas, dependencias, reglas protegidas) son la base del ramal de arquitectura frontend. Además, cada lección tiene su recuadro **En el frontend** como este.
+  Si te interesa sobre todo el frontend, aun así conviene seguir el recorrido en orden: las ideas de los primeros temas (capas, dependencias, reglas protegidas) son la base del ramal de arquitectura frontend. Además, la mayoría de las lecciones tiene un recuadro **En el frontend** como este.
 </EnElFrontend>
 
 <Ojo>
@@ -134,6 +134,6 @@ Cada proyecto trae un `README` con los requisitos y los pasos completos.
   - Arriba cambias de tema; a la izquierda ves las secciones y lecciones del tema actual.
   - Todas las lecciones siguen el mismo orden, de **El problema** a **En resumen**, con **Ponte a prueba** al lado.
   - Marca cada lección como estudiada: tu progreso se guarda **solo en este navegador**.
-  - Cada tema tiene un **proyecto descargable** con el punto de partida y el final.
+  - Los **proyectos descargables** traen el punto de partida y el final; el primero es el de N-capas.
 </Resumen>
 

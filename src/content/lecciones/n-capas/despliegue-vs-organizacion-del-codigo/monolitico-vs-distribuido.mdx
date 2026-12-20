@@ -35,7 +35,7 @@ import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 El equipo separa Pagos en un servicio aparte. En la computadora de cada uno, todo funciona perfecto. En producción, un viernes, la nube tiene un problema de red de treinta segundos. Pedidos se queda esperando a Pagos, se le acaban las conexiones y deja de responder. Algunos pagos se cobraron y sus pedidos no se guardaron.
 
-Nada de esto podía pasar cuando Pagos era una función dentro del mismo programa.
+Cuando Pagos era una función dentro del mismo programa, la llamada entre los dos no podía perderse por el camino.
 
 ## La idea
 
@@ -50,7 +50,7 @@ Un **sistema distribuido** corre en **varios programas que se comunican por la r
 
 ### Lo que cuesta: las ocho falacias
 
-En 1994, L. Peter Deutsch y otros ingenieros de Sun Microsystems escribieron una lista de **suposiciones falsas** que casi todos hacemos al programar sistemas distribuidos. La lista final tiene ocho:
+En 1994, L. Peter Deutsch y otros ingenieros de Sun Microsystems escribieron una lista de **suposiciones falsas** que casi todos hacemos al programar sistemas distribuidos. La lista final tiene ocho.
 
 Así se ve la primera falacia en el sistema de pedidos, con Pagos como servicio aparte:
 
@@ -67,11 +67,13 @@ Así se ve la primera falacia en el sistema de pedidos, con Pagos como servicio 
     { en: 'pag', marca: '✓ cobrado', texto: 'Pagos cobra la tarjeta y responde «listo».' },
     { en: 'red', ficha: 'error', marca: '✗ se perdió', texto: 'La respuesta <strong>se pierde</strong> en la red.' },
     { en: 'ped', ficha: 'error', texto: 'Pedidos no recibe nada. ¿Se cobró o no? No lo sabe, así que <strong>reintenta</strong>.' },
-    { en: 'pag', ficha: 'error', marca: '✗ cobro doble', texto: 'Pagos cobra <strong>otra vez</strong>. En un monolito, con una sola transacción, esto no podía pasar.' },
+    { en: 'pag', ficha: 'error', marca: '✗ cobro doble', texto: 'Pagos cobra <strong>otra vez</strong>. En un monolito, la respuesta de Pagos a Pedidos no se puede perder.' },
   ]}
 >
   Distribuir da independencia, pero cada flecha que cruza la red puede **tardar, fallar o repetirse**.
 </Recorrido>
+
+Y estas son las ocho:
 
 | Falacia | La realidad | En la plataforma |
 | --- | --- | --- |

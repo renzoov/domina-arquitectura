@@ -84,7 +84,7 @@ La app puede tener reglas **para ayudar**: mostrar «cerrado» o desactivar «Pe
 | --- | --- |
 | Pantalla | Mostrar el carrito y el botón; al tocarlo, llamar a `hacerPedido()` |
 | Servicio | Armar los datos, llamar a la API, vaciar el carrito si salió bien |
-| Acceso a la API | `POST /pedidos` y traducir un 422 en un error `RestauranteCerrado` |
+| Acceso a la API | `POST /pedidos` y traducir un 422 en un `ErrorDeNegocio` con su mensaje |
 
 ## En el código
 
@@ -101,7 +101,8 @@ export async function crearPedido(datos: DatosPedido): Promise<Pedido> {
 
 ```ts title="web/src/servicios/carrito.ts (servicio)"
 export async function hacerPedido(carrito: Carrito): Promise<Pedido> {
-  const pedido = await api.crearPedido({ restauranteId: carrito.restauranteId, lineas: carrito.lineas });
+  const platos = carrito.lineas.map(({ platoId, cantidad }) => ({ platoId, cantidad }));   // sin precios: los pone la API
+  const pedido = await api.crearPedido({ restauranteId: carrito.restauranteId, platos });
   vaciarCarrito();
   return pedido;
 }
@@ -114,7 +115,7 @@ export function Carrito() {
   return (
     <section>
       {/* … lista de platos … */}
-      <p>Total: {formatearPrecio(total)}</p>
+      <p>Total: {formatearDolares(total)}</p>
       <button disabled={!puedePedir} onClick={() => hacerPedido(carrito).catch((e) => setError(e.message))}>
         Pedir
       </button>

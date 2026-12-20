@@ -65,7 +65,7 @@ La regla práctica es poner primero la columna que comparas por **igualdad**, y 
 
 ### Leer un plan sin asustarse
 
-`EXPLAIN ANALYZE` muestra mucho, y al principio alcanza con mirar tres cosas:
+`EXPLAIN ANALYZE` muestra mucho, y al principio basta con mirar tres cosas:
 
 1. **`Seq Scan`** sobre una tabla grande, cuando esperabas pocas filas.
 2. **Filas estimadas y reales.** Si dice 10 y fueron 100 000, la base planificó mal. Ejecutar `ANALYZE` sobre la tabla suele ayudar.

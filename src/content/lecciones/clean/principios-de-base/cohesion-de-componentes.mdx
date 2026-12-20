@@ -19,7 +19,7 @@ preguntas:
     explica: Cada cambio en la generación de PDF obliga a revisar a todos los que usan el componente de pedidos, aunque no lo usen.
   - pregunta: ¿Por qué REP, CCP y CRP están en tensión?
     opciones:
-      - texto: Porque CCP y REP tienden a agrandar los componentes y CRP a achicarlos.
+      - texto: Porque CCP y REP tienden a agrandar los componentes y CRP a reducirlos.
         bien: true
       - texto: Porque se contradicen y hay que elegir uno solo.
       - texto: No están en tensión.
@@ -64,7 +64,7 @@ Si el componente de pedidos incluye la generación de PDF y la app solo necesita
   cajas={[
     { id: 'rep', x: 300, y: 10, w: 200, h: 70, nombre: 'REP', sub: 'se reutiliza junto', color: 'azul', info: '<strong>Sin REP:</strong> componentes al azar que nadie puede reutilizar como grupo.' },
     { id: 'ccp', x: 30, y: 230, w: 200, h: 70, nombre: 'CCP', sub: 'cambia junto', color: 'lima', info: '<strong>Sin CCP:</strong> un cambio del negocio toca muchos componentes a la vez.' },
-    { id: 'crp', x: 570, y: 230, w: 200, h: 70, nombre: 'CRP', sub: 'no arrastres lo que no usas', color: 'rosa', info: '<strong>Sin CRP:</strong> al usar algo chico, te llegan versiones nuevas por cambios que no te importan.' },
+    { id: 'crp', x: 570, y: 230, w: 200, h: 70, nombre: 'CRP', sub: 'no arrastres lo que no usas', color: 'rosa', info: '<strong>Sin CRP:</strong> al usar algo pequeño, te llegan versiones nuevas por cambios que no te importan.' },
   ]}
   flechas={[{ de: 'rep', a: 'ccp', sinPunta: true, doble: false }, { de: 'ccp', a: 'crp', sinPunta: true }, { de: 'crp', a: 'rep', sinPunta: true }]}
   textos={[
@@ -78,7 +78,7 @@ Si el componente de pedidos incluye la generación de PDF y la app solo necesita
 Los tres no empujan para el mismo lado:
 
 - **REP y CCP** tienden a **agrandar** los componentes (juntar lo que se usa y cambia junto).
-- **CRP** tiende a **achicarlos** (separar lo que no todos usan).
+- **CRP** tiende a **reducirlos** (separar lo que no todos usan).
 
 No hay un punto perfecto. Al principio de un proyecto conviene **CCP**: que los cambios caigan en un solo lugar. A medida que más partes usan un componente, pesan más **CRP** y **REP**: no molestar a quienes dependen de él.
 
@@ -113,5 +113,5 @@ La app del cliente, que solo necesita las reglas, ya no depende de la librería 
   - **REP:** lo que se reutiliza junto, se entrega junto.
   - **CCP:** lo que cambia junto, va junto.
   - **CRP:** no obligar a depender de lo que no se usa.
-  - Están **en tensión**: CCP y REP agrandan, CRP achica; el equilibrio depende del momento del proyecto.
+  - Están **en tensión**: CCP y REP agrandan, CRP reduce; el equilibrio depende del momento del proyecto.
 </Resumen>

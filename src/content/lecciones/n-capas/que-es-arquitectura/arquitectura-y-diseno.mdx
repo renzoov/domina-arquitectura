@@ -35,8 +35,8 @@ import Resumen from '../../../../components/leccion/Resumen.astro';
 
 En una reunión del equipo de la plataforma de pedidos aparece esta discusión:
 
-- "Dónde validamos el mínimo de compra es un detalle de diseño, que lo decida quien lo programe."
-- "No, es arquitectura: si cada pantalla lo valida por su cuenta, terminamos con tres reglas distintas."
+- «Dónde validamos el mínimo de compra es un detalle de diseño, que lo decida quien lo programe.»
+- «No, es arquitectura: si cada pantalla lo valida por su cuenta, terminamos con tres reglas distintas.»
 
 Los dos tienen algo de razón. Y la discusión no avanza, porque intentan poner la decisión **de un lado u otro de una línea** que en realidad no existe.
 
@@ -50,7 +50,7 @@ A la izquierda está lo que se suele llamar **diseño**: decisiones que afectan 
 
 ### Tres preguntas para ubicar una decisión
 
-En lugar de preguntar "¿esto es arquitectura?", conviene preguntar:
+En lugar de preguntar «¿esto es arquitectura?», conviene preguntar:
 
 1. **¿Cuántas partes del sistema toca?** Si solo afecta a una función, está a la izquierda. Si la usan Pedidos, Pagos y la app del cliente, se mueve a la derecha.
 2. **¿Cuánto cuesta deshacerla?** Si se revierte con un cambio y unas pruebas, es barata. Si exige migrar datos o avisar a otros equipos, es cara.
@@ -72,7 +72,7 @@ Esto último es la idea más importante del tema: **una buena arquitectura mueve
 </EnElFrontend>
 
 <Ojo>
-  - **No pierdas tiempo clasificando.** Lo útil no es decidir si algo "es arquitectura", sino darte cuenta de **cuánto costará cambiarlo** y tratarlo con el cuidado que merece.
+  - **No pierdas tiempo clasificando.** Lo útil no es decidir si algo «es arquitectura», sino darte cuenta de **cuánto costará cambiarlo** y tratarlo con el cuidado que merece.
   - **Las decisiones pequeñas se suman.** Muchas decisiones de diseño tomadas igual en todo el proyecto (por ejemplo, que cada ruta hable con la base de datos) terminan formando una decisión de arquitectura sin que nadie la haya tomado.
 </Ojo>
 
