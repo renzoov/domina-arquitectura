@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un único modelo para todo el sistema termina con un Pedido de cuarenta campos que cocina, pagos y reparto usan a medias, y con cambios que rompen a todos. Un modelo solo es coherente dentro de un alcance limitado."
 preguntas:
   - pregunta: "¿Qué pasa con un modelo único para todo el sistema?"
@@ -72,6 +72,32 @@ Un modelo solo es **coherente** dentro de un alcance limitado. Mira cómo crece 
     { de: 'c', a: 'mc', vistas: ['varios'] }, { de: 'g', a: 'mg', vistas: ['varios'] }, { de: 'r', a: 'mr', vistas: ['varios'] }, { de: 'p', a: 'mp', vistas: ['varios'] },
   ]}
 />
+
+### Por qué suena razonable
+
+Evitar la duplicación es un buen consejo, y tener cuatro clases para «un pedido» parece ir en contra. Además, un modelo único promete coherencia: todos hablan de lo mismo.
+
+El error está en esa última frase. **No hablan de lo mismo.** Para Cocina, un pedido es una lista de platos con notas. Para Reparto, una dirección y una hora. Comparten un identificador y una palabra, y casi nada más.
+
+### Cómo se deteriora
+
+Al principio son doce campos y funciona. Reparto agrega `repartidorId`, que está vacío hasta que el pedido sale. Pagos agrega los suyos. Poco a poco, la mayoría de los campos puede ser nula **según el momento**, y nadie sabe cuáles valen en cada caso.
+
+Entonces aparecen comprobaciones por todos lados, y estados imposibles: en preparación, pero reembolsado. ¿Es un error o es válido? Depende de a quién preguntes.
+
+### El costo entre equipos
+
+El problema técnico es molesto. El otro es más caro. Cocina quiere cambiar cómo se registran las notas, y necesita el visto bueno de tres equipos, porque la clase es de todos. Una clase que es de todos **no es de nadie**: nadie puede mejorarla, y cualquiera puede romperla.
+
+### Lo que se gana al separar
+
+`Comanda` tiene cinco campos, todos obligatorios. Sus estados son los de la cocina. Se entiende en un minuto, y el equipo la cambia cuando quiere.
+
+A cambio hay que conectar los modelos. Cuando un pedido se paga, Cocina debe enterarse y crear su comanda. Esa traducción es trabajo, y es **visible**. En el modelo único el trabajo también existía, solo que repartido en reuniones, errores y sorpresas.
+
+### Cuándo uno solo está bien
+
+Con una aplicación pequeña, un equipo y un mismo significado para todos, un modelo basta. Divide cuando notes que la misma palabra **empieza a necesitar explicación**.
 
 ## En el código
 

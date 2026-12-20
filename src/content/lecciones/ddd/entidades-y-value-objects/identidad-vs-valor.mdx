@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Algunas cosas importan por quiénes son: un pedido sigue siendo el mismo aunque cambie todo. Otras importan por lo que valen: dos billetes de US$ 10 son intercambiables. Esa diferencia separa entidades de value objects."
 preguntas:
   - pregunta: "¿Qué define a una entidad?"
@@ -57,6 +57,38 @@ Dos preguntas separan dos tipos de objeto: **¿importa quién es?** o **¿import
 ### Depende del contexto
 
 La misma cosa puede ser entidad en un contexto y value object en otro. Para Pedidos, la **dirección** de entrega es un valor: si el cliente la corrige, se reemplaza. Para un contexto que gestiona la libreta de direcciones del cliente, cada dirección podría tener identidad propia.
+
+### Una prueba con billetes
+
+Si cambias un billete de diez dólares con alguien, ninguno pierde nada. Son intercambiables: te importa **cuánto vale**. Ahora prueba con dos pedidos iguales, con la misma pizza y el mismo precio. Si los intercambias, la comida llega a la casa equivocada. Ahí importa **cuál es**.
+
+Para un banco central que rastrea números de serie, en cambio, cada billete es único. El objeto es el mismo y la pregunta es otra.
+
+### Qué cambia al decidir
+
+Si es un **value object**:
+
+- No necesita id ni tabla propia. Suele guardarse en columnas de su dueño.
+- No cambia. Si la dirección está mal, se reemplaza por otra.
+- Se puede compartir sin miedo, porque nadie puede modificarlo por detrás.
+
+Si es una **entidad**, tiene historia. Hay que pensar cómo nace, cómo cambia, quién puede modificarla y qué pasa cuando dos personas lo hacen a la vez. Todo eso es trabajo, y conviene reservarlo para **lo que de verdad lo necesita**.
+
+### El síntoma de las tablas inútiles
+
+Cuando todo tiene id aparecen tablas como `cantidades` o `importes`, con miles de filas que nadie consulta. Leer un pedido necesita seis uniones. Y surge una pregunta absurda: si dos pedidos apuntan a la misma fila de dirección y un cliente la corrige, ¿cambia **también en el otro**?
+
+### Casos que engañan
+
+**La línea del pedido.** Tiene identidad, pero solo dentro de su pedido: «la segunda línea». Es una entidad local, y nadie la busca desde fuera.
+
+**El cupón.** `HOLA5` es un código, y parece un valor. Pero tiene vencimiento y usos que cambian. Es una entidad, y su código es **su identidad**.
+
+**La dirección.** Dos vecinos con la misma dirección no son el mismo cliente, y aun así la dirección es igual. Valor.
+
+### Si dudas
+
+Empieza por value object. Convertirlo en entidad cuando aparezca un ciclo de vida es sencillo. Quitar una identidad que ya usan otras partes cuesta bastante más.
 
 ## En el código
 

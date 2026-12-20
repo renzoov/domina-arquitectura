@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Las diferencias reales son tres: el vocabulario, el énfasis (fronteras, modelo de dominio o regla de dependencias) y cuántas capas internas proponen. Ninguna cambia la regla de fondo."
 preguntas:
   - pregunta: "¿Cuál es el énfasis de Onion?"
@@ -66,6 +66,32 @@ Tres diferencias reales:
 - **Dónde está la base:** afuera en las tres.
 - **Usar interfaces para invertir dependencias:** las tres lo hacen.
 - **Poder probar el núcleo sin infraestructura:** las tres lo prometen.
+
+### De dónde viene cada acento
+
+Las diferencias se entienden mejor al mirar qué molestaba a cada autor.
+
+Cockburn quería que una aplicación pudiera manejarse **igual** desde una pantalla, una prueba u otro programa. Por eso habla de lados y de puertos, y casi no dice cómo organizar el interior.
+
+Palermo venía de ver sistemas en capas donde todo terminaba dependiendo de la base de datos. Por eso pone **el modelo** en el centro y detalla los anillos que lo rodean.
+
+Martin buscaba lo que tenían en común esas ideas y otras parecidas. Por eso enuncia **una regla** general, y presenta los círculos como un esquema que se puede ajustar.
+
+### Lo que implica para ti
+
+Si el problema que tienes son muchas entradas y salidas, el vocabulario de Hexagonal te ayudará más. Si la lógica está perdida entre servicios, Onion te da un lugar para cada tipo de regla. Si el equipo necesita **un criterio único** para discutir, la regla de Clean cabe en una frase.
+
+Puedes tomar el énfasis que te sirva sin cambiar de estructura.
+
+### Una prueba a ciegas
+
+Toma un proyecto bien hecho con cualquiera de las tres y borra los nombres de las carpetas. Mira solo qué importa a qué. Es muy probable que **no puedas decir** cuál era. El controlador depende del caso de uso, que depende del modelo, y el repositorio implementa algo que se definió dentro.
+
+Esa es la mejor respuesta cuando la discusión se alarga: si el grafo es el mismo, la diferencia está en las palabras.
+
+### Dónde sí se nota
+
+Hay un caso en que la elección pesa: cuando aparece una regla que no es de ninguna entidad, como el costo de envío. En Onion tiene un anillo con su nombre. En Clean puede ir con las entidades o en el caso de uso, y hay que acordarlo. En Hexagonal, el patrón no opina. Cuanto menos dice la arquitectura, **más debe decir el equipo** por escrito.
 
 ## En el código
 

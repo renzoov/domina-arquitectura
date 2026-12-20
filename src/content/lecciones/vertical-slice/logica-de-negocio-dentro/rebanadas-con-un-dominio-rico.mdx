@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Algunas rebanadas terminan siendo casi un caso de uso de Clean: cargan un agregado, le piden que haga algo y lo guardan. Conviven con rebanadas simples en el mismo proyecto; cada una tiene la complejidad que necesita."
 preguntas:
   - pregunta: "¿Pueden convivir rebanadas simples y rebanadas con dominio rico?"
@@ -64,6 +64,34 @@ No: es **exactamente** lo que propone Vertical Slice. Cada rebanada tiene **la c
 
 - **Se parece:** en las rebanadas con reglas, el handler orquesta y las entidades deciden, sin depender de la base.
 - **No se parece:** no hay una capa de casos de uso para todo, ni interfaces de repositorio con una sola implementación. El dominio aparece **solo donde hace falta**.
+
+### El malestar de lo desigual
+
+Abres «realizar» y hay entidades, una calculadora y un handler que coordina. Abres «horario» y son seis líneas. La primera reacción es igualarlas. Pero ¿hacia dónde? Si subes la simple, agregas piezas sin función. Si bajas la compleja, **pierdes las reglas** en un procedimiento largo.
+
+Lo que tienen en común no es la forma interna. Es la de fuera: una carpeta, una petición, una respuesta y sus pruebas. Con eso basta para que cualquiera se oriente.
+
+### El dominio es de todas
+
+`Pedido` no pertenece a «realizar». Vive en `dominio/`, y lo usan las rebanadas que lo necesitan. Es el único lugar donde las rebanadas **se encuentran**, así que merece cuidado: un cambio ahí puede afectar a varias.
+
+Por eso debe contener solo reglas. Si alguien agrega un método que arma la respuesta de una pantalla, o una consulta, el dominio empieza a llenarse de asuntos de una sola rebanada.
+
+### Quién hace qué en una profunda
+
+El handler trae los datos, llama al dominio y guarda. No decide nada del negocio. `Pedido` decide, y no sabe que existe una base. Es el mismo reparto de Clean, sin la carpeta de casos de uso ni la interfaz del repositorio.
+
+¿Se pierde algo? Sí: ya no puedes probar el handler **sin base**. Se compensa probando a fondo el dominio, que sigue siendo puro, y la rebanada completa contra PostgreSQL.
+
+### El criterio, por escrito
+
+Sin un acuerdo, cada persona elegirá según su gusto. Tres líneas en el README alcanzan:
+
+1. Las lecturas no usan el dominio.
+2. Una regla que aparece en dos rebanadas va al dominio.
+3. Todo lo que cambie el estado de un pedido pasa por `Pedido`.
+
+La tercera es la más valiosa. Impide que una rebanada pequeña cambie el estado con un `update` directo y **se salte** las reglas que las demás respetan.
 
 ## En el código
 

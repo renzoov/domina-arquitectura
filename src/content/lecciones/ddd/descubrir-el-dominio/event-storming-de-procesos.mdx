@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Después de la vista general, se hace zoom en un proceso. Aparecen más tipos de notas: comandos (azul), actores (amarillo), políticas (lila) y vistas de lectura (verde). Juntas cuentan quién hace qué, qué decide el sistema y qué reacciona."
 autoria: brandolini-event-storming
 preguntas:
@@ -57,6 +57,30 @@ Se hace zoom en un proceso y se agregan más colores. Una convención común:
 ### La gramática
 
 **Actor** → **comando** → **quién decide** → **evento** → **política** → otro **comando**. Si una cadena no cierra, falta algo.
+
+### Cómo se hace la sesión
+
+Elige un proceso con dudas y reúne a quienes lo viven: alguien de atención, el jefe de cocina, quien maneja los reembolsos y dos o tres del equipo técnico. Empieza por el evento final, «pedido cancelado», y pregunta hacia atrás: ¿qué lo provocó?, ¿quién lo pidió?, ¿qué estaba mirando cuando decidió?
+
+Después sigue hacia adelante: ¿y entonces qué pasa? En **una o dos horas** tienes el proceso completo.
+
+### Las políticas esconden el negocio
+
+La palabra que hay que buscar es «siempre que». «Siempre que se cancela, se reembolsa». Al ponerla en la pared, alguien contesta: «siempre no; si fue el cliente quien se equivocó y ya pasaron diez minutos…». Acabas de encontrar una regla que no estaba escrita en ningún lado.
+
+Pregunta también quién la ejecuta. Algunas las hace el sistema solo. Otras dependen de que **una persona se acuerde**, y ahí suele haber dinero perdido.
+
+### La vista importa más de lo que parece
+
+El cliente cancela porque vio algo: un retraso, un estado que no cambia. Si la vista muestra «pendiente» cuando la cocina ya empezó, cancelará y recibirá un rechazo. Ver qué información tiene cada actor **en el momento de decidir** mejora el proceso, y no solo el código.
+
+### Los caminos tristes
+
+El primer recorrido siempre es el feliz. Vuelve al principio y pregunta en cada nota: ¿y si falla?, ¿y si llega tarde?, ¿y si ocurre dos veces? ¿Qué pasa si el reembolso es rechazado?
+
+### Después del taller
+
+Fotografía la pared y escribe las decisiones el mismo día. Los puntos calientes necesitan **un responsable y una fecha**. Y toma el código de abajo como un borrador: el agregado que salió en la sesión es una hipótesis, que se confirma o se corrige al escribir las primeras pruebas.
 
 ## En el código
 

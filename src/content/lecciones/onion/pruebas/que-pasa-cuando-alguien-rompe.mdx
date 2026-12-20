@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Alguien importa Drizzle en un servicio de dominio para «ahorrar tiempo». Ves qué alarma salta, por qué y cómo se corrige sin perder lo que esa persona quería resolver."
 preguntas:
   - pregunta: "¿Qué alarmas saltan si alguien importa drizzle-orm en el núcleo?"
@@ -59,6 +59,32 @@ Las barreras que pusiste lo detectan, y la corrección convierte el atajo en una
 - **La rotura señala algo que faltaba**: casi siempre, una interfaz o un dato que el servicio debería recibir.
 - **No desactives la regla** «por esta vez». Si una excepción tiene sentido, escríbela con nombre y explicación.
 - **Documenta la decisión** si cambia el contrato del núcleo (un ADR corto).
+
+### Por qué ocurre un viernes
+
+Quien hizo el cambio no es descuidado. Tenía un problema real, poco tiempo y un camino corto a la vista. La arquitectura no puede depender de que eso nunca pase, porque **va a pasar**. Lo que sí puede hacer es que el atajo cueste más que el camino correcto.
+
+Aquí lo consigue: el import ni siquiera compila. La persona se entera en segundos, antes de haber construido algo encima.
+
+### Dos barreras, y por qué no sobra ninguna
+
+La primera es física. El paquete del núcleo no tiene Drizzle entre sus dependencias, así que no puede usarlo. Pero se salta con una línea en `package.json`, y en una revisión larga esa línea pasa desapercibida.
+
+La segunda es explícita. La regla del CI falla aunque la dependencia exista, y **explica el motivo**. Una impide el descuido. La otra, la decisión apresurada.
+
+### Encontrar lo que faltaba
+
+La pregunta no es «¿cómo hago que pase la regla?», sino «¿qué necesitaba esta pieza?». El validador no necesitaba la base. Necesitaba **un número**. Cuando lo ves así, la solución sale sola: que se lo den.
+
+Este razonamiento sirve casi siempre. Si un servicio de dominio quiere la hora, recíbela. Si quiere saber si un restaurante está abierto, que llegue el dato. Alguien más cerca del borde se ocupará de conseguirlo.
+
+### Lo que ganó la prueba
+
+Antes, comprobar «el cupón ya se usó» exigía una base con una fila. Ahora se escribe `validar(cupon, subtotal, 1, hoy)`. El arreglo no fue solo por orden: dejó el código **más fácil de probar** que al principio.
+
+### Cuando la regla es la equivocada
+
+A veces la alarma suena y la persona tiene razón. Quizá una librería de fechas, sin red ni estado, puede estar en el núcleo. Entonces se cambia la regla, con una revisión aparte y el porqué escrito. Lo que no conviene es una excepción silenciosa, porque la próxima persona la tomará como **permiso**.
 
 ## En el código
 

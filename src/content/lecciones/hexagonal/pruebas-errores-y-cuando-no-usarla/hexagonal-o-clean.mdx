@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "No hay que elegir entre Hexagonal y Clean: protegen lo mismo. Hexagonal da el mejor vocabulario para las fronteras; Clean, para el interior. Muchos equipos usan los dos a la vez."
 preguntas:
   - pregunta: "¿En qué se diferencian Hexagonal y Clean en la práctica?"
@@ -75,6 +75,31 @@ Elijas el vocabulario que elijas:
 - **Las dependencias apuntan hacia adentro.**
 - **El negocio no conoce la tecnología.**
 - **Los adaptadores traducen, no deciden.**
+
+### Qué parte deja abierta cada una
+
+Hexagonal dibuja una línea clara entre dentro y fuera, y sobre el interior casi no opina. Puedes tener ahí un modelo rico o cuatro funciones. Es una libertad cómoda cuando el negocio es simple, y un **vacío** cuando es complejo.
+
+Clean da nombre a lo de dentro: reglas de la empresa, reglas de la aplicación. En cambio, trata igual a quien llama y a quien es llamado, porque para ella ambos son detalles externos. La diferencia entre conductores y conducidos se explica mejor con el hexágono.
+
+### Un mismo cambio, contado dos veces
+
+Llega el pedido de aceptar órdenes por WhatsApp.
+
+- **En Hexagonal:** «agregamos un adaptador conductor que usa el puerto de entrada que ya existe».
+- **En Clean:** «agregamos un controlador en el círculo externo que llama al mismo caso de uso».
+
+El código que resulta es **idéntico**. Si tu equipo entiende más rápido una de las frases, ya tienes la respuesta.
+
+### De dónde sale la discusión
+
+A menudo no se discute de arquitectura, sino de costumbre. Cada persona aprendió con un libro y defiende sus carpetas. Para salir de ahí, deja los nombres a un lado y pregunta por **un caso concreto**: ¿dónde ponemos la regla de cancelación?, ¿quién define la interfaz del cobrador? Casi siempre coinciden.
+
+Cuando no coinciden, la diferencia es real y vale la pena hablarla. Por ejemplo, si la entidad puede salir por el puerto de entrada.
+
+### Qué escribir en la decisión
+
+Con media página basta: qué palabras usamos, un ejemplo de cada pieza con su carpeta y la regla que se comprueba en el CI. Lo último es lo más importante. Los nombres se pueden olvidar, pero una prueba que falla cuando el dominio importa la base **protege el diseño** lo llames como lo llames.
 
 ## En el código
 

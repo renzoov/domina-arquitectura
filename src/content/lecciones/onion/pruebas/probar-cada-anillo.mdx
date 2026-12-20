@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Cada anillo se prueba a su manera: el modelo y los servicios de dominio con pruebas puras, los servicios de aplicación con dobles de las interfaces, y el borde con pruebas de integración."
 preguntas:
   - pregunta: "¿Cómo se prueba un servicio de dominio como CalculadoraDeEnvio?"
@@ -68,6 +68,32 @@ Cada anillo tiene **su tipo de prueba**, según de qué depende:
 | Servicios de dominio | Muchas | Milisegundos | Nada |
 | Aplicación | Bastantes | Milisegundos | Dobles |
 | Borde | Pocas | Segundos | Herramientas reales |
+
+### Las dependencias eligen la prueba
+
+No hace falta decidirlo caso por caso. Mira qué necesita la pieza para funcionar. `Dinero` no necesita nada, así que se prueba directamente. `RealizarPedido` necesita un repositorio, así que se le da uno en memoria. El repositorio de Drizzle necesita PostgreSQL, y no tiene sentido probarlo **sin** PostgreSQL.
+
+La arquitectura ya hizo el trabajo. Si una pieza resulta difícil de probar, suele depender de algo que no debería.
+
+### Qué busca cada una
+
+**En el modelo**, las reglas y sus bordes: justo en el mínimo, un centavo por debajo, el último día del cupón. Aquí conviene tener muchos casos, porque cada uno cuesta un milisegundo.
+
+**En la aplicación**, la coordinación. ¿Se guardó el pedido? ¿Se avisó? Y, sobre todo, ¿qué pasa si el cupón no sirve: queda algo a medias? No repitas los casos del modelo.
+
+**En el borde**, la traducción. ¿La consulta está bien escrita? ¿El total vuelve igual que se guardó? ¿Un cuerpo mal formado responde 400?
+
+### El error de probar lo mismo tres veces
+
+Si la regla del cupón vencido tiene una prueba pura, otra en el servicio y otra por HTTP, cambiarla obliga a **corregir tres**. Cada regla se prueba a fondo en su anillo. En los de fuera basta un caso que confirme que está conectada.
+
+### Un hueco fácil de olvidar
+
+Todos los anillos pueden pasar sus pruebas y la aplicación no arrancar, porque alguien olvidó conectar una implementación al iniciar. Por eso vale la pena tener **una o dos** pruebas que recorran el camino completo: realizar un pedido por HTTP y encontrarlo en la base.
+
+### Los dobles también mienten
+
+Un repositorio en memoria acepta dos pedidos con el mismo id. PostgreSQL, no. Para que no se separen, escribe un grupo de pruebas de la **interfaz** y ejecútalo contra los dos. Si ambos pasan, puedes confiar en el rápido.
 
 ## En el código
 

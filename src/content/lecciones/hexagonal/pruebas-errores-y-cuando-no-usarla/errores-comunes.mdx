@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 9
 resumen: "Puertos con nombres de la tecnología, reglas en los adaptadores, un puerto por clase, entidades que cruzan el puerto de entrada y adaptadores que se llaman entre sí. Cómo reconocer cada error y cómo corregirlo."
 preguntas:
   - pregunta: "¿Cuál es la señal de que las reglas se escaparon a los adaptadores?"
@@ -53,6 +53,30 @@ Cinco errores aparecen una y otra vez. Cada uno tiene una **señal** visible en 
 ### Un error más sutil: el puerto «espejo» de la tabla
 
 Un `RepositorioDePedidos` con `actualizarEstado(id, estado)`, `actualizarTotal(id, total)` y `insertarLinea(...)` es un **espejo de la tabla**: deja que el caso de uso cambie columnas sueltas, saltándose la entidad. El puerto correcto tiene `buscarPorId` y `guardar(pedido)`: la entidad decide los cambios y el repositorio solo los persiste.
+
+### Cuál corregir primero
+
+No todos pesan igual. **Las reglas afuera** es el más grave, porque deja sin sentido todo lo demás: proteges un núcleo que no contiene nada. Empieza por ahí. Los nombres técnicos y los puertos de más molestan, pero no producen errores.
+
+Una forma rápida de medirlo es contar los `if` sobre el negocio en `adaptadores/`. Cada uno es una regla que se perderá al agregar **otro adaptador**. La línea de comandos cancelará pedidos en cocina, porque la comprobación solo estaba en la ruta HTTP.
+
+### Por qué las reglas se escapan
+
+El adaptador tiene los datos a mano. Acabas de leer el pedido, el estado está ahí y responder 409 es una línea. Bajar la regla exige crear un error, lanzarlo y traducirlo. Son cinco minutos más, y en el momento parecen una formalidad.
+
+Ayuda tener la traducción de errores ya montada. Si agregar `NoSePuedeCancelar` cuesta dos líneas, el camino correcto es **también el cómodo**.
+
+### No todo `if` está mal ahí
+
+Un adaptador decide cosas propias de su tecnología: si el cuerpo llegó mal formado, si conviene reintentar, qué código devolver. La pregunta es si esa condición tendría sentido **sin HTTP**. «El pedido ya está en cocina», sí. «Falta la cabecera de autorización», no.
+
+### Cuántos puertos son demasiados
+
+Cuenta los que cruzan al exterior: base, pagos, avisos, reloj. Para el sistema de pedidos son cuatro o cinco. Si tienes veinte, muchos separan piezas internas que podrían llamarse directamente. Cada uno es un salto más al leer y un doble más que mantener.
+
+### Al heredar un proyecto así
+
+No abras un cambio enorme para arreglarlo todo. Elige el caso de uso que más se modifica, ponle pruebas por su puerto y lleva **sus** reglas adentro. Ese ejemplo dentro del propio proyecto convence más que cualquier documento, y el resto del equipo lo copiará.
 
 ## En el código
 

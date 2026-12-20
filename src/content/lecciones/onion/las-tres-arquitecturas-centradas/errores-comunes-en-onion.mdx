@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Los errores típicos de Onion: anillos vacíos que solo pasan llamadas, un dominio que depende del ORM, interfaces definidas en la infraestructura y servicios de dominio que acceden a la base."
 preguntas:
   - pregunta: "¿Qué es un anillo vacío?"
@@ -51,6 +51,32 @@ Cuatro errores frecuentes, con su señal y su corrección:
 ### El más caro: el dominio que depende del ORM
 
 Es tentador porque ahorra el mapeo: la entidad **es** la fila. Pero entonces el dominio no compila sin el ORM, las pruebas necesitan su configuración y cambiar de herramienta toca el centro de la cebolla. Es exactamente lo que Onion quería evitar.
+
+### Por qué aparecen los anillos vacíos
+
+Alguien leyó que hay cuatro anillos y creó cuatro carpetas. Después hay que llenarlas. `PedidosDomainService.guardar()` nace así: no porque haga falta, sino porque parecía incorrecto **saltarse un paso**.
+
+Onion no exige pasar por todos. Un servicio de aplicación puede usar el modelo directamente. La regla habla de la dirección de las dependencias, no de hacer escala en cada anillo.
+
+### El síntoma de seguir una llamada
+
+Elige una operación simple, como ver un pedido, y sigue el camino con el editor. Si abres seis archivos y en cuatro solo hay una línea que llama al siguiente, ya sabes cuáles sobran. Es una prueba de cinco minutos, y suele convencer mejor que una discusión.
+
+### ¿Entonces nunca un tipo del ORM?
+
+Hay grados. Usar el esquema como entidad ata el centro a la herramienta. En cambio, usar el tipo de Drizzle **dentro del repositorio** está bien, porque ese es su lugar. El mapeo son unas diez líneas por agregado, y suele dar miedo hasta que se escribe por primera vez.
+
+A cambio puedes guardar el dinero en dos columnas y tener un solo `Dinero` en el modelo, o cambiar la tabla sin tocar ni una regla.
+
+### El servicio de dominio que busca datos
+
+Es el más difícil de ver, porque funciona y parece ordenado. El problema aparece al probarlo: para comprobar una condición necesitas un doble, y la prueba termina hablando **de la base y no del cupón**.
+
+Además esconde trabajo. Quien llama a `validar()` no imagina que dentro hay una consulta, y la pone en un bucle.
+
+### Por dónde empezar
+
+Si tu proyecto tiene los cuatro, ve en este orden: primero las interfaces que están fuera, porque moverlas es casi mecánico. Después los servicios con base. Luego el ORM en el dominio, un agregado cada vez. Los anillos vacíos bórralos **cuando pases por ahí**, al hacer otro cambio.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El error más común: usar entidades, agregados y repositorios en todo el sistema sin hacer la parte estratégica. Sale un modelo único y enorme con nombres de DDD, más complejo que antes y sin los beneficios."
 preguntas:
   - pregunta: "¿Qué es «DDD solo táctico»?"
@@ -64,6 +64,36 @@ Los patrones tácticos **sin** la parte estratégica no traen sus beneficios:
 - Un `GenericRepository<T>` para todo.
 - El mismo nivel de patrones en el CRUD y en el núcleo.
 - Nadie puede nombrar los contextos del sistema.
+
+### Por qué le pasa a tanta gente
+
+La mitad táctica se puede copiar. Tiene nombres, clases y ejemplos. La estratégica exige conversaciones, dudas y decisiones sobre equipos. Es natural empezar por lo que **se parece a programar**.
+
+Además, instalar una librería con `AggregateRoot` da sensación de avance desde el primer día. Entender por qué Cocina y Pagos usan distinto la palabra «pedido» no produce ningún archivo.
+
+### El resultado, visto desde dentro
+
+Para agregar un campo a un plato hay que tocar la entidad, el value object, la fábrica, el repositorio, el mapeo y el DTO. Y el plato no tiene **ninguna regla**. Mientras tanto, la lógica de cancelación, que sí es difícil, está repartida en tres servicios, porque nadie se detuvo a entenderla.
+
+Se paga el costo completo donde no hace falta, y falta el beneficio donde importaba.
+
+### El repositorio genérico
+
+Merece una mención aparte. `GenericRepository<T>` ofrece `findAll`, `update` y `delete` para todo. Pero un pedido no se borra, y una línea no se guarda sola. La interfaz permite justo lo que el agregado quería **impedir**, y no dice nada sobre lo que el negocio necesita, como «los pendientes de este restaurante».
+
+### Cómo salir
+
+No hace falta reescribir. Puedes avanzar en este orden:
+
+1. **Nombra los contextos** en una pizarra, con lo que ya existe.
+2. **Clasifica** cada uno: núcleo, soporte o genérico.
+3. **Simplifica** primero lo que no es núcleo. Borrar clases vacías libera tiempo y anima al equipo.
+4. **Trae reglas** al núcleo, una por una, empezando por la que más errores causa.
+5. **Renombra** con las palabras del negocio: `Pedido`, y no `OrderAggregate`.
+
+### Una pregunta para revisarte
+
+Enseña el modelo a alguien del negocio. Si solo hay palabras que aprendiste en un libro, y ninguna de las suyas, tienes los patrones, pero todavía **no tienes DDD**.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El glosario del contexto Pedidos: pedido, línea, comanda, cupón, mínimo de compra, horario, cancelación, rechazo, reembolso. Cada término con su definición en palabras del negocio y las reglas que trae."
 preguntas:
   - pregunta: "¿Para qué sirve escribir el glosario si el lenguaje está en el código?"
@@ -53,6 +53,26 @@ Un glosario por contexto, con términos del negocio y sus reglas. El del context
     { id: 'pc', x: 410, y: 220, w: 180, h: 70, forma: 'nota', nombre: '¿Programado?', color: 'mal', info: '<strong>Punto caliente:</strong> ¿un pedido para más tarde es otro tipo de pedido o un pedido con hora? Por decidir.' },
   ]}
 />
+
+### Qué tiene una buena definición
+
+Compara estas dos. «Cancelación: acción de cancelar un pedido» no dice nada. «El cliente desiste, y solo antes de que la comanda entre en preparación» dice **quién**, **cuándo** y, por contraste, qué no es. Con la segunda puedes escribir una prueba.
+
+Una definición útil suele contestar tres cosas: qué es, qué regla la limita y **con qué se confunde**. Por eso «Rechazo» está justo al lado de «Cancelación». En los dos casos no hay comida, pero uno lo decide el cliente y el otro el restaurante, y las consecuencias son distintas.
+
+### Qué dejar fuera
+
+No hace falta definir «cliente» si nadie duda de lo que significa. Tampoco van términos técnicos, como *endpoint* o *repositorio*. Cada entrada de más hace menos probable que alguien lea las importantes. Con **diez o quince** por contexto suele alcanzar.
+
+### Los términos dudosos también van
+
+«¿Programado?» no tiene definición todavía, y está ahí a propósito. Escribir la duda evita que dos personas la resuelvan por su cuenta, cada una a su manera. Anota quién puede contestarla y quítala cuando haya respuesta.
+
+### Que no envejezca
+
+Un glosario en la wiki se abandona porque nadie pasa por ahí. Junto al código, cambia en **el mismo pull request** que cambia la regla, y quien revisa puede preguntar por él.
+
+Ayuda mucho usarlo: en la primera semana de alguien nuevo, al empezar un taller, al escribir una historia. Si en seis meses nadie lo abrió, acórtalo. Y si el glosario y el código dicen cosas distintas, no supongas que manda uno de los dos. Pregunta al negocio, porque esa diferencia suele esconder **una regla que cambió sin avisar**.
 
 ## En el código
 

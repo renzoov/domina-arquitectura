@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Pasas el sistema de pedidos de Onion a rebanadas. Desaparecen las interfaces de una sola implementación, los servicios de aplicación genéricos y el repositorio compartido. Se quedan el dominio que tiene reglas, la base y las pruebas."
 preguntas:
   - pregunta: "¿Qué desaparece al pasar a rebanadas?"
@@ -67,6 +67,34 @@ Reorganizas **por funcionalidad**. Antes, haz inventario: qué se va, qué se qu
 2. Monta su ruta y borra la vieja. Pruebas en verde.
 3. Sigue con listar, cancelar y realizar.
 4. Cuando ninguna rebanada use una interfaz o el repositorio viejo, bórralos.
+
+### Antes de mover nada, ¿vale la pena?
+
+El proyecto funciona, así que la carga de la prueba la tiene el cambio. Mira los últimos veinte pull requests. Si la mayoría agrega o modifica **una funcionalidad** y toca cinco carpetas, las rebanadas te ayudarán. Si cambian sobre todo reglas complejas del dominio, probablemente estás bien donde estás.
+
+### La prueba para cada interfaz
+
+No se van todas. Pregunta qué hay detrás:
+
+- **La base de datos**, con una sola implementación y pruebas contra PostgreSQL: se va.
+- **La pasarela de pago**, que en las pruebas se reemplaza: **se queda**. No quieres cobrar de verdad al ejecutarlas.
+- **El reloj**, para poder fijar la hora: se queda, o se pasa como un parámetro.
+
+Una interfaz merece su lugar si protege de algo externo que no controlas.
+
+### Por qué empezar por «ver pedido»
+
+Es una lectura. No tiene reglas, no cambia nada y, si sale mal, se vuelve atrás sin consecuencias. Sirve para decidir cómo será la carpeta, cómo se monta la ruta y dónde van las pruebas. Cuando llegue «realizar», que es la delicada, **esas dudas ya estarán resueltas**.
+
+### Mientras conviven las dos
+
+Durante unas semanas habrá rebanadas y capas en el mismo proyecto. Escribe una regla corta: **lo nuevo, en `funcionalidades/`**. Y marca la carpeta vieja para que nadie agregue nada ahí.
+
+Verás consultas duplicadas, una en el repositorio y otra en la rebanada. Es temporal, y desaparece al borrar la primera. No intentes compartirla entre los dos mundos, porque alargaría la mudanza.
+
+### Saber que terminaste
+
+Cuando puedas borrar `aplicacion/interfaces/` y el proyecto siga compilando. Después comprueba lo importante: mide otra vez cuántas carpetas toca un cambio. Si el número bajó de cinco a una, cumplió su propósito. Si sigue igual, algo **transversal** quedó repartido y conviene mirarlo.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "DDD siguió creciendo después del libro: los eventos de dominio entraron oficialmente en la DDD Reference de 2015, Brandolini creó Event Storming en 2013 y Vernon dio reglas prácticas para los agregados en 2011."
 autoria: evans-referencia
 preguntas:
@@ -56,6 +56,30 @@ Una línea de tiempo con lo más importante que llegó después:
 - **Más estratégico que táctico.** La comunidad insiste en que el valor está en los contextos y el lenguaje, no en usar «agregados» y «repositorios» en todo.
 - **Talleres colaborativos** (Event Storming, Domain Storytelling) como forma normal de descubrir el dominio.
 - **Eventos de dominio** como pieza central, que conecta con CQRS, Event Sourcing y arquitecturas dirigidas por eventos (rutas 8 a 10).
+
+### Qué le faltaba al libro
+
+El libro de 2003 explicaba muy bien **cómo se ve** un buen modelo, y menos cómo llegar a él. Decía «habla con los expertos del dominio», sin una técnica concreta para hacerlo con diez personas en una sala. También dejaba dudas sobre los agregados, y muchos equipos los hacían enormes.
+
+Casi todo lo que vino después contesta a una de esas dos preguntas: **cómo descubrir** y **cómo dimensionar**.
+
+### Lo que aportó cada hito
+
+**Las reglas de Vernon** dieron criterios que se pueden aplicar: agregados pequeños, referencias por identidad, uno por transacción. Son la base de la sección 9.
+
+**Event Storming** convirtió el descubrimiento en un taller con notas adhesivas, donde cualquiera puede participar sin saber de diagramas. **Domain Storytelling** tomó otro camino: alguien cuenta su trabajo mientras otra persona lo dibuja.
+
+**La DDD Reference** ordenó los patrones en un documento breve. Es una buena consulta cuando ya conoces las ideas.
+
+### El regreso por los microservicios
+
+Hacia mediados de la década de 2010, muchos equipos empezaron a dividir sistemas y se encontraron con la pregunta de siempre: **¿por dónde se corta?** Los bounded contexts ya tenían una respuesta. Eso llevó DDD a gente que nunca habría leído el libro, y desplazó el interés hacia la mitad estratégica.
+
+Trajo también un malentendido. Un contexto no tiene que ser un servicio. Puede ser un módulo, como verás en las rutas siguientes.
+
+### Cómo leer todo esto
+
+No necesitas dominar cada técnica. Con saber **qué problema resuelve cada una** es suficiente para ir a buscarla cuando aparezca. Si el equipo no entiende un proceso, un taller. Si los guardados chocan, las reglas de agregados. Si nadie sabe dónde cortar, los contextos.
 
 ## En el código
 

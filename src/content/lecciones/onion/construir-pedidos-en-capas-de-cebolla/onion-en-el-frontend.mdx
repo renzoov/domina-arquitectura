@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La app del cliente también puede tener anillos: el carrito con el cálculo del envío estimado en el centro, los casos de uso alrededor y React, fetch y localStorage en el borde."
 preguntas:
   - pregunta: "¿Qué iría en el modelo de dominio de la app del cliente?"
@@ -59,6 +59,30 @@ El frontend puede **estimar** el envío y el descuento para que el cliente vea e
 ### ¿Se puede compartir el código?
 
 En el monorepo, `@pedidos/compartido` ya tiene el formato de US$. Podrías poner ahí la estimación del envío para no duplicarla. Hazlo solo si las reglas son las mismas y cambian juntas.
+
+### Qué merece estar en el centro
+
+Haz la prueba con cada pieza: si mañana cambias React por otra cosa, ¿esto debería reescribirse? El botón, sí. La regla «un carrito es de un solo restaurante», no. Esa regla sale del negocio y debe sobrevivir.
+
+En la app del cliente, la lista es corta: el carrito, el subtotal, la estimación del envío y del descuento. Todo lo demás es **pantalla o conversación con la API**.
+
+### La regla del restaurante único
+
+Es un buen ejemplo de por qué ayuda tener un modelo. El cliente tiene una pizza en el carrito y toca «Agregar» en otro local. Sin un lugar claro, esa comprobación se escribe en el botón del menú, se olvida en las recomendaciones, y un día llega a la API un carrito mezclado.
+
+Con `carrito.agregar(plato)`, la respuesta es siempre la misma, y la pantalla solo decide **cómo preguntarlo**: «¿vacías el carrito anterior?».
+
+### El almacén también es un detalle
+
+`localStorage` está en el borde, detrás de `AlmacenDelCarrito`. Parece exagerado para guardar un texto, hasta que aparecen los casos reales: el navegador en modo privado puede rechazar la escritura, o lo guardado viene de **una versión anterior** de la app. El adaptador se ocupa de eso, y el carrito ni se entera.
+
+### Estimar sin prometer
+
+La estimación debe verse como tal. «Envío estimado: US$ 2.50» evita discusiones. Cuando la API responde con el monto real, se reemplaza. Si la diferencia es notable, se avisa **antes** de cobrar, nunca después.
+
+### Con cuánto quedarse
+
+Para empezar, bastan dos partes: una carpeta con funciones puras y otra con todo lo demás. Agrega el anillo de casos de uso cuando «hacer pedido» coordine varias cosas, como validar, llamar, vaciar y navegar. Los anillos **se ganan** con reglas, también en el navegador.
 
 ## En el código
 

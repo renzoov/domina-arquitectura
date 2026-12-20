@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cuando las rebanadas son muchas, se agrupan por área del negocio: pedidos, restaurantes, cupones. Si además cada área oculta su interior y expone una interfaz, ya tienes un monolito modular con rebanadas dentro."
 preguntas:
   - pregunta: "¿Qué agrega el monolito modular a Vertical Slice?"
@@ -62,6 +62,34 @@ Agrupa las rebanadas **por área del negocio**, y da a cada área una **frontera
 | Monolito modular | módulo | módulos |
 
 El tema 7, Monolito modular, trata las fronteras entre módulos a fondo.
+
+### Lo que las rebanadas no resuelven
+
+Vertical Slice cuida que una petición no dependa de otra. No dice nada sobre los **datos**. Con todas las tablas a la vista, aplicar un cupón lee `pedidos` directamente, y listar pedidos lee `cupones`. Cada consulta es cómoda.
+
+Cuando alguien quiere cambiar una columna de `pedidos`, descubre que la usan nueve rebanadas de tres áreas. La independencia estaba en las carpetas, y **no en la base**.
+
+### Primero agrupar, después cerrar
+
+Son dos pasos, y se pueden dar por separado.
+
+**Agrupar** es mover carpetas: las rebanadas de cupones, juntas. No cambia el comportamiento, y ya mejora la búsqueda. Puedes hacerlo con quince rebanadas.
+
+**Cerrar** es decidir que nadie de fuera lee las tablas de cupones. Ahí aparece `cupones.publico.ts`, y hay que cambiar consultas. Cuesta más, y conviene cuando hay **varios equipos** o reglas que se están mezclando.
+
+### Cómo se pregunta a otro módulo
+
+Aplicar un cupón necesita el subtotal del pedido. En lugar de leer la tabla, llama a `pedidos.subtotalDe(pedidoId)`. Pedidos puede cambiar cómo lo guarda, y cupones no se entera.
+
+Presta atención a cuántas funciones tiene esa interfaz. Si crece hasta quince, o si dos módulos se preguntan cosas todo el tiempo, la división **no sigue al negocio**.
+
+### Las consultas que cruzan
+
+La pantalla «mis pedidos» muestra el cupón usado. Con fronteras, ya no puedes unir las dos tablas. Tienes opciones: guardar el código en el pedido al aplicarlo, que aquí es lo natural, o pedir los datos a cada módulo y juntarlos. Es el **precio** de la separación, y conviene conocerlo antes de empezar.
+
+### Por dentro, libertad
+
+Un módulo puede usar rebanadas, otro capas y otro ser un CRUD. Mientras la puerta sea clara, lo de dentro es asunto de quien lo mantiene. Esa es la combinación más práctica de este tema: **módulos por fuera, rebanadas por dentro**.
 
 ## En el código
 

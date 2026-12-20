@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Socios: dos contextos que tienen éxito o fracasan juntos, y cuyos equipos planifican en conjunto. Núcleo compartido: un pequeño modelo que dos contextos comparten de verdad, y que solo cambia con acuerdo de ambos."
 autoria: evans-referencia
 preguntas:
@@ -65,6 +65,34 @@ Una relación **entre equipos**: coordinan planes, prueban juntos las integracio
 ### Núcleo compartido
 
 Un **subconjunto pequeño** del modelo que los dos contextos usan de verdad igual: en este caso, la identidad y el nombre de un plato. Vive en un paquete aparte con **pruebas que los dos corren**.
+
+### Cuándo son socios de verdad
+
+La prueba es simple: si uno fracasa, **¿el otro también?** Pedidos no puede lanzar los reembolsos parciales si Pagos no está listo, y a Pagos no le sirve tenerlos si nadie los pide. Comparten el resultado, así que comparten la planificación.
+
+Si solo uno depende del otro, no son socios. Es una relación de cliente y proveedor, y llamarla sociedad crea **expectativas que nadie va a cumplir**.
+
+### Qué significa en la práctica
+
+- Una conversación corta y fija cada semana sobre lo que viene.
+- Pruebas de la integración que los dos equipos mantienen.
+- Cambios grandes que se publican **coordinados**, o de forma compatible en dos pasos.
+
+Todo eso cuesta horas. Con dos equipos es razonable. Si alguien es socio de otros cinco, pasará la semana en reuniones.
+
+### El atractivo del núcleo compartido
+
+Menú y Cocina necesitan un identificador y un nombre de plato. Escribirlo dos veces parece un desperdicio, así que se comparte. Y el paquete ya existe, entonces alguien agrega el precio, que Cocina no usa. Luego los horarios. En un año es otra vez el modelo único, con **un paquete en el medio**.
+
+Para evitarlo, pregunta en cada cambio: ¿los dos lo necesitan, con el mismo significado? Si la respuesta es «uno sí, y al otro no le molesta», no entra.
+
+### Comparado con duplicar
+
+Dos clases `Plato` de cuatro campos, una por contexto, son una duplicación barata. Cada equipo cambia la suya cuando quiere. El núcleo compartido solo gana cuando **una diferencia sería peligrosa**. Los alérgenos son un buen ejemplo: si Menú y Cocina no coinciden, alguien puede enfermar.
+
+### Ponerle fecha
+
+Los dos patrones son acuerdos entre personas. Si cambian los equipos, revísalos. Una sociedad que ya no se habla, o un paquete que nadie se atreve a tocar, es la señal de que llegó el momento de **separar** y poner un contrato claro.
 
 ## En el código
 

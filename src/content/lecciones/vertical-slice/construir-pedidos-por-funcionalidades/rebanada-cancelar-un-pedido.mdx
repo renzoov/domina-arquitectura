@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Cancelar tiene una sola regla: solo se cancela un pedido pendiente. Puedes escribirla como transaction script o delegarla en Pedido.cancelar(). Ves las dos y cuándo conviene cada una."
 preguntas:
   - pregunta: "¿Qué regla tiene cancelar un pedido?"
@@ -55,6 +55,32 @@ Las dos son válidas. Depende de **cuántas rebanadas** necesitan la regla:
     { de: 'h', a: 'p', vistas: ['dom'] }, { de: 'r', a: 'p', vistas: ['dom'] }, { de: 'h', a: 'db', tipo: 'datos', vistas: ['dom'] },
   ]}
 />
+
+### Qué mirar para decidir
+
+No preguntes cuál es más elegante. Pregunta **quién más** necesita la regla. Hoy solo cancela el cliente, y la condición cabe en el `where`. Mañana el restaurante podrá rechazar, y también deberá comprobar el estado. Si cada uno escribe su condición, un día serán distintas.
+
+Ese segundo uso es el momento de moverla. Antes sería adivinar. Después, perseguir copias.
+
+### El `where` hace dos trabajos
+
+En la forma 1, la condición comprueba y cambia **en un solo paso**. No hay un hueco entre leer «pendiente» y escribir «cancelado» donde la cocina pueda empezar a preparar. La base se encarga de que solo uno gane.
+
+En la forma 2 ese hueco existe. Entre `cargarPedido` y `guardarEstado` pueden pasar 20 ms, y en un viernes ocupado son suficientes. Por eso `guardarEstado` debe llevar también la versión, o el estado anterior, en su condición.
+
+### Explicar por qué no se pudo
+
+Cuando el `update` no toca ninguna fila, la base solo dice «cero». No distingue entre un pedido que no existe, uno ajeno y uno que ya está en cocina. `motivoDelFallo` hace una segunda consulta para averiguarlo, y solo se paga **cuando algo falla**.
+
+Cuidado con lo que respondes: si el pedido es de otra persona, contesta 404, igual que si no existiera. Un 403 confirmaría que ese número es real.
+
+### Cancelar dos veces
+
+El cliente pulsa el botón, la red tarda y pulsa otra vez. La segunda petición encuentra el pedido cancelado. ¿Es un error? Para el cliente, el resultado es el que quería. Muchas API responden 204 también en ese caso, y así **repetir no molesta**. Decídelo a propósito y escríbelo en una prueba.
+
+### Y lo que viene después
+
+Si el pedido estaba pagado, hay que devolver el dinero y quizá el cupón. No lo agregues a este handler llamando a otras rebanadas. Publica que el pedido **se canceló** y deja que cada una haga lo suyo, como verás en la sección siguiente.
 
 ## En el código
 

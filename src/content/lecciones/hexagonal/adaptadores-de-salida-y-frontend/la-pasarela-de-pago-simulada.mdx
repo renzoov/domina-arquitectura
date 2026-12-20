@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "El puerto Cobrador tiene un adaptador real que habla con la pasarela y uno simulado que aprueba o rechaza según se configure. Con el simulado pruebas el pago rechazado sin tarjetas de verdad."
 preguntas:
   - pregunta: "¿Qué ventaja tiene un cobrador simulado configurable?"
@@ -65,6 +65,30 @@ La pasarela responde con **sus** códigos (`card_declined`, `insufficient_funds`
 | `card_declined` | `{ aprobado: false, motivo: 'rechazado' }` |
 | `insufficient_funds` | `{ aprobado: false, motivo: 'fondos_insuficientes' }` |
 | Tiempo agotado | Excepción `PasarelaNoDisponible` |
+
+### Por qué no basta el entorno de pruebas de la pasarela
+
+Casi todas ofrecen uno, con tarjetas que siempre se rechazan. Es muy útil y tiene otro papel. Necesita red, a veces se cae y tiene sus propios límites. Si tus doscientas pruebas dependen de él, un problema **ajeno** detiene tu trabajo.
+
+Reparte así: el simulado, para la lógica de tu aplicación, cientos de veces al día. El entorno de la pasarela, para comprobar que **tu adaptador traduce bien**, con unas pocas pruebas que corren aparte.
+
+### Simulado no es solo para pruebas
+
+También sirve al desarrollar. Puedes levantar la aplicación sin claves ni conexión, configurar un rechazo y ver qué muestra la pantalla. Quien diseña puede revisar el mensaje de «fondos insuficientes» sin pedir ayuda.
+
+### Que se parezca de verdad
+
+Uno que siempre contesta al instante esconde problemas. Permite configurarle también una demora y un fallo de conexión. Así descubres que el botón se puede pulsar dos veces, o que nadie pensó qué mostrar si la pasarela tarda ocho segundos.
+
+### El caso más delicado: no saber
+
+Mira la última fila de la tabla. Si se agota el tiempo, **no sabes si se cobró**. La petición pudo perderse a la ida, o la respuesta a la vuelta. No es un rechazo, y tratarlo como tal lleva a pedirle al cliente que pague otra vez.
+
+Por eso es una excepción aparte. Lo correcto es dejar el cobro «en verificación», preguntar después a la pasarela y usar una **clave de idempotencia**, para que repetir la petición no cobre dos veces. Escribe esa prueba con el simulado: es casi imposible de provocar con la pasarela real.
+
+### Los motivos desconocidos
+
+La traducción convierte cualquier código que no conoce en «rechazado». Es prudente, porque nunca aprueba por error. Pero registra el código original. Si un día aparecen muchos iguales, quizá merecen su propio mensaje.
 
 ## En el código
 

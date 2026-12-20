@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "DDD tiene dos mitades. La estratégica decide cómo dividir el sistema: subdominios, contextos y sus relaciones. La táctica decide cómo modelar dentro de un contexto: entidades, value objects, agregados y eventos. Sin la primera, la segunda pierde casi todo su valor."
 preguntas:
   - pregunta: "¿Qué decide el DDD estratégico?"
@@ -61,6 +61,32 @@ DDD tiene **dos mitades**. Mira cada una:
 ### El orden importa
 
 Primero **estratégico**: decidir qué partes del sistema importan más y dónde están las fronteras. Después **táctico**, y solo donde vale la pena (el subdominio núcleo). Usar patrones tácticos en todo el sistema es el error más común.
+
+### Qué decide cada una
+
+La estratégica contesta preguntas que también le importan a quien dirige el negocio: ¿qué parte nos hace diferentes?, ¿qué conviene comprar hecho?, ¿qué equipo se ocupa de qué? Sus resultados son **fronteras**.
+
+La táctica contesta preguntas de quien programa: ¿esto es una entidad o un valor?, ¿quién protege esta regla? Sus resultados son **clases**.
+
+### Si haces solo una
+
+**Solo estratégica:** tienes un sistema bien dividido, con partes que se entienden por separado. Dentro quizá haya código corriente, y no pasa nada. Es un buen lugar.
+
+**Solo táctica:** tienes clases muy cuidadas sobre un mapa equivocado. Un agregado impecable que mezcla Cocina y Pagos sigue siendo un problema, y cuanto más elaborado, **más cuesta moverlo**.
+
+Una frontera mal puesta cuesta mucho más que una clase mal diseñada. La clase la arreglas una tarde.
+
+### Por qué el libro confunde un poco
+
+El libro azul presenta primero los bloques de construcción y deja la parte estratégica para más adelante. Quien se detiene a la mitad se queda con entidades, repositorios y fábricas, y con la impresión de que **eso era todo**. Por eso este tema las cuenta al revés: las secciones 4 a 6 van antes que las tácticas.
+
+### El puente entre las dos
+
+El lenguaje ubicuo está en ambas. Al conversar descubres que «plato» significa algo distinto en Menú y en Cocina, y eso te señala una frontera. Dentro de cada una, las mismas palabras dan nombre a las clases.
+
+### Un orden realista
+
+En la práctica no se termina una para empezar la otra. Haces un mapa aproximado, modelas una parte, aprendes algo y **corriges el mapa**. Lo importante es no empezar por las clases, y no gastar el mismo esfuerzo en todas partes: el menú puede ser un CRUD mientras los pedidos tienen el mejor modelo que puedas construir.
 
 ## En el código
 

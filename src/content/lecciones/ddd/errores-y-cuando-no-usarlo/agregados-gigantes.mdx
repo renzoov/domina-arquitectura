@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Un agregado gigante mete en una frontera cosas que no comparten invariantes: el restaurante con sus pedidos, el cliente con su historial. Se carga lento, choca en concurrencia y mezcla reglas. Se corrige dividiendo y usando consistencia eventual."
 autoria: vernon-agregados
 preguntas:
@@ -61,6 +61,34 @@ Pregunta por cada pieza: **¿qué invariante se rompe si la saco?**
 ### «Un cupón por cliente» sin agregado gigante
 
 La regla se cumple con una **restricción única** en la tabla de usos (`unique(codigo, cliente_id)`) y consistencia eventual, como viste en la sección 9. No hace falta meter todos los pedidos en el cliente.
+
+### Crecen de a poco
+
+Nadie diseña un agregado con 2 000 pedidos dentro. Empezó con el cliente y sus direcciones. Luego alguien quiso comprobar el cupón único y agregó la lista de usos. Después llegaron los pedidos, «para tenerlos a mano». Cada paso ahorró una consulta.
+
+Es fácil caer porque en las pruebas **siempre va rápido**. Los clientes de prueba tienen tres pedidos. Los de verdad, cientos.
+
+### Reconocerlo sin mirar el código
+
+- La operación tarda más con **los clientes más antiguos**, que son los mejores.
+- Aparecen conflictos de versión entre acciones sin relación, como cambiar el teléfono y hacer un pedido.
+- Para probar un método hay que construir un objeto enorme.
+- Alguien ya propuso cargar «solo una parte» del agregado.
+
+La última es la más clara. Si basta con una parte, es que **eran dos**.
+
+### Dividir uno que ya está en producción
+
+1. **Escribe las invariantes** reales, y marca qué datos usa cada una.
+2. **Saca primero lo que no usa ninguna.** Las reseñas suelen salir sin protestas.
+3. **Cambia la lista por una consulta** donde solo se usaba para mostrar.
+4. **Mueve las reglas que cruzan** a una restricción, a un evento o a un agregado pequeño.
+
+Haz un paso por despliegue. Casi nunca hay que tocar las tablas, porque `pedidos` ya tenía su `cliente_id`.
+
+### Aceptar un segundo de diferencia
+
+Lo difícil no es técnico. Es contarle al negocio que, por un instante, dos cosas pueden no coincidir. Pregúntalo con un ejemplo: «si alguien usa el mismo cupón en dos teléfonos a la vez, ¿podemos anular el segundo y avisarle?». Dicho así, la respuesta suele ser que sí, porque en el mundo real **siempre fue de esa forma**.
 
 ## En el código
 

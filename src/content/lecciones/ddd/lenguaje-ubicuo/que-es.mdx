@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "El lenguaje ubicuo es el vocabulario que expertos y desarrolladores usan igual en las conversaciones, los documentos, el código y las pruebas. No es un glosario aparte: es el mismo idioma en todas partes, dentro de un contexto."
 preguntas:
   - pregunta: "¿Qué significa «ubicuo» en este caso?"
@@ -64,6 +64,28 @@ El **lenguaje ubicuo** es **un** vocabulario que se usa **igual en todas partes*
 | Válido dentro de un contexto | Universal para toda la empresa |
 | Vivo: cambia cuando cambia el entendimiento | Fijo desde el primer día |
 | Visible en el código | Solo documentación |
+
+### Lo que cuesta traducir
+
+Alguien de cocina dice: «si la comanda ya salió, no se puede anular». Quien programa piensa: ¿salió es `READY` o `DISPATCHED`?, ¿anular es `cancel` o `void`? Elige, y se equivoca. El código compila, las pruebas pasan y la regla está mal.
+
+Cada traducción es un lugar donde **se pierde un matiz**. Y no se nota al momento, sino semanas después, cuando un restaurante reclama.
+
+### De dónde sale
+
+No lo inventa el equipo técnico ni lo dicta el negocio. Se construye **conversando**. El jefe de cocina usa «comanda» sin pensarlo. Al preguntarle si una comanda puede volver atrás, descubre que nunca lo había definido. La respuesta se convierte en una palabra, una regla y un método.
+
+Las dos partes ponen algo: unos conocen el negocio, y los otros notan las **ambigüedades**.
+
+### Cómo se comprueba
+
+Lee en voz alta un trozo de código delante de alguien del negocio: «la comanda empieza preparación; una comanda lista no puede volver a preparación». Si entiende y te corrige, el lenguaje funciona. Si te mira sin saber de qué hablas, todavía hay dos idiomas.
+
+Presta atención también a las reuniones. Cuando alguien dice «bueno, lo que en el sistema se llama *ticket*», acaba de señalarte **una palabra por corregir**.
+
+### Cambiar una palabra es cambiar el modelo
+
+Si el negocio empieza a distinguir entre «cancelar» y «rechazar», no basta con anotarlo. Hay que separar los métodos, los eventos y las pruebas. Cuesta un rato. Dejarlo para después cuesta más, porque cada persona nueva aprenderá **la versión equivocada**.
 
 ## En el código
 

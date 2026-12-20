@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 9
 resumen: "Diseñas el agregado Pedido: raíz Pedido, entidades locales Línea, value objects Dinero, Dirección y Cantidad, y referencias por id a Restaurante, Cliente y Cupón. Decides qué queda adentro preguntando qué invariantes protege."
 preguntas:
   - pregunta: "¿Por qué Línea queda dentro del agregado?"
@@ -66,6 +66,37 @@ La regla: **adentro, lo que las invariantes necesitan**. Afuera, lo demás, refe
 ### Copiar en vez de referenciar
 
 Si el restaurante sube el precio de un plato, los pedidos ya hechos **no** deben cambiar. Por eso la línea **copia** el precio al momento de pedir: es una regla del negocio, no una duplicación.
+
+### Empezar por las reglas, no por los datos
+
+Antes de dibujar cajas, escribe las invariantes del pedido:
+
+1. Todas las líneas son del mismo restaurante.
+2. El descuento no supera el subtotal.
+3. Solo se modifica mientras está pendiente.
+
+Ahora mira qué necesita cada una. La primera y la segunda, las líneas. La tercera, el estado. Con eso ya tienes **el contenido del agregado**. El nombre del cliente, la foto del plato o la dirección del restaurante no aparecen en ninguna.
+
+### El caso del mínimo de compra
+
+Es una regla del pedido, pero el número lo fija el restaurante. ¿Hay que meter al restaurante dentro? No. Al realizar el pedido, se le **entrega** el mínimo vigente, y el agregado comprueba con él.
+
+Si un minuto después el restaurante lo sube, el pedido ya realizado sigue siendo válido. Esa es la pista: la regla se comprueba **en un momento**, no para siempre.
+
+### Referencia o copia
+
+Las dos son correctas, y responden a preguntas distintas:
+
+- **¿Quiero saber siempre cómo está ahora?** Guarda el id. El teléfono del restaurante, por ejemplo.
+- **¿Quiero saber cómo era entonces?** Copia el valor. El precio, el nombre del plato, la dirección de entrega.
+
+Un pedido de hace un año debe poder mostrarse igual, aunque el plato ya no exista.
+
+### Probar el diseño
+
+Recorre las operaciones: agregar un plato, aplicar un cupón, cancelar. ¿Todas se resuelven cargando **un solo** agregado? Si una necesita modificar dos, revisa la frontera, o acepta que la segunda parte ocurra después, con un evento.
+
+Y no busques acertar a la primera. El tamaño se corrige cuando aparecen reglas nuevas, y es normal que una pieza entre o salga durante los primeros meses.
 
 ## En el código
 

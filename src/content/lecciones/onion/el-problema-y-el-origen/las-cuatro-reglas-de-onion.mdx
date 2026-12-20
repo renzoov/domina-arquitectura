@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Onion se resume en cuatro reglas: la aplicación se construye alrededor de un modelo de objetos independiente, los anillos internos definen interfaces y los externos las implementan, el acoplamiento va hacia el centro y el núcleo compila y corre sin la infraestructura."
 autoria: palermo-reglas
 preguntas:
@@ -61,6 +61,29 @@ En 2013, al repasar la idea cinco años después, Palermo volvió a enunciar las
 ### Te suenan
 
 Son la regla de dependencias de Clean y la frontera de Hexagonal, dichas de otra forma. La diferencia de Onion está en el **interior**: varios anillos dentro del núcleo (los verás en la sección 2).
+
+### Cómo se apoyan entre sí
+
+No son cuatro consejos sueltos. La primera dice **qué va en el centro**: un modelo propio. La tercera dice hacia dónde apunta todo lo demás. Pero el modelo necesita guardar datos, y la base está fuera. La segunda resuelve esa contradicción: el centro declara lo que necesita, y otro lo cumple.
+
+La cuarta es la comprobación. Si las tres primeras se respetan, el núcleo **tiene que** compilar solo. Si no lo hace, alguna se rompió.
+
+### Un ejemplo de cada ruptura
+
+- **Regla 1:** el esquema de la API de la pasarela se usa como modelo de pago. El día que la pasarela cambia, cambia tu negocio.
+- **Regla 2:** la interfaz del repositorio vive al lado de Drizzle, y devuelve filas.
+- **Regla 3:** `Pedido` importa un tipo del controlador, porque ya estaba escrito.
+- **Regla 4:** para ejecutar las pruebas del cupón hay que levantar PostgreSQL.
+
+Ninguna rompe el programa. Por eso se acumulan **sin que nadie las note**.
+
+### Las que se pueden saltar a sabiendas
+
+La regla 1 dice «independiente», y cabe preguntarse si una librería de decimales la incumple. Estrictamente, es una dependencia. Pero no habla con el exterior ni decide cómo se organiza tu código. Muchos equipos la aceptan. Lo importante es que sea una excepción **escogida y escrita**, y no la primera de veinte.
+
+### Reglas, no carpetas
+
+Fíjate en que ninguna menciona nombres de carpetas ni cuántos anillos debe haber. Puedes cumplir las cuatro con tres carpetas, o incumplirlas todas con una estructura perfecta. Cuando alguien pregunte si un proyecto «es Onion», no mires el árbol de archivos. Mira los `import` y prueba a **compilar el centro solo**.
 
 ## En el código
 

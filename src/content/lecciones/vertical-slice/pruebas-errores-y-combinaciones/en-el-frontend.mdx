@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La misma idea en el frontend: organizar por funcionalidad en vez de por tipo de archivo. Feature-Sliced Design la lleva más lejos con capas (app, pages, widgets, features, entities, shared) y rebanadas dentro de cada una."
 autoria: feature-sliced-design
 preguntas:
@@ -63,6 +63,32 @@ ver-pedido/          PantallaPedido.tsx  useVerPedido.ts
 />
 
 La antigua capa *processes* está **obsoleta** en la documentación actual.
+
+### Por qué el frontend llega antes al problema
+
+En la interfaz, los cambios son constantes: un texto, un paso nuevo, otra disposición. Casi todos pertenecen a una funcionalidad concreta. Si cada uno recorre cinco carpetas, el costo se paga **varias veces al día**.
+
+Además las carpetas por tipo crecen sin freno. `components/` llega a cien archivos, y nadie sabe cuáles se usan en una sola pantalla y cuáles en todas.
+
+### La ventaja de poder borrar
+
+El negocio retira los cupones. Con carpetas por tipo hay que buscar el formulario, el hook, el tipo, la llamada a la API y la prueba. Siempre queda algo, y por eso los proyectos viejos están llenos de código que **nadie se atreve a quitar**.
+
+Con una carpeta por funcionalidad, se borra `aplicar-cupon/` y el compilador señala los lugares donde se usaba.
+
+### Qué va dentro y qué no
+
+Dentro, todo lo que solo usa esa funcionalidad: su componente, su hook, sus textos, su prueba. Aunque el hook parezca reutilizable.
+
+Fuera, lo que ya usan varias: el botón, el cliente HTTP, el formato de dinero. Aplica el mismo criterio que en el backend: espera al **tercer uso** antes de compartir.
+
+### Las pantallas componen
+
+Si dos funcionalidades aparecen juntas, no se importan entre sí. La pantalla del pedido coloca `FormularioCupon` y `BotonCancelar`, y les pasa lo que necesitan. Cuando el cupón cambia el total, no avisa al otro componente: invalida los datos del pedido, y **todo el que los muestra** se actualiza.
+
+### Que coincidan los nombres
+
+Si en el backend la rebanada se llama `aplicar-cupon`, usa el mismo nombre aquí. Buscas una vez y encuentras los dos lados del cambio. En un monorepo es muy cómodo, y en una conversación también: la funcionalidad tiene **un solo nombre** para diseño, frontend y backend.
 
 ## En el código
 

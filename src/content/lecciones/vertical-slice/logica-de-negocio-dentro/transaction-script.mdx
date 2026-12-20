@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un transaction script pone toda la lógica de una petición en un procedimiento que habla con la base. Es el punto de partida de muchas rebanadas: simple, legible y suficiente mientras las reglas sean pocas."
 autoria: fowler-transaction-script
 preguntas:
@@ -53,6 +53,31 @@ Martin Fowler describe el **transaction script** en *Patterns of Enterprise Appl
 ### La diferencia con N-capas
 
 Un transaction script en N-capas está **partido** en controlador, servicio y repositorio, aunque solo tenga una regla. En Vertical Slice está **entero**, en la rebanada. Si crece, lo refactorizas solo a él.
+
+### Por qué tiene mala fama
+
+Casi todos hemos visto un procedimiento de 600 líneas con consultas, reglas y correos mezclados. Eso también empezó como un transaction script, y nadie lo detuvo a tiempo. El patrón no es el problema. El problema es **no tener un límite**.
+
+Con uno corto pasa lo contrario: es la forma más fácil de leer que existe. Empieza arriba, termina abajo y no hay que abrir ningún otro archivo.
+
+### Lo que te ahorras
+
+Para `cambiarHorario`, la versión con todas las capas tendría una entidad, un repositorio con su interfaz, un caso de uso y el mapeo. Unas ochenta líneas para comparar dos horas. Y cada una es algo que leer, probar y mantener.
+
+Si el negocio nunca pide más, esas ochenta líneas fueron **un gasto sin retorno**. Si lo pide, agregarlas entonces cuesta casi lo mismo.
+
+### Cómo se escribe uno bueno
+
+- **Primero comprueba, después cambia.** Las reglas arriba, las escrituras abajo.
+- **Una transacción** si hay más de una escritura.
+- **Errores con nombre**, para que la respuesta tenga sentido.
+- **Sin ramas por tipo.** Si aparece «si es premium, entonces…», son dos casos que quizá merecen otra forma.
+
+### El detalle de este horario
+
+Mira la regla: `abre >= cierra` es inválido. Pero una pizzería que abre a las 18:00 y cierra a las 02:00 es muy normal. Con esta condición, **no podría guardar su horario**. La lección no es que el código esté mal, sino que incluso una regla de una línea merece una conversación con el negocio.
+
+Y es un buen ejemplo de crecimiento. El día que haya horarios que cruzan la medianoche, dos turnos y feriados, ya no son seis líneas. Ahí conviene un `Horario` con comportamiento propio, que otras rebanadas también podrán usar para saber si el restaurante está abierto.
 
 ## En el código
 

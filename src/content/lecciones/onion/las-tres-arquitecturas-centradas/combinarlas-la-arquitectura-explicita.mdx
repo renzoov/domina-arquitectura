@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "En 2017, Herberto Graça juntó DDD, Hexagonal, Onion, Clean y CQRS en un solo modelo al que llamó Explicit Architecture: puertos y adaptadores en la frontera, capas de DDD en el interior."
 autoria: graca-explicita
 preguntas:
@@ -64,6 +64,33 @@ El sistema de pedidos de este tema **ya es** esa combinación:
 ### Combinar no es acumular
 
 La tentación es implementar **todas** las capas de **todas** las arquitecturas. El valor de la idea es el contrario: un **mapa** donde cada concepto tiene su lugar, para usar **solo los que necesitas**.
+
+### Por qué tiene sentido juntarlas
+
+Cada una dejó un hueco. Hexagonal no dice nada del interior. Onion detalla el interior y habla poco de los distintos tipos de entrada. Clean da la regla y deja abiertos los nombres. Al ponerlas una encima de otra, los huecos de una **coinciden con lo que otra explica**.
+
+DDD aporta algo más: cómo llamar a lo que está en el centro y cómo dividir un sistema que tiene varios centros.
+
+### Usarlo para orientarse
+
+El mapa sirve para contestar rápido. ¿Dónde va el envío de correos? Es algo que la aplicación usa: adaptador secundario, detrás de una interfaz. ¿Y la regla del mínimo de compra? Modelo. ¿Y una tarea programada que cierra los pedidos olvidados? **Maneja** la aplicación, así que es un adaptador primario, igual que la web.
+
+Ese último caso suele confundir. Con el mapa delante, se resuelve en un momento.
+
+### Lo que puedes dejar fuera
+
+| Pieza | La necesitas si… |
+| --- | --- |
+| Servicios de dominio | Hay reglas que cruzan entidades |
+| Puertos de entrada como interfaz | Varios actores comparten un contrato |
+| Comandos y consultas separados | Leer y escribir piden formas distintas |
+| Eventos | Otras partes reaccionan a lo que pasa |
+
+Si ninguna condición se cumple, te quedan un modelo, unos casos de uso y unos adaptadores. Eso **también** es arquitectura explícita, en su versión pequeña.
+
+### El peligro del diagrama completo
+
+El dibujo original reúne muchas ideas, y es tentador usarlo como lista de tareas. Un equipo de tres personas puede pasar el primer mes construyendo buses y capas antes de guardar un pedido. Dale la vuelta: empieza con lo mínimo y abre el mapa **cuando aparezca una duda**. Si una pieza nueva resuelve un problema que ya sentiste, entra. Si no, sabes que existe y puedes seguir.
 
 ## En el código
 

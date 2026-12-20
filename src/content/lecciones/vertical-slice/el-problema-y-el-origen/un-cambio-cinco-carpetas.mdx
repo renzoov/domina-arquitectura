@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "En las arquitecturas por capas, agregar un campo a «ver pedido» toca el controlador, el caso de uso, el puerto, el repositorio y el mapeo: cinco carpetas para un solo cambio. Vertical Slice parte de ese costo."
 preguntas:
   - pregunta: "¿Qué costo de las capas horizontales señala Vertical Slice?"
@@ -59,6 +59,32 @@ Con **Por capas**, el cambio en «Ver estado» toca las cuatro bandas. Con **Por
 | Cambiar la base de datos | muchas | muchas |
 
 La última fila es importante: Vertical Slice **no** gana en todo. Los cambios **transversales** siguen tocando muchos lugares.
+
+### El costo no son los archivos
+
+Editar cinco archivos lleva unos minutos. Lo caro es lo que pasa en la cabeza. Hay que recordar los cinco, abrirlos, entender qué papel cumple cada uno y no olvidar ninguno. Quien revisa hace **el mismo recorrido** al revés, con los cambios ordenados por carpeta y no por sentido.
+
+También hay más choques. Dos personas que trabajan en funcionalidades distintas terminan editando el mismo `rutas-pedidos.ts`.
+
+### Qué es lo que cambia junto
+
+La cohesión pregunta si lo que está cerca cambia por el mismo motivo. En una carpeta de repositorios hay diez archivos parecidos que **casi nunca** cambian a la vez. En cambio, la ruta, la consulta y la respuesta de «ver pedido» cambian siempre juntas, y están lejos.
+
+Las capas ponen cerca lo que se parece. Las rebanadas, lo que cambia junto.
+
+### Contarlo en tu proyecto
+
+Con git es rápido. Toma los últimos treinta commits que agregaron o cambiaron una funcionalidad y anota cuántas carpetas tocó cada uno. Si la mitad pasa de cuatro, el problema es real. Si casi todos tocan una o dos, quizá ya estás organizado por funcionalidad **sin haberle puesto nombre**.
+
+### Lo que protegían las capas
+
+Ese reparto no era un capricho. Separar la consulta del núcleo permite probar las reglas sin base. Al juntarlo todo, esa protección se debilita, y un handler puede llenarse de lógica mezclada con SQL.
+
+Vertical Slice acepta ese riesgo a cambio de cercanía, y confía en que el equipo **sacará las reglas al dominio** cuando crezcan. Dedicaremos una sección entera a reconocer ese momento.
+
+### No es todo o nada
+
+Puedes agrupar por funcionalidad y conservar un dominio compartido en el centro. De hecho, es a donde llega este tema. La pregunta útil no es «¿capas o rebanadas?», sino **qué corte va por fuera**: el primero que ves al abrir el proyecto debería ser el que más se parece a los cambios que te piden.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Los cupones tienen condiciones: vencimiento, mínimo de compra, una vez por cliente y, ahora, restaurantes permitidos. El ValidadorDeCupones devuelve un resultado con el motivo, y el pedido aplica el descuento respetando su invariante."
 preguntas:
   - pregunta: "¿Por qué el validador devuelve un resultado y no lanza una excepción?"
@@ -50,6 +50,30 @@ El **ValidadorDeCupones** (servicio de dominio) junta las condiciones y devuelve
   ]}
   flechas={[{ de: 'v', a: 'val' }, { de: 'm', a: 'val' }, { de: 'u', a: 'val' }, { de: 'r', a: 'val' }, { de: 'val', a: 'p' }]}
 />
+
+### Dos responsables, dos preguntas
+
+El validador contesta «¿este cupón **sirve aquí**?». Necesita datos que el pedido no tiene, como cuántas veces lo usó el cliente. El pedido contesta «¿este descuento **cabe en mí**?». Nunca debe quedar con un total negativo, venga el descuento de donde venga.
+
+Si todo estuviera en el pedido, tendría que conocer la historia del cliente. Si todo estuviera en el validador, cualquiera podría aplicar un descuento imposible saltándoselo.
+
+### Por qué un motivo y no una excepción
+
+Que un cupón esté vencido no es un error del programa. Pasa todos los días. Al devolverlo como resultado, TypeScript te obliga a tratar los dos casos, y la pantalla puede decir «te faltan US$ 3.00 para usarlo» en lugar de «cupón inválido». Ese mensaje **vende**. El otro pierde al cliente.
+
+### El día del vencimiento
+
+Hay un detalle escondido en `hoy > venceEl`. Si `venceEl` es el 31 de enero, una fecha sin hora se interpreta como las 00:00 de ese día. A la una de la madrugada del 31 el cupón ya estaría vencido, cuando el cliente entiende que sirve **hasta la medianoche**. Y además hay que saber en qué zona horaria.
+
+Pregunta al negocio y guarda el instante exacto del final, con un nombre claro, como `valeHasta`.
+
+### El uso único y los dos dispositivos
+
+El cliente aplica el mismo cupón desde el teléfono y la computadora. Las dos veces, el validador ve cero usos. Ningún objeto en memoria puede evitarlo. Lo impide la **restricción única** al registrar el uso, y hay que decidir qué se hace con el segundo pedido.
+
+### Cuando lleguen más condiciones
+
+Marketing pedirá «solo los martes» o «primera compra». Cada una es un motivo más y una línea más. Si algún día son quince, y cada cupón combina las suyas, conviene pasar a una **lista de condiciones**. Con cuatro, los `if` seguidos se leen mejor.
 
 ## En el código
 

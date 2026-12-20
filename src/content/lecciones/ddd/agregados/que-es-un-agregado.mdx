@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Un agregado es un grupo de objetos que se trata como una unidad para los cambios: una raíz, sus entidades locales y sus value objects, dentro de una frontera. Desde afuera solo se habla con la raíz, que protege las invariantes."
 autoria: vernon-agregados
 preguntas:
@@ -60,6 +60,34 @@ Un **agregado** es un grupo de objetos que se trata como **una unidad** para los
 1. **Desde afuera, solo la raíz.** Nadie guarda una referencia a una `Linea`.
 2. **Todo cambio pasa por la raíz**, que comprueba las invariantes.
 3. **Se carga y se guarda entero**, en una transacción.
+
+### Qué problema resuelve de verdad
+
+Las reglas sobre un solo objeto son fáciles: la cantidad no puede ser cero. Las difíciles hablan de varios: «el descuento no supera la suma de las líneas». ¿Quién la cuida? Si cada línea se puede cambiar por su cuenta, **ninguna conoce la regla completa**.
+
+El agregado pone un responsable. La raíz ve todas las piezas, así que puede comprobarlo todo después de cada cambio.
+
+### Pensarlo como un mostrador
+
+En un restaurante no entras a la cocina a cambiar tu plato. Se lo pides a quien atiende, que sabe si todavía se puede. La raíz cumple ese papel: recibe la intención, decide y responde. Lo que hay detrás puede reorganizarse **sin que nadie fuera lo note**.
+
+Por eso los métodos tienen nombres del negocio, como `cambiarCantidad`, y no `setLineas`.
+
+### Frontera de consistencia
+
+Dentro de la frontera, las reglas se cumplen **siempre**, en cada transacción. Fuera, con un pequeño retraso. Cuando el pedido se cancela, sus propias piezas quedan correctas en el acto. Que Pagos emita el reembolso puede tardar unos segundos.
+
+Elegir qué va dentro es decidir qué reglas **no admiten ni un instante** de incumplimiento. Suelen ser menos de las que parece.
+
+### Lo que no es
+
+- **No es una carpeta** de clases relacionadas.
+- **No es una tabla.** Puede ocupar varias.
+- **No es un modelo para pantallas.** Si una lista necesita datos de cinco agregados, usa una consulta.
+
+### Cargar y guardar entero
+
+Se guarda completo porque la raíz solo puede garantizar lo que tiene delante. Si cargas el pedido con la mitad de sus líneas, calculará mal el total y **creerá que está bien**. Cuando cargar todo resulta pesado, la señal no es cargar menos. Es que el agregado quedó demasiado grande.
 
 ## En el código
 

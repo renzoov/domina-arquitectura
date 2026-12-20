@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "La prueba natural de una rebanada entra por su endpoint y llega a una base real: cubre la validación, el handler, las consultas y la respuesta. Las reglas del dominio, si las hay, se prueban aparte con pruebas unitarias."
 preguntas:
   - pregunta: "¿Qué cubre una prueba de punta a punta de una rebanada?"
@@ -53,6 +53,37 @@ La prueba natural entra **por el endpoint** y llega a **una base real**:
   ]}
   flechas={[{ de: 'ep', a: 'h' }, { de: 'h', a: 'd' }, { de: 'h', a: 'db', tipo: 'datos' }]}
 />
+
+### Qué encuentra esta prueba
+
+En una rebanada, gran parte del riesgo está en las **uniones**: un nombre de columna mal escrito, un `join` que duplica filas, un esquema de validación que no acepta lo que envía la app, un error que nadie tradujo a HTTP. Ninguno aparece con dobles, porque el doble devuelve lo que tú supones.
+
+Entrar por el endpoint los atraviesa todos en una sola prueba.
+
+### Probar como quien usa
+
+La prueba dice «un cliente aplica un cupón y el total baja». No menciona el handler ni las funciones internas. Puedes partir el archivo en tres, o pasar de script a dominio, y **sigue siendo válida**. Ese es su mayor valor: protege el comportamiento mientras cambias la forma.
+
+Por lo mismo, comprueba el resultado con una consulta o con otra petición, y no espiando qué funciones se llamaron.
+
+### Cuántas por rebanada
+
+Una guía que suele funcionar:
+
+- El camino feliz.
+- Un rechazo del negocio, para ver el código y el cuerpo del error.
+- El acceso de **otro cliente**. Es la que más se olvida y la más grave si falla.
+- Una petición mal formada, si la validación tiene algo particular.
+
+Las combinaciones de reglas van al dominio, donde cien casos tardan menos que uno de estos.
+
+### Preparar los datos
+
+`sembrar.pedidoPendiente({ subtotalCentavos: 2_500 })` deja a la vista solo lo que importa. El resto toma valores por defecto. Evita un archivo común con «los datos de prueba»: en cuanto veinte pruebas dependen del mismo pedido, **nadie se atreve a cambiarlo**.
+
+### El truco de la transacción, y su límite
+
+Deshacer todo al final es rápido, pero exige que la aplicación use **la misma conexión** que la prueba. Y si la rebanada necesita confirmar de verdad, por ejemplo para probar dos peticiones simultáneas, no sirve. Para esos casos, vacía las tablas antes de cada prueba. Tarda un poco más, y reproduce lo que ocurre en producción.
 
 ## En el código
 

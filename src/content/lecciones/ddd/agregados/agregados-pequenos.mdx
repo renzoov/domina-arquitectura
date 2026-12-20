@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Vernon recomienda diseñar agregados pequeños: idealmente la raíz y unos pocos value objects. Un agregado grande se carga entero, bloquea más en concurrencia y mezcla reglas. Si «Restaurante» contiene todos sus pedidos, cada pedido nuevo compite con los demás."
 autoria: vernon-agregados
 preguntas:
@@ -65,6 +65,32 @@ Vernon lo dice en su regla **«diseña agregados pequeños»**. Compara:
 | Se carga mucho para cambiar poco | Se carga lo justo |
 | Más choques por concurrencia | Cada uno cambia por su lado |
 | Mezcla reglas de varias cosas | Cada uno con sus invariantes |
+
+### De dónde sale el agregado grande
+
+De una frase correcta. «Un restaurante tiene pedidos, platos y reseñas» es verdad, y se traduce directo a una clase con tres listas. Se parece a un diagrama de base de datos, y ahí está la trampa: las relaciones describen **qué está conectado**, y un agregado describe **qué debe cambiar junto**.
+
+### La pregunta que lo divide
+
+Toma dos piezas y pregunta: ¿hay alguna regla que se rompa si una cambia y la otra se entera un segundo después?
+
+Entre las líneas y el total de un pedido, sí. El cliente vería un monto falso. Entre un restaurante y sus 40 000 pedidos, no. Que entre uno nuevo no obliga a revisar los anteriores. Van separados.
+
+### Los choques, con números
+
+Con concurrencia optimista, cada agregado tiene una versión. Si el restaurante contiene sus pedidos, diez clientes que piden a la vez leen la versión 700, y **solo uno** logra guardar. Los otros nueve deben volver a intentarlo, cargando otra vez 40 000 pedidos.
+
+Con un agregado por pedido, los diez crean el suyo y nadie choca con nadie.
+
+### ¿Y las reglas que cruzan?
+
+«Un restaurante no puede tener más de 30 pedidos activos» parece exigir el agregado grande. Antes de aceptarlo, pregunta qué pasa si por un instante hay 31. Casi siempre la respuesta es «nada grave». Entonces sirve un contador que se actualiza con eventos, y se deja de aceptar cuando llega al límite.
+
+Si el negocio dice que **nunca** puede pasar, haz un agregado pequeño solo para eso: `CupoDelRestaurante`, con un número y una regla.
+
+### Tampoco partir de más
+
+Separar las líneas del pedido dejaría el total sin dueño. Pequeño no significa mínimo a cualquier precio: significa **lo que sus invariantes piden**, y nada más.
 
 ## En el código
 

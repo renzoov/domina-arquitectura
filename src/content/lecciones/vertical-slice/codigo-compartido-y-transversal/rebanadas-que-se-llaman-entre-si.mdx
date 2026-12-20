@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 8
 resumen: "Cuando una rebanada necesita algo de otra, la tentación es importarla. Eso las acopla y rompe la promesa de cambiar una sin tocar otra. Las salidas: mover la regla al dominio, duplicar la consulta o publicar un evento."
 preguntas:
   - pregunta: "¿Por qué evitar que una rebanada importe otra?"
@@ -65,6 +65,36 @@ Una rebanada que importa otra **rompe la independencia**. Hay tres salidas, seg�
 | Una regla del negocio | Subirla al **dominio** |
 | Una consulta parecida | **Duplicarla** (regla de tres) |
 | «Cuando pase X, haz Y» | Un **evento** |
+
+### Por qué es peor de lo que parece
+
+Un import entre rebanadas no avisa. Quien trabaja en `aplicar-cupon` ve su carpeta, cree que es dueño de todo lo que hay dentro y cambia una función. Las pruebas de su rebanada pasan. Falla la cancelación, que **nadie relacionó** con los cupones.
+
+La promesa de Vertical Slice es poder cambiar una carpeta mirando solo esa carpeta. Con un import se rompe para las dos.
+
+### Preguntar qué tipo de cosa es
+
+Las tres salidas no son intercambiables. Antes de elegir, describe en una frase lo que necesitas:
+
+- «Un cupón se puede usar una vez» es **una verdad** del negocio. Vale para todos: dominio.
+- «Necesito el subtotal del pedido» es **un dato**. Tres líneas de SQL en cada lado no hacen daño.
+- «Cuando se cancela, hay que devolver el cupón» es **una consecuencia**. Cancelar ya terminó su trabajo: evento.
+
+Si la frase no encaja en ninguna, quizá las dos rebanadas son en realidad una sola.
+
+### El evento cambia quién sabe qué
+
+Antes, cancelar conocía los cupones. Con el evento solo anuncia lo que hizo. Mañana habrá que avisar al restaurante y sumar al reporte de cancelaciones, y `cancelar-pedido/` **no se toca**.
+
+El costo es que el flujo ya no se lee en un archivo. Para saber qué ocurre al cancelar hay que buscar quién escucha. Ten todas las suscripciones juntas, como en el `app.ts` del ejemplo, y esa pregunta se contesta en un vistazo.
+
+### Si la reacción falla
+
+El pedido quedó cancelado y el cupón no se devolvió. ¿Es aceptable? Aquí, quizá sí, si queda registrado y alguien puede repetirlo. Si no lo fuera, hay dos caminos: hacerlo en **la misma transacción**, o guardar el evento en una bandeja de salida para reintentarlo. Los verás en el tema de Eventos.
+
+### Que no vuelva a pasar
+
+Una regla de dependency-cruiser que prohíba importar entre carpetas de `funcionalidades/` cuesta cinco minutos, y ahorra tener esta conversación en cada revisión.
 
 ## En el código
 

@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Los puertos se nombran por su propósito en el idioma del negocio; los adaptadores, por la tecnología y el puerto que implementan. Una convención simple evita la mitad de las discusiones."
 preguntas:
   - pregunta: "¿Qué nombre conviene para un puerto de salida que guarda pedidos?"
@@ -65,6 +65,32 @@ Una convención simple, aplicada siempre:
 ### Los archivos siguen a los nombres
 
 Un archivo por pieza, con el nombre en minúsculas y guiones. Si ves `notificador-por-consola.ts` en `conducidos/`, ya sabes qué es sin abrirlo.
+
+### Un nombre malo suele ser un diseño dudoso
+
+Si te cuesta nombrar un puerto, quizá no es solo falta de inspiración. `PedidoManager` aparece cuando la pieza **hace demasiadas cosas** y ninguna palabra las cubre. Al intentar nombrarla por su propósito descubres que son dos: una que guarda pedidos y otra que avisa.
+
+Usa esa dificultad como señal. Divide primero, y los nombres llegan solos.
+
+### Probar el nombre del puerto
+
+Imagina que cambias la tecnología. `NotificadorSmtp` deja de tener sentido el día que los avisos salen por el teléfono. `Notificador` sigue valiendo. Si el nombre **sobrevive al cambio**, describe el propósito.
+
+Otra prueba: léelo dentro del caso de uso. `cobrador.cobrar(pedido, monto)` se entiende como una frase. `pasarelaService.process(dto)` obliga a ir a mirar.
+
+### El problema de `Impl`
+
+`PedidoServiceImpl` solo dice que implementa algo. Cuando llegue la segunda implementación, ¿cómo se llamará?, ¿`Impl2`? Si hoy hay una sola y no imaginas otra, pregunta si **hace falta la interfaz**. Y si la hay, la tecnología da un nombre mejor: `Postgres`, `EnMemoria`.
+
+### Español, inglés o los dos
+
+Lo importante es no mezclar sin criterio. Una costumbre que funciona: el negocio en el idioma del negocio, y las palabras técnicas como se conocen. `RepositorioDePedidosPostgres` no confunde a nadie.
+
+Evita tener `OrderRepository` junto a `Cobrador`. Quien llega nuevo se preguntará si la diferencia **significa algo**.
+
+### Cambiar los que ya existen
+
+Renombrar con el editor es seguro y rápido. Hazlo en un cambio aparte, sin tocar nada más, para que la revisión sea trivial. Empieza por los puertos, porque aparecen en más lugares y son los que enseñan el sistema a quien lo lee por primera vez.
 
 ## En el código
 

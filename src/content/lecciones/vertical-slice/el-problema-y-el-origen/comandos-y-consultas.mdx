@@ -1,5 +1,5 @@
 ---
-minutos: 5
+minutos: 7
 resumen: "Si cada petición es una rebanada, aparecen solas dos clases: las que cambian algo (comandos) y las que solo leen (consultas). Bogard lo llama CQRS «de fábrica»: cada una puede leer y escribir a su manera."
 autoria: bogard-slices
 preguntas:
@@ -74,6 +74,32 @@ No hace falta un bus de comandos, dos bases ni eventos. Es solo **separar el có
 | `POST /pedidos/:id/cancelar` | Comando | Dominio con reglas |
 | `GET /pedidos/:id` | Consulta | SQL directo |
 | `GET /pedidos` | Consulta | SQL directo con `join` |
+
+### Por qué un solo modelo les queda mal a los dos
+
+Para listar pedidos con el nombre del restaurante, el camino por capas carga cada `Pedido` completo, con sus líneas y sus reglas, y después busca los restaurantes. Se construyen objetos capaces de cancelarse, y lo único que se quería era **mostrar cuatro columnas**.
+
+Al revés pasa algo parecido. Alguien agrega `nombreDelRestaurante` a la entidad, porque la pantalla lo necesita, y desde ese día la regla de cancelación carga un dato que no usa.
+
+### Optimizar por separado
+
+Una vez divididos, cada lado mejora sin pedir permiso. La lista puede tener su índice, su paginación y sus columnas exactas. Cancelar puede sumar una regla nueva sin que ninguna pantalla se entere.
+
+También cambian los **riesgos**. Una consulta mala muestra algo feo. Un comando malo deja datos incorrectos. Tiene sentido cuidar más los segundos: más pruebas, más revisión.
+
+### Qué devuelve un comando
+
+Lo habitual es poco: el identificador de lo que creó, o nada. Si `POST /pedidos` devuelve el pedido entero con todo lo que la pantalla muestra, el comando vuelve a cargar con la lectura.
+
+No lo conviertas en dogma. Si devolver el total evita otra petición en una red lenta, devuélvelo. La separación es una **guía**, no una prohibición.
+
+### El caso tramposo
+
+Algunas peticiones parecen consultas y cambian algo: descargar un recibo que genera un número correlativo, abrir una notificación que se marca como leída. Importa, porque un `GET` puede repetirse solo. El navegador lo reintenta, una caché lo guarda, un robot lo visita. Si detrás hay un cambio, ocurrirá **sin que nadie lo pida**.
+
+### Cuánto ganaste hasta aquí
+
+Sin librerías ni infraestructura, ya puedes leer y escribir con la forma que conviene a cada uno, sobre la misma base. Para la mayoría de los sistemas es suficiente. El tema de CQRS empieza donde esto **se queda corto**.
 
 ## En el código
 
