@@ -25,6 +25,7 @@ preguntas:
       - texto: "Se vuelve más rápido."
     explica: "Ahí conviene un modelo de dominio separado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -73,26 +74,7 @@ El active record mezcla dos responsabilidades: las reglas del negocio y el acces
 
 ## En el código
 
-```ts title="contextos/menu/plato.ts"
-export class Plato {
-  private constructor(private db: Db, public datos: FilaDePlato) {}
-
-  static async buscar(db: Db, id: string) {
-    const f = await db.query.platos.findFirst({ where: eq(platos.id, id) });
-    return f ? new Plato(db, f) : null;
-  }
-
-  cambiarPrecio(centavos: number) {
-    if (centavos <= 0) throw new PrecioInvalido(centavos);
-    this.datos.precioCentavos = centavos;
-  }
-  agotar() { this.datos.agotado = true; }
-
-  async guardar() {
-    await this.db.insert(platos).values(this.datos).onConflictDoUpdate({ target: platos.id, set: this.datos });
-  }
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/menu/plato.ts" region="plato" />
 
 <Ojo>
   - **Active record ata el objeto a la base:** las pruebas necesitan una base real. Está bien para soporte, no para el núcleo.

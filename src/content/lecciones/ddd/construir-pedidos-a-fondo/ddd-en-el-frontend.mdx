@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se puede."
     explica: "Como el paquete del núcleo en Onion."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -65,25 +66,16 @@ El frontend usa las reglas compartidas para **mejorar la experiencia**: avisar a
 ## En el código
 
 ```arbol title="Un paquete puro para los dos"
-packages/pedidos-compartido/
-  src/dinero.ts           sin dependencias
+packages/compartido/
+  src/dinero.ts              sin dependencias
   src/reglas-de-lectura.ts   llegaAlMinimo(subtotal, minimo)
-api/                      importa @pedidos/compartido
-app-cliente/              importa @pedidos/compartido
+api/                         importa @pedidos/compartido
+web/                         importa @pedidos/compartido
 ```
 
-```tsx title="app-cliente/src/funcionalidades/carrito/ResumenDelCarrito.tsx"
-const subtotal = lineas.reduce((s, l) => s.mas(Dinero.centavos(l.precioCentavos).por(l.cantidad)), Dinero.cero());
-const falta = llegaAlMinimo(subtotal, minimo) ? null : minimo.menos(subtotal);
+<CodigoProyecto proyecto="06-ddd/final" archivo="web/src/funcionalidades/carrito/carrito.ts" region="resumen" />
 
-return (
-  <footer>
-    <p>Subtotal: {subtotal.toString()}</p>
-    {falta && <p role="status">Te faltan {falta.toString()} para el mínimo del restaurante.</p>}
-    <button disabled={!!falta}>Realizar pedido</button>
-  </footer>
-);
-```
+La pantalla muestra `falta` mientras exista, y el botón de pedir cuando ya no.
 
 <Ojo>
   - **El cliente anticipa, el servidor decide.** Nunca confíes en una validación del navegador.

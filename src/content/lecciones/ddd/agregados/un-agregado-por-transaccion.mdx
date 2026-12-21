@@ -25,6 +25,7 @@ preguntas:
       - texto: "Nunca, bajo ninguna circunstancia."
     explica: "Vernon también discute razones para romper las reglas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -70,17 +71,17 @@ Durante unos milisegundos, el pedido tiene descuento y el uso no está registrad
 
 ## En el código
 
-```ts title="Transacción 1: solo el pedido"
-pedido.aplicarCupon(codigo, resultado.descuento, deps.reloj.ahora());   // registra CuponAplicado
-await deps.pedidos.guardar(pedido);                 // guarda pedido + eventos pendientes (outbox)
-```
+Transacción 1: solo el pedido.
 
-```ts title="Transacción 2: la reacción"
-eventos.al('CuponAplicado', async (e, { db }) => {
-  const ok = await registrarUsoSiNoExiste(db, e.codigo, e.clienteId, e.pedidoId);
-  if (!ok) await eventos.publicar({ tipo: 'UsoDeCuponRechazado', pedidoId: e.pedidoId, motivo: 'ya_usado' });
-});
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/funcionalidades/aplicar-cupon.ts" region="aplicar" />
+
+Transacción 2: la reacción.
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/reacciones.ts" region="usos-de-cupon" />
+
+La prueba muestra la ventana y la compensación. Los dos pedidos se quedan con el cupón un instante, y al final solo lo tiene uno:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/pruebas/sistema.test.ts" region="prueba-cupon-doble" />
 
 <Ojo>
   - **Guarda los eventos en la misma transacción** que el agregado (patrón *outbox*), o podrías perderlos si el proceso se cae. Lo verás a fondo en la ruta de eventos.

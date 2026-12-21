@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nada."
     explica: "Los eventos son parte del comportamiento."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -63,32 +64,9 @@ Con esos tres ingredientes, la lista de pruebas de `Pedido` se lee como un docum
 
 ## En el código
 
-```ts title="pruebas/constructores.ts"
-export const unPedido = () => {
-  let estado: EstadoDelPedido = 'pendiente', pagado = Dinero.cero(), lineas = [unaLinea()];
-  const b = {
-    enEstado(e: EstadoDelPedido) { estado = e; return b; },
-    pagado(d: Dinero) { pagado = d; return b; },
-    conLineas(...l: Linea[]) { lineas = l; return b; },
-    construir: () => Pedido.reconstruir({ ...porDefecto(), estado, pagado, lineas }),
-  };
-  return b;
-};
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pruebas/constructores.ts" region="un-pedido" />
 
-```ts title="pedido.cancelacion.test.ts"
-describe('Cancelar un pedido', () => {
-  it('aceptado: se cancela, reembolsa el total y avisa al restaurante', () => {
-    const pedido = unPedido().enEstado('aceptado').pagado(Dinero.dolares(20)).construir();
-    pedido.cancelar('el cliente se arrepintió', ahora);
-    expect(pedido.estado).toBe('cancelado');
-    expect(pedido.extraerEventos()).toEqual([expect.objectContaining({ tipo: 'PedidoCancelado', reembolsar: Dinero.dolares(20), avisarRestaurante: true })]);
-  });
-  it('en cocina: no se cancela', () => {
-    expect(() => unPedido().enEstado('en_cocina').construir().cancelar('tarde', ahora)).toThrow(NoSePuedeCancelar);
-  });
-});
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.cancelacion.test.ts" region="prueba-cancelacion" />
 
 <Ojo>
   - **Lee las pruebas con los expertos** de vez en cuando: si no las entienden, los nombres no son del lenguaje.

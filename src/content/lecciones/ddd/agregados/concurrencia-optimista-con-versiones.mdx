@@ -24,6 +24,7 @@ preguntas:
       - texto: "Guarda de todos modos."
     explica: "Depende de la operación."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -67,28 +68,15 @@ Se llama **optimista** porque asume que los conflictos son raros y no bloquea na
 
 ## En el código
 
-```ts title="contextos/pedidos/infraestructura/repositorio-de-pedidos.ts"
-async guardar(p: Pedido) {
-  await this.db.transaction(async (tx) => {
-    const fila = { ...aFila(p), version: p.version + 1 };
-    const r = p.version === 0   // todavía no está en la base
-      ? await tx.insert(pedidos).values(fila).onConflictDoNothing().returning({ id: pedidos.id })
-      : await tx.update(pedidos).set(fila)
-          .where(and(eq(pedidos.id, p.id), eq(pedidos.version, p.version)))
-          .returning({ id: pedidos.id });
-    if (r.length === 0) throw new ConflictoDeConcurrencia('Pedido', p.id);
-    await reemplazarLineas(tx, p);
-    await guardarEventos(tx, p.extraerEventos());
-  });
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/infraestructura/repositorio-de-pedidos-drizzle.ts" region="guardar" />
 
-```ts title="Reintentar cuando tiene sentido"
-export const conReintento = async <T>(fn: () => Promise<T>, intentos = 3): Promise<T> => {
-  try { return await fn(); }
-  catch (e) { if (e instanceof ConflictoDeConcurrencia && intentos > 1) return conReintento(fn, intentos - 1); throw e; }
-};
-```
+Reintentar, cuando tiene sentido:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/compartido/infraestructura/pipeline.ts" region="con-reintento" />
+
+Y la prueba de que nadie pisa el cambio de otro:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/pruebas/sistema.test.ts" region="prueba-concurrencia" />
 
 <Ojo>
   - **No reintentes a ciegas:** el reintento vuelve a cargar y vuelve a aplicar las reglas. Si el pedido ya está en cocina, cancelar falla con un error del dominio.

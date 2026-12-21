@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se traduce."
     explica: "Es el lenguaje publicado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -46,8 +47,8 @@ El recorrido completo de un evento:
   ]}
   pasos={[
     { en: 'ag', marca: 'registra', texto: '<code>cancelar()</code> registra <code>PedidoCancelado</code>.' },
-    { en: 'ob', marca: 'guarda', texto: 'El repositorio guarda el pedido y el evento en la tabla outbox, en una transacción.' },
-    { en: 'pu', marca: 'traduce', texto: 'El publicador lee el outbox, traduce a <code>PedidoCanceladoV1</code> y lo reparte.' },
+    { en: 'ob', marca: 'guarda', texto: 'El repositorio traduce el evento a <code>PedidoCanceladoV1</code> y lo guarda en la tabla outbox, junto con el pedido, en una transacción.' },
+    { en: 'pu', marca: 'reparte', texto: 'El publicador lee el outbox y lo reparte a quienes se suscribieron.' },
     { en: 'pa', marca: 'reacciona', texto: 'Pagos solicita el reembolso. Notificaciones avisa. Cocina, si había comanda, la descarta.' },
   ]}
 />
@@ -57,39 +58,26 @@ El recorrido completo de un evento:
 El recorrido tiene cuatro paradas, y cada una existe por una razón:
 
 1. **El agregado registra.** `cancelar()` no sabe quién va a reaccionar; solo deja constancia de lo que pasó. Así el agregado no depende de Pagos ni de Notificaciones.
-2. **El repositorio guarda en el outbox.** El pedido y el evento se guardan en la misma transacción. Si algo falla, no queda un pedido cancelado sin evento, ni un evento de una cancelación que no ocurrió.
-3. **El publicador traduce y reparte.** Lee los eventos pendientes, los convierte del modelo interno (`PedidoCancelado`, con `Dinero` y `PedidoId`) al **contrato publicado** (`PedidoCanceladoV1`, con centavos y texto), y los marca como publicados. La traducción protege a los otros contextos: si Pedidos cambia su modelo interno, el contrato v1 sigue igual.
+2. **El repositorio traduce y guarda en el outbox.** Convierte el evento del modelo interno (`PedidoCancelado`, con `Dinero` y `PedidoId`) al **contrato publicado** (`PedidoCanceladoV1`, con centavos y texto). La traducción protege a los otros contextos: si Pedidos cambia su modelo interno, el contrato v1 sigue igual. Además, el pedido y el evento se guardan en la misma transacción. Si algo falla, no queda un pedido cancelado sin evento, ni un evento de una cancelación que no ocurrió.
+3. **El publicador reparte.** Lee los eventos pendientes en orden, se los entrega a quienes se suscribieron y los marca como publicados. Si una reacción falla, lo vuelve a intentar en la siguiente vuelta.
 4. **Los otros contextos reaccionan.** Cada uno con su propia lógica: Pagos decide si hay algo que reembolsar, Notificaciones arma el mensaje, Cocina descarta la comanda si existía.
 
 ### Por qué cada reacción es idempotente
 
-El publicador puede caerse después de publicar un evento y antes de marcarlo. Al volver, lo publica otra vez. Por eso la reacción de Pagos usa `solicitarSiNoExiste`: si ya hay un reembolso para ese pedido, no hace nada. El resultado de procesar el evento una o dos veces es el mismo: un solo reembolso.
+El publicador puede caerse después de publicar un evento y antes de marcarlo. Al volver, lo publica otra vez. Por eso la reacción de Pagos anota el reembolso con el pedido como clave: si ya se emitió uno para ese pedido, no hace nada. Y a la pasarela le manda una clave de idempotencia, por si el proceso se cae entre devolver y anotarlo. El resultado de procesar el evento una o dos veces es el mismo: un solo reembolso.
 
 ## En el código
 
-```ts title="contextos/pedidos/infraestructura/outbox.ts"
-export async function guardarEventos(tx: Tx, eventos: EventoDePedido[]) {
-  if (eventos.length) await tx.insert(outbox).values(eventos.map((e) => ({ id: crypto.randomUUID(), tipo: e.tipo, datos: serializar(e), publicadoEn: null })));
-}
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/compartido/infraestructura/outbox.ts" region="outbox" />
 
-export async function publicarPendientes(db: Db, bus: BusDeEventos<EventoPublicado>) {
-  const pendientes = await db.select().from(outbox).where(isNull(outbox.publicadoEn)).orderBy(outbox.creadoEn).limit(100);
-  for (const f of pendientes) {
-    await bus.publicar([aEventoPublicado(deserializar(f))]);          // traducción al contrato v1
-    await db.update(outbox).set({ publicadoEn: new Date() }).where(eq(outbox.id, f.id));
-  }
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pagos/reacciones.ts" region="reembolsar" />
 
-```ts title="contextos/pagos/reacciones/al-cancelar-pedido.ts"
-export const alCancelarPedido = async (e: PedidoCanceladoV1, deps: DepsPagos) => {
-  if (e.reembolsarCentavos === 0) return;
-  await deps.reembolsos.solicitarSiNoExiste({ pedidoId: e.pedidoId, monto: Dinero.centavos(e.reembolsarCentavos) });  // idempotente
-};
-```
+La prueba recorre todos los contextos, y hasta entrega un evento dos veces:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/pruebas/sistema.test.ts" region="prueba-recorrido" />
 
 <Ojo>
-  - **`solicitarSiNoExiste`:** las reacciones deben ser idempotentes porque el outbox puede entregar dos veces.
+  - **Una sola vez, aunque llegue dos:** las reacciones deben ser idempotentes porque el outbox puede entregar dos veces.
   - **En este tema todo corre en un proceso.** En las rutas de eventos verás qué cambia con un broker.
 </Ojo>
 

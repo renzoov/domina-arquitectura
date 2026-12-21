@@ -24,6 +24,7 @@ preguntas:
       - texto: "Que se publique dos veces siempre."
     explica: "El patrón outbox lo resuelve."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -69,23 +70,15 @@ El outbox garantiza que ningún evento se pierda, pero a cambio puede entregar u
 
 ## En el código
 
-```ts title="infraestructura/bus.ts (en proceso, sin librerías)"
-type Manejador<E> = (e: E) => Promise<void>;
-export class BusDeEventos<E extends { tipo: string }> {
-  private manejadores = new Map<string, Manejador<any>[]>();
-  al<T extends E['tipo']>(tipo: T, m: Manejador<Extract<E, { tipo: T }>>) {
-    this.manejadores.set(tipo, [...(this.manejadores.get(tipo) ?? []), m]);
-  }
-  async publicar(eventos: E[]) {
-    for (const e of eventos) for (const m of this.manejadores.get(e.tipo) ?? []) await m(e);
-  }
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/compartido/infraestructura/bus.ts" region="bus" />
 
-```ts title="Composición: quién reacciona a qué"
-bus.al('PedidoCancelado', (e) => pagos.solicitarReembolso({ pedidoId: e.pedidoId, monto: e.reembolsar.centavos }));
-bus.al('PedidoAceptado', (e) => publicarAOtrosContextos(aPedidoAceptadoV1(e)));   // lenguaje publicado
-```
+Cada contexto se suscribe a lo que le interesa. Esto escucha Pedidos:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/reacciones.ts" region="de-otros-contextos" />
+
+Y un solo lugar los conecta a todos:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/app.ts" region="componer" />
 
 <Ojo>
   - **Guarda los eventos con el agregado** (outbox) y publícalos desde ahí: si el proceso se cae, se publican al volver.

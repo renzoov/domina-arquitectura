@@ -25,6 +25,7 @@ preguntas:
       - texto: "Hay que reescribir todo."
     explica: "Es el mismo beneficio que un adaptador de Hexagonal, con traducción de modelo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -79,28 +80,13 @@ En Hexagonal viste los adaptadores: cambian la **tecnología**. Una ACL además 
 
 ## En el código
 
-```ts title="contextos/pagos/anticorrupcion/traductor.ts"
-const MOTIVOS: Record<string, MotivoDeRechazo> = {
-  insufficient_funds: 'fondos_insuficientes',
-  generic_decline: 'tarjeta_rechazada',
-  expired_card: 'tarjeta_vencida',
-};
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pagos/anticorrupcion/pasarela.ts" region="traductor" />
 
-export const aResultado = (intento: IntentoDePagoExterno): ResultadoDeCobro =>
-  intento.status === 'succeeded'
-    ? { ok: true, referencia: intento.id, cobrado: Dinero.centavos(intento.amount_received) }
-    : { ok: false, motivo: MOTIVOS[intento.last_payment_error?.decline_code ?? ''] ?? 'desconocido' };
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pagos/anticorrupcion/pasarela.ts" region="pasarela" />
 
-```ts title="contextos/pagos/anticorrupcion/pasarela.ts"
-export class CobradorPorPasarela implements Cobrador {
-  constructor(private api: ClienteDeLaPasarela) {}
-  async cobrar(c: Cobro) {
-    const intento = await this.api.crearIntento({ amount: c.monto.centavos, currency: 'usd', metadata: { cobroId: c.id } });
-    return aResultado(intento);
-  }
-}
-```
+El resto de Pagos usa esta interfaz, con sus propias palabras:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pagos/cobrador.ts" region="cobrador" />
 
 <Ojo>
   - **Ningún tipo del proveedor** debe aparecer fuera de `anticorrupcion/`. Compruébalo con dependency-cruiser.

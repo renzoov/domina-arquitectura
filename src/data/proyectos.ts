@@ -43,4 +43,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'Ver un pedido ya está, como ejemplo. Faltan las rebanadas de listar, cancelar, realizar y los cupones, y el pipeline.',
     stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
   },
+  ddd: {
+    carpeta: '06-ddd',
+    seccion: 'construir-pedidos-a-fondo',
+    falta: 'Los contextos, sus fronteras y los eventos ya están. Falta el modelo de Pedidos: horario, cupones, cancelación, versión y reembolsos.',
+    stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
+  },
 };

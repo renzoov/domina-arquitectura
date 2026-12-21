@@ -24,6 +24,7 @@ preguntas:
       - texto: "En la base."
     explica: "Es la inversión de dependencias de Clean."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -72,23 +73,9 @@ Al cargar un pedido de la base, el repositorio usa `Pedido.reconstruir`, no `Ped
 
 ## En el código
 
-```ts title="contextos/pedidos/dominio/repositorio-de-pedidos.ts (la interfaz)"
-export interface RepositorioDePedidos {
-  obtener(id: PedidoId): Promise<Pedido>;            // lanza PedidoNoEncontrado
-  guardar(pedido: Pedido): Promise<void>;            // con versión y eventos (outbox)
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/repositorio-de-pedidos.ts" region="repositorio" />
 
-```ts title="contextos/pedidos/infraestructura/repositorio-de-pedidos-drizzle.ts"
-export class RepositorioDePedidosDrizzle implements RepositorioDePedidos {
-  async obtener(id: PedidoId) {
-    const fila = await this.db.query.pedidos.findFirst({ where: eq(pedidos.id, id), with: { lineas: true } });
-    if (!fila) throw new PedidoNoEncontrado(id);
-    return Pedido.reconstruir(aDatosDePedido(fila));     // sin validar como si fuera nuevo
-  }
-  async guardar(p: Pedido) { /* transacción: pedido + líneas + versión + eventos */ }
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/infraestructura/repositorio-de-pedidos-drizzle.ts" region={['obtener', 'guardar']} />
 
 ### ¿Y las listas para pantallas?
 

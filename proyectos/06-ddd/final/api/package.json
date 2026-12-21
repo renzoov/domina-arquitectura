@@ -1,0 +1,34 @@
+{
+  "name": "@pedidos/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "test:integracion": "vitest run --config vitest.integracion.config.ts",
+    "tipos": "tsc --noEmit",
+    "db:generar": "drizzle-kit generate",
+    "db:migrar": "drizzle-kit migrate",
+    "db:sembrar": "tsx src/sembrar.ts"
+  },
+  "dependencies": {
+    "@pedidos/compartido": "workspace:*",
+    "@hono/node-server": "^2.1.13",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.3",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "exports": {
+    ".": "./src/app.ts"
+  }
+}

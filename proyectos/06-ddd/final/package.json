@@ -1,0 +1,20 @@
+{
+  "name": "pedidos-ddd",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @pedidos/api --filter web dev",
+    "test": "pnpm -r test && pnpm test:arquitectura",
+    "test:integracion": "pnpm --filter @pedidos/api test:integracion",
+    "tipos": "pnpm -r tipos",
+    "test:arquitectura": "depcruise api/src web/src packages --config .dependency-cruiser.cjs"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "typescript": "^6.0.3"
+  }
+}

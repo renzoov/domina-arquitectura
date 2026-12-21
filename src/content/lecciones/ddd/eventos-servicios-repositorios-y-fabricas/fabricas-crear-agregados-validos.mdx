@@ -24,6 +24,7 @@ preguntas:
       - texto: "reconstruir() es más lento."
     explica: "Las reglas de creación no se repiten al cargar."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -70,28 +71,7 @@ Un agregado puede «aparecer» de dos maneras, y conviene separarlas:
 
 ## En el código
 
-```ts title="Una fábrica como método estático"
-export class Pedido extends RaizDeAgregado<EventoDePedido> {
-  private constructor(/* … */) { super(); }
-
-  static realizar(d: DatosParaRealizar): Pedido {
-    if (!d.restaurante.abiertoA(d.ahora)) throw new RestauranteCerrado(d.restaurante.id);
-    const lineas = d.platos.map((pl) => {
-      if (pl.restauranteId !== d.restaurante.id) throw new PlatoDeOtroRestaurante(pl.platoId);
-      return Linea.de(pl, d.cantidades.get(pl.platoId)!);
-    });
-    const p = new Pedido(PedidoId.nuevo(), d.clienteId, d.restaurante.id, lineas, d.direccion, Dinero.cero(), Dinero.cero(), null, 'pendiente', 0);
-    if (p.subtotal.esMenorQue(d.restaurante.minimo)) throw new NoLlegaAlMinimo(d.restaurante.minimo);
-    p.envio = new CalculadoraDeEnvio().costo(p.subtotal, d.restaurante.tarifaPorKm, d.km);
-    p.registrar({ tipo: 'PedidoRealizado', pedidoId: p.id, restauranteId: p.restauranteId, total: p.total, ocurrioEn: d.ahora });
-    return p;
-  }
-
-  static reconstruir(d: DatosDePedido): Pedido {   // desde la base: sin reglas de creación ni eventos
-    return new Pedido(d.id, d.clienteId, d.restauranteId, d.lineas, d.direccion, d.envio, d.descuento, d.cupon, d.estado, d.version);
-  }
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.ts" region="fabricas" />
 
 <Ojo>
   - **Constructor privado:** obliga a pasar por la fábrica.

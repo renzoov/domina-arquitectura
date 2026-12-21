@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se puede."
     explica: "Evita los as PedidoId sueltos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -68,21 +69,7 @@ La regla común a las dos es que haya **un único punto de creación** que valid
 
 ## En el código
 
-```ts title="contextos/pedidos/dominio/ids.ts (tipos de marca)"
-declare const marca: unique symbol;
-type Marca<T, M extends string> = T & { readonly [marca]: M };
-
-export type PedidoId = Marca<string, 'PedidoId'>;
-export type ClienteId = Marca<string, 'ClienteId'>;
-
-export const PedidoId = {
-  nuevo: () => crypto.randomUUID() as PedidoId,
-  desde(texto: string): PedidoId {
-    if (!/^[0-9a-f-]{36}$/.test(texto)) throw new IdInvalido('PedidoId', texto);
-    return texto as PedidoId;           // el único cast permitido
-  },
-};
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/compartido/dominio/ids.ts" region="ids" />
 
 ```ts title="Uso: el compilador distingue, la base no se entera"
 const id = PedidoId.desde(c.req.param('id'));

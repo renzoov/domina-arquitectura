@@ -25,6 +25,7 @@ preguntas:
       - texto: "Al llegar a 10 líneas."
     explica: "Son las señales del tema 5."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -74,22 +75,13 @@ El transaction script empieza a doler cuando las reglas **se repiten** en varios
 
 ## En el código
 
-```ts title="contextos/cocina/funcionalidades/marcar-lista/handler.ts"
-export async function marcarLista({ comandaId }: Entrada, { db, eventos, reloj }: Deps) {
-  const [c] = await db.update(comandas)
-    .set({ estado: 'lista', listaEn: reloj.ahora() })
-    .where(and(eq(comandas.id, comandaId), eq(comandas.estado, 'en_preparacion')))
-    .returning({ id: comandas.id, pedidoId: comandas.pedidoId });
-  if (!c) throw new ComandaNoEnPreparacion(comandaId);
-  await eventos.publicar({ tipo: 'ComandaLista', comandaId: c.id, pedidoId: c.pedidoId, ocurrioEn: reloj.ahora() });
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/cocina/funcionalidades.ts" region="avanzar" />
 
-Las reglas viven en la condición del `update`, que además protege contra dos peticiones simultáneas. Queda un detalle por resolver: si el proceso se cae entre el `update` y `publicar`, el evento se pierde. En la sección 10 verás cómo guardarlo en la misma transacción (*outbox*).
+Las reglas viven en la condición del `update`, que además protege contra dos peticiones simultáneas. Fíjate también en `guardarEventos`: el evento se guarda en la misma transacción que el cambio. Así no se pierde si el proceso se cae justo después. En la sección 10 verás ese patrón, el *outbox*.
 
 <Ojo>
   - **Transaction script no significa sin pruebas:** cada script tiene su prueba contra una base real.
-  - **El lenguaje ubicuo sigue valiendo:** `marcarLista`, `ComandaNoEnPreparacion`.
+  - **El lenguaje ubicuo sigue valiendo:** `marcarLista`, `ComandaEnOtroEstado`.
 </Ojo>
 
 <Resumen>

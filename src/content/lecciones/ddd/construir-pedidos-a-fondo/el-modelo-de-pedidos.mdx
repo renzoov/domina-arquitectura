@@ -24,6 +24,7 @@ preguntas:
       - texto: "La conexión a la base."
     explica: "Es el núcleo."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -66,27 +67,41 @@ El contexto combina lo que viste en temas anteriores. **Por fuera**, es un módu
 
 Esa combinación es la que se anticipó en la lección «DDD no es una arquitectura»: DDD decide qué se modela y dónde están las fronteras; Vertical Slice y la regla de dependencias deciden cómo se organiza el código.
 
+### El proyecto para descargar
+
+Hay dos versiones:
+
+- **Inicio:** los contextos, sus fronteras y los eventos ya están armados. Falta el modelo: el horario, realizar, los cupones, cancelar, la versión, la capa anticorrupción y los reembolsos. Las pruebas ya están y empiezan en rojo.
+- **Final:** el modelo completo, con Menú, Cocina, Pagos y Notificaciones reaccionando a lo que pasa en Pedidos.
+
+<DescargaProyecto tema="ddd" />
+
 ## En el código
 
 ```arbol title="api/src/contextos/pedidos/"
 dominio/
-  pedido.ts  linea.ts  eventos.ts  errores.ts
-  dinero.ts  direccion.ts  cantidad.ts  ids.ts
+  pedido.ts  linea.ts  horario.ts  eventos.ts  errores.ts
+  cantidad.ts  direccion.ts  cupon.ts
   calculadora-de-envio.ts  validador-de-cupones.ts
   repositorio-de-pedidos.ts            interfaz
 funcionalidades/
-  realizar-pedido/  aplicar-cupon/  cancelar-pedido/  aceptar-pedido/  rechazar-pedido/
-  ver-pedido/  listar-pedidos/         consultas, sin dominio
+  realizar-pedido.ts  aplicar-cupon.ts  cancelar-pedido.ts
+  responder-pedido.ts                  aceptar y rechazar
+  consultas.ts                         ver y listar, sin dominio
 infraestructura/
-  repositorio-de-pedidos-drizzle.ts  esquema.ts  outbox.ts
-publico.ts   eventos.ts (publicados)   GLOSARIO.md
+  repositorio-de-pedidos-drizzle.ts  esquema.ts  traducir-eventos.ts
+reacciones.ts                          a qué eventos responde
+eventos.ts                             los publicados
+GLOSARIO.md
 ```
+
+`Dinero` está en un paquete aparte, porque también lo usa la app.
 
 Las lecciones siguientes construyen las partes más interesantes: el agregado con horario y mínimo, los cupones, la cancelación según el estado, los eventos y las pruebas.
 
 <Ojo>
   - **Las consultas no usan el dominio:** ver y listar siguen leyendo directo.
-  - **`publico.ts` y el `eventos.ts` de la raíz** son lo único que otros contextos pueden importar.
+  - **`publico.ts` y el `eventos.ts` de la raíz** son lo único que otros contextos pueden importar. Pedidos solo necesita el segundo: nadie le hace preguntas.
 </Ojo>
 
 <Resumen>

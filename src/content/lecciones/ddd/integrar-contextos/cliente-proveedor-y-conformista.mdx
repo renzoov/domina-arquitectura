@@ -25,6 +25,7 @@ preguntas:
       - texto: "Que es lento."
     explica: "Si el modelo externo es malo para tu núcleo, conviene una ACL."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -82,11 +83,9 @@ Para Reparto (soporte), traducir el modelo de mapas no compensa: se usa tal cual
 
 ## En el código
 
-```ts title="Cliente-proveedor: Menú publica lo que Pedidos pidió"
-// contextos/menu/publico.ts (lo mantiene Menú, con pruebas de contrato de Pedidos)
-export async function platosDisponibles(restauranteId: string): Promise<PlatoDisponible[]> { /* … */ }
-export interface PlatoDisponible { platoId: string; nombre: string; precioCentavos: number; agotado: boolean }
-```
+Cliente-proveedor: Menú publica lo que Pedidos pidió.
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/menu/publico.ts" region="publico" />
 
 ```ts title="Conformista: Reparto usa el tipo del proveedor"
 import type { Route } from '@proveedor/mapas';

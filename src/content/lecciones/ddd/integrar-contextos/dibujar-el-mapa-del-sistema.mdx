@@ -24,6 +24,7 @@ preguntas:
       - texto: "Cada año."
     explica: "Un mapa viejo engaña."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
@@ -69,16 +70,7 @@ El paso 4 suele traer sorpresas. Es común descubrir que el núcleo es conformis
 
 El mapa también se comprueba: cada línea tiene un punto de integración permitido.
 
-```js title=".dependency-cruiser.cjs (las relaciones del mapa)"
-// Solo publico.ts y eventos.ts cruzan fronteras (y compartido/, que es de todos)
-{ name: 'solo-por-el-contrato', severity: 'error',
-  from: { path: '^api/src/contextos/([^/]+)/' },
-  to: { path: '^api/src/contextos/(?!$1/|compartido/)[^/]+/(?!(publico|eventos)\\.ts$)' } },
-// Ningún tipo de la pasarela fuera de la ACL
-{ name: 'pasarela-solo-en-acl', severity: 'error',
-  from: { pathNot: '^api/src/contextos/pagos/anticorrupcion/' },
-  to: { path: 'node_modules/@proveedor/pagos' } },
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo=".dependency-cruiser.cjs" region="fronteras" />
 
 <Ojo>
   - **Actualiza el mapa en el mismo PR** que cambia una relación.

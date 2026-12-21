@@ -24,6 +24,7 @@ preguntas:
       - texto: "El objeto Plato completo."
     explica: "Es una regla del negocio: se cobra el precio de ese momento."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -100,27 +101,7 @@ Y no busques acertar a la primera. El tamaño se corrige cuando aparecen reglas 
 
 ## En el código
 
-```ts title="contextos/pedidos/dominio/pedido.ts (la forma)"
-export class Pedido {
-  private constructor(
-    readonly id: PedidoId,
-    readonly clienteId: ClienteId,          // por id
-    readonly restauranteId: RestauranteId,  // por id
-    private lineas: Linea[],                // adentro
-    private direccion: Direccion,           // valor
-    private envio: Dinero,                  // valor
-    private descuento: Dinero,              // valor
-    private cuponAplicado: CodigoDeCupon | null,
-    private estado: EstadoDelPedido,
-    readonly version: number,               // para concurrencia (lección 7)
-  ) {}
-}
-
-class Linea {
-  constructor(readonly platoId: PlatoId, readonly nombre: string, readonly precio: Dinero, private cantidad: Cantidad) {}
-  get subtotal() { return this.precio.por(this.cantidad.valor); }
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.ts" region={['forma', 'lectura']} />
 
 <Ojo>
   - **Pregunta «¿qué invariante se rompe si esto queda afuera?».** Si no hay ninguna, va afuera.

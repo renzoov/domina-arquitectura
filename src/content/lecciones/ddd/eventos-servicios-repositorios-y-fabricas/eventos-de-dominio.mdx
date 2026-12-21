@@ -25,6 +25,7 @@ preguntas:
       - texto: "El publicado es más corto siempre."
     explica: "Lo viste en el lenguaje publicado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -73,28 +74,13 @@ Por eso se nombra **en pasado**: describe algo que ya ocurrió y que nadie puede
 
 ## En el código
 
-```ts title="contextos/pedidos/dominio/eventos.ts"
-export type EventoDePedido =
-  | { tipo: 'PedidoRealizado'; pedidoId: PedidoId; restauranteId: RestauranteId; total: Dinero; ocurrioEn: Date }
-  | { tipo: 'PedidoAceptado'; pedidoId: PedidoId; restauranteId: RestauranteId; ocurrioEn: Date }
-  | { tipo: 'PedidoCancelado'; pedidoId: PedidoId; motivo: string; reembolsar: Dinero; ocurrioEn: Date }
-  | { tipo: 'CuponAplicado'; pedidoId: PedidoId; codigo: CodigoDeCupon; clienteId: ClienteId; ocurrioEn: Date };
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/eventos.ts" region="eventos" />
 
-```ts title="El agregado los registra"
-export abstract class RaizDeAgregado<E> {
-  private pendientes: E[] = [];
-  protected registrar(e: E) { this.pendientes.push(e); }
-  extraerEventos(): E[] { const e = this.pendientes; this.pendientes = []; return e; }
-}
+El agregado los registra:
 
-export class Pedido extends RaizDeAgregado<EventoDePedido> {
-  cancelar(motivo: string, ahora: Date) {
-    this.transicion(['pendiente', 'aceptado'], 'cancelado');
-    this.registrar({ tipo: 'PedidoCancelado', pedidoId: this.id, motivo, reembolsar: this.pagado, ocurrioEn: ahora });
-  }
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/compartido/dominio/raiz-de-agregado.ts" region="raiz-de-agregado" />
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.ts" region="cancelar" />
 
 <Ojo>
   - **El agregado no publica:** solo registra. Publicar es trabajo de la aplicación, después de guardar (siguiente lección).

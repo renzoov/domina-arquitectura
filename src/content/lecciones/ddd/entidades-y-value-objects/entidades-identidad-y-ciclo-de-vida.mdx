@@ -24,6 +24,7 @@ preguntas:
       - texto: "No hay que evitarlo."
     explica: "Las transiciones protegen el ciclo de vida."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -74,29 +75,9 @@ Si el id lo pone la base al insertar, el pedido no tiene identidad hasta que se 
 
 ## En el código
 
-```ts title="contextos/pedidos/dominio/pedido.ts"
-type Estado = 'pendiente' | 'aceptado' | 'en_cocina' | 'entregado' | 'cancelado' | 'rechazado';
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.ts" region="ciclo-de-vida" />
 
-export class Pedido {
-  private constructor(readonly id: PedidoId, private estado: Estado /* … */) {}
-  private motivo?: string;
-  static realizar(d: DatosParaRealizar): Pedido {
-    return new Pedido(PedidoId.nuevo(), 'pendiente' /* … */);
-  }
-
-  aceptar() { this.transicion(['pendiente'], 'aceptado'); }
-  rechazar(motivo: MotivoDeRechazo) { this.transicion(['pendiente'], 'rechazado'); this.motivo = motivo; }
-  entrarACocina() { this.transicion(['aceptado'], 'en_cocina'); }
-  cancelar(motivo: string) { this.transicion(['pendiente', 'aceptado'], 'cancelado'); this.motivo = motivo; }
-  marcarEntregado() { this.transicion(['en_cocina'], 'entregado'); }
-
-  private transicion(desde: Estado[], hacia: Estado) {
-    if (!desde.includes(this.estado)) throw new TransicionInvalida(this.id, this.estado, hacia);
-    this.estado = hacia;
-  }
-  esElMismoQue(otro: Pedido) { return this.id === otro.id; }
-}
-```
+Cancelar tiene más reglas, y lo verás aparte.
 
 <Ojo>
   - **Genera el id en el dominio** (`PedidoId.nuevo()`), no lo esperes de la base: así el evento `PedidoRealizado` ya lo lleva.

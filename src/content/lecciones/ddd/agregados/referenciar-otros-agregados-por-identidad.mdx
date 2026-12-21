@@ -25,6 +25,7 @@ preguntas:
       - texto: "No se puede."
     explica: "El agregado recibe lo que necesita como parámetro."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -69,17 +70,9 @@ Con una referencia por identidad (`restauranteId`), el pedido **sabe a qué rest
 
 ## En el código
 
-```ts title="El agregado recibe lo que necesita"
-// el handler carga los dos agregados por separado
-const restaurante = await deps.menu.restaurante(p.restauranteId);    // de otro contexto, por su API pública
-const km = await deps.distancias.entre(restaurante.ubicacion, p.direccion);
-const pedido = Pedido.realizar({
-  clienteId: p.clienteId,
-  restaurante: { id: restaurante.id, abiertoA: (m) => restaurante.abiertoA(m), minimo: restaurante.minimo, tarifaPorKm: restaurante.tarifaPorKm },
-  platos, cantidades: new Map(p.platos.map((x) => [x.platoId, Cantidad.de(x.cantidad)])), direccion: p.direccion, km, ahora: deps.reloj.ahora(),
-});
-await deps.pedidos.guardar(pedido);    // solo el pedido
-```
+El agregado recibe lo que necesita, y no los otros agregados:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/funcionalidades/realizar-pedido.ts" region="realizar" />
 
 <Ojo>
   - **Pasar una vista mínima del otro agregado** (solo lo que la regla necesita) evita acoplarse a toda su forma.

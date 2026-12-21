@@ -25,6 +25,7 @@ preguntas:
       - texto: "No se puede."
     explica: "Las reglas de Vernon."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -92,13 +93,7 @@ Lo difícil no es técnico. Es contarle al negocio que, por un instante, dos cos
 
 ## En el código
 
-```ts title="La regla, con una restricción en vez de un agregado gigante"
-export const usosDeCupon = pgTable('usos_de_cupon', {
-  codigo: text('codigo').notNull(),
-  clienteId: text('cliente_id').notNull(),
-  pedidoId: text('pedido_id').notNull(),
-}, (t) => [unique().on(t.codigo, t.clienteId)]);
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/infraestructura/esquema.ts" region="usos-de-cupon" />
 
 <Ojo>
   - **Mide antes de dividir:** cuántos objetos carga una operación típica y cuántos conflictos hay.

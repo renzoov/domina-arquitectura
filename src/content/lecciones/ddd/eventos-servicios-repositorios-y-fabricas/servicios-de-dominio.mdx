@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo los martes."
     explica: "Así se prueba sin base."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -68,18 +69,7 @@ Este último punto lo separa de los servicios de aplicación, que verás en la �
 
 ## En el código
 
-```ts title="contextos/pedidos/dominio/calculadora-de-envio.ts"
-const GRATIS_DESDE = Dinero.dolares(30);
-const MINIMO = Dinero.dolares(2);
-
-export class CalculadoraDeEnvio {
-  costo(subtotal: Dinero, tarifaPorKm: Dinero, km: number): Dinero {
-    if (!subtotal.esMenorQue(GRATIS_DESDE)) return Dinero.cero();
-    const calculado = tarifaPorKm.por(km);
-    return calculado.esMenorQue(MINIMO) ? MINIMO : calculado;
-  }
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/calculadora-de-envio.ts" region="calculadora-de-envio" />
 
 ```ts title="La aplicación junta las piezas"
 const km = await deps.distancias.entre(restaurante.ubicacion, p.direccion);   // buscar: aplicación

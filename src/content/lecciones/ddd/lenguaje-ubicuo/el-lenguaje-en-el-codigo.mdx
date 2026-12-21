@@ -24,6 +24,7 @@ preguntas:
       - texto: "Porque son obligatorias."
     explica: "Son especificaciones ejecutables."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -70,24 +71,13 @@ Hay un cuarto lugar que se olvida seguido: **los errores**. Un error que se llam
 
 ## En el código
 
-```ts title="Los errores también hablan el idioma"
-export class NoSePuedeCancelar extends ErrorDeDominio {
-  constructor(readonly pedidoId: string, readonly motivo: 'comanda_en_preparacion' | 'ya_entregado') {
-    super(`El pedido ${pedidoId} no se puede cancelar: ${motivo}`);
-  }
-}
+Los errores también hablan el idioma:
 
-export class RestauranteCerrado extends ErrorDeDominio { /* … */ }
-export class NoLlegaAlMinimo extends ErrorDeDominio { /* … */ }
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/errores.ts" region="errores" />
 
-```ts title="Pruebas como especificaciones"
-describe('Realizar un pedido', () => {
-  it('fuera del horario del restaurante, no se realiza', () => { /* … */ });
-  it('por debajo del mínimo de compra, no se realiza', () => { /* … */ });
-  it('con un plato de otro restaurante, no se realiza', () => { /* … */ });
-});
-```
+Y las pruebas se leen como especificaciones:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.realizar.test.ts" region="prueba-realizar" />
 
 <Ojo>
   - **Los nombres técnicos tienen su lugar:** en infraestructura (`RepositorioDrizzle`, `ClienteHttp`). En el dominio, solo palabras del negocio.

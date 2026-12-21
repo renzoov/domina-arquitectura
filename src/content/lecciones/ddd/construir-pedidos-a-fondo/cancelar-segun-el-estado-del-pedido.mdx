@@ -24,6 +24,7 @@ preguntas:
       - texto: "Ninguno."
     explica: "Los errores hablan el idioma del negocio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -77,25 +78,19 @@ El agregado decide y deja registrado lo que pasó; los demás contextos actúan.
 
 ## En el código
 
-```ts title="Pedido.cancelar()"
-cancelar(motivo: string, ahora: Date) {
-  if (this.estado === 'en_cocina') throw new NoSePuedeCancelar(this.id, 'comanda_en_preparacion');
-  if (this.estado === 'entregado') throw new NoSePuedeCancelar(this.id, 'ya_entregado');
-  const avisarRestaurante = this.estado === 'aceptado';
-  this.transicion(['pendiente', 'aceptado'], 'cancelado');
-  this.registrar({ tipo: 'PedidoCancelado', pedidoId: this.id, motivo, reembolsar: this.pagado, avisarRestaurante, ocurrioEn: ahora });
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.ts" region="cancelar" />
 
-```ts title="La tabla, como pruebas"
-it.each([
-  ['pendiente', true], ['aceptado', true], ['en_cocina', false], ['entregado', false],
-] as const)('un pedido %s: ¿se cancela? %s', (estado, sePuede) => {
-  const p = unPedido().enEstado(estado).pagado(Dinero.dolares(20)).construir();
-  if (sePuede) { p.cancelar('x', ahora); expect(p.extraerEventos()[0]).toMatchObject({ reembolsar: Dinero.dolares(20) }); }
-  else expect(() => p.cancelar('x', ahora)).toThrow(NoSePuedeCancelar);
-});
-```
+La tabla, como pruebas:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.cancelacion.test.ts" region="prueba-cancelacion" />
+
+### El caso que la tabla no tenía
+
+El restaurante acepta y Pagos empieza a cobrar. En ese segundo, el cliente cancela. El pedido se cancela **sin reembolso**, porque todavía no consta ningún pago. Un momento después llega la confirmación del cobro.
+
+Ese dinero hay que devolverlo, y el agregado es quien lo nota:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.ts" region="registrar-pago" />
 
 <Ojo>
   - **La tabla de decisión es un buen artefacto** para revisar con los expertos: la pueden leer y corregir.

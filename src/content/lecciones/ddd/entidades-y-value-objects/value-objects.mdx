@@ -25,6 +25,7 @@ preguntas:
       - texto: "Es más corto."
     explica: "Los value objects atraen comportamiento."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -68,35 +69,9 @@ No todo merece un value object. Conviene cuando el valor **tiene reglas** (un ra
 
 ## En el código
 
-```ts title="contextos/pedidos/dominio/dinero.ts"
-export class Dinero {
-  private constructor(readonly centavos: number, readonly moneda: 'USD' = 'USD') {
-    if (!Number.isInteger(centavos)) throw new DineroInvalido(centavos);
-  }
-  static centavos(n: number) { return new Dinero(n); }
-  static dolares(n: number) { return new Dinero(Math.round(n * 100)); }
-  static cero() { return new Dinero(0); }
+<CodigoProyecto proyecto="06-ddd/final" archivo="packages/compartido/src/dinero.ts" region="dinero" />
 
-  mas(o: Dinero) { this.mismaMoneda(o); return new Dinero(this.centavos + o.centavos); }
-  menos(o: Dinero) { this.mismaMoneda(o); return new Dinero(this.centavos - o.centavos); }
-  por(factor: number) { return new Dinero(Math.round(this.centavos * factor)); }
-  esMenorQue(o: Dinero) { this.mismaMoneda(o); return this.centavos < o.centavos; }
-  esIgualA(o: Dinero) { return this.centavos === o.centavos && this.moneda === o.moneda; }
-  toString() { return `US$ ${(this.centavos / 100).toFixed(2)}`; }
-  private mismaMoneda(o: Dinero) { if (o.moneda !== this.moneda) throw new MonedasDistintas(); }
-}
-```
-
-```ts title="contextos/pedidos/dominio/cantidad.ts"
-export class Cantidad {
-  private constructor(readonly valor: number) {}
-  static de(n: number) {
-    if (!Number.isInteger(n) || n < 1 || n > 20) throw new CantidadInvalida(n);
-    return new Cantidad(n);
-  }
-  mas(o: Cantidad) { return Cantidad.de(this.valor + o.valor); }   // si pasa de 20, falla
-}
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/cantidad.ts" region="cantidad" />
 
 <Ojo>
   - **El constructor es privado:** solo se crea por métodos que validan.

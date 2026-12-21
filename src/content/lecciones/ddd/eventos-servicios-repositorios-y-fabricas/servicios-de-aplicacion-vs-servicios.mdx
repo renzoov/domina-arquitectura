@@ -24,6 +24,7 @@ preguntas:
       - texto: "En el controlador."
     explica: "Es una regla del negocio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -74,13 +75,9 @@ Un servicio de aplicación sano se lee como una receta corta: cargar, pedirle al
 
 ## En el código
 
-```ts title="El handler de la rebanada es el servicio de aplicación"
-export const cancelarPedido = comando('cancelar-pedido', esquema, async ({ pedidoId, motivo }, deps) => {
-  const pedido = await deps.pedidos.obtener(pedidoId);   // orquesta
-  pedido.cancelar(motivo, deps.reloj.ahora());           // el dominio decide
-  await deps.pedidos.guardar(pedido);                    // orquesta: pedido y eventos (outbox)
-});
-```
+El handler de la rebanada es el servicio de aplicación:
+
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/funcionalidades/cancelar-pedido.ts" region="cancelar" />
 
 No hace falta publicar aquí: `guardar` ya dejó los eventos en el outbox, y el publicador los reparte después del commit.
 

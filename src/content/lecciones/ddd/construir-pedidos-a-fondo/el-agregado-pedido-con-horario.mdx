@@ -24,6 +24,7 @@ preguntas:
       - texto: "No debería."
     explica: "El dominio no lee el reloj del sistema."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -68,36 +69,9 @@ Además, la hora llega **por parámetro**. El dominio nunca llama a `new Date()`
 
 ## En el código
 
-```ts title="contextos/pedidos/dominio/horario.ts"
-type Franja = { dia: 0 | 1 | 2 | 3 | 4 | 5 | 6; abre: number; cierra: number };   // minutos desde 00:00
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/horario.ts" region="horario" />
 
-export class Horario {
-  private constructor(private franjas: readonly Franja[]) {}
-  static de(franjas: Franja[]) { return new Horario(Object.freeze([...franjas])); }
-
-  abiertoA(momento: Date): boolean {   // momento: ya en la hora local del restaurante
-    const dia = momento.getDay(), min = momento.getHours() * 60 + momento.getMinutes();
-    return this.franjas.some((f) =>
-      f.abre < f.cierra
-        ? f.dia === dia && min >= f.abre && min < f.cierra
-        : (f.dia === dia && min >= f.abre) || (f.dia === (dia + 6) % 7 && min < f.cierra));   // cruza la medianoche
-  }
-}
-```
-
-```ts title="pedido.realizar.test.ts"
-const lunes19a02 = Horario.de([{ dia: 1, abre: 19 * 60, cierra: 2 * 60 }]);
-
-it('a la 01:30 del martes sigue abierto', () => {
-  expect(lunes19a02.abiertoA(new Date('2026-12-15T01:30'))).toBe(true);     // martes
-});
-it('fuera de horario no se realiza', () => {
-  expect(() => Pedido.realizar(datos({ horario: lunes19a02, ahora: new Date('2026-12-15T03:00') }))).toThrow(RestauranteCerrado);
-});
-it('por debajo del mínimo no se realiza', () => {
-  expect(() => Pedido.realizar(datos({ minimo: Dinero.dolares(12), subtotal: Dinero.dolares(9) }))).toThrow(NoLlegaAlMinimo);
-});
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/dominio/pedido.realizar.test.ts" region={['prueba-horario', 'prueba-realizar']} />
 
 <Ojo>
   - **Las zonas horarias importan:** el horario es del restaurante. Convierte el momento a su zona antes de preguntar.

@@ -25,6 +25,7 @@ preguntas:
       - texto: "Debe ser el mismo."
     explica: "El contrato es estable; el modelo evoluciona."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
@@ -59,29 +60,11 @@ El evento publicado **no** es la entidad `Pedido` serializada. Es un contrato pe
 
 ## En el código
 
-```ts title="contextos/pedidos/eventos.ts (el lenguaje publicado)"
-import { z } from 'zod';
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/eventos.ts" region="lenguaje-publicado" />
 
-/** Publicado cuando el restaurante acepta un pedido. Versión 1. */
-export const PedidoAceptadoV1 = z.object({
-  tipo: z.literal('PedidoAceptado'),
-  version: z.literal(1),
-  pedidoId: z.string(),
-  restauranteId: z.string(),
-  platos: z.array(z.object({ platoId: z.string(), cantidad: z.number().int() })),
-  direccionDeEntrega: z.object({ latitud: z.number(), longitud: z.number(), texto: z.string() }),
-  ocurrioEn: z.string().datetime(),
-});
-export type PedidoAceptadoV1 = z.infer<typeof PedidoAceptadoV1>;
-```
+Publicar es traducir del modelo interno al contrato:
 
-```ts title="Publicar: traducir del modelo interno al contrato"
-const aEventoPublicado = (p: Pedido): PedidoAceptadoV1 => ({
-  tipo: 'PedidoAceptado', version: 1, pedidoId: p.id, restauranteId: p.restauranteId,
-  platos: p.resumenDeLineas.map((l) => ({ platoId: l.platoId, cantidad: l.cantidad })),
-  direccionDeEntrega: p.direccion.aContrato(), ocurrioEn: p.aceptadoEn!.toISOString(),
-});
-```
+<CodigoProyecto proyecto="06-ddd/final" archivo="api/src/contextos/pedidos/infraestructura/traducir-eventos.ts" region="traducir" />
 
 <Ojo>
   - **Agrega campos, no los quites ni los renombres.** Un cambio incompatible es una versión nueva.
