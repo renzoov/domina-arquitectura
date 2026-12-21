@@ -25,6 +25,7 @@ preguntas:
       - texto: "No se puede."
     explica: "Un paquete separado vuelve la regla imposible de romper sin darse cuenta."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -88,15 +89,7 @@ Con un paquete aparte (en el monorepo, `packages/nucleo`):
 
 ## En el código
 
-```ts title="packages/nucleo/src/index.ts (el contrato)"
-// Lo que el borde usa
-export { RealizarPedido, CancelarPedido, VerPedido } from './aplicacion';
-export type { PeticionRealizar, RespuestaRealizar } from './aplicacion/tipos';
-// Lo que el borde implementa
-export type { RepositorioDePedidos, CatalogoDeRestaurantes, Distancias, RepositorioDeCupones, Notificador, Reloj } from './aplicacion/interfaces';
-// Errores que el borde traduce
-export { ErrorDeNegocio, NoSePuedeCancelar, CuponRechazado, RestauranteNoEncontrado } from './dominio/errores';
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/index.ts" region="contrato" />
 
 ```json title="packages/nucleo/package.json"
 {

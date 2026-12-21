@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nada."
     explica: "Un resultado explícito hace visibles los motivos y es fácil de probar."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -73,40 +74,13 @@ El validador devuelve **qué pasó**: el descuento, o el motivo por el que no ap
 
 ## En el código
 
-```ts title="nucleo/src/dominio/servicios/validador-de-cupones.ts"
-export type ResultadoDelCupon =
-  | { aplica: true; descuento: Dinero }
-  | { aplica: false; motivo: 'vencido' | 'no_llega_al_minimo' | 'ya_usado' };
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/dominio/servicios/validador-de-cupones.ts" region="validador-de-cupones" />
 
-export class ValidadorDeCupones {
-  validar(cupon: Cupon, subtotal: Dinero, usosDelCliente: number, hoy: Date): ResultadoDelCupon {
-    if (usosDelCliente > 0) return { aplica: false, motivo: 'ya_usado' };
-    if (!cupon.estaVigente(hoy)) return { aplica: false, motivo: 'vencido' };
-    if (!cupon.llegaAlMinimo(subtotal)) return { aplica: false, motivo: 'no_llega_al_minimo' };
-    return { aplica: true, descuento: cupon.descuento };
-  }
-}
-```
+Lo nuevo en `Pedido`:
 
-```ts title="nucleo/src/dominio/modelo/pedido.ts (lo nuevo)"
-fijarEnvio(costo: Dinero) { this.envio = costo; }
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/dominio/modelo/pedido.ts" region="montos" />
 
-aplicarDescuento(descuento: Dinero) {
-  if (descuento.esMayorQue(this.subtotal)) throw new DescuentoInvalido();
-  this.descuento = descuento;
-}
-
-get total(): Dinero { return this.subtotal.mas(this.envio).menos(this.descuento); }
-```
-
-```ts title="nucleo/pruebas/calculadora-de-envio.test.ts"
-it('es gratis desde US$ 30.00', () => {
-  expect(new CalculadoraDeEnvio().costo(Dinero.centavos(3_000), unRestaurante({ tarifaPorKm: 150 }), 4)).toEqual(Dinero.cero());
-});
-it('cobra el mínimo de US$ 2.00 en distancias cortas', () => {
-  expect(new CalculadoraDeEnvio().costo(Dinero.centavos(1_200), unRestaurante({ tarifaPorKm: 150 }), 0.5)).toEqual(Dinero.centavos(200));
-});
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/pruebas/calculadora-de-envio.test.ts" region="prueba-calculadora" />
 
 <Ojo>
   - **No calcules el envío en el pedido** pasando el restaurante entero: `Pedido` terminaría conociendo tarifas y distancias.

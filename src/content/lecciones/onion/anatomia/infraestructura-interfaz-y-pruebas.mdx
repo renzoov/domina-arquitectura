@@ -67,12 +67,15 @@ Poner las pruebas en el anillo de afuera tiene una consecuencia práctica: una p
 
 ## En el código
 
-```arbol title="El borde, en carpetas"
-borde/
-  interfaz/          rutas-hono.ts  cli.ts
-  infraestructura/   repositorio-de-pedidos-drizzle.ts  distancias-por-mapas.ts
-  main.ts
-pruebas/             realizar-pedido.test.ts  dobles/
+```arbol title="proyectos/04-onion/final/"
+api/src/
+  interfaz/          app-hono.ts  rutas-hono.ts  errores-http.ts  comandos-cli-de-pedidos.ts
+  infraestructura/   repositorio-de-pedidos-drizzle.ts  repositorio-de-cupones-drizzle.ts
+                     distancias-por-mapas.ts  distancias-en-linea-recta.ts  reloj-del-sistema.ts
+  componer.ts        la raíz de composición
+  main.ts  cli.ts    los dos arranques
+packages/nucleo/
+  pruebas/           realizar-pedido.test.ts  dobles/  contrato/
 ```
 
 <Ojo>

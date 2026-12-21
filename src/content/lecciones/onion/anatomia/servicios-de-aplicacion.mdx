@@ -24,6 +24,7 @@ preguntas:
       - texto: "Que es asíncrono."
     explica: "Las reglas van en el modelo o en los servicios de dominio; aquí solo la coordinación."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -77,45 +78,18 @@ Si vienes de Clean, es el mismo anillo con otro nombre. Onion lo llama **servici
 
 ## En el código
 
-```ts title="nucleo/aplicacion/realizar-pedido.ts"
-export class RealizarPedido {
-  constructor(
-    private readonly restaurantes: CatalogoDeRestaurantes,
-    private readonly distancias: Distancias,
-    private readonly cupones: RepositorioDeCupones,
-    private readonly pedidos: RepositorioDePedidos,
-    private readonly reloj: Reloj,
-    private readonly notificador: Notificador,
-    private readonly envio = new CalculadoraDeEnvio(),
-    private readonly validador = new ValidadorDeCupones(),
-  ) {}
+El caso de uso se apoya en `ArmarPedido`, otra pieza de este anillo que consigue los datos, usa los servicios de dominio y devuelve el pedido con su precio:
 
-  async ejecutar(p: PeticionRealizar) {
-    const restaurante = await this.restaurantes.buscar(p.restauranteId);
-    if (!restaurante) throw new RestauranteNoEncontrado(p.restauranteId);
-    const km = await this.distancias.entre(restaurante.ubicacion, p.destino);
-    const pedido = Pedido.crear({ clienteId: p.clienteId, restaurante, lineas: p.platos });
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/aplicacion/realizar-pedido.ts" region="realizar-pedido" />
 
-    pedido.fijarEnvio(this.envio.costo(pedido.subtotal, restaurante, km));
-    if (p.cupon) {
-      const cupon = await this.cupones.buscar(p.cupon);
-      if (!cupon) throw new CuponRechazado('no_existe');
-      const usos = await this.cupones.usosDe(p.cupon, p.clienteId);
-      const r = this.validador.validar(cupon, pedido.subtotal, usos, this.reloj.ahora());
-      if (!r.aplica) throw new CuponRechazado(r.motivo);
-      pedido.aplicarDescuento(r.descuento);
-    }
-    await this.pedidos.guardar(pedido);
-    await this.notificador.avisarNuevoPedido(pedido);
-    return { pedidoId: pedido.id, totalCentavos: pedido.total.centavos };
-  }
-}
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/aplicacion/armar-pedido.ts" region="armar-pedido" />
+
+Está aparte porque lo usan dos casos de uso. `CotizarPedido` responde cuánto costaría el pedido, sin guardar nada, y así el precio que se muestra y el que se cobra salen de las mismas líneas.
 Para que se lea bien faltan dos pasos: **cobrar** con el puerto que ya tenías en Hexagonal, entre calcular el total y guardar, y **registrar el uso del cupón**, que agregarás en la próxima sección.
 
 <Ojo>
   - **Los servicios de dominio no tienen dependencias externas**, por eso aquí se crean con `new`. Los repositorios sí llegan por el constructor.
-  - **Un servicio de aplicación por caso de uso.** Un `PedidosAppService` con quince métodos es un servicio gigante con otro nombre.
+  - **Un servicio de aplicación por caso de uso.** Si dos comparten pasos, sácalos a una pieza común, como `ArmarPedido`. Un `PedidosAppService` con quince métodos es un servicio gigante con otro nombre.
 </Ojo>
 
 <Resumen>

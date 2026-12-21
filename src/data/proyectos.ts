@@ -31,4 +31,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'Los puertos ya están escritos. Faltan los casos de uso, las rutas de Hono y la línea de comandos, con sus pruebas en rojo.',
     stack: 'Node · Express y Hono · Drizzle · PostgreSQL · React · Vite',
   },
+  onion: {
+    carpeta: '04-onion',
+    seccion: 'construir-pedidos-en-capas-de-cebolla',
+    falta: 'Los anillos ya están armados. Faltan el costo de envío y los cupones, de adentro hacia afuera, con sus pruebas en rojo.',
+    stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
+  },
 };

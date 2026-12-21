@@ -25,6 +25,7 @@ preguntas:
       - texto: "Ninguno."
     explica: "Palermo dice que Onion se apoya mucho en ese principio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Profundiza from '../../../../components/leccion/Profundiza.astro';
@@ -84,27 +85,9 @@ Escribe una segunda implementación de mentira, con distancias fijas, y úsala e
 
 ## En el código
 
-```ts title="nucleo/aplicacion/interfaces/distancias.ts"
-export interface Distancias {
-  /** Kilómetros por calles entre dos ubicaciones. */
-  entre(origen: Ubicacion, destino: Ubicacion): Promise<number>;
-}
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/aplicacion/interfaces/distancias.ts" region="distancias" />
 
-```ts title="borde/infraestructura/distancias-por-mapas.ts"
-import type { Distancias } from '../../nucleo/aplicacion/interfaces/distancias';
-
-export class DistanciasPorMapas implements Distancias {
-  constructor(private readonly url: string, private readonly clave: string) {}
-  async entre(o: Ubicacion, d: Ubicacion) {
-    const ruta = new URLSearchParams({ from: `${o.latitud},${o.longitud}`, to: `${d.latitud},${d.longitud}`, key: this.clave });
-    const r = await fetch(`${this.url}/route?${ruta}`, { signal: AbortSignal.timeout(2000) });
-    if (!r.ok) throw new Error(`Mapas respondió ${r.status}`);
-    const { routes } = await r.json();
-    return routes[0].distance_meters / 1000;     // traduce metros → km
-  }
-}
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="api/src/infraestructura/distancias-por-mapas.ts" region="distancias-por-mapas" />
 
 <Profundiza web="domina-patrones" href="https://domina-patrones.pages.dev/principios/solid/dip">
   La inversión de dependencias está explicada a fondo, con más ejemplos y sus errores comunes.

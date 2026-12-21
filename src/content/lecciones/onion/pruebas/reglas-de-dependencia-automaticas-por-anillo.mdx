@@ -24,6 +24,7 @@ preguntas:
       - texto: "Que corre más rápido."
     explica: "El gestor de paquetes se vuelve una segunda barrera."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -62,7 +63,7 @@ Una regla automática **por anillo**:
 | `dominio/modelo` | nada fuera de sí mismo |
 | `dominio/servicios` | `aplicacion`, el borde, librerías npm |
 | `aplicacion` | el borde, librerías npm |
-| Todo `packages/nucleo` | `api/`, `app-cliente/` |
+| Todo `packages/nucleo` | `api/`, `web/` |
 | El borde, salvo `infraestructura/` | `dominio/modelo` |
 
 ### Por qué una regla por anillo y no una sola
@@ -83,20 +84,7 @@ Desactivar la regla nunca es una de las opciones: es justo el atajo que la regla
 
 ## En el código
 
-```js title=".dependency-cruiser.cjs"
-const N = '^packages/nucleo/src';
-module.exports = {
-  forbidden: [
-    { name: 'modelo-aislado', severity: 'error', from: { path: `${N}/dominio/modelo` }, to: { path: `${N}/(dominio/servicios|aplicacion)` } },
-    { name: 'servicios-sin-aplicacion', severity: 'error', from: { path: `${N}/dominio/servicios` }, to: { path: `${N}/aplicacion` } },
-    { name: 'nucleo-sin-borde', severity: 'error', from: { path: '^packages/nucleo' }, to: { path: '^(api|app-cliente)/' } },
-    { name: 'modelo-solo-para-repositorios', severity: 'error', from: { path: '^api/src', pathNot: '^api/src/infraestructura' }, to: { path: `${N}/dominio/modelo` } },
-    { name: 'nucleo-sin-librerias', severity: 'error', from: { path: '^packages/nucleo/src' }, to: { dependencyTypes: ['npm'] } },
-    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
-  ],
-  options: { tsPreCompilationDeps: true },   // revisa también los "import type"
-};
-```
+<CodigoProyecto proyecto="04-onion/final" archivo=".dependency-cruiser.cjs" region="reglas" />
 
 <Ojo>
   - **El paquete aparte es una segunda barrera:** si alguien importa Drizzle en el núcleo, falla la compilación porque no está en sus dependencias.

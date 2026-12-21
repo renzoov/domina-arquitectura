@@ -24,6 +24,7 @@ preguntas:
       - texto: "No hace falta."
     explica: "Si el doble se comporta distinto, las pruebas del núcleo mienten."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -75,25 +76,13 @@ El riesgo es que el doble **mienta**: que en memoria todo funcione y la base rea
 
 ## En el código
 
-```ts title="nucleo/pruebas/dobles/cupones-en-memoria.ts"
-export class CuponesEnMemoria implements RepositorioDeCupones {
-  private readonly cupones = new Map<string, Cupon>();
-  private readonly usos: { codigo: string; clienteId: string }[] = [];
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/pruebas/dobles/cupones-en-memoria.ts" region="cupones-en-memoria" />
 
-  con(...cs: Cupon[]) { cs.forEach((c) => this.cupones.set(c.codigo, c)); return this; }
-  async buscar(codigo: string) { return this.cupones.get(codigo) ?? null; }
-  async usosDe(codigo: string, clienteId: string) { return this.usos.filter((u) => u.codigo === codigo && u.clienteId === clienteId).length; }
-  async registrarUso(codigo: string, clienteId: string) { this.usos.push({ codigo, clienteId }); }
-}
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/pruebas/preparar.ts" region="preparar-nucleo" />
 
-```ts title="nucleo/pruebas/realizar-pedido.test.ts"
-it('no deja usar el mismo cupón dos veces', async () => {
-  const { realizar } = prepararNucleo({ cupones: new CuponesEnMemoria().con(hola5) });
-  await realizar.ejecutar(unPedido({ cupon: 'HOLA5' }));
-  await expect(realizar.ejecutar(unPedido({ cupon: 'HOLA5' }))).rejects.toThrow(new CuponRechazado('ya_usado'));
-});
-```
+Con esa función, cada prueba se queda en lo suyo:
+
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/pruebas/realizar-pedido.test.ts" region="prueba-cupon" />
 
 <Ojo>
   - **Los dobles con estado envejecen mejor que los *mocks*:** no dependen del orden de las llamadas.

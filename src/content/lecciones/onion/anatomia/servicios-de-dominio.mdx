@@ -24,6 +24,7 @@ preguntas:
       - texto: "RutasHonoDePedidos."
     explica: "Calcula el costo de envío a partir del pedido, el restaurante y la distancia."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -82,18 +83,7 @@ Cuando los servicios se multiplican, suele ser porque las entidades se quedaron 
 
 ## En el código
 
-```ts title="nucleo/dominio/servicios/calculadora-de-envio.ts"
-export class CalculadoraDeEnvio {
-  private static readonly GRATIS_DESDE = Dinero.centavos(3_000);
-  private static readonly MINIMO = Dinero.centavos(200);
-
-  costo(subtotal: Dinero, restaurante: Restaurante, distanciaKm: number): Dinero {
-    if (!subtotal.esMenorQue(CalculadoraDeEnvio.GRATIS_DESDE)) return Dinero.cero();
-    const porDistancia = restaurante.tarifaPorKm.por(distanciaKm);
-    return Dinero.mayor(porDistancia, CalculadoraDeEnvio.MINIMO);
-  }
-}
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/dominio/servicios/calculadora-de-envio.ts" region="calculadora-de-envio" />
 
 <Ojo>
   - **No conviertas todo en servicio de dominio.** Si la regla es de una sola entidad, va en ella; si no, el modelo se vuelve anémico.

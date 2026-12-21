@@ -24,6 +24,7 @@ preguntas:
       - texto: "Se vuelve más rápido."
     explica: "Un solo new de infraestructura en el núcleo invierte la flecha."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -75,30 +76,13 @@ Librerías como InversifyJS o tsyringe arman todo automáticamente a partir de d
 
 ## En el código
 
-```ts title="api/src/main.ts"
-import { RealizarPedido, CancelarPedido } from '@pedidos/nucleo';
-import { conectar } from './infraestructura/db';
-import { RepositorioDePedidosDrizzle, RepositorioDeCuponesDrizzle, CatalogoDrizzle } from './infraestructura';
-import { DistanciasPorMapas } from './infraestructura/distancias-por-mapas';
-import { crearAppHono } from './interfaz/app-hono';
+El armado está en su propia función, porque lo usan el servidor y la línea de comandos:
 
-const config = leerConfig();
-const db = conectar(config.DATABASE_URL);
-const pedidos = new RepositorioDePedidosDrizzle(db);
+<CodigoProyecto proyecto="04-onion/final" archivo="api/src/componer.ts" region="componer" />
 
-const notificador = elegirNotificador(config);
-const realizar = new RealizarPedido(
-  new CatalogoDrizzle(db),
-  new DistanciasPorMapas(config.MAPAS_URL, config.MAPAS_CLAVE),
-  new RepositorioDeCuponesDrizzle(db),
-  pedidos,
-  new RelojDelSistema(),
-  notificador,
-);
-const cancelar = new CancelarPedido(pedidos, notificador);
+Y `main.ts` queda en tres líneas:
 
-serve({ fetch: crearAppHono({ realizar, cancelar }).fetch, port: config.PUERTO });
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="api/src/main.ts" region="main" />
 
 <Ojo>
   - **Si `main.ts` crece demasiado**, divídelo por módulo (`componer-pedidos.ts`, `componer-cupones.ts`), pero que siga en el borde.

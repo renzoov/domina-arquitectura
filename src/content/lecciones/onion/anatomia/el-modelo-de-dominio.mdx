@@ -24,6 +24,7 @@ preguntas:
       - texto: "La ruta es POST /pedidos."
     explica: "Es una regla de una sola entidad sobre su propio estado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import AnillosOnion from '../../../../components/diagramas/AnillosOnion.astro';
@@ -71,24 +72,7 @@ Es el mismo anillo que en Clean llamabas «entidades». Lo nuevo de Onion es lo 
 
 ## En el código
 
-```ts title="nucleo/dominio/modelo/cupon.ts"
-export class Cupon {
-  private constructor(
-    readonly codigo: string,
-    readonly descuento: Dinero,
-    readonly minimo: Dinero,
-    readonly valeHasta: Date,   // el primer instante en que ya no sirve
-  ) {}
-
-  static crear(p: { codigo: string; descuento: Dinero; minimo: Dinero; valeHasta: Date }) {
-    if (p.descuento.esMayorQue(p.minimo)) throw new CuponInvalido('El descuento no puede superar el mínimo');
-    return new Cupon(p.codigo, p.descuento, p.minimo, p.valeHasta);
-  }
-
-  estaVigente(hoy: Date): boolean { return hoy < this.valeHasta; }
-  llegaAlMinimo(subtotal: Dinero): boolean { return !subtotal.esMenorQue(this.minimo); }
-}
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/dominio/modelo/cupon.ts" region="cupon" />
 
 <Ojo>
   - **Un modelo sin comportamiento es un modelo anémico.** Si tus entidades son solo datos, las reglas están en otro lado.

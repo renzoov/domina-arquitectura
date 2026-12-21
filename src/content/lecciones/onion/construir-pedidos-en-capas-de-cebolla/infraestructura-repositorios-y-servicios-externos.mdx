@@ -24,6 +24,7 @@ preguntas:
       - texto: "Bloquea el servidor."
     explica: "Con un cero silencioso, todos los envíos costarían solo el mínimo. El adaptador debe fallar de forma explícita o usar un respaldo acordado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -77,31 +78,11 @@ Qué hacer con ese error (reintentar, mostrar un mensaje, usar una tarifa fija) 
 
 ## En el código
 
-```ts title="api/src/infraestructura/repositorio-de-cupones-drizzle.ts"
-import type { RepositorioDeCupones } from '@pedidos/nucleo';
-import { Cupon, Dinero } from '@pedidos/nucleo/modelo';   // la entrada para repositorios
-import { and, count, eq } from 'drizzle-orm';
-import { cupones, usosDeCupon } from './esquema';
+<CodigoProyecto proyecto="04-onion/final" archivo="api/src/infraestructura/repositorio-de-cupones-drizzle.ts" region="repositorio-de-cupones" />
 
-export class RepositorioDeCuponesDrizzle implements RepositorioDeCupones {
-  constructor(private readonly db: Db) {}
+La unidad de trabajo es una transacción de PostgreSQL. Los dos repositorios reciben la misma, y por eso se guarda todo o nada:
 
-  async buscar(codigo: string) {
-    const [f] = await this.db.select().from(cupones).where(eq(cupones.codigo, codigo));
-    return f ? Cupon.crear({ codigo: f.codigo, descuento: Dinero.centavos(f.descuentoCentavos), minimo: Dinero.centavos(f.minimoCentavos), valeHasta: f.valeHasta }) : null;
-  }
-
-  async usosDe(codigo: string, clienteId: string) {
-    const [{ n }] = await this.db.select({ n: count() }).from(usosDeCupon)
-      .where(and(eq(usosDeCupon.codigo, codigo), eq(usosDeCupon.clienteId, clienteId)));
-    return n;
-  }
-
-  async registrarUso(codigo: string, clienteId: string, pedidoId: string) {
-    await this.db.insert(usosDeCupon).values({ codigo, clienteId, pedidoId });
-  }
-}
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="api/src/infraestructura/unidad-de-trabajo-drizzle.ts" region="unidad-de-trabajo-drizzle" />
 
 <Ojo>
   - **Una restricción única en la base** (`codigo + cliente_id`) protege la regla «una vez» incluso si dos pedidos llegan a la vez. La regla está en el dominio; la base agrega una red de seguridad.

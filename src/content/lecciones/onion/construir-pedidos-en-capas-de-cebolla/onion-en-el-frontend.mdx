@@ -24,6 +24,7 @@ preguntas:
       - texto: "Los casos de uso."
     explica: "Igual que en la API: lo técnico, afuera."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -86,17 +87,28 @@ Para empezar, bastan dos partes: una carpeta con funciones puras y otra con todo
 
 ## En el código
 
-```arbol title="app-cliente/src/"
+```arbol title="proyectos/04-onion/final/web/src/"
 nucleo/
-  modelo/          carrito.ts
+  modelo/          carrito.ts  valores.ts  ubicacion.ts
   servicios/       estimador-de-envio.ts
-  casos-de-uso/    hacer-pedido.ts  aplicar-cupon.ts
+  casos-de-uso/    hacer-pedido.ts  aplicar-cupon.ts  seguir-y-cancelar.ts
   interfaces.ts    ApiDePedidos  AlmacenDelCarrito
 borde/
-  ui/              PaginaCarrito.tsx  BotonPedir.tsx
+  ui/              pantallas/  seguimiento/  piezas/
   api/             api-de-pedidos-fetch.ts
   almacen/         carrito-en-localstorage.ts
+main.tsx           crea las piezas del borde y las conecta
 ```
+
+<CodigoProyecto proyecto="04-onion/final" archivo="web/src/nucleo/servicios/estimador-de-envio.ts" region="estimador-de-envio" />
+
+Esa regla también está en el núcleo de la API. Para que las dos copias no se separen, una prueba las compara:
+
+<CodigoProyecto proyecto="04-onion/final" archivo="web/src/nucleo/servicios/estimador-de-envio.test.ts" region="prueba-estimador" />
+
+El cupón es distinto. La app no conoce sus reglas, así que le pide a la API el precio real:
+
+<CodigoProyecto proyecto="04-onion/final" archivo="web/src/nucleo/casos-de-uso/aplicar-cupon.ts" region="aplicar-cupon" />
 
 <EnElFrontend>
   En el tema de Clean viste la misma app con casos de uso y presentadores. Onion solo le agrega el anillo de servicios de dominio, útil aquí para el estimador de envío.

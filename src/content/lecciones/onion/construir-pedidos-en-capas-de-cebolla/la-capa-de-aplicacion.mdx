@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo una."
     explica: "Cada recurso externo, una interfaz definida en el núcleo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -79,22 +80,20 @@ El dominio devuelve motivos; la aplicación los convierte en **errores con signi
 
 ## En el código
 
-```ts title="nucleo/src/aplicacion/realizar-pedido.ts (la parte del cupón)"
-if (p.cupon) {
-  const cupon = await this.cupones.buscar(p.cupon);
-  if (!cupon) throw new CuponRechazado('no_existe');
-  const usos = await this.cupones.usosDe(cupon.codigo, p.clienteId);
-  const r = this.validador.validar(cupon, pedido.subtotal, usos, this.reloj.ahora());
-  if (!r.aplica) throw new CuponRechazado(r.motivo);
-  pedido.aplicarDescuento(r.descuento);
-}
-await this.pedidos.guardar(pedido);
-if (p.cupon) await this.cupones.registrarUso(p.cupon, p.clienteId, pedido.id);
-await this.notificador.avisarNuevoPedido(pedido);
-```
+La parte del cupón, en `ArmarPedido`:
+
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/aplicacion/armar-pedido.ts" region="aplicar-cupon" />
+
+Y el caso de uso, que guarda el pedido y registra el uso dentro de una **unidad de trabajo**:
+
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/aplicacion/realizar-pedido.ts" region="realizar-pedido" />
+
+La unidad de trabajo es una interfaz del núcleo. No dice «transacción», dice qué garantiza:
+
+<CodigoProyecto proyecto="04-onion/final" archivo="packages/nucleo/src/aplicacion/interfaces/unidad-de-trabajo.ts" region="unidad-de-trabajo" />
 
 <Ojo>
-  - **«Guardar el pedido» y «registrar el uso» deben ir juntos.** Si uno falla y el otro no, hay inconsistencia: usa la unidad de trabajo que viste en Clean.
+  - **«Guardar el pedido» y «registrar el uso» deben ir juntos.** Si uno falla y el otro no, hay inconsistencia: por eso van dentro de la unidad de trabajo que viste en Clean.
   - **No repitas la regla del cupón aquí:** el `if (!r.aplica)` reacciona a una decisión, no la toma.
 </Ojo>
 

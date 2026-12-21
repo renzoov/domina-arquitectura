@@ -1,0 +1,20 @@
+{
+  "name": "pedidos-onion",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter api --filter web dev",
+    "test": "pnpm -r test && pnpm test:arquitectura",
+    "test:integracion": "pnpm --filter api test:integracion",
+    "tipos": "pnpm -r tipos",
+    "test:arquitectura": "depcruise packages/nucleo/src api/src --config .dependency-cruiser.cjs && pnpm --filter web test:arquitectura"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "typescript": "^6.0.3"
+  }
+}

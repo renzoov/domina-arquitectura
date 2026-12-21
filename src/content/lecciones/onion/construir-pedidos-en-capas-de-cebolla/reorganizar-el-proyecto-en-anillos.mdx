@@ -24,6 +24,7 @@ preguntas:
       - texto: "Porque TypeScript lo exige."
     explica: "Un paquete sin dependencias técnicas hace visible la independencia."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -74,23 +75,34 @@ Lo mismo pasa con «un cupón por cliente», que necesita el cupón y los usos a
 packages/
   nucleo/                         @pedidos/nucleo (sin dependencias técnicas)
     src/dominio/modelo/           pedido.ts  dinero.ts  cupon.ts  ubicacion.ts  restaurante.ts
-    src/dominio/servicios/        calculadora-de-envio.ts  validador-de-cupones.ts
-    src/aplicacion/               realizar-pedido.ts  cancelar-pedido.ts  ver-pedido.ts
-    src/aplicacion/interfaces/    repositorio-de-pedidos.ts  distancias.ts  repositorio-de-cupones.ts
+    src/dominio/servicios/        calculadora-de-envio.ts  validador-de-cupones.ts  estimador-de-llegada.ts
+    src/aplicacion/               armar-pedido.ts  realizar-pedido.ts  cotizar-pedido.ts  cancelar-pedido.ts  …
+    src/aplicacion/interfaces/    repositorio-de-pedidos.ts  distancias.ts  repositorio-de-cupones.ts  unidad-de-trabajo.ts  …
     src/index.ts                  el contrato público
   compartido/                     tipos y formato de US$ para la web
 api/src/                          el borde
-  interfaz/  infraestructura/  main.ts
+  interfaz/  infraestructura/  componer.ts  main.ts  cli.ts
 ```
+
+### El proyecto para descargar
+
+Hay dos versiones:
+
+- **Inicio:** el proyecto ya está reorganizado en anillos, con las tablas y las rutas nuevas. Faltan el costo de envío y los cupones: el modelo, los servicios de dominio, la aplicación, el repositorio de cupones y el estimador de la app. Las pruebas ya están y empiezan en rojo.
+- **Final:** todo escrito, con una regla automática por anillo.
+
+<DescargaProyecto tema="onion" />
+
+El cobro del proyecto de Hexagonal se deja fuera, para que lo nuevo se vea mejor. Volverá en el tema de Eventos, con los problemas que trae cobrar y guardar a la vez.
 
 ## En el código
 
 ```json title="api/package.json (el borde depende del núcleo)"
 {
-  "name": "@pedidos/api",
+  "name": "api",
   "dependencies": {
     "@pedidos/nucleo": "workspace:*",
-    "hono": "^4", "drizzle-orm": "^0.44", "pg": "^8"
+    "hono": "^5", "drizzle-orm": "^0.45", "pg": "^8"
   }
 }
 ```

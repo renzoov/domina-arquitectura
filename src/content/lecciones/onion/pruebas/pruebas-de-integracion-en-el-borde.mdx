@@ -24,6 +24,7 @@ preguntas:
       - texto: "Que la tabla existe."
     explica: "Es la red de seguridad de la base para una regla del dominio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -63,20 +64,15 @@ El borde se prueba con **las herramientas reales**, solo en **lo que traduce**. 
 
 ## En el código
 
-```ts title="api/pruebas/integracion/cupones-drizzle.test.ts"
-it('la base rechaza un segundo uso simultáneo del mismo cupón', async () => {
-  const repo = new RepositorioDeCuponesDrizzle(db);
-  const resultados = await Promise.allSettled([
-    repo.registrarUso('HOLA5', 'c-1', 'p-1'),
-    repo.registrarUso('HOLA5', 'c-1', 'p-2'),
-  ]);
-  expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-});
-```
+<CodigoProyecto proyecto="04-onion/final" archivo="api/pruebas/integracion/repositorios-drizzle.test.ts" region="prueba-simultanea" />
+
+El servicio externo se prueba contra un servidor local que se hace pasar por él:
+
+<CodigoProyecto proyecto="04-onion/final" archivo="api/pruebas/distancias.test.ts" region="prueba-mapas" />
 
 <Ojo>
   - **No repitas en el borde las pruebas de reglas.** Si una prueba de integración comprueba la vigencia del cupón, prueba dos veces lo mismo.
-  - **Un contenedor por archivo,** no por prueba: arrancar PostgreSQL tarda.
+  - **Una sola base para todas las pruebas:** arrancar PostgreSQL tarda. Cada prueba usa identificadores nuevos, y así no se estorban.
 </Ojo>
 
 <Resumen>
