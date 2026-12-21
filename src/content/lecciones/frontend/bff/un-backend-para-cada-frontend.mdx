@@ -25,6 +25,7 @@ preguntas:
       - texto: "Dan Abramov."
     explica: "Nombrado por Phil Calçado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -83,9 +84,11 @@ Si terminas con cinco BFF que hacen casi las mismas llamadas, no te apresures a 
 
 ## En el código
 
-```ts title="bff-app: la respuesta exacta para la pantalla"
-type PantallaSeguimiento = { estado: string; etaMin: number | null; repartidor: string | null; totalTexto: string };
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="packages/contratos-app/src/index.ts" region="contratos" />
+
+La sesión del proyecto vive en el BFF, en una cookie que el código de la página no puede leer:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="bff-app/src/sesion.ts" region="sesion" />
 
 <Ojo>
   - **Ya apareció en Microservicios;** aquí se construye desde el lado del frontend.

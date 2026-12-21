@@ -25,6 +25,7 @@ preguntas:
       - texto: "Kent Beck."
     explica: "CommonPoint."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
@@ -49,7 +50,7 @@ MVP le quita esas decisiones. La vista se vuelve **pasiva**: sabe mostrar un tex
 
 ### Por qué hay una interfaz en medio
 
-El presentador no conoce el DOM. Conoce `VistaCarrito`, una lista de cosas que se le pueden pedir a una pantalla. Detrás puede haber HTML, una aplicación de escritorio o un objeto falso con dos funciones.
+El presentador no conoce el DOM. Conoce `VistaDelCarrito`, una lista de cosas que se le pueden pedir a una pantalla. Detrás puede haber HTML, una aplicación de escritorio o un objeto falso con dos funciones.
 
 Es la misma inversión de dependencias que viste con los repositorios. La lógica define **lo que necesita**, y el detalle técnico lo cumple.
 
@@ -69,23 +70,9 @@ Fue muy usado en aplicaciones Android y de escritorio, donde probar la interfaz 
 
 ## En el código
 
-```ts title="El presentador no conoce el DOM"
-interface VistaCarrito { mostrarTotal(texto: string): void; mostrarError(texto: string): void; }
+<CodigoProyecto proyecto="14-frontend/final" archivo="patrones/src/mvp.ts" region="mvp" />
 
-class PresentadorCarrito {
-  constructor(private vista: VistaCarrito, private carrito: Carrito) {}
-  alAgregar(p: Plato) {
-    if (!p.disponible) return this.vista.mostrarError('Ese plato se agotó');
-    this.carrito.agregar(p);
-    this.vista.mostrarTotal(`US$ ${(this.carrito.total() / 100).toFixed(2)}`);
-  }
-}
-
-// prueba: una vista falsa
-const vista = { mostrarTotal: vi.fn(), mostrarError: vi.fn() };
-new PresentadorCarrito(vista, new Carrito()).alAgregar(pizza);
-expect(vista.mostrarTotal).toHaveBeenCalledWith('US$ 12.50');
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="patrones/src/patrones.test.ts" region="prueba-mvp" />
 
 <Ojo>
   - **Es el humble object** del tema de Clean aplicado a la pantalla.

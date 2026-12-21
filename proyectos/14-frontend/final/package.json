@@ -1,0 +1,24 @@
+{
+  "name": "pedidos-frontend",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"!patrones\" -r dev",
+    "patrones": "pnpm --filter patrones dev",
+    "test": "pnpm -r test && pnpm test:arquitectura",
+    "test:arquitectura": "steiger ./app-cliente/src && depcruise app-cliente/src bff-app/src panel packages servicios/src --config .dependency-cruiser.cjs",
+    "tipos": "pnpm -r tipos",
+    "build": "pnpm -r build",
+    "publicado": "pnpm build && pnpm --parallel -r publicado"
+  },
+  "devDependencies": {
+    "@feature-sliced/steiger-plugin": "^0.9.0",
+    "dependency-cruiser": "^18.9.1",
+    "steiger": "^0.11.0",
+    "typescript": "^6.0.3"
+  }
+}

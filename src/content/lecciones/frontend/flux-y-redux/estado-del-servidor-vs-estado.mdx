@@ -24,6 +24,7 @@ preguntas:
       - texto: "CSS."
     explica: "Librerías de datos remotos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -82,13 +83,11 @@ El error clásico es recibir los datos y guardarlos además en Redux. Vuelves a 
 
 ## En el código
 
-```tsx title="Estado del servidor con TanStack Query"
-const { data: menu, isPending, error } = useQuery({
-  queryKey: ['menu', restauranteId],
-  queryFn: () => api.menu(restauranteId),
-  staleTime: 60_000,          // un minuto sin volver a pedir
-});
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/entities/plato/api/useMenu.ts" region="use-menu" />
+
+Y al pagar, si el servidor rechaza porque un precio cambió, la copia del menú se descarta:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/features/pagar/ui/BotonPagar.tsx" region="pagar" />
 
 <Ojo>
   - **El carrito** es un caso intermedio: del cliente hasta que se envía el pedido.

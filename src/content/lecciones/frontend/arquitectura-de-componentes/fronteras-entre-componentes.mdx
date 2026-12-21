@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nada."
     explica: "Funciones de aptitud."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -84,6 +85,10 @@ export { BotonAgregar } from './ui/BotonAgregar';
 export { useAgregarAlCarrito } from './model/useAgregarAlCarrito';
 // lo demás (ui/Contador.tsx, model/reglas.ts) es interno
 ```
+
+Aquí está la prop `insignia` del botón del proyecto. Quien conoce el carrito le pasa el número:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="packages/ui/src/Boton.tsx" region="boton" />
 
 <Ojo>
   - **Las funciones de aptitud** del tema anterior funcionan igual en el frontend.

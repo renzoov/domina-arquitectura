@@ -24,6 +24,7 @@ preguntas:
       - texto: "Un único archivo CSS."
     explica: "Es un producto."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -75,15 +76,15 @@ Se abandona si es más difícil que hacerlo a mano. Necesita un catálogo donde 
 
 ## En el código
 
-```tsx title="shared/ui/Boton.tsx"
-export function Boton({ variante = 'primario', ...props }: BotonProps) {
-  return <button className={estilos[variante]} {...props} />;
-}
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="packages/ui/src/Boton.tsx" region="boton" />
 
 ```css title="shared/ui/tokens.css"
 :root { --color-primario: #4f8cff; --color-peligro: #ff6b6b; --espacio-2: 8px; --radio: 10px; }
 ```
+
+En el proyecto es un paquete aparte, porque lo usan dos aplicaciones. Una regla cuida que siga sin saber nada de pedidos:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo=".dependency-cruiser.cjs" region="reglas" />
 
 <Ojo>
   - **Sin lógica de negocio** en el design system: un botón no sabe qué es un pedido.

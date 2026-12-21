@@ -25,6 +25,8 @@ preguntas:
       - texto: "pages."
     explica: "Genérico."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -76,17 +78,22 @@ Muy poco. Lee el `id` de la ruta, coloca los widgets y define el título. Si una
 
 El formateo de dinero va en `shared/lib`, porque cualquiera lo usa y no sabe de pedidos. En cambio, el cálculo del total del carrito **sí sabe del negocio**: va en `entities/carrito`. `shared` tiende a convertirse en el cajón donde cae todo. Cuando dudes, pregunta si ese archivo serviría en una aplicación que no vende comida.
 
+### El proyecto para descargar
+
+La app del cliente con esta estructura, su BFF, y el panel del restaurante dividido en partes. No necesita Docker ni base de datos:
+
+- **Inicio:** están las carpetas y los contratos. Falta la lógica, y las pruebas empiezan en rojo.
+- **Final:** se pide desde la app, se prepara y se entrega desde el panel, y se ve en vivo.
+
+<DescargaProyecto tema="frontend" />
+
 ## En el código
 
-```tsx title="widgets/lista-de-platos/ui/ListaDePlatos.tsx"
-import { TarjetaPlato, usePlatos } from '@/entities/plato';
-import { BotonAgregar } from '@/features/agregar-al-carrito';
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/widgets/lista-de-platos/ui/ListaDePlatos.tsx" region="lista-de-platos" />
 
-export function ListaDePlatos({ restauranteId }: { restauranteId: string }) {
-  const { data: platos = [] } = usePlatos(restauranteId);
-  return <ul>{platos.map((p) => <TarjetaPlato key={p.id} plato={p} accion={<BotonAgregar plato={p} />} />)}</ul>;
-}
-```
+El carrito es la otra mitad de la historia. Agregar, aplicar un cupón y pagar se juntan en un widget, y ninguna conoce a las otras:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/widgets/resumen-del-pedido/ui/ResumenDelPedido.tsx" region="resumen" />
 
 <Ojo>
   - **La composición en widgets** evita que features se importen entre sí.

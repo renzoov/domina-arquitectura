@@ -96,6 +96,8 @@ new ModuleFederationPlugin({
 });
 ```
 
+El proyecto del tema **no** usa Module Federation. Cada parte del panel trae su copia de React, y así se puede medir lo que cuesta: entre 77 y 102 kB comprimidos por parte. Funciona porque cada una dibuja su propio árbol y ningún componente cruza de una a otra.
+
 <Ojo>
   - **Las versiones compartidas** deben ser compatibles: acuerda rangos entre equipos.
   - **Consulta la documentación actual:** la herramienta ha evolucionado más allá de webpack.

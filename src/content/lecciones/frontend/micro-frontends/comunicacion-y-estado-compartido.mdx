@@ -24,6 +24,7 @@ preguntas:
       - texto: "Mejora todo."
     explica: "Monolito distribuido."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -78,21 +79,9 @@ Si dos partes intercambian quince eventos, la frontera está en el lugar equivoc
 
 ## En el código
 
-```ts title="Un evento del navegador con contrato"
-// pedidos
-window.dispatchEvent(new CustomEvent('pedido:listo', { detail: { pedidoId: 'p-42' } }));
-// repartidores
-const Detalle = z.object({ pedidoId: z.string() });
+<CodigoProyecto proyecto="14-frontend/final" archivo="packages/contrato-panel/src/index.ts" region="eventos" />
 
-export function montar() {
-  const alEstarListo = (e: Event) => {
-    const d = Detalle.safeParse((e as CustomEvent).detail);
-    if (d.success) resaltar(d.data.pedidoId);
-  };
-  window.addEventListener('pedido:listo', alEstarListo);
-  return () => window.removeEventListener('pedido:listo', alEstarListo);   // el contenedor la llama al desmontar
-}
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="panel/repartidores/src/Entregas.tsx" region="entregas" />
 
 <Ojo>
   - **Documenta los eventos** como contratos, igual que los del backend.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Más props."
     explica: "Abierto a extensión."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -86,6 +87,12 @@ function Tarjeta({ children, pie }: { children: ReactNode; pie?: ReactNode }) {
   <NombrePlato plato={p} /><Precio centavos={p.precioCentavos} />
 </Tarjeta>
 ```
+
+Así se ve en el proyecto. La tarjeta genérica, y la del plato armada con ella:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="packages/ui/src/Tarjeta.tsx" region="tarjeta" />
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/entities/plato/ui/TarjetaPlato.tsx" region="tarjeta-plato" />
 
 <Ojo>
   - **Es el principio abierto/cerrado** en la interfaz: extender sin modificar.

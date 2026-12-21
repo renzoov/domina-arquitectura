@@ -91,4 +91,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'El monolito modular, unos años después. Faltan dos reglas de arquitectura, la línea base, y reemplazar sin miedo dos partes viejas: los precios y las liquidaciones.',
     stack: 'dependency-cruiser · ESLint · Vitest · Node · PostgreSQL',
   },
+  frontend: {
+    carpeta: '14-frontend',
+    seccion: 'feature-sliced-design-a-fondo',
+    falta: 'La estructura, los contratos y los servicios ya están. Faltan las cuentas del carrito, lo que arma el BFF, el seguimiento en vivo y que una parte del panel pueda fallar sin llevarse a las demás.',
+    stack: 'React · Zustand · TanStack Query · Hono · Vite · Steiger',
+  },
 };

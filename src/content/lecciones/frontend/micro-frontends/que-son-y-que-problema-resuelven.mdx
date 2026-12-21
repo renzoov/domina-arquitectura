@@ -25,6 +25,7 @@ preguntas:
       - texto: "Sam Newman."
     explica: "Micro Frontends."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -88,6 +89,10 @@ Un proyecto bien modularizado, con Feature-Sliced Design y responsables por carp
 - Su equipo, alineado con un servicio del backend.
 - Contrato con el contenedor: cómo se monta, qué recibe (sesión, idioma).
 ```
+
+En el proyecto, el contrato entre el contenedor y las partes cabe en dos tipos:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="packages/contrato-panel/src/index.ts" region="montaje" />
 
 <Ojo>
   - **Es Conway en la interfaz:** la estructura sigue a los equipos.

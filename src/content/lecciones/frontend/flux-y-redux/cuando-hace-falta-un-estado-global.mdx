@@ -24,6 +24,7 @@ preguntas:
       - texto: "En localStorage."
     explica: "Caché y revalidación."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -83,6 +84,14 @@ sesión         → Context
 menú, pedidos  → TanStack Query
 modal, filtros → estado local
 ```
+
+En el proyecto, la categoría del menú vive en la dirección:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/shared/lib/ruta.ts" region="ruta" />
+
+Y el carrito guardado no tiene precios. Al volver, se toman del menú de ese momento:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/entities/carrito/model/reglas.test.ts" region="prueba-reglas" />
 
 <Ojo>
   - **Revisa el store** de vez en cuando: tiende a llenarse de cosas que no le tocan.

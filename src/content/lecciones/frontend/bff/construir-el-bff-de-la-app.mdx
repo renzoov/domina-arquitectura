@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se puede."
     explica: "Tipos compartidos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -81,30 +82,17 @@ Si el BFF y la app viven en el mismo repositorio, ambos importan `PantallaSeguim
 
 ## En el código
 
-```ts title="bff-app/src/pantallas/seguimiento.ts"
-import type { PantallaSeguimiento } from '@pedidos/contratos-app';   // tipos compartidos con la app
+<CodigoProyecto proyecto="14-frontend/final" archivo="bff-app/src/pantallas/seguimiento.ts" region="seguimiento" />
 
-app.get('/pantallas/seguimiento/:id', async (c) => {
-  const id = c.req.param('id');
-  const [pedido, entrega] = await Promise.allSettled([
-    pedidos.obtener(id, { clienteId: c.get('clienteId'), timeoutMs: 800 }),
-    reparto.entregaDe(id, { timeoutMs: 400 }),
-  ]);
-  if (pedido.status === 'rejected') {
-    return pedido.reason instanceof NoEncontrado
-      ? c.json({ error: 'pedido no encontrado' }, 404)
-      : c.json({ error: 'pedido no disponible' }, 503);
-  }
-  const e = entrega.status === 'fulfilled' ? entrega.value : null;
-  const r: PantallaSeguimiento = {
-    estado: pedido.value.estado,
-    etaMin: e?.etaMin ?? null,
-    repartidor: e?.nombre ?? null,
-    totalTexto: `US$ ${(pedido.value.totalCentavos / 100).toFixed(2)}`,
-  };
-  return c.json(r);
-});
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="bff-app/src/aplicacion.ts" region="errores" />
+
+Se prueba contra los servicios, sin abrir ningún puerto, y rompiendo uno cada vez:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="bff-app/src/bff.test.ts" region="prueba-seguimiento" />
+
+La pantalla también se actualiza en vivo. El BFF la vuelve a armar, y la manda solo si cambió:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="bff-app/src/aplicacion.ts" region="en-vivo" />
 
 <Ojo>
   - **Sin reglas del negocio:** formatear el total sí; calcularlo, no.

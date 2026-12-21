@@ -25,6 +25,7 @@ preguntas:
       - texto: "Copiar el código."
     explica: "Composición arriba o reúso abajo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -79,11 +80,7 @@ Al activar el linter por primera vez saldrán muchos errores. No intentes resolv
 
 ## En el código
 
-```ts title="steiger.config.ts"
-import { defineConfig } from 'steiger';
-import fsd from '@feature-sliced/steiger-plugin';
-export default defineConfig([...fsd.configs.recommended]);
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="steiger.config.ts" region="steiger" />
 
 ```bash title="En CI"
 npx steiger ./src

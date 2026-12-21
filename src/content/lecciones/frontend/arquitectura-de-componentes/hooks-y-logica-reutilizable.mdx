@@ -24,6 +24,7 @@ preguntas:
       - texto: "No pueden llamar funciones."
     explica: "Dominio aparte."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -94,6 +95,14 @@ export function useSeguimiento(pedidoId: string) {
   return { estado, etaMin: etaPara(estado) };   // etaPara: función pura, probada aparte
 }
 ```
+
+Y este es el del proyecto, con lo que le faltaba al ejemplo: el estado inicial, el aviso cuando se corta y el error si el pedido no existe.
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/features/seguimiento/model/useSeguimiento.ts" region="use-seguimiento" />
+
+La prueba comprueba lo que más se olvida, que es cerrar:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/features/seguimiento/model/useSeguimiento.test.tsx" region="prueba-seguimiento" />
 
 <Ojo>
   - **Prueba el hook** con `renderHook` de Testing Library.

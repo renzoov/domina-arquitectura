@@ -25,6 +25,7 @@ preguntas:
       - texto: "En 2005."
     explica: "Facebook."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
@@ -73,19 +74,7 @@ Porque casi todas las herramientas actuales parten de aquí. Cuando entiendes ac
 
 ## En el código
 
-```ts title="Flux, la idea mínima"
-type Accion = { tipo: 'carrito/agregar'; plato: Plato } | { tipo: 'carrito/quitar'; platoId: string };
-
-const stores: ((a: Accion) => void)[] = [];
-export const despachar = (a: Accion) => stores.forEach((s) => s(a));     // despachador
-
-let lineas: Linea[] = [];                                                 // store del carrito
-stores.push((a) => {
-  if (a.tipo === 'carrito/agregar') lineas = [...lineas, { plato: a.plato, cantidad: 1 }];
-  if (a.tipo === 'carrito/quitar') lineas = lineas.filter((l) => l.plato.id !== a.platoId);
-  avisar();                                                               // las vistas se redibujan
-});
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="patrones/src/flux.ts" region="flux" />
 
 <Ojo>
   - **La librería Flux de Facebook** está archivada; la idea sigue viva en Redux y otras.

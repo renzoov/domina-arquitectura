@@ -517,3 +517,26 @@ jobs:
           cd "$RUNNER_TEMP/inicio"
           pnpm install --frozen-lockfile
           pnpm tipos
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: proyectos/14-frontend/final
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --global pnpm@12.16.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tipos
+      - run: pnpm test
+      - run: pnpm build
+      - name: El punto de partida instala y compila
+        working-directory: .
+        run: |
+          node herramientas/proyectos.mjs --carpeta 14-frontend "$RUNNER_TEMP/inicio"
+          cd "$RUNNER_TEMP/inicio"
+          pnpm install --frozen-lockfile
+          pnpm tipos

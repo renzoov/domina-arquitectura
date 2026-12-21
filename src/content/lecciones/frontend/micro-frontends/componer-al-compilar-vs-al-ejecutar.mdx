@@ -24,6 +24,7 @@ preguntas:
       - texto: "Más CSS."
     explica: "Contratos en tiempo de ejecución."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -89,10 +90,13 @@ También se pueden unir en el servidor, o simplemente con enlaces: cada sección
 { "dependencies": { "@panel/pedidos": "1.8.2", "@panel/menu": "2.3.0" } }
 ```
 
-```ts title="Al ejecutar: cargar desde una URL"
-const { montar } = await import(/* @vite-ignore */ 'https://cdn.interna/panel-menu/entrada.js');
-montar(document.getElementById('menu')!, { sesion, idioma: 'es' });
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="panel/contenedor/src/partes.ts" region="partes" />
+
+Cada parte se carga en un hueco que aísla sus errores:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="panel/contenedor/src/Parte.tsx" region="parte" />
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="panel/contenedor/src/Parte.test.tsx" region="prueba-parte" />
 
 <Ojo>
   - **Al ejecutar,** prepara un plan si una parte no carga: un aviso, no una pantalla en blanco.

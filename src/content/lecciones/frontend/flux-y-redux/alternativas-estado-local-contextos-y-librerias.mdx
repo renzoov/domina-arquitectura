@@ -24,6 +24,7 @@ preguntas:
       - texto: "Un servidor."
     explica: "Alternativa simple."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -74,19 +75,9 @@ Agregar dos veces la misma pizza debe sumar la cantidad, no crear dos líneas. E
 
 ## En el código
 
-```ts title="El carrito con Zustand"
-export function agregarLinea(lineas: Linea[], p: Plato): Linea[] {
-  return lineas.some((l) => l.plato.id === p.id)
-    ? lineas.map((l) => (l.plato.id === p.id ? { ...l, cantidad: l.cantidad + 1 } : l))
-    : [...lineas, { plato: p, cantidad: 1 }];
-}
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/entities/carrito/model/reglas.ts" region="reglas" />
 
-export const useCarrito = create<{ lineas: Linea[]; agregar: (p: Plato) => void }>((set) => ({
-  lineas: [],
-  agregar: (p) => set((s) => ({ lineas: agregarLinea(s.lineas, p) })),
-}));
-// en un componente: const total = useCarrito((s) => totalDe(s.lineas));
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/entities/carrito/model/store.ts" region="store" />
 
 <Ojo>
   - **Context no es un gestor de estado:** cada cambio redibuja a todos sus consumidores.

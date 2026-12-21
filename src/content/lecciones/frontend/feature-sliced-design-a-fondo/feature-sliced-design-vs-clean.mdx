@@ -24,6 +24,7 @@ preguntas:
       - texto: "Servidores."
     explica: "Estructura de carpetas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -81,12 +82,11 @@ El total se calcula en el frontend para mostrarlo al instante, y otra vez en el 
 
 ## En el código
 
-```ts title="entities/carrito/model/reglas.ts: puro"
-export const totalCentavos = (lineas: Linea[], cupon?: Cupon) => {
-  const bruto = lineas.reduce((t, l) => t + l.plato.precioCentavos * l.cantidad, 0);
-  return cupon ? Math.max(0, bruto - descuento(cupon, bruto)) : bruto;
-};
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/entities/carrito/model/reglas.ts" region="reglas" />
+
+La regla que lo vigila es `reglas-puras`:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo=".dependency-cruiser.cjs" region="reglas" />
 
 <Ojo>
   - **La mayoría de los frontends** tienen poco dominio propio: el negocio vive en el backend.

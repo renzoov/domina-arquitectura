@@ -25,6 +25,7 @@ preguntas:
       - texto: "Más velocidad siempre."
     explica: "Viaje en el tiempo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -80,21 +81,7 @@ Un detalle con los selectores: si devuelven un arreglo o un objeto nuevo en cada
 
 ## En el código
 
-```ts title="carrito/model/slice.ts (Redux Toolkit)"
-const carritoSlice = createSlice({
-  name: 'carrito',
-  initialState: { lineas: [] as Linea[] },
-  reducers: {
-    agregar(estado, accion: PayloadAction<Plato>) {
-      const l = estado.lineas.find((x) => x.plato.id === accion.payload.id);
-      if (l) l.cantidad++; else estado.lineas.push({ plato: accion.payload, cantidad: 1 });   // Immer: parece mutar, no muta
-    },
-  },
-});
-export const { agregar } = carritoSlice.actions;
-export const store = configureStore({ reducer: { carrito: carritoSlice.reducer } });
-export const selectTotal = (s: RootState) => s.carrito.lineas.reduce((t, l) => t + l.plato.precioCentavos * l.cantidad, 0);
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="patrones/src/redux.ts" region="redux" />
 
 <Ojo>
   - **Redux Toolkit** evita casi todo el código repetitivo del Redux clásico.

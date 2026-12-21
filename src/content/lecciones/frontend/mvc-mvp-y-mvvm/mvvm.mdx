@@ -25,6 +25,7 @@ preguntas:
       - texto: "Dan Abramov."
     explica: "WPF."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
@@ -77,6 +78,10 @@ const agregar = (p: Plato) => carrito.agregar(p);            // comando
   <p>Total: {{ total }}</p>   <!-- se actualiza solo -->
 </template>
 ```
+
+¿Cómo sabe el framework qué actualizar? Con una idea más pequeña de lo que parece. El proyecto la escribe sin ninguna librería:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="patrones/src/mvvm.ts" region="mvvm" />
 
 <Ojo>
   - **El enlace en dos sentidos** (formularios) es cómodo, pero hace más difícil seguir quién cambió qué.

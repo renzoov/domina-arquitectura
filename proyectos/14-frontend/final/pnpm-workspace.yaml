@@ -1,0 +1,14 @@
+packages:
+  - servicios
+  - bff-app
+  - app-cliente
+  - panel/*
+  - packages/*
+  - patrones
+
+# esbuild (lo usan Vitest y tsx) necesita su script de instalación
+allowBuilds:
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - vite@8.4.5

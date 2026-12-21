@@ -1,0 +1,26 @@
+{
+  "name": "panel-pedidos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5181 --strictPort",
+    "publicado": "vite preview --port 5181 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run --passWithNoTests",
+    "tipos": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pedidos/contrato-panel": "workspace:*",
+    "@pedidos/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

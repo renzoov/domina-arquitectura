@@ -25,6 +25,7 @@ preguntas:
       - texto: "No se entera."
     explica: "Observador."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import PatronesFrontend from '../../../../components/diagramas/PatronesFrontend.astro';
@@ -67,27 +68,9 @@ En los frameworks web del servidor, el controlador recibe una petición, pide da
 
 ## En el código
 
-```ts title="MVC en pocas líneas"
-class Carrito {                                   // Modelo
-  private lineas: Linea[] = []; private oyentes: (() => void)[] = [];
-  agregar(p: Plato) { this.lineas.push({ plato: p, cantidad: 1 }); this.oyentes.forEach((f) => f()); }
-  total() { return this.lineas.reduce((t, l) => t + l.plato.precioCentavos * l.cantidad, 0); }
-  observar(f: () => void) {
-    this.oyentes.push(f);
-    return () => { this.oyentes = this.oyentes.filter((o) => o !== f); };
-  }
-}
-class VistaCarrito {                              // Vista
-  private darDeBaja: () => void;
-  constructor(private carrito: Carrito, private el: HTMLElement) { this.darDeBaja = carrito.observar(() => this.dibujar()); }
-  dibujar() { this.el.textContent = `US$ ${(this.carrito.total() / 100).toFixed(2)}`; }
-  quitar() { this.darDeBaja(); this.el.remove(); }
-}
-class ControladorCarrito {                        // Controlador
-  constructor(private carrito: Carrito) {}
-  alAgregar(p: Plato) { this.carrito.agregar(p); }
-}
-```
+<CodigoProyecto proyecto="14-frontend/final" archivo="patrones/src/mvc.ts" region="mvc" />
+
+El proyecto del tema trae el mismo carrito hecho de cinco maneras, una al lado de la otra. `pnpm patrones` lo abre en el navegador.
 
 <Ojo>
   - **«MVC» en Rails o Express** no es exactamente el de 1979: allí el controlador responde peticiones HTTP.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "No tiene relación."
     explica: "Decisiones propias."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -79,6 +80,10 @@ function Total({ lineas }: { lineas: Linea[] }) {
   return <p>Total: US$ {(total / 100).toFixed(2)}</p>;
 }
 ```
+
+En la app del proyecto, `BotonAgregar` lee del store y se redibuja solo cuando cambia lo que leyó:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="app-cliente/src/features/agregar-al-carrito/ui/BotonAgregar.tsx" region="boton-agregar" />
 
 <Ojo>
   - **Las etiquetas importan poco:** importa que el estado tenga un dueño claro y la lógica no viva en los botones.

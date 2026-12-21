@@ -24,6 +24,7 @@ preguntas:
       - texto: "Mejora."
     explica: "Un BFF por experiencia."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -84,6 +85,10 @@ const puedeCancelar = pedido.estado === 'confirmado' && minutosDesde(pedido.crea
 // ✓ Pedidos la expone en su respuesta
 const { puedeCancelar } = await pedidos.obtener(id);
 ```
+
+En el proyecto, la regla está en el servicio de Pedidos, y el BFF y la app solo pasan la respuesta:
+
+<CodigoProyecto proyecto="14-frontend/final" archivo="servicios/src/pedidos.ts" region="puede-cancelar" />
 
 <Ojo>
   - **El tema cierra aquí:** con esto tienes las herramientas para ordenar el frontend del sistema.
