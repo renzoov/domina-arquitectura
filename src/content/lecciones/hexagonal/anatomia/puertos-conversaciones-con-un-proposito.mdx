@@ -25,6 +25,7 @@ preguntas:
       - texto: "La base de datos."
     explica: "Si el puerto copia la API del proveedor, la aplicación queda atada a él aunque haya una interfaz en medio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -97,18 +98,7 @@ Un puerto no termina en los tipos de ida. ¿Qué puede salir mal? «Fondos insuf
 
 ## En el código
 
-```ts title="puertos/salida/cobrador.ts"
-import type { Dinero } from '../../dominio/dinero';
-
-// La conversación «cobrar», en el idioma de la aplicación.
-export interface Cobrador {
-  cobrar(pedidoId: string, monto: Dinero): Promise<ResultadoDelCobro>;
-}
-
-export type ResultadoDelCobro =
-  | { aprobado: true; referencia: string }
-  | { aprobado: false; motivo: 'rechazado' | 'fondos_insuficientes' };
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/puertos/salida/cobrador.ts" region="cobrador" />
 
 <Ojo>
   - **Un puerto no es el número de puerto de red** ni una carpeta: es una conversación.

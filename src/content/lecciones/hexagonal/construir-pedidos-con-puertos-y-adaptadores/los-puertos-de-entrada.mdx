@@ -24,6 +24,7 @@ preguntas:
       - texto: "El repositorio de PostgreSQL."
     explica: "La aplicación implementa sus puertos de entrada. Los adaptadores primarios los usan."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -78,30 +79,11 @@ En este proyecto usas uno por conversación (como Cockburn: pocos puertos). Si u
 
 ## En el código
 
-```ts title="aplicacion/puertos/entrada/gestionar-pedidos.ts"
-export interface PeticionRealizar {
-  clienteId: string;
-  restauranteId: string;
-  platos: { platoId: string; cantidad: number }[];
-}
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/puertos/entrada/gestionar-pedidos.ts" region="gestionar-pedidos" />
 
-export interface GestionarPedidos {
-  realizar(p: PeticionRealizar): Promise<{ pedidoId: string; totalCentavos: number }>;
-  cancelar(pedidoId: string, clienteId: string): Promise<void>;
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/gestion-de-pedidos.ts" region="gestion-de-pedidos" />
 
-```ts title="aplicacion/gestion-de-pedidos.ts"
-export class GestionDePedidos implements GestionarPedidos {
-  constructor(
-    private readonly realizarPedido: RealizarPedido,
-    private readonly cancelarPedido: CancelarPedido,
-  ) {}
-
-  realizar(p: PeticionRealizar) { return this.realizarPedido.ejecutar(p); }
-  cancelar(pedidoId: string, clienteId: string) { return this.cancelarPedido.ejecutar({ pedidoId, clienteId }); }
-}
-```
+El proyecto tiene además un tercer puerto muy pequeño, `ConsultarRestaurantes`, para la lista y el menú. No habla de pedidos: es otra conversación.
 
 <EnElFrontend>
   En la app del cliente, el puerto de entrada es lo que los componentes pueden pedir: `agregarAlCarrito`, `hacerPedido`, `seguirPedido`. Un hook como `usePedidos()` puede exponerlo sin que el componente sepa cómo funciona.

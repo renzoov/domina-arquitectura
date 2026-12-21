@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nunca."
     explica: "En el frontend, el costo pesa más: muchas pantallas solo muestran lo que dice la API."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -70,28 +71,11 @@ En el tema de Clean viste React como adaptador de entrada y la API como adaptado
 
 ## En el código
 
-```ts title="app-cliente/src/aplicacion/puertos.ts"
-export interface ApiDePedidos {
-  crear(p: { restauranteId: string; platos: { platoId: string; cantidad: number }[] }): Promise<{ pedidoId: string }>;
-}
-export interface AlmacenDelCarrito {
-  leer(): Carrito | null;
-  guardar(c: Carrito): void;
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="web/src/aplicacion/puertos.ts" region={['api-de-pedidos', 'almacen']} />
 
-```tsx title="app-cliente/src/ui/BotonPedir.tsx (adaptador primario)"
-export function BotonPedir() {
-  const { hacerPedido } = useAplicacion();          // los puertos, por contexto
-  const [estado, setEstado] = useState<'listo' | 'enviando' | 'error'>('listo');
-  return (
-    <button disabled={estado === 'enviando'} onClick={async () => {
-      setEstado('enviando');
-      try { await hacerPedido(); setEstado('listo'); } catch { setEstado('error'); }
-    }}>Pedir</button>
-  );
-}
-```
+El adaptador primario, en React:
+
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="web/src/pantallas/BotonPedir.tsx" region="boton-pedir" />
 
 <EnElFrontend>
   En el tema de Clean, la sección «Clean en el frontend» arma esta misma app con más detalle. Aquí solo cambia el vocabulario: adaptadores conductores y conducidos.

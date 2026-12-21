@@ -24,6 +24,7 @@ preguntas:
       - texto: "Cualquier adaptador."
     explica: "El arranque conecta las piezas. Por eso nadie lo importa a él y él puede importar a todos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -73,7 +74,7 @@ Escribes la frontera como **reglas automáticas**, igual que en N-capas y en Cle
 
 dependency-cruiser no solo dice «error»: dice **qué regla**, **qué archivo** y **qué importación**. Por ejemplo:
 
-```text title="Salida de npm run arquitectura"
+```text title="Salida de pnpm test:arquitectura"
   error aplicacion-sin-librerias-tecnicas: src/aplicacion/casos-de-uso/cancelar-pedido.ts → hono
 
 ✘ 1 dependency violations (1 errors, 0 warnings). 42 modules, 97 dependencies cruised.
@@ -88,26 +89,12 @@ Lo que nunca conviene es desactivar la regla «hasta que tengamos tiempo»: la f
 
 ## En el código
 
-```js title=".dependency-cruiser.cjs"
-module.exports = {
-  forbidden: [
-    { name: 'aplicacion-no-sale', severity: 'error',
-      from: { path: '^src/aplicacion' }, to: { path: '^src/(adaptadores|arranque)' } },
-    { name: 'aplicacion-sin-librerias-tecnicas', severity: 'error',
-      from: { path: '^src/aplicacion' }, to: { dependencyTypes: ['npm'] } },
-    { name: 'adaptadores-independientes', severity: 'error',
-      from: { path: '^src/adaptadores/([^/]+)/([^/]+)' }, to: { path: '^src/adaptadores/', pathNot: '^src/adaptadores/$1/$2' } },
-    { name: 'nadie-importa-el-arranque', severity: 'error',
-      from: { pathNot: '^src/arranque' }, to: { path: '^src/arranque' } },
-    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
-  ],
-  // sin esto, los "import type" no se revisan
-  options: { tsPreCompilationDeps: true },
-};
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/.dependency-cruiser.cjs" region="reglas" />
 
-```json title="package.json"
-{ "scripts": { "arquitectura": "depcruise src --config .dependency-cruiser.cjs" } }
+Las pruebas quedan fuera de las dos primeras reglas, porque sí importan Vitest y sus constructores de datos.
+
+```json title="api/package.json"
+{ "scripts": { "test:arquitectura": "depcruise src --config .dependency-cruiser.cjs" } }
 ```
 
 <Ojo>

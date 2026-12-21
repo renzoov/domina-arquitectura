@@ -25,6 +25,7 @@ preguntas:
       - texto: "Fallan hasta que se borren."
     explica: "Es la gran ventaja de probar por los bordes: el interior se puede reorganizar con libertad."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -85,27 +86,7 @@ Es el costo de probar desde fuera. La prueba dice «el total está mal» y no se
 
 ## En el código
 
-```ts title="pruebas/realizar-pedido.test.ts"
-describe('Realizar un pedido', () => {
-  it('cobra el total y avisa al restaurante', async () => {
-    const { gestionar, cobrador, notificador } = prepararAplicacion();
-
-    const { pedidoId, totalCentavos } = await gestionar.realizar({
-      clienteId: 'c-1', restauranteId: 'r-1', platos: [{ platoId: 'lomo', cantidad: 2 }],
-    });
-
-    expect(totalCentavos).toBe(2_450);
-    expect(cobrador.cobros).toEqual([{ pedidoId, monto: Dinero.centavos(2_450) }]);
-    expect(notificador.nuevos).toEqual([pedidoId]);
-  });
-
-  it('no cobra si el restaurante está cerrado', async () => {
-    const { gestionar, cobrador } = prepararAplicacion({ hora: '23:30' });
-    await expect(gestionar.realizar(unPedidoValido())).rejects.toThrow(RestauranteCerrado);
-    expect(cobrador.cobros).toEqual([]);
-  });
-});
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/pruebas/realizar-pedido.test.ts" region={['prueba-realizar', 'prueba-pago']} />
 
 <Ojo>
   - **No uses *mocks* que verifican cada llamada interna.** Atan la prueba a la implementación; prefiere dobles con estado (en memoria, espías).

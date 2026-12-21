@@ -24,6 +24,7 @@ preguntas:
       - texto: "La entidad Pedido maneja el error SMTP."
     explica: "Los fallos técnicos se tratan en el adaptador. Si el negocio necesita saberlo, se traduce a un error de la aplicación."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Profundiza from '../../../../components/leccion/Profundiza.astro';
@@ -93,29 +94,11 @@ El texto y el diseño del correo pertenecen al adaptador. Que haya que avisar al
 
 ## En el código
 
-```ts title="adaptadores/conducidos/avisos/"
-export class NotificadorPorConsola implements Notificador {
-  async avisarNuevoPedido(p: Pedido) { console.log(`[aviso] nuevo pedido ${p.id} para ${p.restauranteId}`); }
-  async avisarCancelacion(p: Pedido) { console.log(`[aviso] pedido ${p.id} cancelado`); }
-}
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conducidos/avisos/notificador-por-consola.ts" region="notificador-por-consola" />
 
-export class RepartidorDeAvisos implements Notificador {
-  constructor(private readonly canales: Notificador[], private readonly registro: Registro) {}
-  avisarNuevoPedido(p: Pedido) { return this.repartir(p, (c) => c.avisarNuevoPedido(p)); }
-  avisarCancelacion(p: Pedido) { return this.repartir(p, (c) => c.avisarCancelacion(p)); }
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conducidos/avisos/repartidor-de-avisos.ts" region="repartidor-de-avisos" />
 
-  private async repartir(p: Pedido, avisar: (canal: Notificador) => Promise<void>) {
-    const resultados = await Promise.allSettled(this.canales.map(avisar));
-    resultados.forEach((r, i) => {
-      if (r.status === 'rejected') this.registro.error({ pedido: p.id, canal: this.canales[i].constructor.name, causa: r.reason });
-    });
-  }
-}
-```
-
-```ts title="arranque (producción)"
-const notificador = new RepartidorDeAvisos([new NotificadorPorCorreo(smtp), new NotificadorPush(fcm)], registro);
-```
+En producción, `elegirNotificador` arma el repartidor con el correo y el *push* (lo verás en la lección siguiente). El proyecto lee sus direcciones y claves de la configuración.
 
 <Profundiza web="domina-patrones" href="https://domina-patrones.pages.dev/patrones/estructurales/composite/">
   El patrón Composite está explicado a fondo, con más ejemplos y sus errores comunes.

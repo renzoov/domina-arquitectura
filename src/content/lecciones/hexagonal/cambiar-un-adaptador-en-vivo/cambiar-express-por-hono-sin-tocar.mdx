@@ -24,6 +24,7 @@ preguntas:
       - texto: "Preguntando al equipo."
     explica: "Las pruebas de la aplicación ni se enteran. Las de extremo a extremo hablan HTTP y valen para los dos servidores."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -104,34 +105,15 @@ Que sea fácil no lo hace necesario. «Es más moderno» no es un motivo. Quizá
 
 ## En el código
 
-```ts title="adaptadores/conductores/http/rutas-hono-de-pedidos.ts"
-import { Hono } from 'hono';
-import type { ContentfulStatusCode } from 'hono/utils/http-status';
-import type { GestionarPedidos } from '../../../aplicacion/puertos/entrada/gestionar-pedidos';
-import { aCodigoHttp } from './errores-http';
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conductores/http/rutas-hono-de-pedidos.ts" region="rutas-hono" />
 
-export function rutasHonoDePedidos(gestionar: GestionarPedidos) {
-  const app = new Hono<{ Variables: { clienteId: string } }>();
+En el arranque cambia una línea. El proyecto conserva los dos servidores y elige con la variable `SERVIDOR`, para que puedas compararlos:
 
-  app.delete('/pedidos/:id', async (c) => {
-    await gestionar.cancelar(c.req.param('id'), c.get('clienteId'));
-    return c.body(null, 204);
-  });
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/arranque/servidor.ts" region="servidor" />
 
-  app.onError((e, c) => {
-    const { estado, mensaje } = aCodigoHttp(e);
-    return c.json({ error: mensaje }, estado as ContentfulStatusCode);   // Hono tipa los códigos
-  });
-  return app;
-}
-```
+`crearAppHono` cumple el papel que tenía `crearServidorExpress`: identifica al cliente, monta estas rutas y traduce los errores con la misma tabla.
 
-```ts title="main.ts (la línea que cambia)"
-// antes: crearServidorExpress(gestionar).listen(config.PUERTO);
-serve({ fetch: crearAppHono(gestionar).fetch, port: config.PUERTO });
-```
-
-`crearAppHono` cumple el papel que tenía `crearServidorExpress`: lee la sesión y monta estas rutas.
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conductores/http/app-hono.ts" region="app-hono" />
 
 <Ojo>
   - **Si tuviste que tocar un caso de uso**, había algo de Express adentro. Es la mejor señal de dónde estaba la fuga.

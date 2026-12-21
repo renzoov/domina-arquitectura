@@ -24,6 +24,7 @@ preguntas:
       - texto: "En el puerto GestionarPedidos."
     explica: "El error es del negocio; el código 409 es de HTTP. La traducción vive en el adaptador."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -97,25 +98,15 @@ La última fila de la tabla merece cuidado. A un error que no conoces se respond
 
 ## En el código
 
-```ts title="adaptadores/conductores/http/rutas-express-de-pedidos.ts"
-import { Router, type Request, type Response, type NextFunction } from 'express';
-import type { GestionarPedidos } from '../../../aplicacion/puertos/entrada/gestionar-pedidos';
-import { aCodigoHttp } from './errores-http';
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conductores/http/rutas-express-de-pedidos.ts" region="rutas-express" />
 
-export function rutasExpressDePedidos(gestionar: GestionarPedidos): Router {
-  const r = Router();
-  r.delete('/pedidos/:id', async (req: Request, res: Response) => {
-    await gestionar.cancelar(req.params.id, req.clienteId);   // 1 y 2
-    res.status(204).end();                                    // 3
-  });
-  return r;
-}
+El cuarto paso, traducir los errores, está en el servidor que monta estas rutas:
 
-export const manejarErrores = (e: unknown, _req: Request, res: Response, _n: NextFunction) => {
-  const { estado, mensaje } = aCodigoHttp(e);                     // 4
-  res.status(estado).json({ error: mensaje });
-};
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conductores/http/servidor-express.ts" region="servidor-express" />
+
+Y la tabla de errores vive aparte:
+
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conductores/http/errores-http.ts" region="errores-http" />
 
 La ruta no necesita `try/catch`: Express 5 pasa al manejador lo que lanza una función asíncrona. Fíjate en `aCodigoHttp`: no importa Express. Así lo podrás reutilizar con Hono.
 

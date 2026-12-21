@@ -94,14 +94,18 @@ Renombrar con el editor es seguro y rápido. Hazlo en un cambio aparte, sin toca
 
 ## En el código
 
-```arbol title="api/src/adaptadores/"
+```arbol title="proyectos/03-hexagonal/final/api/src/adaptadores/"
 conductores/
-  http/        rutas-express-de-pedidos.ts
+  http/        rutas-express-de-pedidos.ts  rutas-hono-de-pedidos.ts
   cli/         comandos-cli-de-pedidos.ts
 conducidos/
   postgres/    repositorio-de-pedidos-postgres.ts  lectura-de-pedidos-postgres.ts
+  memoria/     repositorio-de-pedidos-en-memoria.ts
   pagos/       cobrador-de-la-pasarela.ts  cobrador-simulado.ts
-  avisos/      notificador-por-correo.ts  notificador-por-consola.ts
+  avisos/      notificador-por-correo.ts  notificador-push.ts  notificador-por-consola.ts
+  mapas/       estimador-por-mapas.ts  estimador-por-distancia.ts
+  reloj/       reloj-del-sistema.ts
+  ids/         generador-de-ids-uuid.ts
 ```
 
 <Ojo>

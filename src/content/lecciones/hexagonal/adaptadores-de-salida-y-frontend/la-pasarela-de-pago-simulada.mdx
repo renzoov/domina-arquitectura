@@ -24,6 +24,7 @@ preguntas:
       - texto: "En ninguno."
     explica: "El arranque elige el adaptador según el entorno (lo verás en esta misma sección)."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -92,31 +93,11 @@ La traducción convierte cualquier código que no conoce en «rechazado». Es pr
 
 ## En el código
 
-```ts title="adaptadores/conducidos/pagos/cobrador-simulado.ts"
-export class CobradorSimulado implements Cobrador {
-  readonly cobros: { pedidoId: string; monto: Dinero }[] = [];
-  constructor(private respuesta: ResultadoDelCobro = { aprobado: true, referencia: 'sim-1' }) {}
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conducidos/pagos/cobrador-simulado.ts" region="cobrador-simulado" />
 
-  responder(r: ResultadoDelCobro) { this.respuesta = r; }
+El adaptador real, con su traducción:
 
-  async cobrar(pedidoId: string, monto: Dinero) {
-    this.cobros.push({ pedidoId, monto });
-    return this.respuesta;
-  }
-}
-```
-
-```ts title="adaptadores/conducidos/pagos/cobrador-de-la-pasarela.ts (la traducción)"
-const MOTIVOS: Record<string, 'rechazado' | 'fondos_insuficientes'> = {
-  card_declined: 'rechazado',
-  insufficient_funds: 'fondos_insuficientes',
-};
-
-function traducir(r: RespuestaDeLaPasarela): ResultadoDelCobro {
-  if (r.status === 'succeeded') return { aprobado: true, referencia: r.id };
-  return { aprobado: false, motivo: MOTIVOS[r.decline_code] ?? 'rechazado' };
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conducidos/pagos/cobrador-de-la-pasarela.ts" region={['traducir', 'cobrador-de-la-pasarela']} />
 
 <Ojo>
   - **Nunca dejes el cobrador simulado activo en producción por error.** El arranque debe fallar si falta la clave de la pasarela en producción.

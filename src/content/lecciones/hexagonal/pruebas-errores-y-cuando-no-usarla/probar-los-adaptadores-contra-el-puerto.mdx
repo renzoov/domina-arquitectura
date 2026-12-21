@@ -24,6 +24,7 @@ preguntas:
       - texto: "Porque TypeScript no lo permite."
     explica: "Para lo que no controlas, prueba la integración real; para lo tuyo, usa puertos y dobles."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -89,7 +90,7 @@ El adaptador también traduce los fallos. Si dos pedidos llegan con la misma cla
 
 ### Datos limpios en cada prueba
 
-Compartir el contenedor ahorra tiempo, pero también comparte las filas. Una prueba deja tres pedidos, y la siguiente, que esperaba una lista vacía, falla **según el orden**. Vacía las tablas antes de cada una, o usa identificadores distintos. Y cierra las conexiones: el ejemplo crea una por prueba, y con muchas se agotan.
+Compartir el contenedor ahorra tiempo, pero también comparte las filas. Una prueba deja tres pedidos, y la siguiente, que esperaba una lista vacía, falla **según el orden**. Vacía las tablas antes de cada una, o usa identificadores distintos. El proyecto hace lo segundo. Y cierra las conexiones al terminar: si cada prueba abre la suya, se agotan.
 
 ### ¿Y la pasarela de pago?
 
@@ -97,29 +98,21 @@ No puedes levantarla en un contenedor. Usa su entorno de pruebas, con unas pocas
 
 ## En el código
 
-```ts title="pruebas/integracion/repositorio-de-pedidos-postgres.test.ts"
-import { PostgreSqlContainer } from '@testcontainers/postgresql';
+El contrato, contra PostgreSQL. La base se levanta con `docker compose up -d` (o apuntas `DATABASE_URL` a otra), y las migraciones se aplican una sola vez, antes de empezar:
 
-describe('RepositorioDePedidosPostgres', () => {
-  let contenedor: StartedPostgreSqlContainer;
-  beforeAll(async () => { contenedor = await new PostgreSqlContainer('postgres:17').start(); await migrar(contenedor.getConnectionUri()); }, 60_000);
-  afterAll(() => contenedor.stop());
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/pruebas/integracion/repositorio-de-pedidos-postgres.test.ts" region="prueba-repositorio" />
 
-  contratoRepositorioDePedidos(async () => new RepositorioDePedidosPostgres(conectar(contenedor.getConnectionUri())));
-});
-```
+Los adaptadores HTTP, con una aplicación doble detrás. Las mismas pruebas corren contra Express y contra Hono (el archivo sigue con más casos):
 
-```ts title="pruebas/adaptadores/rutas-hono.test.ts"
-it('traduce NoSePuedeCancelar a 409', async () => {
-  const gestionar: GestionarPedidos = { realizar: vi.fn(), cancelar: vi.fn().mockRejectedValue(new NoSePuedeCancelar('p-7', 'en_cocina')) };
-  const res = await crearAppHono(gestionar).request('/pedidos/p-7', { method: 'DELETE' });
-  expect(res.status).toBe(409);
-});
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/pruebas/adaptadores/servidores.test.ts" region="los-dos-servidores" />
+
+Y la pasarela, contra un servidor local que responde lo que la prueba le pide:
+
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/pruebas/adaptadores/servicios-externos.test.ts" region="prueba-pasarela" />
 
 <Ojo>
   - **Las pruebas de adaptadores no repiten las reglas.** Si una prueba HTTP comprueba que no se cancela en cocina, está probando dos veces lo mismo.
-  - **El contenedor tarda en arrancar:** comparte uno por archivo, no uno por prueba.
+  - **La base tarda en arrancar:** comparte una para todas las pruebas, no una por prueba.
 </Ojo>
 
 <Resumen>

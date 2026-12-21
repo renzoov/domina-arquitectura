@@ -24,6 +24,7 @@ preguntas:
       - texto: "Sí: los join solo se permiten en el dominio."
     explica: "Optimizar la lectura es trabajo del adaptador. La frontera se mantiene mientras el puerto hable el idioma de la aplicación."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -98,27 +99,9 @@ Se conserva por **uniformidad**: todo lo que la aplicación ofrece está en los 
 
 ## En el código
 
-```ts title="aplicacion/puertos/salida/lectura-de-pedidos.ts"
-export interface ResumenDePedido {
-  id: string;
-  restaurante: string;
-  realizadoEn: Date;
-  totalCentavos: number;
-  estado: 'pendiente' | 'en_cocina' | 'en_camino' | 'entregado' | 'cancelado';
-}
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/puertos/salida/lectura-de-pedidos.ts" region="lectura-de-pedidos" />
 
-export interface LecturaDePedidos {
-  delCliente(clienteId: string, limite: number): Promise<ResumenDePedido[]>;
-}
-```
-
-```ts title="aplicacion/consulta-de-pedidos-app.ts"
-export class ConsultaDePedidosApp implements ConsultarPedidos {
-  constructor(private readonly lectura: LecturaDePedidos, private readonly verPedido: VerPedido) {}
-  listar(clienteId: string) { return this.lectura.delCliente(clienteId, 50); }
-  ver(pedidoId: string, clienteId: string) { return this.verPedido.ejecutar({ pedidoId, clienteId }); }
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/consulta-de-pedidos-app.ts" region="consulta-de-pedidos-app" />
 
 <Ojo>
   - **No uses el puerto de lectura para cambiar datos.** Si una operación modifica algo, pasa por el repositorio y la entidad.

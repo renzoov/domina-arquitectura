@@ -25,4 +25,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'El núcleo (las entidades y los casos de uso) está por escribir y sus pruebas, en rojo.',
     stack: 'Node · Express · Drizzle · PostgreSQL · React · Vite',
   },
+  hexagonal: {
+    carpeta: '03-hexagonal',
+    seccion: 'construir-pedidos-con-puertos-y-adaptadores',
+    falta: 'Los puertos ya están escritos. Faltan los casos de uso, las rutas de Hono y la línea de comandos, con sus pruebas en rojo.',
+    stack: 'Node · Express y Hono · Drizzle · PostgreSQL · React · Vite',
+  },
 };

@@ -24,6 +24,7 @@ preguntas:
       - texto: "No guardar nada."
     explica: "PostgreSQL guarda una copia por naturaleza. Si el doble guarda la referencia, oculta errores (como olvidar llamar a guardar)."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -91,34 +92,9 @@ Es una opción razonable. Un contenedor arranca en segundos, y te ahorras manten
 
 ## En el código
 
-```ts title="adaptadores/conducidos/memoria/repositorio-de-pedidos-en-memoria.ts"
-export class RepositorioDePedidosEnMemoria implements RepositorioDePedidos {
-  private readonly datos = new Map<string, DatosDePedido>();   // datos simples, como las filas
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conducidos/memoria/repositorio-de-pedidos-en-memoria.ts" region="repositorio-en-memoria" />
 
-  async buscarPorId(id: string) {
-    const d = this.datos.get(id);
-    return d ? Pedido.reconstruir(structuredClone(d)) : null;   // un pedido nuevo: como si viniera de la base
-  }
-  async guardar(pedido: Pedido) {
-    this.datos.set(pedido.id, structuredClone(aDatos(pedido)));
-  }
-}
-```
-
-```ts title="pruebas/contrato/repositorio-de-pedidos.contrato.ts"
-export function contratoRepositorioDePedidos(crear: () => Promise<RepositorioDePedidos>) {
-  it('devuelve null si el pedido no existe', async () => {
-    expect(await (await crear()).buscarPorId('no-existe')).toBeNull();
-  });
-  it('guarda una copia: cambiar el objeto sin guardar no cambia lo guardado', async () => {
-    const repo = await crear();
-    const pedido = unPedido();
-    await repo.guardar(pedido);
-    pedido.cancelar();
-    expect((await repo.buscarPorId(pedido.id))!.estado).toBe('pendiente');
-  });
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/pruebas/contrato/repositorio-de-pedidos.contrato.ts" region="contrato" />
 
 <Ojo>
   - **`structuredClone` copia los datos pero no la clase.** Si clonaras el `Pedido` directamente, la copia perdería `cancelar()` y los demás métodos. Por eso se guardan datos simples y se vuelve a armar con su fábrica, `Pedido.reconstruir(...)`.

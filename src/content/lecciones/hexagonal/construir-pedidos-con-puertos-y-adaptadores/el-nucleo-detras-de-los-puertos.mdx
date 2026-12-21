@@ -24,6 +24,7 @@ preguntas:
       - texto: "Escribe SQL."
     explica: "El caso de uso coordina usando puertos de salida y deja las reglas a la entidad."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -93,23 +94,11 @@ Puede que hagas la prueba del hexágono vacío y encuentres pocas reglas en ambo
 
 El caso de uso es el de Clean, con los `import` nuevos:
 
-```ts title="aplicacion/casos-de-uso/cancelar-pedido.ts"
-import type { RepositorioDePedidos } from '../puertos/salida/repositorio-de-pedidos';
-import type { Notificador } from '../puertos/salida/notificador';
-import { PedidoNoEncontrado } from '../dominio/errores';
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/casos-de-uso/cancelar-pedido.ts" region="cancelar-pedido" />
 
-export class CancelarPedido {
-  constructor(private readonly pedidos: RepositorioDePedidos, private readonly notificador: Notificador) {}
+Y este es el que más puertos usa. Fíjate en el orden: primero las reglas, después el cobro, y solo si se aprobó, guardar y avisar:
 
-  async ejecutar({ pedidoId, clienteId }: { pedidoId: string; clienteId: string }) {
-    const pedido = await this.pedidos.buscarPorId(pedidoId);
-    if (!pedido || pedido.clienteId !== clienteId) throw new PedidoNoEncontrado(pedidoId);
-    pedido.cancelar();                       // la regla, en la entidad
-    await this.pedidos.guardar(pedido);
-    await this.notificador.avisarCancelacion(pedido);
-  }
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/casos-de-uso/realizar-pedido.ts" region="realizar-pedido" />
 
 <Ojo>
   - **Un hexágono lleno de interfaces y sin reglas** no es Hexagonal: es una capa de indirección.

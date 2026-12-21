@@ -24,6 +24,7 @@ preguntas:
       - texto: "El proveedor de pagos."
     explica: "El puerto se diseña desde adentro: lo que el negocio necesita, no lo que la herramienta ofrece."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -69,7 +70,7 @@ Cada puerto expone **lo que el negocio necesita**, no lo que la herramienta ofre
 | `db.select().from(pedidos).where(...)` | `buscarPorId(id)` |
 | `stripe.paymentIntents.create({...})` | `cobrar(pedidoId, monto)` |
 | `transporter.sendMail({...})` | `avisarNuevoPedido(pedido)` |
-| `new Date()` | `ahora()` |
+| `new Date()` | `minutosDelDia()` |
 
 ### Lo que parece interno pero es externo
 
@@ -101,21 +102,15 @@ La pregunta es si la pieza **sale del proceso o cambia sola**. La base, la red, 
 
 ## En el código
 
-```ts title="aplicacion/puertos/salida/"
-export interface RepositorioDePedidos {
-  buscarPorId(id: string): Promise<Pedido | null>;
-  guardar(pedido: Pedido): Promise<void>;
-}
+Tres de ellos, cada uno en su archivo:
 
-export interface Notificador {
-  avisarNuevoPedido(pedido: Pedido): Promise<void>;
-  avisarCancelacion(pedido: Pedido): Promise<void>;
-}
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/puertos/salida/repositorio-de-pedidos.ts" region="repositorio-de-pedidos" />
 
-export interface Reloj {
-  ahora(): Date;
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/puertos/salida/notificador.ts" region="notificador" />
+
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/puertos/salida/reloj.ts" region="reloj" />
+
+`Reloj` no devuelve la fecha, sino los minutos desde medianoche: es lo único que el restaurante necesita para saber si está abierto.
 
 <Ojo>
   - **Los repositorios sí reciben y devuelven entidades.** Están adentro de la frontera conceptual: guardan objetos del negocio.

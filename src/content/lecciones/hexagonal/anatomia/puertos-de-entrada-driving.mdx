@@ -25,6 +25,7 @@ preguntas:
       - texto: "Nadie: es solo documentación."
     explica: "El adaptador de entrada (por ejemplo, el controlador) lo usa; la aplicación lo implementa."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -107,21 +108,9 @@ Con dos carpetas, el proyecto se explica solo. `entrada/` dice qué sabe hacer e
 
 ## En el código
 
-```ts title="puertos/entrada/gestionar-pedidos.ts"
-// Lo que la aplicación ofrece. Lo implementan los casos de uso.
-export interface GestionarPedidos {
-  realizar(peticion: PeticionRealizar): Promise<{ pedidoId: string; totalCentavos: number }>;
-  cancelar(pedidoId: string, clienteId: string): Promise<void>;
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/puertos/entrada/gestionar-pedidos.ts" region="gestionar-pedidos" />
 
-```ts title="puertos/salida/repositorio-de-pedidos.ts"
-// Lo que la aplicación necesita. Lo implementan los adaptadores.
-export interface RepositorioDePedidos {
-  buscarPorId(id: string): Promise<Pedido | null>;
-  guardar(pedido: Pedido): Promise<void>;
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/puertos/salida/repositorio-de-pedidos.ts" region="repositorio-de-pedidos" />
 
 <Ojo>
   - **«Entrada» y «salida» no hablan de datos**, sino de quién empieza la conversación. Un puerto de salida también devuelve datos (`buscarPorId`).

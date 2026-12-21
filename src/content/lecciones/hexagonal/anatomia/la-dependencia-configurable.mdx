@@ -25,6 +25,7 @@ preguntas:
       - texto: "Evitar escribir adaptadores."
     explica: "El mismo código de la aplicación funciona con adaptadores distintos según quién la arme."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Profundiza from '../../../../components/leccion/Profundiza.astro';
@@ -76,34 +77,13 @@ Un punto de arranque **afuera** del hexágono: el `main.ts` que viste en Clean, 
 
 ## En el código
 
-```ts title="main.ts (producción)"
-const db = conectar(config.DATABASE_URL);
-const pedidos = new RepositorioDePedidosPostgres(db);
-const cobrador = new CobradorDeLaPasarela(config.PAGOS_CLAVE);
-const notificador = new NotificadorPorCorreo(config.SMTP_URL);
-const restaurantes = new CatalogoDeRestaurantesPostgres(db);
+El arranque de verdad. Las funciones `elegir…` deciden el adaptador según la configuración; las verás en la sección 5:
 
-const gestionar = new GestionDePedidos(
-  new RealizarPedido(restaurantes, pedidos, cobrador, notificador, new RelojDelSistema()),
-  new CancelarPedido(pedidos, notificador),
-);
-crearServidorExpress(gestionar).listen(config.PUERTO);
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/arranque/armar-aplicacion.ts" region="armar-aplicacion" />
 
-```ts title="pruebas/preparar.ts"
-export function prepararAplicacion({ hora = '13:00' } = {}) {
-  const pedidos = new RepositorioDePedidosEnMemoria();
-  const cobrador = new CobradorSimulado({ aprobado: true, referencia: 'sim-1' });
-  const notificador = new NotificadorEspia();
-  const restaurantes = new CatalogoDeRestaurantesEnMemoria();   // con un restaurante de ejemplo
+Y el de las pruebas: la misma aplicación, con otras piezas en los puertos:
 
-  const gestionar = new GestionDePedidos(
-    new RealizarPedido(restaurantes, pedidos, cobrador, notificador, new RelojFijo(hora)),
-    new CancelarPedido(pedidos, notificador),
-  );
-  return { gestionar, pedidos, cobrador, notificador };
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/pruebas/preparar.ts" region="preparar" />
 
 <Profundiza web="domina-patrones" href="https://domina-patrones.pages.dev/principios/solid/dip">
   La inversión y la inyección de dependencias están explicadas a fondo, con más ejemplos y sus errores comunes.
@@ -118,5 +98,5 @@ export function prepararAplicacion({ hora = '13:00' } = {}) {
   - La aplicación **no crea** sus adaptadores: los **recibe** por el constructor.
   - Cockburn lo llamó **Configurable Dependency** (en 2023, *Configurable Receiver*).
   - Se aplica en **los dos lados**: puertos de salida en los casos de uso, puertos de entrada en los adaptadores primarios.
-  - Un **punto de arranque** afuera (`main.ts`, la preparación de la prueba) decide qué se conecta.
+  - Un **punto de arranque** afuera (`arranque/`, la preparación de la prueba) decide qué se conecta.
 </Resumen>

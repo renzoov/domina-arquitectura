@@ -24,6 +24,7 @@ preguntas:
       - texto: "Porque Hexagonal no admite pruebas."
     explica: "Mover archivos y renombrar no cambia lo que hace el sistema. Si una prueba se pone roja, el paso rompió algo."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -76,8 +77,8 @@ api/src/
     casos-de-uso/          realizar-pedido.ts  cancelar-pedido.ts  …
   adaptadores/
     conductores/           http/  cli/
-    conducidos/            postgres/  pagos/  notificaciones/  reloj/
-  main.ts
+    conducidos/            postgres/  memoria/  pagos/  avisos/  mapas/  reloj/  ids/
+  arranque/                servidor.ts  cli.ts  armar-aplicacion.ts  …
 ```
 
 ### Por qué el dominio entra en «aplicacion/»
@@ -108,16 +109,27 @@ Todo el trabajo cabe en una mañana. Si se alarga, probablemente alguien empezó
 
 Al terminar, agrega la regla en dependency-cruiser: nada dentro de `aplicacion/` importa de `adaptadores/`. Sin ella, la estructura nueva depende de que todos la recuerden. Con ella, el próximo import equivocado **se detiene solo**.
 
+### El proyecto para descargar
+
+Hay dos versiones:
+
+- **Inicio:** el proyecto de Clean ya reorganizado, con los puertos escritos y servido por Express. Faltan los casos de uso detrás de los puertos, las rutas de Hono, la línea de comandos y parte de los adaptadores de pago y de avisos. Las pruebas ya están y empiezan en rojo.
+- **Final:** todo escrito, con dos servidores HTTP y la línea de comandos sobre la misma aplicación.
+
+<DescargaProyecto tema="hexagonal" />
+
+El proyecto suma dos cosas al de Clean: **cobra** antes de guardar el pedido y **estima cuándo llega**. Cada una trajo su puerto de salida.
+
 ## En el código
 
 Los movimientos son casi todos de archivos. El más delicado es actualizar los `import`:
 
 ```ts title="Antes"
-import type { RepositorioDePedidos } from '../aplicacion/puertos';
+import type { RepositorioDePedidos } from '../../aplicacion/puertos';
 ```
 
 ```ts title="Después"
-import type { RepositorioDePedidos } from '../../aplicacion/puertos/salida/repositorio-de-pedidos';
+import type { RepositorioDePedidos } from '../../../aplicacion/puertos/salida/repositorio-de-pedidos';
 ```
 
 <Ojo>

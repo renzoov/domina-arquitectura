@@ -25,6 +25,7 @@ preguntas:
       - texto: "Ninguno."
     explica: "Esa es la gracia: el puerto es estable y los adaptadores se cambian o se suman."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -81,29 +82,13 @@ Es lo que hace valioso al patrón: el **puerto queda fijo** y los adaptadores se
 
 ## En el código
 
-```ts title="adaptadores/conductores/http/pedidos.rutas.ts (primario)"
-export function rutasDePedidos(pedidos: GestionarPedidos): Router {
-  const r = Router();
-  r.post('/pedidos', async (req, res) => {
-    const peticion = esquemaPedido.parse(req.body);              // traduce y valida la forma
-    const resultado = await pedidos.realizar({ ...peticion, clienteId: req.clienteId });
-    res.status(201).json(resultado);                             // traduce la respuesta
-  });
-  return r;
-}
-```
+El primario traduce la petición a una llamada, y el resultado a una respuesta:
 
-```ts title="adaptadores/conducidos/postgres/repositorio-de-pedidos.ts (secundario)"
-export class RepositorioDePedidosPostgres implements RepositorioDePedidos {
-  constructor(private readonly db: Db) {}
-  async guardar(pedido: Pedido): Promise<void> {
-    await this.db.transaction(async (tx) => {                     // traduce entidad → filas
-      await tx.insert(pedidos).values(aFila(pedido)).onConflictDoUpdate(/* … */);
-    });
-  }
-  // …
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conductores/http/rutas-express-de-pedidos.ts" region="rutas-express" />
+
+El secundario traduce una entidad a filas, y las filas a una entidad:
+
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conducidos/postgres/repositorio-de-pedidos-postgres.ts" region="repositorio-de-pedidos" />
 
 <EnElFrontend>
   En la app del cliente, los componentes de React son adaptadores primarios (el usuario maneja la app a través de ellos) y el acceso a la API con `fetch` es un adaptador secundario.

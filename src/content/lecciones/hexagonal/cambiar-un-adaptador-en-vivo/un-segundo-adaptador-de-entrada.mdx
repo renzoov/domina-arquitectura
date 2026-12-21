@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nada, llama a la base directo."
     explica: "Es la misma tarea que el adaptador HTTP, con otro protocolo: la terminal."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -65,7 +66,7 @@ La CLI necesita los **mismos adaptadores secundarios** (PostgreSQL, notificador)
 ```arbol title="api/src/"
 arranque/
   armar-aplicacion.ts     crea los adaptadores secundarios y la aplicación
-  servidor.ts             armar + Hono
+  servidor.ts             armar + Hono (o Express)
   cli.ts                  armar + comandos
 ```
 
@@ -91,33 +92,9 @@ Una vez que existe el segundo, el tercero se entiende solo. Una tarea nocturna q
 
 ## En el código
 
-```ts title="adaptadores/conductores/cli/comandos-cli-de-pedidos.ts"
-import { parseArgs } from 'node:util';
-import type { GestionarPedidos } from '../../../aplicacion/puertos/entrada/gestionar-pedidos';
-import { ErrorDeNegocio } from '../../../aplicacion/dominio/errores';
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conductores/cli/comandos-cli-de-pedidos.ts" region="comandos-cli" />
 
-export async function ejecutarCli(argv: string[], gestionar: GestionarPedidos): Promise<number> {
-  const { positionals, values } = parseArgs({ args: argv, allowPositionals: true, options: { cliente: { type: 'string' } } });
-  const [comando, pedidoId] = positionals;
-  if (comando !== 'cancelar' || !pedidoId || !values.cliente) {
-    console.error('Uso: pedidos cancelar <pedidoId> --cliente <clienteId>');
-    return 2;
-  }
-  try {
-    await gestionar.cancelar(pedidoId, values.cliente);
-    console.log(`Pedido ${pedidoId} cancelado`);
-    return 0;
-  } catch (e) {
-    if (e instanceof ErrorDeNegocio) { console.error(e.message); return 1; }
-    throw e;
-  }
-}
-```
-
-```ts title="arranque/cli.ts"
-const { gestionar } = armarAplicacion(leerConfig());
-process.exitCode = await ejecutarCli(process.argv.slice(2), gestionar);
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/arranque/cli.ts" region="cli" />
 
 <Ojo>
   - **Los scripts «internos» no están por encima de las reglas.** Si una herramienta de soporte necesita saltarse una regla, esa excepción es una regla nueva y va en la aplicación.

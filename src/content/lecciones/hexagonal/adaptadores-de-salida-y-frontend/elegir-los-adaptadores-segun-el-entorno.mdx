@@ -24,6 +24,7 @@ preguntas:
       - texto: "Que no hacen falta pruebas."
     explica: "Es el único lugar que conoce las clases concretas. Leerlo te dice cómo está armado el sistema."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -92,32 +93,13 @@ Es código sin lógica de negocio y casi nadie lo prueba, aunque un error ahí l
 
 ## En el código
 
-```ts title="arranque/elegir-adaptadores.ts"
-export function elegirCobrador(config: Config): Cobrador {
-  if (config.PAGOS === 'real') return new CobradorDeLaPasarela(config.PAGOS_CLAVE);
-  if (config.ENTORNO === 'produccion') throw new Error('En producción el cobrador debe ser real');
-  return new CobradorSimulado();
-}
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/arranque/elegir-adaptadores.ts" region="elegir-adaptadores" />
 
-export function elegirNotificador(config: Config): Notificador {
-  if (config.ENTORNO !== 'produccion') return new NotificadorPorConsola();
-  return new RepartidorDeAvisos([new NotificadorPorCorreo(config.SMTP_URL), new NotificadorPush(config.FCM_CLAVE)], registro);
-}
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/arranque/armar-aplicacion.ts" region="armar-aplicacion" />
 
-```ts title="arranque/armar-aplicacion.ts"
-export function armarAplicacion(config: Config) {
-  const db = conectar(config.DATABASE_URL);
-  const pedidos = new RepositorioDePedidosPostgres(db);
-  const restaurantes = new CatalogoDeRestaurantesPostgres(db);
-  const notificador = elegirNotificador(config);
-  const gestionar = new GestionDePedidos(
-    new RealizarPedido(restaurantes, pedidos, elegirCobrador(config), notificador, new RelojDelSistema()),
-    new CancelarPedido(pedidos, notificador),
-  );
-  return { gestionar };
-}
-```
+Y las pruebas del arranque:
+
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/pruebas/arranque.test.ts" region="prueba-arranque" />
 
 <Ojo>
   - **Un `if (process.env.NODE_ENV)` en un caso de uso** es la señal de que la elección se escapó del arranque.

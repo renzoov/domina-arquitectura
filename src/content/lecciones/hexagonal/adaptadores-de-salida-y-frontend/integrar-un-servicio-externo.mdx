@@ -24,6 +24,7 @@ preguntas:
       - texto: "Agregado."
     explica: "Lo verás en el tema de DDD: una traducción que evita que el modelo externo «corrompa» el propio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -91,42 +92,13 @@ La distancia entre un restaurante y una dirección casi no cambia. Una caché en
 
 ## En el código
 
-```ts title="aplicacion/puertos/salida/estimador-de-entrega.ts"
-export interface Viaje { minutos: number; aproximado: boolean }   // solo el viaje, sin la preparación
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/puertos/salida/estimador-de-entrega.ts" region="estimador-de-entrega" />
 
-export interface EstimadorDeEntrega {
-  estimar(origen: Ubicacion, destino: Ubicacion): Promise<Viaje>;
-}
-```
+La regla, adentro:
 
-```ts title="aplicacion/ver-pedido.ts (la regla, adentro)"
-const viaje = await this.estimador.estimar(restaurante.ubicacion, pedido.destino);
-const minimo = restaurante.minutosDePreparacion + viaje.minutos;
-const llegada = { minimo, maximo: minimo + (viaje.aproximado ? 15 : 10), aproximada: viaje.aproximado };
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/aplicacion/casos-de-uso/ver-pedido.ts" region="llegada" />
 
-```ts title="adaptadores/conducidos/mapas/estimador-por-mapas.ts"
-export class EstimadorPorMapas implements EstimadorDeEntrega {
-  constructor(private readonly url: string, private readonly clave: string, private readonly registro: Registro) {}
-
-  async estimar(origen: Ubicacion, destino: Ubicacion): Promise<Viaje> {
-    const ruta = new URLSearchParams({ from: aTexto(origen), to: aTexto(destino), key: this.clave });
-    for (let intento = 0; intento < 2; intento++) {
-      try {
-        const r = await fetch(`${this.url}/route?${ruta}`, { signal: AbortSignal.timeout(2000) });
-        if (!r.ok) throw new Error(`Mapas respondió ${r.status}`);
-        const { routes } = await r.json();
-        return { minutos: Math.round(routes[0].duration_seconds / 60), aproximado: false };
-      } catch (causa) {
-        this.registro.error({ servicio: 'mapas', intento, causa });   // y reintenta
-      }
-    }
-    return { minutos: 15, aproximado: true };                         // respaldo
-  }
-}
-
-const aTexto = (u: Ubicacion) => `${u.latitud},${u.longitud}`;
-```
+<CodigoProyecto proyecto="03-hexagonal/final" archivo="api/src/adaptadores/conducidos/mapas/estimador-por-mapas.ts" region="estimador-por-mapas" />
 
 <Ojo>
   - **No pases el JSON del proveedor «por comodidad»** a la aplicación. El día que cambie, cambia todo.
