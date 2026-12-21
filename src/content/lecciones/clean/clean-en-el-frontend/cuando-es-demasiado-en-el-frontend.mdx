@@ -25,6 +25,7 @@ preguntas:
     explica: Sin reglas ni datos que traducir, las piezas de Clean no aportan nada.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -89,16 +90,7 @@ Distintas partes de la misma app con distinto nivel de estructura, decidido seg�
 
 «Mis pedidos», sin caso de uso ni presentador, usando directamente el puerto de la API:
 
-```tsx title="web/src/pantallas/MisPedidos.tsx"
-export function MisPedidos() {
-  const { api } = useAdaptadores();
-  const [pedidos, setPedidos] = useState<ResumenDePedido[] | null>(null);
-  useEffect(() => { api.misPedidos().then(setPedidos); }, [api]);
-
-  if (!pedidos) return <Cargando />;
-  return <ul>{pedidos.map((p) => <FilaDePedido key={p.id} pedido={p} />)}</ul>;
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="web/src/pantallas/MisPedidos.tsx" region="mis-pedidos" />
 
 Sigue sin hacer `fetch` directamente (usa el puerto, que se puede falsear en pruebas), pero sin capas que no aportan.
 

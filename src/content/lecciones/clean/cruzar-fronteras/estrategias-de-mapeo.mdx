@@ -26,6 +26,7 @@ preguntas:
     explica: Un listado de solo lectura no necesita la misma protección que hacer un pedido.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -110,21 +111,7 @@ La recomendación de Hombergs es **mezclarlas**: más protección donde hay regl
 
 La traducción de la frontera con la base (en dos sentidos), en un solo lugar:
 
-```ts title="adaptadores/postgres/traducir-pedido.ts"
-export function aPedido(fila: FilaPedidoConLineas): Pedido {
-  return Pedido.reconstruir({
-    id: fila.id,
-    clienteId: fila.clienteId,
-    restauranteId: fila.restauranteId,
-    estado: fila.estado as EstadoDelPedido,
-    lineas: fila.lineas.map((l) => LineaDePedido.reconstruir(l.platoId, l.nombre, Cantidad.de(l.cantidad), Dinero.centavos(l.precioCentavos))),
-  });
-}
-
-export function aFila(pedido: Pedido) {
-  return { id: pedido.id, clienteId: pedido.clienteId, restauranteId: pedido.restauranteId, estado: pedido.estado, totalCentavos: pedido.total.centavos };
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/postgres/traducir-pedido.ts" region="traducir-pedido" />
 
 `Pedido.reconstruir` es distinto de `Pedido.crear`: rearma un pedido que ya existe (en cualquier estado), sin las validaciones de creación.
 

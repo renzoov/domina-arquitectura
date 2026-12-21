@@ -25,6 +25,7 @@ preguntas:
     explica: Si el puerto lo dicta la base, la aplicación vuelve a depender de su forma.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -81,21 +82,7 @@ Siguiendo la segregación de interfaces, un puerto tiene **solo lo que usan** su
 
 Los puertos del núcleo de Pedidos:
 
-```ts title="aplicacion/puertos.ts"
-// Salida: lo que la aplicación necesita
-export interface RepositorioDePedidos {
-  buscarPorId(id: string): Promise<Pedido | null>;
-  delCliente(clienteId: string): Promise<Pedido[]>;
-  guardar(pedido: Pedido): Promise<void>;
-}
-export interface CatalogoDeRestaurantes {
-  buscarPorId(id: string): Promise<Restaurante | null>;
-}
-export interface Reloj { ahora(): Date; }
-export interface Notificador {
-  avisarRestaurante(restauranteId: string, mensaje: string): Promise<void>;
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/aplicacion/puertos.ts" region="puertos" />
 
 ```ts title="aplicacion/puertos-de-entrada.ts (opcional)"
 export interface CancelarPedidoPuerto {
@@ -103,7 +90,7 @@ export interface CancelarPedidoPuerto {
 }
 ```
 
-`Reloj` parece exagerado, pero hace posible probar «el restaurante está cerrado a las 23:30» sin esperar a las 23:30.
+`Reloj` parece exagerado, pero hace posible probar «el restaurante está cerrado a las 23:30» sin esperar a las 23:30. Devuelve los minutos del día (`23 * 60 + 30`) y no una fecha: así la zona horaria la resuelve el adaptador, y el núcleo solo compara números.
 
 <EnElFrontend>
   En la app, el puerto de salida `ApiDePedidos` se define desde lo que necesitan los casos de uso de la app (`enviarPedido(carrito)`, `verEstado(id)`), no copiando las rutas de la API.

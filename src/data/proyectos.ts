@@ -19,4 +19,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'La capa de pedidos de la API está por escribir y sus pruebas, en rojo.',
     stack: 'Node · Express · Drizzle · PostgreSQL · React · Vite',
   },
+  clean: {
+    carpeta: '02-clean',
+    seccion: 'construir-el-nucleo-de-pedidos',
+    falta: 'El núcleo (las entidades y los casos de uso) está por escribir y sus pruebas, en rojo.',
+    stack: 'Node · Express · Drizzle · PostgreSQL · React · Vite',
+  },
 };

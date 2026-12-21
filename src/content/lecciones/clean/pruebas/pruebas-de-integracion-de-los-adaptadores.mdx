@@ -25,6 +25,7 @@ preguntas:
     explica: Sin aislamiento, aparecen las pruebas intermitentes que viste en N-capas.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -79,39 +80,13 @@ Para la pasarela de pago, el proveedor suele ofrecer un **entorno de pruebas**. 
 
 ## En el código
 
-```ts title="adaptadores/postgres/repositorio-de-pedidos.test.ts"
-describe('RepositorioDePedidosPostgres', () => {
-  let tx: Db;
-  beforeEach(async () => { tx = await abrirTransaccionDePrueba(); });
-  afterEach(async () => { await deshacer(tx); });
+La transacción de prueba se abre antes de cada prueba y se deshace después. El truco es lanzar un error a propósito dentro de `db.transaction`, que es lo que la deshace:
 
-  contratoRepositorioDePedidos(async () => new RepositorioDePedidosPostgres(tx));
+<CodigoProyecto proyecto="02-clean/final" archivo="api/pruebas/integracion/base-de-prueba.ts" region="transaccion-de-prueba" />
 
-  it('delCliente solo devuelve los del cliente', async () => {
-    const repo = new RepositorioDePedidosPostgres(tx);
-    const [propio, ajeno, ana, luis, restauranteId] = Array.from({ length: 5 }, () => randomUUID());   // la columna es uuid: 'a' daría error
-    await repo.guardar(unPedido({ id: propio, clienteId: ana, restauranteId }));
-    await repo.guardar(unPedido({ id: ajeno, clienteId: luis, restauranteId }));
-    expect((await repo.delCliente(ana)).map((p) => p.id)).toEqual([propio]);
-  });
-});
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/postgres/repositorio-de-pedidos.test.ts" region="prueba-repositorio" />
 
-```ts title="adaptadores/http/pedidos.rutas.test.ts"
-const repo = new RepositorioDePedidosEnMemoria([unPedido({ id: 'p-1', estado: 'en_cocina', clienteId: 'c-1' })]);
-const app = crearServidor(rutasDePedidos(casosConPuertosEnMemoria({ pedidos: repo })), usuarioDePrueba('c-1'));
-
-it('responde 409 si no se puede cancelar', async () => {
-  const res = await request(app).delete('/api/pedidos/p-1');
-  expect(res.status).toBe(409);
-  expect(res.body.error).toBe('no_se_puede_cancelar');
-});
-
-it('responde 400 si el pedido viene sin platos', async () => {
-  const res = await request(app).post('/api/pedidos').send({ restauranteId: crypto.randomUUID(), platos: [] });
-  expect(res.status).toBe(400);
-});
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/http/pedidos.rutas.test.ts" region="prueba-rutas" />
 
 <EnElFrontend>
   En la app, el adaptador `ApiDePedidosHttp` se prueba con un servidor simulado a nivel de red (por ejemplo, con MSW): se comprueba que arma bien las peticiones y traduce bien los errores.

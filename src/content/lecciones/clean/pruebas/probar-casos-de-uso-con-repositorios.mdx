@@ -26,6 +26,7 @@ preguntas:
     explica: Las pruebas de estado sobreviven a la reorganización interna del caso de uso.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -79,39 +80,11 @@ Un *fake* que se comporta distinto que el real da falsa confianza. Una técnica:
 
 ## En el código
 
-```ts title="pruebas/dobles/repositorio-de-pedidos-en-memoria.ts"
-const copia = (p: Pedido) => Pedido.reconstruir(p);   // como una base: guarda y entrega copias
+<CodigoProyecto proyecto="02-clean/final" archivo="api/pruebas/dobles/repositorio-de-pedidos-en-memoria.ts" region="repositorio-en-memoria" />
 
-export class RepositorioDePedidosEnMemoria implements RepositorioDePedidos {
-  private readonly datos = new Map<string, Pedido>();
-  constructor(iniciales: Pedido[] = []) { iniciales.forEach((p) => this.datos.set(p.id, copia(p))); }
-  async buscarPorId(id: string) { const p = this.datos.get(id); return p ? copia(p) : null; }
-  async delCliente(clienteId: string) { return [...this.datos.values()].filter((p) => p.clienteId === clienteId).map(copia); }
-  async guardar(pedido: Pedido) { this.datos.set(pedido.id, copia(pedido)); }
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/pruebas/dobles/notificador-que-anota.ts" region="notificador-que-anota" />
 
-```ts title="pruebas/dobles/notificador-que-anota.ts (spy)"
-export class NotificadorQueAnota implements Notificador {
-  readonly enviados: { restauranteId: string; mensaje: string }[] = [];
-  async avisarRestaurante(restauranteId: string, mensaje: string) { this.enviados.push({ restauranteId, mensaje }); }
-}
-```
-
-```ts title="pruebas/contratos/repositorio-de-pedidos.contrato.ts"
-export function contratoRepositorioDePedidos(crear: () => Promise<RepositorioDePedidos>) {
-  it('devuelve lo que se guardó', async () => {
-    const repo = await crear();
-    const id = randomUUID();   // en PostgreSQL los ids son uuid: 'p-9' daría error
-    await repo.guardar(unPedido({ id, clienteId: randomUUID(), restauranteId: randomUUID() }));
-    expect((await repo.buscarPorId(id))?.id).toBe(id);
-  });
-  it('devuelve null si no existe', async () => {
-    expect(await (await crear()).buscarPorId(randomUUID())).toBeNull();
-  });
-}
-// se llama con () => new RepositorioDePedidosEnMemoria() y con el de PostgreSQL
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/pruebas/contratos/repositorio-de-pedidos.contrato.ts" region="contrato" />
 
 <EnElFrontend>
   En la app, una `ApiDePedidosEnMemoria` (*fake*) que guarda los pedidos enviados y puede simular errores permite probar los casos de uso y las pantallas sin servidor.

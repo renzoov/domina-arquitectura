@@ -25,6 +25,7 @@ preguntas:
     explica: La regla del negocio se cumplió. El aviso es un efecto secundario que se puede reintentar.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -72,40 +73,11 @@ Si `guardar` funcionó y `avisarRestaurante` falla, el pedido **ya está cancela
 
 ## En el código
 
-```ts title="aplicacion/cancelar-pedido.ts"
-export class CancelarPedido {
-  constructor(
-    private readonly pedidos: RepositorioDePedidos,
-    private readonly notificador: Notificador,
-  ) {}
-
-  async ejecutar({ pedidoId, clienteId }: PeticionCancelar): Promise<void> {
-    const pedido = await this.pedidos.buscarPorId(pedidoId);
-    if (!pedido) throw new PedidoNoEncontrado(pedidoId);
-    if (pedido.clienteId !== clienteId) throw new NoEsTuPedido(pedidoId);
-
-    pedido.cancelar();
-    await this.pedidos.guardar(pedido);
-    await this.notificador.avisarRestaurante(pedido.restauranteId, `El pedido ${pedido.id} fue cancelado`);
-  }
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/aplicacion/cancelar-pedido.ts" region="cancelar-pedido" />
 
 Las pruebas cubren los cuatro caminos sin base de datos:
 
-```ts title="aplicacion/cancelar-pedido.test.ts"
-it('cancela un pedido pendiente y avisa', async () => {
-  const repo = new RepositorioDePedidosEnMemoria([pedidoPendiente]);
-  const avisos = new NotificadorQueAnota();
-  await new CancelarPedido(repo, avisos).ejecutar({ pedidoId: 'p-1', clienteId: 'c-1' });
-  expect((await repo.buscarPorId('p-1'))?.estado).toBe('cancelado');
-  expect(avisos.enviados).toHaveLength(1);
-});
-
-it('no cancela un pedido en cocina', async () => { /* … NoSePuedeCancelar */ });
-it('no cancela el pedido de otro cliente', async () => { /* … NoEsTuPedido */ });
-it('avisa si el pedido no existe', async () => { /* … PedidoNoEncontrado */ });
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/aplicacion/cancelar-pedido.test.ts" region="prueba-cancelar" />
 
 <EnElFrontend>
   En la app, el botón «Cancelar» solo aparece si `sePuedeCancelar` es verdadero en la respuesta. Pero la regla real está en la API: si el estado cambió mientras la pantalla estaba abierta, la API responde 409 y la app lo muestra.

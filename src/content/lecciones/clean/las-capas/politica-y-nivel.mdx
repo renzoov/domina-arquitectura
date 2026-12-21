@@ -88,7 +88,7 @@ get total(): Dinero { return this.lineas.reduce((s, l) => s.sumar(l.subtotal), D
 ```
 
 ```ts title="adaptadores/http/presentador.ts (bajo nivel: salida a pantalla)"
-const totalTexto = formatearDinero(pedido.total.centavos);   // «US$ 45.90»
+const totalTexto = formatearDolares(pedido.total.centavos);   // «US$ 45.90»
 ```
 
 ```ts title="adaptadores/postgres/repositorio-de-pedidos.ts (bajo nivel: salida a base)"

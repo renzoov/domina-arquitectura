@@ -25,13 +25,14 @@ preguntas:
     explica: "Es el objeto humilde: tan simple que casi no necesita pruebas."
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
 
 ## El problema
 
-La pantalla de seguimiento consulta el estado cada 15 segundos, muestra un mensaje según el estado, una barra de progreso, el tiempo estimado y el botón de cancelar si corresponde. En la app en capas, todo estaba en un componente de 150 líneas con tres `useEffect`. Nadie se animaba a tocarlo.
+La pantalla de seguimiento consulta el estado cada 15 segundos, muestra un mensaje según el estado, una barra de progreso, el detalle del pedido y el botón de cancelar si corresponde. En la app en capas, todo estaba en un componente de 150 líneas con tres `useEffect`. Nadie se animaba a tocarlo.
 
 ## La idea
 
@@ -79,61 +80,13 @@ Si la app usa una librería de estado global o de caché de datos del servidor, 
 
 ## En el código
 
-```ts title="web/src/seguimiento/presentar-seguimiento.ts (presentador puro)"
-const PASOS: EstadoDelPedido[] = ['pendiente', 'en_cocina', 'en_camino', 'entregado'];
+<CodigoProyecto proyecto="02-clean/final" archivo="web/src/seguimiento/presentar-seguimiento.ts" region="presentar-seguimiento" />
 
-export function presentarSeguimiento(e: EstadoParaMostrar) {
-  const paso = PASOS.indexOf(e.estado);
-  return {
-    titulo: MENSAJES[e.estado],
-    progreso: e.estado === 'cancelado' ? 0 : Math.round(((paso + 1) / PASOS.length) * 100),
-    estimado: e.minutosRestantes != null ? `Llega en unos ${e.minutosRestantes} min` : null,
-    mostrarCancelar: e.sePuedeCancelar,
-  };
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="web/src/seguimiento/use-seguimiento.ts" region="use-seguimiento" />
 
-```ts title="web/src/seguimiento/use-seguimiento.ts (adaptador)"
-const TERMINADOS: EstadoDelPedido[] = ['entregado', 'cancelado'];
+<CodigoProyecto proyecto="02-clean/final" archivo="web/src/seguimiento/PantallaSeguimiento.tsx" region="pantalla-seguimiento" />
 
-export function useSeguimiento(pedidoId: string) {
-  const { seguirPedido, cancelarPedido } = useCasos();
-  const [estado, setEstado] = useState<EstadoParaMostrar | null>(null);
-
-  useEffect(() => {
-    let vivo = true;
-    const id = setInterval(consultar, 15_000);
-    async function consultar() {
-      const e = await seguirPedido.ejecutar(pedidoId);
-      if (!vivo) return;
-      setEstado(e);
-      if (TERMINADOS.includes(e.estado)) clearInterval(id);   // ya no va a cambiar: deja de preguntar
-    }
-    consultar();
-    return () => { vivo = false; clearInterval(id); };
-  }, [pedidoId, seguirPedido]);
-
-  return {
-    vista: estado ? presentarSeguimiento(estado) : null,
-    cancelar: () => cancelarPedido.ejecutar(pedidoId),
-  };
-}
-```
-
-```tsx title="web/src/seguimiento/PantallaSeguimiento.tsx (objeto humilde)"
-export function PantallaSeguimiento({ pedidoId }: { pedidoId: string }) {
-  const { vista, cancelar } = useSeguimiento(pedidoId);
-  if (!vista) return <Cargando />;
-  return (
-    <section>
-      <h1>{vista.titulo}</h1>
-      <Barra valor={vista.progreso} />
-      {vista.estimado && <p>{vista.estimado}</p>}
-      {vista.mostrarCancelar && <button onClick={cancelar}>Cancelar</button>}
-    </section>
-  );
-}
-```
+El *hook* usa `setTimeout` en vez de `setInterval`: la siguiente consulta se programa cuando termina la anterior, así dos consultas lentas nunca se cruzan. Y si una falla, muestra el error y sigue intentando.
 
 <Ojo>
   - **El *hook* es un adaptador, no el lugar de las reglas.** Si aparece un `if (estado === 'en_cocina')`, va al presentador o a la entidad.

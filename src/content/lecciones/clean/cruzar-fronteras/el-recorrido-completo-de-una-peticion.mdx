@@ -25,6 +25,7 @@ preguntas:
     explica: Los códigos HTTP son de afuera. El núcleo solo lanza un error de negocio.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -67,11 +68,11 @@ El cliente toca «Cancelar» en el pedido `p-81`.
 | --- | --- | --- | --- | --- |
 | 1 | App (React) | Afuera | `DELETE /api/pedidos/p-81` | Clic → petición HTTP |
 | 2 | Express | *Framework* | Enruta y autentica | — |
-| 3 | `cancelarPedidoControlador` | Adaptador | Arma `{ pedidoId, clienteId }` | `req` → modelo de petición |
+| 3 | La ruta `DELETE /pedidos/:id` | Adaptador | Arma `{ pedidoId, clienteId }` | `req` → modelo de petición |
 | 4 | `CancelarPedido.ejecutar` | Caso de uso | Orquesta | — |
 | 5 | `RepositorioDePedidos.buscarPorId` | Puerto → adaptador | Consulta con Drizzle | Fila → entidad `Pedido` |
 | 6 | `pedido.cancelar()` | Entidad | Aplica la regla de cocina | — |
-| 7 | `repositorio.guardar` | Puerto → adaptador | `update` con Drizzle | Entidad → fila |
+| 7 | `repositorio.guardar` | Puerto → adaptador | Guarda con Drizzle (`insert … on conflict`) | Entidad → fila |
 | 8 | `Notificador.avisarRestaurante` | Puerto → adaptador | Envía el aviso | — |
 
 ### Vuelta
@@ -106,25 +107,7 @@ Hay más piezas, y cada una tiene un trabajo claro.
 
 El manejador que traduce los errores del núcleo a HTTP:
 
-```ts title="adaptadores/http/manejar-errores.ts"
-const CODIGOS = new Map<Function, number>([
-  [PedidoNoEncontrado, 404],
-  [RestauranteNoEncontrado, 404],
-  [NoSePuedeCancelar, 409],
-  [RestauranteCerrado, 409],
-  [NoLlegaAlMinimo, 422],
-]);
-
-export const manejarErrores: ErrorRequestHandler = (error, _req, res, _next) => {
-  if (error instanceof ZodError) return res.status(400).json({ error: 'datos_invalidos', detalles: error.issues });
-  if (error instanceof NoEsTuPedido) error = new PedidoNoEncontrado(error.pedidoId);   // misma respuesta: no contamos que existe
-  if (error instanceof ErrorDeNegocio) {
-    return res.status(CODIGOS.get(error.constructor) ?? 400).json({ error: error.codigo, mensaje: error.message });
-  }
-  console.error(error);
-  res.status(500).json({ error: 'interno', mensaje: 'Algo salió mal' });
-};
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/http/manejar-errores.ts" region="manejar-errores" />
 
 <EnElFrontend>
   En la app, la vuelta sigue: el *hook* recibe el 204 o el 409, el caso de uso de la app decide qué hacer y el presentador arma el mensaje («No se pudo cancelar: tu pedido ya está en cocina»).

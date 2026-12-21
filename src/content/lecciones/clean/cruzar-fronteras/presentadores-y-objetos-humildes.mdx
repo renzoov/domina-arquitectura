@@ -26,6 +26,7 @@ preguntas:
     explica: Es una decisión de presentación. La entidad no sabe cómo se muestra.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -77,33 +78,9 @@ En el *backend*, la «vista» es la respuesta HTTP. El presentador decide el for
 
 ## En el código
 
-```ts title="adaptadores/http/presentar-pedido.ts"
-const MENSAJES: Record<EstadoDelPedido, string> = {
-  pendiente: 'Esperando que el restaurante lo acepte',
-  en_cocina: 'Tu pedido está en cocina',
-  en_camino: 'Tu pedido va en camino',
-  entregado: 'Entregado',
-  cancelado: 'Cancelado',
-};
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/http/presentar-pedido.ts" region="presentar-pedido" />
 
-export function presentarPedido(r: RespuestaVerPedido) {
-  return {
-    id: r.id,
-    mensaje: MENSAJES[r.estado],
-    total: formatearDinero(r.totalCentavos),
-    lineas: r.lineas.map((l) => `${l.cantidad} × ${l.plato}`),
-    mostrarCancelar: r.sePuedeCancelar,
-  };
-}
-```
-
-```ts title="La prueba, sin servidor ni navegador"
-it('muestra el mensaje de cocina y oculta cancelar', () => {
-  const vista = presentarPedido({ ...respuesta, estado: 'en_cocina', sePuedeCancelar: false });
-  expect(vista.mensaje).toBe('Tu pedido está en cocina');
-  expect(vista.mostrarCancelar).toBe(false);
-});
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/http/presentar-pedido.test.ts" region="prueba-presentador" />
 
 <EnElFrontend>
   En React, el objeto humilde es el componente: recibe el modelo de vista y lo pinta. Un *hook* o una función pura hace de presentador. Así se prueba casi toda la lógica de la pantalla sin renderizar nada.

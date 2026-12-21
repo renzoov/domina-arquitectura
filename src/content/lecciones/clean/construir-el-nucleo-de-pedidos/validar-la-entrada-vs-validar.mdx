@@ -25,6 +25,7 @@ preguntas:
     explica: Zod es una herramienta del borde. El dominio no debería depender de ella.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -83,22 +84,9 @@ Es una cuestión del **negocio**, y depende del **estado del sistema**. Va en el
 
 ## En el código
 
-```ts title="adaptadores/http/esquemas.ts (forma)"
-export const esquemaRealizarPedido = z.object({
-  restauranteId: z.uuid(),
-  platos: z.array(z.object({ platoId: z.uuid(), cantidad: z.number().int().min(1).max(50) })).min(1),
-});
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/http/esquemas.ts" region="esquemas" />
 
-```ts title="adaptadores/http/pedidos.controlador.ts"
-export function realizarPedidoControlador(caso: RealizarPedido) {
-  return async (req: Request, res: Response) => {
-    const datos = esquemaRealizarPedido.parse(req.body);              // 400 si falla (lo traduce el manejador)
-    const r = await caso.ejecutar({ clienteId: req.usuario.id, ...datos });   // 409/422 si falla una regla
-    res.status(201).json(r);
-  };
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/http/pedidos.rutas.ts" region="ruta-realizar" />
 
 | Pregunta | Dónde | Código si falla |
 | --- | --- | --- |

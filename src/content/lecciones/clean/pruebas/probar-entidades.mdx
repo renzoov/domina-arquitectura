@@ -25,6 +25,7 @@ preguntas:
     explica: Por eso se pueden tener cientos y correrlas en cada cambio.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -78,45 +79,9 @@ unPedido({ estado: 'en_cocina' })
 
 ## En el código
 
-```ts title="pruebas/constructores.ts"
-export function unPedido(cambios: Partial<DatosPedidoGuardado> = {}): Pedido {
-  return Pedido.reconstruir({
-    id: 'p-1',
-    clienteId: 'c-1',
-    restauranteId: 'r-1',
-    estado: 'pendiente',
-    lineas: [unaLinea()],
-    ...cambios,
-  });
-}
+<CodigoProyecto proyecto="02-clean/final" archivo="api/pruebas/constructores.ts" region="constructores" />
 
-export const unaLinea = (precio = 1500, cantidad = 2) =>
-  LineaDePedido.reconstruir('plato-1', 'Pollo a la brasa', Cantidad.de(cantidad), Dinero.centavos(precio));
-```
-
-```ts title="dominio/pedido.test.ts"
-describe('Pedido', () => {
-  it('no se puede crear vacío', () => {
-    expect(() => Pedido.crear({ id: 'p', clienteId: 'c', restauranteId: 'r', lineas: [] })).toThrow(PedidoVacio);
-  });
-
-  it('el total es la suma de las líneas', () => {
-    const p = unPedido({ lineas: [unaLinea(1500, 2), unaLinea(800, 1)] });
-    expect(p.total.centavos).toBe(3800);
-  });
-
-  it.each(['en_cocina', 'en_camino', 'entregado', 'cancelado'] as const)('no se cancela si está %s', (estado) => {
-    expect(() => unPedido({ estado }).cancelar()).toThrow(NoSePuedeCancelar);
-  });
-
-  it('pasa de pendiente a cocina, pero no salta a entregado', () => {
-    const p = unPedido();
-    p.pasarACocina();
-    expect(p.estado).toBe('en_cocina');
-    expect(() => p.entregar()).toThrow(TransicionNoPermitida);
-  });
-});
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/dominio/pedido.test.ts" region="prueba-pedido" />
 
 `it.each` prueba la misma regla con varios estados en una sola definición.
 

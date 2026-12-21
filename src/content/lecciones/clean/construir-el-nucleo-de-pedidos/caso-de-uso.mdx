@@ -25,6 +25,7 @@ preguntas:
     explica: Un generador al azar hace que la prueba no sepa qué esperar.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -71,7 +72,7 @@ Hacer un pedido es la operación con más reglas: el restaurante tiene que exist
 
 | Regla | Dónde |
 | --- | --- |
-| El restaurante está abierto a esta hora | `Restaurante.estaAbierto(hora)` |
+| El restaurante está abierto a esta hora | `Restaurante.estaAbierto(minutosDelDia)` |
 | El total llega al mínimo | `Restaurante.aceptaTotal(total)` |
 | Los platos son de este restaurante | `Restaurante.plato(id)` (lanza si no existe) |
 | El pedido no está vacío | `Pedido.crear` |
@@ -85,61 +86,18 @@ El caso de uso coordina; las entidades deciden.
 
 ## En el código
 
-```ts title="aplicacion/realizar-pedido.ts"
-export interface PeticionRealizarPedido {
-  clienteId: string;
-  restauranteId: string;
-  platos: { platoId: string; cantidad: number }[];
-}
-export interface RespuestaRealizarPedido { pedidoId: string; totalCentavos: number; }
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/aplicacion/realizar-pedido.ts" region="realizar-pedido" />
 
-export class RealizarPedido {
-  constructor(
-    private readonly restaurantes: CatalogoDeRestaurantes,
-    private readonly pedidos: RepositorioDePedidos,
-    private readonly reloj: Reloj,
-    private readonly ids: GeneradorDeIds,
-  ) {}
-
-  async ejecutar(p: PeticionRealizarPedido): Promise<RespuestaRealizarPedido> {
-    const restaurante = await this.restaurantes.buscarPorId(p.restauranteId);
-    if (!restaurante) throw new RestauranteNoEncontrado(p.restauranteId);
-    if (!restaurante.estaAbierto(this.reloj.ahora())) throw new RestauranteCerrado(restaurante.nombre);
-
-    const lineas = p.platos.map(({ platoId, cantidad }) => {
-      const plato = restaurante.plato(platoId);
-      return LineaDePedido.nueva(plato.id, plato.nombre, Cantidad.de(cantidad), plato.precio);
-    });
-
-    const pedido = Pedido.crear({ id: this.ids.nuevo(), clienteId: p.clienteId, restauranteId: restaurante.id, lineas });
-    if (!restaurante.aceptaTotal(pedido.total)) throw new NoLlegaAlMinimo(restaurante.minimo, pedido.total);
-
-    await this.pedidos.guardar(pedido);
-    return { pedidoId: pedido.id, totalCentavos: pedido.total.centavos };
-  }
-}
-```
-
-```ts title="aplicacion/realizar-pedido.test.ts"
-it('rechaza el pedido si el restaurante está cerrado', async () => {
-  const caso = new RealizarPedido(
-    catalogoEnMemoria([polleria({ abre: 12 * 60, cierra: 23 * 60 })]),
-    new RepositorioDePedidosEnMemoria(),
-    relojFijo('2026-05-10T23:30:00'),
-    idsFijos('p-1'),
-  );
-  await expect(caso.ejecutar(peticionValida)).rejects.toBeInstanceOf(RestauranteCerrado);
-});
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/aplicacion/realizar-pedido.test.ts" region="prueba-cerrado" />
 
 <EnElFrontend>
-  En la app, el caso de uso equivalente toma el carrito, comprueba el mínimo con la misma regla del dominio compartido y llama al puerto `ApiDePedidos`. Si aun así la API responde «cerrado», lo muestra.
+  En la app, el caso de uso equivalente toma el carrito, comprueba el mínimo con su propio `Carrito` y llama al puerto `ApiDePedidos`. Si aun así la API responde «cerrado», lo muestra.
 </EnElFrontend>
 
 <Ojo>
   - **Nunca confíes en precios que vienen del cliente.** Siempre del catálogo.
   - **Si el caso de uso empieza a hacer cuentas, la regla se escapó** a la entidad equivocada.
-  - **La hora del reloj fijo** debe estar en la zona horaria del restaurante; las zonas horarias son una fuente clásica de errores.
+  - **El reloj responde en la zona horaria del restaurante**, no en la del servidor (que suele estar en UTC). Por eso el puerto devuelve `minutosDelDia()` ya calculados, y el reloj del sistema recibe la zona de la configuración. Las zonas horarias son una fuente clásica de errores.
 </Ojo>
 
 <Resumen>

@@ -94,7 +94,7 @@ test('un cliente hace un pedido y ve que espera confirmación', async ({ page })
 
   await page.goto('/');
   await iniciarSesion(page, clienteDePrueba());
-  await page.getByRole('link', { name: 'Pollería El Buen Sabor' }).click();
+  await page.getByRole('link', { name: 'Pollería Don Lucho' }).click();
   await page.getByRole('button', { name: 'Agregar Pollo a la brasa' }).click();
   await page.getByRole('button', { name: 'Pedir' }).click();
 

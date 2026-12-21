@@ -25,6 +25,7 @@ preguntas:
     explica: También facilita cambiar de REST a otra forma de comunicación tocando un solo archivo.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -39,13 +40,7 @@ Desde la app, el servidor es **un detalle de afuera**, igual que PostgreSQL lo e
 
 ### El puerto
 
-```ts
-export interface ApiDePedidos {
-  enviarPedido(carrito: Carrito): Promise<{ pedidoId: string }>;
-  verEstado(pedidoId: string): Promise<EstadoParaMostrar>;
-  cancelar(pedidoId: string): Promise<void>;
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="web/src/nucleo/puertos.ts" region="api-de-pedidos" />
 
 Pensado desde lo que necesitan los casos de uso de la app, no copiando las rutas.
 
@@ -86,35 +81,11 @@ Con el puerto, se puede tener una implementación **en memoria** para:
 
 ## En el código
 
-```ts title="web/src/adaptadores/api-de-pedidos-http.ts"
-const ERRORES: Record<string, (m: string) => Error> = {
-  restaurante_cerrado: (m) => new RestauranteCerrado(m),
-  no_llega_al_minimo: (m) => new NoLlegaAlMinimo(m),
-  no_se_puede_cancelar: (m) => new NoSePuedeCancelar(m),
-};
-
-export class ApiDePedidosHttp implements ApiDePedidos {
-  constructor(private readonly base: string) {}
-
-  async enviarPedido(carrito: Carrito) {
-    return this.pedir<{ pedidoId: string }>('POST', '/pedidos', {
-      restauranteId: carrito.restauranteId,
-      platos: carrito.lineas.map((l) => ({ platoId: l.plato.id, cantidad: l.cantidad.valor })),
-    });
-  }
-
-  // verEstado y cancelar, igual
-
-  private async pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
-    const res = await fetch(this.base + ruta, { method: metodo, headers: { 'content-type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined, credentials: 'include' });
-    if (res.ok) return res.status === 204 ? (undefined as T) : res.json();
-    const { error, mensaje } = await res.json().catch(() => ({ error: '', mensaje: '' }));
-    throw (ERRORES[error] ?? ((m: string) => new ErrorDelServidor(m)))(mensaje);
-  }
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="web/src/adaptadores/api-de-pedidos-http.ts" region="api-http" />
 
 Si la API cambia un código HTTP, este archivo es el único que se entera (y ni siquiera, porque usa el `codigo` estable).
+
+Dos detalles del proyecto: el constructor recibe una función que entrega el id del cliente, que viaja en la cabecera `x-cliente-id` (la autenticación de verdad queda fuera de este tema), y la clase también tiene las tres lecturas sin reglas (restaurantes, un menú y mis pedidos), que las pantallas usan directamente.
 
 <Ojo>
   - **No uses los números HTTP para decidir en la app.** Usa el código estable del error.

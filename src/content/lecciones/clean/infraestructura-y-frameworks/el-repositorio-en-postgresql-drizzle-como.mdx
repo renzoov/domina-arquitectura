@@ -25,6 +25,7 @@ preguntas:
     explica: Es un detalle de la base. Si el dominio lo importara, volvería el problema de N-capas.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -70,33 +71,7 @@ El esquema (`pgTable`), las consultas, los `join`, los nombres de columnas: todo
 
 ## En el código
 
-```ts title="adaptadores/postgres/repositorio-de-pedidos.ts"
-export class RepositorioDePedidosPostgres implements RepositorioDePedidos {
-  constructor(private readonly db: Db) {}
-
-  async buscarPorId(id: string): Promise<Pedido | null> {
-    const fila = await this.db.query.pedidos.findFirst({
-      where: eq(pedidos.id, id),
-      with: { lineas: true },
-    });
-    return fila ? aPedido(fila) : null;
-  }
-
-  async delCliente(clienteId: string): Promise<Pedido[]> {
-    const filas = await this.db.query.pedidos.findMany({ where: eq(pedidos.clienteId, clienteId), with: { lineas: true } });
-    return filas.map(aPedido);
-  }
-
-  async guardar(pedido: Pedido): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      await tx.insert(pedidos).values(aFila(pedido))
-        .onConflictDoUpdate({ target: pedidos.id, set: { estado: pedido.estado } });
-      const existentes = await tx.select({ id: lineas.id }).from(lineas).where(eq(lineas.pedidoId, pedido.id)).limit(1);
-      if (existentes.length === 0) await tx.insert(lineas).values(aFilasDeLineas(pedido));
-    });
-  }
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/postgres/repositorio-de-pedidos.ts" region="repositorio-de-pedidos" />
 
 Las líneas de un pedido no cambian después de crearlo (es una regla de la entidad: no expone cómo modificarlas), así que el repositorio solo las inserta la primera vez.
 

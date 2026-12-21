@@ -25,6 +25,7 @@ preguntas:
     explica: CQRS separa los comandos (escrituras con reglas) de las consultas (lecturas). Lo verás en la escalera.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -66,11 +67,7 @@ La pantalla del pedido muestra el botón «Cancelar» solo si se puede cancelar.
 
 La lista solo muestra datos. Reconstruir entidades no aporta nada. Es razonable un **puerto de consulta** que devuelva directamente el resumen:
 
-```ts
-export interface ConsultaDePedidos {
-  resumenDelCliente(clienteId: string): Promise<ResumenDePedido[]>;
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/aplicacion/listar-pedidos.ts" region="consulta-de-pedidos" />
 
 El adaptador lo implementa con una consulta optimizada (solo las columnas necesarias, con un `join` al restaurante).
 
@@ -84,34 +81,9 @@ Separar **escrituras** (con entidades y reglas) de **lecturas** (con modelos pen
 
 ## En el código
 
-```ts title="aplicacion/listar-pedidos.ts"
-export interface ResumenDePedido {
-  id: string;
-  restaurante: string;
-  realizadoEn: Date;
-  totalCentavos: number;
-  estado: EstadoDelPedido;
-}
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/aplicacion/listar-pedidos.ts" region="listar-pedidos" />
 
-export class ListarPedidos {
-  constructor(private readonly consulta: ConsultaDePedidos) {}
-  ejecutar({ clienteId }: { clienteId: string }) {
-    return this.consulta.resumenDelCliente(clienteId);
-  }
-}
-```
-
-```ts title="adaptadores/postgres/consulta-de-pedidos.ts"
-export class ConsultaDePedidosPostgres implements ConsultaDePedidos {
-  constructor(private readonly db: Db) {}
-  resumenDelCliente(clienteId: string) {
-    return this.db
-      .select({ id: pedidos.id, restaurante: restaurantes.nombre, realizadoEn: pedidos.creadoEn, totalCentavos: pedidos.totalCentavos, estado: pedidos.estado })
-      .from(pedidos).innerJoin(restaurantes, eq(restaurantes.id, pedidos.restauranteId))
-      .where(eq(pedidos.clienteId, clienteId)).orderBy(desc(pedidos.creadoEn)).limit(50);
-  }
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/postgres/consulta-de-pedidos.ts" region="consulta-de-pedidos" />
 
 `ListarPedidos` es casi un sumidero, y está bien: es **un** caso entre cuatro, y deja un lugar para la regla de mañana (por ejemplo, ocultar pedidos viejos).
 

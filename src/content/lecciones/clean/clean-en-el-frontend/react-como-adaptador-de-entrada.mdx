@@ -25,6 +25,7 @@ preguntas:
     explica: La regla vive en la entidad. El componente solo usa la respuesta.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -78,36 +79,13 @@ En las pruebas, se envuelve el componente con un proveedor que entrega casos de 
 
 ## En el código
 
-```tsx title="web/src/main.tsx"
-const api = new ApiDePedidosHttp(import.meta.env.VITE_API_URL);
-const almacen = new AlmacenDelCarritoLocal(window.localStorage);
-const casos = {
-  hacerPedido: new HacerPedido(api, almacen),
-  seguirPedido: new SeguirPedido(api),
-  cancelarPedido: new CancelarPedido(api),
-};
+<CodigoProyecto proyecto="02-clean/final" archivo="web/src/main.tsx" region="main" />
 
-createRoot(document.getElementById('app')!).render(
-  <CasosProvider valor={casos}><App /></CasosProvider>,
-);
-```
-
-```tsx title="web/src/pantallas/BotonPedir.tsx"
-export function BotonPedir({ carrito, restaurante }: Props) {
-  const { hacerPedido } = useCasos();
-  const navegar = useNavigate();
-  const llega = carrito.llegaAlMinimo(restaurante.minimo);
-
-  async function pedir() {
-    const { pedidoId } = await hacerPedido.ejecutar(carrito, restaurante.minimo);
-    navegar(`/pedidos/${pedidoId}`);
-  }
-
-  return <button disabled={!llega} onClick={pedir}>Pedir</button>;
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="web/src/pantallas/BotonPedir.tsx" region="boton-pedir" />
 
 El componente no sabe que existe `fetch` ni `localStorage`.
+
+La app tiene solo cuatro pantallas, así que no usa una librería de rutas: navegar es cambiar `location.hash`. Con React Router sería `useNavigate()`, y el componente seguiría sin saber nada de la API.
 
 <Ojo>
   - **No crees casos de uso dentro de los componentes.** Recíbelos.

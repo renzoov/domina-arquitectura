@@ -25,6 +25,7 @@ preguntas:
     explica: Cambió la dirección permitida. Ahora los datos dependen del negocio, no al revés.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -79,52 +80,7 @@ La prueba corre junto con las demás. Si alguien rompe la regla, el cambio no se
 
 ## En el código
 
-```js title="api/.dependency-cruiser.cjs"
-/** @type {import('dependency-cruiser').IConfiguration} */
-module.exports = {
-  forbidden: [
-    {
-      name: 'dominio-no-conoce-a-nadie',
-      comment: 'Las entidades son el centro: solo dependen de otras entidades y de la librería estándar.',
-      severity: 'error',
-      from: { path: '^src/dominio', pathNot: '\\.test\\.ts$' },
-      to: { pathNot: '^src/dominio' , dependencyTypesNot: ['core'] },
-    },
-    {
-      name: 'aplicacion-solo-conoce-al-dominio',
-      comment: 'Los casos de uso definen puertos; no conocen adaptadores ni librerías de infraestructura.',
-      severity: 'error',
-      from: { path: '^src/aplicacion', pathNot: '\\.test\\.ts$' },
-      to: { pathNot: '^src/(aplicacion|dominio)', dependencyTypesNot: ['core'] },
-    },
-    {
-      name: 'sin-infraestructura-en-el-centro',
-      comment: 'Express, Drizzle, pg, Zod y los SDK externos viven en adaptadores/.',
-      severity: 'error',
-      from: { path: '^src/(dominio|aplicacion)' },
-      to: { path: 'node_modules/(express|drizzle-orm|pg|zod|@pasarela)' },
-    },
-    {
-      name: 'nadie-importa-main',
-      comment: 'Main es el componente más externo: depende de todo y nada depende de él.',
-      severity: 'error',
-      from: {},
-      to: { path: '^src/main\\.ts$' },
-    },
-    {
-      name: 'sin-ciclos',
-      severity: 'error',
-      from: {},
-      to: { circular: true },
-    },
-  ],
-  options: {
-    doNotFollow: { path: 'node_modules' },
-    tsConfig: { fileName: 'tsconfig.json' },
-    tsPreCompilationDeps: true,   // revisa también los "import type"
-  },
-};
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/.dependency-cruiser.cjs" region="regla-de-dependencias" />
 
 ```json title="api/package.json (fragmento)"
 "scripts": {

@@ -25,6 +25,7 @@ preguntas:
     explica: Un pedido en cocina leído de la base es válido, aunque no pase la validación de «pedido nuevo».
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -88,53 +89,7 @@ Hay dos formas de obtener un `Pedido`:
 
 ## En el código
 
-```ts title="dominio/pedido.ts"
-const TRANSICIONES: Record<EstadoDelPedido, EstadoDelPedido[]> = {
-  pendiente: ['en_cocina', 'cancelado'],
-  en_cocina: ['en_camino'],
-  en_camino: ['entregado'],
-  entregado: [],
-  cancelado: [],
-};
-
-export class Pedido {
-  private constructor(
-    readonly id: string,
-    readonly clienteId: string,
-    readonly restauranteId: string,
-    readonly lineas: readonly LineaDePedido[],
-    private _estado: EstadoDelPedido,
-  ) {}
-
-  static crear(datos: DatosNuevoPedido): Pedido {
-    if (datos.lineas.length === 0) throw new PedidoVacio();
-    return new Pedido(datos.id, datos.clienteId, datos.restauranteId, [...datos.lineas], 'pendiente');
-  }
-
-  static reconstruir(datos: DatosPedidoGuardado): Pedido {
-    return new Pedido(datos.id, datos.clienteId, datos.restauranteId, datos.lineas, datos.estado);
-  }
-
-  get estado() { return this._estado; }
-  get total(): Dinero { return this.lineas.reduce((s, l) => s.sumar(l.subtotal), Dinero.cero()); }
-
-  sePuedeCancelar() { return TRANSICIONES[this._estado].includes('cancelado'); }
-
-  cancelar() {
-    if (!this.sePuedeCancelar()) throw new NoSePuedeCancelar(this._estado);
-    this._estado = 'cancelado';
-  }
-
-  pasarACocina() { this.avanzarA('en_cocina'); }
-  despachar() { this.avanzarA('en_camino'); }
-  entregar() { this.avanzarA('entregado'); }
-
-  private avanzarA(nuevo: EstadoDelPedido) {
-    if (!TRANSICIONES[this._estado].includes(nuevo)) throw new TransicionNoPermitida(this._estado, nuevo);
-    this._estado = nuevo;
-  }
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/dominio/pedido.ts" region="pedido" />
 
 Ahora, el error del script de soporte es imposible: `entregar()` seguido de `cancelar()` lanza `NoSePuedeCancelar`.
 

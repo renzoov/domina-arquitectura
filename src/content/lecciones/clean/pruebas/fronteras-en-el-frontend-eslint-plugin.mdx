@@ -25,6 +25,7 @@ preguntas:
     explica: El núcleo es TypeScript puro. React es un detalle de afuera.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -117,6 +118,12 @@ export default [
 Con esto, escribir `import { useState } from 'react'` en `src/nucleo/carrito.ts` aparece subrayado en rojo con el mensaje de la regla.
 
 Los nombres de las reglas y opciones del plugin han cambiado entre versiones; revisa la documentación de la versión que instales.
+
+### En el proyecto descargable
+
+Ahí la frontera de la app se comprueba con **dependency-cruiser**, la misma herramienta que ya usa la API: una sola herramienta para los dos lados, y la prueba corre con `pnpm test:arquitectura`. Lo que se pierde es el subrayado en el editor. Además es un poco más estricta que el ejemplo de arriba: las pantallas tampoco importan adaptadores, porque los reciben por contexto desde `main.tsx`.
+
+<CodigoProyecto proyecto="02-clean/final" archivo="web/.dependency-cruiser.cjs" region="reglas-frontend" />
 
 <Ojo>
   - **Empieza con pocas reglas** (el núcleo no importa React ni adaptadores) y suma cuando haga falta.

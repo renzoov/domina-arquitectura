@@ -25,6 +25,7 @@ preguntas:
     explica: Un contenedor ayuda con cientos de piezas. Con veinte, agrega magia sin necesidad.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -84,36 +85,9 @@ Se pueden tener varios: `main.ts` (producción), uno para las pruebas de integra
 
 ## En el código
 
-```ts title="api/src/main.ts"
-import { leerConfiguracion } from './adaptadores/configuracion';
-import { conectar } from './adaptadores/postgres/conexion';
-// … resto de imports concretos
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/main.ts" region="main" />
 
-const config = leerConfiguracion();
-const db = conectar(config.DATABASE_URL);
-
-// Adaptadores de salida
-const pedidos = new RepositorioDePedidosPostgres(db);
-const consulta = new ConsultaDePedidosPostgres(db);
-const restaurantes = new CatalogoDeRestaurantesPostgres(db);
-const reloj = new RelojDelSistema(config.ZONA_HORARIA);
-const ids = new GeneradorDeIdsUuid();
-const notificador = new NotificadorPorSms(config.SMS_CLAVE);
-
-// Casos de uso
-const casos = {
-  realizar: new RealizarPedido(restaurantes, pedidos, reloj, ids),
-  cancelar: new CancelarPedido(pedidos, notificador),
-  ver: new VerPedido(pedidos, restaurantes),
-  listar: new ListarPedidos(consulta),
-};
-
-// Adaptadores de entrada y arranque
-const app = crearServidor(rutasDePedidos(casos), identificarPorSesion);
-app.listen(config.PUERTO, () => console.log(`API en el puerto ${config.PUERTO}`));
-```
-
-Si quieres saber qué implementación usa el sistema para algo, este archivo lo responde.
+Si quieres saber qué implementación usa el sistema para algo, este archivo lo responde. En el proyecto descargable, por ejemplo, el aviso al restaurante es un `NotificadorEnConsola` (escribe en la terminal) y el cliente se identifica con `identificarPorCabecera`, que lee la cabecera `x-cliente-id`. Pasar a SMS o a una sesión de verdad sería escribir otro adaptador y cambiar **una línea aquí**: ningún caso de uso se entera.
 
 <EnElFrontend>
   En la app, el Main es el punto de entrada (`main.tsx`): crea el cliente de la API, los casos de uso de la app, y los entrega a React con un proveedor de contexto.

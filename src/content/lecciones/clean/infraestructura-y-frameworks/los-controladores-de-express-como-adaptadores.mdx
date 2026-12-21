@@ -25,6 +25,7 @@ preguntas:
     explica: Express 5 pasa al manejador los errores de las funciones asíncronas sin código extra.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -75,41 +76,9 @@ El archivo de rutas recibe **todos los casos de uso** que necesita y arma el `Ro
 
 ## En el código
 
-```ts title="adaptadores/http/pedidos.rutas.ts"
-export interface CasosDePedidos {
-  realizar: RealizarPedido;
-  cancelar: CancelarPedido;
-  ver: VerPedido;
-  listar: ListarPedidos;
-}
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/adaptadores/http/pedidos.rutas.ts" region="rutas-de-pedidos" />
 
-export function rutasDePedidos(casos: CasosDePedidos): Router {
-  const r = Router();
-
-  r.post('/pedidos', async (req, res) => {
-    const datos = esquemaRealizarPedido.parse(req.body);
-    res.status(201).json(await casos.realizar.ejecutar({ clienteId: req.usuario.id, ...datos }));
-  });
-
-  r.delete('/pedidos/:id', async (req, res) => {
-    await casos.cancelar.ejecutar({ pedidoId: req.params.id, clienteId: req.usuario.id });
-    res.status(204).end();
-  });
-
-  r.get('/pedidos/:id', async (req, res) => {
-    const r2 = await casos.ver.ejecutar({ pedidoId: req.params.id, clienteId: req.usuario.id });
-    res.json(presentarPedido(r2));
-  });
-
-  r.get('/pedidos', async (req, res) => {
-    res.json(await casos.listar.ejecutar({ clienteId: req.usuario.id }));
-  });
-
-  return r;
-}
-```
-
-Cada manejador tiene una o dos líneas. Todo lo interesante pasa en el núcleo.
+Cada manejador tiene una o dos líneas. Todo lo interesante pasa en el núcleo. La función `peticion(req)` arma el modelo de petición de ver y cancelar, y de paso comprueba que el id de la URL sea un uuid: si no lo es, Zod lanza y el manejador de errores responde `400`.
 
 <EnElFrontend>
   En React, el equivalente es un componente que recibe sus casos de uso por *props* o contexto en vez de importarlos. Lo verás en la sección 7.

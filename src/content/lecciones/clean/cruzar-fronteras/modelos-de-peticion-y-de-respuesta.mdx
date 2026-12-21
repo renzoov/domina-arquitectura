@@ -25,6 +25,7 @@ preguntas:
     explica: El código HTTP y el formato los decide el adaptador. El caso de uso solo entrega datos.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -85,36 +86,7 @@ En general sí: cada caso de uso tiene su petición y su respuesta, aunque se pa
 
 ## En el código
 
-```ts title="aplicacion/ver-pedido.ts"
-export interface PeticionVerPedido { pedidoId: string; clienteId: string; }
-
-export interface RespuestaVerPedido {
-  id: string;
-  estado: EstadoDelPedido;
-  restaurante: string;
-  lineas: { plato: string; cantidad: number; subtotalCentavos: number }[];
-  totalCentavos: number;
-  sePuedeCancelar: boolean;
-}
-
-export class VerPedido {
-  constructor(private readonly pedidos: RepositorioDePedidos, private readonly restaurantes: CatalogoDeRestaurantes) {}
-
-  async ejecutar({ pedidoId, clienteId }: PeticionVerPedido): Promise<RespuestaVerPedido> {
-    const pedido = await this.pedidos.buscarPorId(pedidoId);
-    if (!pedido || pedido.clienteId !== clienteId) throw new PedidoNoEncontrado(pedidoId);
-    const restaurante = await this.restaurantes.buscarPorId(pedido.restauranteId);
-    return {
-      id: pedido.id,
-      estado: pedido.estado,
-      restaurante: restaurante?.nombre ?? '',
-      lineas: pedido.lineas.map((l) => ({ plato: l.nombre, cantidad: l.cantidad.valor, subtotalCentavos: l.subtotal.centavos })),
-      totalCentavos: pedido.total.centavos,
-      sePuedeCancelar: pedido.sePuedeCancelar(),
-    };
-  }
-}
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/aplicacion/ver-pedido.ts" region="ver-pedido" />
 
 Fíjate en `sePuedeCancelar`: la regla la responde la entidad, y la respuesta solo lleva el resultado. La pantalla no tiene que repetir la regla para decidir si muestra el botón.
 

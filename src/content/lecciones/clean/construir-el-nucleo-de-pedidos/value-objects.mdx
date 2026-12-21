@@ -26,6 +26,7 @@ preguntas:
     explica: Un number puede ser cualquier cosa. Un Dinero solo puede ser un monto válido.
 ---
 
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -86,36 +87,11 @@ Un ***value object*** (objeto de valor) es un objeto que se define **por su valo
 
 ## En el código
 
-```ts title="dominio/dinero.ts"
-export class Dinero {
-  private constructor(readonly centavos: number) {}
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/dominio/dinero.ts" region="dinero" />
 
-  static centavos(valor: number): Dinero {
-    if (!Number.isInteger(valor) || valor < 0) throw new MontoInvalido(valor);
-    return new Dinero(valor);
-  }
-  static cero() { return new Dinero(0); }
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/dominio/cantidad.ts" region="cantidad" />
 
-  sumar(otro: Dinero) { return new Dinero(this.centavos + otro.centavos); }
-  por(cantidad: Cantidad) { return new Dinero(this.centavos * cantidad.valor); }
-  esMenorQue(otro: Dinero) { return this.centavos < otro.centavos; }
-  igualA(otro: Dinero) { return this.centavos === otro.centavos; }
-}
-```
-
-```ts title="dominio/cantidad.ts"
-export class Cantidad {
-  private constructor(readonly valor: number) {}
-  static de(valor: number): Cantidad {
-    if (!Number.isInteger(valor) || valor < 1 || valor > 50) throw new CantidadInvalida(valor);
-    return new Cantidad(valor);
-  }
-}
-```
-
-```ts title="dominio/linea-de-pedido.ts"
-get subtotal(): Dinero { return this.precio.por(this.cantidad); }
-```
+<CodigoProyecto proyecto="02-clean/final" archivo="api/src/dominio/linea-de-pedido.ts" region="linea-de-pedido" />
 
 Ahora `precio.por(precio)` no compila, y `Dinero.centavos(45.9)` falla en el momento.
 

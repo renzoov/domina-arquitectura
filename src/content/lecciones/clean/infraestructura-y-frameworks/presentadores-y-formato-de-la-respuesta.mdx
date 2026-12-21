@@ -85,7 +85,7 @@ export const presentarPedidoV1 = (r: RespuestaVerPedido) => ({
 export const presentarPedidoV2 = (r: RespuestaVerPedido) => ({
   id: r.id,
   estado: { codigo: r.estado, texto: MENSAJES[r.estado] },
-  total: { centavos: r.totalCentavos, texto: formatearDinero(r.totalCentavos) },
+  total: { centavos: r.totalCentavos, texto: formatearDolares(r.totalCentavos) },
   acciones: r.sePuedeCancelar ? ['cancelar'] : [],
 });
 ```

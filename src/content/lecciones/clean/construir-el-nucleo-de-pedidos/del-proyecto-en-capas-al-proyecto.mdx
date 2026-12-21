@@ -25,6 +25,7 @@ preguntas:
     explica: La base es un detalle; el núcleo funciona con cualquier implementación del puerto.
 ---
 
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
 import EnElFrontend from '../../../../components/leccion/EnElFrontend.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
@@ -100,6 +101,15 @@ Son decisiones del borde: ninguna cambia una regla del negocio.
 
 Es el **orden inverso** al de N-capas, donde empezaste por la base. Aquí la base es lo penúltimo.
 
+### El proyecto para descargar
+
+Hay dos versiones del proyecto:
+
+- **Inicio:** los adaptadores ya funcionan (PostgreSQL, Express, el reloj, `main.ts`) y también la app. Lo que falta es el **núcleo**: las reglas de `Dinero`, `Cantidad`, `Restaurante` y `Pedido`, y los casos de uso. Las pruebas ya están escritas y empiezan en rojo.
+- **Final:** todo escrito, con las pruebas en verde, la regla de dependencias comprobada y la app de React organizada también en Clean (sección 7).
+
+<DescargaProyecto tema="clean" />
+
 ### Un camino seguro
 
 Las **pruebas de integración** que escribiste en N-capas (con Supertest) siguen siendo útiles. Ajusta primero en ellas los tres detalles de la tabla y no toques lo demás: si al final pasan, la reorganización no rompió nada visible.
@@ -108,19 +118,27 @@ Las **pruebas de integración** que escribiste en N-capas (con Supertest) siguen
 
 La estructura a la que vas a llegar:
 
-```arbol title="api/src/"
+```arbol title="proyectos/02-clean/final/api/src/"
 dominio/
-  pedido.ts  linea-de-pedido.ts  restaurante.ts
-  dinero.ts  cantidad.ts  errores.ts
+  pedido.ts  linea-de-pedido.ts  restaurante.ts  estado.ts
+  dinero.ts  cantidad.ts  error-de-negocio.ts  errores.ts
 aplicacion/
-  puertos.ts
-  realizar-pedido.ts  cancelar-pedido.ts  ver-pedido.ts  listar-pedidos.ts
+  puertos.ts  errores.ts
+  realizar-pedido.ts  cancelar-pedido.ts  ver-pedido.ts
+  listar-pedidos.ts  ver-restaurantes.ts
 adaptadores/
-  http/       servidor.ts  pedidos.controlador.ts  presentar-pedido.ts  manejar-errores.ts
-  postgres/   esquema.ts  conexion.ts  repositorio-de-pedidos.ts  catalogo-de-restaurantes.ts
-  reloj/      reloj-del-sistema.ts
+  http/            servidor.ts  pedidos.rutas.ts  restaurantes.rutas.ts  esquemas.ts
+                   presentar-pedido.ts  manejar-errores.ts  identificar-cliente.ts
+  postgres/        esquema.ts  conexion.ts  repositorio-de-pedidos.ts  traducir-pedido.ts
+                   catalogo-de-restaurantes.ts  consulta-de-pedidos.ts  semilla.ts
+  reloj/           reloj-del-sistema.ts
+  ids/             generador-de-ids-uuid.ts
+  notificaciones/  notificador-en-consola.ts
+  configuracion.ts
 main.ts
 ```
+
+Las pruebas van junto a cada archivo (`pedido.test.ts` al lado de `pedido.ts`). Los dobles en memoria, los constructores de datos y las pruebas de integración viven en `api/pruebas/`.
 
 <EnElFrontend>
   En esta sección, la app solo ajusta el módulo que llama a la API. En la sección 7 aplicarás Clean también a la app, con el mismo orden de adentro hacia afuera.
