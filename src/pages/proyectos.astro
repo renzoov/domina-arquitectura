@@ -21,8 +21,8 @@ const listos = temas.filter((x) => x.p).length;
     <div class="contenedor">
       <p class="etiqueta">Para construir</p>
       <h1>Proyectos</h1>
-      <p class="bajada">Cada tema construye el sistema de pedidos con su arquitectura. Descarga el <b>punto de partida</b>, sigue las lecciones de construcción hasta que las pruebas pasen a verde y compara con el <b>proyecto final</b>. Necesitas Node 22, pnpm y Docker.</p>
-      <p class="cuenta">{listos} de {temas.length} proyectos publicados. Los demás llegan tema por tema.</p>
+      <p class="bajada">Cada tema construye el sistema de pedidos con su arquitectura. Descarga el <b>punto de partida</b>, sigue las lecciones de construcción hasta que las pruebas pasen a verde y compara con el <b>proyecto final</b>. Necesitas Node 22 y pnpm, y en casi todos, Docker. Cada proyecto explica en su README cómo arrancarlo.</p>
+      <p class="cuenta">{listos} de {temas.length} proyectos publicados.{listos < temas.length && ' Los demás llegan tema por tema.'}</p>
 
       <ol class="lista">
         {temas.map(({ t, p, color, guia }) => (
