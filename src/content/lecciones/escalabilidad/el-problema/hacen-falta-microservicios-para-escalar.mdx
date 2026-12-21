@@ -69,11 +69,9 @@ La frase cara olvida lo principal. Si el límite es la base de datos, dividir la
 ## En el código
 
 ```yaml title="docker-compose.yml (fragmento)"
-services:
-  app:
-    image: pedidos-app:1.42
-    deploy: { replicas: 3 }       # el mismo monolito, tres veces
-    environment: [DATABASE_URL, REDIS_URL]
+app:
+  image: pedidos-api
+  deploy: { replicas: 3 }                   # el mismo monolito, tres veces
 ```
 
 <Ojo>

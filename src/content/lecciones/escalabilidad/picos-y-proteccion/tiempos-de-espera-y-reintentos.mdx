@@ -24,6 +24,7 @@ preguntas:
       - texto: "Para cifrar."
     explica: "Evitar sincronización."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -72,24 +73,13 @@ El azar evita otra cosa. Si mil clientes fallan en el mismo segundo y todos espe
 
 Que se agote el tiempo no significa que falló. La pasarela pudo cobrar y tardar en contestar. Reintentar sin más podría **cobrar dos veces**. Por eso los cobros llevan siempre una clave de idempotencia, la misma en los tres intentos.
 
-Y no reintentes lo que no va a cambiar. Una tarjeta rechazada seguirá rechazada, y un `400` seguirá mal. Eso es lo que decide `esPasajero` en el ejemplo: cortes de red, tiempos agotados y respuestas `503`.
+Y no reintentes lo que no va a cambiar. Una tarjeta rechazada seguirá rechazada, y un `400` seguirá mal. Vale la pena repetir los cortes de red, los tiempos agotados y las respuestas `503`. El ejemplo solo ve los dos primeros, porque `fetch` no lanza un error cuando llega una respuesta.
 
 Elige además **un solo lugar** para reintentar. Si lo hacen la app, la API y el cliente de la pasarela, una falla se convierte en veintisiete llamadas.
 
 ## En el código
 
-```ts title="compartido/reintentar.ts"
-export async function reintentar<T>(f: (senal: AbortSignal) => Promise<T>, { intentos = 3, espera = 3_000, base = 1_000 } = {}) {
-  for (let i = 0; ; i++) {
-    try { return await f(AbortSignal.timeout(espera)); }
-    catch (e) {
-      if (i + 1 >= intentos || !esPasajero(e)) throw e;
-      const ms = base * 2 ** i * (0.5 + Math.random());     // exponencial con azar
-      await new Promise((r) => setTimeout(r, ms));
-    }
-  }
-}
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/reintentar.ts" region="reintentar" />
 
 <Ojo>
   - **Reintenta solo lo idempotente** o con clave de idempotencia (cobros).

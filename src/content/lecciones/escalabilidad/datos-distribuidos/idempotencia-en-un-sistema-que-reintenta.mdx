@@ -24,6 +24,7 @@ preguntas:
       - texto: "Un pedido nuevo."
     explica: "Sin repetir el efecto."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -65,7 +66,7 @@ Un error común es generarla dentro de la función que envía. Cada reintento ll
 
 ### Dos peticiones al mismo tiempo
 
-El ejemplo busca la clave y, si no está, crea el pedido. Con un doble clic, las dos peticiones pueden buscar **a la vez** y no encontrar nada. Lo que salva la situación es que `clave` sea la clave primaria de la tabla. El segundo `insert` falla y su transacción se deshace, incluido el pedido repetido.
+El ejemplo busca la clave y, si no está, crea el pedido. Con un doble clic, las dos peticiones pueden buscar **a la vez** y no encontrar nada. Lo que salva la situación es que `clave` sea parte de la clave primaria de la tabla. El segundo `insert` no entra y su transacción se deshace, incluido el pedido repetido. Después contesta lo mismo que el primero.
 
 Falta un detalle para que sea agradable: capturar ese error, volver a leer la fila y devolver la misma respuesta, en lugar de un 500.
 
@@ -81,19 +82,21 @@ Y la protección debe continuar hacia adentro. Si tu API no repite el pedido, pe
 
 ## En el código
 
-```ts title="Crear un pedido con clave de idempotencia"
-app.post('/pedidos', async (c) => {
-  const clave = c.req.header('Idempotency-Key');
-  if (!clave) return c.json({ error: 'falta Idempotency-Key' }, 400);
-  const previa = await db.query.idempotencia.findFirst({ where: eq(idempotencia.clave, clave) });
-  if (previa) return c.json(previa.respuesta, previa.estado);
-  return db.transaction(async (tx) => {
-    const pedido = await crearPedido(tx, await c.req.json());
-    await tx.insert(idempotencia).values({ clave, estado: 201, respuesta: pedido });
-    return c.json(pedido, 201);
-  });
-});
-```
+La app genera la clave una vez por cada pedido distinto:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="app-cliente/src/funcionalidades/carrito/ResumenDelCarrito.tsx" region="clave" />
+
+El servidor la busca antes de hacer nada:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/pedidos/interno/funcionalidades/pedir-una-vez.ts" region="una-vez" />
+
+Y la guarda en la misma transacción que el pedido:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/pedidos/interno/infraestructura/esquema.ts" region="intenciones" />
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/pedidos/interno/infraestructura/repositorio-de-pedidos-drizzle.ts" region="intencion" />
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/pruebas/copias.test.ts" region="prueba-una-vez" />
 
 <Ojo>
   - **Las pasarelas de pago** suelen aceptar su propia clave de idempotencia: pásala también.

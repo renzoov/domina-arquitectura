@@ -24,6 +24,7 @@ preguntas:
       - texto: "Que es síncrona."
     explica: "Trabajo en segundo plano escalable."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -61,11 +62,11 @@ Antes de agregar la segunda copia, busca en el proyecto todo lo que se ejecute p
 
 ### Lo que el candado no resuelve
 
-Mira el ejemplo con atención. La copia 1 toma el candado, liquida en dos segundos y lo suelta. El reloj de la copia 2 va tres segundos atrasado: llega, encuentra el candado **libre** y liquida otra vez.
+Imagina que esta tarea es la liquidación de las 3:00. La copia 1 toma el candado, liquida en dos segundos y lo suelta. El reloj de la copia 2 va tres segundos atrasado: llega, encuentra el candado **libre** y liquida otra vez.
 
 El candado impide que dos corran *a la vez*, no que corran *una después de otra*. Por eso hace falta además registrar que el día X ya se liquidó, con una restricción única sobre (restaurante, fecha). Si tuvieras que elegir una sola de las dos protecciones, elige esta.
 
-Otro detalle es que el candado pertenece a la **conexión**. Con un pool, la orden de soltarlo puede salir por otra conexión y no tener efecto. Reserva una para las dos operaciones, o usa la variante `pg_advisory_xact_lock`, que se suelta sola al terminar la transacción.
+Otro detalle es que el candado pertenece a la **conexión**. Con un pool, la orden de soltarlo puede salir por otra conexión y no tener efecto. Reserva una para las dos operaciones, o usa la variante `pg_try_advisory_xact_lock`, que se suelta sola al terminar la transacción. Es la del ejemplo.
 
 ### Tareas largas
 
@@ -73,14 +74,13 @@ Una tarea de cuarenta minutos se cruzará con algún despliegue. Divídela en pa
 
 ## En el código
 
-```ts title="Una sola copia ejecuta la liquidación"
-cron.schedule('0 3 * * *', async () => {
-  const { rows: [{ tomado }] } = await db.execute(sql`select pg_try_advisory_lock(4201) as tomado`);
-  if (!tomado) return;                                   // otra copia ya la tiene
-  try { await liquidarRestaurantes(hoy()); }
-  finally { await db.execute(sql`select pg_advisory_unlock(4201)`); }
-});
-```
+El proyecto usa la variante que se suelta sola:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/candado.ts" region="candado" />
+
+Todas las copias intentan todas las tareas, y cada vez la hace una:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/principal.ts" region="vueltas" />
 
 <Ojo>
   - **Además, haz la tarea idempotente:** «liquidar el día X» no debe pagar dos veces aunque se repita.

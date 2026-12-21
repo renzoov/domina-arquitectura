@@ -73,4 +73,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'El sistema de Event Sourcing ya está, con su bandeja de salida. Faltan el inbox, la saga que cancela un pedido pagado y el bus sobre RabbitMQ, con sus pruebas en rojo.',
     stack: 'Node · Hono · Drizzle · PostgreSQL · RabbitMQ · React · Vite',
   },
+  escalabilidad: {
+    carpeta: '11-escalabilidad',
+    seccion: 'escalar-la-aplicacion',
+    falta: 'El sistema con eventos ya funciona con una copia, y el balanceador, la réplica y Valkey están listos. Faltan los candados, la caché, los límites y la clave de idempotencia para que funcione con tres.',
+    stack: 'Node · Hono · PostgreSQL · RabbitMQ · Valkey · nginx · k6 · Prometheus',
+  },
 };

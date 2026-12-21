@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se relacionan."
     explica: "Tres herramientas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -82,6 +83,10 @@ Con lo mínimo ya se avanza mucho: logs estructurados con la correlación y cuat
 ```ts title="Un log estructurado, con traza y correlación"
 log.info({ ruta: '/pedidos', pedidoId: 'p-42', traceId: span.spanContext().traceId, ms: 2734 }, 'pedido creado');
 ```
+
+Así escribe los suyos el proyecto. Con varias copias, saber cuál fue también ayuda:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/externos.ts" region="log" />
 
 <Ojo>
   - **Logs estructurados** (JSON), no frases sueltas: se buscan y filtran.

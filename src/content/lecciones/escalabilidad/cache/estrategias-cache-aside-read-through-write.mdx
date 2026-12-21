@@ -24,6 +24,7 @@ preguntas:
       - texto: "No usa base."
     explica: "A costa de escrituras más lentas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -100,6 +101,10 @@ export const menus = {
   },
 };
 ```
+
+En el proyecto, las rutas de Menú guardan primero y olvidan después:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/menu/interno/rutas.ts" region="rutas" />
 
 <Ojo>
   - **Cache-aside con borrado al escribir** es el punto de partida más sano.

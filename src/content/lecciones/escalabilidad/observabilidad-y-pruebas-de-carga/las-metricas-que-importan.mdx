@@ -94,6 +94,8 @@ Errores    sum(rate(http_total{estado=~"5.."}[5m])) / sum(rate(http_total[5m]))
 Saturación pg_pool_en_uso / pg_pool_max   ·   largo de la cola de facturas
 ```
 
+El proyecto las publica en `/metricas`, y Prometheus las lee de todas las copias cada cinco segundos. Pruébalo en http://localhost:9090 mientras corre la carga.
+
 <Ojo>
   - **Un panel por servicio** con estas cuatro, arriba de todo.
   - **El resto de gráficos** sirve para investigar, no para vigilar.

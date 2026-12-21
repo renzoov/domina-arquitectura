@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se puede."
     explica: "Leer tu propia escritura."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -78,16 +79,9 @@ El mismo problema aparece sin ningún usuario de por medio. Un consumidor recibe
 
 ## En el código
 
-```ts title="Elegir la conexión según la última escritura"
-const ESCRIBIO_HACE = 5_000;
-export const conexionPara = (c: Context) => {
-  const ultima = Number(getCookie(c, 'ultima_escritura') ?? 0);
-  return Date.now() - ultima < ESCRIBIO_HACE ? escritura : lectura;
-};
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/replica.ts" region="replica" />
 
-// tras crear el pedido
-setCookie(c, 'ultima_escritura', String(Date.now()), { httpOnly: true, sameSite: 'Lax' });
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/pruebas/copias.test.ts" region="prueba-replica" />
 
 <Ojo>
   - **Mide el retraso** de las réplicas y alerta si crece.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Da igual."
     explica: "Evitar reinicios en cascada."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -63,7 +64,7 @@ Mezclarlas provoca un desastre clásico. Si el chequeo de vida consulta la base 
 
 El chequeo de «listo» también tiene su trampa. Si la base falla, las tres copias salen de la rotación y nadie responde, ni siquiera con el menú que está en caché.
 
-En el ejemplo, `/listo` exige además Redis. ¿De verdad la instancia no puede trabajar sin él? Si la caché es opcional, su caída **no debería** sacar a nadie. Incluye solo lo imprescindible, y piensa qué pasará cuando esa dependencia falle para todos a la vez. Algunos balanceadores siguen enviando tráfico si no queda nadie sano, precisamente por este caso.
+Es tentador exigir además que respondan Valkey y RabbitMQ. ¿De verdad la instancia no puede trabajar sin ellos? Si la caché es opcional, su caída **no debería** sacar a nadie, y por eso el ejemplo solo mira la base. Incluye solo lo imprescindible, y piensa qué pasará cuando esa dependencia falle para todos a la vez. Algunos balanceadores siguen enviando tráfico si no queda nadie sano, precisamente por este caso.
 
 ### Ni muy rápido ni muy lento
 
@@ -75,14 +76,7 @@ Conviene saber qué ofrece tu herramienta. La versión gratuita de nginx no pide
 
 ## En el código
 
-```ts title="infra/salud.ts (Hono)"
-app.get('/vivo', (c) => c.text('ok'));                       // el proceso responde
-
-app.get('/listo', async (c) => {                             // puede atender tráfico
-  try { await db.execute(sql`select 1`); await redis.ping(); return c.text('ok'); }
-  catch { return c.text('no listo', 503); }
-});
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/salud.ts" region="salud" />
 
 <Ojo>
   - **Al apagar una instancia,** responde «no listo» primero y espera a que terminen las peticiones en curso.

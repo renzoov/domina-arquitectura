@@ -86,6 +86,8 @@ bus.suscribir('menu', 'cache-menu', async (e) => { if (e.tipo === 'MenuActualiza
 const clave = `menu:${id}:v${await versionDelMenu(id)}`;
 ```
 
+El proyecto usa dos: el tiempo de vida y borrar al guardar. El evento no hace falta, porque quien cambia la carta es el mismo módulo que la guarda en la caché, y la caché es una sola para todas las copias.
+
 <Ojo>
   - **Hay dos cosas difíciles en informática,** dice el chiste: invalidar cachés y poner nombres. No es exageración.
   - **El evento puede llegar tarde:** por eso el TTL sigue siendo útil.

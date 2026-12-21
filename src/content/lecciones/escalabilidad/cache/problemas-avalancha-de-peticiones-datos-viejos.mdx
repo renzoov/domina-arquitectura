@@ -24,6 +24,7 @@ preguntas:
       - texto: "Una caché en otro país."
     explica: "Calentar antes del pico."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -55,7 +56,7 @@ La caché funcionó tan bien que nadie sabía cuánto trabajo estaba evitando.
 
 ### Tres defensas
 
-**Que calcule una sola.** El candado del ejemplo hace que las demás esperen un momento y encuentren el resultado listo.
+**Que calcule una sola.** Un candado con vencimiento hace que las demás esperen un momento y encuentren el resultado listo.
 
 **Renovar antes de que caduque.** Si al leer faltan diez segundos para el final, una petición lo recalcula por detrás mientras las demás siguen usando la copia. Nadie espera nunca.
 
@@ -63,7 +64,7 @@ La caché funcionó tan bien que nadie sabía cuánto trabajo estaba evitando.
 
 ### Cuidar el candado
 
-El código tiene un riesgo. Si la consulta falla, el candado queda puesto hasta diez segundos, y mientras tanto las demás peticiones se llaman a sí mismas **sin límite**. En producción conviene un máximo de intentos. Al agotarlos, se va a la base o se responde con un error claro.
+El candado tiene un riesgo. Si la consulta falla, queda puesto unos segundos, y las demás peticiones podrían esperar **sin límite**. Por eso conviene un máximo de intentos. Al agotarlos, se va a la base, que es lo que hace el proyecto, o se responde con un error claro.
 
 ### Variar los tiempos
 
@@ -75,17 +76,9 @@ Hay una cuarta situación. Alguien pide sin parar un restaurante que **no existe
 
 ## En el código
 
-```ts title="Una sola petición recalcula"
-async function menuSinAvalancha(id: string) {
-  const g = await redis.get(`menu:${id}`);
-  if (g) return JSON.parse(g);
-  const candado = await redis.set(`menu:${id}:recalc`, '1', { NX: true, EX: 10 });
-  if (!candado) { await esperar(50); return menuSinAvalancha(id); }      // otra ya recalcula
-  const menu = await consultarMenu(id);
-  await redis.set(`menu:${id}`, JSON.stringify(menu), { EX: 300 + Math.floor(Math.random() * 60) });   // TTL con variación
-  return menu;
-}
-```
+La función completa está en la lección de la caché del menú. Estas son sus pruebas, con cien peticiones a la vez y dos copias:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/menu/interno/carta-en-cache.test.ts" region="prueba-cache" />
 
 <Ojo>
   - **Agrega variación al TTL:** si todas las claves expiran a la vez, tendrás una avalancha programada.

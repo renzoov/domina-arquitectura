@@ -24,6 +24,7 @@ preguntas:
       - texto: "El tamaño de la base."
     explica: "Capacidad."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -71,15 +72,12 @@ El resultado es una aproximación que depende de los rangos elegidos. Pon un lí
 
 ## En el código
 
-```ts title="Medir latencias como histograma (prom-client)"
-const latencia = new Histogram({ name: 'http_latencia_segundos', help: 'Latencia HTTP', labelNames: ['ruta', 'estado'], buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5] });
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/metricas.ts" region="metricas" />
 
-app.use(async (c, next) => {
-  const fin = latencia.startTimer();
-  await next();
-  fin({ ruta: routePath(c, -1), estado: c.res.status });   // «/pedidos/:id», no la URL concreta (routePath: hono/route)
-});
-// p95: histogram_quantile(0.95, sum(rate(http_latencia_segundos_bucket[5m])) by (le))
+Con eso, Prometheus calcula el percentil:
+
+```text title="El p95 de cada ruta"
+histogram_quantile(0.95, sum by (le, ruta) (rate(http_latencia_segundos_bucket[5m])))
 ```
 
 <Ojo>

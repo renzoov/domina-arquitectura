@@ -24,6 +24,7 @@ preguntas:
       - texto: "Da igual."
     explica: "Hay un punto óptimo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -77,14 +78,7 @@ Si el total cabe con holgura en el límite de la base, no necesitas nada más. S
 
 ## En el código
 
-```ts title="infra/db.ts"
-export const pool = new Pool({
-  connectionString: cfg.DATABASE_URL,     // apunta a PgBouncer
-  max: 10,                                 // por instancia
-  idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 2_000,          // mejor fallar rápido que esperar para siempre
-});
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/db.ts" region="pool" />
 
 <Ojo>
   - **En modo transacción** de PgBouncer, evita las variables de sesión. Las sentencias preparadas solo funcionan desde la versión 1.21 y con `max_prepared_statements` configurado.

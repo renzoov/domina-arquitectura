@@ -24,6 +24,7 @@ preguntas:
       - texto: "El color."
     explica: "Un umbral."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
@@ -58,21 +59,13 @@ Compruébalo con una prueba de carga. Sube hasta pasar el límite y mira qué oc
 
 ### No todo vale lo mismo
 
-Un límite único rechaza al azar, y podría dejar fuera un pago para atender un reporte. Es mejor reservar lugares: por ejemplo, los reportes no pueden usar más de 20 de los 200.
+Un límite único rechaza al azar, y podría dejar fuera un pago para atender un reporte. Es mejor reservar lugares: por ejemplo, los reportes no pueden usar más de 20 de los 200. En el proyecto, el aviso de la pasarela pasa siempre.
 
 Contrapresión es la idea general: quien está lleno **se lo hace saber** a quien le envía, en lugar de acumular en silencio. Una cola con tamaño máximo, un pool que falla rápido y este contador son la misma idea en lugares distintos.
 
 ## En el código
 
-```ts title="Un límite de peticiones en curso"
-let enCurso = 0;
-const MAX = 200;
-app.use(async (c, next) => {
-  if (enCurso >= MAX) return c.json({ error: 'ocupado, reintenta' }, 503, { 'Retry-After': '2' });
-  enCurso++;
-  try { await next(); } finally { enCurso--; }
-});
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/limites.ts" region="en-curso" />
 
 <Ojo>
   - **Rechaza primero lo menos importante:** reportes antes que pedidos.

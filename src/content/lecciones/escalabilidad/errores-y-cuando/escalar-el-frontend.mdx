@@ -80,13 +80,11 @@ La página de un restaurante es casi igual para todos. Si se genera cada minuto 
 
 ## En el código
 
-```nginx title="Caché larga para archivos con hash"
-location /assets/ {
-  add_header Cache-Control "public, max-age=31536000, immutable";
-}
-location = /index.html {
-  add_header Cache-Control "no-cache";     # siempre revalidar: apunta a los nombres nuevos
-}
+```nginx title="infra/nginx.conf (fragmento)"
+# El nombre de estos archivos cambia con su contenido: se pueden guardar para siempre
+location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+# Este no: apunta a los nombres nuevos
+location = /index.html { add_header Cache-Control "no-cache"; }
 ```
 
 <Ojo>

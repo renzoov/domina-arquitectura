@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se puede."
     explica: "Un interruptor."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -89,6 +90,12 @@ app.get('/inicio', async (c) => {
   return c.json({ menu, recomendaciones: recs });
 });
 ```
+
+En el proyecto, el costo del envío depende de un servicio de mapas. Si falla o tarda, se calcula de otra manera y se sigue vendiendo:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/pedidos/interno/infraestructura/distancias.ts" region="con-respaldo" />
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/pedidos/interno/infraestructura/distancias.test.ts" region="prueba-respaldo" />
 
 <Ojo>
   - **Decide la lista antes del incendio,** no durante.

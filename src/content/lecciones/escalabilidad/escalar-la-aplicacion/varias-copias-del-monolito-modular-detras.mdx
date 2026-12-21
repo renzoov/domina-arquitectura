@@ -24,6 +24,8 @@ preguntas:
       - texto: "Su memoria."
     explica: "El estado vive fuera."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import EscalarSistema from '../../../../components/diagramas/EscalarSistema.astro';
@@ -46,9 +48,9 @@ Levantar tres copias en local toma un comando y los convierte en fallos **repeti
 
 ### Cuatro comprobaciones
 
-1. **Inicia sesión y recarga diez veces.** Debe mantenerse, aunque responda otra copia.
+1. **Abre un pedido en vivo** y cámbialo desde otra pantalla. Debe actualizarse, aunque el cambio lo haya hecho otra copia.
 2. **Detén una copia** mientras navegas. No deberías notarlo.
-3. **Agrega una cuarta** sin reiniciar las demás, recarga nginx y comprueba que recibe tráfico.
+3. **Agrega una cuarta** sin reiniciar las demás y comprueba que recibe tráfico.
 4. **Espera a una tarea programada** y cuenta cuántas veces se ejecutó.
 
 Ayuda mucho devolver el nombre de la instancia en un encabezado, para ver quién contestó.
@@ -59,7 +61,7 @@ Al desplegar, cada copia se detiene. Si lo hace de golpe, corta los pedidos que 
 
 El nginx gratuito no consulta `/listo`. Se entera cuando la copia ya no acepta conexiones, y entonces pasa la petición a otra. Un balanceador que sí pregunta deja de enviar antes, sin ese tropiezo.
 
-Hay un detalle que suele romperlo. Docker espera por defecto **10 segundos** después de `SIGTERM` y luego mata el proceso. El ejemplo ya usa esos 10 en la espera, así que el cierre podría no completarse. Agrega `stop_grace_period: 30s` al servicio.
+Hay un detalle que suele romperlo. Docker espera por defecto **10 segundos** después de `SIGTERM` y luego mata el proceso. Si la espera y el cierre suman más que eso, no se completan. Por eso el servicio lleva `stop_grace_period: 30s`.
 
 ### Migraciones y versiones mezcladas
 
@@ -67,36 +69,44 @@ Durante un despliegue conviven la versión vieja y la nueva con **la misma base*
 
 La solución es hacerlo en pasos compatibles: primero agregar la columna nueva, después desplegar el código que usa las dos, y en otro despliegue retirar la antigua. Es más lento, y permite además volver atrás si algo sale mal.
 
+### El proyecto para descargar
+
+Hay dos versiones. Las dos parten del sistema con eventos, y traen el balanceador, la réplica y Valkey en Docker:
+
+- **Inicio:** funciona con una copia. Con tres, las tareas se repiten, las pantallas no se enteran y un toque de más crea dos pedidos. Las pruebas ya están y empiezan en rojo.
+- **Final:** funciona con tres, y se puede matar una con gente pidiendo.
+
+<DescargaProyecto tema="escalabilidad" />
+
 ## En el código
 
-```yaml title="docker-compose.yml"
-services:
-  nginx:
-    image: nginx:1.27
-    ports: ["8080:80"]
-    volumes: ["./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
-    depends_on: [app]
-  app:
-    build: .
-    deploy: { replicas: 3 }
-    environment:
-      DATABASE_URL: postgres://app:app@db:5432/pedidos
-      REDIS_URL: redis://cache:6379
-    healthcheck: { test: ["CMD", "wget", "-qO-", "http://localhost:3000/listo"], interval: 5s, retries: 3 }
-  db:
-    image: postgres:17
-    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: pedidos }
-  cache:
-    image: valkey/valkey:8
+El archivo completo está en el proyecto. Lo que hace posible las tres copias es esto:
+
+```yaml title="docker-compose.yml (fragmento)"
+preparar:                                   # una vez, antes de las copias
+  command: sh -c "node --import tsx scripts/migrar.ts && node --import tsx scripts/sembrar.ts"
+app:
+  image: pedidos-api
+  deploy: { replicas: 3 }
+  environment:
+    DATABASE_URL: postgres://pedidos:pedidos@db:5432/pedidos
+    DATABASE_REPLICA_URL: postgres://pedidos:pedidos@replica:5432/pedidos
+    VALKEY_URL: redis://valkey:6379
+  depends_on: { preparar: { condition: service_completed_successfully } }
+  stop_grace_period: 30s
+web:                                        # nginx, y la app del cliente ya compilada
+  ports: ['8080:80']
 ```
 
-```ts title="main.ts: apagado ordenado"
-process.on('SIGTERM', async () => {
-  listo = false;                     // /listo responde 503: el balanceador deja de enviar
-  await esperar(10_000);             // terminan las peticiones en curso
-  await servidor.close(); await db.end(); process.exit(0);
-});
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/principal.ts" region="cierre" />
+
+Y para no creerlo sin verlo, un ensayo mata una copia mientras hay gente pidiendo:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/scripts/ensayar-caida.ts" region="ensayo" />
+
+Estas pruebas usan dos copias, sin Docker:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/pruebas/copias.test.ts" region="prueba-copias" />
 
 <Ojo>
   - **Aquí el `upstream` de nginx lleva una sola línea,** `server app:3000;`. Docker responde con la dirección de todas las copias y nginx las reparte. Las lee al arrancar, así que si agregas copias debes recargarlo: `docker compose exec nginx nginx -s reload`.

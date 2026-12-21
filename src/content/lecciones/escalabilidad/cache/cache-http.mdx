@@ -24,6 +24,7 @@ preguntas:
       - texto: "Ninguna."
     explica: "Nunca en la CDN."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -54,13 +55,13 @@ Sigue una revalidación con `ETag`:
 
 HTTP trae una caché incorporada desde hace décadas, y funciona con dos ideas que se complementan.
 
-La primera es **no preguntar**. `max-age=30` le dice al navegador: «durante 30 segundos, usa tu copia sin consultarme». No hay petición alguna.
+La primera es **no preguntar**. `max-age=10` le dice al navegador: «durante 10 segundos, usa tu copia sin consultarme». No hay petición alguna.
 
 La segunda es **preguntar barato**. Pasado ese tiempo, el navegador pregunta si cambió y envía la etiqueta que tiene. Si es la misma, el servidor responde `304` sin contenido. Se ahorran los 80 KB, aunque el viaje se hace.
 
 ### Lo que el 304 no ahorra
 
-En el ejemplo, el servidor solo consulta la **versión** del menú, que es barato, y responde sin armarlo. Ahí hay una ganancia doble. Si para calcular la etiqueta tuvieras que generar el menú entero y resumirlo, ahorrarías red, pero no trabajo de la base.
+En el ejemplo, la **versión** está guardada junto a la carta, así que compararla no cuesta nada. Ahí hay una ganancia doble. Si para calcular la etiqueta tuvieras que generar el menú entero y resumirlo, ahorrarías red, pero no trabajo de la base.
 
 Por eso conviene guardar un número de versión o una fecha de modificación junto al dato.
 
@@ -75,22 +76,13 @@ Confundir las dos primeras es muy común, y deja datos de una cuenta guardados e
 
 ### Mostrar algo viejo mientras llega lo nuevo
 
-`stale-while-revalidate=120` es de las opciones más útiles para la experiencia. Pasados los 30 segundos, y durante dos minutos más, el navegador muestra **de inmediato** la copia que tiene y pide la nueva por detrás. El cliente nunca espera, y la siguiente vez verá lo actualizado.
+`stale-while-revalidate=60` es de las opciones más útiles para la experiencia. Pasados los 10 segundos, y durante un minuto más, el navegador muestra **de inmediato** la copia que tiene y pide la nueva por detrás. El cliente nunca espera, y la siguiente vez verá lo actualizado.
 
 Es ideal para el menú. No lo uses donde ver algo viejo lleve a una decisión equivocada, como el estado de un pago.
 
 ## En el código
 
-```ts title="modulos/menu/http.ts (Hono)"
-app.get('/menu/:id', async (c) => {
-  const version = await versionDelMenu(c.req.param('id'));
-  const etag = `"v${version}"`;
-  c.header('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
-  c.header('ETag', etag);
-  if (c.req.header('If-None-Match') === etag) return c.body(null, 304);
-  return c.json(await menuConCache(c.req.param('id')));
-});
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/menu/interno/rutas.ts" region="cache-http" />
 
 <Ojo>
   - **`no-store`** para lo sensible: datos de pago o de la cuenta.

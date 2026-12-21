@@ -24,6 +24,7 @@ preguntas:
       - texto: "En el navegador."
     explica: "Si no, cada instancia cuenta aparte."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -79,16 +80,13 @@ Un `429` con `Retry-After` le permite a un cliente bien hecho **esperar lo justo
 
 ## En el código
 
-```ts title="Cubeta de fichas en Redis (simplificada)"
-async function permitir(clave: string, capacidad = 10, porSegundo = 5) {
-  const ahora = Date.now() / 1000;
-  const [fichas, ultima] = (await redis.hmGet(`rl:${clave}`, ['f', 't'])).map(Number);
-  const disponibles = Math.min(capacidad, (Number.isNaN(fichas) ? capacidad : fichas) + (ahora - (ultima || ahora)) * porSegundo);
-  if (disponibles < 1) return false;
-  await redis.hSet(`rl:${clave}`, { f: disponibles - 1, t: ahora }); await redis.expire(`rl:${clave}`, 60);
-  return true;
-}
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/limites.ts" region="por-cliente" />
+
+La cuenta se hace dentro de Valkey, en un solo paso:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/memoria-valkey.ts" region="fichas" />
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/limites.test.ts" region="prueba-limites" />
 
 <Ojo>
   - **Esta versión no es atómica:** en producción, usa un script Lua o una biblioteca probada.

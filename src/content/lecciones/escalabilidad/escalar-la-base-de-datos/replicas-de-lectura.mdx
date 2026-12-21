@@ -68,12 +68,22 @@ Y si la usas para leer **y** como reserva, revisa los números. Cuando la princi
 
 ## En el código
 
-```ts title="infra/db.ts: dos conexiones"
-export const escritura = drizzle(new Pool({ connectionString: cfg.DATABASE_URL }));
-export const lectura = drizzle(new Pool({ connectionString: cfg.DATABASE_REPLICA_URL }));
+En el proyecto, la réplica es otro contenedor de PostgreSQL. La primera vez copia todo, y después recibe cada cambio:
 
-// en una consulta de solo lectura
-const pedidos = await lectura.select().from(pedidosTabla).where(eq(pedidosTabla.restauranteId, id));
+```yaml title="docker-compose.yml (fragmento)"
+replica:
+  image: postgres:17
+  command:
+    - |
+      pg_basebackup -h db -U replicador -D "$$PGDATA" -R -X stream    # -R: queda como réplica
+      exec postgres
+```
+
+El servidor la recibe como una segunda conexión, y solo dos consultas la usan: la lista de restaurantes y «mis pedidos».
+
+```ts title="modulos/pedidos/interno/rutas.ts"
+.get('/', comoCliente, async (c) =>
+  c.json(await leyendo(c, deps, (db) => misPedidos({ clienteId: c.get('clienteId') }, { ...deps, db }))))
 ```
 
 <Ojo>

@@ -25,6 +25,7 @@ preguntas:
       - texto: "Kent Beck."
     explica: "Para evitar fallos en cascada."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -83,14 +84,13 @@ Y piensa qué ofreces mientras está abierto. Quizá el pago en efectivo, o guar
 
 ## En el código
 
-```ts title="Con una biblioteca (opossum)"
-const cobrar = new CircuitBreaker(
-  (pedidoId: string, monto: number) => pasarela.cobrar(pedidoId, monto),
-  { timeout: 3_000, errorThresholdPercentage: 50, volumeThreshold: 20, resetTimeout: 30_000 },
-);
-cobrar.fallback(() => { throw new PagosNoDisponible(); });
-await cobrar.fire(pedidoId, montoCentavos);
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/reintentar.ts" region="interruptor" />
+
+En Pagos protege las dos llamadas a la pasarela:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/pagos/interno/adaptadores/pasarela-protegida.ts" region="pasarela-protegida" />
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/reintentar.test.ts" region="prueba-interruptor" />
 
 <Ojo>
   - **Muestra un mensaje claro** al cliente: «el pago no está disponible, intenta en un minuto».

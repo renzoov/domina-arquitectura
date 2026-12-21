@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nunca."
     explica: "No en el pico."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -88,6 +89,10 @@ const { rows: [{ n }] } = await restaurada.execute(sql`select count(*)::int as n
 const { rows: [{ m }] } = await produccion.execute(sql`select count(*)::int as m from pedidos.pedidos where creado_en::date = current_date - 1`);
 if (n !== m) throw new Error(`restauración incompleta: ${n} de ${m}`);
 ```
+
+El proyecto trae un ensayo que cabe en un comando. Hace el respaldo, lo restaura en otra base y compara:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/scripts/ensayar-respaldo.ts" region="respaldo" />
 
 <Ojo>
   - **Automatiza la prueba** y alerta si falla.

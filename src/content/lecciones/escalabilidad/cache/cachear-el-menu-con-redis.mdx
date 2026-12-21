@@ -24,6 +24,7 @@ preguntas:
       - texto: "Se pierden pedidos."
     explica: "La caché es opcional."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -58,13 +59,13 @@ Valkey es una alternativa de código abierto a Redis que la Linux Foundation lan
 Hay varias decisiones pequeñas en esa función, y cada una responde a un fallo posible:
 
 - **El `try` alrededor de la lectura.** Si Valkey no contesta, se registra y se sigue. La caché no tiene derecho a impedir que alguien vea el menú.
-- **El `set` sin `await`.** Guardar la copia no debe demorar la respuesta. Si falla, la próxima lectura lo intentará.
-- **El `catch` vacío del final.** Sin él, un fallo en esa promesa suelta podría derribar el proceso.
+- **Guardar sin `await`.** Guardar la copia no debe demorar la respuesta. Si falla, la próxima lectura lo intentará.
+- **El `catch` vacío después de guardar.** Sin él, un fallo en esa promesa suelta podría derribar el proceso.
 - **El contador.** Sin saber cuántos aciertos hay, no puedes saber si todo esto sirve de algo.
 
 ### El tiempo de espera es parte del diseño
 
-Una caché caída del todo no es el peor caso: la conexión se rechaza enseguida. El peor es una caché **lenta**. Si cada lectura espera dos segundos antes de rendirse, el menú tarda dos segundos más que sin caché. Configura el cliente para que se rinda pronto, en unas decenas de milisegundos.
+Una caché caída del todo no es el peor caso: la conexión se rechaza enseguida. El peor es una caché **lenta**. Si cada lectura espera dos segundos antes de rendirse, el menú tarda dos segundos más que sin caché. Configura el cliente para que se rinda pronto. El del ejemplo espera 100 ms como máximo.
 
 ### Si desaparece en plena hora punta
 
@@ -80,20 +81,9 @@ Piensa además en la forma de la clave. `menu:r-7` es clara y permite encontrarl
 
 ## En el código
 
-```ts title="modulos/menu/interno/cache-menu.ts"
-const aciertos = new Counter({ name: 'cache_menu_total', help: 'Lecturas del menú', labelNames: ['resultado'] });
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/modulos/menu/interno/carta-en-cache.ts" region="carta-en-cache" />
 
-export async function menuConCache(id: string): Promise<Menu> {
-  try {
-    const guardado = await redis.get(`menu:${id}`);
-    if (guardado) { aciertos.inc({ resultado: 'acierto' }); return JSON.parse(guardado); }
-  } catch (err) { log.warn({ err }, 'cache no disponible'); }
-  aciertos.inc({ resultado: 'fallo' });
-  const menu = await consultarMenu(id);
-  redis.set(`menu:${id}`, JSON.stringify(menu), { EX: 300 }).catch(() => {});
-  return menu;
-}
-```
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/memoria-valkey.ts" region="valkey" />
 
 <Ojo>
   - **Un tiempo de espera corto** para Redis (50 ms): si tarda, mejor ir a la base.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "No existen."
     explica: "Sticky sessions."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -89,6 +90,14 @@ const carritos = new Map<string, Carrito>();      // ✗ vive en esta instancia
 const leerCarrito = async (clienteId: string) => JSON.parse((await redis.get(`carrito:${clienteId}`)) ?? '{"lineas":[]}');
 const guardarCarrito = (clienteId: string, c: Carrito) => redis.set(`carrito:${clienteId}`, JSON.stringify(c), { EX: 60 * 60 * 24 });
 ```
+
+En nuestro sistema el carrito vive en el navegador, así que no había que moverlo. Lo que sí estaba dentro eran los avisos en vivo. Ahora pasan por la memoria compartida y llegan a todas las copias:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/avisos.ts" region="avisos" />
+
+Esto es todo lo que las copias comparten fuera de la base:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/src/compartido/infraestructura/memoria.ts" region="memoria" />
 
 <Ojo>
   - **Archivos subidos** tampoco van al disco de la instancia: van a un almacenamiento de objetos.

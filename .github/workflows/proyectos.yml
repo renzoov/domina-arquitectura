@@ -327,3 +327,85 @@ jobs:
           cd "$RUNNER_TEMP/inicio"
           pnpm install --frozen-lockfile
           pnpm tipos
+
+  escalabilidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: proyectos/11-escalabilidad/final
+    services:
+      db:
+        image: postgres:17
+        env: { POSTGRES_USER: pedidos, POSTGRES_PASSWORD: pedidos, POSTGRES_DB: pedidos }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      rabbit:
+        image: rabbitmq:4
+        env: { RABBITMQ_DEFAULT_USER: pedidos, RABBITMQ_DEFAULT_PASS: pedidos }
+        ports: ['5672:5672']
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity" --health-interval 5s --health-timeout 10s --health-retries 20
+      valkey:
+        image: valkey/valkey:8
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --global pnpm@12.16.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tipos
+      - run: pnpm test
+      - run: pnpm test:integracion
+      - run: pnpm test:servicios
+      - run: pnpm -r build
+      - name: El punto de partida instala y compila
+        working-directory: .
+        run: |
+          node herramientas/proyectos.mjs --carpeta 11-escalabilidad "$RUNNER_TEMP/inicio"
+          cd "$RUNNER_TEMP/inicio"
+          pnpm install --frozen-lockfile
+          pnpm tipos
+
+  # Las tres copias de verdad: se mata una con gente pidiendo, se mide la carga y se restaura un respaldo
+  escalabilidad-completo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: proyectos/11-escalabilidad/final
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --global pnpm@12.16.1
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose --profile completo up -d --build
+      - name: Esperar a que contesten las tres copias
+        run: |
+          for i in $(seq 60); do
+            n=$(for j in $(seq 12); do curl -sfi http://localhost:8080/api/menu/restaurantes | grep -i '^x-copia'; done | sort -u | wc -l)
+            [ "$n" = 3 ] && exit 0
+            sleep 2
+          done
+          exit 1
+      - run: pnpm --filter @pedidos/api ensayo:caida
+      - run: PICO=30 DURACION=20s pnpm carga
+      - name: La réplica recibe los cambios
+        run: |
+          sleep 3
+          contar() { docker compose exec -T "$1" psql -U pedidos -Atc 'select count(*) from pedidos.pedidos'; }
+          echo "principal $(contar db), réplica $(contar replica)"
+          [ "$(contar db)" = "$(contar replica)" ]
+      - run: pnpm --filter @pedidos/api ensayo:respaldo
+      - run: docker compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+      - name: Sin caché ni réplica se sigue atendiendo
+        run: |
+          docker compose stop valkey replica
+          sleep 2
+          curl -sf http://localhost:8080/api/menu/restaurantes/00000000-0000-4000-8000-000000000001
+          curl -sf http://localhost:8080/api/menu/restaurantes
+      - if: failure()
+        run: docker compose --profile completo ps -a && docker compose --profile completo logs --tail 60

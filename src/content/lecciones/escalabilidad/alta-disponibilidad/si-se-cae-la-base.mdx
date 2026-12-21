@@ -87,6 +87,13 @@ export const conReintento = async <T>(f: () => Promise<T>, intentos = 3): Promis
 };
 ```
 
+En el proyecto, una base que no contesta se distingue de un error: el cliente recibe un `503` y un mensaje claro en unos dos segundos. Y para ensayar el relevo:
+
+```bash title="La réplica pasa a ser la principal"
+docker compose stop db
+docker compose exec replica pg_ctl promote
+```
+
 <Ojo>
   - **La replicación síncrona** evita perder datos a cambio de escrituras más lentas.
   - **Un servicio gestionado** (de cualquier nube) hace casi todo esto por ti.

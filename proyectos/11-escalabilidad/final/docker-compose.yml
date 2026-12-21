@@ -1,0 +1,102 @@
+# Un nombre propio: si no, Docker usa el de la carpeta («final») y compartiría la base con otro proyecto.
+name: pedidos-escalabilidad
+
+# docker compose up -d                              → lo que necesita el sistema; el servidor se levanta con pnpm dev
+# docker compose --profile completo up --build      → todo: tres copias detrás de nginx, en http://localhost:8080
+services:
+  db:
+    image: postgres:17
+    command: postgres -c hba_file=/etc/pedidos/pg_hba.conf -c shared_preload_libraries=pg_stat_statements
+    environment: { POSTGRES_USER: pedidos, POSTGRES_PASSWORD: pedidos, POSTGRES_DB: pedidos }
+    ports: ['5432:5432']
+    volumes:
+      - datos-db:/var/lib/postgresql/data
+      - ./infra/principal.sql:/docker-entrypoint-initdb.d/principal.sql:ro
+      - ./infra/pg_hba.conf:/etc/pedidos/pg_hba.conf:ro
+    healthcheck: { test: ['CMD', 'pg_isready', '-h', 'localhost', '-U', 'pedidos'], interval: 3s, retries: 20 }
+
+  # Copia todo la primera vez y después recibe cada cambio. Solo se puede leer.
+  replica:
+    image: postgres:17
+    user: postgres
+    environment: { PGPASSWORD: replicador }
+    entrypoint: ['bash', '-c']
+    command:
+      - |
+        chmod 700 "$$PGDATA"
+        [ -s "$$PGDATA/PG_VERSION" ] || pg_basebackup -h db -U replicador -D "$$PGDATA" -R -X stream
+        exec postgres
+    ports: ['5433:5432']
+    volumes: ['datos-replica:/var/lib/postgresql/data']
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: ['CMD', 'pg_isready', '-h', 'localhost', '-U', 'pedidos'], interval: 3s, retries: 20 }
+
+  valkey:
+    image: valkey/valkey:8
+    command: valkey-server --save "" --maxmemory 100mb --maxmemory-policy allkeys-lru       # si se llena, olvida lo menos usado
+    ports: ['6379:6379']
+
+  rabbit:
+    image: rabbitmq:4-management
+    environment: { RABBITMQ_DEFAULT_USER: pedidos, RABBITMQ_DEFAULT_PASS: pedidos }
+    ports: ['5672:5672', '15672:15672']       # el segundo es su panel web
+    volumes: ['datos-rabbit:/var/lib/rabbitmq']
+
+  # Una vez, antes de las copias: si cada una migrara al arrancar, lo harían las tres a la vez.
+  preparar:
+    profiles: [completo]
+    build: { context: ., dockerfile: infra/Dockerfile, target: api }
+    image: pedidos-api
+    command: sh -c "node --import tsx scripts/migrar.ts && node --import tsx scripts/sembrar.ts"
+    environment: { DATABASE_URL: 'postgres://pedidos:pedidos@db:5432/pedidos' }
+    depends_on: { db: { condition: service_healthy } }
+
+  app:
+    profiles: [completo]
+    image: pedidos-api
+    deploy: { replicas: 3 }                   # el mismo monolito, tres veces
+    environment: &entorno
+      DATABASE_URL: postgres://pedidos:pedidos@db:5432/pedidos
+      DATABASE_REPLICA_URL: postgres://pedidos:pedidos@replica:5432/pedidos
+      VALKEY_URL: redis://valkey:6379
+      RABBIT_URL: amqp://pedidos:pedidos@rabbit:5672
+      URL_PUBLICA: http://web                 # la pasarela también entra por la puerta de todos
+    depends_on: { preparar: { condition: service_completed_successfully } }
+    stop_grace_period: 30s                    # más que lo que tarda en cerrar con calma
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/listo').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      retries: 3
+
+  notificador:
+    profiles: [completo]
+    image: pedidos-api
+    command: node --import tsx src/notificador.ts
+    environment: *entorno
+    depends_on: { preparar: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+  web:
+    profiles: [completo]
+    build: { context: ., dockerfile: infra/Dockerfile, target: web }
+    ports: ['8080:80']
+    depends_on: { app: { condition: service_healthy } }
+
+  prometheus:
+    profiles: [completo]
+    image: prom/prometheus:v3.5.0
+    ports: ['9090:9090']
+    volumes: ['./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro', './infra/alertas.yml:/etc/prometheus/alertas.yml:ro']
+
+  k6:
+    profiles: [carga]
+    image: grafana/k6
+    command: run /carga/almuerzo.js
+    environment: { BASE: 'http://web', PICO: '${PICO:-50}', DURACION: '${DURACION:-2m}' }
+    volumes: ['./carga:/carga:ro']
+
+volumes:
+  datos-db:
+  datos-replica:
+  datos-rabbit:
