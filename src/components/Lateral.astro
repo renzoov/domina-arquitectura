@@ -27,7 +27,7 @@ const color = BARRIOS[t.barrio].color;
         <a class="tt" href={`/${t.slug}`}>{t.n == null ? 'Ramal' : `Tema ${t.n}`} · {t.corto}</a>
         <span class="vv">{t.titulo.replace(/\*/g, '')} · versión {t.version}</span>
       </summary>
-      <p class="avance"><span data-cuenta-total>0</span> de {t.lecciones} lecciones estudiadas<span class="barra"><i data-barra-total></i></span></p>
+      <p class="avance"><span data-cuenta-total>0</span> de {t.lecciones} lecciones estudiadas<span class="barra"><i data-barra-total></i></span><a class="ver-progreso" href="/progreso">Ver mi progreso ›</a></p>
       {!t.disponible && <p class="prox-av">Próximamente: este es su temario</p>}
       <ol class="secciones" data-progreso-tema data-total={t.lecciones}>
         {t.secciones.map((s) => (
@@ -88,6 +88,8 @@ const color = BARRIOS[t.barrio].color;
 </script>
 
 <style>
+  .ver-progreso { display: inline-block; margin-top: 6px; font-size: .8rem; color: var(--texto-3); text-underline-offset: 3px; }
+  .ver-progreso:hover { color: var(--texto); }
   .lateral { border-right: 3px solid var(--c); background: var(--lateral); }
   .fijo { position: sticky; top: 0; height: 100vh; overflow: auto; padding: 22px 16px 28px; scrollbar-width: thin; }
   .marca { display: flex; align-items: center; gap: 11px; text-decoration: none; margin-bottom: 26px; }

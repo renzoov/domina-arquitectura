@@ -1,21 +1,13 @@
 ---
 // Las dos descargas del proyecto de un tema (diseño B de docs/bocetos/proyectos): «Empiezas aquí»,
-// una flecha con las lecciones que hay entre medio, y «Llegas aquí». Si el tema no tiene proyecto,
-// no muestra nada. Los .zip los arma herramientas/proyectos.mjs antes de compilar.
+// una flecha con las lecciones que hay entre medio, y «Llegas aquí». Si el tema no tiene proyecto
+// (src/data/proyectos.ts), no muestra nada. Los .zip los arma herramientas/proyectos.mjs antes de compilar.
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { temaPorSlug } from '../data/temario';
+import { PROYECTOS } from '../data/proyectos';
 
 interface Props { tema: string }
-
-/** Proyecto de cada tema: la carpeta de proyectos/, la sección que lo construye y qué falta en el inicio */
-const PROYECTOS: Record<string, { carpeta: string; seccion: string; falta: string }> = {
-  'n-capas': {
-    carpeta: '01-fundamentos-n-capas',
-    seccion: 'construir-el-sistema-de-pedidos',
-    falta: 'La capa de pedidos de la API está por escribir y sus pruebas, en rojo.',
-  },
-};
 
 const p = PROYECTOS[Astro.props.tema];
 const seccion = p && temaPorSlug(Astro.props.tema)?.secciones.find((s) => s.slug === p.seccion);

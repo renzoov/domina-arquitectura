@@ -1,0 +1,224 @@
+---
+// Mi progreso: cuántas lecciones marcaste como estudiadas, en total, por tema y por sección, y cuál
+// sigue. Todo sale del navegador (src/lib/progreso.ts). Desde aquí se exporta el progreso a un archivo
+// .json, se importa en otro navegador (se suma a lo que ya haya) o se desmarca todo.
+import Layout from '../layouts/Layout.astro';
+import { TEMAS, BARRIOS, tituloHtml, tituloPlano } from '../data/temario';
+import { rutasEscritas, rutaLeccion } from '../lib/lecciones';
+
+const escritas = await rutasEscritas();
+/** Las lecciones publicadas de cada tema, en el orden del temario */
+const temas = TEMAS.map((t) => ({
+  t,
+  color: BARRIOS[t.barrio].color,
+  secciones: t.secciones.map((s) => ({
+    s,
+    rutas: s.lecciones.map((l) => rutaLeccion(t.slug, s.slug, l.slug)).filter((r) => escritas.has(r)),
+  })),
+}));
+const orden = temas.flatMap(({ t, secciones }) => secciones.flatMap(({ s, rutas }) => rutas.map((r) => ({
+  ruta: r,
+  titulo: tituloPlano(s.lecciones.find((l) => r.endsWith(`/${l.slug}`))!.titulo),
+  tema: t.corto,
+}))));
+const total = orden.length;
+---
+
+<Layout titulo="Mi progreso" descripcion="Las lecciones que marcaste como estudiadas, por tema y por sección. Exporta tu progreso para llevarlo a otro navegador.">
+  <section class="franja" data-progreso-pagina data-orden={JSON.stringify(orden)}>
+    <div class="contenedor">
+      <p class="etiqueta">Para el camino</p>
+      <h1>Mi progreso</h1>
+      <p class="bajada">Cada lección que marcas como estudiada suma aquí. El progreso se guarda solo en este navegador: no hace falta cuenta, pero si cambias de navegador o borras sus datos, se pierde. Para llevarlo a otro lado, expórtalo.</p>
+
+      <div class="resumen">
+        <div class="anillo" style="--p:0" data-anillo><span><b data-total-hechas>0</b>de {total}</span></div>
+        <div>
+          <h2>Lecciones estudiadas</h2>
+          <p data-mensaje>Aún no marcaste ninguna lección. Al final de cada una está el botón «Marcar lección como estudiada».</p>
+          <p data-siguiente hidden></p>
+        </div>
+      </div>
+
+      <h2 class="titulo">Por tema</h2>
+      <div class="temas">
+        {temas.map(({ t, color, secciones }) => {
+          const n = secciones.reduce((a, x) => a + x.rutas.length, 0);
+          return (
+            <article class="tema" style={`--c:${color}`} data-tema>
+              <div class="cabeza">
+                <a href={`/${t.slug}`}><span class="num">{t.num}</span>{t.corto}</a>
+                <span class="cuenta"><b data-hechas>0</b>/{n}</span>
+              </div>
+              <div class="barra"><i data-barra></i></div>
+              <ol>
+                {secciones.map(({ s, rutas }) => (
+                  <li data-seccion={JSON.stringify(rutas)}>
+                    <a href={`/${t.slug}#${s.slug}`} class="nombre" title={tituloPlano(s.titulo)} set:html={tituloHtml(s.titulo)} />
+                    <span class="mini"><i data-barra></i></span>
+                    <span class="cuenta"><b data-hechas>0</b>/{rutas.length}</span>
+                  </li>
+                ))}
+              </ol>
+            </article>
+          );
+        })}
+      </div>
+
+      <h2 class="titulo">Llevar tu progreso a otro navegador</h2>
+      <div class="respaldo">
+        <div>
+          <h3>Exportar</h3>
+          <p>Descarga un archivo con las lecciones que marcaste. Guárdalo donde quieras.</p>
+          <button type="button" class="boton" data-exportar>↓ Exportar mi progreso</button>
+        </div>
+        <div>
+          <h3>Importar</h3>
+          <p>Elige un archivo exportado. Sus lecciones se suman a las que ya tengas marcadas aquí.</p>
+          <label class="boton archivo">↑ Importar un archivo<input type="file" accept=".json,application/json" data-importar /></label>
+        </div>
+      </div>
+      <p class="aviso" role="status" data-aviso></p>
+
+      <div class="borrar">
+        <p>¿Quieres empezar de nuevo? Esto desmarca todas las lecciones de este navegador. Si quieres conservarlas, expórtalas antes.</p>
+        <button type="button" class="boton peligro" data-borrar>Desmarcar todas las lecciones</button>
+      </div>
+      <noscript><p class="aviso">Esta página necesita JavaScript para leer tu progreso.</p></noscript>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { EVENTO_PROGRESO, leerProgreso, guardarProgreso, crearRespaldo, leerRespaldo } from '../lib/progreso';
+
+  const raiz = document.querySelector<HTMLElement>('[data-progreso-pagina]');
+  if (raiz) {
+    const orden = JSON.parse(raiz.dataset.orden!) as { ruta: string; titulo: string; tema: string }[];
+    const validas = new Set(orden.map((o) => o.ruta));
+    const aviso = raiz.querySelector<HTMLElement>('[data-aviso]')!;
+    const ancho = (el: Element | null, hechas: number, de: number) => { if (el) (el as HTMLElement).style.width = `${de ? (hechas / de) * 100 : 0}%`; };
+
+    const pintar = () => {
+      const hechas = leerProgreso();
+      const cuenta = orden.filter((o) => hechas.has(o.ruta)).length;
+      raiz.querySelector('[data-total-hechas]')!.textContent = String(cuenta);
+      raiz.querySelector<HTMLElement>('[data-anillo]')!.style.setProperty('--p', String(orden.length ? (cuenta / orden.length) * 100 : 0));
+      const mensaje = raiz.querySelector('[data-mensaje]')!;
+      const siguiente = raiz.querySelector<HTMLElement>('[data-siguiente]')!;
+      const prox = orden.find((o) => !hechas.has(o.ruta));
+      if (cuenta === 0) mensaje.textContent = 'Aún no marcaste ninguna lección. Al final de cada una está el botón «Marcar lección como estudiada».';
+      else if (!prox) mensaje.textContent = '¡Terminaste todas las lecciones del curso!';
+      else mensaje.textContent = `Llevas el ${Math.round((cuenta / orden.length) * 100)} % del curso.`;
+      siguiente.hidden = !prox || cuenta === 0;
+      if (prox) {
+        siguiente.replaceChildren('Te sigue: ');
+        const a = document.createElement('a');
+        a.href = prox.ruta;
+        a.textContent = `${prox.tema} · ${prox.titulo} ›`;
+        siguiente.append(a);
+      }
+      for (const tema of raiz.querySelectorAll('[data-tema]')) {
+        let h = 0, n = 0;
+        for (const li of tema.querySelectorAll<HTMLElement>('[data-seccion]')) {
+          const rutas = JSON.parse(li.dataset.seccion!) as string[];
+          const hs = rutas.filter((r) => hechas.has(r)).length;
+          li.querySelector('[data-hechas]')!.textContent = String(hs);
+          ancho(li.querySelector('[data-barra]'), hs, rutas.length);
+          h += hs; n += rutas.length;
+        }
+        tema.querySelector('.cabeza [data-hechas]')!.textContent = String(h);
+        ancho(tema.querySelector(':scope > .barra [data-barra]'), h, n);
+      }
+    };
+
+    raiz.querySelector('[data-exportar]')!.addEventListener('click', () => {
+      const respaldo = crearRespaldo(validas);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(respaldo, null, 2)], { type: 'application/json' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: `domina-arquitectura-progreso-${respaldo.fecha.slice(0, 10)}.json` });
+      a.click();
+      URL.revokeObjectURL(url);
+      aviso.textContent = `Se descargó un archivo con ${respaldo.lecciones.length} lecciones.`;
+    });
+
+    const entrada = raiz.querySelector<HTMLInputElement>('[data-importar]')!;
+    entrada.addEventListener('change', async () => {
+      const archivo = entrada.files?.[0];
+      if (!archivo) return;
+      try {
+        const traidas = leerRespaldo(await archivo.text(), validas);
+        const antes = leerProgreso();
+        const nuevas = traidas.filter((r) => !antes.has(r)).length;
+        guardarProgreso([...antes, ...traidas]);
+        aviso.textContent = nuevas
+          ? `Listo: se sumaron ${nuevas} lecciones nuevas (el archivo traía ${traidas.length}).`
+          : `El archivo traía ${traidas.length} lecciones y ya las tenías todas marcadas.`;
+      } catch (e) {
+        aviso.textContent = (e as Error).message;
+      }
+      entrada.value = '';
+    });
+
+    raiz.querySelector('[data-borrar]')!.addEventListener('click', () => {
+      const n = leerProgreso().size;
+      if (!n) { aviso.textContent = 'No hay lecciones marcadas.'; return; }
+      if (!confirm(`¿Desmarcar las ${n} lecciones? No se puede deshacer, salvo que tengas un archivo exportado.`)) return;
+      guardarProgreso([]);
+      aviso.textContent = 'Se desmarcaron todas las lecciones.';
+    });
+
+    document.addEventListener(EVENTO_PROGRESO, pintar);
+    addEventListener('storage', pintar); // si marcas algo en otra pestaña
+    pintar();
+  }
+</script>
+
+<style>
+  .franja { padding: 18px var(--margen) 56px; }
+  .contenedor { max-width: 1120px; }
+  .etiqueta { margin: 0 0 10px; font-size: .9rem; font-weight: 700; color: var(--lima); }
+  h1 { font-size: clamp(36px, 4.4vw, 56px); }
+  .bajada { color: var(--texto-2); max-width: 70ch; margin: 12px 0 0; font-size: 1.06rem; }
+  .titulo { margin: 40px 0 14px; font-size: clamp(24px, 2.6vw, 32px); }
+
+  .resumen { display: flex; align-items: center; flex-wrap: wrap; gap: 24px 28px; margin-top: 28px; padding: 22px 26px; border: 1px solid var(--borde); border-radius: 14px; background: var(--superficie); }
+  .resumen h2 { font-size: 1.5rem; }
+  .resumen p { margin: 6px 0 0; color: var(--texto-2); }
+  .resumen :global(a) { color: var(--lima); font-weight: 700; text-underline-offset: 3px; }
+  .anillo { --p: 0; flex-shrink: 0; display: grid; place-items: center; width: 124px; height: 124px; border-radius: 50%; background: conic-gradient(var(--lima) calc(var(--p) * 1%), var(--superficie-2) 0); }
+  .anillo span { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; background: var(--superficie); font-size: .82rem; color: var(--texto-3); }
+  .anillo b { font: 700 2rem/1 var(--fuente-titulo); color: var(--texto); }
+
+  .temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .tema { padding: 16px 20px 18px; border: 1px solid var(--borde); border-top: 3px solid var(--c); border-radius: 12px; background: var(--superficie); }
+  .cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .cabeza a { font: 700 1.3rem var(--fuente-titulo); color: var(--texto); text-decoration: none; }
+  .cabeza a:hover { color: var(--c); }
+  .num { margin-right: 8px; font: 600 .85rem var(--fuente-mono); color: var(--c); }
+  .cuenta { font: .85rem var(--fuente-mono); color: var(--texto-3); white-space: nowrap; }
+  .cuenta b { color: var(--texto); }
+  .barra, .mini { height: 6px; border-radius: 999px; background: var(--superficie-2); overflow: hidden; }
+  .barra { margin: 10px 0 12px; }
+  .barra i, .mini i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--c); transition: width .5s ease-out; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) 60px 44px; align-items: center; gap: 10px; }
+  .nombre { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .92rem; color: var(--texto-2); text-decoration: none; }
+  .nombre:hover { color: var(--texto); text-decoration: underline; }
+  .mini { height: 4px; }
+  li .cuenta { text-align: right; font-size: .8rem; }
+
+  .respaldo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .respaldo > div { padding: 18px 22px; border: 1px solid var(--borde); border-radius: 12px; background: var(--superficie); }
+  .respaldo h3 { font-size: 1.3rem; }
+  .respaldo p { margin: 6px 0 14px; color: var(--texto-2); }
+  .archivo { cursor: pointer; }
+  .archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .archivo:focus-within { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .aviso { min-height: 1.6em; margin: 12px 0 0; color: var(--lima); font-weight: 700; }
+
+  .borrar { margin-top: 40px; padding-top: 20px; border-top: 1px dashed var(--borde-fuerte); }
+  .borrar p { margin: 0 0 12px; color: var(--texto-3); max-width: 70ch; }
+  .peligro { border-color: var(--mal); color: var(--mal); }
+  .peligro:hover { background: color-mix(in srgb, var(--mal) 12%, transparent); border-color: var(--mal); }
+  @media (prefers-reduced-motion: reduce) { .barra i, .mini i { transition: none; } }
+</style>

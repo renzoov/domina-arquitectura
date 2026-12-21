@@ -1,0 +1,119 @@
+---
+// Glosario bilingüe (src/data/glosario.ts): los términos en orden alfabético, agrupados por letra,
+// con su nombre en inglés, una definición corta y la lección donde se explica. Un buscador filtra
+// mientras escribes (sin JavaScript se ve la lista completa). Falla la compilación si una lección no existe.
+import Layout from '../layouts/Layout.astro';
+import { GLOSARIO } from '../data/glosario';
+import { TEMAS, BARRIOS, tituloPlano } from '../data/temario';
+import { rutasEscritas } from '../lib/lecciones';
+
+const escritas = await rutasEscritas();
+const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const terminos = GLOSARIO.map((t) => {
+  const ruta = `/${t.leccion}`;
+  const [ts, ss, ls] = t.leccion.split('/');
+  const tema = TEMAS.find((x) => x.slug === ts);
+  const leccion = tema?.secciones.find((x) => x.slug === ss)?.lecciones.find((x) => x.slug === ls);
+  if (!tema || !leccion || !escritas.has(ruta)) throw new Error(`Glosario: «${t.es}» enlaza a una lección que no existe: ${t.leccion}`);
+  const letra = quitarTildes(t.es[0]).toUpperCase();
+  return { ...t, ruta, tema, titulo: tituloPlano(leccion.titulo), letra, buscar: quitarTildes(`${t.es} ${t.en ?? ''} ${t.def}`).toLowerCase() };
+}).sort((a, b) => a.es.localeCompare(b.es, 'es'));
+
+const letras = [...new Set(terminos.map((t) => t.letra))];
+const id = (letra: string) => `letra-${letra.toLowerCase()}`;
+---
+
+<Layout titulo="Glosario" descripcion={`Glosario de arquitectura de software en español e inglés: ${terminos.length} términos, cada uno con la lección donde se explica.`}>
+  <section class="franja">
+    <div class="contenedor">
+      <p class="etiqueta">Para consultar</p>
+      <h1>Glosario</h1>
+      <p class="bajada">Los {terminos.length} términos del curso, con su nombre en inglés (el que verás en libros y artículos) y la lección donde se explican a fondo.</p>
+
+      <div class="herramientas">
+        <label class="buscar">
+          <span class="solo-lector">Buscar en el glosario</span>
+          <input type="search" placeholder="Busca un término, en español o en inglés…" data-filtro hidden />
+        </label>
+        <nav class="letras" aria-label="Ir a una letra">
+          {letras.map((l) => <a href={`#${id(l)}`} data-letra={l}>{l}</a>)}
+        </nav>
+      </div>
+      <p class="vacio" data-vacio hidden>No hay ningún término con esa búsqueda.</p>
+
+      {letras.map((l) => (
+        <section class="grupo" id={id(l)} data-grupo>
+          <h2>{l}</h2>
+          <dl>
+            {terminos.filter((t) => t.letra === l).map((t) => (
+              <div class="termino" data-buscar={t.buscar} style={`--c:${BARRIOS[t.tema.barrio].color}`}>
+                <dt><dfn>{t.es}</dfn>{t.en && t.en !== t.es && <span class="en" lang="en">{t.en}</span>}</dt>
+                <dd>
+                  <p>{t.def}</p>
+                  <a class="donde" href={t.ruta}>{t.tema.n == null ? 'Ramal' : `Tema ${t.tema.num}`} · {t.titulo} ›</a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Filtra los términos mientras escribes, sin distinguir tildes ni mayúsculas.
+  const filtro = document.querySelector<HTMLInputElement>('[data-filtro]');
+  if (filtro) {
+    filtro.hidden = false;
+    const normal = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const grupos = [...document.querySelectorAll<HTMLElement>('[data-grupo]')];
+    const vacio = document.querySelector<HTMLElement>('[data-vacio]')!;
+    filtro.addEventListener('input', () => {
+      const q = normal(filtro.value);
+      let alguno = false;
+      for (const g of grupos) {
+        let visibles = 0;
+        for (const t of g.querySelectorAll<HTMLElement>('[data-buscar]')) {
+          const ver = !q || t.dataset.buscar!.includes(q);
+          t.hidden = !ver;
+          if (ver) visibles++;
+        }
+        g.hidden = visibles === 0;
+        alguno ||= visibles > 0;
+      }
+      vacio.hidden = alguno;
+    });
+  }
+</script>
+
+<style>
+  .franja { padding: 18px var(--margen) 56px; }
+  .contenedor { max-width: 960px; }
+  .etiqueta { margin: 0 0 10px; font-size: .9rem; font-weight: 700; color: var(--naranja); }
+  h1 { font-size: clamp(36px, 4.4vw, 56px); }
+  .bajada { color: var(--texto-2); max-width: 62ch; margin: 12px 0 0; font-size: 1.06rem; }
+
+  .herramientas { position: sticky; top: 0; z-index: 5; margin: 26px 0 8px; padding: 12px 0; background: var(--fondo); }
+  .buscar input {
+    width: 100%; max-width: 520px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--borde-fuerte); border-radius: var(--radio);
+    background: var(--superficie); color: var(--texto); font: inherit;
+  }
+  .buscar input::placeholder { color: var(--texto-3); }
+  .letras { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .letras a { display: grid; place-items: center; min-width: 32px; height: 32px; border-radius: 6px; font: 700 1.05rem var(--fuente-titulo); color: var(--texto-2); text-decoration: none; }
+  .letras a:hover { background: var(--superficie); color: var(--naranja); }
+  .vacio { color: var(--texto-2); }
+
+  .grupo { scroll-margin-top: 120px; margin-top: 22px; }
+  .grupo h2 { font-size: 2rem; color: var(--naranja); border-bottom: 1px solid var(--borde); padding-bottom: 4px; }
+  dl { margin: 0; }
+  .termino { padding: 14px 0 14px 16px; border-left: 3px solid var(--c); margin: 14px 0; }
+  dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  dfn { font: 700 1.25rem var(--fuente-titulo); font-style: normal; color: var(--texto); }
+  .en { font: 600 .85rem var(--fuente-mono); color: var(--texto-3); font-style: italic; }
+  dd { margin: 4px 0 0; }
+  dd p { margin: 0; color: var(--texto-2); line-height: 1.6; max-width: 70ch; }
+  .donde { display: inline-block; margin-top: 6px; font-size: .9rem; font-weight: 700; color: var(--c); text-underline-offset: 3px; }
+</style>

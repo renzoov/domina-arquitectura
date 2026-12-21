@@ -19,6 +19,7 @@ const NOTAS = [
   <div class="filas">
     <div>
       <p class="lema"><b>domina<span>-</span>arquitectura</b> · Arquitectura de software en español, gratis y paso a paso. Tu progreso se guarda solo en este navegador.</p>
+      <p class="licencia">Código con licencia <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">MIT</a> · contenido con licencia <a href={`${REPO}/blob/main/LICENSE-CONTENIDO.md`} target="_blank" rel="noopener noreferrer" lang="en">CC BY 4.0</a></p>
       <p class="autor">
         Creado por <span class="sello">@renzoov</span>
         <a class="github" href={REPO} target="_blank" rel="noopener noreferrer" title="Código en GitHub">
@@ -29,6 +30,9 @@ const NOTAS = [
     </div>
     <nav class="enlaces" aria-label="Enlaces del pie">
       {tema && <a href={`/${tema.slug}`}>{tema.n == null ? 'Ramal' : 'Tema'} {tema.corto}</a>}
+      <a href="/proyectos">Proyectos</a>
+      <a href="/glosario">Glosario</a>
+      <a href="/progreso">Mi progreso</a>
       <a href={REPORTAR} target="_blank" rel="noopener noreferrer">Reportar un problema<span class="solo-lector"> (se abre en otra pestaña, en GitHub)</span></a>
     </nav>
   </div>
@@ -41,6 +45,8 @@ const NOTAS = [
   .filas { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-top: 18px; }
   .lema { margin: 0; max-width: 70ch; font-size: .9rem; color: var(--texto-3); }
   .lema b { font: 700 1.02rem var(--fuente-titulo); color: var(--texto); }
+  .licencia { margin: 4px 0 0; font-size: .82rem; color: var(--texto-3); }
+  .licencia a { color: var(--texto-2); text-underline-offset: 3px; }
   .lema b span { color: var(--naranja); }
   .autor { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 8px 0 0; font-size: .9rem; color: var(--texto-3); }
   .sello {
