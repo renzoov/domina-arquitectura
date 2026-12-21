@@ -1,0 +1,13 @@
+# Un nombre propio: si no, Docker usa el de la carpeta («final») y compartiría la base con otro proyecto.
+name: pedidos-pruebas-y-evolucion
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: pedidos
+      POSTGRES_PASSWORD: pedidos
+      POSTGRES_DB: pedidos
+    ports: ['5432:5432']
+    volumes: ['datos-db:/var/lib/postgresql/data']
+volumes:
+  datos-db:

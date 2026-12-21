@@ -85,4 +85,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'Los servicios ya están separados, cada uno con su base. Falta lo que la red obliga a escribir: la llamada con límites y reintentos, la identidad entre servicios, las copias locales y la pantalla que se arma con tres.',
     stack: 'Node · Hono · PostgreSQL · RabbitMQ · nginx · Docker',
   },
+  'pruebas-y-evolucion': {
+    carpeta: '13-pruebas-y-evolucion',
+    seccion: 'funciones-de-aptitud',
+    falta: 'El monolito modular, unos años después. Faltan dos reglas de arquitectura, la línea base, y reemplazar sin miedo dos partes viejas: los precios y las liquidaciones.',
+    stack: 'dependency-cruiser · ESLint · Vitest · Node · PostgreSQL',
+  },
 };

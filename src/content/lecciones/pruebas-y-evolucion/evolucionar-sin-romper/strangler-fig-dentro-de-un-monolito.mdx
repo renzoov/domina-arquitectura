@@ -25,6 +25,7 @@ preguntas:
       - texto: "Nunca."
     explica: "Se queda sin trabajo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -78,14 +79,15 @@ El peligro es quedarse en el 90 %. Los dos calculan precios, y cada regla nueva 
 
 ## En el código
 
-```ts title="precios/index.ts: la fachada"
-export function calcularPrecio(pedido: Pedido): Centavos {
-  if (cubiertoPorElNuevo(pedido)) return nuevo.calcular(pedido);
-  return viejo.calcular(pedido);
-}
-const CUBIERTAS = ['porcentaje', 'monto-fijo'];   // los combos siguen en el viejo
-const cubiertoPorElNuevo = (p: Pedido) => p.promociones.every((x) => CUBIERTAS.includes(x.tipo));
-```
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="api/src/modulos/precios/interno/fachada.ts" region="fachada" />
+
+Para atreverse a desviar, el proyecto compara los dos cálculos con 5 000 pedidos al azar. Tienen que dar lo mismo, también en las rarezas:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="api/src/modulos/precios/interno/precios.test.ts" region="prueba-iguales" />
+
+Y una regla cuida que nadie llegue al viejo por otro camino:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo=".dependency-cruiser.cjs" region="regla-del-viejo" />
 
 <Ojo>
   - **Compara en paralelo** antes de desviar cada caso (lo viste en Microservicios).

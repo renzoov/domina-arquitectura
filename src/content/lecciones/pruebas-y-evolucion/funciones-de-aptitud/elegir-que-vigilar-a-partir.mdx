@@ -24,6 +24,7 @@ preguntas:
       - texto: "Se cumple solo."
     explica: "Lo no medido se degrada."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -80,6 +81,10 @@ Testabilidad: dominio sin infra      → dominio-puro (dependency-cruiser)
 Rendimiento: almuerzo sin demoras    → p95 de crear pedido < 300 ms (alerta)
 Disponibilidad: Pagos cae, menú no   → prueba de componente de Pedidos con Pagos caído
 ```
+
+El proyecto tiene esta tabla completa en `docs/funciones-de-aptitud.md`. La tercera fila también se comprueba antes de publicar, de forma corta:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="api/pruebas/rendimiento.test.ts" region="rendimiento" />
 
 <Ojo>
   - **Pocas y con dueño:** cada función debe tener alguien que la entienda.

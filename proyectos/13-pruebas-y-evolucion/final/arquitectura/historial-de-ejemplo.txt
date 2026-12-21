@@ -1,0 +1,229 @@
+@1a00 Promoción del Día de la Madre
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaMenu.tsx
+
+@1a01 Nuevo motivo de rechazo
+
+api/src/modulos/pedidos/interno/dominio/estado.ts
+panel-restaurante/src/modulos/pedidos/PedidosEntrantes.tsx
+
+@1a02 Arregla el combo repetido
+
+api/src/modulos/precios/interno/viejo.ts
+
+@1a03 Ordena las comandas
+
+api/src/modulos/cocina/interno/rutas.ts
+panel-restaurante/src/modulos/cocina/Comandas.tsx
+
+@1a04 Ordena las comandas
+
+api/src/modulos/cocina/interno/rutas.ts
+panel-restaurante/src/modulos/cocina/Comandas.tsx
+
+@1a05 Cambia el tope del descuento
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/pedidos/interno/dominio/pedido.ts
+
+@1a06 Cambia el tope del descuento
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/pedidos/interno/dominio/pedido.ts
+
+@1a07 Elige mejor al repartidor
+
+api/src/modulos/reparto/interno/entregas.ts
+
+@1a08 Promoción del Día de la Madre
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaMenu.tsx
+
+@1a09 Promoción del Día de la Madre
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaMenu.tsx
+
+@1a0a Horario partido
+
+api/src/modulos/menu/interno/horario.ts
+
+@1a0b Arregla el combo repetido
+
+api/src/modulos/precios/interno/viejo.ts
+
+@1a0c Elige mejor al repartidor
+
+api/src/modulos/reparto/interno/entregas.ts
+
+@1a0d Arregla el combo repetido
+
+api/src/modulos/precios/interno/viejo.ts
+
+@1a0e Ordena las comandas
+
+api/src/modulos/cocina/interno/rutas.ts
+panel-restaurante/src/modulos/cocina/Comandas.tsx
+
+@1a0f Cambia el tope del descuento
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/pedidos/interno/dominio/pedido.ts
+
+@1a10 Ordena las comandas
+
+api/src/modulos/cocina/interno/rutas.ts
+panel-restaurante/src/modulos/cocina/Comandas.tsx
+
+@1a11 Muestra el descuento en el pedido
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaPedido.tsx
+
+@1a12 Nuevo motivo de rechazo
+
+api/src/modulos/pedidos/interno/dominio/estado.ts
+panel-restaurante/src/modulos/pedidos/PedidosEntrantes.tsx
+
+@1a13 Ajusta los porcentajes
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/precios/index.ts
+
+@2023 Exportador para finanzas
+
+api/src/modulos/liquidaciones/interno/exportador.ts
+
+@1a14 Ordena las comandas
+
+api/src/modulos/cocina/interno/rutas.ts
+panel-restaurante/src/modulos/cocina/Comandas.tsx
+
+@1a15 Cambia el tope del descuento
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/pedidos/interno/dominio/pedido.ts
+
+@1a16 Ajusta los porcentajes
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/precios/index.ts
+
+@1a17 Ordena las comandas
+
+api/src/modulos/cocina/interno/rutas.ts
+panel-restaurante/src/modulos/cocina/Comandas.tsx
+
+@1a18 Promoción del Día de la Madre
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaMenu.tsx
+
+@1a19 Cambia el tope del descuento
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/pedidos/interno/dominio/pedido.ts
+
+@1a1a Muestra el descuento en el pedido
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaPedido.tsx
+
+@1a1b Arregla el combo repetido
+
+api/src/modulos/precios/interno/viejo.ts
+
+@1a1c Ajusta los porcentajes
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/precios/index.ts
+
+@1a1d Muestra el descuento en el pedido
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaPedido.tsx
+
+@1a1e Ajusta los porcentajes
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/precios/index.ts
+
+@1a1f Muestra el descuento en el pedido
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaPedido.tsx
+
+@1a20 Arregla el combo repetido
+
+api/src/modulos/precios/interno/viejo.ts
+
+@1a21 Elige mejor al repartidor
+
+api/src/modulos/reparto/interno/entregas.ts
+
+@1a22 Arregla el combo repetido
+
+api/src/modulos/precios/interno/viejo.ts
+
+@1a23 Muestra el descuento en el pedido
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaPedido.tsx
+
+@1a24 Muestra el descuento en el pedido
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaPedido.tsx
+
+@1a25 Cambia el tope del descuento
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/pedidos/interno/dominio/pedido.ts
+
+@1a26 Cambia el tope del descuento
+
+api/src/modulos/precios/interno/viejo.ts
+api/src/modulos/pedidos/interno/dominio/pedido.ts
+
+@1a27 Promoción del Día de la Madre
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaMenu.tsx
+
+@1a28 Horario partido
+
+api/src/modulos/menu/interno/horario.ts
+
+@1a29 Arregla el combo repetido
+
+api/src/modulos/precios/interno/viejo.ts
+
+@1a2a Ordena las comandas
+
+api/src/modulos/cocina/interno/rutas.ts
+panel-restaurante/src/modulos/cocina/Comandas.tsx
+
+@1a2b Promoción del Día de la Madre
+
+api/src/modulos/precios/interno/viejo.ts
+app-cliente/src/pantallas/PantallaMenu.tsx
+
+@1a2c Nuevo motivo de rechazo
+
+api/src/modulos/pedidos/interno/dominio/estado.ts
+panel-restaurante/src/modulos/pedidos/PedidosEntrantes.tsx
+
+@1a2d Arregla el combo repetido
+
+api/src/modulos/precios/interno/viejo.ts
+
+@1a2e Arregla el combo repetido
+
+api/src/modulos/precios/interno/viejo.ts
+
+@1a2f Ordena las comandas
+
+api/src/modulos/cocina/interno/rutas.ts
+panel-restaurante/src/modulos/cocina/Comandas.tsx

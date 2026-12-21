@@ -86,6 +86,8 @@ Puede que al terminar Pedidos y Menú el dolor haya desaparecido. Entonces **pá
 { name: 'dominio-puro-pendiente', severity: 'warn', from: { path: '^src/modulos/[^/]+/dominio' }, to: { path: 'drizzle-orm' } },
 ```
 
+El proyecto está justo en ese punto. Pedidos, Precios y Liquidaciones ya no pueden retroceder. Cocina, Reparto y Pagos siguen en aviso, y el ADR dice por qué.
+
 <Ojo>
   - **Cada paso deja el sistema funcionando:** se puede parar en cualquier momento.
   - **No migres por migrar:** un área estable que nadie toca puede quedarse como está.

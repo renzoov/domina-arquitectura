@@ -24,6 +24,7 @@ preguntas:
       - texto: "No hay forma de agrupar."
     explica: "Nivel de detalle."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -91,6 +92,10 @@ npx depcruise src --config .dependency-cruiser.cjs --collapse "^src/modulos/[^/]
 # informe HTML navegable con las violaciones
 npx depcruise src --config .dependency-cruiser.cjs --output-type err-html > docs/violaciones.html
 ```
+
+El proyecto genera uno por módulos con Mermaid, que GitHub muestra sin instalar nada. Si alguien agrega una flecha y no actualiza el dibujo, la integración falla:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="arquitectura/src/dibujar.ts" region="dibujar" />
 
 <Ojo>
   - **Publica el grafo** como artefacto del pipeline: así se revisa en cada PR.

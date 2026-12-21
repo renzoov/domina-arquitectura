@@ -24,6 +24,7 @@ preguntas:
       - texto: "Ignora ciclos."
     explica: "Sin ciclos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -78,27 +79,11 @@ Y no pongas todas el primer día. Empieza con `sin-ciclos` y `api-publica`, llé
 
 ## En el código
 
-```js title=".dependency-cruiser.cjs"
-module.exports = {
-  forbidden: [
-    { name: 'dominio-puro', severity: 'error',
-      from: { path: '^src/modulos/[^/]+/dominio' },
-      to: { path: ['node_modules/(drizzle-orm|hono|pg|amqplib)', '^src/modulos/[^/]+/infraestructura'] } },
-    { name: 'api-publica', severity: 'error',
-      comment: 'Entre módulos, solo por index.ts (ADR-0012)',
-      from: { path: '^src/modulos/([^/]+)/' },
-      to: { path: '^src/modulos/([^/]+)/.+', pathNot: ['^src/modulos/$1/', '^src/modulos/[^/]+/index\\.ts$'] } },
-    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
-    { name: 'sin-huerfanos', severity: 'warn', from: { orphan: true, pathNot: ['\\.test\\.ts$', 'main\\.ts$'] }, to: {} },
-  ],
-  options: {
-    tsConfig: { fileName: 'tsconfig.json' },
-    tsPreCompilationDeps: true,   // cuenta también los import type
-    tsPreCompilationDeps: true,   // revisa también los "import type"
-    doNotFollow: { path: 'node_modules' },
-  },
-};
-```
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo=".dependency-cruiser.cjs" region="reglas" />
+
+El consejo de romper cada regla a propósito se puede automatizar. En el proyecto, una regla sin su intento hace fallar las pruebas:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="arquitectura/src/reglas.test.ts" region={['prueba-reglas', 'prueba-reglas-2']} />
 
 <Ojo>
   - **`$1` en `pathNot`** se refiere al grupo capturado en `from`: así se escribe «otro módulo».

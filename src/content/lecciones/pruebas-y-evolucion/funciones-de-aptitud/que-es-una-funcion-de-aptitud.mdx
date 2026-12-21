@@ -25,6 +25,7 @@ preguntas:
       - texto: "Solo en Java."
     explica: "Tiene que poder medirse."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import EvolucionArquitectura from '../../../../components/diagramas/EvolucionArquitectura.astro';
@@ -85,6 +86,10 @@ module.exports = {
   options: { tsPreCompilationDeps: true },   // revisa también los "import type"
 };
 ```
+
+En el proyecto del tema, cada regla lleva en su comentario la decisión de la que sale y qué hacer:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo=".dependency-cruiser.cjs" region="reglas" />
 
 <Ojo>
   - **No es solo para dependencias:** también cuentan una prueba de carga, una métrica o una prueba de contrato.

@@ -25,6 +25,7 @@ preguntas:
       - texto: "Toda a la vez."
     explica: "Donde duelen los intereses."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -91,6 +92,10 @@ Para lo que sea más grande, habla en horas y en riesgo. «Cada cambio de precio
 | exportador con SQL a mano     | 0           | —                      | dejar             |
 | Pagos lee tabla de Pedidos    | 3           | riesgo de rotura       | pagar antes de extraer Pagos |
 ```
+
+En el proyecto, `pnpm historial` cruza las dos listas. Funciona con cualquier repositorio que tenga historia:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="arquitectura/src/historial.ts" region="historial" />
 
 <Ojo>
   - **La deuda deliberada** («salimos así y lo arreglamos en dos semanas») está bien si se paga.

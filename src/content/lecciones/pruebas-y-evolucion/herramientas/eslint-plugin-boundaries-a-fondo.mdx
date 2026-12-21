@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo en Java."
     explica: "Complementarios."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -65,7 +66,7 @@ dependency-cruiser habla de rutas. Este plugin te hace definir primero **qué cl
 
 ### Dentro del mismo módulo
 
-No basta con decir que aplicación puede importar dominio: falta decir **de qué módulo**. Con `allow: ['dominio']`, la aplicación de Pedidos podría importar el dominio de Pagos. Para eso se captura `modulo` en cada elemento. La condición `{ modulo: '${from.modulo}' }` exige que el destino sea del mismo módulo que el origen.
+No basta con decir que aplicación puede importar dominio: falta decir **de qué módulo**. Si solo pidieras el tipo `dominio`, la aplicación de Pedidos podría importar el dominio de Pagos. Para eso se captura `modulo` en cada elemento. La condición `captured`, que en el ejemplo está en `delMismoModulo`, exige que el destino sea del mismo módulo que el origen.
 
 ### Cuál de las dos usar
 
@@ -78,31 +79,14 @@ Si solo vas a mantener una, elige según tu dolor: avisos inmediatos o visión d
 
 ## En el código
 
-```js title="eslint.config.js (fragmento)"
-import boundaries from 'eslint-plugin-boundaries';
-export default [{
-  plugins: { boundaries },
-  settings: {
-    'boundaries/elements': [
-      { type: 'dominio', pattern: 'src/modulos/*/dominio', capture: ['modulo'] },
-      { type: 'aplicacion', pattern: 'src/modulos/*/aplicacion', capture: ['modulo'] },
-      { type: 'infraestructura', pattern: 'src/modulos/*/infraestructura', capture: ['modulo'] },
-    ],
-  },
-  rules: {
-    'boundaries/element-types': [2, {
-      default: 'disallow',
-      rules: [
-        { from: 'aplicacion', allow: [['dominio', { modulo: '${from.modulo}' }]] },
-        { from: 'infraestructura', allow: [[['aplicacion', 'dominio'], { modulo: '${from.modulo}' }]] },
-      ],
-    }],
-  },
-}];
-```
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="eslint.config.js" region="capas" />
+
+También se puede probar, sin abrir el editor:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="arquitectura/src/reglas.test.ts" region="prueba-eslint" />
 
 <Ojo>
-  - **Revisa la documentación de tu versión:** los nombres de las reglas han cambiado entre versiones mayores.
+  - **Revisa la documentación de tu versión:** los nombres han cambiado entre versiones mayores. El ejemplo es de la 7. En versiones anteriores, la regla se llamaba `boundaries/element-types`, y vas a encontrar muchos ejemplos escritos así.
   - **Las dos herramientas a la vez** está bien; evita que sus reglas se contradigan.
 </Ojo>
 

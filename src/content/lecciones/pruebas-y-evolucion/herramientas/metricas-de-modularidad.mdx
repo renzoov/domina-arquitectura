@@ -25,6 +25,7 @@ preguntas:
       - texto: "Para nada."
     explica: "Tendencia más que valor."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -74,15 +75,11 @@ Si solo vas a seguir un número, que sea ese último. Se obtiene de git con un s
 
 ## En el código
 
-```js title="scripts/metricas-modulos.mjs (idea)"
-// A partir del JSON de dependency-cruiser: npx depcruise src --output-type json > deps.json
-const mod = (ruta) => ruta.match(/^src\/modulos\/([^/]+)/)?.[1];
-for (const m of modulos) {
-  const ce = new Set(enlaces.filter((e) => mod(e.de) === m && mod(e.a) && mod(e.a) !== m).map((e) => mod(e.a))).size;
-  const ca = new Set(enlaces.filter((e) => mod(e.a) === m && mod(e.de) && mod(e.de) !== m).map((e) => mod(e.de))).size;
-  console.log(m, 'I =', (ce / (ca + ce || 1)).toFixed(2));
-}
-```
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="arquitectura/src/metricas.ts" region="metricas" />
+
+Y el número que más dice, el de los archivos que cambian juntos, sale de git:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="arquitectura/src/historial.ts" region="historial" />
 
 <Ojo>
   - **Úsalas como tendencia**, no como meta: optimizar una métrica a ciegas produce código raro.

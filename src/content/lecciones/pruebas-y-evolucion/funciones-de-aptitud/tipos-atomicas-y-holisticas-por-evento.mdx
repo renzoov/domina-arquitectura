@@ -25,6 +25,7 @@ preguntas:
       - texto: "Ninguna de las dos."
     explica: "Una característica, al disparar."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -85,6 +86,10 @@ La tabla del ejemplo tiene un uso concreto: **ver los huecos**. Si todas las fil
 | p95-crear-pedido  | atómica, continua     | alerta en producción |
 | pedido-sintetico  | holística, continua   | producción, 5 min    |
 ```
+
+La última fila, en el proyecto. Un cliente que no existe pide, paga y cancela:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="api/scripts/pedido-sintetico.ts" region="sintetico" />
 
 <Ojo>
   - **Empieza por las atómicas por evento:** son las más baratas.

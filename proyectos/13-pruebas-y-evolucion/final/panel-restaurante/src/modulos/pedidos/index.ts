@@ -1,0 +1,1 @@
+export { PedidosEntrantes } from './PedidosEntrantes';

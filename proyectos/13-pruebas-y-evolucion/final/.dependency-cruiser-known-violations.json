@@ -1,0 +1,30 @@
+[
+  {
+    "type": "dependency",
+    "from": "api/src/modulos/liquidaciones/interno/exportador.ts",
+    "to": "api/src/modulos/pedidos/interno/infraestructura/esquema.ts",
+    "unresolvedTo": "../../pedidos/interno/infraestructura/esquema",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "los-demas-no-llaman"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "api/src/modulos/liquidaciones/interno/exportador.ts",
+    "to": "api/src/modulos/pedidos/interno/infraestructura/esquema.ts",
+    "unresolvedTo": "../../pedidos/interno/infraestructura/esquema",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "solo-api-publica"
+    }
+  }
+]

@@ -24,6 +24,8 @@ preguntas:
       - texto: "Nada."
     explica: "Enseñar, no solo bloquear."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import EvolucionArquitectura from '../../../../components/diagramas/EvolucionArquitectura.astro';
@@ -70,6 +72,15 @@ Compara «violación de la regla 14» con «`pedido.ts` importa `drizzle-orm`. E
 
 Un viernes a las 12:30, con los pagos caídos, hay que poder publicar. Define cómo se hace una excepción: quién la aprueba, dónde queda escrita y **cuándo vence**. Si no hay un camino oficial, alguien inventará uno, que será desactivar todo.
 
+### El proyecto para descargar
+
+Es el monolito modular, unos años después. Tiene dos partes viejas y las comprobaciones de este tema:
+
+- **Inicio:** faltan dos reglas, la línea base, y reemplazar los precios y las liquidaciones. Las pruebas ya están y empiezan en rojo.
+- **Final:** `pnpm arq` explica cada violación, y cada regla tiene una prueba que la rompe a propósito.
+
+<DescargaProyecto tema="pruebas-y-evolucion" />
+
 ## En el código
 
 ```yaml title=".github/workflows/ci.yml (fragmento)"
@@ -80,6 +91,12 @@ Un viernes a las 12:30, con los pagos caídos, hay que poder publicar. Define c�
 ```bash title="Crear la línea base una vez"
 npx depcruise src --config .dependency-cruiser.cjs --output-type baseline > .dependency-cruiser-known-violations.json
 ```
+
+El proyecto usa el mismo archivo de línea base, y le agrega dos cosas. Lo que alguien arregla **tiene que salir** de la lista, y las excepciones vencen:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="arquitectura/src/juzgar.ts" region={['juzgar', 'explicar']} />
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="arquitectura/src/juzgar.test.ts" region="prueba-juzgar" />
 
 <Ojo>
   - **Rápidas:** si tardan minutos, alguien las desactivará.

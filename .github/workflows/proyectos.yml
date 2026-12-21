@@ -478,3 +478,42 @@ jobs:
         run: docker compose --profile completo logs notificaciones | grep 'Te devolvimos'
       - if: failure()
         run: docker compose --profile completo ps -a && docker compose --profile completo logs --tail 60
+
+  pruebas-y-evolucion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: proyectos/13-pruebas-y-evolucion/final
+    services:
+      db:
+        image: postgres:17
+        env: { POSTGRES_USER: pedidos, POSTGRES_PASSWORD: pedidos, POSTGRES_DB: pedidos }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --global pnpm@12.16.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tipos
+      - run: pnpm test
+      - run: pnpm arq
+      - run: pnpm arq:metricas
+      - run: pnpm --filter @pedidos/arquitectura dibujar --comprobar
+      - run: pnpm test:integracion
+      - name: El pedido sintético, contra la API encendida
+        run: |
+          pnpm --filter @pedidos/api db:migrar && pnpm --filter @pedidos/api db:sembrar
+          pnpm --filter @pedidos/api start & timeout 30 sh -c 'until curl -sf localhost:3000/salud; do sleep 1; done'
+          pnpm sintetico
+      - run: pnpm -r build
+      - name: El punto de partida instala y compila
+        working-directory: .
+        run: |
+          node herramientas/proyectos.mjs --carpeta 13-pruebas-y-evolucion "$RUNNER_TEMP/inicio"
+          cd "$RUNNER_TEMP/inicio"
+          pnpm install --frozen-lockfile
+          pnpm tipos

@@ -25,6 +25,7 @@ preguntas:
       - texto: "Una rama de git."
     explica: "Punto de corte."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -81,12 +82,15 @@ No queda nadie del equipo original, pero quizá alguien de finanzas lleva diez a
 
 ## En el código
 
-```ts title="Una prueba de caracterización"
-it.each(casosReales)('liquidación de %s no cambia', async (caso) => {
-  const resultado = await liquidar(caso.entrada);
-  expect(resultado).toEqual(caso.salidaGuardada);   // lo que hace hoy, aunque sea raro
-});
-```
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="api/src/modulos/liquidaciones/interno/liquidar-mes.test.ts" region="caracterizacion" />
+
+La costura es un parámetro con valor por defecto:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="api/src/modulos/liquidaciones/interno/liquidar-mes.ts" region="liquidar-mes" />
+
+Y con el cálculo aparte, la comisión nueva es un `case` más:
+
+<CodigoProyecto proyecto="13-pruebas-y-evolucion/final" archivo="api/src/modulos/liquidaciones/interno/dominio/comisiones.ts" region="comisiones" />
 
 <Ojo>
   - **Si una caracterización muestra un error,** no lo arregles de paso: anótalo y decide aparte.

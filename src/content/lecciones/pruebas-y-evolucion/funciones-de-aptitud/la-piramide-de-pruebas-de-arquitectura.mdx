@@ -86,6 +86,16 @@ Si solo tienes una tarde, empieza por la base. Con una regla de ciclos y una de 
 }
 ```
 
+En el proyecto, la integración continua las ejecuta de la más barata a la más cara. Así, lo que va a fallar falla pronto:
+
+```yaml title=".github/workflows/ci.yml (fragmento)"
+- run: pnpm arq                       # segundos, y señala la línea
+- run: pnpm arq:metricas
+- run: pnpm tipos
+- run: pnpm test
+- run: pnpm test:integracion          # incluye el p95 de crear un pedido
+```
+
 <Ojo>
   - **Las reglas de dependencias** son las de mejor relación costo-valor: empieza por ahí.
   - **La revisión de código** sigue siendo útil para lo que no se puede automatizar.
