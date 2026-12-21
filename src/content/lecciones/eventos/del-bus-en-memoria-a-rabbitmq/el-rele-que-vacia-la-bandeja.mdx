@@ -24,6 +24,7 @@ preguntas:
       - texto: "Con un sleep."
     explica: "Cada relé toma filas distintas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -69,7 +70,7 @@ Preguntar cada 200 ms agrega en promedio una décima de segundo, algo que casi n
 
 ### Cuidar la transacción
 
-En el ejemplo, la transacción queda abierta mientras se publica en el broker. Con lotes de cincuenta y un broker sano, dura unos milisegundos. Si el broker se vuelve lento, se alarga y retiene conexiones. Conviene poner un **límite de tiempo** a la publicación y mantener pequeños los lotes.
+Con `for update`, la transacción queda abierta mientras se publica en el broker. Con lotes de cincuenta y un broker sano, dura unos milisegundos. Si el broker se vuelve lento, se alarga y retiene conexiones. Conviene poner un **límite de tiempo** a la publicación y mantener pequeños los lotes.
 
 ### Qué vigilar
 
@@ -77,15 +78,22 @@ Una sola medida resume su salud: la **antigüedad de la fila pendiente más viej
 
 ## En el código
 
-```ts title="compartido/rele.ts"
-export async function vuelta(db: Db, broker: Broker) {
-  return db.transaction(async (tx) => {
-    const { rows: filas } = await tx.execute(sql`select * from pedidos.outbox where publicado_en is null order by orden limit 50 for update skip locked`);
-    for (const f of filas) await broker.publicarConfirmado(f.tema, f.sobre);   // espera la confirmación
-    if (filas.length) await tx.update(outbox).set({ publicadoEn: new Date() }).where(inArray(outbox.id, filas.map((f) => f.id)));
-    return filas.length;
-  });
-}
+El proyecto usa **un solo relé** para las bandejas de todos los módulos. Así los mensajes salen en orden, y no hace falta bloquear filas ni dejar una transacción abierta mientras se publica:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/outbox.ts" region="rele" />
+
+Para saber si se detuvo, la ruta `/salud` muestra desde cuándo espera el más antiguo:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/outbox.ts" region="vigilar" />
+
+Con varios relés a la vez, la lectura cambia. Cada uno toma filas que nadie más tenga:
+
+```ts title="Con varios relés"
+await db.transaction(async (tx) => {
+  const { rows: filas } = await tx.execute(sql`select * from pedidos.outbox where publicado_en is null order by id limit 50 for update skip locked`);
+  for (const f of filas) await publicar(f);                 // espera la confirmación
+  await marcarPublicadas(tx, filas);
+});
 ```
 
 <Ojo>

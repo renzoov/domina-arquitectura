@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo los de pagos."
     explica: "Privacidad y contrato."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -66,9 +67,9 @@ Aquí se necesita lo contrario de lo habitual: que **todas** reciban una copia, 
 
 ### Volver después de un corte
 
-En un teléfono, la conexión se corta a cada rato: un túnel, un ascensor, la pantalla apagada. El navegador se reconecta solo y envía `Last-Event-ID`, el último que recibió. El servidor responde con lo que falta.
+En un teléfono, la conexión se corta a cada rato: un túnel, un ascensor, la pantalla apagada. El navegador se reconecta solo y envía `Last-Event-ID`, el último que recibió. El servidor puede responder con lo que falta. El proyecto lo simplifica: como cada aviso lleva el pedido **completo**, al reconectar basta con enviar cómo está ahora.
 
-Fíjate en el orden del código. Si leyera el historial y después se suscribiera, un mensaje que llegara entre las dos líneas se perdería. Por eso se suscribe **primero** y envía el historial después. Así alguno puede llegar repetido o tarde, y el navegador descarta las versiones que no sean más nuevas que la suya.
+Fíjate en el orden del código. Si leyera el pedido y después se suscribiera, un cambio que llegara entre las dos líneas se perdería. Por eso se suscribe **primero** y lee después. Así alguno puede llegar repetido o tarde, y el navegador descarta las versiones que no sean más nuevas que la suya.
 
 ### Cuando el cliente no está mirando
 
@@ -78,28 +79,9 @@ Elige bien qué merece un push. «Tu pedido va en camino» ayuda. Siete avisos p
 
 ## En el código
 
-```ts title="modulos/seguimiento/http.ts (Hono)"
-app.get('/pedidos/:id/vivo', autenticado, (c) => streamSSE(c, async (s) => {
-  const id = c.req.param('id');
-  if (!(await esDelCliente(id, c.get('clienteId')))) return;
-  const desde = Number(c.req.header('Last-Event-ID') ?? 0);
-  const enviar = (m: MensajeVivo) => s.writeSSE({ id: String(m.version), data: JSON.stringify(m) });
-  s.onAbort(canalVivo.suscribir(id, enviar));                         // primero escuchar
-  for (const m of await historial(id, desde)) await enviar(m);        // después, lo que faltaba
-  while (!s.aborted) await s.sleep(15_000).then(() => s.writeSSE({ event: 'ping', data: '' }));
-}));
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/pedidos/interno/lectura/rutas.ts" region="en-vivo" />
 
-```ts title="app-cliente/src/pedido/usarPedidoEnVivo.ts"
-useEffect(() => {
-  const es = new EventSource(`/pedidos/${id}/vivo`, { withCredentials: true });
-  es.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    setEstado((a) => (a && a.version >= m.version ? a : m));   // ignora lo repetido o viejo
-  };
-  return () => es.close();
-}, [id]);
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="app-cliente/src/pantallas/usePedidoEnVivo.ts" region="pedido-en-vivo" />
 
 <Ojo>
   - **Filtra por cliente:** cada uno ve solo sus pedidos.

@@ -67,4 +67,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'El sistema de CQRS ya está, con la tabla de eventos creada. Faltan recordar, decidir, guardar y publicar los pagos, con sus pruebas en rojo.',
     stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
   },
+  eventos: {
+    carpeta: '10-eventos',
+    seccion: 'la-saga-de-pago-y-cancelacion',
+    falta: 'El sistema de Event Sourcing ya está, con su bandeja de salida. Faltan el inbox, la saga que cancela un pedido pagado y el bus sobre RabbitMQ, con sus pruebas en rojo.',
+    stack: 'Node · Hono · Drizzle · PostgreSQL · RabbitMQ · React · Vite',
+  },
 };

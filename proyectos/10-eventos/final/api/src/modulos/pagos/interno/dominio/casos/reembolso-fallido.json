@@ -1,0 +1,7 @@
+[
+  { "tipo": "PagoIniciado", "ocurrioEn": "2026-11-03T23:01:00.000Z", "datos": { "pagoId": "00000000-0000-4000-8000-000000000031", "pedidoId": "00000000-0000-4000-8000-000000000031", "montoCentavos": 3000, "intento": 1 } },
+  { "tipo": "PagoAutorizado", "ocurrioEn": "2026-11-03T23:01:04.000Z", "datos": { "pagoId": "00000000-0000-4000-8000-000000000031", "referenciaPasarela": "ref" } },
+  { "tipo": "PagoCapturado", "ocurrioEn": "2026-11-03T23:01:04.000Z", "datos": { "pagoId": "00000000-0000-4000-8000-000000000031", "montoCentavos": 3000, "moneda": "USD", "comisionCentavos": null } },
+  { "tipo": "ReembolsoSolicitado", "ocurrioEn": "2026-11-04T00:10:00.000Z", "datos": { "pagoId": "00000000-0000-4000-8000-000000000031", "montoCentavos": 1000, "motivo": "motivo", "solicitadoPor": "soporte" } },
+  { "tipo": "ReembolsoFallido", "ocurrioEn": "2026-11-04T00:12:00.000Z", "datos": { "pagoId": "00000000-0000-4000-8000-000000000031", "montoCentavos": 1000, "motivo": "tarjeta_vencida" } }
+]

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Ninguna."
     explica: "Más fácil de seguir y cambiar."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
@@ -54,7 +55,7 @@ Escrito así, es una **máquina de estados**: estado actual más respuesta igual
 
 Un pedido tarda cuarenta minutos, y el servidor puede reiniciarse en cualquier momento. Si el coordinador tuviera el estado en memoria, cada despliegue dejaría pedidos huérfanos. Guardado en una tabla, cualquier instancia puede continuar donde quedó.
 
-El cambio de estado y el comando siguiente deben guardarse **en la misma transacción**, con el outbox de la próxima sección. En el ejemplo, si el proceso cae entre `sagas.crear` y `comandos.enviar`, la saga dirá «cobrando» y nadie habrá pedido el cobro.
+El cambio de estado y el comando siguiente deben guardarse **en la misma transacción**, con el outbox de la próxima sección. Si se hicieran por separado y el proceso cayera en medio, la saga diría «reembolsando» y nadie habría pedido el reembolso.
 
 ### La ventaja cotidiana
 
@@ -62,22 +63,13 @@ La tabla de sagas responde preguntas que antes exigían una investigación: cuá
 
 ## En el código
 
-```ts title="modulos/pedidos/interno/saga-del-pedido.ts"
-type Paso = 'cobrando' | 'preparando' | 'asignando' | 'compensando' | 'terminada' | 'cancelada';
+En el proyecto, el camino normal sigue siendo una coreografía. La saga lo observa, y solo da órdenes cuando hay que deshacer. Sus reglas caben en una tabla que no conoce la base ni el bus:
 
-export const sagaDelPedido = {
-  async alCrearse(e: PedidoCreado) {
-    await sagas.crear({ pedidoId: e.pedidoId, paso: 'cobrando' });
-    await comandos.enviar('pagos', { tipo: 'Cobrar', pedidoId: e.pedidoId, montoCentavos: e.totalCentavos });
-  },
-  async alResponder(r: Respuesta) {
-    const s = await sagas.obtener(r.pedidoId);
-    if (s.paso === 'cobrando' && r.ok) return avanzar(s, 'preparando', { destino: 'cocina', tipo: 'Preparar' });
-    if (s.paso === 'preparando' && !r.ok) return compensar(s, [{ destino: 'pagos', tipo: 'Reembolsar' }]);
-    /* … */
-  },
-};
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/pedidos/interno/dominio/saga-del-pedido.ts" region="saga" />
+
+El coordinador le cuenta lo que pasó, guarda el paso y envía el comando:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/pedidos/interno/saga.ts" region="coordinador" />
 
 <Ojo>
   - **El coordinador no hace el trabajo:** solo dirige. Las reglas de cobro siguen en Pagos.

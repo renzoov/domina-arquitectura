@@ -24,6 +24,7 @@ preguntas:
       - texto: "En la base."
     explica: "Como el publicador de Event Sourcing."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -77,10 +78,9 @@ Cada evento que publicas es una promesa que tendrás que mantener. Publica los q
 
 ## En el código
 
-```ts title="modulos/pagos/publicacion.ts"
-eventosInternos.suscribir('PagoCapturado', (e) =>
-  broker.publicar('pagos', { tipo: 'PagoConfirmado', version: 1, pedidoId: e.pedidoId, montoCentavos: e.montoCentavos, ocurrioEn: e.ocurrioEn }));
-```
+Adentro se llama `PagoCapturado`; afuera, `PagoConfirmado`. Los que no aparecen aquí no salen:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/pagos/interno/seguidores.ts" region="publicador" />
 
 <Ojo>
   - **No todos los eventos de dominio salen:** solo los que a otros les importan.

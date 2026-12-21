@@ -24,6 +24,7 @@ preguntas:
       - texto: "Depende del día."
     explica: "Operaciones absolutas frente a relativas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -79,15 +80,7 @@ Para un correo no suele haber esa opción. Puedes registrar el envío y aceptar 
 
 ## En el código
 
-```ts title="modulos/cocina/consumidor.ts"
-export const alRecibir = async (e: Sobre<PedidoCreado>) => {
-  await db.transaction(async (tx) => {
-    const nuevo = await tx.insert(procesados).values({ id: e.id, consumidor: 'cocina' }).onConflictDoNothing().returning();
-    if (nuevo.length === 0) return;                // ya procesado
-    await tx.insert(comandas).values({ pedidoId: e.contenido.pedidoId, platos: e.contenido.platos });
-  });
-};
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/inbox.ts" region="inbox" />
 
 ```ts title="O una operación idempotente por naturaleza"
 await tx.insert(comandas).values({ pedidoId }).onConflictDoNothing();   // una comanda por pedido, como clave

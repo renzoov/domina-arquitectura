@@ -24,6 +24,7 @@ preguntas:
       - texto: "headers."
     explica: "Difusión."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -84,17 +85,11 @@ Es común configurar la primera y creer que basta. Una cola durable con mensajes
 
 ### Cuántos mensajes a la vez
 
-Por defecto, RabbitMQ puede entregar a un consumidor muchos mensajes de golpe. Si una instancia recibe mil y las demás ninguno, agregar instancias no ayuda. Con `canal.prefetch(10)` le dices que no entregue más de diez sin confirmar, y el trabajo se reparte de verdad. Es un ajuste de una línea que casi todo consumidor necesita.
+Por defecto, RabbitMQ puede entregar a un consumidor muchos mensajes de golpe. Si una instancia recibe mil y las demás ninguno, agregar instancias no ayuda. Con `canal.prefetch(10)` le dices que no entregue más de diez sin confirmar, y el trabajo se reparte de verdad. Es un ajuste de una línea que casi todo consumidor necesita. El proyecto usa `1`, que es más lento pero conserva el orden dentro de cada módulo.
 
 ## En el código
 
-```ts title="infra/rabbit.ts (amqplib)"
-const canal = await (await amqp.connect(cfg.RABBIT_URL)).createConfirmChannel();
-await canal.assertExchange('pedidos', 'topic', { durable: true });
-await canal.assertExchange('muertos', 'fanout', { durable: true });   // con su propia cola; si no existe, lo apartado se pierde
-await canal.assertQueue('cocina.pedidos', { durable: true, deadLetterExchange: 'muertos' });
-await canal.bindQueue('cocina.pedidos', 'pedidos', 'pedido.*');
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/bus-rabbit.ts" region="topologia" />
 
 <Ojo>
   - **Colas y exchanges durables** para que sobrevivan a un reinicio del broker.

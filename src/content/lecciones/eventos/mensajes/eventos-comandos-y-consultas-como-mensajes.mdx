@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo los martes."
     explica: "Un comando sí se puede rechazar."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -78,13 +79,11 @@ Es posible: envías la pregunta con un identificador, escuchas en una cola de re
 
 ## En el código
 
-```ts title="compartido/mensajes.ts"
-type Evento = { clase: 'evento'; tipo: `${string}${'Creado' | 'Confirmado' | 'Rechazado' | 'Entregado'}`; [k: string]: unknown };
-type Comando = { clase: 'comando'; destino: 'pagos' | 'cocina' | 'reparto'; tipo: string; [k: string]: unknown };
+En el proyecto, los eventos no tienen destinatario y los comandos sí:
 
-await broker.publicar('pedidos', { clase: 'evento', tipo: 'PedidoCreado', pedidoId: 'p-42' });     // a un tema
-await broker.enviar('pagos.comandos', { clase: 'comando', destino: 'pagos', tipo: 'CobrarPedido', pedidoId: 'p-42' }); // a una cola
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="packages/contratos/src/comandos.ts" region="comandos" />
+
+El bus usa esa lista. Si otro módulo intenta atender `Reembolsar`, el programa no arranca.
 
 <Ojo>
   - **Un comando disfrazado de evento** (`CorreoEnviar`) es una señal de diseño confuso.

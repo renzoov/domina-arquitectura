@@ -24,6 +24,8 @@ preguntas:
       - texto: "Ninguno."
     explica: "Un estado por paso."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -56,7 +58,7 @@ La saga completa, camino feliz y cancelación:
 
 «Cancelar un pedido» parece una operación y son varias. A los cinco segundos, quizá ni se cobró. A los dos minutos, hay que devolver el dinero. A los quince, la pizza está en el horno. La saga sabe en qué punto va, y de ahí deduce **qué hay que deshacer**.
 
-Esa es la tabla `COMPENSACIONES`: para cada paso alcanzado, la lista de lo que ya se hizo y hay que revertir. Está escrita como datos y no como una cadena de condiciones, así que se puede revisar de un vistazo con alguien del negocio.
+Es la tabla de la lección anterior: para cada paso, qué noticia lo cambia y qué hay que pedir. Está escrita como datos y no como una cadena de condiciones, así que se puede revisar de un vistazo con alguien del negocio.
 
 ### Por qué primero la comanda
 
@@ -66,9 +68,9 @@ Además, cada minuto que la comanda sigue activa alguien puede empezar a cocinar
 
 ### Cancelar mientras se cobra
 
-Es el caso más delicado. La saga está en «cobrando»: se pidió el cobro y no hay respuesta. La tabla dice que no hay nada que compensar, y no es del todo cierto: el cobro **podría confirmarse** dentro de un segundo.
+Es el caso más delicado. La saga está esperando el pago: se pidió el cobro y no hay respuesta. Parece que no hay nada que compensar, y no es del todo cierto: el cobro **podría confirmarse** dentro de un segundo.
 
-No se puede ignorar esa respuesta cuando llegue. La saga queda marcada como cancelada, y si después aparece un pago confirmado, lo reconoce como tardío y pide el reembolso. En «preparando» pasa algo parecido: la orden ya salió hacia Cocina, aunque no haya contestado. Por eso la tabla incluye `AnularComanda` también ahí, y anular una comanda que no existe no debe ser un error.
+No se puede ignorar esa respuesta cuando llegue. La saga queda marcada como cancelada, y si después aparece un pago confirmado, lo reconoce como tardío y pide el reembolso. Con la cocina pasa algo parecido: quizá el aviso del pago todavía no le llegó. Por eso se envía `AnularComanda` de todos modos, y anular una comanda que no existe no debe ser un error.
 
 Olvidar el cobro tardío produce el peor de los reclamos: pedido cancelado y dinero cobrado.
 
@@ -78,22 +80,30 @@ La pasarela puede estar caída justo al reembolsar. Se reintenta con esperas cad
 
 Mientras tanto, el cliente debe ver la verdad: «cancelado, reembolso en proceso». Decirle que ya está hecho solo adelanta el reclamo.
 
+### El proyecto para descargar
+
+Hay dos versiones. Las dos parten del sistema de Event Sourcing:
+
+- **Inicio:** la bandeja de salida ya funciona. Faltan el inbox, la saga y el bus sobre RabbitMQ. Las pruebas ya están y empiezan en rojo.
+- **Final:** un pedido pagado se cancela bien, los mensajes viajan por RabbitMQ y quien reparte tiene su app.
+
+Puedes hacer la saga ahora, con el bus en memoria. El inbox y RabbitMQ son de la próxima sección.
+
+<DescargaProyecto tema="eventos" />
+
 ## En el código
 
-```ts title="Las compensaciones según el paso alcanzado"
-const COMPENSACIONES: Record<Paso, Comando[]> = {
-  cobrando: [],
-  preparando: [{ destino: 'cocina', tipo: 'AnularComanda' }, { destino: 'pagos', tipo: 'Reembolsar' }],   // quizá ya la creó
-  asignando: [{ destino: 'cocina', tipo: 'AnularComanda' }, { destino: 'pagos', tipo: 'Reembolsar' }],
-  compensando: [], terminada: [], cancelada: [],
-};
+La cancelación empieza en el pedido. Si ya está pagado, no se cancela todavía: se pide.
 
-async function cancelar(s: Saga, motivo: string) {
-  if (['compensando', 'terminada', 'cancelada'].includes(s.paso)) return;   // ya se está cancelando o ya terminó
-  await sagas.actualizar(s.pedidoId, { paso: 'compensando', pendientes: COMPENSACIONES[s.paso], motivo });
-  await enviarSiguienteCompensacion(s.pedidoId);
-}
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/pedidos/interno/dominio/pedido.ts" region="cancelar" />
+
+Cocina siempre contesta, aunque la comanda no exista:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/cocina/interno/crear-comanda.ts" region="anular" />
+
+Y las dos historias, con los módulos de verdad:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/pruebas/saga.test.ts" region="prueba-cancelar" />
 
 <Ojo>
   - **Si la cocina ya empezó,** `AnularComanda` responde «no se puede»: la regla de negocio decide si se reembolsa parcial.

@@ -1,0 +1,22 @@
+{
+  "name": "pedidos-eventos",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @pedidos/api --filter app-cliente --filter app-cocina --filter app-repartidor --filter panel-restaurante --filter panel-soporte dev",
+    "test": "pnpm -r test && pnpm test:arquitectura",
+    "test:integracion": "pnpm --filter @pedidos/api test:integracion",
+    "tipos": "pnpm -r tipos",
+    "test:arquitectura": "depcruise api/src app-cliente/src app-cocina/src app-repartidor/src panel-restaurante/src panel-soporte/src packages --config .dependency-cruiser.cjs",
+    "metricas": "pnpm --filter @pedidos/api metricas",
+    "test:rabbit": "pnpm --filter @pedidos/api test:rabbit"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "typescript": "^6.0.3"
+  }
+}

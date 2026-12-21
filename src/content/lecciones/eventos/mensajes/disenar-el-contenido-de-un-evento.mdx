@@ -24,6 +24,7 @@ preguntas:
       - texto: "No sirve."
     explica: "Un contrato escrito."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -80,12 +81,9 @@ Al **publicar**, el esquema evita que salga un evento mal formado. Es el mejor l
 
 ## En el código
 
-```ts title="compartido/sobre.ts"
-export type Sobre<T> = { id: string; tipo: string; version: number; ocurrioEn: string; correlacion: string; contenido: T };
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/bus.ts" region="sobre" />
 
-export const sobre = <T>(tipo: string, version: number, correlacion: string, contenido: T): Sobre<T> =>
-  ({ id: crypto.randomUUID(), tipo, version, ocurrioEn: new Date().toISOString(), correlacion, contenido });
-```
+En el proyecto, `tipo`, `version` y `ocurrioEn` viajan dentro del mensaje, porque ya estaban en los contratos del monolito modular. El `id` sale de la bandeja donde se guardó, así que un reenvío lleva el mismo.
 
 ```json title="contratos/pedido-creado.v1.schema.json"
 { "type": "object", "required": ["pedidoId", "platos", "totalCentavos"],

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Menos latencia siempre."
     explica: "Durabilidad y separación."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
@@ -40,7 +41,7 @@ Misma interfaz, **otra implementación**. Pulsa **Publicar**:
 
 ### La recompensa de la interfaz
 
-Los módulos dependen de `Bus`, con dos métodos. Ninguno sabe que adentro había un diccionario en memoria. Cambiar a RabbitMQ significa escribir otra clase con esos dos métodos y elegirla al arrancar. Pedidos, Cocina y Pagos no se enteran.
+Los módulos dependen de `Bus`, y casi todos usan dos métodos: `al` y `publicar`. Ninguno sabe que adentro había un diccionario en memoria. Cambiar a RabbitMQ significa escribir otra clase con los mismos métodos y elegirla al arrancar. Pedidos, Cocina y Pagos no se enteran.
 
 Eso es cierto para el **código**. Para el comportamiento, hay diferencias que la interfaz no muestra:
 
@@ -52,7 +53,7 @@ Si algún módulo dependía sin querer de lo anterior, ahora fallará. Por eso l
 
 ### Un ajuste en la firma
 
-En el monolito escribías `bus.al(tipo, modulo, manejador)`. Aquí aparecen el **tema** y el **sobre**, porque un broker los necesita. Conviene hacer ese cambio **antes**, todavía con el bus en memoria: el compilador señala cada suscripción, y el día de RabbitMQ solo cambia la implementación.
+En el monolito escribías `bus.al(tipo, modulo, manejador)`, y eso no cambia. Lo nuevo es el **sobre**: `publicar` lo recibe completo, y el manejador también puede leerlo. Conviene hacer ese cambio **antes**, todavía con el bus en memoria: el compilador señala cada lugar que publica, y el día de RabbitMQ solo cambia la implementación.
 
 ### Migrar por partes
 
@@ -65,9 +66,9 @@ No hace falta cambiar todo en una noche:
 
 Durante el cambio, asegúrate de que cada módulo escuche **un solo** bus. Con los dos activos, recibirá todo por duplicado.
 
-### Lo que el ejemplo simplifica
+### Lo que se olvida en el adaptador
 
-El adaptador muestra la idea, y le faltan detalles para producción. Si `manejar` lanza un error, nadie lo captura y el mensaje se queda sin confirmar: ahí va la clasificación de errores de la sección anterior. Tampoco reconecta si se corta la conexión, y no fija el `prefetch`. Son unas decenas de líneas más, y conviene escribirlas **una vez**, en este archivo, y no en cada módulo.
+La primera versión de un adaptador suele tener diez líneas, y falla en cuanto algo sale mal. Le faltan tres cosas: qué hacer si `manejar` lanza un error, volver a conectar cuando se corta la conexión y limitar cuántos mensajes recibe a la vez. Son unas decenas de líneas más, y conviene escribirlas **una vez**, en este archivo, y no en cada módulo.
 
 ### El bus en memoria sigue siendo útil
 
@@ -75,30 +76,21 @@ No lo borres. En las pruebas es inmediato, no necesita un contenedor y permite c
 
 ## En el código
 
-```ts title="compartido/bus.ts (los mismos dos métodos)"
-export interface Bus {
-  publicar(tema: string, s: Sobre<unknown>): Promise<void>;
-  suscribir(tema: string, suscriptor: string, manejar: (s: Sobre<unknown>) => Promise<void>): void;
-}
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/bus.ts" region="bus" />
 
-```ts title="infra/bus-rabbit.ts"
-export const busRabbit = (canal: ConfirmChannel): Bus => ({
-  async publicar(tema, s) {
-    canal.publish(tema, s.tipo, Buffer.from(JSON.stringify(s)), { persistent: true, messageId: s.id });
-    await canal.waitForConfirms();
-  },
-  suscribir(tema, suscriptor, manejar) {
-    const cola = `${suscriptor}.${tema}`;
-    canal.assertQueue(cola, { durable: true, deadLetterExchange: 'muertos' }).then(() => canal.bindQueue(cola, tema, '#'));
-    canal.consume(cola, async (m) => { await manejar(JSON.parse(m!.content.toString())); canal.ack(m!); });
-  },
-});
-```
+Publicar termina cuando el broker confirma, no cuando alguien procesó el mensaje:
 
-```ts title="main.ts"
-const bus = cfg.BUS === 'rabbit' ? busRabbit(canal) : busEnMemoria();
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/bus-rabbit.ts" region={['publicar', 'conectar']} />
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/principal.ts" region="elegir-el-bus" />
+
+Con el bus afuera, un módulo puede vivir en otro proceso. Notificaciones es el primero:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/notificador.ts" region="notificador" />
+
+Estas pruebas corren contra un RabbitMQ de verdad:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/pruebas/rabbit/rabbit.test.ts" region={['prueba-colas', 'prueba-reintentos']} />
 
 <Ojo>
   - **Primero el outbox, después RabbitMQ:** el relé es quien publica.

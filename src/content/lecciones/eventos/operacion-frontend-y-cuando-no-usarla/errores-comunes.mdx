@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nada."
     explica: "Hacer visible el proceso."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -83,11 +84,11 @@ Para cada evento del sistema, intenta completar esta línea sin mirar el código
 
 ## En el código
 
-```ts title="Detectar ciclos: profundidad de la causa"
-const profundidad = Number(sobreEntrante.causas ?? 0) + 1;
-if (profundidad > 10) throw new CadenaDemasiadoLarga(sobreEntrante.correlacion);
-await bus.publicar(tema, { ...nuevo, causas: profundidad });
-```
+Cada mensaje lleva cuántas causas tiene detrás. Si son demasiadas, hay un ciclo:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/contexto.ts" region="contexto" />
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/bus-en-memoria.test.ts" region="prueba-ciclos" />
 
 <Ojo>
   - **Dibuja el flujo** de cada proceso importante; si no puedes, es una señal.

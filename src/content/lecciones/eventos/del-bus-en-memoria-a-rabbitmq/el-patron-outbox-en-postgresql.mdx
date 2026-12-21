@@ -24,6 +24,7 @@ preguntas:
       - texto: "Como máximo una vez."
     explica: "Consumidores idempotentes."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -90,13 +91,13 @@ create table pedidos.outbox (
 create index on pedidos.outbox (orden) where publicado_en is null;
 ```
 
-```ts title="Guardar el pedido y su evento juntos"
-await db.transaction(async (tx) => {
-  await tx.insert(pedidos).values(fila);
-  const s = sobre('PedidoCreado', 1, fila.id, { pedidoId: fila.id, platos, totalCentavos });
-  await tx.insert(outbox).values({ id: s.id, tema: 'pedidos', sobre: s });
-});
-```
+En el proyecto, cada módulo tiene la suya en su propio esquema. `anotar` recibe la transacción que guarda el cambio:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/outbox.ts" region="outbox" />
+
+Y el repositorio la usa, así que nadie puede olvidarlo:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/pedidos/interno/infraestructura/repositorio-de-pedidos-drizzle.ts" region="guardar" />
 
 <Ojo>
   - **Una tabla outbox por módulo,** en su propio esquema.

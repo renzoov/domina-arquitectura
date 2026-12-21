@@ -24,6 +24,7 @@ preguntas:
       - texto: "No hay razón."
     explica: "El mensaje venenoso."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -87,16 +88,11 @@ Un mensaje que vuelve tres días después llega a un mundo diferente. ¿Tiene se
 
 ## En el código
 
-```ts title="Clasificar el error"
-try {
-  await procesar(msg);
-  canal.ack(msg);
-} catch (err) {
-  const intentos = Number(msg.properties.headers?.['x-intentos'] ?? 0);
-  if (err instanceof ErrorPermanente || intentos >= 3) canal.nack(msg, false, false);   // a mensajes muertos
-  else { await reintentarEn(msg, [1_000, 5_000, 30_000][intentos]); canal.ack(msg); }   // la copia ya está en la cola de espera
-}
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/bus-rabbit.ts" region="recibir" />
+
+Y para revisar los que quedaron apartados, o devolverlos a su cola:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/scripts/mensajes-muertos.ts" region="muertos" />
 
 <Ojo>
   - **Alguien tiene que mirar** la cola de mensajes muertos: con una alarma, no con buena voluntad.

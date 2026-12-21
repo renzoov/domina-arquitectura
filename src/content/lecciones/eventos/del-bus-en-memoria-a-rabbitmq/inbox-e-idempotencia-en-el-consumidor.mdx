@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nunca."
     explica: "Al menos una vez."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -77,17 +78,11 @@ La tabla crece con cada mensaje. Un proceso diario puede borrar lo que tenga má
 
 ## En el código
 
-```ts title="compartido/inbox.ts"
-export const conInbox = (db: Db, consumidor: string, manejar: (tx: Tx, s: Sobre<any>) => Promise<void>) =>
-  async (s: Sobre<any>) => {
-    await db.transaction(async (tx) => {
-      const nuevo = await tx.insert(inbox).values({ id: s.id, consumidor }).onConflictDoNothing().returning();
-      if (nuevo.length) await manejar(tx, s);
-    });
-  };   // el adaptador hace ack al volver
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/inbox.ts" region="inbox" />
 
-bus.suscribir('pedidos', 'cocina', conInbox(db, 'cocina', (tx, s) => tx.insert(comandas).values({ pedidoId: s.contenido.pedidoId })));
-```
+Esta prueba vuelve a enviar todo lo que ya se atendió:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/pruebas/saga.test.ts" region="prueba-repetidos" />
 
 <Ojo>
   - **La clave del inbox** es (id del mensaje, consumidor): dos módulos pueden procesar el mismo evento.

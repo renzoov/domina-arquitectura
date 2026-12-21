@@ -24,6 +24,7 @@ preguntas:
       - texto: "Fallando."
     explica: "Último en versión gana."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -86,6 +87,10 @@ await tx.update(seguimiento)
 ```ts title="O mantener el orden por clave"
 await broker.publicar('pedidos', evento, { clave: evento.contenido.pedidoId });   // mismo pedido, misma partición
 ```
+
+A veces el orden deja de importar. A Cocina le hacen falta dos avisos, y crea la comanda con el que llegue último:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/cocina/interno/crear-comanda.ts" region="crear" />
 
 <Ojo>
   - **El orden global** de todo el sistema casi nunca hace falta y cuesta todo el paralelismo.

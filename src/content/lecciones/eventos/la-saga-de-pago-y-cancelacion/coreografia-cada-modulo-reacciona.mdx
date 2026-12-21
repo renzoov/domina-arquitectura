@@ -24,6 +24,7 @@ preguntas:
       - texto: "Ninguna."
     explica: "Pero cuesta seguir el flujo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -90,6 +91,10 @@ eventos.suscribir('PagoConfirmado', (e) => crearComanda(e.pedidoId));
 // pedidos
 eventos.suscribir('ComandaRechazada', (e) => cancelar(e.pedidoId, 'restaurante cerrado'));
 ```
+
+Así se ven las suscripciones de Cocina en el proyecto. `conInbox`, que descarta los repetidos, se explica en la próxima sección:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/cocina/index.ts" region="cocina" />
 
 <Ojo>
   - **El proceso no está escrito en ningún lugar:** hay que reconstruirlo leyendo suscripciones.

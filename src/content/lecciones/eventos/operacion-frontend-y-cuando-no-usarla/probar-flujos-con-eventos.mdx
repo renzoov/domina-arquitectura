@@ -24,6 +24,7 @@ preguntas:
       - texto: "A mano."
     explica: "Sin broker."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -80,24 +81,13 @@ En los pocos casos con broker real, no uses un tiempo fijo. Pregunta varias vece
 
 ## En el código
 
-```ts title="La saga como máquina de estado"
-it('si cocina rechaza, reembolsa', async () => {
-  const enviados: Comando[] = [];
-  const saga = crearSaga({ enviar: async (c) => { enviados.push(c); } });
-  await saga.alCrearse(pedidoCreado('p-1', 2500));
-  await saga.alResponder({ pedidoId: 'p-1', de: 'pagos', ok: true });
-  await saga.alResponder({ pedidoId: 'p-1', de: 'cocina', ok: false });
-  expect(enviados.at(-1)).toMatchObject({ destino: 'pagos', tipo: 'Reembolsar' });
-});
-```
+La saga es una función sin base ni bus. Cada prueba cuenta una historia:
 
-```ts title="El flujo completo con el bus en memoria"
-const bus = busEnMemoria();
-montarModulos(bus, dobles);
-const { id } = await pedidos.crear({ platos: [pizza], clienteId: 'c-1' });
-await bus.vaciar();                      // procesa todo lo pendiente
-expect(await cocina.comandasDe(id)).toHaveLength(1);
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/pedidos/interno/dominio/saga-del-pedido.test.ts" region="prueba-saga" />
+
+El flujo completo, con el bus en memoria. `despachar` procesa todo lo pendiente:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/pruebas/saga.test.ts" region="prueba-cancelar" />
 
 <Ojo>
   - **Nada de `sleep`** en las pruebas: usa `vaciar()` o espera una condición.

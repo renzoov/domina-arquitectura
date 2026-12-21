@@ -24,6 +24,7 @@ preguntas:
       - texto: "El código fuente."
     explica: "Spans encadenados."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -95,6 +96,14 @@ await tx.insert(outbox).values({ id: s.id, tema, sobre: s, encabezados });
 const ctx = propagation.extract(context.active(), msg.properties.headers);
 await context.with(ctx, () => tracer.startActiveSpan(`consumir ${s.tipo}`, async (span) => { try { await manejar(s); } finally { span.end(); } }));
 ```
+
+El proyecto no usa OpenTelemetry, pero aplica la misma idea para saber qué mensaje provocó a cuál. La bandeja guarda la causa, y ningún módulo tiene que pasarla:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/compartido/infraestructura/contexto.ts" region="contexto" />
+
+Con eso, un comando muestra la historia de un pedido como un árbol:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/scripts/seguir-pedido.ts" region="seguir" />
 
 <Ojo>
   - **Registra siempre la correlación** en cada línea de log: `{ correlacion: 'p-42' }`.

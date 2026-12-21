@@ -24,6 +24,7 @@ preguntas:
       - texto: "En el navegador."
     explica: "Puede durar días."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -69,6 +70,8 @@ Mira el tercer paso del recorrido. Al cumplirse los diez minutos, la saga no can
 
 Solo cuando tampoco ella responde hay que elegir, y entonces lo prudente suele ser avisar a una persona.
 
+El proyecto toma otro camino, también válido: cancela a los quince minutos sin preguntar. Puede hacerlo porque la saga reconoce un pago tardío y lo devuelve. Sin esa segunda parte, sería el error que acabamos de describir.
+
 ### Cuánto esperar
 
 El número sale del proceso real. ¿Cuánto tarda normalmente un cobro? Si el 99 % llega en menos de veinte segundos, diez minutos es holgado. Un límite muy corto genera falsas alarmas; uno muy largo deja al cliente esperando sin necesidad. Empieza con algo generoso y ajústalo con lo que midas.
@@ -77,13 +80,15 @@ Para el restaurante que debe aceptar el pedido, el límite es del **negocio**: d
 
 ## En el código
 
-```ts title="Programar un tiempo de espera"
-await sagas.actualizar(pedidoId, { paso: 'cobrando', venceEn: addMinutes(new Date(), 10) });
+El estado de cada proceso está en una tabla, con la hora en que se acaba la espera:
 
-// cada minuto
-const vencidas = await db.select().from(sagasTabla).where(and(lt(sagasTabla.venceEn, new Date()), notInArray(sagasTabla.paso, ['terminada', 'cancelada'])));
-for (const s of vencidas) await sagaDelPedido.alAgotarse(s);
-```
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/pedidos/interno/infraestructura/esquema.ts" region="tabla-sagas" />
+
+Cada cinco segundos, alguien mira cuáles vencieron:
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/src/modulos/pedidos/interno/saga.ts" region="tiempos" />
+
+<CodigoProyecto proyecto="10-eventos/final" archivo="api/pruebas/saga.test.ts" region="prueba-tiempos" />
 
 <Ojo>
   - **Toda espera necesita un límite** y una decisión de qué hacer al cumplirse.
