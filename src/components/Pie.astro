@@ -30,6 +30,7 @@ const NOTAS = [
     </div>
     <nav class="enlaces" aria-label="Enlaces del pie">
       {tema && <a href={`/${tema.slug}`}>{tema.n == null ? 'Ramal' : 'Tema'} {tema.corto}</a>}
+      <a href="/buscar">Buscar</a>
       <a href="/proyectos">Proyectos</a>
       <a href="/glosario">Glosario</a>
       <a href="/progreso">Mi progreso</a>

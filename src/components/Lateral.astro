@@ -22,6 +22,10 @@ const color = BARRIOS[t.barrio].color;
       <span><span class="nombre">domina<b>-</b>arquitectura</span><span class="lema">{LEMA}</span></span>
     </a>
 
+    <a class="ir-buscar" href="/buscar">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>Buscar en el curso
+    </a>
+
     <details class="menu" open>
       <summary class="cabeza">
         <a class="tt" href={`/${t.slug}`}>{t.n == null ? 'Ramal' : `Tema ${t.n}`} · {t.corto}</a>
@@ -94,6 +98,9 @@ const color = BARRIOS[t.barrio].color;
   .fijo { position: sticky; top: 0; height: 100vh; overflow: auto; padding: 22px 16px 28px; scrollbar-width: thin; }
   .marca { display: flex; align-items: center; gap: 11px; text-decoration: none; margin-bottom: 26px; }
   .marca :global(svg) { flex: none; }
+  .ir-buscar { display: flex; align-items: center; gap: 9px; min-height: 40px; margin: -8px 0 20px; padding: 6px 12px; border: 1px solid var(--borde); border-radius: var(--radio-chico); font-size: .9rem; color: var(--texto-3); text-decoration: none; }
+  .ir-buscar:hover { color: var(--texto); border-color: var(--borde-fuerte); }
+  .ir-buscar svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
   .nombre { display: block; font: 700 1.2rem/1.1 var(--fuente-titulo); }
   .nombre b { color: var(--naranja); }
   .lema { display: block; font-size: .76rem; color: var(--texto-3); margin-top: 2px; }

@@ -62,7 +62,7 @@ const desc = 'Mapa de contextos: ' + lineas.map((l) => `${CTX[l.a].n} y ${CTX[l.
         </g>
       ))}
       {(Object.entries(CTX) as [Id, (typeof CTX)[Id]][]).map(([id, c]) => (
-        <g class={`ctx ${c.ext ? 'ext' : ''} ${activo(id, REL.filter((r) => r.a === id || r.b === id).map((r) => r.id).concat(id === 'pedidos' ? ['ohs'] : REL.filter((r) => r.grupo === 'ohs' && r.b === id).length ? ['ohs'] : [])) ? '' : 'apagado'}`} data-k={id} data-info={c.info} style={`--k:${c.c}`} tabindex="0" role="button" aria-label={c.n}>
+        <g class={`ctx ${c.ext ? 'ext' : ''} ${activo(id, REL.filter((r) => r.a === id || r.b === id).map((r): string => r.id).concat(id === 'pedidos' ? ['ohs'] : REL.filter((r) => r.grupo === 'ohs' && r.b === id).length ? ['ohs'] : [])) ? '' : 'apagado'}`} data-k={id} data-info={c.info} style={`--k:${c.c}`} tabindex="0" role="button" aria-label={c.n}>
           <ellipse cx={c.cx} cy={c.cy} rx={c.rx} ry={c.ry} />
           <text class="ctx-t" x={c.cx} y={c.cy + (c.ext ? 5 : 1)} text-anchor="middle">{c.n}</text>
           {!c.ext && <text class="ctx-s" x={c.cx} y={c.cy + 19} text-anchor="middle">{c.tipo}</text>}

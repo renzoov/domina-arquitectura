@@ -6,6 +6,7 @@ import Layout from '../layouts/Layout.astro';
 import { GLOSARIO } from '../data/glosario';
 import { TEMAS, BARRIOS, tituloPlano } from '../data/temario';
 import { rutasEscritas } from '../lib/lecciones';
+import { slugTermino } from '../lib/slug-termino';
 
 const escritas = await rutasEscritas();
 const quitarTildes = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -47,7 +48,7 @@ const id = (letra: string) => `letra-${letra.toLowerCase()}`;
           <h2>{l}</h2>
           <dl>
             {terminos.filter((t) => t.letra === l).map((t) => (
-              <div class="termino" data-buscar={t.buscar} style={`--c:${BARRIOS[t.tema.barrio].color}`}>
+              <div class="termino" id={slugTermino(t.es)} data-buscar={t.buscar} style={`--c:${BARRIOS[t.tema.barrio].color}`}>
                 <dt><dfn>{t.es}</dfn>{t.en && t.en !== t.es && <span class="en" lang="en">{t.en}</span>}</dt>
                 <dd>
                   <p>{t.def}</p>
@@ -110,6 +111,8 @@ const id = (letra: string) => `letra-${letra.toLowerCase()}`;
   .grupo h2 { font-size: 2rem; color: var(--naranja); border-bottom: 1px solid var(--borde); padding-bottom: 4px; }
   dl { margin: 0; }
   .termino { padding: 14px 0 14px 16px; border-left: 3px solid var(--c); margin: 14px 0; }
+  .termino { scroll-margin-top: 150px; }
+  .termino:target { background: color-mix(in srgb, var(--c) 12%, transparent); border-radius: 0 var(--radio) var(--radio) 0; }
   dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
   dfn { font: 700 1.25rem var(--fuente-titulo); font-style: normal; color: var(--texto); }
   .en { font: 600 .85rem var(--fuente-mono); color: var(--texto-3); font-style: italic; }

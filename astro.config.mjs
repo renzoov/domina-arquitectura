@@ -1,13 +1,18 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import expressiveCode, { ExpressiveCodeTheme } from 'astro-expressive-code';
 import { temaCodigo } from './src/lib/tema-codigo.mjs';
+import { buscador } from './src/lib/buscador.mjs';
+import { enlacesGlosario } from './src/lib/enlaces-glosario.ts';
 import { lenguajeArbol, coloresArbol } from './src/lib/lenguaje-arbol.mjs';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://domina-arquitectura.pages.dev',
+  // La primera aparición de cada término del glosario se enlaza sola
+  markdown: { processor: satteri({ mdastPlugins: [enlacesGlosario] }) },
   integrations: [
     // Expressive Code va antes de MDX para resaltar también los bloques de las lecciones
     expressiveCode({
@@ -26,5 +31,6 @@ export default defineConfig({
       defaultProps: { wrap: false },
     }),
     mdx(),
+    buscador(),
   ],
 });

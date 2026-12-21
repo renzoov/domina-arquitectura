@@ -28,23 +28,23 @@ const urlReporte = reportarLeccion(rutaLeccion(tema.slug, seccion.slug, leccion.
 
 <Layout titulo={tituloPlano(leccion.titulo)} descripcion={d.resumen} tema={tema.slug} seccion={seccion.slug} leccion={leccion.slug}>
   <div class="franja" style={`--c:${color}`}>
-    <article class="leccion" data-pagefind-body>
+    <article class="leccion" data-pagefind-body data-pagefind-filter={`tema:${tema.slug}`}>
       <header class="cabeza">
-      <nav class="migas" aria-label="Estás en">
+      <nav class="migas" aria-label="Estás en" data-pagefind-ignore>
         <a href={`/${tema.slug}`}>{tema.corto}</a>{' › '}
         <a href={`/${tema.slug}#${seccion.slug}`} set:html={tituloHtml(seccion.titulo)} />{' › '}
         <span>Lección {n} de {seccion.lecciones.length}</span>
       </nav>
       <h1 set:html={tituloHtml(leccion.titulo)} />
-      <p class="datos">{d.minutos} min de lectura</p>
+      <p class="datos" data-pagefind-ignore>{d.minutos} min de lectura</p>
       {d.autoria && <QuienLoCreo clave={d.autoria} />}
       </header>
 
       <div class="cuerpo"><Content /></div>
 
-      <aside class="practica" aria-label="Ejercicios de la lección"><PontePrueba preguntas={d.preguntas} /></aside>
+      <aside class="practica" aria-label="Ejercicios de la lección" data-pagefind-ignore><PontePrueba preguntas={d.preguntas} /></aside>
 
-      <div class="cierre">
+      <div class="cierre" data-pagefind-ignore>
       <MarcarEstudiada id={rutaLeccion(tema.slug, seccion.slug, leccion.slug)} />
 
       <nav class="vecinas" aria-label="Otras lecciones">
@@ -60,7 +60,7 @@ const urlReporte = reportarLeccion(rutaLeccion(tema.slug, seccion.slug, leccion.
         ) : <a class="vecina sig" href={`/${tema.slug}`}><span class="textos"><small>Fin del tema</small><span class="tv">Temario de {tema.corto}</span></span><span class="flecha" aria-hidden="true">→</span></a>}
       </nav>
 
-      <p class="reporte" data-pagefind-ignore>
+      <p class="reporte">
         ¿Viste un error en esta lección? <a href={urlReporte} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="solo-lector"> (se abre en otra pestaña)</span></a> y lo corrijo.
       </p>
       </div>
@@ -103,6 +103,9 @@ const urlReporte = reportarLeccion(rutaLeccion(tema.slug, seccion.slug, leccion.
   .cuerpo :global(ul), .cuerpo :global(ol) { margin: 0 0 16px; padding-left: 1.4em; display: grid; gap: 6px; }
   .cuerpo :global(li::marker) { color: var(--c); }
   .cuerpo :global(a) { color: var(--texto); text-decoration-color: var(--naranja); text-underline-offset: 3px; }
+  /* Términos del glosario: subrayado de puntos, más discreto que un enlace normal */
+  .cuerpo :global(a[href^='/glosario#']) { color: inherit; text-decoration: underline dotted 1.5px var(--texto-3); cursor: help; }
+  .cuerpo :global(a[href^='/glosario#']:hover), .cuerpo :global(a[href^='/glosario#']:focus-visible) { color: var(--texto); text-decoration-color: var(--naranja); }
   .cuerpo :global(:not(pre) > code) { font-size: .88em; padding: 1px 6px; border-radius: 5px; background: var(--superficie-2); color: var(--c-tipo); }
   .cuerpo :global(.expressive-code) { margin: 0 0 22px; }
   .cuerpo :global(blockquote) { margin: 0 0 18px; padding: 14px 20px; border-left: 4px solid var(--c); border-radius: 0 var(--radio) var(--radio) 0; background: color-mix(in srgb, var(--c) 9%, var(--superficie)); }
