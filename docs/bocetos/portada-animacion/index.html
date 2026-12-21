@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · Animación de la portada</title>
+<meta name="description" content="Cuatro formas de contar en la portada cómo evoluciona el sistema de pedidos: espagueti, capas, módulos y microservicios.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--borde:rgba(255,255,255,.14);--tx:#fafafa;--tx2:#e4e4e7;--tx3:#b0b0b8;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--ro:#ff7ac6;--am:#ffd23f;--ft:'Kalam','Segoe Print',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+.pagina{max-width:1120px;padding:36px 28px 90px}
+h1{font:700 2.5rem/1.1 var(--ft);margin:0;color:var(--na)}
+.intro{color:var(--tx2);max-width:70ch}
+.alt{margin-top:64px}
+.alt>h2{font:700 1.7rem var(--ft);margin:0 0 4px;color:var(--az)}
+.alt>p{margin:0 0 18px;color:var(--tx2);max-width:75ch}
+.marco{border:1px solid var(--borde);border-radius:14px;background:var(--sup);padding:22px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--na);outline-offset:3px}
+
+/* La escena: piezas en HTML que se mueven, líneas en SVG que aparecen por etapa */
+.escena{position:relative;width:100%;aspect-ratio:640/340;container-type:inline-size}
+.escena svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pieza{position:absolute;display:flex;align-items:center;justify-content:center;border:2px solid var(--c);border-radius:8px;background:color-mix(in srgb,var(--c) 16%,#111);font:700 clamp(.4rem,2.5cqi,1.1rem) var(--ft);border-width:clamp(1px,.3cqi,2px);color:var(--c);transition:left .9s cubic-bezier(.6,0,.3,1),top .9s cubic-bezier(.6,0,.3,1),width .9s cubic-bezier(.6,0,.3,1),height .9s cubic-bezier(.6,0,.3,1),transform .9s;z-index:2}
+.pieza.columna{align-items:flex-start;padding-top:.5em}
+.pieza.torcida{transform:rotate(var(--g))}
+.etapa{opacity:0;transition:opacity .5s}
+.etapa.ver{opacity:1;transition:opacity .6s .5s}
+.etapa.ver .traza{stroke-dasharray:var(--l,600);stroke-dashoffset:var(--l,600);animation:trazar 1.2s .6s forwards}
+@keyframes trazar{to{stroke-dashoffset:0}}
+.lbl{font:600 11px var(--fm);fill:var(--tx3)}
+.lblg{font:700 15px var(--ft)}
+@media (prefers-reduced-motion:reduce){.pieza,.etapa,.etapa.ver{transition:none}.etapa.ver .traza{animation:none;stroke-dashoffset:0}}
+
+.gana,.cuesta{margin:.35rem 0;padding-left:1.4em;position:relative}
+.gana::before{content:'+';position:absolute;left:0;color:var(--li);font-weight:700}
+.cuesta::before{content:'−';position:absolute;left:0;color:var(--na);font-weight:700}
+.nombre{font:700 1.5rem/1.2 var(--ft);margin:0 0 .4rem}
+
+/* A · Reproductor */
+.a{display:grid;grid-template-columns:260px 1fr;gap:24px}
+.a ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:start}
+.a li button{width:100%;text-align:left;padding:10px 12px;border:1px solid var(--borde);border-radius:10px;background:none}
+.a li button[aria-current]{border-color:var(--na);background:color-mix(in srgb,var(--na) 10%,transparent)}
+.a li b{display:block;font:700 1.15rem var(--ft)}
+.a li span{display:none;font-size:.9rem;color:var(--tx2)}
+.a li button[aria-current] span{display:block}
+.controles{display:flex;gap:8px;margin-top:12px}
+.controles button{min-width:44px;min-height:40px;border:1px solid var(--borde);border-radius:10px;background:none}
+@media(max-width:760px){.a{grid-template-columns:1fr}.a ol{order:2}}
+
+/* B · Cuatro fotos */
+.b{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.b article{border:1px solid var(--borde);border-radius:12px;padding:12px;opacity:.45;transition:opacity .5s,border-color .5s}
+.b article.activa{opacity:1;border-color:var(--am)}
+.b .nombre{font-size:1.15rem}
+.b p{font-size:.86rem}
+@media(max-width:860px){.b{grid-template-columns:repeat(2,1fr)}}
+
+/* C · Deslizador */
+.c .fila{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:center}
+.c input{width:100%;accent-color:var(--na);margin-top:18px}
+.c .marcas{display:flex;justify-content:space-between;font:600 .8rem var(--fm);color:var(--tx3)}
+@media(max-width:760px){.c .fila{grid-template-columns:1fr}}
+
+/* D · Notas de temas */
+.d .notas{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.d .notas button{border:0;border-radius:3px;padding:8px 14px 10px;background:var(--c);color:#141414;text-align:left;transform:rotate(var(--g));opacity:.55;transition:opacity .3s,transform .3s}
+.d .notas button[aria-pressed=true]{opacity:1;transform:rotate(0) translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.d .notas small{display:block;font:600 .72rem var(--fm)}
+.d .notas b{font:700 1.15rem var(--ft)}
+.d .fila{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:center}
+.d a{color:var(--am);font-weight:700}
+@media(max-width:760px){.d .fila{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="pagina">
+<h1>La animación de la portada</h1>
+<p class="intro">El mismo sistema de pedidos (menú, carrito, pedidos, pagos y cocina) pasa por cuatro arquitecturas: <b>espagueti → capas → módulos → microservicios</b>. En cada paso se ve qué gana y qué cuesta. Iría arriba de la portada, debajo de «Dibuja el sistema entre todos». Las cuatro opciones usan la misma escena; cambia cómo se cuenta.</p>
+
+<section class="alt"><h2>A · El reproductor</h2>
+<p>Igual que las animaciones de las lecciones: los pasos a la izquierda (se tocan y se leen como resumen), la escena a la derecha y los botones de anterior, pausa y siguiente. Avanza sola. Es la más coherente con el resto del sitio.</p>
+<div class="marco a" id="A">
+<ol></ol>
+<div><div class="escena"></div><div class="controles"><button data-ant aria-label="Paso anterior">‹</button><button data-pausa aria-label="Pausar">❚❚</button><button data-sig aria-label="Paso siguiente">›</button></div></div>
+</div></section>
+
+<section class="alt"><h2>B · Cuatro fotos</h2>
+<p>Las cuatro etapas a la vista a la vez, como una tira. Una luz va pasando de una a otra. Se mueve poco y se entiende sin esperar: la más tranquila.</p>
+<div class="marco b" id="B"></div></section>
+
+<section class="alt"><h2>C · El deslizador</h2>
+<p>Tú decides: arrastras la barra del «tamaño del negocio y del equipo» y el sistema se reorganiza. Deja claro que cada arquitectura responde a un tamaño, no a una moda.</p>
+<div class="marco c" id="C"><div class="fila"><div class="escena"></div><div class="texto"></div></div>
+<input type="range" min="0" max="3" step="1" value="0" aria-label="Tamaño del negocio y del equipo">
+<div class="marcas"><span>1 persona</span><span>un equipo</span><span>varios equipos</span><span>muchos equipos</span></div></div></section>
+
+<section class="alt"><h2>D · Las notas de los temas</h2>
+<p>Cada etapa es una nota de la pizarra con el tema del curso donde se estudia, y lleva a él. Une la animación con el mapa del curso: es la que más invita a empezar.</p>
+<div class="marco d" id="D"><div class="notas"></div><div class="fila"><div class="escena"></div><div class="texto"></div></div></div></section>
+</main>
+
+<script>
+const PIEZAS = [['Menú', 'var(--na)'], ['Carrito', 'var(--az)'], ['Pedidos', 'var(--li)'], ['Pagos', 'var(--ro)'], ['Cocina', 'var(--am)']];
+const ETAPAS = [
+  { nombre: 'Espagueti', tema: ['01', 'La gran bola de barro', '/n-capas'], gana: 'Arrancas rápido: todo está a mano.', cuesta: 'Cada cambio rompe algo lejano.' },
+  { nombre: 'En capas', tema: ['01', 'N-capas', '/n-capas'], gana: 'Cada cosa en su capa: se entiende el orden.', cuesta: 'Un cambio del negocio cruza las tres capas.' },
+  { nombre: 'Módulos', tema: ['07', 'Monolito modular', '/monolito-modular'], gana: 'Cada parte del negocio con sus límites.', cuesta: 'Hay que vigilar esos límites; sigue siendo un solo despliegue.' },
+  { nombre: 'Microservicios', tema: ['12', 'Microservicios', '/microservicios'], gana: 'Cada parte se despliega y escala sola.', cuesta: 'La red falla y los datos quedan repartidos.' },
+];
+// Dónde está cada pieza en cada etapa: x, y, ancho, alto (sobre 640 × 340)
+const LUGAR = [
+  [[60, 40, 110, 44], [400, 30, 110, 44], [250, 140, 110, 44], [470, 200, 110, 44], [90, 220, 110, 44]],
+  PIEZAS.map((_, i) => [40 + i * 116, 125, 100, 50]),
+  PIEZAS.map((_, i) => [40 + i * 116, 52, 100, 196]),
+  PIEZAS.map((_, i) => [20 + i * 126, 30, 100, 44]),
+];
+const GIRO = [-6, 4, -3, 7, -5];
+const centro = ([x, y, w, h]) => [x + w / 2, y + h / 2];
+const cil = (x, y, w, h, color) => `<path d="M${x} ${y + 8}v${h - 16}a${w / 2} 8 0 0 0 ${w} 0v${-(h - 16)}" fill="#1b1b1d" stroke="${color}" stroke-width="2"/><ellipse cx="${x + w / 2}" cy="${y + 8}" rx="${w / 2}" ry="8" fill="#1b1b1d" stroke="${color}" stroke-width="2"/>`;
+const flecha = (x1, y1, x2, y2, color = '#b0b0b8', extra = '') => `<line class="traza" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2" marker-end="url(#pf)" ${extra}/>`;
+
+function dibujos() {
+  const L = LUGAR, gris = '#b0b0b8';
+  // 0 · todos con todos, con curvas
+  let e0 = '';
+  for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) {
+    const [x1, y1] = centro(L[0][a]), [x2, y2] = centro(L[0][b]);
+    const mx = (x1 + x2) / 2 + ((a * 37 + b * 53) % 120 - 60), my = (y1 + y2) / 2 + ((a * 71 + b * 29) % 120 - 60);
+    e0 += `<path class="traza" d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="${a % 2 ? '#ff4d2e' : gris}" stroke-width="1.6" opacity=".8"/>`;
+  }
+  L[0].forEach((p) => { const [x, y] = centro(p); e0 += `<path class="traza" d="M${x} ${y}Q${(x + 320) / 2 + 40} ${(y + 290) / 2} 320 290" fill="none" stroke="${gris}" stroke-width="1.4" stroke-dasharray="4 4" opacity=".7"/>`; });
+  e0 += cil(270, 265, 100, 55, '#ffd23f') + `<text class="lbl" x="320" y="305" text-anchor="middle">una base</text>`;
+  // 1 · bandas técnicas
+  let e1 = `<rect x="20" y="15" width="600" height="58" rx="8" fill="rgba(77,155,255,.1)" stroke="#4d9bff" stroke-width="1.5"/><text class="lblg" x="34" y="50" fill="#4d9bff">Presentación</text>
+  <rect x="20" y="105" width="600" height="90" rx="8" fill="rgba(200,245,96,.06)" stroke="#c8f560" stroke-width="1.5"/><text class="lbl" x="606" y="122" text-anchor="end">negocio</text>
+  <rect x="20" y="215" width="600" height="46" rx="8" fill="rgba(255,122,198,.1)" stroke="#ff7ac6" stroke-width="1.5"/><text class="lblg" x="34" y="245" fill="#ff7ac6">Datos</text>`;
+  e1 += flecha(320, 73, 320, 103) + flecha(320, 195, 320, 213) + flecha(320, 261, 320, 278) + cil(270, 280, 100, 52, '#ffd23f');
+  // 2 · columnas dentro de un despliegue
+  let e2 = `<rect x="22" y="18" width="596" height="250" rx="12" fill="none" stroke="#b0b0b8" stroke-width="1.5" stroke-dasharray="6 5"/><text class="lbl" x="34" y="38">un solo despliegue</text>`;
+  [[0, 1], [1, 2], [2, 3], [3, 4]].forEach(([a, b], k) => { const y = 170 + k * 22, x1 = L[2][a][0] + 100, x2 = L[2][b][0]; e2 += flecha(x1 + (b - a > 1 ? 0 : 0), y, x2 - 2, y, '#ffd23f', 'stroke-dasharray="5 4"'); });
+  L[2].forEach(([x, y, w, h]) => { e2 += `<line class="traza" x1="${x + w / 2}" y1="${y + h}" x2="320" y2="282" stroke="#b0b0b8" stroke-width="1.4" opacity=".6"/>`; });
+  e2 += cil(270, 280, 100, 52, '#ffd23f') + `<text class="lbl" x="390" y="312">un esquema por módulo</text>`;
+  // 3 · separados, cada uno con su base, hablando por la red
+  let e3 = `<rect x="20" y="236" width="600" height="40" rx="20" fill="none" stroke="#4d9bff" stroke-width="1.5" stroke-dasharray="3 5"/><text class="lbl" x="320" y="261" text-anchor="middle">la red: HTTP y mensajes</text>`;
+  L[3].forEach(([x, y, w, h]) => { e3 += flecha(x + w / 2, y + h, x + w / 2, 110) + cil(x + 15, 112, 70, 46, '#ffd23f') + `<line class="traza" x1="${x + w / 2}" y1="158" x2="${x + w / 2}" y2="236" stroke="#4d9bff" stroke-width="1.6" stroke-dasharray="4 4"/>`; });
+  e3 += `<text class="lbl" x="320" y="318" text-anchor="middle">cada servicio, su despliegue y su base</text>`;
+  return [e0, e1, e2, e3];
+}
+const DIBUJOS = dibujos();
+
+function escena(el) {
+  el.innerHTML = `<svg viewBox="0 0 640 340" aria-hidden="true"><defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b0b0b8"/></marker></defs>${DIBUJOS.map((d) => `<g class="etapa">${d}</g>`).join('')}</svg>`
+    + PIEZAS.map(([n, c], i) => `<div class="pieza" style="--c:${c};--g:${GIRO[i]}deg">${n}</div>`).join('');
+  const piezas = [...el.querySelectorAll('.pieza')], etapas = [...el.querySelectorAll('.etapa')];
+  el.setAttribute('role', 'img');
+  return (n) => {
+    piezas.forEach((p, i) => {
+      const [x, y, w, h] = LUGAR[n][i];
+      Object.assign(p.style, { left: `${x / 6.4}%`, top: `${y / 3.4}%`, width: `${w / 6.4}%`, height: `${h / 3.4}%` });
+      p.classList.toggle('torcida', n === 0);
+      p.classList.toggle('columna', n === 2);
+    });
+    etapas.forEach((g, i) => g.classList.toggle('ver', i === n));
+    el.setAttribute('aria-label', `${ETAPAS[n].nombre}: ${ETAPAS[n].gana} ${ETAPAS[n].cuesta}`);
+  };
+}
+const texto = (e) => `<p class="nombre">${e.nombre}</p><p class="gana">${e.gana}</p><p class="cuesta">${e.cuesta}</p>`;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// A · reproductor
+{
+  const raiz = document.getElementById('A'), ir = escena(raiz.querySelector('.escena')), ol = raiz.querySelector('ol');
+  ol.innerHTML = ETAPAS.map((e, i) => `<li><button data-i="${i}"><b>${i + 1} · ${e.nombre}</b><span>+ ${e.gana}<br>− ${e.cuesta}</span></button></li>`).join('');
+  const botones = [...ol.querySelectorAll('button')], pausa = raiz.querySelector('[data-pausa]');
+  let n = 0, reloj = null;
+  const poner = (k) => { n = (k + 4) % 4; ir(n); botones.forEach((b, i) => b.toggleAttribute('aria-current', i === n)); };
+  const correr = (si) => { clearInterval(reloj); reloj = si ? setInterval(() => poner(n + 1), 4200) : null; pausa.textContent = si ? '❚❚' : '▶'; pausa.setAttribute('aria-label', si ? 'Pausar' : 'Reproducir'); };
+  botones.forEach((b) => b.onclick = () => { correr(false); poner(+b.dataset.i); });
+  raiz.querySelector('[data-ant]').onclick = () => { correr(false); poner(n - 1); };
+  raiz.querySelector('[data-sig]').onclick = () => { correr(false); poner(n + 1); };
+  pausa.onclick = () => correr(!reloj);
+  poner(0); correr(!quieto);
+}
+// B · cuatro fotos
+{
+  const raiz = document.getElementById('B');
+  raiz.innerHTML = ETAPAS.map((e) => `<article><div class="escena"></div>${texto(e)}</article>`).join('');
+  const arts = [...raiz.children];
+  arts.forEach((a, i) => escena(a.querySelector('.escena'))(i));
+  let n = 0;
+  const luz = () => { arts.forEach((a, i) => a.classList.toggle('activa', i === n)); n = (n + 1) % 4; };
+  luz(); if (!quieto) setInterval(luz, 3000); else arts.forEach((a) => a.classList.add('activa'));
+}
+// C · deslizador
+{
+  const raiz = document.getElementById('C'), ir = escena(raiz.querySelector('.escena')), t = raiz.querySelector('.texto'), r = raiz.querySelector('input');
+  const poner = () => { ir(+r.value); t.innerHTML = texto(ETAPAS[+r.value]); };
+  r.value = location.hash.slice(1) || 0;
+  r.oninput = poner; poner();
+}
+// D · notas de temas
+{
+  const raiz = document.getElementById('D'), ir = escena(raiz.querySelector('.escena')), t = raiz.querySelector('.texto'), notas = raiz.querySelector('.notas');
+  const COL = ['var(--tx3)', 'var(--az)', 'var(--li)', 'var(--ro)'], GIROS = [-2, 1.5, -1, 2];
+  notas.innerHTML = ETAPAS.map((e, i) => `<button style="--c:${COL[i]};--g:${GIROS[i]}deg" aria-pressed="false"><small>${i + 1} · ${e.nombre}</small><b>${e.tema[1]}</b></button>`).join('');
+  const bs = [...notas.children];
+  const poner = (n) => { ir(n); bs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n))); const e = ETAPAS[n]; t.innerHTML = texto(e) + `<p><a href="#">Lo estudias en el tema ${e.tema[0]} · ${e.tema[1]} ›</a></p>`; };
+  bs.forEach((b, i) => b.onclick = () => poner(i));
+  poner(0);
+}
+</script>
+</body>
+</html>

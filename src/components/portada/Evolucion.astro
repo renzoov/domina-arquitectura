@@ -1,0 +1,181 @@
+---
+// Portada: la animación central (diseño D de docs/bocetos/portada-animacion). El mismo sistema de pedidos
+// pasa por espagueti → capas → módulos → microservicios. Cada etapa es una nota con el tema donde se
+// estudia; al tocarla, las piezas se reacomodan, se dibujan sus líneas y se ve qué gana y qué cuesta.
+// Sin JavaScript se ve la primera etapa y las notas son enlaces a sus temas.
+
+const PIEZAS = [['Menú', 'var(--naranja)'], ['Carrito', 'var(--azul)'], ['Pedidos', 'var(--lima)'], ['Pagos', 'var(--rosa)'], ['Cocina', 'var(--amarillo)']];
+const ETAPAS = [
+  { nombre: 'Espagueti', tema: 'tema 01 · La gran bola de barro', href: '/n-capas/despliegue-vs-organizacion-del-codigo/la-gran-bola-de-barro', color: 'var(--texto-3)', giro: -2,
+    gana: 'Arrancas rápido: todo está a mano.', cuesta: 'Cada cambio rompe algo lejano.' },
+  { nombre: 'En capas', tema: 'tema 01 · N-capas', href: '/n-capas', color: 'var(--azul)', giro: 1.5,
+    gana: 'Cada cosa en su capa: se entiende el orden.', cuesta: 'Un cambio del negocio cruza las tres capas.' },
+  { nombre: 'Módulos', tema: 'tema 07 · Monolito modular', href: '/monolito-modular', color: 'var(--lima)', giro: -1,
+    gana: 'Cada parte del negocio con sus límites.', cuesta: 'Hay que vigilar esos límites; sigue siendo un solo despliegue.' },
+  { nombre: 'Microservicios', tema: 'tema 12 · Microservicios', href: '/microservicios', color: 'var(--rosa)', giro: 2,
+    gana: 'Cada parte se despliega y escala sola.', cuesta: 'La red falla y los datos quedan repartidos.' },
+];
+/** Dónde está cada pieza en cada etapa: x, y, ancho, alto, sobre un lienzo de 640 × 340 */
+const LUGAR = [
+  [[60, 40, 110, 44], [400, 30, 110, 44], [250, 140, 110, 44], [470, 200, 110, 44], [90, 220, 110, 44]],
+  PIEZAS.map((_, i) => [40 + i * 116, 125, 100, 50]),
+  PIEZAS.map((_, i) => [40 + i * 116, 52, 100, 196]),
+  PIEZAS.map((_, i) => [20 + i * 126, 30, 100, 44]),
+];
+const GIRO = [-6, 4, -3, 7, -5];
+
+const centro = ([x, y, w, h]: number[]) => [x + w / 2, y + h / 2];
+const cil = (x: number, y: number, w: number, h: number) =>
+  `<path d="M${x} ${y + 8}v${h - 16}a${w / 2} 8 0 0 0 ${w} 0v${-(h - 16)}" fill="#1b1b1d" stroke="var(--amarillo)" stroke-width="2"/><ellipse cx="${x + w / 2}" cy="${y + 8}" rx="${w / 2}" ry="8" fill="#1b1b1d" stroke="var(--amarillo)" stroke-width="2"/>`;
+const flecha = (x1: number, y1: number, x2: number, y2: number, color = 'var(--texto-3)', extra = '') =>
+  `<line class="traza" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2" marker-end="url(#evo-punta)" ${extra}/>`;
+
+/** Las líneas y marcos de cada etapa, que aparecen cuando las piezas llegan a su sitio */
+function dibujos() {
+  const L = LUGAR;
+  let e0 = '';
+  for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) {
+    const [x1, y1] = centro(L[0][a]), [x2, y2] = centro(L[0][b]);
+    const mx = (x1 + x2) / 2 + ((a * 37 + b * 53) % 120 - 60), my = (y1 + y2) / 2 + ((a * 71 + b * 29) % 120 - 60);
+    e0 += `<path class="traza" d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="${a % 2 ? 'var(--naranja)' : 'var(--texto-3)'}" stroke-width="1.6" opacity=".8"/>`;
+  }
+  L[0].forEach((p) => { const [x, y] = centro(p); e0 += `<path class="traza" d="M${x} ${y}Q${(x + 320) / 2 + 40} ${(y + 290) / 2} 320 290" fill="none" stroke="var(--texto-3)" stroke-width="1.4" stroke-dasharray="4 4" opacity=".7"/>`; });
+  e0 += cil(270, 265, 100, 55) + `<text class="lbl" x="320" y="305" text-anchor="middle">una base</text>`;
+
+  let e1 = `<rect x="20" y="15" width="600" height="58" rx="8" fill="color-mix(in srgb, var(--azul) 10%, transparent)" stroke="var(--azul)" stroke-width="1.5"/><text class="lblg" x="34" y="50" fill="var(--azul)">Presentación</text>
+    <rect x="20" y="105" width="600" height="90" rx="8" fill="color-mix(in srgb, var(--lima) 6%, transparent)" stroke="var(--lima)" stroke-width="1.5"/><text class="lbl" x="606" y="122" text-anchor="end">negocio</text>
+    <rect x="20" y="215" width="600" height="46" rx="8" fill="color-mix(in srgb, var(--rosa) 10%, transparent)" stroke="var(--rosa)" stroke-width="1.5"/><text class="lblg" x="34" y="245" fill="var(--rosa)">Datos</text>`;
+  e1 += flecha(320, 73, 320, 103) + flecha(320, 195, 320, 213) + flecha(320, 261, 320, 278) + cil(270, 280, 100, 52);
+
+  let e2 = `<rect x="22" y="18" width="596" height="250" rx="12" fill="none" stroke="var(--texto-3)" stroke-width="1.5" stroke-dasharray="6 5"/><text class="lbl" x="34" y="38">un solo despliegue</text>`;
+  [[0, 1], [1, 2], [2, 3], [3, 4]].forEach(([a, b], k) => { const y = 160 + (k % 2) * 30; e2 += flecha(L[2][a][0] + 100, y, L[2][b][0] - 2, y, 'var(--amarillo)', 'stroke-dasharray="5 4"'); });
+  L[2].forEach(([x, y, w, h]) => { e2 += `<line class="traza" x1="${x + w / 2}" y1="${y + h}" x2="320" y2="282" stroke="var(--texto-3)" stroke-width="1.4" opacity=".6"/>`; });
+  e2 += cil(270, 280, 100, 52) + `<text class="lbl" x="390" y="312">un esquema por módulo</text>`;
+
+  let e3 = `<rect x="20" y="236" width="600" height="40" rx="20" fill="none" stroke="var(--azul)" stroke-width="1.5" stroke-dasharray="3 5"/><text class="lbl" x="320" y="261" text-anchor="middle">la red: HTTP y mensajes</text>`;
+  L[3].forEach(([x, y, w, h]) => { e3 += flecha(x + w / 2, y + h, x + w / 2, 110) + cil(x + 15, 112, 70, 46) + `<line class="traza" x1="${x + w / 2}" y1="158" x2="${x + w / 2}" y2="236" stroke="var(--azul)" stroke-width="1.6" stroke-dasharray="4 4"/>`; });
+  e3 += `<text class="lbl" x="320" y="318" text-anchor="middle">cada servicio, su despliegue y su base</text>`;
+  return [e0, e1, e2, e3];
+}
+
+const pos = ([x, y, w, h]: number[]) => `left:${x / 6.4}%;top:${y / 3.4}%;width:${w / 6.4}%;height:${h / 3.4}%`;
+const datos = JSON.stringify({ LUGAR, ETAPAS: ETAPAS.map(({ nombre, gana, cuesta, tema, href }) => ({ nombre, gana, cuesta, tema, href })) });
+const e = ETAPAS[0];
+---
+
+<section class="evolucion" aria-labelledby="evolucion-titulo" data-evolucion={datos}>
+  <h2 id="evolucion-titulo">Un sistema, cuatro arquitecturas</h2>
+  <p class="texto">El mismo sistema de pedidos, rehecho a medida que crece. Toca cada etapa para ver qué gana y qué cuesta.</p>
+
+  <div class="notas">
+    {ETAPAS.map((x, i) => (
+      <a class:list={['nota-etapa', { activa: i === 0 }]} href={x.href} style={`--c:${x.color};--g:${x.giro}deg`}>
+        <small>{i + 1} · {x.nombre}</small><b>{x.tema.split(' · ')[1]}</b>
+      </a>
+    ))}
+  </div>
+
+  <div class="fila">
+    <div class="escena etapa-0" role="img" aria-label={`${e.nombre}: ${e.gana} ${e.cuesta}`}>
+      <svg viewBox="0 0 640 340" aria-hidden="true">
+        <defs><marker id="evo-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--texto-3)" /></marker></defs>
+        {dibujos().map((d, i) => <g class:list={['etapa', { ver: i === 0 }]} set:html={d} />)}
+      </svg>
+      {PIEZAS.map(([n, c], i) => <div class="pieza" style={`--c:${c};--g:${GIRO[i]}deg;${pos(LUGAR[0][i])}`}>{n}</div>)}
+    </div>
+    <div class="texto-etapa" aria-live="polite">
+      <p class="nombre">{e.nombre}</p>
+      <p class="gana">{e.gana}</p>
+      <p class="cuesta">{e.cuesta}</p>
+      <p><a class="ir" href={e.href}>Lo estudias en el {e.tema} ›</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Con JavaScript, las notas dejan de navegar: cambian la etapa. El enlace «Lo estudias en…» lleva al tema.
+  const raiz = document.querySelector<HTMLElement>('[data-evolucion]');
+  if (raiz) {
+    const { LUGAR, ETAPAS } = JSON.parse(raiz.dataset.evolucion!) as {
+      LUGAR: number[][][];
+      ETAPAS: { nombre: string; gana: string; cuesta: string; tema: string; href: string }[];
+    };
+    const escena = raiz.querySelector<HTMLElement>('.escena')!;
+    const piezas = [...raiz.querySelectorAll<HTMLElement>('.pieza')];
+    const etapas = [...raiz.querySelectorAll('.etapa')];
+    const notas = [...raiz.querySelectorAll<HTMLAnchorElement>('.nota-etapa')];
+    const texto = raiz.querySelector('.texto-etapa')!;
+    const poner = (n: number) => {
+      piezas.forEach((p, i) => {
+        const [x, y, w, h] = LUGAR[n][i];
+        Object.assign(p.style, { left: `${x / 6.4}%`, top: `${y / 3.4}%`, width: `${w / 6.4}%`, height: `${h / 3.4}%` });
+      });
+      escena.className = `escena etapa-${n}`;
+      etapas.forEach((g, i) => g.classList.toggle('ver', i === n));
+      notas.forEach((b, i) => { b.classList.toggle('activa', i === n); b.setAttribute('aria-pressed', String(i === n)); });
+      const e = ETAPAS[n];
+      escena.setAttribute('aria-label', `${e.nombre}: ${e.gana} ${e.cuesta}`);
+      texto.querySelector('.nombre')!.textContent = e.nombre;
+      texto.querySelector('.gana')!.textContent = e.gana;
+      texto.querySelector('.cuesta')!.textContent = e.cuesta;
+      const ir = texto.querySelector<HTMLAnchorElement>('.ir')!;
+      ir.href = e.href;
+      ir.textContent = `Lo estudias en el ${e.tema} ›`;
+    };
+    notas.forEach((b, i) => {
+      b.setAttribute('role', 'button');
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.addEventListener('click', (ev) => { ev.preventDefault(); poner(i); });
+      b.addEventListener('keydown', (ev) => { if (ev.key === ' ') { ev.preventDefault(); poner(i); } });
+    });
+  }
+</script>
+
+<style>
+  .evolucion { margin-top: 44px; max-width: 1120px; }
+  h2 { font-size: clamp(28px, 3vw, 38px); }
+  .texto { color: var(--texto-2); max-width: 62ch; margin: 8px 0 18px; }
+
+  .notas { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+  .nota-etapa {
+    display: block; padding: 8px 14px 10px; border-radius: 3px; background: var(--c); color: #141414; text-decoration: none;
+    transform: rotate(var(--g)); opacity: .55; transition: opacity .3s, transform .3s, box-shadow .3s;
+  }
+  .nota-etapa:hover { opacity: .85; }
+  .nota-etapa.activa { opacity: 1; transform: rotate(0) translateY(-3px); box-shadow: 0 6px 16px rgba(0, 0, 0, .5); }
+  .nota-etapa small { display: block; font: 600 .72rem var(--fuente-mono); }
+  .nota-etapa b { font: 700 1.15rem var(--fuente-titulo); }
+
+  .fila { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: center; padding: 22px; border: 1px solid var(--borde); border-radius: 14px; background: var(--superficie); }
+  @media (max-width: 760px) { .fila { grid-template-columns: minmax(0, 1fr); } }
+
+  .escena { position: relative; width: 100%; aspect-ratio: 640 / 340; container-type: inline-size; }
+  .escena svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pieza {
+    position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center;
+    border: clamp(1px, .3cqi, 2px) solid var(--c); border-radius: 8px; background: color-mix(in srgb, var(--c) 16%, #111);
+    font: 700 clamp(.55rem, 2.5cqi, 1.1rem) var(--fuente-titulo); color: var(--c);
+    transition: left .9s cubic-bezier(.6, 0, .3, 1), top .9s cubic-bezier(.6, 0, .3, 1), width .9s cubic-bezier(.6, 0, .3, 1), height .9s cubic-bezier(.6, 0, .3, 1), transform .9s;
+  }
+  .etapa-0 .pieza { transform: rotate(var(--g)); }
+  .etapa-2 .pieza { align-items: flex-start; padding-top: .5em; }
+  .etapa { opacity: 0; transition: opacity .5s; }
+  .etapa.ver { opacity: 1; transition: opacity .6s .5s; }
+  /* Solo se trazan las líneas continuas: a las punteadas el trazo les borraría los puntos */
+  .etapa.ver :global(.traza:not([stroke-dasharray])) { stroke-dasharray: 600; stroke-dashoffset: 600; animation: trazar 1.2s .6s forwards; }
+  @keyframes trazar { to { stroke-dashoffset: 0; } }
+  .escena :global(.lbl) { font: 600 11px var(--fuente-mono); fill: var(--texto-3); }
+  .escena :global(.lblg) { font: 700 15px var(--fuente-titulo); }
+
+  .texto-etapa p { margin: .35rem 0; }
+  .nombre { font: 700 1.5rem/1.2 var(--fuente-titulo); margin: 0 0 .4rem !important; }
+  .gana, .cuesta { position: relative; padding-left: 1.4em; color: var(--texto-2); }
+  .gana::before { content: '+'; position: absolute; left: 0; color: var(--lima); font-weight: 700; }
+  .cuesta::before { content: '−'; position: absolute; left: 0; color: var(--naranja); font-weight: 700; }
+  .ir { color: var(--amarillo); font-weight: 700; text-underline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pieza, .nota-etapa, .etapa, .etapa.ver { transition: none; }
+    .etapa.ver :global(.traza:not([stroke-dasharray])) { animation: none; stroke-dashoffset: 0; }
+  }
+</style>

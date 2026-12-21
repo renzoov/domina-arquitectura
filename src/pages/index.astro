@@ -1,11 +1,12 @@
 ---
-// Portada: qué es la web, cómo moverse por ella, el mapa de los temas, las cifras del temario y
+// Portada: qué es la web, la animación del sistema que evoluciona, cómo moverse por ella, el mapa de los temas, las cifras del temario y
 // «Nadie la inventó sola» (los momentos clave de la arquitectura). Como en las webs hermanas,
 // la barra lateral muestra el primer tema (N-capas), sin ninguna sección marcada.
 import Layout from '../layouts/Layout.astro';
 import MapaTemas from '../components/MapaTemas.astro';
 import GuiaMenu from '../components/portada/GuiaMenu.astro';
 import NadieSola from '../components/portada/NadieSola.astro';
+import Evolucion from '../components/portada/Evolucion.astro';
 import { TOTALES } from '../data/temario';
 ---
 
@@ -18,6 +19,7 @@ import { TOTALES } from '../data/temario';
         <a class="boton primario" href="/n-capas">Empieza por N-capas</a>
         <a class="boton" href="#mapa">Ver el mapa completo</a>
       </div>
+      <Evolucion />
       <GuiaMenu />
       <h2 class="titulo-mapa">Los 13 temas, por barrios</h2>
       <div id="mapa" class="mapa-envoltura"><MapaTemas /></div>
