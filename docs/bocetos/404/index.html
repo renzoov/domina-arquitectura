@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>domina-arquitectura · página 404, ronda 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Victor+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0b0c;--sup:#161618;--sup2:#202023;--hund:rgba(255,255,255,.04);--borde:rgba(255,255,255,.12);--bf:rgba(255,255,255,.55);--tx:#fafafa;--tx2:#e4e4e7;--tx3:#b0b0b8;--na:#ff4d2e;--az:#4d9bff;--li:#c8f560;--ro:#ff7ac6;--am:#ffd23f;--ft:'Kalam',cursive;--fx:'Atkinson Hyperlegible',system-ui,sans-serif;--fm:'Victor Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:16px/1.6 var(--fx)}
+a{color:inherit}
+.pagina{max-width:1180px;margin:0 auto;padding:36px 24px 80px}
+.pagina>h1{font:700 2.6rem/1.1 var(--ft);margin:0}
+.intro{color:var(--tx2);max-width:80ch}
+.intro b{color:var(--tx)}
+.alt{margin-top:48px}
+.alt>h2{font:700 1.7rem var(--ft);margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+.alt>h2 span{font:600 .9rem var(--fm);color:var(--na)}
+.alt p.que{margin:0 0 12px;color:var(--tx2);max-width:86ch}
+.alt p.que b{color:var(--tx)}
+/* la maqueta: una ventana con la cabecera de las páginas sin tema (glosario, buscar…) */
+.maq{border:1px solid var(--borde);border-radius:12px;overflow:hidden;background:var(--fondo) radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/22px 22px;position:relative}
+.cab{display:flex;justify-content:space-between;align-items:center;padding:22px 40px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 1.1rem var(--ft)}
+.marca img{width:36px;height:36px}
+.marca b{color:var(--na);font-weight:inherit}
+.todas{border:1.5px dashed var(--bf);border-radius:8px;padding:7px 13px;font-size:.86rem;color:var(--tx2)}
+.cuerpo{padding:16px 40px 44px}
+.etiqueta{font:700 .8rem var(--fx);color:var(--na);margin:0}
+.ruta{font:600 .92rem var(--fm);color:var(--tx2);background:var(--hund);border:1px solid var(--borde);border-radius:6px;padding:1px 8px;word-break:break-all}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font:700 .95rem var(--fx);text-decoration:none;border:1.5px solid var(--bf);color:var(--tx)}
+.btn.prim{background:var(--na);border-color:var(--na);color:#fff}
+.buscar{display:flex;align-items:center;gap:10px;max-width:520px;padding:11px 14px;border:1px solid var(--borde);border-radius:10px;background:var(--hund);color:var(--tx)}
+.buscar svg{flex:none;width:16px;height:16px;stroke:var(--tx3)}
+.buscar input{all:unset;flex:1;font:1rem var(--fx)}
+.reportar{font-size:.86rem;color:var(--tx3)}
+.reportar a{color:var(--tx2)}
+.sugiere h3{font:700 1.15rem var(--ft);margin:0 0 8px}
+.sugiere ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sugiere li a{display:block;padding:10px 14px;border-radius:8px;border-left:3px solid var(--c,var(--na));background:var(--sup);text-decoration:none}
+.sugiere li small{display:block;font:700 .72rem var(--fx);color:var(--c,var(--na))}
+.sugiere li b{font:700 1rem var(--ft)}
+
+/* ---------- A · El pedido extraviado ---------- */
+.a .cuerpo{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:56px;align-items:start}
+.ticket{background:#f4f1ea;color:#1c1c1c;padding:26px 26px 30px;font:14px/1.55 var(--fm);transform:rotate(-1.6deg);box-shadow:4px 8px 0 rgba(0,0,0,.5);position:relative;
+  -webkit-mask:radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 0 0/18px 100% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.ticket h3{font:700 1.35rem var(--ft);margin:0 0 2px;text-align:center}
+.ticket .c{text-align:center;margin:0;color:#555}
+.ticket hr{border:0;border-top:2px dashed #b9b4aa;margin:14px 0}
+.ticket .fila{display:flex;justify-content:space-between;gap:16px}
+.ticket .fila span:last-child{text-align:right;word-break:break-all}
+.ticket .estado{color:#c22d14;font-weight:600}
+.ticket .total{font-size:1.15rem;font-weight:600}
+.sello{display:table;margin:14px auto 0;transform:rotate(-8deg);border:3px solid #c22d14;color:#c22d14;border-radius:8px;padding:2px 10px;font:700 1.5rem var(--ft);opacity:.85;letter-spacing:.02em}
+.a h2.t{font:700 3rem/1.05 var(--ft);margin:6px 0 12px}
+.a h2.t em{color:var(--na);font-style:normal}
+.a .acciones{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 24px}
+
+/* ---------- B · La flecha rota ---------- */
+.b .cuerpo{max-width:980px}
+.b h2.t{font:700 2.7rem/1.05 var(--ft);margin:6px 0 8px}
+.b h2.t em{color:var(--na);font-style:normal}
+.b .lead{color:var(--tx2);margin:0 0 18px;max-width:64ch}
+.diag{width:100%;max-width:900px;height:auto;display:block;margin:6px 0 20px}
+.diag text{font-family:var(--fx)}
+.diag .tt{font:700 19px var(--ft)}
+.diag .mono{font:600 13px var(--fm)}
+.rota{stroke-dasharray:6 7;animation:latir 1.6s ease-in-out infinite}
+@keyframes latir{50%{opacity:.35}}
+.b .fila-final{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+
+/* ---------- C · Fuera del mapa ---------- */
+.c .cuerpo{text-align:center;padding-top:30px}
+.c .grande{font:700 8.5rem/0.9 var(--ft);margin:0;color:transparent;-webkit-text-stroke:2px var(--bf);letter-spacing:.04em}
+.c h2.t{font:700 2.4rem/1.1 var(--ft);margin:4px 0 8px}
+.c .lead{color:var(--tx2);margin:0 auto 18px;max-width:60ch}
+.c .buscar{margin:0 auto 8px;text-align:left}
+.c .reportar{margin:0 0 30px}
+.notas{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 14px;max-width:900px;margin:0 auto}
+.nota{display:block;padding:8px 13px 7px;border-radius:3px;text-decoration:none;line-height:1.1;color:#141414;background:color-mix(in srgb,var(--c) 72%,#fff);box-shadow:2px 4px 0 rgba(0,0,0,.45);transform:rotate(var(--r,0deg));text-align:left;transition:transform .15s}
+.nota:hover{transform:rotate(0) translateY(-2px)}
+.nota small{display:block;font:600 .68rem var(--fm);opacity:.78}
+.nota b{font:700 1.02rem var(--ft);white-space:nowrap}
+.nota.aqui{background:none;border:2px dashed var(--bf);color:var(--tx2);box-shadow:none}
+
+.linea{display:flex;align-items:center;gap:14px;margin-top:40px;color:var(--tx3);font-size:.9rem}
+.linea::before,.linea::after{content:'';flex:1;border-top:1px dashed rgba(255,255,255,.25)}
+@media (prefers-reduced-motion:reduce){.rota{animation:none}}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Página 404 · ronda 1</h1>
+  <p class="intro">Hoy, una dirección que no existe muestra la portada. Estas son <b>tres propuestas</b> para la página de error. Las tres hacen lo mismo:</p>
+  <ul class="intro">
+    <li>Muestran <b>la dirección que pidió la persona</b>, para que vea si se equivocó al escribirla.</li>
+    <li>Traen el <b>buscador ya escrito</b> con las palabras de esa dirección (en el ejemplo, «realizar pedido viejo»). Si una lección cambió de nombre, el primer resultado suele ser ella.</li>
+    <li>Tienen un enlace para <b>avisar del enlace roto</b>, que abre el formulario de GitHub con la dirección ya puesta.</li>
+  </ul>
+  <p class="intro">Lo que cambia es el dibujo y lo que se ofrece para seguir. En el ejemplo, alguien entró a <span class="ruta">/clean/casos-de-uso/realizar-pedido-viejo/</span>.</p>
+
+  <!-- ============ A ============ -->
+  <section class="alt a">
+    <h2><span>A</span> El pedido extraviado</h2>
+    <p class="que">Un <b>ticket</b> como el de la app de pedidos de los proyectos: el «pedido #404» con la dirección como destino y el sello «NO ENCONTRADO». Al lado, el buscador ya escrito y <b>tres lecciones parecidas</b>, elegidas por las palabras de la dirección. Es la más cercana al sistema que se construye en el curso.</p>
+    <div class="maq">
+      <div class="cab"><a class="marca" href="#"><img src="../../../public/favicon.svg" alt=""><span>domina<b>-</b>arquitectura</span></a><span class="todas">Los 14 temas</span></div>
+      <div class="cuerpo">
+        <div class="ticket" role="img" aria-label="Ticket del pedido 404: la página no se encontró">
+          <h3>domina-arquitectura</h3>
+          <p class="c">pedido #404 · hoy</p>
+          <hr>
+          <div class="fila"><span>Destino</span><span>/clean/casos-de-uso/<br>realizar-pedido-viejo/</span></div>
+          <div class="fila"><span>Repartidor</span><span>el navegador</span></div>
+          <div class="fila"><span>Estado</span><span class="estado">no encontrado</span></div>
+          <hr>
+          <div class="fila total"><span>Total</span><span>404</span></div>
+          <hr>
+          <p class="c">Esta dirección no existe, o cambió de nombre.</p>
+          <span class="sello">NO ENCONTRADO</span>
+        </div>
+        <div>
+          <p class="etiqueta">Error 404</p>
+          <h2 class="t">Este pedido <em>no llegó</em></h2>
+          <p style="color:var(--tx2);margin:0;max-width:52ch">No hay ninguna página en <span class="ruta">/clean/casos-de-uso/realizar-pedido-viejo/</span>. Quizá cambió de nombre, o hay una letra de más.</p>
+          <div class="acciones">
+            <a class="btn prim" href="#">Ir a la portada</a>
+            <a class="btn" href="#">Ver los 14 temas</a>
+          </div>
+          <label class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input value="realizar pedido viejo" aria-label="Buscar en el curso"></label>
+          <div class="sugiere" style="margin-top:22px">
+            <h3>¿Buscabas alguna de estas?</h3>
+            <ul>
+              <li><a href="#" style="--c:var(--na)"><small>Tema 02 · Clean</small><b>Caso de uso: realizar un pedido</b></a></li>
+              <li><a href="#" style="--c:var(--az)"><small>Tema 03 · Hexagonal</small><b>Los puertos de entrada: realizar, cancelar y consultar pedidos</b></a></li>
+              <li><a href="#" style="--c:var(--li)"><small>Tema 05 · Vertical Slice</small><b>Rebanada: realizar un pedido</b></a></li>
+            </ul>
+          </div>
+          <p class="reportar" style="margin-top:18px">¿Llegaste desde un enlace del curso? <a href="#">Avísanos del enlace roto</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ B ============ -->
+  <section class="alt b">
+    <h2><span>B</span> La flecha rota</h2>
+    <p class="que">Un <b>diagrama con el lenguaje visual del curso</b>: «Tú» con una flecha que se corta antes de llegar a la dirección pedida, y debajo tres flechas que sí llegan (la portada, los temas y el buscador). La flecha rota late despacio, y se queda quieta con «reducir movimiento». Es la que más habla de arquitectura.</p>
+    <div class="maq">
+      <div class="cab"><a class="marca" href="#"><img src="../../../public/favicon.svg" alt=""><span>domina<b>-</b>arquitectura</span></a><span class="todas">Los 14 temas</span></div>
+      <div class="cuerpo">
+        <p class="etiqueta">Error 404</p>
+        <h2 class="t">Esta flecha <em>no llega a ningún lado</em></h2>
+        <p class="lead">La dirección <span class="ruta">/clean/casos-de-uso/realizar-pedido-viejo/</span> no está en el curso. Quizá cambió de nombre. Estas sí llegan:</p>
+        <svg class="diag" viewBox="0 0 900 240" role="img" aria-label="Diagrama: desde «Tú», la flecha a la página pedida está cortada; tres flechas separadas sí llegan a la portada, los temas y el buscador">
+          <defs>
+            <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#e4e4e7"/></marker>
+          </defs>
+          <rect x="20" y="20" width="150" height="72" rx="10" fill="#161618" stroke="#ffd23f" stroke-width="2"/>
+          <text x="95" y="52" text-anchor="middle" class="tt" fill="#ffd23f">Tú</text>
+          <text x="95" y="74" text-anchor="middle" font-size="12" fill="#b0b0b8">persona que estudia</text>
+          <path class="rota" d="M172 56 H 440" stroke="#ff4d2e" stroke-width="2.5" fill="none"/>
+          <g transform="translate(468 56)" stroke="#ff4d2e" stroke-width="3" stroke-linecap="round"><path d="M-10 -10 10 10M10 -10-10 10"/></g>
+          <text x="306" y="42" text-anchor="middle" font-size="12" fill="#ff7a5c">GET · 404</text>
+          <rect x="520" y="14" width="360" height="84" rx="10" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-dasharray="7 6"/>
+          <text x="700" y="48" text-anchor="middle" class="tt" fill="#b0b0b8">¿esta página?</text>
+          <text x="700" y="74" text-anchor="middle" class="mono" fill="#b0b0b8">/clean/casos-de-uso/realizar-pedido-viejo/</text>
+          <path d="M95 94 V 140 H 792" stroke="#e4e4e7" stroke-width="2" fill="none"/>
+          <path d="M325 140 V 168" stroke="#e4e4e7" stroke-width="2" fill="none" marker-end="url(#pf)"/>
+          <path d="M559 140 V 168" stroke="#e4e4e7" stroke-width="2" fill="none" marker-end="url(#pf)"/>
+          <path d="M792 140 V 168" stroke="#e4e4e7" stroke-width="2" fill="none" marker-end="url(#pf)"/>
+          <text x="210" y="132" text-anchor="middle" font-size="12" fill="#7cf29a">200 · sí llegan</text>
+          <rect x="240" y="172" width="170" height="46" rx="9" fill="#161618" stroke="#ff4d2e" stroke-width="2"/><text x="325" y="201" text-anchor="middle" class="tt" font-size="17" fill="#fafafa">Portada</text>
+          <rect x="474" y="172" width="170" height="46" rx="9" fill="#161618" stroke="#4d9bff" stroke-width="2"/><text x="559" y="201" text-anchor="middle" class="tt" font-size="17" fill="#fafafa">Los 14 temas</text>
+          <rect x="704" y="172" width="176" height="46" rx="9" fill="#161618" stroke="#c8f560" stroke-width="2"/><text x="792" y="201" text-anchor="middle" class="tt" font-size="17" fill="#fafafa">Buscar</text>
+        </svg>
+        <div class="fila-final">
+          <div>
+            <label class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input value="realizar pedido viejo" aria-label="Buscar en el curso"></label>
+            <p class="reportar">¿La flecha salió de una página del curso? <a href="#">Avísanos del enlace roto</a>.</p>
+          </div>
+          <div class="sugiere">
+            <h3>Lo más parecido</h3>
+            <ul><li><a href="#" style="--c:var(--na)"><small>Tema 02 · Clean</small><b>Caso de uso: realizar un pedido</b></a></li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ C ============ -->
+  <section class="alt c">
+    <h2><span>C</span> Fuera del mapa</h2>
+    <p class="que">Un <b>404 grande y hueco</b>, la frase y el buscador, y debajo <b>las 14 notas adhesivas</b> de los temas, como en la cabecera, más una nota vacía y punteada: «aquí no hay nada». Es la más sencilla y la que más ayuda a quien llegó sin saber por dónde empezar.</p>
+    <div class="maq">
+      <div class="cab"><a class="marca" href="#"><img src="../../../public/favicon.svg" alt=""><span>domina<b>-</b>arquitectura</span></a><span class="todas">Los 14 temas</span></div>
+      <div class="cuerpo">
+        <p class="grande" aria-hidden="true">404</p>
+        <h2 class="t">Esta página no está en el mapa</h2>
+        <p class="lead">No hay nada en <span class="ruta">/clean/casos-de-uso/realizar-pedido-viejo/</span>. Búscala, o elige un tema para seguir.</p>
+        <label class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input value="realizar pedido viejo" aria-label="Buscar en el curso"></label>
+        <p class="reportar">¿Llegaste desde un enlace del curso? <a href="#">Avísanos del enlace roto</a>.</p>
+        <nav class="notas" aria-label="Temas">
+          <a class="nota" href="#" style="--c:var(--na);--r:-3deg"><small>01</small><b>N-capas</b></a>
+          <a class="nota" href="#" style="--c:var(--na);--r:2deg"><small>02</small><b>Clean</b></a>
+          <a class="nota" href="#" style="--c:var(--na);--r:-1.5deg"><small>03</small><b>Hexagonal</b></a>
+          <a class="nota" href="#" style="--c:var(--na);--r:2.5deg"><small>04</small><b>Onion</b></a>
+          <a class="nota" href="#" style="--c:var(--az);--r:-2deg"><small>05</small><b>Vertical Slice</b></a>
+          <a class="nota" href="#" style="--c:var(--az);--r:1.5deg"><small>06</small><b>DDD</b></a>
+          <a class="nota" href="#" style="--c:var(--az);--r:-2.5deg"><small>07</small><b>Monolito modular</b></a>
+          <a class="nota" href="#" style="--c:var(--li);--r:2deg"><small>08</small><b>CQRS</b></a>
+          <a class="nota" href="#" style="--c:var(--li);--r:-1deg"><small>09</small><b>Event Sourcing</b></a>
+          <a class="nota" href="#" style="--c:var(--li);--r:3deg"><small>10</small><b>Eventos</b></a>
+          <a class="nota" href="#" style="--c:var(--ro);--r:-2deg"><small>11</small><b>Escalabilidad</b></a>
+          <a class="nota" href="#" style="--c:var(--ro);--r:1.5deg"><small>12</small><b>Microservicios</b></a>
+          <a class="nota" href="#" style="--c:var(--am);--r:-2.5deg"><small>13</small><b>Pruebas y evolución</b></a>
+          <a class="nota" href="#" style="--c:var(--am);--r:2deg"><small>F</small><b>Frontend</b></a>
+          <span class="nota aqui" style="--r:-1deg"><small>404</small><b>aquí no hay nada</b></span>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <p class="linea">Los colores de las notas son provisionales: en la página real salen del barrio de cada tema.</p>
+</div>
+</body>
+</html>

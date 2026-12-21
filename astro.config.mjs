@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 import expressiveCode, { ExpressiveCodeTheme } from 'astro-expressive-code';
 import { temaCodigo } from './src/lib/tema-codigo.mjs';
 import { buscador } from './src/lib/buscador.mjs';
@@ -31,6 +32,8 @@ export default defineConfig({
       defaultProps: { wrap: false },
     }),
     mdx(),
+    // El mapa del sitio para los buscadores. Mi progreso depende de cada navegador: no tiene nada que indexar
+    sitemap({ filter: (pagina) => !pagina.endsWith('/progreso/') }),
     buscador(),
   ],
 });
