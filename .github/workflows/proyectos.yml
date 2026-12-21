@@ -409,3 +409,72 @@ jobs:
           curl -sf http://localhost:8080/api/menu/restaurantes
       - if: failure()
         run: docker compose --profile completo ps -a && docker compose --profile completo logs --tail 60
+
+  microservicios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: postgres://pedidos:pedidos@localhost:5432/pedidos       # las de los otros servicios se crean solas, a su lado
+    defaults:
+      run:
+        working-directory: proyectos/12-microservicios/final
+    services:
+      db:
+        image: postgres:17
+        env: { POSTGRES_USER: pedidos, POSTGRES_PASSWORD: pedidos, POSTGRES_DB: pedidos }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      rabbit:
+        image: rabbitmq:4
+        env: { RABBITMQ_DEFAULT_USER: pedidos, RABBITMQ_DEFAULT_PASS: pedidos }
+        ports: ['5672:5672']
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity" --health-interval 5s --health-timeout 10s --health-retries 20
+      valkey:
+        image: valkey/valkey:8
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --global pnpm@12.16.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tipos
+      - run: pnpm test
+      - run: pnpm test:integracion
+      - run: pnpm test:servicios
+      - run: pnpm -r build
+      - name: El punto de partida instala y compila
+        working-directory: .
+        run: |
+          node herramientas/proyectos.mjs --carpeta 12-microservicios "$RUNNER_TEMP/inicio"
+          cd "$RUNNER_TEMP/inicio"
+          pnpm install --frozen-lockfile
+          pnpm tipos
+
+  # Las tres copias de verdad: se mata una con gente pidiendo, se mide la carga y se restaura un respaldo
+
+  # Cada servicio en su contenedor, con su usuario de base: se apaga Pagos con pedidos en marcha, y no se pierde nada
+  microservicios-completo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: proyectos/12-microservicios/final
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --global pnpm@12.16.1
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose --profile completo up -d --build --wait --wait-timeout 240
+      - run: pnpm ensayo:apagar-pagos
+      - name: Un servicio no entra a la base de otro
+        run: |
+          docker compose exec -T -e PGPASSWORD=pagos db psql -h localhost -U pagos -d pedidos_pagos -c 'select 1'
+          ! docker compose exec -T -e PGPASSWORD=pagos db psql -h localhost -U pagos -d pedidos -c 'select 1'
+      - name: Notificaciones avisó por su cuenta
+        run: docker compose --profile completo logs notificaciones | grep 'Te devolvimos'
+      - if: failure()
+        run: docker compose --profile completo ps -a && docker compose --profile completo logs --tail 60

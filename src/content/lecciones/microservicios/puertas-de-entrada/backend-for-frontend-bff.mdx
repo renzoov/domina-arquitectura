@@ -25,6 +25,7 @@ preguntas:
       - texto: "Kent Beck."
     explica: "Nombrado por Phil Calçado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -87,6 +88,14 @@ app.get('/pantallas/seguimiento/:id', async (c) => {
   return c.json({ estado: pedido.estado, eta: entrega?.etaMin, repartidor: entrega?.nombre });
 });
 ```
+
+El proyecto trae uno para el panel de soporte. Solo lee los datos que esa pantalla muestra:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/bff-soporte/src/partes.ts" region="partes" />
+
+Y la pantalla hace una pregunta:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="panel-soporte/src/BuscarPedido.tsx" region="pedido-completo" />
 
 <Ojo>
   - **El tema de Frontend** construye el BFF de la app paso a paso.

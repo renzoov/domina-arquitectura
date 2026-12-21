@@ -24,6 +24,7 @@ preguntas:
       - texto: "De noche, sin mirar."
     explica: "Gradual."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -92,6 +93,10 @@ const usarServicio = banderas.activa('pagos-servicio', { restauranteId: pedido.r
 const cobrador = usarServicio ? cobradorHttp : cobradorModulo;
 const r = await cobrador.cobrar(pedido.id, pedido.totalCentavos);   // con Idempotency-Key = pedido.id
 ```
+
+Y este es Pagos, ya como servicio. Por dentro es el módulo de siempre:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/pagos/src/aplicacion.ts" region="servicio-pagos" />
 
 <Ojo>
   - **La misma clave de idempotencia** en los dos caminos evita cobros dobles si se cambia a mitad.

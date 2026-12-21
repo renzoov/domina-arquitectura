@@ -24,6 +24,7 @@ preguntas:
       - texto: "El formato."
     explica: "Síncronas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -89,6 +90,14 @@ const r = await fetch(`${PAGOS_URL}/cobros`, {
 service Pagos { rpc Cobrar (CobroPedido) returns (ResultadoCobro); }
 message CobroPedido { string pedido_id = 1; int64 monto_centavos = 2; }
 ```
+
+En el proyecto, esa llamada tiene además un límite de tiempo, un segundo intento y un interruptor:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="monolito/src/modulos/pedidos/interno/infraestructura/cobrador-http.ts" region="cobrador-http" />
+
+Del otro lado, una ruta que solo atiende a Pedidos:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/pagos/src/rutas-internas.ts" region="rutas-internas" />
 
 <Ojo>
   - **Siempre con tiempo de espera** e idempotencia.

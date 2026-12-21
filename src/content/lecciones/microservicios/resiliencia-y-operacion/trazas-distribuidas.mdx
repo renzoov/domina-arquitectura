@@ -24,6 +24,7 @@ preguntas:
       - texto: "CSS."
     explica: "Abierto y neutral."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -87,6 +88,10 @@ import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentation
 new NodeSDK({ serviceName: process.env.SERVICIO, instrumentations: [getNodeAutoInstrumentations()] }).start();
 // fetch, pg y amqplib se instrumentan solos; el contexto viaja en los encabezados
 ```
+
+El proyecto no trae OpenTelemetry. Usa algo más sencillo: cada mensaje lleva el pedido y su causa, y todos los servicios escriben sus registros con la misma forma. `pnpm seguir` arma la historia completa con eso.
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="packages/plataforma/src/log.ts" region="log" />
 
 <Ojo>
   - **Muestreo:** guardar todas las trazas es caro; guarda un porcentaje y todas las que fallan.

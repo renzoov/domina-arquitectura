@@ -24,6 +24,7 @@ preguntas:
       - texto: "Menú."
     explica: "Su dominio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -91,6 +92,16 @@ async function vaciar() {
   }
 }
 ```
+
+La del proyecto guarda las entregas hechas sin señal:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="app-repartidor/src/cola.ts" region="cola" />
+
+Del otro lado, Reparto acepta que el aviso llegue tarde o repetido:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/reparto/src/entregas.ts" region="completar" />
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="app-repartidor/src/cola.test.ts" region="prueba-cola" />
 
 <Ojo>
   - **La hora del teléfono** se guarda como dato, no se usa para ordenar (lección de relojes).

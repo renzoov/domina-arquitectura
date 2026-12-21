@@ -24,6 +24,8 @@ preguntas:
       - texto: "Nunca."
     explica: "Perfiles."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
@@ -66,6 +68,15 @@ Nunca uses una copia de producción. Contiene nombres, direcciones y teléfonos 
 
 Esto es un entorno de desarrollo, no una imitación de producción. Hay una instancia de cada cosa, las contraseñas están a la vista y la red nunca falla. Sirve para programar. Para comprobar cómo se comporta bajo carga o con fallos hace falta otro entorno.
 
+### El proyecto para descargar
+
+Hay dos versiones. Las dos traen los servicios separados, con su base, el gateway y las cinco apps:
+
+- **Inicio:** falta lo que la red obliga a escribir. Las pruebas ya están y empiezan en rojo.
+- **Final:** se puede apagar Pagos con pedidos en marcha, y no se pierde ninguno.
+
+<DescargaProyecto tema="microservicios" />
+
 ## En el código
 
 ```yaml title="docker-compose.yml (fragmento)"
@@ -80,6 +91,10 @@ services:
   rabbit:      { image: rabbitmq:4-management, ports: ["15672:15672"] }
   trazas:      { image: jaegertracing/jaeger, ports: ["16686:16686"] }
 ```
+
+Y para desarrollar con menos, los mismos servicios caben en un proceso. Siguen usando HTTP y mensajes; lo único que falta es la red:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="sistema/src/armar.ts" region="armar" />
 
 <Ojo>
   - **Perfiles:** `docker compose --profile completo up` para todo; sin perfil, lo mínimo.

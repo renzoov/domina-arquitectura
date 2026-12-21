@@ -24,6 +24,7 @@ preguntas:
       - texto: "A mano."
     explica: "Reversible."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -90,6 +91,12 @@ bus.suscribir('pedidos', 'notificaciones', conInbox(db, 'notificaciones', async 
   else await tx.insert(sombra).values({ eventoId: s.id, mensaje });
 }));
 ```
+
+En el proyecto, la sombra es otra forma de enviar. El servicio no sabe cuál le tocó:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/notificaciones/src/correo.ts" region="correo" />
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/notificaciones/pruebas/notificaciones.test.ts" region="prueba-sombra" />
 
 <Ojo>
   - **Los mensajes ya enviados** por el monolito no se reenvían: el inbox empieza vacío pero la bandera evita duplicados.

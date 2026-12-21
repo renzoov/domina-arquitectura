@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nada."
     explica: "Defensas en cada llamada."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
@@ -80,6 +81,10 @@ Para lo que sí debe ser una llamada, escribe qué ocurre cuando no contesta: un
 export const llamar = (url: string, init: RequestInit = {}) =>
   limitador.schedule(() => fetch(url, { ...init, signal: AbortSignal.timeout(800) }));   // bottleneck: máx. 20 a la vez
 ```
+
+El proyecto lo comprueba. Con Pagos apagado se sigue pidiendo, y al cliente se le dice la verdad:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="sistema/pruebas/saga.test.ts" region="prueba-pagos-caido" />
 
 <Ojo>
   - **Fallar rápido** es una forma de amabilidad con el resto del sistema.

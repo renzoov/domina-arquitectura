@@ -79,4 +79,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'El sistema con eventos ya funciona con una copia, y el balanceador, la réplica y Valkey están listos. Faltan los candados, la caché, los límites y la clave de idempotencia para que funcione con tres.',
     stack: 'Node · Hono · PostgreSQL · RabbitMQ · Valkey · nginx · k6 · Prometheus',
   },
+  microservicios: {
+    carpeta: '12-microservicios',
+    seccion: 'extraer-servicios-del-monolito-modular',
+    falta: 'Los servicios ya están separados, cada uno con su base. Falta lo que la red obliga a escribir: la llamada con límites y reintentos, la identidad entre servicios, las copias locales y la pantalla que se arma con tres.',
+    stack: 'Node · Hono · PostgreSQL · RabbitMQ · nginx · Docker',
+  },
 };

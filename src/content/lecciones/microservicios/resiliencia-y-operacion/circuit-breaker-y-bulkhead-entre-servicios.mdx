@@ -25,6 +25,7 @@ preguntas:
       - texto: "Solo en Java."
     explica: "Complementarios."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -89,6 +90,12 @@ const deps = {
 };
 export const aReparto = (...a: unknown[]) => deps.reparto.pool.schedule(() => deps.reparto.circuito.fire(...a));
 ```
+
+En el proyecto, el mamparo no tiene fila de espera: si no hay lugar, falla enseguida.
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="packages/plataforma/src/reintentar.ts" region={['mamparo', 'interruptor']} />
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="packages/plataforma/src/reintentar.test.ts" region="prueba-mamparo" />
 
 <Ojo>
   - **Un *service mesh*** puede aplicar estas políticas fuera del código; tiene su propio costo de operación.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Va más rápido."
     explica: "Mensajes perdidos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -83,6 +84,10 @@ await db.transaction(async (tx) => {
   await tx.insert(outbox).values({ id: s.id, tema: 'pagos', sobre: s });
 });
 ```
+
+El proyecto comparte el relé entre todos los servicios, y ninguna forma de ningún evento:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="packages/plataforma/src/outbox.ts" region="rele" />
 
 <Ojo>
   - **Una biblioteca compartida** para outbox, relé e inbox evita que cada equipo lo reinvente.

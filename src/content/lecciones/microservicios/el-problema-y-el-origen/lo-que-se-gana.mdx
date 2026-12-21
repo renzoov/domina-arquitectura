@@ -81,6 +81,8 @@ jobs:
     steps: [ pruebas, construir-imagen, pruebas-de-contrato, desplegar-pagos ]
 ```
 
+El proyecto del tema trae el de Pagos completo, en `.github/workflows/pagos.yml`. Se ejecuta solo si cambia algo suyo, y comprueba también lo que los demás esperan de él.
+
 <Ojo>
   - **Las ganancias son sobre todo organizativas:** con un solo equipo, casi desaparecen.
   - **La escala selectiva** se puede lograr también con un monolito y colas de trabajo.

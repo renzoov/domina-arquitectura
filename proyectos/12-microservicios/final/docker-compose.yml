@@ -1,0 +1,80 @@
+# Un nombre propio: si no, Docker usa el de la carpeta («final») y compartiría la base con otro proyecto.
+name: pedidos-microservicios
+
+# docker compose up -d                              → la base y el broker; los servicios se levantan con pnpm dev
+# docker compose --profile completo up --build      → todo, detrás del gateway, en http://localhost:8080
+# docker compose --profile completo up -d --build pagos   → solo Pagos, con lo que necesita
+x-rabbit: &rabbit amqp://pedidos:pedidos@rabbit:5672
+x-clave: &clave solo-para-desarrollo        # con ella, Pedidos se presenta ante Pagos
+
+services:
+  # Un solo servidor, con una base y un usuario por servicio. En producción, cada una puede estar en el suyo
+  db:
+    image: postgres:17
+    environment: { POSTGRES_USER: admin, POSTGRES_PASSWORD: admin, POSTGRES_DB: admin }
+    ports: ['5432:5432']
+    volumes: ['datos-db:/var/lib/postgresql/data', './infra/bases.sql:/docker-entrypoint-initdb.d/bases.sql:ro']
+    healthcheck: { test: ['CMD', 'pg_isready', '-h', 'localhost', '-U', 'admin'], interval: 3s, retries: 20 }
+
+  rabbit:
+    image: rabbitmq:4-management
+    environment: { RABBITMQ_DEFAULT_USER: pedidos, RABBITMQ_DEFAULT_PASS: pedidos }
+    ports: ['5672:5672', '15672:15672']       # el segundo es su panel web
+    volumes: ['datos-rabbit:/var/lib/rabbitmq']
+
+  monolito:
+    profiles: [completo]
+    build: { context: ., dockerfile: infra/Dockerfile, target: servicio, args: { PAQUETE: '@pedidos/monolito', CARPETA: monolito } }
+    # Cada servicio pone al día su base antes de atender. Con varias copias, este paso iría aparte
+    command: sh -c "node --import tsx scripts/migrar.ts && node --import tsx scripts/sembrar.ts && exec node --import tsx src/principal.ts"
+    environment: { DATABASE_URL: 'postgres://pedidos:pedidos@db:5432/pedidos', RABBIT_URL: *rabbit, PAGOS_URL: 'http://pagos:3001', PAGOS_CLAVE: *clave }
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/listo').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"], interval: 3s, retries: 20 }
+    restart: unless-stopped
+
+  pagos:
+    profiles: [completo]
+    build: { context: ., dockerfile: infra/Dockerfile, target: servicio, args: { PAQUETE: '@pedidos/pagos', CARPETA: servicios/pagos } }
+    # Cada servicio pone al día su base antes de atender. Con varias copias, este paso iría aparte
+    command: sh -c "node --import tsx scripts/migrar.ts && node --import tsx scripts/sembrar.ts && exec node --import tsx src/principal.ts"
+    environment: { DATABASE_URL: 'postgres://pagos:pagos@db:5432/pedidos_pagos', RABBIT_URL: *rabbit, PAGOS_CLAVE: *clave, URL_PUBLICA: 'http://gateway' }
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: ['CMD', 'node', '-e', "fetch('http://localhost:3001/listo').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"], interval: 3s, retries: 20 }
+    restart: unless-stopped
+
+  reparto:
+    profiles: [completo]
+    build: { context: ., dockerfile: infra/Dockerfile, target: servicio, args: { PAQUETE: '@pedidos/reparto', CARPETA: servicios/reparto } }
+    # Cada servicio pone al día su base antes de atender. Con varias copias, este paso iría aparte
+    command: sh -c "node --import tsx scripts/migrar.ts && node --import tsx scripts/sembrar.ts && exec node --import tsx src/principal.ts"
+    environment: { DATABASE_URL: 'postgres://reparto:reparto@db:5432/pedidos_reparto', RABBIT_URL: *rabbit }
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: ['CMD', 'node', '-e', "fetch('http://localhost:3002/listo').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"], interval: 3s, retries: 20 }
+    restart: unless-stopped
+
+  notificaciones:
+    profiles: [completo]
+    build: { context: ., dockerfile: infra/Dockerfile, target: servicio, args: { PAQUETE: '@pedidos/notificaciones', CARPETA: servicios/notificaciones } }
+    # Cada servicio pone al día su base antes de atender. Con varias copias, este paso iría aparte
+    command: sh -c "node --import tsx scripts/migrar.ts && exec node --import tsx src/principal.ts"
+    environment: { DATABASE_URL: 'postgres://notificaciones:notificaciones@db:5432/pedidos_notificaciones', RABBIT_URL: *rabbit, MODO: '${MODO:-envia}' }
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: ['CMD', 'node', '-e', "fetch('http://localhost:3003/listo').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"], interval: 3s, retries: 20 }
+    restart: unless-stopped
+
+  # Junta lo que saben los demás para una pantalla. No tiene base
+  bff-soporte:
+    profiles: [completo]
+    build: { context: ., dockerfile: infra/Dockerfile, target: servicio, args: { PAQUETE: '@pedidos/bff-soporte', CARPETA: servicios/bff-soporte } }
+    environment: { PEDIDOS_URL: 'http://monolito:3000', PAGOS_URL: 'http://pagos:3001', REPARTO_URL: 'http://reparto:3002' }
+    restart: unless-stopped
+
+  gateway:
+    profiles: [completo]
+    build: { context: ., dockerfile: infra/Dockerfile, target: web }
+    ports: ['8080:80']
+    depends_on: { monolito: { condition: service_healthy }, pagos: { condition: service_healthy }, reparto: { condition: service_healthy }, bff-soporte: { condition: service_started } }
+
+volumes:
+  datos-db:
+  datos-rabbit:

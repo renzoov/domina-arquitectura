@@ -24,6 +24,7 @@ preguntas:
       - texto: "Tener un gateway."
     explica: "Acoplamiento oculto."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -85,6 +86,10 @@ Si el problema es solo la base compartida, empieza por quitar permisos y dar a c
 - Cadenas síncronas de 4 o más saltos en operaciones comunes.
 - Cambios de negocio que siempre tocan varios servicios.
 ```
+
+Algunas de esas señales se pueden vigilar. En el proyecto, estas reglas detienen la integración:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo=".dependency-cruiser.cjs" region="entre-servicios" />
 
 <Ojo>
   - **La salida** puede ser juntar servicios o rediseñar fronteras; ambas son legítimas.

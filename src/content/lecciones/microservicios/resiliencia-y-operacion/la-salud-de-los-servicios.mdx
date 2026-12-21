@@ -24,6 +24,7 @@ preguntas:
       - texto: "El número de commits."
     explica: "Tema 11."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -84,6 +85,10 @@ panel: https://grafana.interna/d/pagos
 guias: https://wiki.interna/pagos/guias
 dependencias: [ pasarela, rabbitmq, postgres-pagos ]
 ```
+
+En el proyecto, todos los servicios arrancan, se vigilan y se apagan igual, porque comparten esto:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="packages/plataforma/src/servicio.ts" region={['servicio', 'levantar']} />
 
 <Ojo>
   - **Un catálogo de servicios** (aunque sea un YAML por servicio) evita el «¿de quién es esto?».

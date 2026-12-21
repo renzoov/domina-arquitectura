@@ -91,6 +91,8 @@ jobs:
   desplegar: { needs: [probar, contratos], run: ./desplegar.sh pagos $SHA --canario 5 --vigilar 15m }
 ```
 
+En el proyecto, `docker compose --profile completo up -d --build pagos` publica una versión nueva de Pagos sin reiniciar a los demás.
+
 <Ojo>
   - **«¿Puedo desplegar?»** debe responderlo el pipeline, no una persona en el chat.
   - **Si siempre hay que coordinar,** algo del diseño está acoplado.

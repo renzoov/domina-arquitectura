@@ -25,6 +25,7 @@ preguntas:
       - texto: "En el broker."
     explica: "Dueño del proceso."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import BrokerDeEventos from '../../../../components/diagramas/BrokerDeEventos.astro';
@@ -74,6 +75,10 @@ await db.transaction(async (tx) => {
   await tx.insert(outbox).values({ id: s.id, tema: 'pagos.comandos', sobre: s });
 });
 ```
+
+En el proyecto, el cobro va por HTTP, porque el cliente está mirando la pantalla, y el reembolso va por la cola. La prueba apaga Pagos en medio de una cancelación:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="sistema/scripts/apagar-pagos.ts" region="ensayo" />
 
 <Ojo>
   - **Repasa la sección 4 del tema 10:** todo aplica sin cambios.

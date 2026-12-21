@@ -25,6 +25,7 @@ preguntas:
       - texto: "Reiniciando."
     explica: "Reversible."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -89,6 +90,10 @@ const cobrador: Cobrador = banderas.activa('pagos-servicio', { pedidoId })
   ? new CobradorHttp(cfg.PAGOS_URL)
   : new CobradorModulo(moduloPagos);
 ```
+
+En el proyecto, el cambio ya terminó: quedó una sola implementación, y la interfaz. Fíjate en que «no disponible» es parte de ella:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="monolito/src/modulos/pedidos/interno/puertos/cobrador.ts" region="cobrador" />
 
 <Ojo>
   - **La bandera puede ir por porcentaje** o por restaurante para empezar con pocos.

@@ -104,6 +104,10 @@ Y para no creerlo sin verlo, un ensayo mata una copia mientras hay gente pidiend
 
 <CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/scripts/ensayar-caida.ts" region="ensayo" />
 
+Ese ensayo encontró algo la primera vez que se ejecutó: no se perdió ningún pedido, pero una lectura de 300 quedó cortada a la mitad. El balanceador ya no podía pasarla a otra copia. Lo resuelve la app:
+
+<CodigoProyecto proyecto="11-escalabilidad/final" archivo="app-cliente/src/compartido/api.ts" region="leer-otra-vez" />
+
 Estas pruebas usan dos copias, sin Docker:
 
 <CodigoProyecto proyecto="11-escalabilidad/final" archivo="api/pruebas/copias.test.ts" region="prueba-copias" />

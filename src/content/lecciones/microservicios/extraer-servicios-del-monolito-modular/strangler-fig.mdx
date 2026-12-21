@@ -25,6 +25,7 @@ preguntas:
       - texto: "Nunca."
     explica: "Se queda sin trabajo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
@@ -73,6 +74,20 @@ Con el 90 % de las rutas fuera, el 10 % restante suele ser lo más enredado y lo
 location /pagos/ { proxy_pass http://servicio-pagos:3000; }   # nuevo
 location /       { proxy_pass http://monolito:3000; }         # todo lo demás
 ```
+
+El gateway del proyecto, cuando ya salieron los tres:
+
+```nginx title="infra/gateway.conf (fragmento)"
+location /api/pagos   { proxy_pass http://pagos; }
+location /api/reparto { proxy_pass http://reparto; }
+location /api/soporte { proxy_pass http://soporte; }
+location /api/        { proxy_pass http://monolito; }
+# /interno no está: esas rutas son para otros servicios, y desde aquí no se llega
+```
+
+En desarrollo, Vite hace lo mismo:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="vite.proxy.ts" region="proxy" />
 
 <Ojo>
   - **Desvía por porcentaje** al principio (10 %, 50 %, 100 %) si el gateway lo permite.

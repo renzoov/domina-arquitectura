@@ -24,6 +24,7 @@ preguntas:
       - texto: "Con un solo servicio."
     explica: "Paginación y filtros cruzados."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -90,6 +91,12 @@ return {
   repartidor: entrega.status === 'fulfilled' ? entrega.value.repartidor : null,
 };
 ```
+
+La pantalla de soporte del proyecto une tres servicios de esta manera:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/bff-soporte/src/aplicacion.ts" region="componer" />
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/bff-soporte/src/aplicacion.test.ts" region="prueba-componer" />
 
 <Ojo>
   - **Para listas y filtros,** usa vistas replicadas (siguiente lección).

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Las del CSS."
     explica: "Peter Deutsch y otros."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
@@ -79,6 +80,10 @@ const r = await fetch(`${MENU_URL}/platos/${platoId}`, { signal: AbortSignal.tim
 if (!r.ok) throw new MenuNoDisponible();                      // y ahora, ¿qué hace Pedidos?
 const { precioCentavos } = await r.json();
 ```
+
+La pregunta del último comentario tiene respuesta en el proyecto. Donde había una llamada, ahora hay esto:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="monolito/src/modulos/pedidos/interno/infraestructura/cobrador-http.ts" region="cobrador-http" />
 
 <Ojo>
   - **Las falacias de la computación distribuida** (tema de fundamentos) dejan de ser teoría.

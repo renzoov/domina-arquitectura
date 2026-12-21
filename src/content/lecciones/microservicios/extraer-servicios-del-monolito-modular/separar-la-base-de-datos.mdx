@@ -92,6 +92,8 @@ create publication pub_pagos for tables in schema pagos;
 create subscription sub_pagos connection 'host=monolito dbname=pedidos user=replica' publication pub_pagos;
 ```
 
+En el proyecto las bases ya están separadas, y la integración continua comprueba que el usuario de Pagos no pueda entrar a la de Pedidos.
+
 <Ojo>
   - **Ensaya el corte** en un entorno de prueba con datos reales anonimizados.
   - **Deja el esquema viejo de solo lectura** un tiempo: es tu vuelta atrás.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Ninguna."
     explica: "Contenedores en las pruebas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -94,6 +95,10 @@ it('un reembolso publica ReembolsoHecho', async () => {
   expect(bus.publicados()).toContainEqual(expect.objectContaining({ tipo: 'ReembolsoHecho' }));
 });
 ```
+
+En el proyecto, el servicio se arma con su base de verdad, y solo se reemplaza lo que no es suyo:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/pagos/pruebas/pagos.test.ts" region={['componente', 'prueba-puerta']} />
 
 <Ojo>
   - **Reutiliza el contenedor** entre pruebas para que sean rápidas.

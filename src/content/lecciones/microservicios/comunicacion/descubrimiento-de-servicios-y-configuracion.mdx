@@ -24,6 +24,7 @@ preguntas:
       - texto: "En un comentario."
     explica: "Nunca en git."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -87,6 +88,10 @@ const Config = z.object({
 });
 export const cfg = Config.parse(process.env);
 ```
+
+En el proyecto, lo común se escribe una vez y cada servicio le suma lo suyo:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="packages/plataforma/src/configuracion.ts" region="configuracion" />
 
 <Ojo>
   - **Valida la configuración al arrancar:** mejor no arrancar que fallar a las 12:30.

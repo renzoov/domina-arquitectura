@@ -24,6 +24,7 @@ preguntas:
       - texto: "Con el nombre del equipo."
     explica: "Identidad de máquina."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -95,6 +96,12 @@ app.post('/reembolsos', (c) => {
   /* … */
 });
 ```
+
+Y cuando llama otro servicio, y no una persona:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="packages/plataforma/src/identidad.ts" region="identidad" />
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="packages/plataforma/src/identidad.test.ts" region="prueba-identidad" />
 
 <Ojo>
   - **Tokens de vida corta** (minutos) y audiencia específica por servicio.

@@ -1,0 +1,28 @@
+{
+  "name": "pedidos-microservicios",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./app-*\" --filter \"./panel-*\" --filter @pedidos/monolito --filter \"./servicios/*\" dev",
+    "dev:sin-broker": "pnpm --parallel --filter \"./app-*\" --filter \"./panel-*\" --filter @pedidos/sistema dev",
+    "preparar": "pnpm -r db:migrar && pnpm -r db:sembrar",
+    "test": "pnpm -r test && pnpm test:arquitectura",
+    "test:integracion": "pnpm -r --workspace-concurrency=1 test:integracion",
+    "test:servicios": "pnpm -r --workspace-concurrency=1 test:servicios",
+    "test:arquitectura": "depcruise monolito/src servicios sistema/src app-cliente/src app-cocina/src app-repartidor/src panel-restaurante/src panel-soporte/src packages --config .dependency-cruiser.cjs",
+    "tipos": "pnpm -r tipos",
+    "completo": "docker compose --profile completo up --build",
+    "metricas": "pnpm --filter @pedidos/monolito metricas",
+    "seguir": "pnpm --filter @pedidos/monolito seguir",
+    "muertos": "pnpm --filter @pedidos/plataforma muertos",
+    "ensayo:apagar-pagos": "pnpm --filter @pedidos/sistema ensayo:apagar-pagos"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "typescript": "^6.0.3"
+  }
+}

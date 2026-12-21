@@ -25,6 +25,7 @@ preguntas:
       - texto: "Martin Fowler."
     explica: "En martinfowler.com."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -95,6 +96,14 @@ it('cobra un pedido', () => proveedor
     expect(r.estado).toBe('aceptado');
   }));
 ```
+
+El proyecto usa la misma idea sin instalar Pact: el contrato es un archivo, `packages/contratos/http/pagos-cobros.json`. Pedidos comprueba que manda y entiende lo que dice:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="monolito/src/modulos/pedidos/interno/infraestructura/cobrador-http.test.ts" region="contrato-consumidor" />
+
+Y Pagos, que lo cumple con su código real:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="servicios/pagos/pruebas/pagos.test.ts" region="contrato-proveedor" />
 
 <Ojo>
   - **El contrato contiene solo lo que el consumidor usa:** Pagos puede cambiar el resto libremente.

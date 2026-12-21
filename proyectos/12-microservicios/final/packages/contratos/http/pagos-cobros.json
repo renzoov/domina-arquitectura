@@ -1,0 +1,16 @@
+{
+  "consumidor": "pedidos",
+  "proveedor": "pagos",
+  "interacciones": [
+    {
+      "descripcion": "iniciar el cobro de un pedido",
+      "peticion": { "metodo": "POST", "ruta": "/interno/v1/cobros", "cuerpo": { "pedidoId": "5f0c2a52-7f0e-4c67-9a43-0d3a4f1c9b10", "montoCentavos": 2500 } },
+      "respuesta": { "estado": 202, "cuerpo": { "pagoId": "5f0c2a52-7f0e-4c67-9a43-0d3a4f1c9b10" } }
+    },
+    {
+      "descripcion": "iniciarlo otra vez",
+      "peticion": { "metodo": "POST", "ruta": "/interno/v1/cobros", "cuerpo": { "pedidoId": "5f0c2a52-7f0e-4c67-9a43-0d3a4f1c9b10", "montoCentavos": 2500 } },
+      "respuesta": { "estado": 202, "cuerpo": { "pagoId": "5f0c2a52-7f0e-4c67-9a43-0d3a4f1c9b10" } }
+    }
+  ]
+}

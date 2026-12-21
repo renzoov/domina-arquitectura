@@ -1,0 +1,35 @@
+{
+  "name": "@pedidos/plataforma",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:servicios": "vitest run --config vitest.servicios.config.ts",
+    "tipos": "tsc --noEmit",
+    "db:generar": "drizzle-kit generate --name cambios",
+    "muertos": "tsx scripts/mensajes-muertos.ts"
+  },
+  "dependencies": {
+    "@pedidos/contratos": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.3",
+    "zod": "^4.6.7",
+    "@hono/node-server": "^2.1.13",
+    "pg": "^8.23.1",
+    "amqplib": "^2.4.4",
+    "opossum": "^10.0.0",
+    "prom-client": "^15.1.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "@types/opossum": "^8.1.9"
+  }
+}

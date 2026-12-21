@@ -24,6 +24,7 @@ preguntas:
       - texto: "Depende del color."
     explica: "Separación lógica."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
@@ -74,6 +75,20 @@ grant usage on schema pagos to servicio_pagos;
 grant select, insert, update on all tables in schema pagos to servicio_pagos;
 -- ningún grant sobre el esquema pedidos
 ```
+
+El proyecto da el segundo paso: un servidor, y una base con su usuario para cada servicio.
+
+```sql title="infra/bases.sql (fragmento)"
+create role pagos login password 'pagos';
+create database pedidos_pagos owner pagos;
+
+-- Por defecto, cualquier usuario puede conectarse a cualquier base
+revoke connect on database pedidos, pedidos_pagos, pedidos_reparto, pedidos_notificaciones from public;
+```
+
+Y cada uno migra la suya, cuando quiere:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="packages/plataforma/src/migrar.ts" region="migrar" />
 
 <Ojo>
   - **Ya lo preparaste** con un esquema por módulo en el monolito modular.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nadie."
     explica: "La verdad no cambia de lugar."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import LadosCqrs from '../../../../components/diagramas/LadosCqrs.astro';
@@ -73,6 +74,10 @@ bus.suscribir('reparto', 'pedidos-panel', conInbox(db, 'pedidos-panel', (tx, s) 
 // la consulta, local y rápida
 await db.select().from(panel).where(and(eq(panel.pagado, true), isNull(panel.repartidor)));
 ```
+
+El proyecto guarda primero los eventos ajenos en un registro propio, en orden, y las vistas se arman desde ahí. Así se pueden reconstruir sin pedirle nada a nadie:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="monolito/src/compartido/infraestructura/lo-de-afuera.ts" region="lo-de-afuera" />
 
 <Ojo>
   - **Copia solo lo que necesitas**, no el modelo entero del otro servicio.

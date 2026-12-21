@@ -1,0 +1,32 @@
+# Un pipeline por servicio. Cambiar Pagos no ejecuta las pruebas de Reparto, ni espera por ellas
+name: Pagos
+on:
+  push:
+    paths: ['servicios/pagos/**', 'packages/**']
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: admin, POSTGRES_PASSWORD: admin }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U admin" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --global pnpm@12.16.1
+      - run: pnpm install --frozen-lockfile --filter "@pedidos/pagos..."
+      - run: pnpm --filter @pedidos/pagos tipos
+      - run: pnpm --filter @pedidos/pagos test
+      - run: pnpm --filter @pedidos/pagos test:integracion       # incluye el contrato que escribió Pedidos
+
+  # Aquí iría el despliegue: construir la imagen, publicarla, y pasarle primero una parte del tráfico
+  imagen:
+    needs: probar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infra/Dockerfile --target servicio --build-arg PAQUETE=@pedidos/pagos --build-arg CARPETA=servicios/pagos -t pagos:${{ github.sha }} .

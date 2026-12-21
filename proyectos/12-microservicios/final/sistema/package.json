@@ -1,0 +1,30 @@
+{
+  "name": "@pedidos/sistema",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/todo-en-uno.ts",
+    "tipos": "tsc --noEmit",
+    "test:integracion": "vitest run --config vitest.integracion.config.ts",
+    "test:servicios": "vitest run --config vitest.servicios.config.ts",
+    "ensayo:apagar-pagos": "tsx scripts/apagar-pagos.ts"
+  },
+  "dependencies": {
+    "@pedidos/contratos": "workspace:*",
+    "@pedidos/plataforma": "workspace:*",
+    "@pedidos/monolito": "workspace:*",
+    "@pedidos/pagos": "workspace:*",
+    "@pedidos/reparto": "workspace:*",
+    "@pedidos/notificaciones": "workspace:*",
+    "@pedidos/bff-soporte": "workspace:*",
+    "@hono/node-server": "^2.1.13",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.3",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

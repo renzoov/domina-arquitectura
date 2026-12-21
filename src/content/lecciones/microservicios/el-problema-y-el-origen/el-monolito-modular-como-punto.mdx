@@ -24,6 +24,7 @@ preguntas:
       - texto: "Todo el sistema."
     explica: "Lo justo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MapaDeServicios from '../../../../components/diagramas/MapaDeServicios.astro';
@@ -72,6 +73,10 @@ El mapa de arriba muestra tres extracciones y un monolito que sigue haciendo la 
 - Eventos con outbox                          → irán por el broker
 - Reglas de dependencia verificadas en CI     → ya no hay atajos que cortar
 ```
+
+Esto es lo que quedó en el monolito del proyecto, después de extraer tres servicios:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="monolito/src/aplicacion.ts" region="composicion" />
 
 <Ojo>
   - **Extraer un módulo bien hecho** es mucho más fácil que diseñar un servicio desde cero.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se puede."
     explica: "Menos llamadas síncronas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -83,6 +84,10 @@ Nadie diseña una cadena de seis. Crece sola: cada equipo agrega una llamada raz
 // ✓ una vista local en Pedidos, mantenida por eventos de Pagos y Reparto
 const detalle = await db.select().from(detallePedido).where(eq(detallePedido.id, pedidoId));
 ```
+
+El proyecto lo resuelve con una copia de lo que cuentan los otros servicios. Las pantallas se arman desde ahí:
+
+<CodigoProyecto proyecto="12-microservicios/final" archivo="monolito/src/compartido/infraestructura/lo-de-afuera.ts" region="lo-de-afuera" />
 
 <Ojo>
   - **En paralelo** en vez de en cadena ayuda con la latencia, no con la disponibilidad.

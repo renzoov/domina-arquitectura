@@ -1,0 +1,26 @@
+{
+  "name": "@pedidos/bff-soporte",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/aplicacion.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch src/principal.ts",
+    "start": "node --import tsx src/principal.ts",
+    "test": "vitest run --passWithNoTests",
+    "tipos": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^5.0.3",
+    "zod": "^4.6.7",
+    "@pedidos/plataforma": "workspace:*",
+    "tsx": "^4.23.16",
+    "@hono/node-server": "^2.1.13"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
