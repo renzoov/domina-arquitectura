@@ -24,6 +24,7 @@ preguntas:
       - texto: "Borrar datos más rápido."
     explica: "Proyecciones nuevas desde el primer evento."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
@@ -68,13 +69,9 @@ Cada una tiene una solución conocida, y este tema las recorre. Pero son trabajo
 
 ## En el código
 
-```ts title="Una vista nueva, con datos de todo el pasado"
-const motivos = new Map<string, number>();
-for await (const e of almacen.todosLosEventos({ tipo: 'ReembolsoSolicitado' })) {
-  motivos.set(e.datos.motivo, (motivos.get(e.datos.motivo) ?? 0) + 1);
-}
-// «faltó un plato»: 412 · «llegó frío»: 287 · «demora»: 198
-```
+Una pregunta nueva, respondida con todo el pasado:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/scripts/motivos-de-reembolso.ts" region="motivos" />
 
 <Ojo>
   - **Si los eventos están mal, todo está mal:** su diseño importa mucho (sección 2).

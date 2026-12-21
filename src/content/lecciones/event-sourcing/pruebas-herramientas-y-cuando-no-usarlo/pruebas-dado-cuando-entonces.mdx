@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo PostgreSQL."
     explica: "Corren en milisegundos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -76,25 +77,11 @@ Comprueban las decisiones, que son lo más importante, y dejan fuera tres cosas 
 
 ## En el código
 
-```ts title="pruebas/escenario.ts: un ayudante de tres líneas"
-export const escenario = (dado: EventoDePago[]) => ({
-  cuando: (accion: (p: Pago) => EventoDePago[]) => ({
-    entonces: (esperado: Partial<EventoDePago>[]) => expect(accion(Pago.desde(dado))).toMatchObject(esperado),
-    falla: (error: new (...a: any[]) => Error) => expect(() => accion(Pago.desde(dado))).toThrow(error),
-  }),
-});
-```
+Un ayudante pequeño le da forma a las pruebas:
 
-```ts title="pago.test.ts"
-const pagoCapturado = [iniciado(2500), autorizado(), capturado(2500)];
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/dominio/escenario.ts" region="escenario" />
 
-it('reembolso parcial', () =>
-  escenario(pagoCapturado).cuando((p) => p.solicitarReembolso(1000, 'faltó un plato', 'soporte', ahora))
-    .entonces([{ tipo: 'ReembolsoSolicitado', datos: { montoCentavos: 1000 } }]));
-
-it('no se reembolsa más de lo cobrado', () =>
-  escenario(pagoCapturado).cuando((p) => p.solicitarReembolso(3000, 'x', 'soporte', ahora)).falla(ReembolsoExcedeLoCobrado));
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/dominio/pago.test.ts" region="prueba-reembolsos" />
 
 <Ojo>
   - **Los escenarios se leen como reglas:** muéstralos a los expertos.

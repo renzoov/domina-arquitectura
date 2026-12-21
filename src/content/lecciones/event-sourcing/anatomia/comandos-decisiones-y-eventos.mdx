@@ -24,6 +24,7 @@ preguntas:
       - texto: "No conviene."
     explica: "Dos funciones, dos trabajos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -80,23 +81,13 @@ La hora llega como argumento, igual que el motivo y la persona. La decisión no 
 
 ## En el código
 
-```ts title="La decisión: reglas puras que devuelven eventos"
-export class Pago {
-  solicitarReembolso(montoCentavos: number, motivo: string, quien: string, ahora: Date): EventoDePago[] {
-    if (this.estado !== 'capturado' && this.estado !== 'reembolsado_en_parte') throw new NoSePuedeReembolsar(this.id, this.estado);
-    if (this.reembolsadoCentavos + montoCentavos > this.cobradoCentavos) throw new ReembolsoExcedeLoCobrado(this.id);
-    return [{ tipo: 'ReembolsoSolicitado', datos: { pagoId: this.id, montoCentavos, motivo, solicitadoPor: quien }, ocurrioEn: ahora }];
-  }
-}
-```
+La decisión son reglas puras que devuelven eventos:
 
-```ts title="El manejador del comando"
-export const solicitarReembolso = async (cmd: SolicitarReembolso, deps: DepsPagos) => {
-  const { pago, version } = await cargar(deps.almacen, cmd.pagoId);
-  const nuevos = pago.solicitarReembolso(cmd.montoCentavos, cmd.motivo, cmd.solicitadoPor, deps.reloj.ahora());
-  await deps.almacen.agregar(`pago-${cmd.pagoId}`, nuevos, version);
-};
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/dominio/pago.ts" region="reembolsar" />
+
+El manejador del comando solo une las piezas. Cargar y guardar quedan dentro de `pagos.ejecutar`, que verás en la sección 3:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/funcionalidades/comandos.ts" region="comandos" />
 
 <Ojo>
   - **La decisión no modifica el estado:** devuelve eventos. Así se prueba sin efectos.

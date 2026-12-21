@@ -24,6 +24,7 @@ preguntas:
       - texto: "Depende del día."
     explica: "Los eventos ya están guardados."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -67,7 +68,7 @@ Traducir es más que cambiar nombres:
 
 - **Muchos internos no salen.** `PagoAutorizado` no le interesa a nadie más.
 - **Varios pueden resumirse en uno.** Un reembolso solicitado, fallido, vuelto a solicitar y completado es, para los demás, un solo «reembolso hecho».
-- **Puede faltar un dato.** `PagoCapturado` no incluye el pedido. En el ejemplo viene en los metadatos; otra opción es que el publicador lo busque en una vista propia.
+- **Puede faltar un dato.** `PagoCapturado` no incluye el pedido. En el proyecto no hace falta buscarlo, porque el pago lleva el mismo identificador que su pedido. Si no fuera así, podría viajar en los metadatos o el publicador podría buscarlo en una vista propia.
 
 ### La entrega repetida
 
@@ -75,20 +76,11 @@ El publicador envía el mensaje y después guarda su posición. Si cae justo ent
 
 ## En el código
 
-```ts title="modulos/pagos/interno/publicador.ts"
-const traducir = (e: EventoGuardado): EventoDeIntegracion | null => {
-  switch (e.tipo) {
-    case 'PagoCapturado': return { id: `${e.flujo}:${e.version}`, tipo: 'PagoConfirmado', version: 1, pedidoId: e.metadatos.pedidoId, montoCentavos: e.datos.montoCentavos, ocurrioEn: e.ocurrioEn.toISOString() };
-    case 'ReembolsoCompletado': return { id: `${e.flujo}:${e.version}`, tipo: 'ReembolsoHecho', version: 1, pedidoId: e.metadatos.pedidoId, montoCentavos: e.datos.montoCentavos, ocurrioEn: e.ocurrioEn.toISOString() };
-    default: return null;                                  // los demás no salen del módulo
-  }
-};
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/seguidores.ts" region="publicador" />
 
-void seguir(db, 'publicador-pagos', async (_tx, e) => {
-  const publico = traducir(e);
-  if (publico) await bus.publicar(publico);
-}, 500);
-```
+El seguidor hace primero y anota después. Por eso puede repetir, pero no perder:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/compartido/infraestructura/proyecciones.ts" region="seguir" />
 
 <Ojo>
   - **Puede publicar dos veces** si se cae entre publicar y guardar la posición: los consumidores deben ser idempotentes.

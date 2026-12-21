@@ -24,6 +24,7 @@ preguntas:
       - texto: "Borrarlos de producción."
     explica: "Privacidad."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -75,18 +76,9 @@ La historia de un pago real contiene información de una persona real. El script
 
 ## En el código
 
-```ts title="scripts/exportar-flujo.ts"
-const eventos = await almacen.leer(`pago-${process.argv[2]}`);
-const limpios = eventos.map((e) => ({ tipo: e.tipo, datos: enmascarar(e.datos) }));
-await writeFile(`pruebas/casos/pago-${process.argv[2]}.json`, JSON.stringify(limpios, null, 2));
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/scripts/exportar-flujo.ts" region="exportar" />
 
-```ts title="pruebas/casos-reales.test.ts"
-it('pago-p31: un reembolso fallido libera el monto reservado', () => {
-  const pago = Pago.desde(require('./casos/pago-p31.json'));
-  expect(() => pago.solicitarReembolso(500, 'reintento', 'soporte', ahora)).not.toThrow();
-});
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/dominio/casos.test.ts" region="caso-real" />
 
 <Ojo>
   - **Nunca copies datos personales** a pruebas o a máquinas de desarrollo sin enmascarar.

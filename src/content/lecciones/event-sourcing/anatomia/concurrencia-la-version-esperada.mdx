@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se puede."
     explica: "La base rechaza el duplicado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -74,17 +75,11 @@ En el ejemplo, el reintento termina en un error claro, porque la regla lo detien
 
 ## En el código
 
-```ts title="agregar con versión esperada"
-async agregar(flujo: string, eventos: EventoNuevo[], versionEsperada: number) {
-  try {
-    await this.db.insert(tablaEventos).values(eventos.map((e, i) => ({ flujo, version: versionEsperada + i + 1, tipo: e.tipo, datos: e.datos, ocurrioEn: e.ocurrioEn })));
-  } catch (err) {
-    if (esViolacionDeUnicidad(err)) throw new ConflictoDeVersion(flujo, versionEsperada);
-    throw err;
-  }
-  return versionEsperada + eventos.length;
-}
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/infraestructura/almacen-postgres.ts" region="almacen-postgres" />
+
+La prueba escribe dos veces a la vez sobre la misma versión:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/pruebas/pagos.test.ts" region="prueba-almacen" />
 
 <Ojo>
   - **Reintentar recargando** es seguro porque la decisión vuelve a aplicar las reglas.

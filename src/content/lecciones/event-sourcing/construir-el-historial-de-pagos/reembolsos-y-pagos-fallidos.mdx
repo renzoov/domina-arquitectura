@@ -24,6 +24,7 @@ preguntas:
       - texto: "PagoBorrado."
     explica: "La historia muestra el intento."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -72,7 +73,7 @@ La regla «un reembolso a la vez» evita una situación difícil. Si se pidieran
 
 ¿Qué pasa si la pasarela no contesta? No sabes si devolvió el dinero. Dar el reembolso por fallido y repetirlo podría pagar dos veces. Darlo por completado podría dejar al cliente sin nada.
 
-La salida es no decidir todavía. El reembolso sigue **en curso**, y un proceso periódico le pregunta a la pasarela por esa operación. Para que sea posible, al pedirlo se envía un identificador propio, como el del evento. Si hubiera que repetir la petición, la pasarela reconoce ese identificador y no la ejecuta dos veces.
+La salida es no decidir todavía. El reembolso sigue **en curso**, y un proceso periódico le pregunta a la pasarela por esa operación. Para que sea posible, al pedirlo se envía un identificador propio, como el del evento. Si hubiera que repetir la petición, la pasarela reconoce ese identificador y no la ejecuta dos veces. El proyecto usa esa segunda propiedad: mientras no haya respuesta, repite la petición con la misma clave.
 
 ### Qué ve soporte
 
@@ -80,25 +81,15 @@ Con la historia del p-12, la respuesta a un reclamo cambia por completo. En luga
 
 ## En el código
 
-```ts title="Las reglas con varios reembolsos"
-solicitarReembolso(montoCentavos: number, motivo: string, quien: string, ahora: Date): EventoDePago[] {
-  if (!['capturado', 'reembolsado_en_parte'].includes(this.estado)) throw new NoSePuedeReembolsar(this.id, this.estado);
-  if (this.reembolsoEnCurso) throw new ReembolsoEnCurso(this.id);
-  if (this.reembolsadoCentavos + montoCentavos > this.cobradoCentavos) throw new ReembolsoExcedeLoCobrado(this.id);
-  return [{ tipo: 'ReembolsoSolicitado', datos: { pagoId: this.id, montoCentavos, motivo, solicitadoPor: quien }, ocurrioEn: ahora }];
-}
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/dominio/pago.ts" region="reembolsar" />
 
-private aplicar(e: EventoDePago) {
-  switch (e.tipo) {
-    case 'ReembolsoSolicitado': this.reembolsoEnCurso = e.datos.montoCentavos; break;   // reemplaza al estado «reembolso_pendiente»
-    case 'ReembolsoCompletado':
-      this.reembolsadoCentavos += e.datos.montoCentavos; this.reembolsoEnCurso = 0;
-      this.estado = this.reembolsadoCentavos === this.cobradoCentavos ? 'reembolsado' : 'reembolsado_en_parte'; break;
-    case 'ReembolsoFallido': this.reembolsoEnCurso = 0; break;     // se puede volver a intentar
-    /* … */
-  }
-}
-```
+Llamar a la pasarela es un paso aparte. Primero se guarda la decisión:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/seguidores.ts" region="hablar-con-la-pasarela" />
+
+Y la historia completa, probada con la base de verdad:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/pruebas/pagos.test.ts" region="prueba-reembolsos-parciales" />
 
 <Ojo>
   - **Un reembolso a la vez** simplifica la conciliación con la pasarela.

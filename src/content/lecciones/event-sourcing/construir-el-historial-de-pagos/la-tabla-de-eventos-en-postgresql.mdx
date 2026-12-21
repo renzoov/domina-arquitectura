@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo update."
     explica: "Inmutable por diseño."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -68,30 +69,28 @@ El precio es que la base ya no revisa la forma. Si guardas `monto` en vez de `mo
 
 ### Inmutable de verdad
 
-Decir «nadie modifica esta tabla» es una intención. El `revoke` la convierte en una regla: el rol de la aplicación solo puede insertar y leer. Un error en el código o una consulta descuidada no pueden borrar la historia.
+Decir «nadie modifica esta tabla» es una intención. La base puede convertirla en una regla, para que un error en el código o una consulta descuidada no borren la historia. Hay dos formas:
 
-Para que funcione, el rol que usa la aplicación **no debe ser el dueño** de la tabla, porque el dueño siempre puede volver a darse los permisos. Lo habitual es que las migraciones las ejecute otro rol.
+- **Un disparador** que rechaza cualquier `update`, `delete` o `truncate`. Es la que usa el proyecto, porque funciona con un solo usuario de la base.
+- **Los permisos:** `revoke update, delete, truncate` al rol de la aplicación, que entonces solo puede insertar y leer.
+
+Para que funcione la segunda, el rol que usa la aplicación **no debe ser el dueño** de la tabla, porque el dueño siempre puede volver a darse los permisos. Lo habitual es que las migraciones las ejecute otro rol.
 
 ### El orden y las transacciones simultáneas
 
 La posición se reparte cuando se inserta la fila, no cuando se confirma. Si una transacción toma el número 50 y tarda en terminar, otra puede confirmar el 51 antes. Una proyección que lea en ese instante verá el 51 sin el 50, y si avanza, **se lo saltará**. Es el mismo hueco que viste en CQRS, y aquí importa todavía más, porque hablamos de dinero.
 
-La solución más directa es que un bloqueo consultivo de PostgreSQL (`pg_advisory_xact_lock`) haga pasar las escrituras de una en una. Limita cuántos pagos por segundo puedes guardar, pero para la mayoría de los negocios ese límite queda muy lejos.
+La solución más directa es que un bloqueo consultivo de PostgreSQL (`pg_advisory_xact_lock`) haga pasar las escrituras de una en una. Es lo que hace el proyecto. Limita cuántos pagos por segundo puedes guardar, pero para la mayoría de los negocios ese límite queda muy lejos.
 
 ## En el código
 
-```sql title="modulos/pagos/migraciones/0005_eventos.sql"
-create table pagos.eventos (
-  posicion    bigserial primary key,
-  flujo       text not null,
-  version     int  not null,
-  tipo        text not null,
-  datos       jsonb not null,
-  metadatos   jsonb not null default '{}',
-  ocurrio_en  timestamptz not null default now(),
-  unique (flujo, version)
-);
-revoke update, delete, truncate on pagos.eventos from modulo_pagos;   -- solo agregar
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/infraestructura/esquema.ts" region="tabla-eventos" />
+
+La regla de «solo agregar» se escribe a mano en una migración:
+
+```sql title="modulos/pagos/migraciones/0001_la-historia-no-se-toca.sql"
+create trigger solo_agregar before update or delete or truncate on pagos.eventos
+  for each statement execute function pagos.la_historia_no_se_toca();   -- lanza un error
 ```
 
 <Ojo>

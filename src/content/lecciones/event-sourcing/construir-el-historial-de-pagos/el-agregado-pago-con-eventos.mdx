@@ -24,6 +24,8 @@ preguntas:
       - texto: "Devuelve una lista vacía."
     explica: "Las reglas viven en la decisión."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -56,7 +58,7 @@ El agregado completo, con su ciclo:
 
 Cuando pagas con tarjeta suelen ocurrir dos cosas. Primero, el banco **autoriza**: comprueba que hay fondos y los reserva. Después, el comercio **captura**: pide el dinero de verdad. Entre una y otra pueden pasar segundos o días.
 
-Tenerlas separadas es muy útil para un restaurante. Se autoriza al hacer el pedido y se captura cuando la cocina lo acepta. Si lo rechaza, se libera la reserva, y el cliente nunca ve un cobro seguido de una devolución. Con el estado en una tabla es fácil juntar las dos en un «pagado»; al escribir eventos, la diferencia salta a la vista porque son dos **hechos**.
+Tenerlas separadas es muy útil para un restaurante. Se podría autorizar al hacer el pedido y capturar cuando la cocina lo acepta. Si lo rechaza, se libera la reserva, y el cliente nunca ve un cobro seguido de una devolución. Con el estado en una tabla es fácil juntar las dos en un «pagado»; al escribir eventos, la diferencia salta a la vista porque son dos **hechos**.
 
 ### Leer las transiciones en el código
 
@@ -70,7 +72,7 @@ El método `exigir` resume esas comprobaciones y hace que todas fallen del mismo
 
 ### Repetido no es lo mismo que inválido
 
-Mira la primera línea de `autorizar`. Si ya está autorizado (o incluso capturado), devuelve una lista vacía. No es un descuido: la pasarela reenvía su aviso cuando no recibe respuesta a tiempo, y esa repetición es **normal**. Responder con un error haría que siguiera insistiendo.
+Mira la primera línea de `autorizar`. Descarta los avisos de un intento anterior y los repetidos. Si ya está autorizado (o incluso capturado), devuelve una lista vacía. No es un descuido: la pasarela reenvía su aviso cuando no recibe respuesta a tiempo, y esa repetición es **normal**. Responder con un error haría que siguiera insistiendo.
 
 En cambio, autorizar un pago ya **rechazado** es una contradicción de verdad, y ahí sí conviene fallar. La pregunta es siempre la misma: ¿lo que me piden ya es cierto, o contradice lo que sé?
 
@@ -78,26 +80,22 @@ En cambio, autorizar un pago ya **rechazado** es una contradicción de verdad, y
 
 Este cambio es profundo dentro de Pagos e invisible fuera. Pedidos sigue llamando a `cobrar()`, y Cocina sigue recibiendo `PagoConfirmado`. Es la recompensa de las fronteras del monolito modular: puedes cambiar la forma de guardar el dato más delicado del sistema sin pedir permiso a otros cinco módulos.
 
+### El proyecto para descargar
+
+Hay dos versiones. Las dos parten del sistema de CQRS:
+
+- **Inicio:** la tabla de eventos existe y las decisiones para cobrar también. Pagos no sabe todavía recordar, guardar ni publicar, así que nadie puede pagar. Las pruebas ya están y empiezan en rojo.
+- **Final:** cada pago guarda toda su historia, y soporte la ve y devuelve dinero desde su panel.
+
+<DescargaProyecto tema="event-sourcing" />
+
 ## En el código
 
-```ts title="modulos/pagos/interno/dominio/pago.ts (decisiones)"
-export class Pago {
-  static iniciar(d: { pagoId: string; pedidoId: string; montoCentavos: number; metodo: Metodo }, ahora: Date): EventoDePago[] {
-    if (d.montoCentavos <= 0) throw new MontoInvalido(d.montoCentavos);
-    return [{ tipo: 'PagoIniciado', datos: d, ocurrioEn: ahora }];
-  }
-  autorizar(ref: string, ahora: Date): EventoDePago[] {
-    if (['autorizado', 'capturado'].includes(this.estado)) return [];   // webhook repetido: idempotente
-    this.exigir('iniciado');
-    return [{ tipo: 'PagoAutorizado', datos: { pagoId: this.id, referenciaPasarela: ref }, ocurrioEn: ahora }];
-  }
-  capturar(ahora: Date): EventoDePago[] {
-    this.exigir('autorizado');
-    return [{ tipo: 'PagoCapturado', datos: { pagoId: this.id, montoCentavos: this.montoCentavos }, ocurrioEn: ahora }];
-  }
-  private exigir(e: EstadoDelPago) { if (this.estado !== e) throw new TransicionInvalida(this.id, this.estado, e); }
-}
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/dominio/pago.ts" region="cobrar" />
+
+Y así se ve Pagos desde afuera:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/index.ts" region="api-de-pagos" />
 
 <Ojo>
   - **Devolver una lista vacía** es la forma elegante de la idempotencia: no pasó nada nuevo.

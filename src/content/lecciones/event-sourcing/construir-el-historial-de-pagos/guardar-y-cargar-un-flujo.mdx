@@ -24,6 +24,7 @@ preguntas:
       - texto: "Un solo evento."
     explica: "Paginado para las proyecciones."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -70,7 +71,7 @@ Tiene otra ventaja al reintentar. Ante un conflicto, el repositorio puede volver
 
 ### La versión sale de los eventos
 
-En `ejecutar` se usa `eventos.length` como versión esperada. Es válido porque las versiones empiezan en 1 y no tienen huecos. En cuanto uses instantáneas y leas solo una parte del flujo, deja de serlo: habrá que tomar la versión del **último evento** leído. Es un cambio pequeño y un error frecuente.
+En `ejecutar`, la versión esperada es la del **último evento** leído. También podrías contar los eventos, porque las versiones empiezan en 1 y no tienen huecos. Pero en cuanto uses instantáneas y leas solo una parte del flujo, contar deja de servir. Es un error frecuente, y se evita desde el principio.
 
 ### Leer lo que no existe
 
@@ -78,38 +79,15 @@ Si alguien pide un pago inexistente, `leer` devuelve una lista vacía y `Pago.de
 
 ## En el código
 
-```ts title="modulos/pagos/interno/infraestructura/almacen-postgres.ts"
-export class AlmacenPostgres implements AlmacenDeEventos {
-  constructor(private db: Db) {}
-  async agregar(flujo: string, eventos: EventoNuevo[], versionEsperada: number) {
-    if (eventos.length === 0) return versionEsperada;
-    try {
-      await this.db.insert(tablaEventos).values(eventos.map((e, i) => ({ flujo, version: versionEsperada + i + 1, tipo: e.tipo, datos: e.datos, ocurrioEn: e.ocurrioEn, metadatos: e.metadatos ?? {} })));
-    } catch (err) { if (esViolacionDeUnicidad(err)) throw new ConflictoDeVersion(flujo, versionEsperada); throw err; }
-    return versionEsperada + eventos.length;
-  }
-  leer(flujo: string, desde = 0) {
-    return this.db.select().from(tablaEventos).where(and(eq(tablaEventos.flujo, flujo), gt(tablaEventos.version, desde))).orderBy(tablaEventos.version);
-  }
-  leerTodo(desde: bigint, limite: number) {
-    return this.db.select().from(tablaEventos).where(gt(tablaEventos.posicion, desde)).orderBy(tablaEventos.posicion).limit(limite);
-  }
-}
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/infraestructura/almacen-postgres.ts" region="almacen-postgres" />
 
-```ts title="El repositorio de pagos"
-export const repositorioDePagos = (almacen: AlmacenDeEventos) => ({
-  async ejecutar(pagoId: string, decidir: (p: Pago) => EventoDePago[]) {
-    const eventos = await almacen.leer(`pago-${pagoId}`);
-    const nuevos = decidir(Pago.desde(eventos as EventoDePago[]));
-    return almacen.agregar(`pago-${pagoId}`, nuevos, eventos.length);
-  },
-});
-```
+El repositorio carga, deja decidir y guarda. El reintento ya viene incluido:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/infraestructura/repositorio-de-pagos.ts" region="repositorio" />
 
 <Ojo>
   - **`ejecutar`** encapsula cargar, decidir y guardar: los manejadores quedan de tres líneas.
-  - **Envuélvelo con reintento** ante `ConflictoDeVersion`, como en el tema DDD.
+  - **El reintento** ante un conflicto es el mismo del tema DDD. Por eso la decisión no puede tener efectos.
 </Ojo>
 
 <Resumen>

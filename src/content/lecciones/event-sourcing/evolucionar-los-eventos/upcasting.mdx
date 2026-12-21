@@ -24,6 +24,7 @@ preguntas:
       - texto: "Lo hace más lento."
     explica: "Sin ifs por versión."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -47,7 +48,7 @@ Un **upcaster** transforma al leer. El resto del código solo ve la versión act
   pasos={[
     { en: 'al', marca: 'lee', texto: 'Se lee un <code>PagoCapturado</code> guardado en 2026, versión 1.' },
     { en: 'u1', marca: 'v2', texto: 'Se le agrega <code>moneda: USD</code>.' },
-    { en: 'u2', marca: 'v3', texto: 'Se le agrega <code>comisionCentavos: 0</code>.' },
+    { en: 'u2', marca: 'v3', texto: 'Se le agrega <code>comisionCentavos: null</code>.' },
     { en: 'd', marca: 'v3', texto: 'El agregado recibe un v3. No sabe que existieron otras versiones.' },
   ]}
 />
@@ -73,7 +74,7 @@ Cada paso es una función corta, y probarla es directo: entra un objeto con la f
 
 Lo que no debe hacer es **consultar** nada. Si para completar la moneda busca al restaurante en la base, cargar un pago deja de ser una operación rápida y su resultado puede cambiar de un día a otro. Cuando el dato no está en el evento, las opciones son un valor por defecto honesto o marcarlo como desconocido.
 
-Con la comisión del ejemplo, `0` es una elección delicada. Si en 2026 sí hubo comisión pero no se guardó, decir cero es **falso**, y un reporte lo sumará sin dudar. En ese caso es mejor `null`, y que el reporte decida cómo mostrar lo que no sabe.
+Con la comisión del ejemplo, lo primero que se ocurre es poner `0`. Pero si en 2026 sí hubo comisión y no se guardó, decir cero es **falso**, y un reporte lo sumará sin dudar. Por eso el ejemplo usa `null`, y que el reporte decida cómo mostrar lo que no sabe.
 
 ### El costo
 
@@ -81,23 +82,13 @@ Se ejecuta en cada lectura, pero son operaciones mínimas en memoria, insignific
 
 ## En el código
 
-```ts title="compartido/upcasters.ts"
-type Upcaster = (datos: any) => any;
-const UPCASTERS: Record<string, Record<string, Upcaster>> = {
-  PagoCapturado: {
-    '1': (d) => ({ ...d, moneda: 'USD' }),          // 1 → 2
-    '2': (d) => ({ ...d, comisionCentavos: 0 }),     // 2 → 3
-  },
-};
-export const ACTUAL: Record<string, string> = { PagoCapturado: '3' };
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/infraestructura/upcasters.ts" region="upcasters" />
 
-export function subir(e: EventoGuardado): EventoGuardado {
-  let v = e.metadatos.v ?? '1', datos = e.datos;
-  while (v !== (ACTUAL[e.tipo] ?? v)) { datos = UPCASTERS[e.tipo][v](datos); v = String(Number(v) + 1); }
-  return { ...e, datos, metadatos: { ...e.metadatos, v } };
-}
-// el almacén aplica subir() a todo lo que devuelve leer() y leerTodo()
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/infraestructura/upcasters.test.ts" region="prueba-upcasters" />
+
+El almacén llama a `subir` con todo lo que lee, así que un pago antiguo se usa como cualquier otro:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/pruebas/pagos.test.ts" region="prueba-historia-vieja" />
 
 <Ojo>
   - **Los upcasters deben ser puros y rápidos:** se ejecutan en cada lectura.

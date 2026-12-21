@@ -61,4 +61,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'El monolito modular ya está. Faltan la comanda, las dos proyecciones y la app de la cocina, con sus pruebas en rojo.',
     stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
   },
+  'event-sourcing': {
+    carpeta: '09-event-sourcing',
+    seccion: 'construir-el-historial-de-pagos',
+    falta: 'El sistema de CQRS ya está, con la tabla de eventos creada. Faltan recordar, decidir, guardar y publicar los pagos, con sus pruebas en rojo.',
+    stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
+  },
 };

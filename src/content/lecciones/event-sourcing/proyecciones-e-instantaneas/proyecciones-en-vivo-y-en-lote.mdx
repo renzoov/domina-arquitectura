@@ -24,6 +24,7 @@ preguntas:
       - texto: "Depende."
     explica: "Un solo código de proyección."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -82,23 +83,17 @@ Un script que lee todo lo rápido que puede compite con los clientes que están 
 
 ## En el código
 
-```ts title="En vivo: un seguidor que no termina"
-export const seguir = async (db: Db, nombre: string, aplicar: Aplicar, cadaMs: number) => {
-  for (;;) {
-    try { await ejecutarProyeccion(db, nombre, aplicar); }
-    catch (err) { log.error({ err, nombre }, 'falló la proyección'); }   // se reintenta en la siguiente vuelta
-    await esperar(cadaMs);                                             // empieza a contar al terminar: nunca hay dos a la vez
-  }
-};
-void seguir(db, 'reembolsos-pendientes', aplicarReembolsosPendientes, 1000);
-```
+En vivo, de a pocos y con la posición guardada en cada evento:
 
-```ts title="En lote: un script que recorre todo"
-// scripts/motivos-de-reembolso.ts
-await db.delete(posiciones).where(eq(posiciones.nombre, 'motivos-por-mes'));
-while ((await ejecutarProyeccion(db, 'motivos-por-mes', aplicarMotivosPorMes)) > 0) {}
-// cuando termina, si se quiere, se sigue en vivo desde ahí
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/compartido/infraestructura/proyecciones.ts" region="en-vivo" />
+
+Quien la llama, una vuelta tras otra, espera a que termine antes de volver a empezar:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/principal.ts" region="vueltas" />
+
+En lote, la misma función recorre todo. Aquí la tabla cabe en una sola transacción; con millones de eventos conviene confirmar cada lote:
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/compartido/infraestructura/proyecciones.ts" region="en-lote" />
 
 <Ojo>
   - **En lote, usa lotes grandes** (1 000 eventos por transacción) para que termine en minutos.

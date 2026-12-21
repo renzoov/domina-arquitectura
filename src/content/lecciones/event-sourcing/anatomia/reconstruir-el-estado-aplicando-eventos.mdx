@@ -24,6 +24,7 @@ preguntas:
       - texto: "Es correcto."
     explica: "Nunca efectos al aplicar."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
@@ -52,7 +53,7 @@ Cada prohibición tiene un motivo muy concreto: esta función se ejecuta **mucha
 
 ### Guardar solo lo necesario
 
-El `Pago` del ejemplo conserva estado, monto, cobrado y reembolsado. No guarda el motivo del reembolso ni la referencia de la pasarela, aunque están en los eventos. ¿Por qué? Porque ninguna **decisión** los usa. Si mañana una regla los necesita, agregas un campo y una línea en `aplicar`, y al reconstruir aparecerá lleno también para los pagos antiguos.
+El `Pago` del ejemplo conserva el estado, el monto, el número de intento, lo cobrado, lo reembolsado y el reembolso en curso. No guarda el motivo del reembolso ni la referencia de la pasarela, aunque están en los eventos. ¿Por qué? Porque ninguna **decisión** los usa. Si mañana una regla los necesita, agregas un campo y una línea en `aplicar`, y al reconstruir aparecerá lleno también para los pagos antiguos.
 
 Es un cambio que en una tabla normal exigiría una migración, y que aquí sale gratis.
 
@@ -62,34 +63,7 @@ Puede ocurrir que el código encuentre un tipo que no conoce, por ejemplo, si vo
 
 ## En el código
 
-```ts title="modulos/pagos/interno/dominio/pago.ts"
-export class Pago {
-  private constructor(
-    readonly id: string,
-    private estado: EstadoDelPago = 'nuevo',
-    private montoCentavos = 0,
-    private cobradoCentavos = 0,
-    private reembolsadoCentavos = 0,
-  ) {}
-
-  static desde(eventos: EventoDePago[]): Pago {
-    const p = new Pago(eventos[0]?.datos.pagoId ?? '');
-    for (const e of eventos) p.aplicar(e);
-    return p;
-  }
-
-  private aplicar(e: EventoDePago) {                 // puro: sin reglas, sin efectos
-    switch (e.tipo) {
-      case 'PagoIniciado': this.estado = 'iniciado'; this.montoCentavos = e.datos.montoCentavos; break;
-      case 'PagoAutorizado': this.estado = 'autorizado'; break;
-      case 'PagoRechazado': this.estado = 'rechazado'; break;
-      case 'PagoCapturado': this.estado = 'capturado'; this.cobradoCentavos = e.datos.montoCentavos; break;
-      case 'ReembolsoSolicitado': this.estado = 'reembolso_pendiente'; break;
-      case 'ReembolsoCompletado': this.reembolsadoCentavos += e.datos.montoCentavos; this.estado = this.reembolsadoCentavos === this.cobradoCentavos ? 'reembolsado' : 'reembolsado_en_parte'; break;
-    }
-  }
-}
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/dominio/pago.ts" region="aplicar" />
 
 <Ojo>
   - **Un evento desconocido** al aplicar debería ignorarse o fallar de forma explícita; decídelo y sé consistente.

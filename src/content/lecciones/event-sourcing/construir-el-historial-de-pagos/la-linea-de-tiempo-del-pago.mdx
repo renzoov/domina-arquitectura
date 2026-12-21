@@ -24,6 +24,7 @@ preguntas:
       - texto: "Necesita tres."
     explica: "Para un solo pago, basta con leer el flujo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
@@ -62,28 +63,9 @@ La situación cambia si la pantalla muestra una lista de doscientos pagos. Leer 
 
 ## En el código
 
-```ts title="modulos/pagos/interno/funcionalidades/linea-de-tiempo/handler.ts"
-const describir = (e: EventoGuardado): string => {
-  const d = e.datos as any, monto = (c: number) => `US$ ${(c / 100).toFixed(2)}`;
-  switch (e.tipo) {
-    case 'PagoIniciado': return `El cliente inició un pago de ${monto(d.montoCentavos)} con ${d.metodo}`;
-    case 'PagoAutorizado': return 'La pasarela autorizó el pago';
-    case 'PagoCapturado': return `Se cobró ${monto(d.montoCentavos)}`;
-    case 'ReembolsoSolicitado': return `${d.solicitadoPor} pidió reembolsar ${monto(d.montoCentavos)}: «${d.motivo}»`;
-    case 'ReembolsoCompletado': return `Se devolvió ${monto(d.montoCentavos)}`;
-    default: return e.tipo;
-  }
-};
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/funcionalidades/linea-de-tiempo.ts" region="linea-de-tiempo" />
 
-export const lineaDeTiempo = async (pagoId: string, deps: DepsPagos) =>
-  (await deps.almacen.leer(`pago-${pagoId}`)).map((e) => ({ en: e.ocurrioEn, texto: describir(e), version: e.version }));
-```
-
-```tsx title="panel-soporte/src/modulos/pagos/LineaDeTiempo.tsx"
-<ol className="linea">
-  {pasos.map((p) => <li key={p.version}><time>{formatear(p.en)}</time> {p.texto}</li>)}
-</ol>
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="panel-soporte/src/HistoriaDelPago.tsx" region="historia" />
 
 <Ojo>
   - **Esta pantalla solo la ve soporte:** filtra por permisos, porque incluye quién hizo cada cosa.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Es más simple."
     explica: "Ya sabes hacerlo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import FlujoDeEventos from '../../../../components/diagramas/FlujoDeEventos.astro';
@@ -66,18 +67,9 @@ En este punto hay dos versiones del estado de un pago: la que se obtiene de su f
 
 ## En el código
 
-```ts title="modulos/pagos/interno/lectura/reembolsos-pendientes.ts"
-export const aplicarReembolsosPendientes = async (tx: Tx, e: EventoGuardado) => {
-  switch (e.tipo) {
-    case 'ReembolsoSolicitado':
-      return tx.insert(reembolsosPendientes).values({ pagoId: e.datos.pagoId, montoCentavos: e.datos.montoCentavos, desde: e.ocurrioEn }).onConflictDoNothing();
-    case 'ReembolsoCompletado':
-    case 'ReembolsoFallido':
-      return tx.delete(reembolsosPendientes).where(eq(reembolsosPendientes.pagoId, e.datos.pagoId));
-  }
-};
-// consulta: select * from pagos.reembolsos_pendientes where desde < now() - interval '24 hours'
-```
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/lectura/esquema.ts" region="reembolsos-pendientes" />
+
+<CodigoProyecto proyecto="09-event-sourcing/final" archivo="api/src/modulos/pagos/interno/lectura/proyecciones.ts" region="proyeccion-pendientes" />
 
 <Ojo>
   - **Usa el mismo mecanismo de posición** que en CQRS: proyección y posición en una transacción.
