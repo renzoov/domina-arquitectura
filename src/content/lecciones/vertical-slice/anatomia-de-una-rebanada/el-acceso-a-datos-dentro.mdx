@@ -24,6 +24,7 @@ preguntas:
       - texto: "Sí, Drizzle no permite SQL."
     explica: "Cada rebanada elige: SQL directo, un repositorio o un dominio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -85,17 +86,9 @@ Primero, **duplícala**. Si una tercera rebanada la necesita y las tres cambian 
 
 ## En el código
 
-```ts title="funcionalidades/listar-pedidos/consulta.ts"
-import { db } from '../../infraestructura/db';               // compartido
-import { pedidos, restaurantes } from '../../infraestructura/esquema';   // compartido
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/pedidos/listar-pedidos/listar-pedidos.ts" region="listar-pedidos" />
 
-export function pedidosDelCliente(db: Db, clienteId: string, pagina: number) {
-  return db.select({ id: pedidos.id, restaurante: restaurantes.nombre, totalCentavos: pedidos.totalCentavos, estado: pedidos.estado })
-    .from(pedidos).innerJoin(restaurantes, eq(restaurantes.id, pedidos.restauranteId))
-    .where(eq(pedidos.clienteId, clienteId))
-    .orderBy(desc(pedidos.creadoEn)).limit(20).offset(pagina * 20);
-}
-```
+La conexión y el esquema de tablas llegan de `infraestructura/`. La consulta es solo de esta rebanada.
 
 <Ojo>
   - **El esquema de tablas es compartido:** cambiar una columna afecta a todas las rebanadas que la usan. Las pruebas de cada rebanada lo detectan.

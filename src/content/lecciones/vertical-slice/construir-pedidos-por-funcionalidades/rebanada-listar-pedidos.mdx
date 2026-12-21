@@ -24,6 +24,7 @@ preguntas:
       - texto: "Uno por total."
     explica: "La rebanada sabe qué consulta hace; el índice la acompaña."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -67,23 +68,7 @@ Ninguna de esas decisiones afecta a otra rebanada.
 
 ## En el código
 
-```ts title="funcionalidades/pedidos/listar-pedidos/listar-pedidos.ts"
-const esquema = z.object({
-  pagina: z.coerce.number().int().min(0).default(0),
-  desde: z.coerce.date().optional(),
-  hasta: z.coerce.date().optional(),
-});
-
-export const rutaListarPedidos = new Hono<Entorno>().get('/pedidos', zValidator('query', esquema), async (c) => {
-  const { pagina, desde, hasta } = c.req.valid('query');
-  const filas = await c.get('deps').db
-    .select({ id: pedidos.id, restaurante: restaurantes.nombre, totalCentavos: pedidos.totalCentavos, estado: pedidos.estado })
-    .from(pedidos).innerJoin(restaurantes, eq(restaurantes.id, pedidos.restauranteId))
-    .where(and(eq(pedidos.clienteId, c.get('clienteId')), desde && gte(pedidos.creadoEn, desde), hasta && lte(pedidos.creadoEn, hasta)))
-    .orderBy(desc(pedidos.creadoEn)).limit(21).offset(pagina * 20);
-  return c.json<RespuestaListar>({ pedidos: filas.slice(0, 20), siguiente: filas.length > 20 ? pagina + 1 : undefined });
-});
-```
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/pedidos/listar-pedidos/listar-pedidos.ts" region="listar-pedidos" />
 
 El truco de pedir **21** filas dice si hay página siguiente sin una segunda consulta de `count`.
 

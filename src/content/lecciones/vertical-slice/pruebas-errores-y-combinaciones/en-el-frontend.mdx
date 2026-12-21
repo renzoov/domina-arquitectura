@@ -25,6 +25,7 @@ preguntas:
       - texto: "Solo si están en la misma carpeta."
     explica: "Es la misma regla que en Vertical Slice."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -91,6 +92,16 @@ Si dos funcionalidades aparecen juntas, no se importan entre sí. La pantalla de
 Si en el backend la rebanada se llama `aplicar-cupon`, usa el mismo nombre aquí. Buscas una vez y encuentras los dos lados del cambio. En un monorepo es muy cómodo, y en una conversación también: la funcionalidad tiene **un solo nombre** para diseño, frontend y backend.
 
 ## En el código
+
+En el proyecto, la pantalla del pedido junta tres funcionalidades que no se conocen:
+
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="web/src/pantallas/PantallaPedido.tsx" region="pantalla-pedido" />
+
+Y el hook del cupón no sabe qué más hay en la pantalla:
+
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="web/src/funcionalidades/aplicar-cupon/useAplicarCupon.ts" region="use-aplicar-cupon" />
+
+Si la app creciera, el paso siguiente sería FSD:
 
 ```arbol title="El cliente de pedidos con FSD"
 src/

@@ -1,0 +1,7 @@
+packages:
+  - api
+  - web
+
+# esbuild (lo usan Vite, Vitest y tsx) necesita su script de instalación
+allowBuilds:
+  esbuild: true

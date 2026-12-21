@@ -37,4 +37,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'Los anillos ya están armados. Faltan el costo de envío y los cupones, de adentro hacia afuera, con sus pruebas en rojo.',
     stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
   },
+  'vertical-slice': {
+    carpeta: '05-vertical-slice',
+    seccion: 'construir-pedidos-por-funcionalidades',
+    falta: 'Ver un pedido ya está, como ejemplo. Faltan las rebanadas de listar, cancelar, realizar y los cupones, y el pipeline.',
+    stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
+  },
 };

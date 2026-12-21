@@ -24,6 +24,7 @@ preguntas:
       - texto: "200 con la fila."
     explica: "No hay nada que devolver."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -93,14 +94,13 @@ export async function cancelarPedido({ pedidoId, clienteId }: EntradaCancelar, {
 }
 ```
 
-```ts title="Forma 2: la regla en el dominio"
-export async function cancelarPedido({ pedidoId, clienteId }: EntradaCancelar, { db }: Deps) {
-  const pedido = await cargarPedido(db, pedidoId, clienteId);
-  if (!pedido) throw new PedidoNoEncontrado(pedidoId);
-  pedido.cancelar();                          // lanza NoSePuedeCancelar si no está pendiente
-  await guardarEstado(db, pedido);            // update … where version = la que se leyó
-}
-```
+El proyecto usa la **forma 2**, porque aplicar un cupón necesita la misma regla:
+
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/pedidos/cancelar-pedido/handler.ts" region={['handler', 'datos']} />
+
+Y las decisiones de esta lección, escritas como pruebas:
+
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/pedidos/cancelar-pedido/cancelar-pedido.test.ts" region="prueba-cancelar" />
 
 La forma 1 tiene una ventaja extra: la condición en el `where` evita que dos peticiones simultáneas cancelen un pedido que acaba de cambiar de estado.
 

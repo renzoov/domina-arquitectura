@@ -24,6 +24,7 @@ preguntas:
       - texto: "En la base de datos."
     explica: "Es un comportamiento transversal: uno solo para todos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -71,25 +72,9 @@ El archivo único de rutas de Clean era un punto de choque: dos personas que agr
 
 ## En el código
 
-```ts title="funcionalidades/cancelar-pedido/endpoint.ts"
-import { Hono } from 'hono';
-import { cancelarPedido } from './handler';
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/pedidos/cancelar-pedido/endpoint.ts" region="endpoint" />
 
-export const rutaCancelarPedido = new Hono<Entorno>().delete('/pedidos/:id', async (c) => {
-  await cancelarPedido({ pedidoId: c.req.param('id'), clienteId: c.get('clienteId') }, c.get('deps'));
-  return c.body(null, 204);
-});
-```
-
-```ts title="app.ts (monta las rebanadas)"
-const app = new Hono<Entorno>()
-  .use(sesion, inyectarDependencias)
-  .route('/', rutaRealizarPedido)
-  .route('/', rutaCancelarPedido)
-  .route('/', rutaVerPedido)
-  .route('/', rutaListarPedidos);
-app.onError(traducirErrores);            // uno solo para todas
-```
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/app.ts" region="app" />
 
 <Ojo>
   - **El endpoint no decide reglas:** lee, llama y responde.

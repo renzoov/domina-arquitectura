@@ -24,6 +24,7 @@ preguntas:
       - texto: "En ningún lado."
     explica: "Así el frontend y la API comparten el contrato sin duplicarlo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -77,13 +78,11 @@ export interface RespuestaListar {
 }
 ```
 
-```ts title="app-cliente: el tipo llega solo con el cliente de Hono"
-import { hc } from 'hono/client';
-import type { AppTipo } from '@pedidos/api';
-const api = hc<AppTipo>('/');
-const r = await api.pedidos.$get({ query: { pagina: '0' } });
-const datos = await r.json();          // tipo: RespuestaListar
-```
+En la app, el tipo llega solo con el cliente de Hono:
+
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="web/src/compartido/api.ts" region="api" />
+
+Con eso, `leer(api.pedidos.$get({ query: { pagina: '0' } }))` ya devuelve una `RespuestaListar`.
 
 <Ojo>
   - **No devuelvas filas crudas:** expones columnas internas y te atas al esquema.

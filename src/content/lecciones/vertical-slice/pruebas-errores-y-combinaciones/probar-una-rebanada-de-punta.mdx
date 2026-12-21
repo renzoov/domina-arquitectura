@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se prueban."
     explica: "Las reglas con muchos casos se prueban mejor de forma unitaria."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -87,28 +88,15 @@ Deshacer todo al final es rápido, pero exige que la aplicación use **la misma 
 
 ## En el código
 
-```ts title="funcionalidades/cupones/aplicar-cupon/aplicar-cupon.test.ts"
-describe('aplicar un cupón', () => {
-  it('descuenta y registra el uso', async () => {
-    const { pedidoId } = await sembrar.pedidoPendiente({ clienteId: 'c-1', subtotalCentavos: 2_500 });
-    await sembrar.cupon({ codigo: 'BIENVENIDA', descuentoCentavos: 500, minimoCentavos: 1_000 });
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/cupones/aplicar-cupon/aplicar-cupon.test.ts" region="prueba-cupon" />
 
-    const r = await app.request(`/pedidos/${pedidoId}/cupon`, { method: 'POST', headers: { ...comoCliente('c-1'), 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo: 'BIENVENIDA' }) });
+La app es la de verdad. Solo se reemplaza lo que no controlas:
 
-    expect(r.status).toBe(200);
-    expect(await r.json()).toMatchObject({ totalCentavos: 2_000 + ENVIO });
-    expect(await usosDe('BIENVENIDA', 'c-1')).toBe(1);
-  });
-
-  it('responde 422 si el cliente ya lo usó', async () => {
-    /* … */ expect(await r.json()).toEqual({ error: 'cupon_rechazado', motivo: 'ya_usado' });
-  });
-});
-```
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/pruebas/probar.ts" region="preparar" />
 
 ### La base, rápida
 
-Un contenedor de Postgres por ejecución (con testcontainers) y una transacción por prueba que se deshace al final. Así cada prueba empieza limpia y la suite completa tarda segundos.
+El proyecto usa una tercera forma: **cada prueba siembra sus propios datos**, con identificadores nuevos. No hay nada que vaciar ni deshacer, los archivos corren en paralelo y las peticiones simultáneas se prueban de verdad. A cambio, ninguna prueba puede suponer que la tabla está vacía.
 
 <Ojo>
   - **No pruebes cada motivo de rechazo de punta a punta.** Uno de punta a punta y el resto, unitarias del `ValidadorDeCupones`.
@@ -119,5 +107,5 @@ Un contenedor de Postgres por ejecución (con testcontainers) y una transacción
   - La prueba de una rebanada entra **por el endpoint** y llega a **una base real**.
   - Cubre **validación, handler, consultas y respuesta**.
   - Las **reglas con muchos casos**, unitarias del dominio.
-  - Una **transacción por prueba** mantiene la suite rápida.
+  - **Datos propios en cada prueba** mantienen la suite rápida y sin choques.
 </Resumen>

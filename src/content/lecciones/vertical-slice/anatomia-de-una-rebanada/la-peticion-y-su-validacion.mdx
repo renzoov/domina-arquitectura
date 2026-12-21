@@ -24,6 +24,7 @@ preguntas:
       - texto: "Al final."
     explica: "El handler recibe datos que ya tienen la forma correcta."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -69,16 +70,7 @@ El `PedidoDto` del problema nació con buena intención: «son los mismos datos,
 
 ## En el código
 
-```ts title="funcionalidades/realizar-pedido/peticion.ts"
-import { z } from 'zod';
-
-export const esquemaRealizar = z.object({
-  restauranteId: z.string().min(1),
-  platos: z.array(z.object({ platoId: z.string(), cantidad: z.number().int().min(1).max(20) })).min(1),
-  direccion: z.object({ latitud: z.number().min(-90).max(90), longitud: z.number().min(-180).max(180) }),
-});
-export type PeticionRealizar = z.infer<typeof esquemaRealizar> & { clienteId: string };
-```
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/pedidos/realizar-pedido/peticion.ts" region="peticion" />
 
 ```ts title="endpoint.ts (valida al entrar)"
 .post('/pedidos', zValidator('json', esquemaRealizar), async (c) => {
@@ -86,6 +78,8 @@ export type PeticionRealizar = z.infer<typeof esquemaRealizar> & { clienteId: st
   return c.json(r, 201);
 });
 ```
+
+En el proyecto, esa validación la hará el **pipeline** que construirás en la sección 4. Por eso allí el endpoint solo declara la forma del cuerpo.
 
 <Ojo>
   - **No compartas esquemas entre rebanadas** «para no repetir»: dos peticiones parecidas hoy pueden divergir mañana.

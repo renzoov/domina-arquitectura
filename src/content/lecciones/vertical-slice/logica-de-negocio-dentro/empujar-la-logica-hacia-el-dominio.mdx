@@ -25,6 +25,7 @@ preguntas:
       - texto: "Solo los tipos."
     explica: "La regla de dependencias de Clean sigue valiendo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -99,6 +100,10 @@ export async function cancelarPedido({ pedidoId, clienteId }: Entrada, { db }: D
   await guardarEstado(db, pedido, fila.version);   // falla si alguien lo cambió entretanto
 }
 ```
+
+En el proyecto, `Pedido` ya tiene esta forma. La cocina es un estado propio, así que la regla es más corta: solo se modifica lo que está pendiente.
+
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/dominio/pedido.ts" region="pedido" />
 
 <Ojo>
   - **Empuja solo lo que las señales piden.** No conviertas todas las rebanadas a dominio rico «para ser consistente».

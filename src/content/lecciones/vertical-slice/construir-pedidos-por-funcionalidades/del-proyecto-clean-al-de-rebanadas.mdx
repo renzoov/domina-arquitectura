@@ -24,6 +24,7 @@ preguntas:
       - texto: "Borrando y reescribiendo."
     explica: "Las pruebas de la API no cambian: protegen la migración."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -95,6 +96,15 @@ Verás consultas duplicadas, una en el repositorio y otra en la rebanada. Es tem
 ### Saber que terminaste
 
 Cuando puedas borrar `aplicacion/interfaces/` y el proyecto siga compilando. Después comprueba lo importante: mide otra vez cuántas carpetas toca un cambio. Si el número bajó de cinco a una, cumplió su propósito. Si sigue igual, algo **transversal** quedó repartido y conviene mirarlo.
+
+### El proyecto para descargar
+
+Hay dos versiones:
+
+- **Inicio:** las carpetas por funcionalidad, el dominio y la infraestructura ya están. «Ver pedido» está escrita, como ejemplo. Faltan listar, cancelar, realizar, el pipeline y los cupones, con sus pruebas en rojo.
+- **Final:** todas las rebanadas, con una regla automática que impide que se importen entre sí.
+
+<DescargaProyecto tema="vertical-slice" />
 
 ## En el código
 

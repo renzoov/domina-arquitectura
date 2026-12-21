@@ -24,6 +24,7 @@ preguntas:
       - texto: "Que no compilen."
     explica: "Si una regla de lectura se repite, también puede subir al dominio o a una función compartida."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -68,19 +69,9 @@ Cada paso agrega velocidad y también complejidad. No subas de nivel por adelant
 
 ## En el código
 
-```ts title="funcionalidades/restaurantes/panel-del-dia/consulta.ts"
-export const ventasPorHora = (db: Db, restauranteId: string, dia: Date) =>
-  db.select({
-      hora: sql<number>`extract(hour from ${pedidos.creadoEn})`.as('hora'),
-      pedidos: count(),
-      ventasCentavos: sum(pedidos.totalCentavos).mapWith(Number),
-    })
-    .from(pedidos)
-    .where(and(eq(pedidos.restauranteId, restauranteId), ne(pedidos.estado, 'cancelado'), gte(pedidos.creadoEn, inicioDelDia(dia)), lt(pedidos.creadoEn, finDelDia(dia))))
-    .groupBy(sql`hora`).orderBy(sql`hora`);
-```
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/restaurantes/panel-del-dia/panel-del-dia.ts" region="panel" />
 
-Una consulta, 24 filas, y la base hace la suma.
+Una consulta, 24 filas como mucho, y la base hace la suma. El `at time zone` importa: sin él, el servidor agruparía por su propia hora, que suele ser UTC.
 
 <Ojo>
   - **Ojo con las reglas de lectura repetidas:** «los cancelados no cuentan como ventas» puede aparecer en varias consultas. Si se repite, júntalo.

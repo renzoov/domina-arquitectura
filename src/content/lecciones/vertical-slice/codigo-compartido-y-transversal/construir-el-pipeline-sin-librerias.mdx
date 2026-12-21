@@ -24,6 +24,7 @@ preguntas:
       - texto: "Porque es ilegal."
     explica: "En .NET, MediatR resuelve la inyección por tipos; en TypeScript, bastan las funciones."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -77,46 +78,15 @@ Agregar un paso nuevo, como reintentar ante un error de conexión, es escribir o
 
 ## En el código
 
-```ts title="infraestructura/pipeline.ts"
-export type Handler<P, R> = (peticion: P, deps: Deps) => Promise<R>;
-export type Paso = <P, R>(peticion: P, deps: Deps, siguiente: Handler<P, R>) => Promise<R>;
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/infraestructura/pipeline.ts" region="pipeline" />
 
-export const componer = <P, R>(pasos: Paso[], handler: Handler<P, R>): Handler<P, R> =>
-  pasos.reduceRight<Handler<P, R>>((sig, paso) => (p, d) => paso(p, d, sig), handler);
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/infraestructura/pipeline.ts" region="atajos" />
 
-export const registrar = (nombre: string): Paso => async (p, deps, sig) => {
-  const t0 = performance.now();
-  try {
-    const r = await sig(p, deps);
-    deps.log.info({ nombre, ms: performance.now() - t0 }, 'ok');
-    return r;
-  } catch (e) {
-    deps.log.warn({ nombre, ms: performance.now() - t0, error: String(e) }, 'falló');
-    throw e;
-  }
-};
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/infraestructura/pipeline.test.ts" region="prueba-pipeline" />
 
-export const validar = (esquema: z.ZodTypeAny): Paso => (p, deps, sig) => sig(esquema.parse(p), deps);
+`despues` resuelve un problema de orden. Un aviso enviado no se puede deshacer, así que no debe salir mientras la transacción todavía puede fallar. El handler lo deja anotado y el pipeline lo ejecuta **al confirmar**.
 
-export const enTransaccion: Paso = (p, deps, sig) => deps.db.transaction((tx) => sig(p, { ...deps, db: tx }));
-```
-
-```ts title="infraestructura/pipeline.ts (los atajos)"
-export const comando = <P, R>(nombre: string, esquema: z.ZodType<P>, h: Handler<P, R>) =>
-  componer([registrar(nombre), validar(esquema), enTransaccion], h);
-
-export const consulta = <P, R>(nombre: string, esquema: z.ZodType<P>, h: Handler<P, R>) =>
-  componer([registrar(nombre), validar(esquema)], h);
-```
-
-```ts title="pipeline.test.ts"
-it('los pasos se ejecutan de afuera hacia adentro y vuelven en orden inverso', async () => {
-  const orden: string[] = [];
-  const marca = (n: string): Paso => async (p, d, sig) => { orden.push('>' + n); const r = await sig(p, d); orden.push('<' + n); return r; };
-  await componer([marca('a'), marca('b')], async () => { orden.push('h'); })({}, deps);
-  expect(orden).toEqual(['>a', '>b', 'h', '<b', '<a']);
-});
-```
+`realizar-pedido` pide `transaccion: false`, porque espera la respuesta del mapa. Abre la suya al guardar, cuando ya tiene todos los datos.
 
 <Ojo>
   - **`enTransaccion` reemplaza `db` en las dependencias:** el handler no sabe si está dentro de una transacción.
@@ -127,5 +97,5 @@ it('los pasos se ejecutan de afuera hacia adentro y vuelven en orden inverso', a
   - Un **Paso** recibe la petición, las dependencias y el siguiente.
   - **`componer`** los envuelve con `reduceRight`.
   - **`comando()`** agrega la transacción; **`consulta()`**, no.
-  - Unas **40 líneas**, sin librerías.
+  - Unas **50 líneas**, sin librerías.
 </Resumen>

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Las rebanadas no importan el dominio."
     explica: "Lo de Clean y Onion sigue valiendo para el dominio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -76,24 +77,7 @@ La regla falla y la pregunta es legítima: `cancelar-pedido` necesita saber si e
 
 ## En el código
 
-```js title=".dependency-cruiser.cjs"
-const F = '^api/src/funcionalidades/([^/]+/[^/]+)/';   // área/rebanada
-module.exports = {
-  forbidden: [
-    { name: 'rebanadas-independientes', severity: 'error',
-      from: { path: F },
-      to: { path: '^api/src/funcionalidades/', pathNot: '^api/src/funcionalidades/$1/' } },
-    { name: 'dominio-puro', severity: 'error',
-      from: { path: '^api/src/dominio/' },
-      to: { path: '^api/src/(funcionalidades|infraestructura)/' } },
-    { name: 'dominio-sin-librerias', severity: 'error',
-      from: { path: '^api/src/dominio/' }, to: { dependencyTypes: ['npm'] } },
-    { name: 'infraestructura-sin-rebanadas', severity: 'error',
-      from: { path: '^api/src/infraestructura/' }, to: { path: '^api/src/funcionalidades/' } },
-  ],
-  options: { tsPreCompilationDeps: true },   // revisa también los "import type"
-};
-```
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo=".dependency-cruiser.cjs" region="reglas" />
 
 El `$1` en `pathNot` es el grupo capturado en `from`: «puedes importar de `funcionalidades/` solo si es tu propia carpeta».
 

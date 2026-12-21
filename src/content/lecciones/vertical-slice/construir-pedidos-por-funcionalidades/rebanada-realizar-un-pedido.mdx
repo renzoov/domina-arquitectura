@@ -24,6 +24,7 @@ preguntas:
       - texto: "La fila de la base."
     explica: "La respuesta es un contrato propio."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -78,36 +79,11 @@ Si una regla aparece en el handler o en `datos.ts`, está en el lugar equivocado
 
 ## En el código
 
-```ts title="funcionalidades/pedidos/realizar-pedido/handler.ts"
-import { Pedido } from '../../../dominio/pedido';
-import { CalculadoraDeEnvio } from '../../../dominio/calculadora-de-envio';
-import { cargarRestaurante, cargarPlatos, guardarPedido } from './datos';
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/pedidos/realizar-pedido/handler.ts" region="handler" />
 
-export async function realizarPedido(p: PeticionRealizar, { db, distancias, reloj }: Deps): Promise<RespuestaRealizar> {
-  const restaurante = await cargarRestaurante(db, p.restauranteId);
-  if (!restaurante) throw new RestauranteNoEncontrado(p.restauranteId);
-  const platos = await cargarPlatos(db, p.platos.map((x) => x.platoId));
+`comando` es el pipeline que construirás en la sección 4: valida la petición y registra cuánto tardó.
 
-  const pedido = Pedido.nuevo({ clienteId: p.clienteId, restaurante, platos, cantidades: p.platos, ahora: reloj.ahora() });
-  const km = await distancias.entre(restaurante.ubicacion, p.direccion);
-  pedido.fijarEnvio(new CalculadoraDeEnvio().costo(pedido.subtotal, restaurante, km));
-
-  await guardarPedido(db, pedido);
-  return { pedidoId: pedido.id, totalCentavos: pedido.total.centavos, envioCentavos: pedido.envio.centavos };
-}
-```
-
-```ts title="funcionalidades/pedidos/realizar-pedido/datos.ts"
-export const cargarRestaurante = (db: Db, id: string) =>
-  db.query.restaurantes.findFirst({ where: eq(restaurantes.id, id) }).then((f) => f && aRestaurante(f));
-
-export async function guardarPedido(db: Db, p: Pedido) {
-  await db.transaction(async (tx) => {
-    await tx.insert(pedidos).values({ id: p.id, clienteId: p.clienteId, restauranteId: p.restauranteId, estado: p.estado, envioCentavos: p.envio.centavos, totalCentavos: p.total.centavos });
-    await tx.insert(lineas).values(p.lineas.map((l) => ({ pedidoId: p.id, platoId: l.platoId, cantidad: l.cantidad, precioCentavos: l.precio.centavos })));
-  });
-}
-```
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/pedidos/realizar-pedido/datos.ts" region="datos" />
 
 <Ojo>
   - **El dominio no importa nada de la rebanada.** La rebanada importa el dominio, nunca al revés.

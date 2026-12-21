@@ -25,6 +25,7 @@ preguntas:
       - texto: "No necesita pruebas."
     explica: "Y si crece, se refactoriza."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -83,16 +84,9 @@ Y es un buen ejemplo de crecimiento. El día que haya dos turnos, horarios disti
 
 ## En el código
 
-```ts title="funcionalidades/restaurantes/cambiar-horario/handler.ts"
-export async function cambiarHorario({ restauranteId, abre, cierra }: Entrada, { db }: Deps) {
-  if (abre === cierra) throw new HorarioInvalido(abre, cierra);   // la regla; cierra < abre: cierra al día siguiente
-  const r = await db.update(restaurantes).set({ abre, cierra })
-    .where(eq(restaurantes.id, restauranteId)).returning({ id: restaurantes.id });
-  if (r.length === 0) throw new RestauranteNoEncontrado(restauranteId);
-}
-```
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/restaurantes/cambiar-horario/cambiar-horario.ts" region="cambiar-horario" />
 
-Seis líneas, una regla, una consulta. No necesita una entidad `Restaurante` con un método `cambiarHorario`.
+Una regla y una consulta. No necesita una entidad `Restaurante` con un método `cambiarHorario`.
 
 <Ojo>
   - **Transaction script no es «código sin cuidado».** Nombres claros, errores propios y pruebas.

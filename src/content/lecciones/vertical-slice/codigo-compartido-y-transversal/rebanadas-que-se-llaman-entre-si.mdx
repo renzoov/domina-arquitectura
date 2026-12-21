@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nunca."
     explica: "Quien publica no conoce a quien reacciona."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -90,7 +91,7 @@ El costo es que el flujo ya no se lee en un archivo. Para saber qué ocurre al c
 
 ### Si la reacción falla
 
-El pedido quedó cancelado y el cupón no se devolvió. ¿Es aceptable? Aquí, quizá sí, si queda registrado y alguien puede repetirlo. Si no lo fuera, hay dos caminos: hacerlo en **la misma transacción**, o guardar el evento en una bandeja de salida para reintentarlo. Los verás en el tema de Eventos.
+El pedido quedaría cancelado y el cupón, sin devolver. Hay dos caminos para evitarlo: hacerlo en **la misma transacción**, o guardar el evento en una bandeja de salida para reintentarlo. El proyecto usa el primero, porque las dos tablas están en la misma base. El segundo lo verás en el tema de Eventos.
 
 ### Que no vuelva a pasar
 
@@ -103,24 +104,21 @@ Una regla de dependency-cruiser que prohíba importar entre carpetas de `funcion
 import { liberarCupon } from '../../cupones/aplicar-cupon/datos';     // ✗ acopla las rebanadas
 ```
 
-```ts title="Bien: un evento en proceso"
-// cancelar-pedido/handler.ts
-await deps.eventos.publicar({ tipo: 'PedidoCancelado', pedidoId, clienteId });
+Bien: `cancelar-pedido` publica lo que pasó, y otra rebanada reacciona:
 
-// cupones/devolver-cupon/reaccion.ts
-export const alCancelar = async (e: PedidoCancelado, { db }: Deps) => {
-  await db.delete(usosDeCupon).where(eq(usosDeCupon.pedidoId, e.pedidoId));
-};
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/cupones/devolver-cupon/reaccion.ts" region="reaccion" />
 
-// app.ts
-eventos.al('PedidoCancelado', alCancelar);
-```
+El que reparte los eventos es una clase pequeña:
+
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/infraestructura/eventos.ts" region="eventos" />
+
+La conexión entre los dos está en `app.ts`, el único que conoce a ambos: `new Eventos().al('PedidoCancelado', alCancelar)`.
 
 Los eventos en proceso son simples. En el tema de arquitectura dirigida por eventos verás qué cambia cuando cruzan procesos.
 
 <Ojo>
   - **No llames por HTTP a tu propia API** para evitar el import: es el mismo acoplamiento, más lento y con más fallos.
-  - **Un evento en proceso no es atómico** con la transacción que lo publica, salvo que lo publiques al confirmarla.
+  - **Decide si la reacción comparte la transacción.** Aquí la comparte: si devolver el cupón falla, tampoco se cancela el pedido. Lo que no se puede deshacer, como un aviso, va después de confirmar.
 </Ojo>
 
 <Resumen>

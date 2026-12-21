@@ -24,6 +24,7 @@ preguntas:
       - texto: "Devuelve 500."
     explica: "El validador devuelve el motivo; la rebanada lo traduce."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -80,33 +81,18 @@ funcionalidades/cupones/aplicar-cupon/      ← carpeta nueva
 app.ts                                       ← + .route('/', rutaAplicarCupon)
 ```
 
-```ts title="funcionalidades/cupones/aplicar-cupon/handler.ts"
-export async function aplicarCupon({ pedidoId, clienteId, codigo }: EntradaCupon, { db, reloj }: Deps) {
-  const pedido = await cargarPedido(db, pedidoId, clienteId);
-  if (!pedido) throw new PedidoNoEncontrado(pedidoId);
-  if (pedido.estado !== 'pendiente') throw new NoSePuedeModificar(pedidoId, pedido.estado);
-  const cupon = await cargarCupon(db, codigo);
-  if (!cupon) throw new CuponRechazado('no_existe');
-
-  const r = new ValidadorDeCupones().validar(cupon, pedido.subtotal, await usosDe(db, codigo, clienteId), reloj.ahora());
-  if (!r.aplica) throw new CuponRechazado(r.motivo);          // el manejador común responde 422
-
-  pedido.aplicarDescuento(r.descuento);
-  await db.transaction(async (tx) => { await guardarTotales(tx, pedido); await registrarUso(tx, codigo, clienteId, pedidoId); });
-  return { totalCentavos: pedido.total.centavos };
-}
-```
+<CodigoProyecto proyecto="05-vertical-slice/final" archivo="api/src/funcionalidades/cupones/aplicar-cupon/handler.ts" region="handler" />
 
 ```bash title="git diff --stat"
- api/src/app.ts                                            |  1 +
- api/src/funcionalidades/cupones/aplicar-cupon/endpoint.ts | 12 ++++
- api/src/funcionalidades/cupones/aplicar-cupon/handler.ts  | 18 ++++++
- api/src/funcionalidades/cupones/aplicar-cupon/datos.ts    | 24 ++++++++
- api/src/funcionalidades/cupones/aplicar-cupon/aplicar-cupon.test.ts | 61 ++++++++++++++
+ api/src/app.ts                                            |  2 ++
+ api/src/funcionalidades/cupones/aplicar-cupon/endpoint.ts |  6 ++
+ api/src/funcionalidades/cupones/aplicar-cupon/handler.ts  | 27 ++++++++
+ api/src/funcionalidades/cupones/aplicar-cupon/datos.ts    | 38 +++++++++++
+ api/src/funcionalidades/cupones/aplicar-cupon/aplicar-cupon.test.ts | 54 ++++++++++++++
 ```
 
 <Ojo>
-  - **El estado «pendiente» se revisa aquí y en cancelar.** Es la segunda vez: si aparece una tercera, muévelo a `Pedido` (regla de tres, sección 4).
+  - **El estado «pendiente» importa aquí y en cancelar.** Por eso la regla vive en `Pedido`, y no copiada en cada handler. En la sección 4 verás cuándo conviene moverla.
   - **Registrar el uso y guardar el total van en la misma transacción.** Si no, un fallo a mitad de camino dejaría un descuento sin uso registrado. Y si llegan dos peticiones a la vez, las frena la restricción única de la tabla de usos, la misma que viste en Onion.
 </Ojo>
 
