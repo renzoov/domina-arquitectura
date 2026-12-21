@@ -191,4 +191,4 @@ Después:
 - [x] Recibir los libros y escribir `docs/temario.md` (borrador v1, 2026-12-15).
 - [x] Revisar el temario con el usuario: **aprobado** el 2026-12-15 (13 temas + ramal de frontend, 102 secciones, 592 lecciones).
 - [x] Diseño cerrado el 2026-12-15: boceto 14 (pizarra digital), paleta R y logo 27 (mosaico).
-- [ ] Fase 1 (corte vertical).
+- [x] Fase 1 (corte vertical), terminada el 2026-12-20. Las fases 2 y 3 también, y el resto de las rutas con sus proyectos se completó el 2026-12-21. Solo falta crear el sitio en Cloudflare Pages.

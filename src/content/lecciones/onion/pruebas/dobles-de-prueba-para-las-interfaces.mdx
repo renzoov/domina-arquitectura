@@ -31,7 +31,7 @@ import Recorrido from '../../../../components/diagramas/Recorrido.astro';
 
 ## El problema
 
-`RealizarPedido` necesita seis interfaces. Para probarlo, ¿armas seis *mocks* con `vi.fn()` en cada prueba? Las pruebas se llenan de configuración y quedan atadas a cada llamada interna.
+`RealizarPedido` recibe cuatro dependencias, y detrás de ellas hay ocho interfaces del núcleo. Para probarlo, ¿armas ocho *mocks* con `vi.fn()` en cada prueba? Las pruebas se llenan de configuración y quedan atadas a cada llamada interna.
 
 ## La idea
 
@@ -45,6 +45,8 @@ Cada interfaz del núcleo tiene un **doble con estado**, escrito una vez y reuti
 | `CatalogoDeRestaurantes` | `RestaurantesEnMemoria` | Se carga con los restaurantes de la prueba |
 | `Notificador` | `NotificadorEspia` | Guarda los avisos para comprobarlos |
 | `Reloj` | `RelojFijo` | Una fecha fija |
+| `GeneradorDeIds` | `IdsEnOrden` | Da `p-1`, `p-2`…, siempre en el mismo orden |
+| `UnidadDeTrabajo` | `UnidadDirecta` | Pasa los repositorios en memoria, sin transacción |
 
 ### Mock o doble con estado: la diferencia
 
