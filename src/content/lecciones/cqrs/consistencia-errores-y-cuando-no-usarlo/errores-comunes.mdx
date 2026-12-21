@@ -25,6 +25,7 @@ preguntas:
       - texto: "Que sea idempotente."
     explica: "Las reglas van en el agregado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -90,6 +91,10 @@ Haz una lista de las pantallas con proyección y anota para cada una qué proble
 - [ ] ¿Junta datos de varios módulos?
 Ningún «sí»: modelo único. Algún «sí»: CQRS con una base. Carga medida enorme: considerar otra base.
 ```
+
+Dos de estos errores se pueden vigilar con reglas de dependencias:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo=".dependency-cruiser.cjs" region="lados" />
 
 <Ojo>
   - **Fowler lo advierte:** para la mayoría de los sistemas, CQRS agrega complejidad riesgosa.

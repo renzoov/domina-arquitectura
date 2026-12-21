@@ -24,6 +24,7 @@ preguntas:
       - texto: "Menos seguridad."
     explica: "Igual que en el backend."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -60,53 +61,24 @@ Las filas se guardan por `comandaId`. Así, recibir una fila nueva o una modific
 
 El orden y el filtro se calculan al mostrar. No hace falta guardar una lista ordenada aparte, que habría que mantener al día con cada cambio.
 
-### Qué falta en el ejemplo
+### Dos cuidados para una cocina real
 
-El código muestra lo esencial. Para usarlo en una cocina real conviene agregar dos cosas:
+El código tiene dos detalles que es fácil olvidar:
 
-- **El error del comando.** Si `marcarLista` falla, `enviando` nunca vuelve a `null` y el botón queda bloqueado. Hace falta un `try/finally` y un mensaje.
-- **La conexión perdida.** Una tablet con datos viejos es peligrosa porque parece funcionar. Muestra un aviso visible cuando SSE se desconecta.
+- **El error del comando.** Si falla y nadie lo atrapa, el botón se queda en «Enviando…» para siempre. Por eso hay un `catch` que lo libera y muestra el motivo.
+- **La conexión perdida.** Una tablet con datos viejos es peligrosa porque parece funcionar. Por eso `conectada` pasa a falso cuando SSE se corta, y la pantalla lo dice en grande.
 
 La carga al reconectar ya está resuelta: `onopen` se ejecuta al abrir la conexión y también cada vez que vuelve, así que la lista se pide siempre **después** de empezar a escuchar, como viste en la lección de tiempo real.
 
 ### Hasta cuándo dura «Enviando…»
 
-El ejemplo lo quita al terminar el `POST`. Pero la fila nueva puede tardar un poco más, y durante ese instante el botón vuelve a estar activo con el estado viejo. Es más exacto mantenerlo **hasta que llegue la fila** con el estado esperado, con un límite de unos segundos por si algo falla. En la sección 5 verás esta y otras estrategias.
+Lo más fácil sería quitarlo al terminar el `POST`. Pero la fila nueva puede tardar un poco más, y durante ese instante el botón volvería a estar activo con el estado viejo. Es más exacto mantenerlo **hasta que llegue la fila** nueva, con un límite de unos segundos por si algo falla. El componente recuerda en qué estado estaba la comanda al pulsar: mientras siga igual, está enviando. En la sección 5 verás esta y otras estrategias.
 
 ## En el código
 
-```tsx title="app-cocina/src/lectura/useFilasDeCocina.ts"
-export function useFilasDeCocina() {
-  const [filas, setFilas] = useState<Map<string, FilaDeCocina>>(new Map());
-  useEffect(() => {
-    const recibidas = new Map<string, FilaDeCocina>();                 // lo que llega mientras se carga la lista
-    const es = new EventSource('/api/cocina/pantalla/cambios');
-    es.addEventListener('fila', (m) => {
-      const f: FilaDeCocina = JSON.parse(m.data);
-      recibidas.set(f.comandaId, f);
-      setFilas((prev) => new Map(prev).set(f.comandaId, f));
-    });
-    es.onopen = async () => {                                          // al abrir y en cada reconexión
-      recibidas.clear();
-      const lista: FilaDeCocina[] = await fetch('/api/cocina/pantalla').then((r) => r.json());
-      setFilas(new Map([...lista.map((f) => [f.comandaId, f] as const), ...recibidas]));   // lo recibido gana
-    };
-    return () => es.close();
-  }, []);
-  return [...filas.values()].filter((f) => f.estado !== 'retirada').sort((a, b) => a.recibidaEn.localeCompare(b.recibidaEn));
-}
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="app-cocina/src/lectura/useFilasDeCocina.ts" region="use-filas" />
 
-```tsx title="app-cocina/src/PantallaDeCocina.tsx"
-export function PantallaDeCocina() {
-  const filas = useFilasDeCocina();
-  const [enviando, setEnviando] = useState<string | null>(null);
-  const marcarLista = async (id: string) => { setEnviando(id); await comandos.marcarLista(id); setEnviando(null); };
-  return filas.map((f) => (
-    <TarjetaDeComanda key={f.comandaId} fila={f} ocupada={enviando === f.comandaId} onLista={() => marcarLista(f.comandaId)} />
-  ));
-}
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="app-cocina/src/PantallaDeCocina.tsx" region="tarjeta" />
 
 <Ojo>
   - **«Enviando…»** cubre los milisegundos entre el POST y la fila por SSE.

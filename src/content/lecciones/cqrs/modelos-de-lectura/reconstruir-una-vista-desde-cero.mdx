@@ -24,6 +24,7 @@ preguntas:
       - texto: "Se inventan."
     explica: "Por eso conviene guardar eventos un tiempo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -83,6 +84,14 @@ await db.delete(posiciones).where(eq(posiciones.nombre, 'pantalla-v2'));        
 while ((await ejecutarProyeccion(db, 'pantalla-v2', aplicarPantallaV2)) > 0) {}  // hasta alcanzar el presente
 console.log('listo: cambia la consulta a filas_de_cocina_v2');
 ```
+
+Cuando la tabla es pequeña hay un camino más corto. En PostgreSQL, quien lee no ve los cambios de una transacción que no terminó. Entonces puedes vaciarla y llenarla **en una sola transacción**, y la pantalla no se entera:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/compartido/infraestructura/proyecciones.ts" region="reconstruir" />
+
+La prueba compara la vista de antes con la reconstruida:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/pruebas/proyecciones.test.ts" region="prueba-reconstruir" />
 
 <Ojo>
   - **Si no guardas los eventos para siempre,** reconstruye desde el estado actual de las tablas de escritura.

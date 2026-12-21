@@ -24,6 +24,7 @@ preguntas:
       - texto: "Da igual."
     explica: "Lo más seguro."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -77,7 +78,7 @@ En una sola transacción ninguno de los dos casos existe. Es una ventaja de tene
 
 El número del evento se asigna al **insertar**, pero la fila se ve al **confirmar**. Si la transacción del 1841 tarda más que la del 1842, la proyección puede leer el 1842, guardar esa posición y no volver nunca por el 1841. Ocurre pocas veces y cuesta mucho encontrarlo.
 
-Las soluciones más simples son dos: numerar los eventos en **un solo** proceso, después de confirmados (aunque entonces el comando ya no conoce el número al responder), o no leer los que tengan menos de un par de segundos, para dar tiempo a las transacciones en curso. La segunda reduce mucho el riesgo, aunque una transacción muy larga podría escaparse.
+Las soluciones más simples son dos: numerar los eventos en **un solo** proceso, después de confirmados (aunque entonces el comando ya no conoce el número al responder), o no leer los que tengan menos de un par de segundos, para dar tiempo a las transacciones en curso. La segunda reduce mucho el riesgo, aunque una transacción muy larga podría escaparse. El proyecto usa la primera.
 
 ### Vigilar el atraso
 
@@ -85,20 +86,19 @@ Una proyección detenida no produce errores visibles: la pantalla sigue respondi
 
 ## En el código
 
-```ts title="compartido/proyecciones.ts"
-export const ejecutarProyeccion = async (db: Db, nombre: string, aplicar: (tx: Tx, e: EventoGuardado) => Promise<void>) => {
-  const { posicion } = (await db.query.posiciones.findFirst({ where: eq(posiciones.nombre, nombre) })) ?? { posicion: 0 };
-  const lote = await db.select().from(eventos).where(gt(eventos.numero, posicion)).orderBy(eventos.numero).limit(100);
-  for (const e of lote) {
-    await db.transaction(async (tx) => {
-      await aplicar(tx, e);
-      await tx.insert(posiciones).values({ nombre, posicion: e.numero })
-        .onConflictDoUpdate({ target: posiciones.nombre, set: { posicion: e.numero } });
-    });
-  }
-  return lote.length;
-};
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/compartido/infraestructura/proyecciones.ts" region="ejecutar" />
+
+El registro común y el separador de cada lector son dos tablas:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/compartido/registro/esquema.ts" region="registro" />
+
+El despachador es el único que numera, y lo hace cuando el evento ya está confirmado:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/compartido/infraestructura/outbox.ts" region="despachador" />
+
+Y el atraso se puede consultar en `/salud`:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/compartido/infraestructura/proyecciones.ts" region="atraso" />
 
 <Ojo>
   - **Los números del outbox pueden tener huecos** si una transacción se deshace: no asumas que son consecutivos.

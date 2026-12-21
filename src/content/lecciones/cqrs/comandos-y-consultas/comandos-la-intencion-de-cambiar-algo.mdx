@@ -24,6 +24,7 @@ preguntas:
       - texto: "Toda la pantalla."
     explica: "Pequeño y claro."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -79,16 +80,11 @@ Un comando es una **petición**. Entre que el cocinero miró la pantalla y tocó
 
 ## En el código
 
-```ts title="modulos/cocina/interno/comandos.ts"
-export const MarcarComandaLista = z.object({ comandaId: z.uuid() });
-export const IniciarPreparacion = z.object({ comandaId: z.uuid(), cocineroId: z.uuid() });
-export type MarcarComandaLista = z.infer<typeof MarcarComandaLista>;
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/comandos.ts" region="comandos" />
 
-```ts title="Rutas que expresan intenciones"
-app.post('/comandas/:id/iniciar', …);      // IniciarPreparacion
-app.post('/comandas/:id/lista', …);        // MarcarComandaLista
-```
+Las rutas también expresan intenciones:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/rutas.ts" region="rutas" />
 
 <Ojo>
   - **Las rutas con verbos del negocio** (`/lista`) comunican mejor que un `PUT` genérico.

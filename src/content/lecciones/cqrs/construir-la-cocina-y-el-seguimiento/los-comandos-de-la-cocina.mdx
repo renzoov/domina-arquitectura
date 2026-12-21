@@ -24,6 +24,7 @@ preguntas:
       - texto: "Sí se debe."
     explica: "Un solo camino para cada fila."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -55,7 +56,7 @@ Los comandos **solo cambian el agregado**. Las proyecciones **solo actualizan la
 
 Los tres comandos son pasos que un cocinero da de verdad: la ve y la acepta, empieza a cocinar, termina. Cada transición tiene un **estado de partida** obligatorio, y ahí está la regla. No puedes marcar lista una comanda que nadie empezó, porque significaría que alguien tocó la tarjeta equivocada.
 
-El método privado `transicion` concentra esa comprobación. Recibe los estados permitidos y el nuevo, y lanza `TransicionInvalida` si no coinciden. Con eso, la lista completa de movimientos posibles se lee en tres líneas.
+El método privado `transicion` concentra esa comprobación. Recibe el estado de partida, el nuevo y el evento, y lanza `TransicionInvalida` si la comanda está en otro. Con eso, la lista completa de movimientos posibles se lee en tres líneas.
 
 ### Por qué no actualizar la pantalla desde el comando
 
@@ -79,19 +80,11 @@ Dos personas tocan «iniciar» en la misma comanda desde dos tabletas. Los dos m
 
 ## En el código
 
-```ts title="modulos/cocina/interno/dominio/comanda.ts"
-export class Comanda extends RaizDeAgregado<EventoDeCocina> {
-  aceptar(ahora: Date) { this.transicion(['pendiente'], 'aceptada'); this.registrar({ tipo: 'ComandaAceptada', comandaId: this.id, ocurrioEn: ahora }); }
-  iniciar(cocineroId: string, ahora: Date) {
-    this.transicion(['aceptada'], 'en_preparacion');
-    this.registrar({ tipo: 'PreparacionIniciada', comandaId: this.id, pedidoId: this.pedidoId, cocineroId, ocurrioEn: ahora });
-  }
-  marcarLista(ahora: Date) {
-    this.transicion(['en_preparacion'], 'lista');
-    this.registrar({ tipo: 'ComandaLista', comandaId: this.id, pedidoId: this.pedidoId, ocurrioEn: ahora });
-  }
-}
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/dominio/comanda.ts" region="comanda" />
+
+Al guardar se escriben el estado y los eventos. La tabla de la pantalla no aparece:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/repositorio-de-comandas.ts" region="guardar" />
 
 <Ojo>
   - **«Una sola fuente por fila»:** si la fila tiene dos escritores, tarde o temprano se contradicen.

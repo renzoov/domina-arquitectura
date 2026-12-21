@@ -55,4 +55,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'Los seis módulos ya tienen sus tablas y sus rutas. Falta lo que los une: la API de Menú, el bus, el outbox y las reacciones, con sus pruebas en rojo.',
     stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
   },
+  cqrs: {
+    carpeta: '08-cqrs',
+    seccion: 'construir-la-cocina-y-el-seguimiento',
+    falta: 'El monolito modular ya está. Faltan la comanda, las dos proyecciones y la app de la cocina, con sus pruebas en rojo.',
+    stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
+  },
 };

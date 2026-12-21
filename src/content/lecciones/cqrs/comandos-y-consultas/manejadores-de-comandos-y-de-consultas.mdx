@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo en .NET."
     explica: "Lo viste en Vertical Slice."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import LadosCqrs from '../../../../components/diagramas/LadosCqrs.astro';
@@ -67,20 +68,13 @@ Algunas bibliotecas reciben un objeto comando y buscan quién lo maneja. Permite
 
 ## En el código
 
-```ts title="modulos/cocina/interno/funcionalidades/marcar-lista/handler.ts"
-export const marcarComandaLista = async ({ comandaId }: MarcarComandaLista, deps: DepsCocina) => {
-  const comanda = await deps.comandas.obtener(comandaId);
-  comanda.marcarLista(deps.reloj.ahora());          // reglas en el agregado
-  await deps.comandas.guardar(comanda);             // con outbox
-};
-```
+Los tres comandos de la cocina tienen los mismos pasos, así que comparten el manejador:
 
-```ts title="modulos/cocina/interno/funcionalidades/pantalla/handler.ts"
-export const pantallaDeCocina = async ({ restauranteId }: { restauranteId: string }, deps: DepsCocina) =>
-  deps.db.select().from(filasDeCocina)
-    .where(and(eq(filasDeCocina.restauranteId, restauranteId), ne(filasDeCocina.estado, 'retirada')))
-    .orderBy(filasDeCocina.recibidaEn);
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/comandos.ts" region="comandos" />
+
+Y el de la consulta:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/lectura/rutas.ts" region="pantalla" />
 
 <Ojo>
   - **El manejador de consultas no devuelve el agregado:** devuelve filas o DTO con la forma de la pantalla.

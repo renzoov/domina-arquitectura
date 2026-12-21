@@ -25,6 +25,7 @@ preguntas:
       - texto: "Nada."
     explica: "Guardar eventos como fuente de verdad."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -100,6 +101,10 @@ Decisión: CQRS con proyecciones en la misma base para la pantalla de cocina y e
 Búsqueda de platos con un buscador aparte. El resto del sistema, modelo único.
 Revisar si otra pantalla supera las 50 lecturas por segundo o junta datos de varios módulos.
 ```
+
+En el proyecto, el panel del restaurante también lista pedidos, y no tiene modelo de lectura:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/pedidos/interno/lectura/consultas.ts" region="sin-otro-modelo" />
 
 <Ojo>
   - **Documenta dónde sí y dónde no:** evita que el patrón se extienda por inercia.

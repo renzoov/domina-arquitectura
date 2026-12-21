@@ -24,6 +24,7 @@ preguntas:
       - texto: "Borrar la tabla."
     explica: "Una prueba barata y valiosa."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -81,24 +82,16 @@ Las dos mitades pueden pasar sus pruebas y no entenderse. Si el agregado publica
 
 ## En el código
 
-```ts title="comanda.test.ts"
-it('marcar lista una comanda en preparación registra ComandaLista', () => {
-  const c = unaComanda().enEstado('en_preparacion').construir();
-  c.marcarLista(ahora);
-  expect(c.extraerEventos()).toEqual([expect.objectContaining({ tipo: 'ComandaLista' })]);
-});
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/dominio/comanda.test.ts" region="prueba-comandos" />
 
-```ts title="proyeccion-pantalla.test.ts (con una base de prueba)"
-it('creada y luego lista deja la fila en estado lista, aunque se repita un evento', async () => {
-  const eventos = [comandaCreada({ comandaId: 'c1' }), comandaLista({ comandaId: 'c1' }), comandaLista({ comandaId: 'c1' })];
-  await db.transaction(async (tx) => { for (const e of eventos) await aplicarPantalla(tx, e); });
-  expect(await db.query.filasDeCocina.findFirst({ where: eq(filasDeCocina.comandaId, 'c1') })).toMatchObject({ estado: 'lista' });
-});
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/pruebas/proyecciones.test.ts" region="prueba-proyeccion" />
+
+Y una sola prueba de recorrido, que une los dos lados:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/pruebas/recorrido.test.ts" region="recorrido" />
 
 <Ojo>
-  - **Las fábricas de eventos de prueba** (`comandaCreada({...})`) mantienen las pruebas cortas.
+  - **Las fábricas de eventos de prueba** (`unaComanda()`) mantienen las pruebas cortas.
   - **Una sola prueba de recorrido** basta para comprobar que los dos lados están conectados.
 </Ojo>
 

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Siempre."
     explica: "Pragmatismo documentado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -75,7 +76,7 @@ Por eso no hace falta que todos vean todo al momento, que sería muy caro. Basta
 
 El ejemplo espera dos segundos como máximo. Después, en lugar de un `404`, devuelve lo mínimo que sabe. La diferencia es grande: `404` dice «no existe», y eso es **falso**. «Recibido» dice la verdad, aunque incompleta.
 
-Un cuidado: ese último caso responde «recibido» a cualquier identificador, incluso a uno inventado. En un sistema real conviene comprobar primero, en el lado de escritura, que el pedido existe y es de esa persona.
+Un cuidado: ese último caso respondería «recibido» a cualquier identificador, incluso a uno inventado. Conviene comprobar primero, en el lado de escritura, que el pedido existe y es de esa persona. El proyecto lo hace.
 
 ### Cuánto cuesta esperar
 
@@ -92,6 +93,12 @@ app.get('/seguimiento/:id', async (c) => {
   return fila ? c.json(fila) : c.json({ pedidoId: c.req.param('id'), pasos: [{ nombre: 'recibido' }] });
 });
 ```
+
+En el proyecto, los eventos se numeran después de confirmados, así que el comando no conoce su posición. Para un pedido nuevo no hace falta: basta con esperar a que **aparezca la fila**.
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/pedidos/interno/lectura/consultas.ts" region="ver-seguimiento" />
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/pruebas/proyecciones.test.ts" region="prueba-leer-lo-propio" />
 
 <Ojo>
   - **Acota la espera:** nunca dejes una consulta colgada indefinidamente.

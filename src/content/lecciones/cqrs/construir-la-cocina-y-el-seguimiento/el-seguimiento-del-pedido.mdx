@@ -24,6 +24,7 @@ preguntas:
       - texto: "En el frontend."
     explica: "Una decisión documentada."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -66,7 +67,7 @@ También es un buen lugar para decidir qué **no** mostrar. Si una comanda se re
 
 Los datos vienen de tres módulos, y el de Reparto puede llegar antes que el de Cocina. Por eso cada paso guarda la hora en que **ocurrió**, y la interfaz ordena por esa hora, no por el orden de llegada.
 
-El `distinct` descarta un paso idéntico, con la misma hora. Es suficiente para un evento entregado dos veces, porque la repetición trae exactamente los mismos datos.
+El operador `@>` pregunta si la lista ya contiene ese paso, con la misma hora. Si está, no se agrega. Es suficiente para un evento entregado dos veces, porque la repetición trae exactamente los mismos datos.
 
 ### La hora estimada
 
@@ -78,28 +79,12 @@ El identificador del pedido viaja en la dirección de la página, y alguien podr
 
 ## En el código
 
-```ts title="modulos/pedidos/interno/lectura/proyeccion-seguimiento.ts"
-type Paso = { nombre: 'recibido' | 'aceptado' | 'en_cocina' | 'listo' | 'en_camino' | 'entregado'; en: string };
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/pedidos/interno/lectura/esquema.ts" region="seguimiento" />
 
-const agregarPaso = (tx: Tx, pedidoId: string, paso: Paso, extra: Partial<FilaSeguimiento> = {}) =>
-  tx.update(seguimiento)
-    .set({ pasos: sql`(select jsonb_agg(distinct p) from jsonb_array_elements(${seguimiento.pasos} || ${JSON.stringify([paso])}::jsonb) p)`, ...extra })
-    .where(eq(seguimiento.pedidoId, pedidoId));
-
-export const aplicarSeguimiento = async (tx: Tx, e: EventoGuardado) => {
-  switch (e.tipo) {
-    case 'PedidoRealizado': return tx.insert(seguimiento).values({ pedidoId: e.datos.pedidoId, clienteId: e.datos.clienteId, pasos: [{ nombre: 'recibido', en: e.ocurrioEn }] }).onConflictDoNothing();
-    case 'PedidoAceptado': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'aceptado', en: e.ocurrioEn }, { estimadoPara: e.datos.estimadoPara });
-    case 'PreparacionIniciada': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'en_cocina', en: e.ocurrioEn });
-    case 'ComandaLista': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'listo', en: e.ocurrioEn });
-    case 'RepartidorAsignado': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'en_camino', en: e.ocurrioEn }, { repartidor: e.datos.nombre });
-    case 'EntregaCompletada': return agregarPaso(tx, e.datos.pedidoId, { nombre: 'entregado', en: e.ocurrioEn });
-  }
-};
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/pedidos/interno/lectura/proyeccion-seguimiento.ts" region="proyeccion-seguimiento" />
 
 <Ojo>
-  - **`distinct` en los pasos** hace idempotente la proyección: un evento repetido no duplica el paso.
+  - **Preguntar si el paso ya está** hace idempotente la proyección: un evento repetido no duplica el paso.
   - **El cliente solo puede leer su pedido:** la consulta filtra por `clienteId` además del id.
 </Ojo>
 

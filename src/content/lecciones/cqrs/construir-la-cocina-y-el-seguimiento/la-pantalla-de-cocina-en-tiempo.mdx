@@ -24,6 +24,7 @@ preguntas:
       - texto: "Toda la tabla cada segundo."
     explica: "Solo lo que cambió."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -66,7 +67,7 @@ Tiene otra ventaja: recibir la misma fila dos veces no hace daño, y si se pierd
 
 ### Avisar después de confirmar
 
-El aviso sale cuando la transacción **ya se guardó**. Si saliera antes y la transacción fallara, la tablet mostraría algo que nunca ocurrió. En el código aparece como `afterCommit`; Drizzle no trae ese gancho, así que represéntalo con un pequeño envoltorio propio que guarde los avisos y los emita al terminar la transacción.
+El aviso sale cuando la transacción **ya se guardó**. Si saliera antes y la transacción fallara, la tablet mostraría algo que nunca ocurrió. En el código, `avisar` se llama cuando `db.transaction` ya devolvió la fila: en ese punto, el cambio está confirmado.
 
 ### El hueco entre cargar y escuchar
 
@@ -76,23 +77,15 @@ Lo mismo vale después de un corte. `EventSource` vuelve a conectarse solo, pero
 
 ## En el código
 
-```ts title="La proyección avisa después de actualizar"
-const cambiosDeCocina = new EventEmitter();
-async function aplicarYAvisar(tx: Tx, e: EventoGuardado) {
-  const fila = await aplicarPantalla(tx, e);                 // devuelve la fila resultante
-  if (fila) tx.afterCommit?.(() => cambiosDeCocina.emit(fila.restauranteId, fila));
-}
-```
+La proyección avisa después de actualizar:
 
-```ts title="La ruta SSE"
-app.get('/cocina/pantalla/cambios', (c) => streamSSE(c, async (s) => {
-  const rid = c.get('usuario').restauranteId;
-  const enviar = (fila: FilaDeCocina) => s.writeSSE({ event: 'fila', data: JSON.stringify(fila), id: fila.comandaId });
-  cambiosDeCocina.on(rid, enviar);
-  s.onAbort(() => cambiosDeCocina.off(rid, enviar));
-  while (!s.aborted) { await s.writeSSE({ event: 'latido', data: '' }); await s.sleep(25_000); }
-}));
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/lectura/proyeccion-pantalla.ts" region="avisar" />
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/compartido/infraestructura/proyecciones.ts" region="ejecutar" />
+
+La ruta SSE envía a cada tablet las filas de su cocina:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/lectura/rutas.ts" region="cambios" />
 
 <Ojo>
   - **Un latido periódico** evita que proxies cierren la conexión por inactividad.

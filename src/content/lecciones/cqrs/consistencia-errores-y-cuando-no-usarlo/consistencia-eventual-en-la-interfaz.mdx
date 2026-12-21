@@ -24,6 +24,7 @@ preguntas:
       - texto: "Esperar la confirmación."
     explica: "Confunde al usuario."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -83,13 +84,9 @@ const marcarLista = async (id: string) => {
 // la fila que llega por SSE reemplaza a la optimista (pendiente: false)
 ```
 
-```ts title="Comando idempotente"
-marcarLista(ahora: Date) {
-  if (this.estado === 'lista') return;                 // ya estaba: no es un error
-  this.transicion(['en_preparacion'], 'lista');
-  /* … */
-}
-```
+El comando es idempotente. Si la comanda ya está lista, `marcarLista` termina sin error:
+
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/dominio/comanda.ts" region="comanda" />
 
 <Ojo>
   - **Optimista solo si el rechazo es raro:** si falla seguido, la reversión molesta más que esperar.

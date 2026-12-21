@@ -24,6 +24,7 @@ preguntas:
       - texto: "Se cae."
     explica: "Los eventos pueden repetirse."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -77,17 +78,7 @@ Se repiten algunos datos, y está bien. Ninguna de las dos es la verdad: la verd
 
 ## En el código
 
-```ts title="modulos/cocina/interno/lectura/proyeccion-pantalla.ts"
-export const proyectarPantalla = (bus: Bus, db: Db) => {
-  bus.al('ComandaCreada', 'proy-cocina', (e) => db.insert(filasDeCocina)
-    .values({ comandaId: e.comandaId, pedidoId: e.pedidoId, restauranteId: e.restauranteId, platos: e.platos, notas: e.notas, estado: 'pendiente', recibidaEn: new Date(e.ocurrioEn) })
-    .onConflictDoNothing());
-  bus.al('ComandaAceptada', 'proy-cocina', (e) => db.update(filasDeCocina).set({ estado: 'aceptada' }).where(eq(filasDeCocina.comandaId, e.comandaId)));
-  bus.al('PreparacionIniciada', 'proy-cocina', (e) => db.update(filasDeCocina).set({ estado: 'en_preparacion' }).where(eq(filasDeCocina.comandaId, e.comandaId)));
-  bus.al('ComandaLista', 'proy-cocina', (e) => db.update(filasDeCocina).set({ estado: 'lista' }).where(eq(filasDeCocina.comandaId, e.comandaId)));
-  bus.al('RepartidorAsignado', 'proy-cocina', (e) => db.update(filasDeCocina).set({ repartidor: e.nombre }).where(eq(filasDeCocina.pedidoId, e.pedidoId)));
-};
-```
+<CodigoProyecto proyecto="08-cqrs/final" archivo="api/src/modulos/cocina/interno/lectura/proyeccion-pantalla.ts" region="proyeccion-pantalla" />
 
 <Ojo>
   - **`onConflictDoNothing` y los `update` por id** hacen la proyección idempotente.
