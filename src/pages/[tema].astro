@@ -4,6 +4,7 @@
 // con un botón «Ver las N» para el resto (sin JavaScript se ven todas). Los temas sin publicar se ven
 // igual, con un aviso de «próximamente».
 import Layout from '../layouts/Layout.astro';
+import DescargaProyecto from '../components/DescargaProyecto.astro';
 import { TEMAS, BARRIOS, tituloHtml, tituloPlano, type Tema } from '../data/temario';
 import { rutasEscritas, rutaLeccion } from '../lib/lecciones';
 
@@ -32,6 +33,7 @@ const primera = t.secciones.flatMap((s) => s.lecciones.map((l) => rutaLeccion(t.
       <h1 set:html={tituloHtml(t.titulo)} />
       <p class="datos">{t.secciones.length} secciones · {t.lecciones} lecciones</p>
       {primera && <a class="boton primario empezar" href={primera}>Empieza el tema</a>}
+      <DescargaProyecto tema={t.slug} />
       {!t.disponible && (
         <p class="aviso"><b>Próximamente.</b> Este tema todavía no está publicado. Aquí tienes su temario para que sepas lo que viene.</p>
       )}
