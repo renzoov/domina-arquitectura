@@ -7,11 +7,12 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node herramientas/temario.mjs --comprobar && node herramientas/proyectos.mjs && astro build",
+    "build": "node herramientas/temario.mjs --comprobar && node herramientas/probar-proyectos.mjs --en-cloudflare && node herramientas/proyectos.mjs && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "temario": "node herramientas/temario.mjs",
     "proyectos": "node herramientas/proyectos.mjs",
+    "probar-proyectos": "node herramientas/probar-proyectos.mjs",
     "check": "astro check"
   },
   "dependencies": {

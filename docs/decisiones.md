@@ -65,7 +65,7 @@ Desde ahora, este documento es la referencia. El documento de `ideas/` queda com
 - Viven en **este repositorio**, en `proyectos/`, con una carpeta por ruta y dentro `inicio/` y `final/` (por ejemplo, `proyectos/01-fundamentos-n-capas/final`). Cada proyecto es un monorepo con `api/` y `web/`.
 - Cada ruta ofrece **dos .zip**: el **punto de partida** y el **proyecto final**. Se generan con un script **al compilar el sitio**. No se usan ramas de git.
 - **Verificación:**
-  - La compilación en **Cloudflare Pages** ejecuta las pruebas **unitarias y de arquitectura** de todos los proyectos, y falla si alguna no pasa.
+  - La compilación en **Cloudflare Pages** ejecuta las pruebas **unitarias y de arquitectura** de todos los proyectos, y falla si alguna no pasa. Lo hace `herramientas/probar-proyectos.mjs`, dentro de `npm run build`; en local se salta, y se ejecuta con `npm run probar-proyectos`.
   - Una **GitHub Action** levanta PostgreSQL en cada *push* y corre **todas** las pruebas, incluidas las de integración.
 
 ## Código en las lecciones
@@ -169,6 +169,7 @@ Reglas:
 - Repositorio **`renzoov/domina-arquitectura`** en GitHub.
 - Licencia **MIT** para el código (incluidos los proyectos) y **CC BY 4.0** para el contenido (`LICENSE-CONTENIDO.md`).
 - El repositorio en GitHub y Cloudflare se configuran en la fase 1.
+- Ajustes en Cloudflare Pages: rama `main`, orden de compilación `npm run build`, carpeta de salida `dist`. La versión de Node sale de `.node-version`.
 
 ## Fases
 
