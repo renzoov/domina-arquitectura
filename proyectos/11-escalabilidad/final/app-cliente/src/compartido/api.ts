@@ -1,7 +1,17 @@
 import type { AppTipo } from '@pedidos/api';   // solo el tipo: de la API no llega ni una línea de código
 import { hc } from 'hono/client';
 
-export const api = hc<AppTipo>('/', { headers: () => ({ 'x-cliente-id': idDelCliente() }) }).api;
+// #region leer-otra-vez
+/** Si una copia muere a mitad de una respuesta, el balanceador ya no puede pasarla a otra. Leer dos veces no hace daño, así que se pregunta
+ *  de nuevo. Lo que cambia algo no se repite solo: para eso está la clave de cada pedido. */
+const pedirDeNuevoSiSeCorta: typeof fetch = async (ruta, opciones) => {
+  const leer = (opciones?.method ?? 'GET') === 'GET';
+  const r = await fetch(ruta, opciones).catch((e: unknown) => { if (!leer) throw e; return null; });
+  return r && !(leer && [502, 504].includes(r.status)) ? r : fetch(ruta, opciones);
+};
+// #endregion leer-otra-vez
+
+export const api = hc<AppTipo>('/', { headers: () => ({ 'x-cliente-id': idDelCliente() }), fetch: pedirDeNuevoSiSeCorta }).api;
 
 /** Devuelve los datos, o lanza un error con el mensaje que mandó la API. */
 export async function leer<T>(peticion: Promise<{ ok: boolean; status: number; json(): Promise<T> }>): Promise<T> {

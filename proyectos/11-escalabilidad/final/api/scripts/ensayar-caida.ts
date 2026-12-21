@@ -8,14 +8,22 @@ const docker = (...a: string[]) => execFileSync('docker', a, { encoding: 'utf8' 
 const copias = () => docker('ps', '-q', '--filter', 'label=com.docker.compose.project=pedidos-escalabilidad', '--filter', 'label=com.docker.compose.service=app').split('\n').filter(Boolean);
 
 // #region ensayo
-const atendio = new Map<string, number>(), clientes: string[] = [];
+const atendio = new Map<string, number>(), clientes: string[] = [], cortadas: string[] = [];
 let lecturasFallidas = 0, reintentos = 0;
 
+/** Como la app: si la respuesta se corta a la mitad, la pide otra vez. */
 async function mirarLaCarta() {
-  const r = await fetch(`${BASE}/api/menu/restaurantes/${uuid(1)}`, { signal: AbortSignal.timeout(5_000) }).catch(() => null);
-  if (!r?.ok) { lecturasFallidas++; return; }
-  const copia = r.headers.get('x-copia') ?? '?';
-  atendio.set(copia, (atendio.get(copia) ?? 0) + 1);
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(`${BASE}/api/menu/restaurantes/${uuid(1)}`, { signal: AbortSignal.timeout(5_000) });
+      await r.text();
+      if (!r.ok) throw new Error(`contestó ${r.status}`);
+      const copia = r.headers.get('x-copia') ?? '?';
+      atendio.set(copia, (atendio.get(copia) ?? 0) + 1);
+      return;
+    } catch (e) { cortadas.push(String((e as Error).cause ?? e)); }
+  }
+  lecturasFallidas++;
 }
 
 /** Como la app: si no hubo respuesta, vuelve a preguntar con la misma clave. */
@@ -49,5 +57,5 @@ const cuantos = await Promise.all(clientes.map(async (id) => (await (await fetch
 const perdidos = cuantos.filter((n) => n === 0).length, repetidos = cuantos.filter((n) => n > 1).length;
 // #endregion ensayo
 console.table([...atendio].map(([copia, veces]) => ({ copia, veces })));
-console.log({ lecturasFallidas, pedidos: clientes.length, reintentos, perdidos, repetidos });
+console.log({ cortadas, lecturasFallidas, pedidos: clientes.length, reintentos, perdidos, repetidos });
 if (lecturasFallidas + perdidos + repetidos > 0) process.exit(1);
