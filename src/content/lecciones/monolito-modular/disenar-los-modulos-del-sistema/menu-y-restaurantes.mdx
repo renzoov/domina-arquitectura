@@ -24,6 +24,7 @@ preguntas:
       - texto: "De Pagos."
     explica: "Las dependencias apuntan hacia él."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -76,19 +77,7 @@ Menú atiende a dos públicos por dos puertas. El **panel del restaurante** entr
 
 ## En el código
 
-```ts title="modulos/menu/index.ts"
-export const crearMenu = (deps: { db: Db }) => ({
-  async platos(ids: string[]): Promise<PlatoParaPedido[]> {
-    const filas = await deps.db.select().from(platos).where(inArray(platos.id, ids));
-    return filas.map((f) => ({ platoId: f.id, restauranteId: f.restauranteId, nombre: f.nombre, precioCentavos: f.precioCentavos, disponible: f.disponible }));
-  },
-  async restaurante(id: string): Promise<RestauranteParaPedido> {
-    const r = await cargarRestauranteConHorario(deps.db, id);
-    return { id: r.id, minimoCentavos: r.minimoCentavos, abiertoA: (m) => r.horario.abiertoA(m) };
-  },
-  rutas: () => rutasDelPanel(deps),
-});
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/menu/index.ts" region="api-de-menu" />
 
 <Ojo>
   - **El panel del restaurante** usa las rutas de Menú; los otros módulos, solo las funciones.

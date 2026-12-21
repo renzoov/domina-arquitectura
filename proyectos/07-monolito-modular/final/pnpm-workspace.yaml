@@ -1,0 +1,9 @@
+packages:
+  - api
+  - packages/*
+  - app-cliente
+  - panel-restaurante
+
+# esbuild (lo usan Vite, Vitest y tsx) necesita su script de instalación
+allowBuilds:
+  esbuild: true

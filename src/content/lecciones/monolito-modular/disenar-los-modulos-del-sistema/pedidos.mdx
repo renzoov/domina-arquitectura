@@ -42,7 +42,7 @@ El modelo de DDD se **muda** dentro de `modulos/pedidos/interno`. Hacia afuera, 
   pista="Toca cada pieza."
   cajas={[
     { id: 'm', x: 160, y: 20, w: 480, h: 280, forma: 'grupo', nombre: 'modulos/pedidos', color: 'naranja' },
-    { id: 'api', x: 180, y: 60, w: 440, h: 44, nombre: 'index.ts: rutas() · resumen(pedidoId)', color: 'amarillo', info: 'Pocas funciones: las rutas HTTP y una consulta de resumen.' },
+    { id: 'api', x: 180, y: 60, w: 440, h: 44, nombre: 'index.ts: rutas()', color: 'amarillo', info: 'Casi nada: las rutas HTTP. Los demás módulos se enteran por sus eventos.' },
     { id: 'rb', x: 180, y: 120, w: 440, h: 50, nombre: 'rebanadas', sub: 'realizar · cupón · cancelar · aceptar', color: 'naranja', info: 'Cada handler orquesta el caso de uso.' },
     { id: 'dom', x: 180, y: 185, w: 210, h: 50, nombre: 'dominio', sub: 'Pedido, Dinero…', color: 'naranja', info: 'El modelo del tema DDD.' },
     { id: 'ev', x: 410, y: 185, w: 210, h: 50, nombre: 'eventos.ts', sub: 'publicados', color: 'amarillo', info: 'PedidoRealizado, PedidoAceptado, PedidoCancelado (v1).' },
@@ -66,7 +66,7 @@ Casi nada, y ese es el punto. `Pedido`, `Dinero` y los cupones no sabían nada d
 
 El módulo más importante expone menos que los demás. Parece raro, pero tiene una explicación: Pedidos es sobre todo un **iniciador**. Él llama a Menú y a Pagos, mientras los demás se enteran de lo que hace por sus eventos. Casi nadie necesita pedirle algo.
 
-La excepción es `resumen(pedidoId)`, para quien necesite mostrar los datos básicos de un pedido. Devuelve un tipo propio de la API, no el agregado. Si alguna vez alguien pide una función `cambiarEstado`, desconfía: significa que otro módulo quiere decidir algo que le corresponde a Pedidos. Lo correcto es que publique lo que **pasó** y que Pedidos decida qué hacer con eso.
+En el proyecto, ningún módulo le hace preguntas a Pedidos. Si un día alguien necesitara mostrar los datos básicos de un pedido, bastaría con agregar un `resumen(pedidoId)` que devuelva un tipo propio de la API, no el agregado. Si alguna vez alguien pide una función `cambiarEstado`, desconfía: significa que otro módulo quiere decidir algo que le corresponde a Pedidos. Lo correcto es que publique lo que **pasó** y que Pedidos decida qué hacer con eso.
 
 ### Aceptar no es cocinar
 
@@ -85,16 +85,19 @@ Como es el núcleo, todo parece relacionado con pedidos: las reseñas, las estad
 
 ```arbol title="modulos/pedidos/"
 index.ts                API pública
-eventos.ts              PedidoRealizadoV1, PedidoAceptadoV1, PedidoCanceladoV1
+GLOSARIO.md
 interno/
-  dominio/              pedido.ts, dinero.ts, cupones… (del tema DDD)
-  funcionalidades/      realizar-pedido/, cancelar-pedido/, …
-  infraestructura/      repositorio, esquema, outbox
+  dominio/              pedido.ts, cupón, envío… (del tema DDD)
+  funcionalidades/      realizar-pedido.ts, cambiar-pedido.ts, consultas.ts
+  infraestructura/      repositorio, esquema, traductor
+  reacciones.ts         a qué eventos responde
+  rutas.ts  deps.ts
+packages/contratos/     fuera del módulo: los eventos que publica
 ```
 
 <Ojo>
   - **Pedidos no llama a Cocina** ni a Reparto: publica, y ellos escuchan. Así no hay ciclos.
-  - **Los tipos de `eventos.ts`** son un contrato: cambiarlos exige versión nueva.
+  - **Los tipos de `packages/contratos`** son un contrato: cambiarlos exige versión nueva.
 </Ojo>
 
 <Resumen>

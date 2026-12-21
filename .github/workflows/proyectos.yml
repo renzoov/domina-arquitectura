@@ -196,3 +196,34 @@ jobs:
           cd "$RUNNER_TEMP/inicio"
           pnpm install --frozen-lockfile
           pnpm tipos
+
+  monolito-modular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: proyectos/07-monolito-modular/final
+    services:
+      db:
+        image: postgres:17
+        env: { POSTGRES_USER: pedidos, POSTGRES_PASSWORD: pedidos, POSTGRES_DB: pedidos }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --global pnpm@12.16.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tipos
+      - run: pnpm test
+      - run: pnpm test:integracion
+      - run: pnpm -r build
+      - name: El punto de partida instala y compila
+        working-directory: .
+        run: |
+          node herramientas/proyectos.mjs --carpeta 07-monolito-modular "$RUNNER_TEMP/inicio"
+          cd "$RUNNER_TEMP/inicio"
+          pnpm install --frozen-lockfile
+          pnpm tipos

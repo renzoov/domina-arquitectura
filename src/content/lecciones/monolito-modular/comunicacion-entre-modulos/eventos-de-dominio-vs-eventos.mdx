@@ -24,6 +24,7 @@ preguntas:
       - texto: "Se puede sin problema."
     explica: "La traducción protege la frontera."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -90,20 +91,9 @@ Dentro de un monolito modular puedes hacerlo en un solo cambio, porque todo se d
 
 ## En el código
 
-```ts title="packages/contratos/pedidos.ts"
-export const PedidoCanceladoV1 = z.object({
-  tipo: z.literal('PedidoCancelado'), version: z.literal(1),
-  pedidoId: z.uuid(), motivo: z.string(), reembolsarCentavos: z.number().int(), ocurrioEn: z.string().datetime(),
-});
-export type PedidoCanceladoV1 = z.infer<typeof PedidoCanceladoV1>;
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="packages/contratos/src/pedidos.ts" region="contratos-de-pedidos" />
 
-```ts title="modulos/pedidos/interno/infraestructura/traductor.ts"
-export const aPedidoCanceladoV1 = (e: PedidoCancelado): PedidoCanceladoV1 => ({
-  tipo: 'PedidoCancelado', version: 1, pedidoId: e.pedidoId, motivo: e.motivo,
-  reembolsarCentavos: e.reembolsar.centavos, ocurrioEn: e.ocurrioEn.toISOString(),
-});
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/infraestructura/traductor.ts" region="traductor" />
 
 <Ojo>
   - **No todos los eventos de dominio se publican:** solo los que interesan afuera.

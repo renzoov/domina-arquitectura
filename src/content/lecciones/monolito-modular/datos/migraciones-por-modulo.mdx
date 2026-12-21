@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nunca."
     explica: "Sigue siendo un solo despliegue."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -79,21 +80,9 @@ Se ejecutan como un paso del despliegue, **antes** de arrancar la versión nueva
 
 ## En el código
 
-```ts title="modulos/pagos/drizzle.config.ts"
-export default defineConfig({
-  dialect: 'postgresql',
-  schema: './interno/esquema.ts',
-  out: './migraciones',
-  schemaFilter: ['pagos'],                       // solo su esquema
-  migrations: { table: '__migraciones', schema: 'pagos' },   // su propio registro
-});
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pagos/drizzle.config.ts" region="config" />
 
-```ts title="api/scripts/migrar.ts"
-for (const modulo of ['menu', 'pedidos', 'pagos', 'cocina', 'reparto', 'notificaciones']) {
-  await migrate(conexionPara(modulo), { migrationsFolder: `src/modulos/${modulo}/migraciones`, migrationsSchema: modulo, migrationsTable: '__migraciones' });
-}
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/scripts/migrar.ts" region="migrar" />
 
 <Ojo>
   - **Cambios compatibles hacia atrás:** agrega columnas antes de usarlas y quítalas después, para desplegar sin cortes.

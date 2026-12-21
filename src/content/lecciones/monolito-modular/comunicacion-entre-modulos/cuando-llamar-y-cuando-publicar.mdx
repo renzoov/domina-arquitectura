@@ -24,6 +24,7 @@ preguntas:
       - texto: "«¿Cuál tiene menos código?»."
     explica: "Comando o hecho."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -86,10 +87,13 @@ Elegir **llamada** de más acopla: el módulo conoce a muchos y falla con ellos.
 
 ## En el código
 
-```ts title="Las dos, en el mismo caso de uso"
-const { intentoId } = await deps.pagos.cobrar({ pedidoId, montoCentavos });   // llamo: necesito el id
-await deps.bus.publicar({ tipo: 'PedidoRealizado', version: 1, pedidoId, /* … */ });  // aviso: que reaccione quien quiera
-```
+Aquí Pedidos **llama**: necesita saber si el cobro se pudo iniciar.
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/funcionalidades/cambiar-pedido.ts" region="pagar" />
+
+Y aquí Pagos **escucha**. Pedidos avisó que se canceló, y no espera nada:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pagos/index.ts" region="api-de-pagos" />
 
 <Ojo>
   - **Un evento que espera respuesta** es una llamada disfrazada: «PedirPrecio» publicado y «PrecioRespondido» escuchado. Evítalo.

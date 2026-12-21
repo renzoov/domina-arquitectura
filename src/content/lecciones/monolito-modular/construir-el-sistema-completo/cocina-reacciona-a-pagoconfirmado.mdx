@@ -24,6 +24,7 @@ preguntas:
       - texto: "PedidoCancelado."
     explica: "Cocina guarda su propia copia."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -73,8 +74,8 @@ Cocina necesita dos cosas antes de cocinar: saber **qué** preparar y saber que 
 
 El orden habitual es aceptado y después pagado, pero no está garantizado. Si el pago se confirma primero, Cocina recibe `PagoConfirmado` sin tener las líneas. Hay dos salidas:
 
-- **Reintentar más tarde,** como en el código: el evento queda pendiente hasta que lleguen las líneas.
-- **Anotar las dos llegadas:** la fila de `por_preparar` guarda si tiene líneas y si está pagada, y cada evento comprueba si ya están las dos. No depende de reintentos, y suele ser más robusta.
+- **Reintentar más tarde:** el evento queda pendiente hasta que lleguen las líneas.
+- **Anotar las dos llegadas:** la fila de `por_preparar` guarda si tiene líneas y si está pagada, y cada evento comprueba si ya están las dos. No depende de reintentos, y suele ser más robusta. Es la que usa el proyecto.
 
 ### Cancelar mientras se cocina
 
@@ -84,21 +85,9 @@ Por eso Cocina no confía en que ese caso nunca llegará. Decide qué hacer con 
 
 ## En el código
 
-```ts title="modulos/cocina/index.ts"
-export const suscribirCocina = (bus: Bus, deps: DepsCocina) => {
-  bus.al('PedidoAceptado', 'cocina', (e) => guardarPorPreparar(deps, { pedidoId: e.pedidoId, lineas: e.lineas }));
-  bus.al('PagoConfirmado', 'cocina', (e) => crearComandaSiEstaListo(deps, e.pedidoId));
-  bus.al('PedidoCancelado', 'cocina', (e) => descartarSiNoEmpezo(deps, e.pedidoId));
-};
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/cocina/index.ts" region="api-de-cocina" />
 
-```ts title="modulos/cocina/interno/crear-comanda.ts"
-export const crearComandaSiEstaListo = async (deps: DepsCocina, pedidoId: string) => {
-  const p = await deps.db.query.porPreparar.findFirst({ where: eq(porPreparar.pedidoId, pedidoId) });
-  if (!p) throw new FaltanLasLineas(pedidoId);          // llegó antes: el despachador lo reintentará
-  await deps.db.insert(comandas).values({ id: crypto.randomUUID(), pedidoId, lineas: p.lineas, estado: 'pendiente' }).onConflictDoNothing();
-};
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/cocina/interno/crear-comanda.ts" region="crear-comanda" />
 
 <Ojo>
   - **Los eventos pueden llegar desordenados:** Cocina debe tolerar `PagoConfirmado` antes que `PedidoAceptado`.

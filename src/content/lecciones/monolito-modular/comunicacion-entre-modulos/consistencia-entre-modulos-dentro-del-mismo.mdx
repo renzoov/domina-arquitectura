@@ -24,6 +24,7 @@ preguntas:
       - texto: "Síncronos."
     explica: "El outbox puede entregar dos veces."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -80,46 +81,25 @@ El bus de la segunda lección anotaba los errores y seguía. Con el outbox eso s
 
 ## En el código
 
-```ts title="api/src/compartido/bus.ts: ahora informa los fallos"
-async publicar(e: E) {
-  const errores: unknown[] = [];
-  for (const { modulo, m } of this.subs.get(e.tipo) ?? []) {
-    try { await m(e); }
-    catch (err) { log.error({ err, evento: e.tipo, modulo }, 'falló un manejador'); errores.push(err); }
-  }
-  if (errores.length > 0) throw new AggregateError(errores, `fallaron manejadores de ${e.tipo}`);
-}
-```
+El bus ahora informa los fallos:
 
-```ts title="api/src/compartido/despachador.ts"
-export const despacharOutbox = async (db: Db, bus: Bus<EventoDeIntegracion>, esquemas: string[]) => {
-  for (const esquema of esquemas) {                                   // un outbox por módulo
-    for (const f of await leerPendientes(db, esquema, 100)) {
-      try {
-        await bus.publicar(f.evento);
-        await marcarPublicado(db, esquema, f.id);                     // solo si nadie falló
-      } catch {
-        await sumarIntento(db, esquema, f.id);                        // sigue pendiente: se reintenta
-      }
-    }
-  }
-};
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/compartido/infraestructura/bus.ts" region="bus" />
 
-const vuelta = async () => {
-  try { await despacharOutbox(db, bus, ['pedidos', 'pagos', 'cocina', 'reparto']); }
-  catch (err) { log.error({ err }, 'falló el despachador'); }
-  finally { setTimeout(vuelta, 1000); }                               // espera a terminar antes de repetir
-};
-void vuelta();
-```
+Cada módulo tiene su bandeja, y un despachador reparte lo pendiente:
 
-```ts title="modulos/cocina/interno/crear-comanda.ts (idempotente)"
-await db.insert(comandas).values({ id: crypto.randomUUID(), pedidoId, estado: 'pendiente' }).onConflictDoNothing({ target: comandas.pedidoId });
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/compartido/infraestructura/outbox.ts" region={['outbox', 'despachador']} />
+
+El despachador se repite sin encimarse:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/principal.ts" region="vueltas" />
+
+Y cada manejador tolera repetidos. Este es el de Cocina:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/cocina/interno/crear-comanda.ts" region="crear-comanda" />
 
 <Ojo>
   - **Con el bus en memoria sin outbox,** un fallo entre guardar y publicar pierde el evento para siempre.
-  - **La ventana de inconsistencia** suele durar lo que tarda una vuelta del despachador, cerca de un segundo: el negocio casi siempre la acepta.
+  - **La ventana de inconsistencia** suele durar lo que tarda una vuelta del despachador, menos de un segundo: el negocio casi siempre la acepta.
   - **Un evento que falla siempre** no debe reintentarse para siempre: después de varios intentos, sepáralo y avisa al equipo.
 </Ojo>
 

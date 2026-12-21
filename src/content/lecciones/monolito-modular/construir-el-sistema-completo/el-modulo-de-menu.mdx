@@ -24,6 +24,8 @@ preguntas:
       - texto: "Sí los necesita."
     explica: "Lo simple, simple."
 ---
+import DescargaProyecto from '../../../../components/DescargaProyecto.astro';
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -76,28 +78,20 @@ Es un buen ejemplo de proporción. El módulo entero es un CRUD, y aun así la p
 
 Las rutas validan con un esquema antes de tocar la base: el precio es un entero positivo, el nombre no está vacío. La base repite lo esencial con `not null` y la clave foránea. No es una duplicación inútil: la primera da un mensaje claro a la persona que usa el panel, y la segunda protege los datos aunque alguien escriba por otro camino.
 
+### El proyecto para descargar
+
+Es el sistema completo por primera vez: seis módulos, la app del cliente y el panel del restaurante. Hay dos versiones:
+
+- **Inicio:** cada módulo ya tiene su carpeta, sus tablas y sus rutas. Falta lo que los une: la API de Menú, el bus, el despachador, la confirmación de pagos, la comanda y las reacciones de Pedidos. Reparto y Notificaciones ya están, como ejemplo.
+- **Final:** un pedido va del carrito a la puerta del cliente, en un solo proceso.
+
+<DescargaProyecto tema="monolito-modular" />
+
 ## En el código
 
-```ts title="modulos/menu/interno/esquema.ts"
-export const menu = pgSchema('menu');
-export const restaurantes = menu.table('restaurantes', {
-  id: uuid('id').primaryKey(), nombre: text('nombre').notNull(),
-  minimoCentavos: integer('minimo_centavos').notNull(), franjas: jsonb('franjas').$type<Franja[]>().notNull(),
-});
-export const platos = menu.table('platos', {
-  id: uuid('id').primaryKey(), restauranteId: uuid('restaurante_id').notNull().references(() => restaurantes.id),
-  nombre: text('nombre').notNull(), precioCentavos: integer('precio_centavos').notNull(), disponible: boolean('disponible').notNull().default(true),
-});
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/menu/interno/esquema.ts" region="esquema" />
 
-```ts title="modulos/menu/interno/rutas.ts"
-export const rutasDelPanel = (deps: DepsMenu) => new Hono()
-  .post('/platos', zValidator('json', esquemaPlato), async (c) => {
-    const [p] = await deps.db.insert(platos).values({ id: crypto.randomUUID(), ...c.req.valid('json') }).returning();
-    return c.json(p, 201);
-  })
-  .patch('/platos/:id', zValidator('json', esquemaPlato.partial()), async (c) => { /* … */ });
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/menu/interno/rutas.ts" region="rutas" />
 
 <Ojo>
   - **La clave foránea** `platos → restaurantes` está bien: las dos tablas son de Menú.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Ninguna."
     explica: "El costo: acopla en el tiempo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -71,22 +72,15 @@ Lo que no debe pasar es que Menú lance un error de base de datos y ese error at
 
 ### Quién crea la conexión
 
-Pedidos no construye Menú ni lo importa como un objeto global. Lo **recibe** en sus dependencias desde `principal.ts`. Gracias a eso, la prueba del handler pasa un doble de dos líneas, y el día que Menú viva en otro servicio se entregará un cliente HTTP con la misma forma.
+Pedidos no construye Menú ni lo importa como un objeto global. Lo **recibe** en sus dependencias desde `aplicacion.ts`. Gracias a eso, la prueba del handler pasa un doble de dos líneas, y el día que Menú viva en otro servicio se entregará un cliente HTTP con la misma forma.
 
 ## En el código
 
-```ts title="modulos/pedidos/interno/funcionalidades/realizar-pedido/handler.ts"
-export const realizarPedido = async (cmd: RealizarPedido, deps: { menu: Menu; pedidos: RepositorioDePedidos; bus: Bus; reloj: Reloj }) => {
-  const [platos, restaurante] = await Promise.all([deps.menu.platos(cmd.platoIds), deps.menu.restaurante(cmd.restauranteId)]);
-  const pedido = Pedido.realizar({ restaurante, platos, cantidades: cmd.cantidades, ahora: deps.reloj.ahora() /* … */ });
-  await deps.pedidos.guardar(pedido);
-  return pedido.id;
-};
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/funcionalidades/realizar-pedido.ts" region="realizar" />
 
-```ts title="En la prueba, Menú es un doble"
-const menu: Menu = { platos: async () => [unPlato({ precioCentavos: 900 })], restaurante: async () => abiertoSiempre(), rutas: () => new Hono() };
-```
+En la prueba, Menú es un doble:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/funcionalidades/realizar-pedido.test.ts" region="prueba-con-dobles" />
 
 <Ojo>
   - **Depende del tipo `Menu`,** no de su implementación: sigue siendo inversión de dependencias.

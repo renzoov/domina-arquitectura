@@ -1,0 +1,22 @@
+import type { EventoDeIntegracion } from '@pedidos/contratos';
+import type { EventoDePedido } from '../dominio/eventos';
+import type { Pedido } from '../dominio/pedido';
+
+// #region traductor
+/** Del evento de dominio al contrato: los tipos del modelo se quedan adentro, y se agrega lo que otros módulos necesitan. */
+export function aEventoDeIntegracion(e: EventoDePedido, p: Pedido): EventoDeIntegracion {
+  const base = { version: 1 as const, pedidoId: e.pedidoId, ocurrioEn: e.ocurrioEn.toISOString() };
+  const restauranteId = p.restaurante.id;
+  const lineas = p.resumenDeLineas.map(({ platoId, nombre, cantidad }) => ({ platoId, nombre, cantidad }));
+  switch (e.tipo) {
+    case 'PedidoRealizado': return { ...base, tipo: e.tipo, restauranteId, lineas, totalCentavos: p.total.centavos };
+    case 'PedidoAceptado': {
+      const { calle, latitud, longitud } = p.direccion;
+      return { ...base, tipo: e.tipo, restauranteId, clienteId: p.clienteId, lineas, origen: p.restaurante.ubicacion, destino: { calle, latitud, longitud } };
+    }
+    case 'PedidoRechazado': return { ...base, tipo: e.tipo, restauranteId, clienteId: p.clienteId, motivo: e.motivo, reembolsarCentavos: e.reembolsar.centavos };
+    case 'PedidoCancelado': return { ...base, tipo: e.tipo, restauranteId, motivo: e.motivo, reembolsarCentavos: e.reembolsar.centavos };
+    case 'PagoTardio': return { ...base, tipo: e.tipo, reembolsarCentavos: e.reembolsar.centavos };
+  }
+}
+// #endregion traductor

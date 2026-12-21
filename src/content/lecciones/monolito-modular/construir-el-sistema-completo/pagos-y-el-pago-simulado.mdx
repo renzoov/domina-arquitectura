@@ -24,6 +24,7 @@ preguntas:
       - texto: "En el frontend."
     explica: "Composición en un solo lugar."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -65,7 +66,7 @@ Cada intento tiene un camino corto: de `pendiente` pasa a `confirmado` o a `rech
 
 ### El webhook es una puerta pública
 
-Cualquiera en internet puede enviar una petición a esa ruta diciendo que un pago se aprobó. Las pasarelas reales **firman** sus mensajes con una clave compartida, y el adaptador debe comprobar esa firma antes de creer nada. El ejemplo la omite para concentrarse en el flujo, pero en un sistema real no es opcional.
+Cualquiera en internet puede enviar una petición a esa ruta diciendo que un pago se aprobó. Las pasarelas reales **firman** sus mensajes con una clave compartida, y el adaptador debe comprobar esa firma antes de creer nada. El adaptador simulado también firma, para que esa comprobación exista desde el primer día.
 
 ### Comprobar que los dos adaptadores se parecen
 
@@ -73,22 +74,16 @@ Un simulador puede quedarse atrás y mentir. Un buen control es escribir **una m
 
 ## En el código
 
-```ts title="modulos/pagos/interno/adaptadores/pasarela-simulada.ts"
-export class PasarelaSimulada implements Pasarela {
-  constructor(private webhookUrl: string) {}
-  async iniciarCobro(c: { intentoId: string; montoCentavos: number }) {
-    setTimeout(() => fetch(this.webhookUrl, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ intentoId: c.intentoId, estado: c.montoCentavos % 100 === 13 ? 'rechazado' : 'aprobado' }),
-    }), 500);
-    return { referenciaExterna: `sim_${c.intentoId}` };
-  }
-}
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pagos/interno/adaptadores/pasarela-simulada.ts" region="pasarela-simulada" />
+
+Pagos anota el intento antes de llamar, y lo confirma una sola vez:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pagos/interno/aplicacion.ts" region={['cobrar', 'confirmar']} />
+
+El adaptador se elige al arrancar. Cuando tengas uno real, esta es la única línea que cambia:
 
 ```ts title="api/src/principal.ts"
-const pasarela = cfg.PASARELA === 'simulada' ? new PasarelaSimulada(`${cfg.URL}/pagos/webhook`) : new PasarelaReal(cfg.PASARELA_CLAVE);
-const pagos = crearPagos({ db, bus, pasarela });
+pasarela: new PasarelaSimulada(`${config.URL_PUBLICA}/api/pagos/webhook`, config.PASARELA_SECRETO),
 ```
 
 <Ojo>

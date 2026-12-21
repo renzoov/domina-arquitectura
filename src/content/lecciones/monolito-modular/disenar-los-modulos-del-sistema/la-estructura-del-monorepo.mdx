@@ -82,13 +82,15 @@ Cuando dos módulos necesitan una función parecida de tres líneas, **duplicarl
 
 ```arbol title="El monorepo completo"
 api/
-  src/principal.ts      compone los módulos
+  src/principal.ts      arranca el proceso
+  src/aplicacion.ts     compone los módulos
   src/modulos/          menu/ pedidos/ pagos/ cocina/ reparto/ notificaciones/
   src/compartido/       bus.ts, db.ts, errores HTTP
 app-cliente/            el frontend del cliente
 panel-restaurante/      el frontend del restaurante
 packages/
-  contratos/            tipos de eventos publicados (v1)
+  contratos/            eventos que cruzan entre módulos (v1)
+  compartido/           Dinero, para la API y las apps
 pnpm-workspace.yaml
 ```
 

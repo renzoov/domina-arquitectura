@@ -24,6 +24,7 @@ preguntas:
       - texto: "No se puede."
     explica: "Opcional pero eficaz."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
@@ -79,10 +80,16 @@ create schema reparto;
 create schema notificaciones;
 ```
 
-```ts title="api/src/compartido/db.ts: una conexión por módulo, con su rol"
+Si quieres que la base también haga cumplir las fronteras, cada módulo se conecta con su rol:
+
+```ts title="Opcional: una conexión por módulo, con su rol"
 export const conexionPara = (modulo: string) =>
   drizzle(new Pool({ host: cfg.DB_HOST, database: cfg.DB_NOMBRE, user: `modulo_${modulo}`, password: cfg.claveDe(modulo) }));
 ```
+
+El proyecto usa una sola conexión y se apoya en una prueba:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/pruebas/modulos.test.ts" region="prueba-esquemas" />
 
 <Ojo>
   - **Los roles por módulo son opcionales:** empieza con esquemas y agrégalos si las fronteras se erosionan.

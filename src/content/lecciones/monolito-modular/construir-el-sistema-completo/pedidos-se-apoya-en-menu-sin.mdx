@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo en producción."
     explica: "Se guarda el id, sin restricción."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -85,16 +86,11 @@ Puede pasar: la pantalla mostró US$ 9.00 y Menú ya dice US$ 10.00. Cobrar diez
 
 ## En el código
 
-```ts title="modulos/pedidos/interno/infraestructura/esquema.ts"
-export const esquemaPedidos = pgSchema('pedidos');
-export const lineas = esquemaPedidos.table('lineas', {
-  pedidoId: uuid('pedido_id').notNull().references(() => pedidos.id),   // ✓ dentro del módulo
-  platoId: uuid('plato_id').notNull(),                                    // solo el id: sin references a menu
-  nombre: text('nombre').notNull(),                                       // copia del momento
-  precioCentavos: integer('precio_centavos').notNull(),                   // copia del momento
-  cantidad: integer('cantidad').notNull(),
-});
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/infraestructura/esquema.ts" region="lineas" />
+
+El handler le pide los platos a Menú y arma las líneas con su respuesta:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/funcionalidades/realizar-pedido.ts" region="realizar" />
 
 <Ojo>
   - **Sin clave foránea, nadie impide un `platoId` inexistente:** lo valida la llamada a la API al crear el pedido.

@@ -24,6 +24,7 @@ preguntas:
       - texto: "Se cae todo."
     explica: "Los manejadores están aislados."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -89,19 +90,11 @@ La prueba de recorrido levanta la aplicación entera con una base real. Detecta 
 
 ## En el código
 
-```ts title="pruebas/recorrido.test.ts (de punta a punta, en un proceso)"
-it('un pedido llega a la puerta del cliente', async () => {
-  const app = await crearAplicacion({ pasarela: 'simulada', db: dbDePrueba() });
-  const { id } = await app.post('/pedidos', unPedidoValido()).json();
-  await app.post(`/pedidos/${id}/aceptar`);
-  await esperarEvento(app.bus, 'ComandaCreada', { pedidoId: id });
-  await app.post(`/cocina/comandas/${id}/lista`);
-  await esperarEvento(app.bus, 'RepartidorAsignado', { pedidoId: id });
-  await app.post(`/reparto/entregas/${id}/completar`);
-  await esperarEvento(app.bus, 'EntregaCompletada', { pedidoId: id });
-  expect(app.correo.enviados(id)).toEqual(['Tu pedido fue aceptado', '¡Buen provecho!']);
-});
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/pruebas/recorrido.test.ts" region="recorrido" />
+
+La prueba levanta el sistema entero, con una base real. Solo reemplaza lo que está afuera: la pasarela, los mapas y el correo.
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/pruebas/probar.ts" region="preparar" />
 
 <Ojo>
   - **Una prueba de recorrido** vale oro: detecta contratos de eventos rotos entre módulos.

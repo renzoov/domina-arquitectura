@@ -24,6 +24,7 @@ preguntas:
       - texto: "Sí la tiene."
     explica: "Un módulo puede no exponer funciones."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -79,20 +80,9 @@ Si Notificaciones no logra enviar un correo, el pedido sigue su camino: un aviso
 
 ## En el código
 
-```ts title="modulos/cocina/index.ts"
-export const suscribirCocina = (bus: Bus, deps: DepsCocina) => {
-  bus.al('PagoConfirmado', 'cocina', (e) => crearComanda(deps, { pedidoId: e.pedidoId }));
-};
-export const crearCocina = (deps: DepsCocina) => ({ rutas: () => rutasDeCocina(deps) });   // la tablet de la cocina
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/cocina/index.ts" region="api-de-cocina" />
 
-```ts title="modulos/notificaciones/index.ts"
-export const suscribirNotificaciones = (bus: Bus, deps: DepsNotif) => {
-  bus.al('PedidoAceptado', 'notificaciones', (e) => avisar(deps, e.pedidoId, 'Tu pedido fue aceptado'));
-  bus.al('ComandaLista', 'notificaciones', (e) => avisar(deps, e.pedidoId, 'Tu pedido está listo'));
-  bus.al('EntregaCompletada', 'notificaciones', (e) => avisar(deps, e.pedidoId, '¡Buen provecho!'));
-};
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/notificaciones/index.ts" region="notificaciones" />
 
 <Ojo>
   - **Cocina necesita los platos del pedido:** los recibe en el evento o los pide a la API de Pedidos. Lo decides en la sección 4.

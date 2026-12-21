@@ -25,6 +25,7 @@ preguntas:
       - texto: "Da igual."
     explica: "Es el principio de dependencias estables."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -87,17 +88,13 @@ Puede parecer trampa: Pedidos sigue reaccionando a algo de Pagos. La diferencia 
 
 ## En el código
 
-```ts title="modulos/pagos/interno/confirmar-pago.ts"
-// ✗ antes: Pagos conocía a Pedidos
-// await pedidos.marcarPagado(pedidoId);
+Pagos no conoce a Pedidos: solo anota lo que pasó.
 
-// ✓ ahora: Pagos solo avisa
-await deps.bus.publicar({ tipo: 'PagoConfirmado', version: 1, pedidoId, montoCentavos, ocurrioEn: ahora });
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pagos/interno/aplicacion.ts" region="confirmar" />
 
-```ts title="modulos/pedidos/interno/reacciones.ts"
-bus.al('PagoConfirmado', 'pedidos', (e) => conPedido(e.pedidoId, (p) => p.marcarPagado(e.montoCentavos)));
-```
+Y Pedidos decide qué hacer con eso:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/reacciones.ts" region="reacciones" />
 
 <Ojo>
   - **Los ciclos aparecen poco a poco:** un import «temporal». Detéctalos en CI (sección 7).

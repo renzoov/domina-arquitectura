@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nada."
     explica: "Protege el grafo sin ciclos."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Recorrido from '../../../../components/diagramas/Recorrido.astro';
@@ -81,30 +82,10 @@ Quien rompe una regla casi nunca lo hace a propósito. El campo `comment` de cad
 
 ## En el código
 
-```js title="api/.dependency-cruiser.cjs"
-module.exports = {
-  forbidden: [
-    {
-      name: 'solo-api-publica',
-      comment: 'Un módulo solo importa el index.ts de otro módulo',
-      severity: 'error',
-      from: { path: '^src/modulos/([^/]+)/' },
-      to: { path: '^src/modulos/([^/]+)/interno/', pathNot: '^src/modulos/$1/' },
-    },
-    { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
-    {
-      name: 'compartido-sin-negocio',
-      severity: 'error',
-      from: { path: '^src/compartido/' },
-      to: { path: '^src/modulos/' },
-    },
-  ],
-  options: { tsConfig: { fileName: 'tsconfig.json' }, tsPreCompilationDeps: true },   // incluye los "import type"
-};
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo=".dependency-cruiser.cjs" region="reglas" />
 
 ```yaml title=".github/workflows/ci.yml (fragmento)"
-- run: pnpm --filter api exec depcruise src --config .dependency-cruiser.cjs
+- run: pnpm test:arquitectura
 ```
 
 <Ojo>

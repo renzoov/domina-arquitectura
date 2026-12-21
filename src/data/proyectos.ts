@@ -49,4 +49,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
     falta: 'Los contextos, sus fronteras y los eventos ya están. Falta el modelo de Pedidos: horario, cupones, cancelación, versión y reembolsos.',
     stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
   },
+  'monolito-modular': {
+    carpeta: '07-monolito-modular',
+    seccion: 'construir-el-sistema-completo',
+    falta: 'Los seis módulos ya tienen sus tablas y sus rutas. Falta lo que los une: la API de Menú, el bus, el outbox y las reacciones, con sus pruebas en rojo.',
+    stack: 'Node · Hono · Drizzle · PostgreSQL · React · Vite',
+  },
 };

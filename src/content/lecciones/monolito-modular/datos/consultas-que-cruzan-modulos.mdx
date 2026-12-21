@@ -24,6 +24,7 @@ preguntas:
       - texto: "Sí se puede."
     explica: "Leer también es depender."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -75,17 +76,15 @@ Un reporte de ventas por zona, hora y método de pago cruza casi todos los módu
 
 ## En el código
 
-```ts title="modulos/pedidos/interno/lectura/mis-pedidos.ts (vista de lectura)"
-export const misPedidosVista = esquemaPedidos.table('mis_pedidos_vista', {
-  pedidoId: uuid('pedido_id').primaryKey(), clienteId: uuid('cliente_id').notNull(),
-  totalCentavos: integer('total_centavos').notNull(), estado: text('estado').notNull(),
-  restaurante: text('restaurante').notNull(),            // copiado de Menú al realizar
-  entrega: text('entrega'),                              // actualizado con eventos de Reparto
-});
+La vista de lectura es una tabla más de Pedidos:
 
-bus.al('RepartidorAsignado', 'pedidos', (e) => db.update(misPedidosVista).set({ entrega: 'en camino' }).where(eq(misPedidosVista.pedidoId, e.pedidoId)));
-bus.al('EntregaCompletada', 'pedidos', (e) => db.update(misPedidosVista).set({ entrega: 'entregado' }).where(eq(misPedidosVista.pedidoId, e.pedidoId)));
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/infraestructura/esquema.ts" region="vista" />
+
+Se llena con los eventos de otros módulos, y la pantalla la lee sin salir del esquema:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/reacciones.ts" region="reacciones" />
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pedidos/interno/funcionalidades/consultas.ts" region="mis-pedidos" />
 
 <Ojo>
   - **Empieza componiendo en la API;** pasa a una vista de lectura cuando la pantalla sea frecuente o lenta.

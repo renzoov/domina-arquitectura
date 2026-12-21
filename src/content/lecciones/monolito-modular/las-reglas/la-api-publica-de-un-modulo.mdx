@@ -25,6 +25,7 @@ preguntas:
       - texto: "Nada."
     explica: "Es el ocultamiento de información de Parnas."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MonolitoModular from '../../../../components/diagramas/MonolitoModular.astro';
@@ -41,7 +42,7 @@ Cada módulo expone una **API pública** pequeña. David Parnas lo propuso en 19
 
 ### Qué entra en la API
 
-- **Funciones** que los otros módulos necesitan: `platoDisponible`, `restaurante`.
+- **Funciones** que los otros módulos necesitan: `platos`, `restaurante`.
 - **Tipos propios** de la API: `PlatoParaPedido`, no la entidad `Plato`.
 - **Los eventos publicados**, en un archivo aparte.
 
@@ -73,19 +74,7 @@ Fíjate también en `platos(ids)` en plural. Si la API ofreciera solo `plato(id)
 
 ## En el código
 
-```ts title="modulos/menu/index.ts: lo único que se puede importar"
-export type PlatoParaPedido = { platoId: string; restauranteId: string; nombre: string; precioCentavos: number; disponible: boolean };
-export type RestauranteParaPedido = { id: string; minimoCentavos: number; abiertoA(momento: Date): boolean };
-
-export const crearMenu = (deps: DepsMenu) => ({
-  async platos(ids: string[]): Promise<PlatoParaPedido[]> {
-    return (await consultarPlatos(deps.db, ids)).map(aPlatoParaPedido);   // traduce desde lo interno
-  },
-  async restaurante(id: string): Promise<RestauranteParaPedido> { /* … */ },
-  rutas: () => rutasDeMenu(deps),
-});
-export type Menu = ReturnType<typeof crearMenu>;
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/menu/index.ts" region="api-de-menu" />
 
 ```ts title="Desde Pedidos"
 import type { Menu } from '../menu';                   // ✓ el index

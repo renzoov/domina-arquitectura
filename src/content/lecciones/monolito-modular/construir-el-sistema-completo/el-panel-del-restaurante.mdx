@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo los martes."
     explica: "Las mismas reglas que en el backend."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -79,36 +80,22 @@ El código reenvía eventos filtrados por restaurante. Conviene filtrar también
 
 ## En el código
 
-```ts title="api/src/modulos/pedidos/interno/rutas-panel.ts"
-.get('/panel/eventos', (c) => streamSSE(c, async (s) => {
-  const restauranteId = c.get('usuario').restauranteId;
-  // alTodos: como `al`, pero para cualquier evento; devuelve la función que anula la suscripción
-  const fuera = deps.bus.alTodos('panel', (e) => e.restauranteId === restauranteId && s.writeSSE({ event: e.tipo, data: JSON.stringify(e) }));
-  await new Promise<void>((fin) => s.onAbort(() => { fuera(); fin(); }));   // abierta hasta que el navegador se va
-}))
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/panel-en-vivo.ts" region="panel-en-vivo" />
 
-```tsx title="panel-restaurante/src/modulos/pedidos/PedidosEntrantes.tsx"
-export function PedidosEntrantes() {
-  const [pedidos, setPedidos] = useState<PedidoEntrante[]>([]);
-  useEffect(() => {
-    const es = new EventSource('/api/panel/eventos');
-    es.onopen = () => void pedirPendientes().then(setPedidos);   // al abrir y en cada reconexión
-    es.addEventListener('PedidoRealizado', (m) => setPedidos((p) => [JSON.parse(m.data), ...p]));
-    return () => es.close();
-  }, []);
-  return <ul>{pedidos.map((p) => <TarjetaDePedido key={p.pedidoId} pedido={p} />)}</ul>;
-}
-```
+En el panel, un evento solo avisa que algo cambió. La lista siempre sale de la consulta:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="panel-restaurante/src/compartido/enVivo.ts" region="lectura-en-vivo" />
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="panel-restaurante/src/modulos/pedidos/PedidosEntrantes.tsx" region="pedidos-entrantes" />
 
 <Ojo>
-  - **Los tipos de los eventos** vienen de `packages/contratos`: el frontend no duplica definiciones.
+  - **Los tipos de las respuestas** vienen de la API: el panel importa solo el tipo de sus rutas y no duplica definiciones.
   - **Filtra por restaurante en el servidor:** un panel no debe recibir pedidos de otros.
 </Ojo>
 
 <Resumen>
   - El panel se organiza por **los mismos módulos**.
   - **SSE** lleva los eventos del bus al navegador.
-  - Los **contratos** se comparten.
+  - El evento **avisa**; la verdad la tiene la **consulta**.
   - Las **reglas de frontera** valen también aquí.
 </Resumen>

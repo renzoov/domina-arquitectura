@@ -1,6 +1,6 @@
 ---
 minutos: 7
-resumen: "Pagos cobra y reembolsa. Habla con una pasarela externa, así que por dentro es hexagonal: un puerto Pasarela con un adaptador real y uno simulado. Expone cobrar() y reembolsar(), y publica PagoConfirmado y PagoRechazado."
+resumen: "Pagos cobra y reembolsa. Habla con una pasarela externa, así que por dentro es hexagonal: un puerto Pasarela con un adaptador real y uno simulado. Expone cobrar(), reembolsa cuando un pedido se cancela y publica PagoConfirmado y PagoRechazado."
 preguntas:
   - pregunta: "¿Por qué Pagos es hexagonal por dentro?"
     opciones:
@@ -24,6 +24,7 @@ preguntas:
       - texto: "Nada."
     explica: "Pedidos y Cocina reaccionan."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -42,7 +43,7 @@ Por dentro, **hexagonal**: un puerto `Pasarela` y adaptadores. Hacia afuera, una
   pista="Toca cada pieza."
   cajas={[
     { id: 'm', x: 20, y: 20, w: 540, h: 260, forma: 'grupo', nombre: 'modulos/pagos', color: 'lima' },
-    { id: 'api', x: 40, y: 60, w: 500, h: 44, nombre: 'index.ts: cobrar() · reembolsar()', color: 'amarillo', info: 'Pedidos inicia el cobro; la confirmación llega como evento.' },
+    { id: 'api', x: 40, y: 60, w: 500, h: 44, nombre: 'index.ts: cobrar()', color: 'amarillo', info: 'Pedidos inicia el cobro; la confirmación llega como evento.' },
     { id: 'app', x: 40, y: 125, w: 240, h: 60, nombre: 'aplicación', sub: 'intentos de pago', color: 'lima', info: 'Registra el intento y lo confirma o rechaza.' },
     { id: 'pu', x: 300, y: 125, w: 240, h: 60, nombre: 'puerto Pasarela', color: 'lima', info: 'Lo que Pagos necesita de cualquier pasarela.' },
     { id: 'ad', x: 300, y: 205, w: 240, h: 60, nombre: 'adaptadores', sub: 'real · simulado', color: 'lima', info: 'El simulado sirve en desarrollo y en pruebas.' },
@@ -77,15 +78,11 @@ La prueba de que está bien hecho es imaginar un cambio de proveedor. Deberías 
 
 ## En el código
 
-```ts title="modulos/pagos/index.ts"
-export const crearPagos = (deps: DepsPagos) => ({
-  async cobrar(p: { pedidoId: string; montoCentavos: number; metodo: MetodoDePago }): Promise<{ intentoId: string }> {
-    return iniciarCobro(deps, p);           // la confirmación llega después (webhook de la pasarela)
-  },
-  async reembolsar(p: { pedidoId: string; montoCentavos: number }): Promise<void> { /* … */ },
-  rutas: () => rutasDePagos(deps),          // incluye el webhook de la pasarela
-});
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pagos/index.ts" region="api-de-pagos" />
+
+Y el puerto, con las palabras de Pagos:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/pagos/interno/puertos/pasarela.ts" region="puerto" />
 
 <Ojo>
   - **El webhook de la pasarela** entra por las rutas de Pagos, y solo Pagos lo entiende.
@@ -95,6 +92,6 @@ export const crearPagos = (deps: DepsPagos) => ({
 <Resumen>
   - **Pagos:** cobros y reembolsos.
   - **Hexagonal** por dentro, con una pasarela **simulable**.
-  - API: **cobrar** y **reembolsar**.
+  - API: **cobrar**. Los reembolsos empiezan con un **evento**, no con una llamada.
   - Publica **PagoConfirmado** y **PagoRechazado**.
 </Resumen>

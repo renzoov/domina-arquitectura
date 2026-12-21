@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo a Pagos."
     explica: "Es el consumidor más desacoplado."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -74,26 +75,13 @@ Todo eso es asunto interno. Los demás módulos ni siquiera saben que Notificaci
 
 ## En el código
 
-```ts title="modulos/reparto/index.ts"
-export const suscribirReparto = (bus: Bus, deps: DepsReparto) => {
-  bus.al('ComandaLista', 'reparto', async (e) => {
-    const repartidor = await deps.repartidores.masCercano(e.ubicacionRestaurante);   // usa los tipos del servicio de mapas
-    await crearEntrega(deps, { pedidoId: e.pedidoId, repartidorId: repartidor?.id ?? null, direccion: e.direccion });
-  });
-};
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/reparto/interno/entregas.ts" region="asignar" />
 
-```ts title="modulos/notificaciones/index.ts"
-export const suscribirNotificaciones = (bus: Bus, deps: DepsNotif) => {
-  const avisar = (pedidoId: string, clienteId: string, texto: string) => deps.correo.enviar({ clienteId, texto, clave: `${pedidoId}:${texto}` });
-  bus.al('PedidoAceptado', 'notificaciones', (e) => avisar(e.pedidoId, e.clienteId, 'Tu pedido fue aceptado'));
-  bus.al('EntregaCompletada', 'notificaciones', (e) => avisar(e.pedidoId, e.clienteId, '¡Buen provecho!'));
-};
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/modulos/notificaciones/index.ts" region="notificaciones" />
 
 <Ojo>
   - **La `clave` del envío** evita mandar dos veces el mismo aviso si el evento se repite.
-  - **¿Y el correo del cliente?** Notificaciones guarda su propia libreta, alimentada por los eventos de registro.
+  - **¿Y el correo del cliente?** En un sistema real, Notificaciones guarda su propia libreta, alimentada por los eventos de registro. El proyecto no tiene registro, así que escribe los avisos en la consola.
 </Ojo>
 
 <Resumen>

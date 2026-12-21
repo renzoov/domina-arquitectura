@@ -25,6 +25,7 @@ preguntas:
       - texto: "Que bajen los ciclos."
     explica: "La tendencia importa más que el número."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -82,18 +83,18 @@ Sirven para **iniciar una conversación**, no para aprobar o reprobar. Guarda lo
 
 ## En el código
 
-```ts title="api/scripts/metricas.ts"
-const { modules } = JSON.parse(execSync('depcruise src --output-type json').toString()).output;
-const moduloDe = (p: string) => p.match(/^src\/modulos\/([^/]+)/)?.[1];
-const ca: Record<string, Set<string>> = {}, ce: Record<string, Set<string>> = {};
-for (const m of modules) for (const d of m.dependencies) {
-  const a = moduloDe(m.source), b = moduloDe(d.resolved);
-  if (a && b && a !== b) { (ce[a] ??= new Set()).add(b); (ca[b] ??= new Set()).add(a); }
-}
-for (const mod of MODULOS) {
-  const I = (ce[mod]?.size ?? 0) / ((ca[mod]?.size ?? 0) + (ce[mod]?.size ?? 0) || 1);
-  console.log(mod.padEnd(16), 'I =', I.toFixed(2));
-}
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/scripts/metricas.ts" region="metricas" />
+
+En el proyecto, `pnpm metricas` muestra que solo Pedidos llama a otros:
+
+```txt title="La salida"
+módulo          Ca  Ce  I
+menu            1   0   0.00
+pedidos         0   2   1.00
+pagos           1   0   0.00
+cocina          0   0   sola con eventos
+reparto         0   0   sola con eventos
+notificaciones  0   0   sola con eventos
 ```
 
 <Ojo>

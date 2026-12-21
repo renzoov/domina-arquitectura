@@ -24,6 +24,7 @@ preguntas:
       - texto: "Que comparten código."
     explica: "La API es el acuerdo."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import MapaDeContextos from '../../../../components/diagramas/MapaDeContextos.astro';
@@ -75,13 +76,7 @@ El código de la composición, más abajo, es el único lugar que conoce todos l
 
 ## En el código
 
-```ts title="Las relaciones del mapa, en la composición"
-const menu = crearMenu(deps);
-const pagos = crearPagos({ ...deps, pasarela: new AdaptadorPasarela(cfg) });   // ACL
-const pedidos = crearPedidos({ ...deps, menu, pagos });                        // C/S y socios
-cocina.suscribir(deps.bus); reparto.suscribir(deps.bus, { mapas });            // OHS/PL y CF
-notificaciones.suscribir(deps.bus);
-```
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo="api/src/aplicacion.ts" region="composicion" />
 
 <Ojo>
   - **El núcleo compartido** es la relación más delicada en código: mantenlo diminuto.

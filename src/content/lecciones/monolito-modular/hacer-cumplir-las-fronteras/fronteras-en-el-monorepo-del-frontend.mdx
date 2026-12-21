@@ -24,6 +24,7 @@ preguntas:
       - texto: "Solo componentes."
     explica: "La misma regla que en el backend."
 ---
+import CodigoProyecto from '../../../../components/leccion/CodigoProyecto.astro';
 import Ojo from '../../../../components/leccion/Ojo.astro';
 import Resumen from '../../../../components/leccion/Resumen.astro';
 import Pizarra from '../../../../components/diagramas/Pizarra.astro';
@@ -87,6 +88,10 @@ export default [
   },
 ];
 ```
+
+El proyecto ya usa dependency-cruiser en la API, así que vigila el panel con la misma herramienta:
+
+<CodigoProyecto proyecto="07-monolito-modular/final" archivo=".dependency-cruiser.cjs" region="reglas-del-panel" />
 
 <Ojo>
   - **Los patrones de `no-restricted-imports`** no distinguen el módulo propio: dentro de un módulo, usa imports relativos que no pasen por `modulos/`.
