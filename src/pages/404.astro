@@ -1,0 +1,91 @@
+---
+// Página para las direcciones que no existen (diseño C «Fuera del mapa», docs/bocetos/404/).
+// Cloudflare Pages la sirve con el código 404 en cualquier ruta que no esté en dist/.
+// Muestra la dirección pedida, trae el buscador ya escrito con sus palabras (si una lección cambió de
+// nombre, suele salir primera) y las notas de los 14 temas para seguir desde otro lado.
+import Layout from '../layouts/Layout.astro';
+import { TEMAS, BARRIOS } from '../data/temario';
+import { REPO } from '../data/sitio';
+
+const GIROS = ['-3deg', '2deg', '-1.5deg', '2.5deg', '-2deg', '1.5deg'];
+---
+
+<Layout titulo="Página no encontrada" descripcion="Esta dirección no existe en domina-arquitectura. Búscala o elige un tema para seguir.">
+  <section class="fuera">
+    <p class="grande" aria-hidden="true">404</p>
+    <h1>Esta página no está en el mapa</h1>
+    <p class="bajada">No hay nada en <code class="ruta" data-ruta>esta dirección</code>. Búscala, o elige un tema para seguir.</p>
+
+    <form class="formulario" role="search" action="/buscar">
+      <label><span class="solo-lector">Buscar en el curso</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="search" name="q" placeholder="Busca una lección" autocomplete="off" data-q />
+      </label>
+    </form>
+    <p class="reportar">¿Llegaste desde un enlace del curso? <a href={`${REPO}/issues/new/choose`} data-reportar>Avísanos del enlace roto</a>.</p>
+
+    <nav class="notas" aria-label="Temas">
+      {TEMAS.map((t, k) => (
+        <a class="nota" href={`/${t.slug}`} style={`--c:${BARRIOS[t.barrio].color};--r:${GIROS[k % GIROS.length]}`}>
+          <small>{t.num}</small><b>{t.corto}</b>
+        </a>
+      ))}
+      <span class="nota aqui" style="--r:-1deg"><small>404</small><b>aquí no hay nada</b></span>
+    </nav>
+  </section>
+</Layout>
+
+<script>
+  import { REPO } from '../data/sitio';
+
+  const ruta = decodeURIComponent(location.pathname);
+  const codigo = document.querySelector<HTMLElement>('[data-ruta]');
+  if (codigo) codigo.textContent = ruta;
+
+  // Las palabras de la dirección: /clean/casos-de-uso/realizar-pedido-viejo/ → «clean casos de uso realizar pedido viejo»
+  const palabras = ruta.replace(/\.html?$/, '').split(/[/\-_.]+/).filter((p) => p && p !== 'index').join(' ');
+  const q = document.querySelector<HTMLInputElement>('[data-q]');
+  if (q) q.value = palabras;
+
+  // El formulario «Algo no funciona en el sitio», con la dirección ya puesta
+  const reportar = document.querySelector<HTMLAnchorElement>('[data-reportar]');
+  if (reportar) {
+    const p = new URLSearchParams({ template: '2-error-sitio.yml', title: `[Sitio] Enlace roto: ${ruta}`, pagina: location.href });
+    reportar.href = `${REPO}/issues/new?${p}`;
+  }
+</script>
+
+<style>
+  .fuera { padding: 30px var(--margen) 72px; text-align: center; }
+  .grande {
+    margin: 0; font: 700 clamp(96px, 14vw, 150px)/.9 var(--fuente-titulo); letter-spacing: .04em;
+    color: transparent; -webkit-text-stroke: 2px var(--borde-fuerte);
+  }
+  h1 { font-size: clamp(30px, 3.6vw, 44px); margin-top: 6px; }
+  .bajada { color: var(--texto-2); max-width: 60ch; margin: 10px auto 20px; font-size: 1.06rem; }
+  .ruta {
+    font: 600 .92em var(--fuente-mono); color: var(--texto-2); background: var(--hundido);
+    border: 1px solid var(--borde); border-radius: 6px; padding: 1px 8px; overflow-wrap: anywhere;
+  }
+  .formulario label {
+    display: flex; align-items: center; gap: 10px; max-width: 520px; margin: 0 auto; padding: 0 14px;
+    min-height: 48px; border: 1px solid var(--borde-fuerte); border-radius: var(--radio); background: var(--superficie);
+  }
+  .formulario label:focus-within { outline: 2px solid var(--acento); outline-offset: 3px; }
+  .formulario svg { flex: none; width: 17px; height: 17px; fill: none; stroke: var(--texto-3); stroke-width: 2.2; }
+  .formulario input { flex: 1; min-height: 46px; border: 0; background: none; color: var(--texto); font: inherit; outline: none; text-align: left; }
+  .formulario input::placeholder { color: var(--texto-3); }
+  .reportar { margin: 10px 0 34px; color: var(--texto-3); font-size: .9rem; }
+  .reportar a { color: var(--texto-2); text-underline-offset: 3px; }
+  .notas { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 14px; max-width: 900px; margin: 0 auto; }
+  .nota {
+    display: block; padding: 8px 13px 7px; border-radius: 3px; text-decoration: none; line-height: 1.1; text-align: left;
+    color: #141414; background: color-mix(in srgb, var(--c) 72%, #fff); box-shadow: 2px 4px 0 rgba(0, 0, 0, .45);
+    transform: rotate(var(--r, 0deg)); transition: transform .15s;
+  }
+  .nota small { display: block; font: 600 .68rem var(--fuente-mono); opacity: .78; }
+  .nota b { font: 700 1.02rem var(--fuente-titulo); white-space: nowrap; }
+  a.nota:hover { transform: rotate(0deg) translateY(-2px); }
+  .nota.aqui { background: none; border: 2px dashed var(--borde-fuerte); color: var(--texto-2); box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .nota { transition: none; } }
+</style>
